@@ -580,7 +580,7 @@ def _near_segments(I, J, segments, reach):
     return near
 
 
-def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, held=None, cuts=None):
+def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, held=None, cuts=None, keep=None):
     """The closed sides' banks (CLOSED_BANK) over the final grid: `fine` (height, in place), `final` (the water's reach ids by point, in place),
     `doc` (water.json: reaches, rooms), `inputs` (the surface's: map, specs, open_sides, fixed), `plates` (surface.json's: a room's middle `c`),
     `stands` (the dry rooms' stand boxes in points, (i0, i1, j0, j1)), `held` (bool over the grid: waterway.Held's channels, never cut or raised).
@@ -666,8 +666,9 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
                 grown = np.maximum(grown, shift(near_level, dy, dx, -np.inf))
             near_level = grown
         level = np.where(np.isfinite(near_level), near_level, levels[z["reach"] + 1]).astype(np.float32)
-        free = ~wet & ~taken & ~hold
-        free_lip = ~wet & ~kept & ~hold
+        kept_dry = np.zeros(I.shape, bool) if keep is None else keep[j0:j1, i0:i1]
+        free = ~wet & ~taken & ~hold & ~kept_dry
+        free_lip = ~wet & ~kept & ~hold & ~kept_dry
         target = f16_up(level + water_verdict.CLOSED_BANK * (1.0 + CLOSED_CREST * mountain_noise(I / 6.1 + 44.3, J / 6.1 + 2.7).astype(np.float32)) * run)
         raised = np.where(weight > 0, land + (target - land) * weight * bank_ways.share(I, J, out["open_ways"], box), land)
         shallow = (land > level - water_verdict.DROP_MOST) | (out_u < 0.0) | cut
@@ -682,8 +683,9 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         final[j0:j1, i0:i1] = lab
         fine[j0:j1, i0:i1] = land
     out["banked"] = sorted(banked, key=lambda rs: (int(rs[0]), rs[1]))
+    back_keep = held if keep is None else (keep if held is None else (held | keep))
     out["backs"] = bank_backs.raise_backs(fine, box, plates, dict(doc, closed_sides=out["closed"], open_corners=out["open_corners"], open_ways=out["open_ways"]), levels,
-                                          stands, bank_backs.exit_sides(inputs["map"]), final > 0, held, cuts)
+                                          stands, bank_backs.exit_sides(inputs["map"]), final > 0, back_keep, cuts)
     say("  water: %d closed sides, %d banked, %d water points taken back, %d bank points raised, %d lip points, %d behind the banks" % (
         out["sides"], len(banked), out["cut"], out["raised"], out["lip"], out["backs"]["points"]))
     return out

@@ -40,7 +40,6 @@ var lineage_state: String = "unchecked"
 var lineage_why: String = ""
 var unresolved_keys: Dictionary[String, String] = {}
 const UNRESOLVED_TOLD: int = 8
-var fingerprints_carried: int = 0
 var fingerprint_census: Dictionary = {}
 var _fingerprints: Dictionary[String, String] = {}
 var _keys: Dictionary[String, String] = {}
@@ -86,10 +85,10 @@ func mapped(id: String) -> bool:
 	return room_table.has(id) and (discovery == null or discovery.mapped(id))
 
 func placed(id: String) -> bool:
-	return room_table.has(id) and not deathtrap(id)
+	return room_table.has(id) and not layout.undrawn(id)
 
 func drawn(id: String) -> bool:
-	return room_table.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
+	return room_table.has(id) and (discovery == null or discovery.drawn(id)) and not layout.undrawn(id)
 
 func discovering() -> bool:
 	return discovery != null and discovery.discovering()
@@ -180,7 +179,7 @@ func _init() -> void:
 	layout = MapLayout.new(self)
 
 const SHARED_WITH_SIBLING: Array[String] = ["room_table", "source_path", "source_hash", "loaded_from", "xml_version",
-	"warnings", "load_ms", "markers", "mob_marks", "fingerprints_carried", "fingerprint_census", "_fingerprints", "_keys",
+	"warnings", "load_ms", "markers", "mob_marks", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
 	"lineage_why", "unresolved_keys"]
 
@@ -224,8 +223,7 @@ func take_packed(path: String, manifest: String) -> bool:
 		return false
 	xml_version = head["map_version"]
 	markers.assign(head["markers"])
-	for number: int in room_table.size():
-		_note_room(number)
+	note_shared_cells()
 	return true
 
 func read_text(files: Dictionary[String, PackedByteArray], counter: Callable, parallel: bool) -> bool:
@@ -263,6 +261,7 @@ func read_text(files: Dictionary[String, PackedByteArray], counter: Callable, pa
 	room_table.settle()
 	ExitRule.finish_doors(room_table)
 	room_table.forget_pools()
+	note_shared_cells()
 	return true
 
 func _index_file(file: String, parsed: MapSeed.Parsed, counter: Callable) -> bool:
@@ -292,15 +291,15 @@ func index_room(room: Dictionary) -> bool:
 		if not server.is_valid_int() or int(server) < 1 or int(server) >= 4294967295 or str(int(server)) != server or room_table.has_server(server):
 			return fail("Invalid or duplicate server ID: " + server)
 	room_table.add(room)
-	_note_room(room_table.size() - 1)
 	return true
 
-func _note_room(number: int) -> void:
-	var cell: Vector3i = room_table.coordinate_at(number)
-	if room_table.number_at_cell(cell) != number:
-		warnings.append("Multiple rooms at " + str(cell))
-	if not carried_fingerprint(room_table.id_at(number)).is_empty():
-		fingerprints_carried += 1
+func note_shared_cells() -> void:
+	if room_table.cell_count() == room_table.size():
+		return
+	for number: int in room_table.size():
+		var cell: Vector3i = room_table.coordinate_at(number)
+		if room_table.number_at_cell(cell) != number:
+			warnings.append("Multiple rooms at " + str(cell))
 
 func fail(message: String) -> bool:
 	error = message
@@ -412,6 +411,13 @@ func carried_fingerprint(id: String) -> String:
 	var value: String = room_table.fingerprint_of(id).strip_edges().to_lower()
 	return value if valid_fingerprint(value) else ""
 
+func fingerprints_carried() -> int:
+	var count: int = 0
+	for number: int in room_table.size():
+		if not carried_fingerprint(room_table.id_at(number)).is_empty():
+			count += 1
+	return count
+
 func room_fingerprint(id: String) -> String:
 	if not room_table.has(id):
 		return ""
@@ -433,9 +439,10 @@ func index_fingerprints() -> void:
 	_keys.clear()
 	var groups: Dictionary[String, Array] = {}
 	var counted: int = 0
-	for id: String in room_table.ids():
-		if not room_table.server_of(id).is_empty():
+	for number: int in room_table.size():
+		if not room_table.server_at(number).is_empty():
 			continue
+		var id: String = room_table.id_at(number)
 		counted += 1
 		var own: String = room_fingerprint(id)
 		if not groups.has(own):

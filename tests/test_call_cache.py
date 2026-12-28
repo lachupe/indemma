@@ -435,6 +435,7 @@ class CallCacheTest(unittest.TestCase):
     def test_imported_values_keep_the_read_time_version_for_both_persistent_caches(self):
         import importlib
         import shutil
+
         from tests import scratch_tree
         folder = scratch_tree.folder("cache_import_")
         self.addCleanup(shutil.rmtree, folder)
@@ -566,6 +567,278 @@ class CacheEligibility(unittest.TestCase):
                 self.assertTrue(call_cache.enabled())
             with mock.patch.object(sys.modules["__main__"], "__file__", os.path.join(code_ran.TOOLS, "example.py"), create=True):
                 self.assertTrue(call_cache.enabled())
+
+
+def _fork_nested_worker(cache_root, inner_src, outer_src, queue):
+    os.environ["MUME_CACHE"] = cache_root
+    inside_making = []
+    with code_ran.step("fork-nested"):
+        def inner():
+            inside_making.append(bool(code_ran._MAKING))
+            with open(inner_src) as handle:
+                return handle.read()
+
+        def outer():
+            inside_making.append(bool(code_ran._MAKING))
+            with open(outer_src) as handle:
+                return handle.read() + ":" + call_cache.kept("fork_inner", [], [], inner)
+
+        v1 = call_cache.kept("fork_outer", [], [], outer)
+        v2 = call_cache.kept("fork_outer", [], [], outer)
+    queue.put((v1, v2, inside_making, bool(code_ran._MAKING)))
+
+
+class NestedAndRefusalTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = self.tmp.name
+        self.cache = os.path.join(self.dir, "cache")
+        os.environ["MUME_CACHE"] = self.cache
+        self.inner_src = os.path.join(self.dir, "inner.txt")
+        self.outer_src = os.path.join(self.dir, "outer.txt")
+        with open(self.inner_src, "w") as handle:
+            handle.write("in1")
+        with open(self.outer_src, "w") as handle:
+            handle.write("out1")
+        self.run = code_ran.step("nested-test")
+        self.run.__enter__()
+        self.addCleanup(self.run.__exit__, None, None, None)
+
+    def tearDown(self):
+        os.environ.pop("MUME_CACHE", None)
+        self.tmp.cleanup()
+
+    def _entry_files(self, label):
+        import glob
+        import pickle
+        pkls = glob.glob(os.path.join(self.cache, "bake-calls", label, "*.pkl"))
+        self.assertEqual(len(pkls), 1, pkls)
+        with open(pkls[0], "rb") as handle:
+            return pickle.load(handle)
+
+    def test_nested_inner_miss_and_eviction_keeps_outer_without_cache_paths(self):
+        inner_dir = os.path.join(self.cache, "bake-calls", "inner_evict")
+        os.makedirs(inner_dir, exist_ok=True)
+        for i in range(call_cache.KEEP + 1):
+            p = os.path.join(inner_dir, "old-%d.pkl" % i)
+            with open(p, "wb") as handle:
+                handle.write(b"stale")
+            os.utime(p, (1000 + i, 1000 + i))
+
+        counts = {"outer": 0, "inner": 0}
+
+        def inner():
+            counts["inner"] += 1
+            with open(self.inner_src) as handle:
+                return handle.read()
+
+        def outer():
+            counts["outer"] += 1
+            with open(self.outer_src) as handle:
+                return handle.read() + ":" + call_cache.kept("inner_evict", [], [], inner)
+
+        logs = []
+        with mock.patch.object(call_cache, "log", side_effect=logs.append):
+            self.assertEqual(call_cache.kept("outer_evict", [], [], outer), "out1:in1")
+            self.assertEqual(call_cache.kept("outer_evict", [], [], outer), "out1:in1")
+        self.assertEqual(counts, {"outer": 1, "inner": 1})
+        self.assertFalse(any("not kept" in line for line in logs), logs)
+        entry = self._entry_files("outer_evict")
+        names = [n for n, _ in entry["files"]]
+        self.assertFalse(any("bake-calls" in n for n in names), names)
+        self.assertIn(os.path.abspath(self.inner_src), names)
+        self.assertIn(os.path.abspath(self.outer_src), names)
+
+    def test_nested_inner_hit_invalidates_outer_on_inner_data_change(self):
+        counts = {"outer": 0, "inner": 0}
+
+        def inner():
+            counts["inner"] += 1
+            with open(self.inner_src) as handle:
+                return handle.read()
+
+        def outer():
+            counts["outer"] += 1
+            with open(self.outer_src) as handle:
+                return handle.read() + ":" + call_cache.kept("inner_data", [], [], inner)
+
+        self.assertEqual(call_cache.kept("inner_data", [], [], inner), "in1")
+        self.assertEqual(counts, {"outer": 0, "inner": 1})
+        self.assertEqual(call_cache.kept("outer_data", [], [], outer), "out1:in1")
+        self.assertEqual(counts, {"outer": 1, "inner": 1})
+        self.assertEqual(call_cache.kept("outer_data", [], [], outer), "out1:in1")
+        self.assertEqual(counts, {"outer": 1, "inner": 1})
+
+        with open(self.inner_src, "w") as handle:
+            handle.write("in2")
+        self.assertEqual(call_cache.kept("outer_data", [], [], outer), "out1:in2")
+        self.assertEqual(counts, {"outer": 2, "inner": 2})
+
+    def test_nested_inner_hit_invalidates_outer_on_inner_source_change(self):
+        import importlib
+        import shutil
+
+        from tests import scratch_tree
+
+        folder = scratch_tree.folder("cache_nested_src_")
+        self.addCleanup(shutil.rmtree, folder)
+        name = os.path.basename(folder)
+        mod_path = os.path.join(folder, "__init__.py")
+        with open(mod_path, "w") as handle:
+            handle.write("def value():\n    return 'v1'\n")
+        module = importlib.import_module(name)
+        self.addCleanup(sys.modules.pop, name)
+
+        counts = {"outer": 0, "inner": 0}
+
+        def inner():
+            counts["inner"] += 1
+            return module.value()
+
+        def outer():
+            counts["outer"] += 1
+            return "outer:" + call_cache.kept("inner_src", [], [], inner)
+
+        with code_ran.step("nested-src-1", (code_ran.PROJECT, self.dir)):
+            self.assertEqual(call_cache.kept("inner_src", [], [], inner), "v1")
+            self.assertEqual(call_cache.kept("outer_src", [], [], outer), "outer:v1")
+            self.assertEqual(counts, {"outer": 1, "inner": 1})
+            self.assertEqual(call_cache.kept("outer_src", [], [], outer), "outer:v1")
+            self.assertEqual(counts, {"outer": 1, "inner": 1})
+
+        outer_entry = self._entry_files("outer_src")
+        self.assertIn(os.path.relpath(mod_path, code_ran.PROJECT), outer_entry["code"])
+
+        with open(mod_path, "w") as handle:
+            handle.write("def value():\n    return 'v2_changed'\n")
+        importlib.reload(module)
+        with code_ran.step("nested-src-2", (code_ran.PROJECT, self.dir)):
+            self.assertEqual(call_cache.kept("outer_src", [], [], outer), "outer:v2_changed")
+            self.assertEqual(counts, {"outer": 2, "inner": 2})
+
+    def test_machinery_guard_off_in_call_after_exception_three_deep_and_in_fork(self):
+        import multiprocessing
+
+        seen_making = []
+
+        def level3():
+            seen_making.append(bool(code_ran._MAKING))
+            with open(self.inner_src) as handle:
+                return handle.read()
+
+        def level2():
+            seen_making.append(bool(code_ran._MAKING))
+            return "l2:" + call_cache.kept("deep3", [], [], level3)
+
+        def level1():
+            seen_making.append(bool(code_ran._MAKING))
+            with open(self.outer_src) as handle:
+                return handle.read() + ":" + call_cache.kept("deep2", [], [], level2)
+
+        self.assertEqual(call_cache.kept("deep1", [], [], level1), "out1:l2:in1")
+        self.assertEqual(seen_making, [False, False, False])
+        self.assertEqual(code_ran._MAKING, [])
+        self.assertEqual(call_cache.kept("deep1", [], [], level1), "out1:l2:in1")
+        with open(self.inner_src, "w") as handle:
+            handle.write("in3")
+        self.assertEqual(call_cache.kept("deep1", [], [], level1), "out1:l2:in3")
+        self.assertEqual(code_ran._MAKING, [])
+
+        with mock.patch.object(call_cache.pickle, "load", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+            call_cache.kept("deep1", [], [], level1)
+        self.assertEqual(code_ran._MAKING, [])
+
+        ctx = multiprocessing.get_context("fork")
+        q = ctx.Queue()
+        proc = ctx.Process(target=_fork_nested_worker, args=(self.cache, self.inner_src, self.outer_src, q))
+        proc.start()
+        proc.join(timeout=30)
+        self.assertEqual(proc.exitcode, 0)
+        v1, v2, child_making, child_after = q.get(timeout=5)
+        self.assertEqual(v1, "out1:in3")
+        self.assertEqual(v2, "out1:in3")
+        self.assertEqual(child_making, [False, False])
+        self.assertFalse(child_after)
+
+    def test_inner_hit_output_file_read_by_outer_matches_miss(self):
+        inner_out = os.path.join(self.dir, "inner_out.txt")
+        outer_out = os.path.join(self.dir, "outer_out.txt")
+        counts = {"outer": 0, "inner": 0}
+
+        def inner():
+            counts["inner"] += 1
+            with open(self.inner_src) as handle:
+                text = handle.read().upper()
+            with open(inner_out, "w") as handle:
+                handle.write(text)
+            return len(text)
+
+        def outer(label):
+            def run():
+                counts["outer"] += 1
+                call_cache.kept("inner_writes", [], [inner_out], inner)
+                with open(inner_out) as handle:
+                    body = handle.read()
+                with open(outer_out, "w") as handle:
+                    handle.write("got:" + body)
+                return body
+            return call_cache.kept(label, [], [outer_out], run)
+
+        self.assertEqual(outer("outer_from_miss"), "IN1")
+        self.assertEqual(counts, {"outer": 1, "inner": 1})
+        self.assertEqual(outer("outer_from_miss"), "IN1")
+        self.assertEqual(counts, {"outer": 1, "inner": 1})
+
+        os.remove(inner_out)
+        self.assertEqual(outer("outer_from_hit"), "IN1")
+        self.assertEqual(counts, {"outer": 2, "inner": 1})
+        self.assertEqual(outer("outer_from_hit"), "IN1")
+        self.assertEqual(counts, {"outer": 2, "inner": 1})
+        entry_miss = self._entry_files("outer_from_miss")
+        entry_hit = self._entry_files("outer_from_hit")
+        self.assertEqual(entry_miss["files"], entry_hit["files"])
+
+    def test_mid_call_data_change_still_refused_and_names_file(self):
+        def mutate_file():
+            with open(self.inner_src) as handle:
+                text = handle.read()
+            with open(self.inner_src, "w") as handle:
+                handle.write(text + "!")
+            return text
+
+        logs = []
+        with mock.patch.object(call_cache, "log", side_effect=logs.append):
+            self.assertEqual(call_cache.kept("refuse_mod", [], [], mutate_file), "in1")
+        self.assertTrue(any("not kept (data changed while it ran:" in line and self.inner_src in line and "(changed" in line for line in logs), logs)
+
+        vanish = os.path.join(self.dir, "vanish.txt")
+        with open(vanish, "w") as handle:
+            handle.write("bye")
+
+        def delete_file():
+            with open(vanish) as handle:
+                text = handle.read()
+            os.remove(vanish)
+            return text
+
+        logs = []
+        with mock.patch.object(call_cache, "log", side_effect=logs.append):
+            self.assertEqual(call_cache.kept("refuse_del", [], [], delete_file), "bye")
+        self.assertTrue(any("not kept (data changed while it ran:" in line and vanish in line and "(missing)" in line for line in logs), logs)
+
+        watched = os.path.join(self.dir, "watched")
+        os.makedirs(watched)
+
+        def add_entry():
+            names = os.listdir(watched)
+            with open(os.path.join(watched, "new.txt"), "w") as handle:
+                handle.write("x")
+            return names
+
+        logs = []
+        with mock.patch.object(call_cache, "log", side_effect=logs.append):
+            self.assertEqual(call_cache.kept("refuse_dir", [], [], add_entry), [])
+        self.assertTrue(any("not kept (data changed while it ran:" in line and watched in line and "(listing changed)" in line for line in logs), logs)
 
 
 if __name__ == "__main__":

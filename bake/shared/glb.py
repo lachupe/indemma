@@ -2,11 +2,16 @@ import json
 import os
 import struct
 
+import numpy as np
+
 MAGIC = b"glTF"
 VERSION = 2
 JSON_CHUNK = 0x4E4F534A
+BINARY_CHUNK = 0x004E4942
 HEADER = struct.Struct("<4sII")
 CHUNK = struct.Struct("<II")
+KINDS = {5121: "<u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
+WIDTHS = {"SCALAR": 1, "VEC3": 3}
 
 
 def container_json(handle, size):
@@ -51,6 +56,51 @@ def measure(path, key, cache, bounds):
         if key not in cache:
             try:
                 cache[key] = bounds(container_json(handle, os.fstat(handle.fileno()).st_size))
+            except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
+                raise ValueError(f"Cannot measure model {path}: {error}") from error
+    return cache[key]
+
+
+def binary_chunk(data):
+    at = HEADER.size
+    while at < len(data):
+        length, kind = CHUNK.unpack_from(data, at)
+        at += CHUNK.size
+        if kind == BINARY_CHUNK:
+            return data[at:at + length]
+        at += length
+    raise ValueError("no binary chunk")
+
+
+def values(doc, binary, index):
+    accessor = doc["accessors"][index]
+    if "sparse" in accessor or accessor.get("normalized"):
+        raise ValueError("a sparse or normalized accessor")
+    view = doc["bufferViews"][accessor["bufferView"]]
+    kind, wide = np.dtype(KINDS[accessor["componentType"]]), WIDTHS[accessor["type"]]
+    start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+    stride = view.get("byteStride") or kind.itemsize * wide
+    return np.ndarray((accessor["count"], wide), kind, binary, start, (stride, kind.itemsize))
+
+
+def corners(doc, binary, mesh):
+    out = []
+    for prim in mesh["primitives"]:
+        if prim.get("mode", 4) != 4 or prim.get("extensions"):
+            raise ValueError("a primitive that is no plain triangle list")
+        at = values(doc, binary, prim["attributes"]["POSITION"]).astype(float)
+        order = values(doc, binary, prim["indices"])[:, 0] if "indices" in prim else np.arange(len(at))
+        out.append(at[order].reshape(-1, 3, 3))
+    return np.concatenate(out)
+
+
+def measure_corners(path, key, cache, mesh_of, take):
+    with open(path, "rb") as handle:
+        if key not in cache:
+            try:
+                doc = container_json(handle, os.fstat(handle.fileno()).st_size)
+                handle.seek(0)
+                cache[key] = take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
             except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
                 raise ValueError(f"Cannot measure model {path}: {error}") from error
     return cache[key]

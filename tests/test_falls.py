@@ -3,12 +3,13 @@
   - walk_kind(): a step into a deathtrap is a death step, never a walk, whatever its flags; side_facts.walked_sides() leaves it out
     and death_sides() names it; death_facts() makes the side a sheer drop as deep as the deathtrap's words' class (FIX.493);
   - fall_groups(): fall cells touching at a side or a corner are one chasm; `above` the rooms stepping into it, `below` the rooms
-    beside it, not stepping in, whose names share a word with it; its depth by its words;
+    beside it, not stepping in, whose names share a word with it and do not place them above it; its depth by its words;
   - fall_edges() and story_begin(fall_cells=...): every room stepping in stands the depth over the floor below, an inequality;
   (a fall in a canyon is its body's cell, bake/planes/canyon_planes.py; a fall in none is no body: tests/test_canyon_body.py).
 
     python3 -m unittest tests.test_falls
 """
+import json
 import os
 import sys
 import unittest
@@ -18,6 +19,7 @@ from bake.side_plan import side_facts  # noqa: E402
 from bake.water import falls
 from bake.land import story  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
+from bake.room_rules.room_facts import death_kind  # noqa: E402
 
 FALL = "En route to the ground far below, your mind leaves your body."
 
@@ -40,6 +42,31 @@ def canyon():
 
 
 class Falls(unittest.TestCase):
+    def test_words_that_say_you_fall_are_a_fall_whatever_waits_below(self):
+        self.assertTrue(death_kind.is_fall("Roaring Waterfall", "Swept out by the waterfall, you plunge downwards."))
+        self.assertTrue(death_kind.is_fall("Fiery Pit", "You fall into the pit and burn to death in the lava."))
+        self.assertFalse(death_kind.is_fall("Deadly Mud", "The mud has a deadly drag downwards."))
+
+    def test_a_deathtrap_is_undrawn_when_it_is_a_fall_or_has_no_words(self):
+        self.assertTrue(death_kind.undrawn(True, "Canyon", FALL))
+        self.assertTrue(death_kind.undrawn(True, "", ""))
+        self.assertFalse(death_kind.undrawn(True, "Deadly Mud", "The mud has a deadly drag downwards."))
+        self.assertFalse(death_kind.undrawn(True, "A Lair", ""))
+        self.assertFalse(death_kind.undrawn(False, "", ""))
+
+    def test_the_rows_the_game_answers_alike(self):
+        with open(os.path.join(os.path.dirname(__file__), "data", "undrawn_rooms.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        for name, description, fall, undrawn in rows:
+            self.assertEqual((death_kind.is_fall(name, description), death_kind.undrawn(True, name, description)), (fall, undrawn), name)
+
+    def test_a_drawn_deathtrap_is_no_drop_and_its_side_is_open(self):
+        mm = {1: {"exs": {"n": [9]}, "xf": {"n": set()}, "load": [], "name": "A Path", "desc": ""},
+              9: {"exs": {}, "xf": {}, "load": ["DEATHTRAP"], "name": "Deadly Mud", "desc": "The mud drags you downwards."}}
+        self.assertEqual(side_facts.death_facts(mm[1], mm), {})
+        self.assertEqual(side_facts.death_sides(mm[1], mm), set())
+        self.assertEqual(side_facts.walked_sides(mm[1], mm), {"n"})
+
     def test_walk_kind(self):
         trap = lambda t: t == "9"
         self.assertEqual(exit_rule.walk_kind([], ["9"], trap), "death")
@@ -78,6 +105,11 @@ class Falls(unittest.TestCase):
         self.assertEqual((g["kind"], g["depth"]), ("drop", falls.DROP_DEPTH["drop"]))
         cliff = dict(canyon(), **{"10": room(0, 1, "At the Bottom of the Cliff", desc="you fall")})
         self.assertEqual(falls.fall_groups(cliff, ["10"])[0]["kind"], "cliff")
+
+    def test_a_room_named_above_the_chasm_is_not_its_floor(self):
+        rooms = canyon()
+        rooms["12"] = room(2, 1, "Spur above the Canyon")
+        self.assertEqual(falls.fall_groups(rooms, ["10", "11"])[0]["below"], ["20"])
 
     def test_the_story_stands_the_trail_over_the_floor(self):
         rooms = canyon()

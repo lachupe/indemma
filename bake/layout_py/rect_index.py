@@ -335,7 +335,7 @@ def stands_at(layout, frame, level, at, except_, masses):
     cell = Vector3i(math.floor(at[0] / grid.CELL_UNITS + 0.5), math.floor(-at[2] / grid.CELL_UNITS + 0.5), level)
     point = v32.v2(at[0] / grid.CELL_UNITS, -at[2] / grid.CELL_UNITS)
     for room in map_layout.rooms_at(layout, frame, cell):
-        if str(room) not in except_ and not map_layout.deathtrap(layout, str(room)) \
+        if str(room) not in except_ and not map_layout.undrawn(layout, str(room)) \
                 and v32.has_point(v32.grow(rect_in(layout, str(room), frame), FRONT_CLEAR), point):
             return True
     if cell in masses:

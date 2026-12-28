@@ -441,6 +441,7 @@ static func trial_models(named: Variant) -> Array:
 	return found
 
 const LOOK_KEYS: Dictionary = {"dead": "deep_dead", "young": "young", "young_fir": "young_fir"}
+const SAPLING: String = "tree_young"
 const CLASSIC_LOOKS: Dictionary = {"tree_dead": "dead", "tree_young": "young", "fir_small": "young_fir"}
 static func trial_looks() -> Dictionary:
 	var trial: Dictionary = tree_trial()

@@ -63,6 +63,7 @@ var looks: Dictionary = {}
 var known: Dictionary = {}
 var roofs: Array[Rect2] = []
 var way_lines: Array[WayLine] = []
+var beds: Array[Rect2] = []
 var _cells: Dictionary[Vector2i, Array] = {}
 
 class WayLine:
@@ -226,6 +227,7 @@ func _init(layer_name: String, map: MapLayout, claimed: Dictionary, surface: Obj
 	dial_on = dialled
 	looks = table
 	known = made
+	beds = bare_beds(layout)
 
 func all(rows: Array) -> Array:
 	var out: Array = []
@@ -331,6 +333,8 @@ func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
 	return Vector2(NAN, NAN)
 
 func spot_open(p: Vector2, reach: float, trail: String) -> bool:
+	if beds.any(func(bed: Rect2) -> bool: return bed.grow(reach).has_point(p)):
+		return false
 	return clear_of_ways(p, reach) and dry_round(p, reach) \
 		and not is_nan(ground_at(p, PATH_CLEAR, path_distance(p, west, north, paint, paint_origin, trail), true))
 
@@ -417,7 +421,22 @@ static func scale_basis(piece: String, row: Array, yaw: float, stand: float, hei
 	var foot: float = float(row[CoverPlan.ROW_FOOT]) if piece == "stalks" and row.size() > CoverPlan.ROW_FOOT else height
 	return Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stand * foot, stand * height, stand * foot))
 
+static func bare_beds(layout: MapLayout) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
+		return out
+	for row: Dictionary in layout.ground.land.surface.sockets:
+		if not TypedRead.flag(TypedRead.dict(NatureKit.entry_of(GemStand.piece_of(row)), "gem"), "bare"):
+			continue
+		var centre := Vector2(float(row["centre"][0]), -float(row["centre"][1])) * Grid.SIZE
+		var turned: Rect2 = Transform2D(-deg_to_rad(float(row.get("turn", 0.0))), centre) \
+			* Rect2(-float(row["half"][0]), -float(row["half"][1]), 2.0 * float(row["half"][0]), 2.0 * float(row["half"][1]))
+		out.append(turned)
+	return out
+
 func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = false) -> float:
+	if beds.any(func(bed: Rect2) -> bool: return bed.has_point(p)):
+		return NAN
 	var cell_at: Vector2i = CoverPlan.cell_of(p)
 	if not _cells.has(cell_at):
 		_cells[cell_at] = open_cell(layout, claims, cell_at)

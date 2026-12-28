@@ -20,6 +20,9 @@ class Catalogue:
     def deathtrap(self, rid):
         return False
 
+    def undrawn(self, rid):
+        return False
+
 
 class Overlay:
     def __init__(self, entries):
