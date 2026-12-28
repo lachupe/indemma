@@ -11,6 +11,10 @@ stage: "in-progress"
 branch: "main"
 worktree: "mume3d"
 assignment: {"session": "Live session bugs", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "main", "started": "2026-12-28T01:18:50Z"}
+verification: {"scenario": "a killed animal lies in its own body, also after leaving and coming back"}
+topic_plan: "self"
+fast_check: "containers_smoke,occupant_bodies_smoke"
+deep_check: "none: the smokes drive the real listing and re-entry"
 ---
 
 # FEAT.513 — Corpse models: most creatures have no corpse model
