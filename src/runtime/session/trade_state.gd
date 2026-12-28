@@ -105,6 +105,8 @@ var gate: Callable = Callable()
 ## Whether MMapper said `trade` in its session state, the actions it refused as unsupported
 ## (action -> true), and its `viewer` ("external", "simple", "off", "unknown"; "" before it said).
 var supported: bool = false
+var dialog_markers: bool = false
+var reads: QuietRead
 var unsupported: Dictionary = {}
 var viewer: String = ""
 
@@ -167,7 +169,9 @@ func listen(link: MumeLink) -> void:
 
 ## MMapper.Session.State: whether MMapper trades, and MUME's viewer setting.
 func on_session_state(fields: Dictionary) -> void:
-	var trades: bool = SessionState.of(fields).capability("trade") >= 1
+	var state: SessionState = SessionState.of(fields)
+	var trades: bool = state.capability("trade") >= 1
+	dialog_markers = trades and state.capability("quiet") >= 5
 	if fields.has("viewer"):
 		viewer = str(fields["viewer"])
 	if trades != supported:
@@ -241,6 +245,11 @@ func go(op: Dictionary) -> String:
 	var id: String = str(op["id"])
 	var payload: Dictionary = {"id": id, "action": op["action"]}
 	payload.merge((op["args"] as Dictionary).duplicate(true))
+	payload.erase("bracket")
+	var read_only: bool = op["action"] in PAGED or op["action"] in ["shop.value", "inn.offer"]
+	if dialog_markers and read_only and (reads == null or reads.can_bracket()):
+		payload["bracket"] = true
+		op["bounded_read"] = true
 	var auto_source: String = str(op["source"])
 	var accepted: bool
 	if auto_source.is_empty():
@@ -256,6 +265,8 @@ func go(op: Dictionary) -> String:
 	owed.erase(id)
 	last_refusal = ""
 	sent.append(payload)
+	if payload.has("bracket") and reads != null:
+		reads.note_slots(2)
 	var at: float = now()
 	op["status"] = "sent"
 	op["sent_at"] = at
@@ -354,6 +365,9 @@ func on_operation(fields: Dictionary) -> void:
 		op.erase("unanswered")
 		op.erase("cancelling")
 	op.merge(fields, true)
+	if op.get("bounded_read") == true and op.get("processed") == true and op.get("status") == "done" and op.get("complete") != true:
+		op["status"] = "failed"
+		op["reason"] = "MUME processed the request but the reply was incomplete"
 	op["heard_at"] = now()
 	operations[id] = op
 	if str(op.get("status", "")) == "refused" and is_unsupported(op):
@@ -868,6 +882,7 @@ func clear() -> void:
 	unclear_buy = {}
 	current = ""
 	supported = false
+	dialog_markers = false
 	unsupported.clear()
 	viewer = ""
 	support_changed.emit()

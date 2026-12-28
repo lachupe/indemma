@@ -964,7 +964,46 @@ func check_loot() -> void:
 	check_figure()
 	check_get_all()
 	check_ground_in_fight()
+	check_bounded_containers()
 	state(0)
+
+func check_bounded_containers() -> void:
+	var clock := SessionClock.frozen_at(100000.0)
+	var original: Callable = quiet.clock
+	quiet.clock = clock.seconds
+	quiet.quiet = 5
+	quiet.playing = true
+	quiet.set_process(false)
+	var before: int = link.sent.size()
+	var results: Array[String] = []
+	inventory.operations.completed.connect(func(status: String, _message: String) -> void: results.append(status))
+	check(inventory.look_in(CORPSE_TAB) and quiet.out.get("text") == "examine corpse", "corpse is a bounded examination")
+	var payload: Dictionary = link.frames.back()[1]
+	check(payload.get("container") == true and payload.get("bracket") == true and not payload.has("auto"),
+		"an explicit examination matches a container without becoming a background poll")
+	corpse_listing()
+	check(inventory.operations.active, "the middle listing alone does not release the command")
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine corpse",
+		"processed": true, "complete": true, "status": "done"})
+	check(results == ["observed"] and inventory.model.contents_complete(CORPSE_TAB), "confirmed corpse and final marker end the read")
+	clock.advance(6.0)
+	check(inventory.look_in(CORPSE_TAB, AutoCommands.SOURCE_INVENTORY), "automatic check starts")
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine corpse",
+		"processed": true, "complete": false, "status": "failed"})
+	check(results == ["observed", "unknown"] and not inventory.operations.active and not inventory.model.contents_complete(CORPSE_TAB),
+		"processed without another listing leaves the old rows unconfirmed")
+	check(link.sent.size() == before, "neither read also sent a plain command")
+	clock.advance(6.0)
+	carry([thing("a small pouch"), thing("a small pouch")])
+	check(inventory.look_in("carried|pouch|2") and quiet.out.get("text") == "examine inventory.2.pouch", "second carried pouch")
+	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "carried", "target": "inventory.2.pouch",
+		"listingMode": "separate", "items": [thing("a rope")]})
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out.get("id"), "text": "examine inventory.2.pouch",
+		"processed": true, "complete": true, "status": "done"})
+	check(inventory.model.contents_complete("carried|pouch|2") and results.back() == "observed", "second pouch confirmed")
+	quiet.quiet = 1
+	quiet.clock = original
+	quiet.set_process(true)
 
 ## FIX.921: with nothing worn (MUME's "You are using: Nothing.", an empty Char.Equipment) the window works as with
 ## anything worn: opened where MMapper confirms commands, its refresh asks the equipment, then the inventory, and ends;

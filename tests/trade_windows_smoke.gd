@@ -95,6 +95,32 @@ func last_request() -> Dictionary:
 	var found: Array[Dictionary] = requests()
 	return found[-1] if not found.is_empty() else {}
 
+func check_dialog_boundaries() -> void:
+	var original: QuietRead = trade.reads
+	var clock := SessionClock.frozen_at(100000.0)
+	trade.reads = QuietRead.new()
+	trade.reads.clock = clock.seconds
+	trade.reads.quiet = 5
+	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "quiet": 5})
+	for action: String in ["shop.list", "shop.pieces", "shop.value", "guild.list", "inn.offer", "char.trophies"]:
+		clock.advance(6.0)
+		var id: String = trade.request(action)
+		check(not trade.reads.can_bracket(), "no second pair immediately after " + action)
+		check(not id.is_empty() and last_request().get("bracket") == true, "bounded read: " + action)
+		finish("done", {"processed": true, "complete": false})
+		check(not trade.busy() and trade.operation(id).get("status") == "failed", "incomplete is not success: " + action)
+	for action: String in ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]:
+		var id: String = trade.request(action, {"number": 1, "bracket": true})
+		check(not id.is_empty() and not last_request().has("bracket"), "no markers on " + action)
+		finish("refused")
+	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "quiet": 4})
+	trade.request("shop.list")
+	check(not last_request().has("bracket"), "no marker extension on an older trade connection")
+	finish()
+
+	trade.reads.free()
+	trade.reads = original
+
 func check_guild_room_change() -> void:
 	var guild: Variant = feature.guild
 	feed("MMapper.Map.Position", {"serverId": 1001})
@@ -874,6 +900,7 @@ func bare_explorer() -> void:
 	feature.close_all()
 	probe.queue_free()
 
+	check_dialog_boundaries()
 	# -- The stubs and the link going away --
 	feed("MMapper.Char.Skills", {"sessionsLeft": 3, "rows": [{"name": "Swim", "knowledge": "Good"}]})
 	check(trade.skills.get("sessions_left") == 3.0, "Char.Skills reaches its stub")

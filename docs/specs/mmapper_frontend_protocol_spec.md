@@ -4656,6 +4656,16 @@ A character-select screen subscribes to `MMapper.Account`, sends `list` itself w
 
 Added 2026-10-02 (indemma-libs: `mumetext/QuietCapture.*`, `mumeproto/CommandRunner.*`).
 
+**Dialog boundaries (FEAT.868).** With `quiet` 5, `bracket: true` also covers quiet `examine <target>`,
+`show <number>`, `prac`, `stat` and `score`. Use `container: true` on a bounded examination to require a
+complete container listing for that exact target. On trade requests the read actions are `shop.list`,
+`shop.pieces`, `shop.value`, `guild.list`, `inn.offer` and `char.trophies`. Each pair has a five-second
+deadline and costs two of three instant slots per five seconds. Count stat itself as a third slot.
+The verified closing marker confirms processing (`processed`). Only a recognized whole answer confirms
+success (`complete`). A failed or interrupted read never authorizes replaying a transfer or purchase.
+Use ordinary reads on older connections and when the pair cannot safely start. A requested bounded
+container read can be refused before sending if the core is busy or its marker allowance is exhausted.
+
 Some things MUME says only in answer to a command: the practice table (`prac`), the figures of
 `stat` and `info`. A frontend that wants them without the player asking sends the command as a
 **quiet command**: MMapper sends the line to MUME itself, answers MUME's pager until the reply is
