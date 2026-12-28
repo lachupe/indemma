@@ -11,12 +11,12 @@ verification: {"scenario": "Each way shows what it leads to: land and sky for a 
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-review: {"reviewer": "indemma-reviewer-medium (fresh agent)", "model": "opus", "day": "2026-12-28", "sha": "e307059c8771", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "A part, the ticket stays open: 100838 east, 112397 east and the ways up of 111353, 123219, 111942, 123225, 60850 are closed by the baked shell; 17395 east dark band (looks like FIX.2003); 37442 north; deathtrap ways of FIX.1756 and a picture per group", "source": "<storage>/bugfix-1226/1909-rest-review.md", "topic": {}, "recorded_by": "10f7a42d-e84c-480f-badb-09d29d66b32d"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 stage: "handed-over"
 branch: "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b", "started": "2026-12-28T04:14:18Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+review: {"reviewer": "fresh Opus subagent (join review)", "model": "opus", "day": "2026-12-28", "sha": "3f25bb513667", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "Part: 100838 e, 112397 e and the ways up of 111353 123219 111942 123225 60850 (baked rock), 17395 e, 37442 n, deathtrap ways, a picture per group", "source": "storage/bugfix-1226/1909-join-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
@@ -169,3 +169,15 @@ tools/frame_cost_probe.gd, warm-up off, rented machine, row base, FIX.1909 @ 230
 ## Left after e307059c87 (part)
 
 Bake: the cave shell's rock closes 100838 east, 112397 east and the ways up of 111353, 123219, 111942, 123225, 60850 (bake/cave_shell/rooms.py end_of). Client: 37442 north not fully closed; 17395 east dark band, looks like FIX.2003; deathtrap ways and a picture per group not done. Latent, no room known: shell_ends_open() calls every same-frame shell way closed, a deathtrap right across would show sky. Old wall gaps at 9204 east and 4599 now show blue instead of black. Evidence: storage/bugfix-1226/1909-rest-*.
+
+## Independent review 2026-12-28 · 3f25bb513667 · fresh Opus subagent (join review)
+
+- reviewer: fresh Opus subagent (join review)
+- model: opus
+- day: 2026-12-28
+- sha: 3f25bb513667
+- verdict: land
+- check: outdoor_ways_rule_smoke, face_opening_smoke
+- remaining: Part: 100838 e, 112397 e and the ways up of 111353 123219 111942 123225 60850 (baked rock), 17395 e, 37442 n, deathtrap ways, a picture per group
+- source: storage/bugfix-1226/1909-join-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
