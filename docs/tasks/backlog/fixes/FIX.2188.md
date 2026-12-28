@@ -10,11 +10,12 @@ verification: {"visual": "The path between sarcophagi in 23 stays free and the s
 topic_plan: "self"
 fast_check: "overlay_source_smoke"
 deep_check: "Inspect 23 and 119194 on the new world"
-implementers: ["01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb"]
 stage: "handed-over"
 branch: "fix/dwarf-tombs-1228"
 worktree: "mume3d-dwarf-tombs-1228"
 assignment: {"session": "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb", "name": "01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb", "machine": "archalpha", "worktree": "mume3d-dwarf-tombs-1228", "branch": "fix/dwarf-tombs-1228", "started": "2026-12-28T15:36:12Z"}
+implementers: ["01a2bd48-df4b-7fb3-8eb3-564aab5d3bcb"]
+review: {"reviewer": "codex-tomb-review", "model": "Codex high", "day": "2026-12-28", "sha": "14057ea8aa69", "verdict": "land", "check": ["overlay_source_smoke"], "source": "storage/ered1228/tomb-review.md. Room 23 paired coffins only, forgotten tomb unchanged.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FIX.2188 — Clear the living dwarven burial aisles and place sealed sarcophagi with votive lamps
@@ -42,3 +43,14 @@ The living city’s burial room contains no recorded skeletons. Its reading asks
 ## Handoff / resume
 
 Verify the two rooms on the next bake.
+
+## Independent review 2026-12-28 · 14057ea8aa69 · codex-tomb-review
+
+- reviewer: codex-tomb-review
+- model: Codex high
+- day: 2026-12-28
+- sha: 14057ea8aa69
+- verdict: land
+- check: overlay_source_smoke
+- source: storage/ered1228/tomb-review.md. Room 23 paired coffins only, forgotten tomb unchanged.
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
