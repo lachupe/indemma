@@ -62,7 +62,7 @@ from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
 from bake.side_pieces import city_fillers
 from bake.side_pieces import side_bodies as sb
-from bake.side_pieces import side_city as sc_city, city_ring
+from bake.side_pieces import side_city as sc_city, city_ring, inner_lining
 from bake.side_pieces import side_compose as sc
 from bake.side_plan import side_record as sr
 from bake.side_pieces.side_kits import leaf_row, leaf_way
@@ -1503,7 +1503,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     for key in opened:
         rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
     city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)
-    counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
+    inner_lining.lay(c, first, rows, whole); counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
     c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]
@@ -2516,7 +2516,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     flat = flat_of(out_dir, edges)
     from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
-    world["open_world"], world["kit_ways"] = True, sk.named_ways()
+    world["open_world"], world["kit_ways"], world["shell_rooms"] = True, sk.named_ways(), frozenset((shell or {}).get("rooms") or ())
     from bake.side_pieces import side_variants
     world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
     side_hand.check_housed_rooms(world["places"]["housed"], set(world["rooms"]) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]})
