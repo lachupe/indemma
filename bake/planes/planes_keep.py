@@ -133,6 +133,7 @@ TILE_READS = {
     "pc.aprons": WHOLE,
     "pc.hold": ROOM,
     "pc.rock_edges": ROOM,
+    "pc.level_floor": ROOM,
     "pc.side_facts": ROOM,
     "pc.land_shapes": ROOM,
     "pc.waded": ROOM,

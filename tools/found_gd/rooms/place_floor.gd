@@ -10,9 +10,9 @@ const LAND_NAMES: Dictionary = {"mountains?": "MOUNTAINS", "peaks?": "MOUNTAINS"
 	"valley": "HILLS", "forest": "FOREST", "woods?": "FOREST", "meadows?": "FIELD", "fields?": "FIELD", "grass": "FIELD"}
 
 static func terrain_of(catalogue: MapCatalogue, id: String, fallback: String = "FIELD") -> String:
-	if catalogue.rock_floors.has(id):
-		return ROCK_FLOOR
 	var own: String = catalogue.field(id, "terrain", fallback)
+	if catalogue.rock_floors.has(id) and (not own in Vocab.terrain("water_and_under") or not natural_terrain(catalogue, id).is_empty()):
+		return ROCK_FLOOR
 	if own != "INDOORS" and own != CITY and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = natural_terrain(catalogue, id)

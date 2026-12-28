@@ -76,7 +76,7 @@ static func water_level(layout: MapLayout, id: String) -> bool:
 
 static func level_floor(layout: MapLayout, id: String) -> bool:
 	return layout.has_land() and layout.frame_of(id) == MapLayout.WORLD and layout.built_or_dug(id) \
-		and absf(layout.ground.raise_of(id)) <= SAME and not layout.deathtrap(id)
+		and absf(layout.ground.raise_of(id)) <= SAME and not layout.undrawn(id)
 
 static func joined_across(catalogue: MapCatalogue, id: String, side: int, other: String) -> bool:
 	return other in catalogue.room_table.leads(id, Grid.SIDES[side]) \

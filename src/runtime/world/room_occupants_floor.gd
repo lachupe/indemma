@@ -1,6 +1,8 @@
 class_name RoomOccupantsFloor
 extends RefCounted
 
+const NATIVE_ENV: String = "INDEMMA_NATIVE_CROWD"
+
 # The floor the room's people stand on: which points of it are free and seen, the centres of the groups, and the
 # lattice the spots are taken from. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is
 # handed.
@@ -92,7 +94,7 @@ static func bearing_of(occ: RoomOccupants, point: Vector3) -> float:
 	return towards.dot(right)
 
 static func floor_spots(occ: RoomOccupants) -> PackedVector3Array:
-	return seen_spots(occ, floor_lattice(occ))
+	return seen_spots(occ, FloorPass.new(occ, floor_lattice(occ)))
 
 static func floor_inner(occ: RoomOccupants) -> Rect2:
 	var s: float = occ.unit()
@@ -144,11 +146,10 @@ static func floor_lattice(occ: RoomOccupants) -> Array[Vector3]:
 			x += pitch
 	return found
 
-static func seen_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVector3Array:
+static func seen_spots(occ: RoomOccupants, floor_pass: FloorPass) -> PackedVector3Array:
 	var found: Array[Vector3] = []
 	var spill: Array[Vector3] = []
-	var floor_pass := FloorPass.new(occ)
-	for point: Vector3 in lattice:
+	for point: Vector3 in floor_pass.points:
 		if seen(occ, point) and clear_floor(occ, point, floor_pass) and in_stage(occ, point):
 			if floor_pass.view == null or FigureFloor.in_middle(floor_pass.view, floor_pass.to_view * point):
 				found.append(point)
@@ -165,14 +166,13 @@ static func area_of(occ: RoomOccupants) -> ActiveArea:
 	var view: MapRoomView = occ.ground_view
 	return RoomArea.of(view) if view != null and is_instance_valid(view) and view.is_inside_tree() else null
 
-static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVector3Array:
+static func spare_spots(occ: RoomOccupants, floor_pass: FloorPass) -> PackedVector3Array:
 	var s: float = occ.unit()
 	var axis: Vector3 = occ.look if occ.eyes else occ.viewer_facing
 	var whole_floor: bool = occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
 	var found: Array[Vector3] = []
 	var out_of_sight: Dictionary[Vector3, bool] = {}
-	var floor_pass := FloorPass.new(occ)
-	for point: Vector3 in lattice:
+	for point: Vector3 in floor_pass.points:
 		var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 		var distance: float = towards.length()
 		if distance < RoomSpots.KEEPER_NEAREST * s or seen(occ, point):
@@ -261,14 +261,38 @@ static func in_map_frame(occ: RoomOccupants, towards: Vector3) -> bool:
 		and along >= -RoomOccupants.MAP_FRAME_NEAR * s
 
 class FloorPass:
+	var points: Array[Vector3]
+	var obstacles: Array[Vector3]
+	var filtered: bool = false
 	var doors: Array[Vector3]
 	var view: MapRoomView
 	var to_view: Transform3D
 
-	func _init(occ: RoomOccupants) -> void:
+	func _init(occ: RoomOccupants, candidates: Array[Vector3] = []) -> void:
+		points = candidates
+		obstacles = occ.obstacles
 		doors = RoomOccupantsFloor.door_points(occ)
 		view = RoomOccupantsFloor.built_view(occ)
 		to_view = view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY
+
+		if points.is_empty() or (obstacles.is_empty() and doors.is_empty()):
+			return
+		if OS.get_environment(RoomOccupantsFloor.NATIVE_ENV).to_lower() in ["0", "off", "false", "no"]:
+			return
+		var body: Object = BandBodies.native_if_wanted()
+		if body == null or not body.has_method(&"crowd_clearance"):
+			return
+		var filter_points := Callable(body, &"crowd_clearance")
+		var result: Variant = filter_points.call(PackedVector3Array(points), PackedVector3Array(obstacles),
+			PackedVector3Array(doors), RoomOccupantsFloor.body_radius(occ), PropSlots.MARGIN, FigureFloor.DOOR_CLEARANCE * occ.unit())
+		if not result is PackedVector3Array:
+			return
+		var cleared: PackedVector3Array = result
+		points = []
+		points.assign(Array(cleared))
+		obstacles = []
+		doors = []
+		filtered = true
 
 static func door_points(occ: RoomOccupants) -> Array[Vector3]:
 	var doors: Array[Vector3] = []
@@ -286,7 +310,7 @@ static func clear_floor(occ: RoomOccupants, point: Vector3, floor_pass: FloorPas
 		if spot is Vector3 and RoomOccupants.flat_distance(point, spot) < RoomOccupants.ROLE_CLEARANCE * s:
 			return false
 	if floor_pass != null:
-		return FigureFloor.allows(floor_pass.view, point, body_radius(occ), occ.obstacles, floor_pass.doors, floor_pass.to_view, true, s)
+		return FigureFloor.allows(floor_pass.view, point, body_radius(occ), floor_pass.obstacles, floor_pass.doors, floor_pass.to_view, true, s)
 	var view: MapRoomView = built_view(occ)
 	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, door_points(occ),
 		view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY, true, s)

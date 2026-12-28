@@ -467,11 +467,9 @@ JOIN_ARGS_FILE = "join_args.pkl"
 JOIN_RUN_ARGS = ("store",)
 
 
-def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, people, keep=None, levels=None):
-    """What the stage gives planes_join.join_tiles() beside the modules and the held folder, by parameter name: the one definition, for
-    the call and for a join case (write_join_case()). JOIN_RUN_ARGS are this run's store, no part of a case."""
+def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, people, keep=None, levels=None, spaces=None):
     return {"waded": waded, "descs": descs, "rooms_seen": rooms_seen, "reaches_before": reaches_before, "door_list": door_list,
-            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces, "people": people, "levels": levels,
+            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces, "people": people, "levels": levels, "spaces": spaces,
             "store": (keep or {}).get("store")}
 
 
@@ -581,6 +579,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hold_decks(pc, hdoc.get("fixed") or {}, aloft_deck.exits_of(mapxml.rooms_of(map_path)))
     # the hand's edges of word-rocks (land_hand.json `rock_edges`: 101929's south sheer, north climbable)
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
+    from bake.inputs.hand_readers import read_land_extras
+    pc.level_floor.update(read_land_extras()["level_floor"])
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
         from bake.side_plan import side_facts
@@ -651,7 +651,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
                                                       hill_faces=hill_faces, canyon_walls=canyon_walls,
-                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or ()))
+                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or (),
+                                                      level_floor=pc.level_floor))
     planes_rep = solved["report"]
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
@@ -821,10 +822,12 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake.edges.door_sites import doors_of
     from bake.people import people_pieces
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
+    from bake.shared import found_layer
     from bake.sockets import gem_fronts
-    gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
+    gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))
+    found_spaces = (found_layer.load().get("bake") or {}).get("spaces") or {}
     joining = join_args(pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, getattr(sb.ctx.fork_context(), "falls", None) or [], map_path,
-                        held_faces, people_pieces.stored_ids(store_paths.bake_store()), keep, solved["levels"])
+                        held_faces, people_pieces.stored_ids(store_paths.bake_store()), keep, solved["levels"], found_spaces)
     if join_case:
         say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
     report["joined"] = planes_join.join_tiles(pf, sb, folder, **joining)

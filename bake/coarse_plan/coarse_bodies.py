@@ -558,8 +558,8 @@ def rooms_near(world, me, reach):
 
 def clear_of(world, rid, cells, skirt=SKIRT, own=()):
     """What a coarse strip from room `rid` keeps clear (cell offsets from the room, y north): `avoid` rects (x0, y0, x1, y1) -- every mapped room of the same
-    storey within the strip's reach with its plate and SKIRT, and the gap of every exit side (EXIT_GAP wide, EXIT_GAP_DEEP out from the room's middle) --
-    and `caps` (dx, dy, floor): the rooms near which the crest stands at most RAISE[1] over their floor."""
+    storey within the strip's reach with its plate and SKIRT, and the gap of every exit side whose next cell holds no mapped room of that storey
+    (EXIT_GAP wide, EXIT_GAP_DEEP out from the room's middle) -- and `caps` (dx, dy, floor): the rooms near which the crest stands at most RAISE[1] over their floor."""
     rooms = world["rooms"]
     me = rooms[rid]
     reach = cells + 2.0 + EXIT_GAP_DEEP
@@ -574,16 +574,19 @@ def clear_of(world, rid, cells, skirt=SKIRT, own=()):
         if o.get("floor") is not None:
             caps.append((dx, dy, round(float(o["floor"]), 2)))
         for side, (sx, sy) in SIDES.items():
-            if (oid, side) in world.get("exits", ()):
-                w = EXIT_GAP / 2.0
-                far = EXIT_GAP_DEEP
-                x0, x1 = (dx - far, dx) if sx < 0 else (dx, dx + far) if sx > 0 else (dx - w, dx + w)
-                y0, y1 = (dy - far, dy) if sy < 0 else (dy, dy + far) if sy > 0 else (dy - w, dy + w)
-                if sx:
-                    y0, y1 = dy - w, dy + w
-                if sy:
-                    x0, x1 = dx - w, dx + w
-                avoid.append((x0, y0, x1, y1))
+            if (oid, side) not in world.get("exits", ()):
+                continue
+            if any(rooms[n]["z"] == o["z"] for n in world["at_cell"].get((o["x"] + sx, o["y"] + sy), ())):
+                continue
+            w = EXIT_GAP / 2.0
+            far = EXIT_GAP_DEEP
+            x0, x1 = (dx - far, dx) if sx < 0 else (dx, dx + far) if sx > 0 else (dx - w, dx + w)
+            y0, y1 = (dy - far, dy) if sy < 0 else (dy, dy + far) if sy > 0 else (dy - w, dy + w)
+            if sx:
+                y0, y1 = dy - w, dy + w
+            if sy:
+                x0, x1 = dx - w, dx + w
+            avoid.append((x0, y0, x1, y1))
     return avoid, caps
 
 
@@ -639,15 +642,15 @@ def land_records(world, kind, cid, served, behind):
 
 
 def join_crests(ridges, rooms):
-    """A border ridge's strips share the crest where they meet: `across` {room: [crest of the strip a cell to the right of the way across, crest of the one
+    """Unmapped land body strips share the crest where they meet: `across` {room: [crest of the strip a cell to the right of the way across, crest of the one
     to the left]} (the strip's own crest where none stands there). The strip next door is the one beside it, or else one cell along either way (a bend)."""
     held = {}
     for rec in ridges:
-        if rec.get("border"):
+        if "lengths" in rec:
             for rid, crest in rec["crests"].items():
                 held[(rec["toward"], rooms[rid]["x"], rooms[rid]["y"], rooms[rid]["z"])] = crest
     for rec in ridges:
-        if not rec.get("border"):
+        if "lengths" not in rec:
             continue
         ex, ny = round(math.cos(math.radians(rec["toward"]))), round(math.sin(math.radians(rec["toward"])))
         rec["across"] = {}

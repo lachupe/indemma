@@ -4,7 +4,7 @@
 A piece whose foot lies in a dip under the floor rises by the dip as well, at most FALL; where the land along the line mostly falls further than
 that, the side is a drop (FIX.1350) and the course is measured from its own foot. Openings keep their width: nothing here widens or moves a piece.
 
-On open land (every room of the side OPEN_LAND, no drop) a course stays a field's course, not a tower:
+On open land (every room of the side OPEN_LAND, no drop, not a roof over a room) a course stays a field's course, not a tower:
   OPEN_MOST     no piece tops out higher than that over its own foot, but trees, a forest's edge and rock faces (FREE_KINDS)
   UNNAMED_MOST  a LOW_WALLS course neither the words, the place nor a hand names (NAMED_BY) stays that low on a side without an exit, and a row of
                 SCREEN stands behind it and closes the side
@@ -18,6 +18,7 @@ import random
 import numpy as np
 
 from bake.shared import course_heights
+from bake.side_pieces import battlements as bl
 from bake.side_pieces import gap_rule, way_clear
 
 FALL = 1.5
@@ -61,12 +62,11 @@ def falls(g, ground, floor, k=1.0):
 
 
 def look_of(world, e, rec, g, ground, terrains, k=1.0):
-    """What the limits read of a side (Geo.look): whether it runs through open land, whether no exit crosses it, and the kinds of its record named
-    for it. `terrains`: the terrain of each room of the side."""
     floor = floor_of(world, e)
     course = rec.get("blocker") or (rec.get("enclosure") or {}).get("kind")
     by = rec.get("by") or (rec.get("enclosure") or {}).get("by")
-    return {"open": bool(terrains) and all(t in OPEN_LAND for t in terrains) and not (floor is not None and falls(g, ground, floor, k)),
+    aloft = all(bl.roof_room(world, e[f]) for f in ("a", "b") if (e or {}).get(f)) and bool(e)
+    return {"open": not aloft and bool(terrains) and all(t in OPEN_LAND for t in terrains) and not (floor is not None and falls(g, ground, floor, k)),
             "shut": "entrance" not in rec and (e or {}).get("kind") in ("closed", "void"),
             "named": [course] if course and by in NAMED_BY else []}
 

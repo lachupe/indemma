@@ -11,19 +11,16 @@ var plan: DressingPlan = null
 var feature_plan: DressingPlan = null
 var marks: Dictionary = {}
 var row: int = -1
-var packed_plan: bool = false
+var ready: ReadyDressing = null
 var key: Array = []
-var looks: Dictionary = {}
 
 func deferrable(_plans: RoomPlans) -> bool:
 	return row < 0 or not RoomFill.of(catalogue).dressing_ready(row, key)
 
 func compute(_frozen: bool) -> void:
-	var ready: ReadyDressing = RoomFill.of(catalogue).dressing(row, key, catalogue) if row >= 0 else null
-	packed_plan = ready != null
+	ready = RoomFill.of(catalogue).dressing(row, key, catalogue) if row >= 0 else null
 	if ready != null:
 		site.on_dial = ready.on_dial
-		looks = ready.looks
 		marks = ready.marks
 		feature_plan = ready.features if features_on else null
 		plan = ready.own
@@ -50,8 +47,9 @@ func budget() -> StringName:
 func lay(view: MapRoomView, _shift: int) -> int:
 	var tone: RoomTone = RoomTone.of_view(view)
 	FrameBudget.begin(&"dress.lay.mesh")
-	var own_looks: Array = looks.get(DressingStore.OWN, []) if not looks.is_empty() else DressingJob.looks_of(plan, tone, site.deep or site.canopy_tier != Canopy.NONE, ground_tint)
-	var feature_looks: Array = [] if feature_plan == null else looks.get(DressingStore.FEATURES, []) if not looks.is_empty() else DressingJob.looks_of(feature_plan, tone, false, ground_tint)
+	var prepared: bool = ready != null and not ready.looks.is_empty()
+	var own_looks: Array = ready.looks[DressingStore.OWN] if prepared else DressingJob.looks_of(plan, tone, site.deep or site.canopy_tier != Canopy.NONE, ground_tint)
+	var feature_looks: Array = [] if feature_plan == null else ready.looks[DressingStore.FEATURES] if prepared else DressingJob.looks_of(feature_plan, tone, false, ground_tint)
 	FrameBudget.end(&"dress.lay.mesh")
 	for k: int in plan.rows.size():
 		lay_rows(view, plan.rows[k], own_looks[k], "Terrain_", site.on_dial)
@@ -119,7 +117,7 @@ func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String
 	instances.instance_count = count
 	var laid: PackedFloat32Array = rows.laid if count == rows.count else rows.laid.slice(0, count * rows.stride)
 	if count > 0:
-		if packed_plan and view.surfaced and prefix == "Terrain_" and NatureKit.is_plant(kind, site.light):
+		if ready != null and view.surfaced and prefix == "Terrain_" and NatureKit.is_plant(kind, site.light):
 			laid = laid.duplicate()
 			var layout: MapLayout = catalogue.layout
 			var ground: Callable = LandPoints.ground_through(layout, Vector3i.ZERO, RectIndex.room_transform(layout, view.id))
