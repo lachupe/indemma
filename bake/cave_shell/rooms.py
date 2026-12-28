@@ -150,10 +150,10 @@ def _looks_at(source):
         return {k: fact["look_sky"] for k, fact in json.load(handle)["rooms"].items() if not fact["undrawn"]}
 
 
-def look_skies(edges_path, ways=None):
+def look_skies(edges_path, ways_store=None):
     """{room id: its look_sky} of every drawn room, the sky the game asks of a room (BakedRooms.look_sky()): the baked room facts of the store the way records come
     from (records_source()), else of the rooms file beside the edge table; empty where there are none."""
-    source = records_source(edges_path, ways)
+    source = records_source(edges_path, ways_store)
     return _looks_at(source if isinstance(source, tuple) else os.path.join(os.path.dirname(source), "rooms.json.gz"))
 
 

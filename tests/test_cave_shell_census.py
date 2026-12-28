@@ -264,11 +264,12 @@ class Openings(unittest.TestCase):
 
     def test_the_open_end_of_a_way_up_is_no_seam_of_the_way_down_beside_it(self):
         """A room with a way down next to its way up to open land (111549): the way up's open end is counted against neither."""
-        from bake.cave_shell import step, ways
         from test_cave_shell_ways import cave_of, record
+
+        from bake.cave_shell import step, ways
         spots = {("1", "up"): record("up", "ladder", at=(1.5, 3.0)), ("1", "down"): record("down", "hole", at=(-1.5, 3.0))}
         p = cave_of(spots)
-        for k, spot in spots.items():
+        for spot in spots.values():
             spot.update(far="9", hidden=False)
         p.open_land = frozenset({"9"})
         ways.seat({0: StoreyField(p, 0)}, p)

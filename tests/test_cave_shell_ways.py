@@ -87,6 +87,12 @@ def ceiling_over(parts, x, z):
     return best
 
 
+def batches_over(batches, x, z):
+    """The packed batches but the floors that cover plan point (x east, z south)."""
+    return [batch for batch, (v, _n, tri) in batches.items() if batch not in packing.FLOOR_BATCHES
+            and ceiling_over({"ceiling": (v, None, tri)}, x, z) is not None]
+
+
 def ground_over(parts, x, z):
     """The highest face of the ground, the rock's rim or its top over plan point (x east, z south), None where none covers it."""
     best = None
@@ -386,10 +392,9 @@ class Cut(unittest.TestCase):
             self.assertNotIn("lid", parts, kind)
             self.assertEqual([len(e) for e in mesh.loose_edges(f, parts)], [0, 0], kind)
             e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
-            open_, over = packing.one_block(parts), lambda batches: [b for b, (v, _n, tri) in batches.items() if b not in packing.FLOOR_BATCHES
-                                                                     and ceiling_over({"ceiling": (v, None, tri)}, e, -n) is not None]
-            self.assertEqual(over(open_), [], kind)
-            self.assertEqual(over(dark), [packing.BATCHES["lid"]], kind + ": into the rock the lid stays")
+            open_ = packing.one_block(parts)
+            self.assertEqual(batches_over(open_, e, -n), [], kind)
+            self.assertEqual(batches_over(dark, e, -n), [packing.BATCHES["lid"]], kind + ": into the rock the lid stays")
             self.assertEqual(sum(len(t) for tiles in packing.tiles_of(parts).values() for _v, _n, t in tiles.values()),
                              sum(len(t) for _v, _n, t in open_.values()), kind)
         p = cave("down", "ladder")
@@ -410,6 +415,7 @@ class Cut(unittest.TestCase):
         import gzip
         import json
         import tempfile
+
         from bake.shared.store import Store
         with tempfile.TemporaryDirectory() as folder:
             edges, pieces = os.path.join(folder, "edges.json.gz"), os.path.join(folder, "pieces.sqlite")
