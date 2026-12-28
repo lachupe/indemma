@@ -12,36 +12,31 @@ verification: {}
 # PERF.292 — Adapt texture residency to the active GPU and share headroom across categories
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-28
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Let's go ahead with adaptive VRAM budgets based on the actual card and available memory, with flexible budgets per category. Please align with the other session and keep visible characters at Medium.
+
+I guess we need to know what the max required ram for some categories is? Or we just really dynamically adapt?
+
+Also, will it work well with the embedded cards?
+What if we have 16gb and embedded card? We need to balance ram as well then?
+32 gb total and 10 gb free? etc
+
+Depends on PERF.278. Keep ADR 0469 preload and ADR 0573 character priority. Fact model.texture_stream.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Scale the target with active card capacity and current headroom. Fall back safely on missing readings. Let scenery borrow unused space and yield to visible Medium characters and growing buffer and render allocations.
+- On integrated systems use available host RAM and protect the room cache low water mark. Exercise 16 GiB and 32 GiB with 10 GiB available. Keep CPU images for restoration without late model reads.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check texture_stream_smoke and rendered Mobile measurements with active budget and actor detail. Compare constrained and recovered memory. Actual 4 GB and integrated hardware remain required for a hardware support claim.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use live demand and headroom for categories, with measured peaks to verify. No change to preset caps, geometry or room cache eviction.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Separate follow-up to perf/278-texture-land.
