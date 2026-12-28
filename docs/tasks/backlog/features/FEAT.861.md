@@ -34,3 +34,7 @@ Census and adapt outlying elven places outside the three existing kit towns, Alk
 ## Validation
 
 Compare room assignments and kit plans, then inspect representative rooms in the next baked world.
+
+## Note 2026-12-28
+
+Elven places census and checks in storage/topics/elven-1228/outlying.md. Rural exteriors, 7 fitted rooms, 23 additional roofs, 13 weathered village covers and 6 Havens joined ridge variants. All 4,747 profiles fit after review. Preserve Lórien's specialist talans, carved pavilion 119481 and thatched workshop 21932. Check their custom artwork in future. Specialist exteriors delegated separately under FEAT.863. The cellar at 110628 and pasture fence portal stay. Earlier village trial rooms reproduce 13/13 original covers before the change. Regenerate on next combined baked world.
