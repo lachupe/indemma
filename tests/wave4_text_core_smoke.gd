@@ -162,6 +162,39 @@ func check_reader_state() -> void:
 	check(str(green_doc.get("ansi", "")).contains("\u001b[32m") and str(green_doc.get("body", "")) == "Green patrol report\nSecond line.",
 		"reader preserves raw ANSI escapes while keeping plain body text clean")
 
+	reader.global_unread["news"] = 3
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n403 : Made-up roads (Elrond)\n402 : Made-up bridges (Manwe)\n401 : Made-up rivers (Varda)\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 3 and reader.posts_for("global", "news").all(func(row: Dictionary) -> bool: return bool(row["unread"])),
+		"every post of MUME's own unread list is unread, without a star too: %s" % [reader.posts_for("global", "news")])
+	reader.note_command("news 402")
+	reader.feed_terminal("Message 402 : Made-up bridges (Manwe)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 2 and bool(reader.posts_for("global", "news")[1]["seen"])
+		and bool(reader.posts_for("global", "news")[0]["unread"]) and bool(reader.posts_for("global", "news")[2]["unread"]),
+		"reading a post without a star takes it, and only it, off the unread count")
+	reader.note_command("news 402")
+	reader.feed_terminal("Message 402 : Made-up bridges (Manwe)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 2, "reading the same post again does not count twice")
+	reader.note_command("news next")
+	reader.feed_terminal("Message 401 : Made-up rivers (Varda)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[2]["seen"])
+		and int(reader.docs_for("global", "news")[0]["post_number"]) == 401,
+		"Next unread marks the post MUME answered with")
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n403 : Made-up roads (Elrond)\n402 : Made-up bridges (Manwe)\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and bool(reader.posts_for("global", "news")[0]["unread"])
+		and not bool(reader.posts_for("global", "news")[1]["unread"]),
+		"the recent list still knows which posts are unread")
+	reader.note_command("news 403")
+	reader.feed_terminal("Message 403 : Made-up roads (Elrond)\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0, "a post read from the recent list leaves the unread count")
+
+	reader.global_unread["news"] = 5
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n503 : Made-up one (Elrond)\n502 : Made-up two (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	check(reader.pager_active and int(reader.global_unread["news"]) == 5, "half an unread list does not lower the count")
+	reader.note_command("q")
+
 	reader.global_unread["news"] = 1
 	reader.note_command("news next")
 	reader.feed_terminal("Next post body.\no HP:Fine>", true)
