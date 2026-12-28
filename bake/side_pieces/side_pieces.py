@@ -2225,6 +2225,22 @@ def reliefs_in(store_path):
     return {rid: list(baked_layout.plain(row).get("rl") or ()) for rid, row in held.items()}
 
 
+def line_backs(rooms, rows):
+    stands = {}
+    for key, row in sorted(rows.items()):
+        for f, face in sorted((row.get("faces") or {}).items()):
+            rid, side = str(face.get("room", "")), face.get("dir")
+            if face.get("frame") == "world" and side in pw.SIDES and rid in rooms:
+                stands.setdefault((pw.stretch_of(rooms, {"a": rid, "dir_a": side}), rooms[rid]["z"]), []).append((key, f))
+    backs = {}
+    for faces in stands.values():
+        for key, f in faces:
+            for other, g in faces:
+                if other != key:
+                    backs.setdefault(key, {})[f] = [other, g]
+    return backs
+
+
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset(), laid=None, take=None):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
@@ -2511,6 +2527,9 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
                                                                     model_doors.Faces(table, gem_doors), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
                                                                     plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
                                                                     shell_take(set((shell or {}).get("rooms") or ()), told))
+    for key, back in line_backs(world["rooms"], world["way_sides"]).items():
+        if key in result["face_walls"]:
+            result["face_walls"][key]["back"] = back
     result["seat_unlaid"] = unlaid
     result["rock_unlaid"] = sorted(e["key"] for e in table["edges"] if (f := bf.fronts_of([e])) and f[0]["piece"] == bf.ROCK_DOOR and not bf.rock_laid(e, world["building_laid"]))
     result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])

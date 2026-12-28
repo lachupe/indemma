@@ -418,7 +418,7 @@ STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
-SEAT_LINE, SEAT_OPEN, SEAT_FRONT = "line", "open", "front"
+SEAT_LINE, SEAT_OPEN, SEAT_FRONT, SEAT_BEHIND = "line", "open", "front", "behind"
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
 OWN_STANDING = UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
@@ -555,10 +555,41 @@ def hung_ok(hung, faces):
         and all(math.isfinite(stand["out"]) and math.isfinite(stand["foot"]) and isinstance(stand["turned"], bool) for stand in hung["stands"].values())
 
 
+def line_gate(row, f):
+    faces, leaf = row["faces"], row["leaf"]
+    look = dict(leaf, **(leaf.get("per_face") or {}).get(f, {}))
+    if look.get("kind") == "field_gate" or any(keeps_leaves(look, face_yard(face)) for face in faces.values()):
+        return
+    width, height = (float(v) for v in (look.get("size") or [YARD_GATE_W, FIELD_GATE_H])[:2])
+    tall = min([height, FIELD_GATE_H] + [h for h in (face_flank_height(face) for face in faces.values()) if h is not None])
+    per_face = leaf.setdefault("per_face", {})
+    per_face[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall],
+                   "opening": dict(look.get("opening") or {}, width=width, height=tall, shape=YARD_GATE_SHAPE)}
+    for other in faces:
+        per_face.setdefault(other, {})
+    faces[f].setdefault("window", {})["height"] = tall
+    said = str(row.get("by", {}).get("leaf", ""))
+    if not said.endswith(YARD_GATE_BY):
+        row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
+
+
+def hang_nothing_behind(rows, answers, seen):
+    for key, ans in sorted(answers.items()):
+        for f, (other, g) in sorted((ans.get("back") or {}).items()):
+            row, behind = rows.get(key), rows.get(other)
+            if row is None or behind is None or other not in seen or (row["faces"].get(f) or {}).get("seat") != SEAT_LINE:
+                continue
+            face, leaf = behind["faces"][g], behind.get("leaf") or {}
+            if face.get("seat") == SEAT_LINE or face.get("secret") or face.get("leafless") or leaf.get("hung") or leaf.get("kind", "none") in ("none", ""):
+                continue
+            face.update(seat=SEAT_BEHIND, leafless=True)
+
+
 def seat_faces(row, ans):
     faces, leaf, drawer = row.get("faces") or {}, row.get("leaf"), str(row.get("drawer", "way_object"))
     for face in faces.values():
-        face.pop("seat", None)
+        if face.pop("seat", None) == SEAT_BEHIND:
+            face.pop("leafless", None)
     if not drawer.startswith("model:") or drawer.startswith("model:gem:") or ans.get("hung") or not isinstance(leaf, dict) \
             or leaf.get("kind", "none") in ("none", "") or "closed" not in (row.get("states") or ()) \
             or len({face.get("frame") for face in faces.values()}) < 2 or any(face.get("secret") for face in faces.values()):
@@ -569,6 +600,7 @@ def seat_faces(row, ans):
         if f in own and face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls"):
             if line:
                 face["seat"] = SEAT_LINE
+                line_gate(row, f)
             elif own[f] is not None:
                 face["seat"] = SEAT_OPEN if own[f] else SEAT_FRONT
 
@@ -577,13 +609,14 @@ def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None, "shell": bool}} as face_walls() gave them; for every
     row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
-    on an outer face of a model's door `seat` (fact face.seat, seat_faces()); a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
+    on an outer face of a model's door `seat` (fact face.seat, seat_faces()), and `seat` "behind" with `leafless` on the face of another way standing against a gate in the line (hang_nothing_behind()); a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Where the answer says the cave shell takes the edge (fact side.shell_take) the leaf's `square` candidate of the edge step (way_sides.square_leaf()) is
     the row's opening, leaf model and size; no row keeps the candidate. Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
     rows = sides(doc)
     squares = {key: row["leaf"].pop("square") for key, row in rows.items() if isinstance(row.get("leaf"), dict) and "square" in row["leaf"]}
     changed = len(set(squares) - set(answers))
+    seen = {}
     for key, ans in sorted(answers.items()):
         row = rows.get(key)
         if row is None:
@@ -667,8 +700,9 @@ def set_walls(doc, answers):
                     raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
                 leaf["hung"] = ans["hung"]
         seat_faces(row, ans)
-        changed += json.dumps(row, sort_keys=True) != before or square is not None
-    return changed
+        seen[key] = (before, square is not None)
+    hang_nothing_behind(rows, answers, seen)
+    return changed + sum(fresh or json.dumps(rows[key], sort_keys=True) != before for key, (before, fresh) in seen.items())
 
 
 def walled(doc, answers):
