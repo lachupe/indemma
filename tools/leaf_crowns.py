@@ -6,10 +6,12 @@ import sys
 from pathlib import Path
 
 import leaf_sheets
+import numpy as np
 import texture_imports
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bake.shared import paths
+from tools import level_error, wood_levels
 
 ROOT = Path(paths.ROOT)
 OUT = ROOT / "assets/props/leaf-crowns"
@@ -35,6 +37,7 @@ SPECIES = {
     "young": "Tree_Young_Broadleaf",
     "young_fir": "Tree_Young_Fir",
 }
+MIDDLE_PIXELS = 200
 RESTORE = {"apple": (0.893028, -0.559411), "oak": (-0.166381, 0.020799)}
 
 
@@ -59,9 +62,27 @@ def checked_packet(path, source):
     return data
 
 
+def arrays(part):
+    return tuple(np.array(part[key]).reshape(-1, width) for key, width in (("p", 3), ("n", 3), ("uv", 2), ("i", 3)))
+
+
+def middle_wood(near, authored):
+    """The middle wood of a tree and its error in metres: the authored one where that is under a pixel once the tree is
+    `MIDDLE_PIXELS` high, else one drawn from the near wood that is."""
+    points, normals, uv, triangles = arrays(near["wood"])
+    rough, _, _, other = arrays(authored["wood"])
+    heights = np.concatenate([np.array(part["p"])[1::3] for part in (near["wood"], near["leaves"])])
+    most = float(np.ptp(heights)) / MIDDLE_PIXELS
+    error = level_error.between(points[triangles], rough[other], points[triangles], rough[other])
+    if error <= most:
+        return authored["wood"], error
+    return wood_levels.middle(points, normals, uv, triangles, most)
+
+
 def prepare(folder, keys):
     pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text())["pieces"]
     jobs = []
+    woods = {}
     atlases = {}
     for key in keys:
         stem = SPECIES[key]
@@ -85,9 +106,15 @@ def prepare(folder, keys):
             third = checked_packet(distant, source)
             if Path(third["atlas"]).name != atlas:
                 raise ValueError(f"{key}: unmatched distant atlas")
+        wood, error = middle_wood(first, second)
+        if wood is None:
+            raise ValueError(f"{key}: no wood with fewer triangles than near looks the same at {MIDDLE_PIXELS} pixels")
+        shaped = folder / f"{key}_wood.json"
+        woods[shaped] = {"wood": wood}
         x, z = RESTORE.get(key, (0, 0))
         jobs.append(dict(source=source, far=entry.get("lod", [""])[-1], atlas=atlas,
-                         near=str(near), middle=str(mid), distant=str(distant) if distant.exists() else "", x=x, z=z))
+                         near=str(near), middle=str(mid), distant=str(distant) if distant.exists() else "",
+                         wood=str(shaped), wood_error=error, x=x, z=z))
     OUT.mkdir(exist_ok=True, parents=True)
     for name, pixels in atlases.items():
         path = OUT / name
@@ -100,6 +127,8 @@ def prepare(folder, keys):
         updated = texture_imports.rewrite(text, False, texture_imports.res_path(path), hq=True)
         if updated != text or not settings.exists():
             texture_imports.write_import(settings, updated)
+    for path, packet in woods.items():
+        path.write_text(json.dumps(packet) + "\n")
     (folder / "crowns-build.json").write_text(json.dumps(jobs, indent=2) + "\n")
 
 
@@ -139,6 +168,8 @@ def main():
         prepare(folder, args.keys)
         for job in json.loads((folder / "crowns-build.json").read_text()):
             print(leaf_sheets.told(Path(job["near"])), flush=True)
+            count = len(json.loads(Path(job["wood"]).read_text())["wood"]["i"]) // 3
+            print(f"{Path(job['near']).stem}: {count} middle wood triangles, {job['wood_error']:.4f} m from the near wood", flush=True)
     elif args.keys:
         parser.error("record uses the prepared build manifest")
     else:

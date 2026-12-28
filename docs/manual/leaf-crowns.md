@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-26
+checked: 2026-12-28
 ---
 # Rebuilding the leaf crowns
 
@@ -32,6 +32,14 @@ LOD paths from `data/props/imported_pieces.json`. It writes `crowns-build.json` 
 directory and installs the shared atlases and import settings in `assets/props/leaf-crowns/`.
 Keep the library's existing import sidecars to preserve their UIDs and setting order.
 
+Preparation also decides the middle wood of each tree (`middle_wood`). It measures how far the authored
+middle wood lies from the near wood (`tools/level_error.py`, the measure the hobbit houses use). Where that
+is more than a pixel on a tree 200 pixels high, `tools/wood_levels.py` draws the middle wood from the near
+wood instead, with the fewest triangles that stay within a pixel, so each tree gets its own count. The bark
+of each triangle comes from one piece of the near bark sheet, so no triangle runs over a seam. The authored
+packet stays as it is. The chosen wood is in `KEY_wood.json` beside the manifest, its error in metres in the
+manifest. Preparation prints both, and takes about three minutes for all trees.
+
 Preparation prints how many wood faces of each near packet are thin sheets. The authoring scripts take
 every connected component over 100 triangles as wood, so leaves welded to a bough are saved in the wood
 surface, where they stay hanging when the crown opens. Move them to the leaves before the build, then
@@ -57,6 +65,12 @@ After the required reviews, import and build in that checkout using the same she
 python3 tools/texture_imports.py check --only=assets/props/leaf-crowns
 python3 tools/leaf_crowns.py record "$dir"
 ```
+
+The build writes the error into the crown (`wood_error`). The game changes the wood to its middle level once
+that error is under a pixel, or under six pixels with near props detail. The leaves, and the distant level of
+both, change at the sizes in `NatureMeshes.LEVEL_PIXELS`. A crown without a usable error is not drawn: the
+tree keeps its original model. The build saves each crown as a new file and moves it into place, so a file
+that is hard-linked into other checkouts stays as it is there.
 
 Inspect the generated resources and provenance changes before updating the store. Only the game
 resources under `leaf-crowns/` belong in the release set. Keep both source archives private and

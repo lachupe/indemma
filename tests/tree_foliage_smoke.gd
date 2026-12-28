@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const TREES = NatureMeshes.TreeFoliage
 const SOURCE: String = "res://example/Canopy.glb"
 const FILE: String = "example.res"
+const ERROR: float = 0.03
 
 var failed: bool = false
 
@@ -45,6 +46,7 @@ func check_levels() -> void:
 	crown.set_meta(&"source_box", source.get_aabb())
 	crown.set_meta(&"level_pixels", PackedFloat32Array(NatureMeshes.LEVEL_PIXELS.slice(0, TREES.LEVELS)))
 	crown.set_meta(&"level_indices", levels)
+	crown.set_meta(TREES.WOOD_ERROR, ERROR)
 	var entry: Dictionary[StringName, Variant] = {&"path": SOURCE, &"centre": true, NatureMeshes.GROWN: 2.0, TREES.PATH: FILE}
 	var resources: Dictionary[String, Resource] = {FILE: crown}
 	var before := GpuReadback.count()
@@ -60,9 +62,12 @@ func check_levels() -> void:
 			var vertices: PackedVector3Array = shown[Mesh.ARRAY_VERTEX]
 			var original: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			check(vertices[0].is_equal_approx((original[0] + NatureMeshes.centring_shift(source)) * 2.0), "both surfaces use the original centring and growth")
+			var keys: Array[float] = want.duplicate()
+			if surface == TREES.WOOD:
+				keys[0] = ERROR * 2.0
 			var drawn := FarLevels.own_levels(made, surface)
 			for level: int in want.size():
-				check(drawn.get(want[level]) == levels[surface][level], "the same distance key selects each surface of level %d" % level)
+				check(drawn.get(keys[level]) == levels[surface][level], "surface %d changes to level %d by its own size" % [surface, level])
 	for key: StringName in [&"light", &"reduced"]:
 		entry[key] = true
 		check(not NatureMeshes.from_scene(scene, entry, resources).has_meta(Palette.CANOPY_CUTOUT), "%s keeps the original tree" % key)
@@ -73,6 +78,10 @@ func check_levels() -> void:
 	crown.set_meta(&"source_box", AABB())
 	check(NatureMeshes.from_scene(scene, entry, resources).get_surface_count() == 1, "a changed source keeps its own geometry")
 	crown.set_meta(&"source_box", source.get_aabb())
+	for error: Variant in [null, 0.0, box.size.y / NatureMeshes.LEVEL_PIXELS[TREES.LEVELS - 1]]:
+		crown.set_meta(TREES.WOOD_ERROR, error)
+		check(NatureMeshes.from_scene(scene, entry, resources).get_surface_count() == 1, "a wood error of %s keeps the original" % error)
+	crown.set_meta(TREES.WOOD_ERROR, ERROR)
 	crown.set_meta(&"level_indices", [levels[0], []])
 	check(NatureMeshes.from_scene(scene, entry, resources).get_surface_count() == 1, "an incomplete level keeps the original")
 
@@ -124,6 +133,8 @@ func check_full(piece: String, source: String, file: String) -> void:
 	check(fits, "%s fits its source after loading from disk" % file)
 	if not fits:
 		return
+	var alike: float = original.get_aabb().size.y / TypedRead.num_of(TypedRead.meta(crown, TREES.WOOD_ERROR))
+	check(alike >= sizes[0] * 0.98, "%s: the middle wood is a pixel off at %.0f pixels, before its leaves change at %.0f" % [piece, alike, sizes[0]])
 	var tree := NatureMeshes.from_scene(scene, entry, inputs)
 	check(tree != null and tree.has_meta(Palette.CANOPY_CUTOUT) and tree.get_surface_count() == 2,
 		"%s builds separate wood and cutout surfaces" % piece)

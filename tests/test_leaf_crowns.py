@@ -11,10 +11,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import leaf_crown_sources as sources
 import leaf_crowns as crowns
 
+SIDE = 6
+
 
 def surface(near):
-    return dict(p=[0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], n=[0, 0, 1] * 4,
-                uv=[0, 0, 1, 0, 0, 1, 1, 1], i=[0, 1, 2, 1, 3, 2] if near else [0, 1, 2])
+    rows = range(SIDE + 1)
+    corners = [(x / SIDE, y / SIDE) for y in rows for x in rows]
+    faces = [face for y in range(SIDE) for x in range(SIDE) for at in [y * (SIDE + 1) + x]
+             for face in ((at, at + 1, at + SIDE + 1), (at + 1, at + SIDE + 2, at + SIDE + 1))]
+    return dict(p=[value for x, y in corners for value in (x, y, 0)], n=[0, 0, 1] * len(corners),
+                uv=[value for corner in corners for value in corner],
+                i=[at for face in faces[:None if near else len(faces) // 2] for at in face])
 
 
 class LeafCrowns(unittest.TestCase):
@@ -45,7 +52,7 @@ class LeafCrowns(unittest.TestCase):
         path = self.folder / stem / (stem + ".json")
         path.parent.mkdir(parents=True)
         data = dict(texture="assets/props/kit/Sample_Image_0.jpg", atlas="leaves.png",
-                    wood=surface(near), leaves=dict(surface(near), c=[1, 1, 1, 1] * 4))
+                    wood=surface(near), leaves=dict(surface(near), c=[1, 1, 1, 1] * (SIDE + 1) ** 2))
         path.write_text(json.dumps(data))
         return path
 
@@ -63,9 +70,23 @@ class LeafCrowns(unittest.TestCase):
         distant = self.packet("sample_far", False)
         self.assertEqual(self.prepare()["distant"], str(distant))
 
+    def test_the_middle_wood_is_the_authored_one_only_where_it_looks_like_the_near_wood(self):
+        most = 1 / crowns.MIDDLE_PIXELS
+        job = self.prepare()
+        wood = json.loads(Path(job["wood"]).read_text())["wood"]
+        self.assertLess(len(wood["i"]), len(surface(True)["i"]))
+        self.assertNotEqual(wood, surface(False))
+        self.assertLessEqual(job["wood_error"], most)
+        packet = json.loads(self.middle.read_text())
+        packet["wood"] = dict(p=[0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], n=[0, 0, 1] * 4, uv=[0, 0, 1, 0, 0, 1, 1, 1], i=[0, 1, 2, 1, 3, 2])
+        self.middle.write_text(json.dumps(packet))
+        job = self.prepare()
+        self.assertEqual(json.loads(Path(job["wood"]).read_text())["wood"], packet["wood"])
+        self.assertLessEqual(job["wood_error"], most)
+
     def test_rejects_bad_packets_before_installing(self):
         original = self.middle.read_text()
-        for part, key, bad in [("wood", "i", [0, 1, 4]), ("leaves", "i", [0, 1]),
+        for part, key, bad in [("wood", "i", [0, 1, (SIDE + 1) ** 2]), ("leaves", "i", [0, 1]),
                                ("leaves", "c", [1] * 12), ("wood", "n", [float("inf")] * 12),
                                ("wood", "i", surface(True)["i"])]:
             with self.subTest(part=part, key=key, bad=bad):

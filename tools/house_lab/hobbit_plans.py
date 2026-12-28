@@ -8,7 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab import hobbit_parts, level_error, part_mesh
+from tools import level_error
+from tools.house_lab import hobbit_parts, part_mesh
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "house_kit" / "hobbit"

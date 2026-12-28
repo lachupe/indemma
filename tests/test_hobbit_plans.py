@@ -10,7 +10,8 @@ import numpy as np
 
 from bake.planes import building_size
 from bake.shared import grid, keyed_table
-from tools.house_lab import hobbit_parts, hobbit_plans, level_error, part_mesh
+from tools import level_error
+from tools.house_lab import hobbit_parts, hobbit_plans, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = json.loads((ROOT / "tools" / "house_lab" / "hobbit_rows.json").read_text(encoding="utf-8"))
