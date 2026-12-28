@@ -69,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-28
 
 2026-12-28 user decision for what appears through the open double door into a separately drawn room before crossing: “A short passage that fades into shadow”. Preserve normal room visibility where the room actually draws and keep hidden exits undiscovered. Applies to the ledge above the Bruinen.
+
+## Decisions and evidence
+
+28 Dec, pictures judged by the bug fixing session (storage/topics/bugfixing-1224b/1985-sheet.png, fix/1985-passage-shadow-1228 @ 8ef0e97fd7): the stone wall is gone at 111187, 111188 and 84 east, shut doors unchanged; cause and rule accepted (the dark stood behind the land's face; 113 of 140 ways into another space had none). NOT yet the user's words 'A short passage that fades into shadow': the opening is nearly flat black. Back to the worker for a visible stretch of floor and walls before the dark.
