@@ -196,6 +196,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_hedge_board`, `finish_ochre_board`, `finish_grimy_board` | Mayor's Front Office 117701 with its painted trees and hedge, Mayor's Office 117702, Bill Ferny's House 117649 |
 | `finish_stall`, `finish_log_post`, `finish_wool` | the stable 117613, the sawmill 117706, the marquee 117693 |
 | `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
+| `finish_pale_wood`, `finish_pale_wood_blind` | the elven village's houses 1592, 1593, 1598 to 1604 and 1956: slim unpainted silvery-honey boards inside and out in the `carved_wood` scan (`town_pale_wood`), a window now and then or none |
 | `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster and so is the frame of the doorway, flush with the wall, for the hidden door of 11704 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
 | `finish_oak_panel` | the Waiting Room 11568 in Tharbad: panels in frames from floor to ceiling, its `outside` the street wall of the town |
@@ -308,6 +309,7 @@ Each strip's row says where it lies in its whole slope (`fall`: the heights of e
 The white tile is a pale, weathered silver-grey with courses of 0.2 m (`white_tile` in `data/house_kit/materials.json`).
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
 Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
+A room whose baked walls are cloth or leather gets none either: a tent is its own cover (`roofed_rooms`).
 A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
 Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
 The rule is one for every people, `tools/house_lab/past_walls.py`: tiles, gable boards and timbers may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave

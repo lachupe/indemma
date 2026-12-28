@@ -65,7 +65,8 @@
 		"../house_parts/town_finish/blue-board-wall-window": 1.0,
 		"../house_parts/town_finish/yellow-board-wall-window": 1.0,
 		"../house_parts/town_finish/hedge-board-wall-window": 1.0,
-		"../house_parts/town_finish/grimy-board-wall-window": 1.0},
+		"../house_parts/town_finish/grimy-board-wall-window": 1.0,
+		"../house_parts/town_finish/pale-wood-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
@@ -293,6 +294,28 @@
 			"even": true,
 			"leaf": "base",
 			"files": {"wall": "../house_parts/town_finish/green-board-wall", "wall_half": "../house_parts/town_finish/green-board-wall-half", "wall_detail": "../house_parts/town_finish/green-board-wall", "corner": "../house_parts/town_finish/green-board-corner", "gate": "../house_parts/town_finish/green-board-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_pale_wood": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/pale-wood-wall", "wall_half": "../house_parts/town_finish/pale-wood-wall-half", "wall_detail": "../house_parts/town_finish/pale-wood-wall-window", "corner": "../house_parts/town_finish/pale-wood-corner", "gate": "../house_parts/town_finish/pale-wood-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_pale_wood_blind": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/pale-wood-wall", "wall_half": "../house_parts/town_finish/pale-wood-wall-half", "wall_detail": "../house_parts/town_finish/pale-wood-wall", "corner": "../house_parts/town_finish/pale-wood-corner", "gate": "../house_parts/town_finish/pale-wood-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}

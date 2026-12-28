@@ -16,7 +16,7 @@ from tools.house_lab import ring_parts as R
 PAINT, PLANK, OAK = R.BASE, R.OUTER, R.FRAME
 STONE, SILVER, MARBLE = R.BASE, R.OUTER, R.FRAME
 BRICK, FOOT = R.BASE, R.OUTER
-BOARD = (0.24, 0.34)
+BOARD, SLIM_BOARD = (0.24, 0.34), (0.16, 0.22)
 MAN, STALL, HALF_DOOR = 1.8, 2.44, 1.35
 HOLE = 0.12
 STONE_DOOR = (0.55, 2.6)
@@ -88,9 +88,9 @@ def bare(build, put, low, high, hole) -> None:
     pass
 
 
-def boards(tone: Tone, slot=PAINT, missing=0.0, spread=0.06) -> Callable:
+def boards(tone: Tone, slot=PAINT, missing=0.0, spread=0.06, board=BOARD) -> Callable:
     def skin(build, put, low, high, hole, foot=0.0, head=B.HEAD) -> None:
-        rng, count = build.made.rng, max(1, round((high - low) / sum(BOARD) * 2))
+        rng, count = build.made.rng, max(1, round((high - low) / sum(board) * 2))
         cuts = [low + (high - low) * i / count + (rng.uniform(-0.03, 0.03) if 0 < i < count else 0.0) for i in range(count + 1)]
         gone = set(rng.sample(range(1, count - 1), round(count * missing))) if count > 3 else set()
         for i, (a, b) in enumerate(pairwise(cuts)):
@@ -306,6 +306,7 @@ BLUE, PALE_YELLOW, PALE_BLUE = (0.16, 0.29, 0.46), (0.78, 0.7, 0.46), (0.46, 0.5
 BRIGHT_YELLOW, BRIGHT_GREEN, OCHRE, DARK_OCHRE = (0.74, 0.56, 0.18), (0.24, 0.4, 0.18), (0.62, 0.4, 0.16), (0.42, 0.26, 0.11)
 DAUBED = (0.33, 0.05, 0.04)
 GOLDEN_OAK = (0.86, 0.7, 0.5)
+SILVERY_HONEY = (0.94, 0.89, 0.79)
 RUST = ((0.29, 0.155, 0.09), (0.36, 0.18, 0.085), (0.17, 0.1, 0.07), (0.22, 0.125, 0.08), (0.12, 0.085, 0.07))
 MOULD = ((0.25, 0.27, 0.22), (0.3, 0.35, 0.25), (0.2, 0.26, 0.17), (0.36, 0.39, 0.32), (0.17, 0.2, 0.15))
 OLD_BRICK = (0.62, 0.55, 0.5)
@@ -321,6 +322,7 @@ KINDS = {
     "green-board": painted(BRIGHT_GREEN),
     "hedge-board": painted(OCHRE, window=True, skin=hedge),
     "ochre-board": painted(DARK_OCHRE),
+    "pale-wood": Kind("town_pale_wood", even(dimmed(SILVERY_HONEY)), boards(SILVERY_HONEY, spread=0.1, board=SLIM_BOARD), window=True),
     "grimy-board": Kind("town_paint", NATURAL, boards((0.42, 0.37, 0.33), PLANK, spread=0.18), window=True),
     "gapped-board": Kind("town_paint", NATURAL, boards(BROWN, PLANK, missing=0.24, spread=0.14)),
     "stall": Kind("town_paint", NATURAL, stalls),
@@ -409,7 +411,7 @@ PARTS = {"wall": wall, "wall-half": half_wall, "wall-window": window, "corner": 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Models the painted, hung and working walls of single houses in Bree, Fornost and Tharbad (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the painted, hung and working walls of single houses and the pale wood walls of the elven village (docs/current/house-parts.md)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)

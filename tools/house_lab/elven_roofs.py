@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from bake.edges import plots, plots_beside  # noqa: E402
+from bake.room_rules.room_facts.look import CANVAS, LEATHER  # noqa: E402
 from bake.room_rules.side_records import plot_house  # noqa: E402
 from bake.shared import keys, map_seed, meet, paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
@@ -74,7 +75,7 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
             continue
         many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
         for room, count in many.items():
-            if count == 1:
+            if count == 1 and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
                 out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
     return out
 

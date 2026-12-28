@@ -1,6 +1,7 @@
 {
   "schema": "house-kit-elven-2",
   "places": {
+    "space:elven-village-2": {"shape": "gentle", "wears": {"": "weathered_shingle"}},
     "space:the-grey-havens": {
       "clear_ceilings": ["mm:1704"],
       "ornament": {
