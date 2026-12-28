@@ -47,3 +47,7 @@ Requested for Improvement on Arch, 27 December 2026 CET. First capture the basel
 ## Improvement topic
 
 Arch handover requested by the user on 27 December. Start with PERF.282 sync JSON and fuzzy lookup counts. The related work covers PERF.283 packed map startup, PERF.284 keyed room features, PERF.285 secret approaches, PERF.286 profile knowledge and PERF.287 row cache contention. Pick up each ticket through the board. Laptop Performance can read new trace counters. Performance neighbours retains PERF.238 prop demand and PERF.280 dressing.
+
+## Note 2026-12-28
+
+Counted on main 6bd69ee953 (storage/topics/room-data-1227/287.md): in play no repeated room decodes. While loading 71 % of 103,288 room decodes are repeats, 6.3 s summed over threads. Coalescing not worth it (0.7 %). Next: keep all rows while loading, compare loading time and peak memory.
