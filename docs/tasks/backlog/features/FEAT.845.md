@@ -15,36 +15,28 @@ deep_check: "Matched wooded barrier, scrub and berry views with primitive counts
 # FEAT.845 — Woodland hedge silhouettes, barrier foliage, scrub distance levels and scenery-backed berry shrubs
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-28, “Do all 4, please. Also study LOD.” The four are woodland hedge variants, bramble and gorse distance cost, three barrier models, and species accuracy in the Berry Field and Rugged Transition.
+Outcome: improve shape variety and reduce distant geometry without opening closed sides or moving scenery.
+Depends on: FEAT.833 shrub detail, FEAT.736 thorn models. Check the existing PERF.178 distance dial separately.
+Constraints: preserve the Light kit, barrier extent, warm and live parity and the user's rule that a growing plant can be a creature. Require independent scenery evidence.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: plant.shrub_detail in ShrubDetail. Keep level.bias in DrawReach.settle.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Distinguish fir, mixed and dark woodland masses at lower full triangle cost.
+- Keep near bramble and gorse detail and reduce distant cost for all five.
+- Preserve closed sides while improving thorn hedge, bramble and undergrowth.
+- Check 2412 and 12195 against descriptions. Use only supported static species and preserve unrelated props.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run foliage_level_smoke and barrier_preload_smoke plus focused model and placement checks. Compare geometry across zoom and check matched game views.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Keep this pass separate from the already submitted scenery bake. Source inventory in storage/trees794/bush-audit/inventory/remaining.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Work started 2026-12-28 CET on 8cb3b87a6c. Implementation and measurements pending.
