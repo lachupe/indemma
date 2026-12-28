@@ -236,7 +236,7 @@ which can do anything on this computer. MMapper uses the same number, so choose 
 
 Press **Shift+/** to see the keymap. To change a key, open **Client Settings…** from the game menu or press
 **Ctrl+Shift+Esc**. Select a binding and choose **Press…** to record a key or mouse button. Save it for all characters or the current one. **Unbind** disables a shortcut
-and **Reset to shipped** restores the default. The command line has its own context so a history key can have
+and **Reset to built-in** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
 
