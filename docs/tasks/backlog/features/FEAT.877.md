@@ -13,39 +13,19 @@ track: "UX & UI track"
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28, UX&UI session: "Second priority, help out with tools in the right lower corner. Help with dialogs there. Review UI and UX"
+Outcome: the tools of `SideColumn` and the windows they open (lookup window, news window, communications) answer every press and explain themselves. Communications and the lookup window stay separate (the user, FEAT.832).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A question (Who, Where, Whois, Quests, Achievements, Weather) pressed while another reply is awaited is sent once that reply ends; closing its window or pressing another tab takes it back.
+- A page that waits for MUME says so and its button cannot be pressed meanwhile.
+- No control of these windows is a bare sign: scout directions are words, `-v` has a name, no scroll buttons stand beside text that scrolls.
+- The lookup window is titled for its open tab.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+`wave4_dialogs_smoke`, `info_window_smoke`, `architecture_smoke`. The look: pictures of each tool's window at 1920 x 1163 and 1280 x 800, shown to the user.
 
 ## Scope
 
