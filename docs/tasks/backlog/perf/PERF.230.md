@@ -12,9 +12,9 @@ fast_check: "shader_warmup_smoke and deterministic simulated frame, contention a
 deep_check: "Match initial caches, room and tile settings on repeated Mobile starts. Report exclusive stage times and time to usable ring zero."
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
-branch: "perf/replay-pace-1228"
-worktree: "mume3d-replay-pace-1228"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-pace-1228", "branch": "perf/replay-pace-1228", "started": "2026-12-28T10:23:52Z"}
+branch: "perf/replay-note-1228"
+worktree: "mume3d-replay-note-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-note-1228", "branch": "perf/replay-note-1228", "started": "2026-12-28T12:47:33Z"}
 ---
 
 # PERF.230 — Account for and shorten cached shader replay without delaying nearby rooms
