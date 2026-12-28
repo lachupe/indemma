@@ -10,12 +10,12 @@ verification: {"visual": "Picture of 104381 looking east after the bake"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review and picture"
-review: {"reviewer": "independent Sonnet review 1580", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "0b1492232ae3", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "pictures after the bake: 104381 east, 100528 west, 3852 unchanged", "source": "<storage>/mapedits-1227/ten/review-1580.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "handed-over"
 branch: "mapedit/1580-fall-1228@0b1492232ae33ae34ec0512194b52158c38abf5c"
 worktree: "mume3d-mapedit-1580-fall-1228"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1580-fall-1228", "branch": "mapedit/1580-fall-1228@0b1492232ae33ae34ec0512194b52158c38abf5c", "started": "2026-12-28T21:18:20Z"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+review: {"reviewer": "independent Sonnet review 1580 and 1159", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "097acd55deb6", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "pictures after the bake: 104381 east, 100528 west, 3852 unchanged", "source": "<storage>/mapedits-1227/ten/review-1580.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # MAPEDIT.1580 — The river leaves the rocky passage 100528 as a waterfall down to 104381
@@ -47,6 +47,18 @@ Look east from 104381 and at the west side of 100528, both after a bake.
 - model: claude-sonnet-5-5
 - day: 2026-12-28
 - sha: 0b1492232ae3
+- verdict: land
+- check: waterfalls_smoke
+- remaining: pictures after the bake: 104381 east, 100528 west, 3852 unchanged
+- source: <storage>/mapedits-1227/ten/review-1580.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Independent review 2026-12-28 · 097acd55deb6 · independent Sonnet review 1580 and 1159
+
+- reviewer: independent Sonnet review 1580 and 1159
+- model: claude-sonnet-5-5
+- day: 2026-12-28
+- sha: 097acd55deb6
 - verdict: land
 - check: waterfalls_smoke
 - remaining: pictures after the bake: 104381 east, 100528 west, 3852 unchanged
