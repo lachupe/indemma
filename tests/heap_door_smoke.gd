@@ -116,8 +116,9 @@ func judge(view: MapRoomView, way: WayObject, named: String, standing: Array[Str
 		var local: AABB = into_way * stones[k].global_transform * stones[k].mesh.get_aabb()
 		if box.size.y > LIES_LOW:
 			judged["standing"] = "%.1f high" % box.size.y
-		var floor_y: float = field.floor_at(middle.x, middle.z) if field != null else \
-				RoomDoors.ground_at(view, node, Transform3D.IDENTITY, local.get_center())
+		var foot: Vector3 = local.get_center()
+		foot.y = RoomDoors.ground_at(view, node, Transform3D.IDENTITY, foot)
+		var floor_y: float = field.floor_at(middle.x, middle.z) if field != null else (into_view * node.global_transform * foot).y
 		var held: bool = box.position.y <= floor_y + FLOOR_SLACK
 		for other: int in range(stones.size()):
 			var under: AABB = boxes[other]

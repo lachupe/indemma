@@ -20,14 +20,15 @@ const SHOULDER_DEPTH: float = 0.7
 const STONE_SIZE := Vector2(0.75, 1.35)
 const PILE: String = "DoorPile"
 const PILE_STONE := Vector2(0.8, 1.2)
-const PILE_LEAST: float = 0.45
+const PILE_LEAST: float = 0.35
 const PILE_HIGH: float = 0.75
 const PILE_SUNK: float = 0.12
 const PILE_REST: float = 0.3
-const PILE_BACK: Array[float] = [0.45, 1.35, 2.25, 3.15]
+const PILE_BACK: float = 0.45
+const PILE_STEP: float = 0.9
+const PILE_DEEPEST: float = 0.7
 const PILE_FOOT: int = 3
 const LANE: float = 0.7
-const LANE_SHARE: float = 0.55
 const PILE_OUT: float = 0.6
 
 ## Hangs the rubble in the opening `clear` (half its width, its top, half its depth) of `view`'s side, in the frame `turn`. False where the model is not
@@ -93,13 +94,14 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 	holder.add_child(pile, true)
 	var field: CaveRoomField = CaveRoomField.of(view)
 	var whole: Transform3D = to_view(view, holder) * turn
-	var lane: float = maxf(LANE, half * LANE_SHARE)
+	var deepest: float = maxf(Vector2(whole.origin.x, whole.origin.z).length() * PILE_DEEPEST, PILE_BACK)
 	for hand: float in [-1.0, 1.0]:
 		var laid: int = 0
 		var below: Array[Vector4] = []
-		for back: float in PILE_BACK:
+		for step: int in range(floori((deepest - PILE_BACK) / PILE_STEP) + 1):
 			if laid == PILE_FOOT:
 				break
+			var back: float = PILE_BACK + step * PILE_STEP
 			var mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
 			if mesh == null:
 				continue
@@ -108,12 +110,12 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 			var at: Vector3 = Vector3.INF
 			while across >= PILE_LEAST and at == Vector3.INF:
 				var radius: float = across * 0.5 * Vector2(own.size.x, own.size.z).length() / maxf(maxf(own.size.x, own.size.z), 0.01)
-				var x: float = maxf(half + PILE_OUT - radius, lane + radius)
+				var x: float = maxf(half + PILE_OUT - radius, LANE + radius)
 				if field != null:
 					var wall: Vector3 = field.against_wall(whole * Vector3(0.0, 0.0, -back), (whole.basis * Vector3(hand, 0.0, 0.0)).normalized(),
 							radius, x)
 					x = absf((whole.affine_inverse() * wall).x) if wall != Vector3.INF else 0.0
-				if x >= lane + radius:
+				if x >= LANE + radius:
 					at = Vector3(hand * x, 0.0, -back)
 				else:
 					across *= 0.8
@@ -123,7 +125,7 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 				var there: Vector3 = whole * at
 				at.y = field.floor_at(there.x, there.z) - there.y
 			else:
-				at.y = minf(RoomDoors.ground_at(view, holder, turn, at), 0.0)
+				at.y = RoomDoors.ground_at(view, holder, turn, at)
 			var scale: float = across / maxf(maxf(own.size.x, own.size.z), 0.01)
 			var high: float = minf(own.size.y * scale, across * PILE_HIGH)
 			at.y -= high * PILE_SUNK
