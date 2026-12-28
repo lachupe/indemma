@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import math
-import struct
 import unittest
 from pathlib import Path
 
@@ -10,20 +9,13 @@ import numpy as np
 
 from bake.sockets import socket_bed, socket_fit
 from tools.house_lab import fornost_small as f
+from tools.house_lab import small_ground
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
-    raw = path.read_bytes()
-    size = struct.unpack_from("<I", raw, 12)[0]
-    doc = json.loads(raw[20:20 + size])
-    blob = raw[28 + size:]
-    views = doc["bufferViews"]
-    pos, nor, _, idx = doc["accessors"]
-    verts = np.frombuffer(blob, dtype="<f4", count=pos["count"] * 3, offset=views[0]["byteOffset"]).reshape(-1, 3)
-    normals = np.frombuffer(blob, dtype="<f4", count=nor["count"] * 3, offset=views[1]["byteOffset"]).reshape(-1, 3)
-    indices = np.frombuffer(blob, dtype="<u4", count=idx["count"], offset=views[3]["byteOffset"]).reshape(-1, 3)
+    doc, verts, normals, _, indices = small_ground.read_glb(path.read_bytes())
     return doc, verts, normals, indices
 
 
@@ -48,7 +40,7 @@ class FornostSmallTests(unittest.TestCase):
         for path, limit in zip(paths, f.LIMITS, strict=True):
             doc, verts, normals, indices = geometry(ROOT / path.removeprefix("res://"))
             self.assertEqual(len(doc["meshes"]), 1)
-            self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
+            self.assertEqual([m["name"] for m in doc["materials"]], ["HavensSmall", small_ground.MATERIAL])
             self.assertLessEqual(len(indices), limit)
             self.assertLess(len(indices), previous)
             previous = len(indices)
