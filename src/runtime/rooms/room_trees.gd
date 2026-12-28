@@ -223,6 +223,7 @@ static func side_grounds(view: MapRoomView) -> Array[float]:
 	return grounds
 
 const PlatformOak = preload("res://src/runtime/rooms/platform_oak.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 const OAK_LEAVES: Texture2D = preload("res://assets/props/leaf-crowns/broadleaf.png")
 const MODEL_NODE: String = "TreeModel"
 const TREE_NODE: String = "Tree"
@@ -252,7 +253,10 @@ static func platform_mesh(source: Mesh) -> ArrayMesh:
 	return ModelMeshes.of(key, PlatformOak.build.bind(source, OAK_LEAVES)) as ArrayMesh
 
 static func platform_shell(path: String, scene: PackedScene, found: Array[Array]) -> void:
-	if path != PlatformOak.PATH or found.size() != 1 or KitLoad.is_stand_in(scene):
+	if path != PlatformOak.PATH:
+		crown_shell(path, scene, found)
+		return
+	if found.size() != 1 or KitLoad.is_stand_in(scene):
 		return
 	var original: Array = found[0]
 	var crown := platform_mesh(original[0] as Mesh)
@@ -264,6 +268,23 @@ static func platform_shell(path: String, scene: PackedScene, found: Array[Array]
 	found.clear()
 	for i: int in range(parts.size()):
 		found.append([parts[i], original[1], crown.surface_get_material(i), original[3]])
+
+static func crown_shell(path: String, scene: PackedScene, found: Array[Array]) -> void:
+	if not path.get_file().get_basename() in TreeFoliage.MODELS or KitLoad.is_stand_in(scene):
+		return
+	for piece: String in ImportedPieces.rows():
+		if NatureMeshes.path_of(piece, false) != path:
+			continue
+		var crown := NatureMeshes.leaf_crown(piece, GraphicsSettings.room_build()["trees"] == "light")
+		if crown == null or not crown.has_meta(Palette.CANOPY_CUTOUT):
+			return
+		var parts := PlatformOak.parts(crown)
+		if parts.size() != 2:
+			return
+		found.clear()
+		for i: int in range(parts.size()):
+			found.append([parts[i], Transform3D(Basis(Vector3.UP, PI)), crown.surface_get_material(i), ""])
+		return
 
 static func model_placed(mesh: Mesh, ground: float, deck: float, platform: float, turn: float) -> Transform3D:
 	var size: float = (deck - ground + MODEL_SINK) / platform

@@ -214,6 +214,7 @@ func run() -> void:
 
 	# -- I opens it, and it asks for what is stale --
 	var sent_before: int = link.sent.size()
+	app.console.auto_filter.set_transcript_shown(true)
 	var lines_before: int = app.console.all_lines().size()
 	await key(KEY_I, "i".unicode_at(0))
 	check(window.visible, "I opens the window")

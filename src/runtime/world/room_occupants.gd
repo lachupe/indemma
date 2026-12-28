@@ -188,6 +188,7 @@ func _init() -> void:
 	add_child(looks)
 	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
 	looks.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
+	looks.shared_changed.connect(func(names: Dictionary) -> void: RoomOccupantsBodies.refresh_looks(self, names))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:
@@ -1151,10 +1152,6 @@ const BODY_SHARE: float = 0.22
 func view_of(id: int) -> EntityView:
 	return views.get(id)
 
-## A click at `screen`: the character there (figure_at()), or -1, said to have been clicked (figure_clicked),
-## which for one of the player's own is a click on its frame (GroupFrames.click_figure()). The explorer's click
-## does not come through here: InputController asks figure_at() and says the click itself (select_figure(), which
-## the room card's rows call too, and which makes the figure the fight's target and opens its card).
 func pick(screen: Vector2, camera: Camera3D, reach: float = 42.0) -> int:
 	var id: int = figure_at(screen, camera, reach)
 	if id >= 0:

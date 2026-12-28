@@ -283,7 +283,7 @@ func run() -> void:
 	for id: int in column.follower_shown:
 		all_lines = all_lines and line(id).size.y == GroupFrames.FOLLOWER_HEIGHT
 	check(all_lines, "still one line each")
-	column.place(column.position, hud.frame.size.x, column.position.y + GroupFrames.block_height(4) + 1.0, column.position.y)
+	column.place(column.position, hud.frame.size.x, column.position.y + GroupFrames.block_height(4) + 1.0)
 	check(column.follower_shown.size() == 4 and column.followers_left_out == 2 and column.followers_block.title == "Followers · 2 more"
 		and column.shown.is_empty() and column.left_out == 2 and column.size.y <= GroupFrames.block_height(4) + GroupFrames.CHIP_HEIGHT + GroupFrames.GAP * 2.0 + 1.0,
 		"short of room: four lines, the title counts the rest: %s (%s players shown, %d left out)" % [column.followers_block.title, column.shown, column.left_out])

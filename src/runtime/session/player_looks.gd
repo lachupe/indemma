@@ -2,6 +2,8 @@ class_name PlayerLooks
 extends JsonStore
 
 const AvatarCatalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
+signal shared_changed(names: Dictionary)
+
 const DEFAULT_PATH: String = "user://play/looks.json"
 const SECTION: String = "looks"
 const ABOUT: String = "The avatar each player introduced themselves with in a group tell, by name. Stays on this machine, never sent."
@@ -11,6 +13,8 @@ const SUBRACES: Dictionary[String, String] = {"zaugurz": "zaugurz", "beorning-be
 
 var avatars := AvatarCatalogue.new()
 var races: PlayerRaces = null
+var shared: Dictionary[String, String] = {}
+var own_name: Callable = Callable()
 
 func _init() -> void:
 	name = "PlayerLooks"
@@ -37,14 +41,47 @@ func avatar_in(words: String) -> String:
 func hear(speaker: String, words: String) -> void:
 	var key: String = PlayerRaces.key_of(speaker)
 	var avatar: String = avatar_in(words)
-	if key.is_empty() or GroupState.names_you(speaker) or avatar.is_empty() or str(entries.get(key, {}).get("avatar", "")) == avatar:
+	if key.is_empty() or GroupState.names_you(speaker) or avatar.is_empty() or chosen_of(key) == avatar:
 		return
-	entries[key] = {"avatar": avatar}
+	var entry: Dictionary = {"avatar": avatar}
+	var before: String = shared.get(scrambled(key), "")
+	if not before.is_empty():
+		entry["over"] = before
+	entries[key] = entry
 	touch(key)
 
+static func scrambled(player_name: String) -> String:
+	return ("indemma-look|" + PlayerRaces.key_of(player_name)).sha256_text().left(32)
+
+func chosen_of(key: String) -> String:
+	var told: Dictionary = entries.get(key, {})
+	var given: String = shared.get(scrambled(key), "") if not key.is_empty() else ""
+	if given.is_empty() or given == str(told.get("over", "")):
+		return str(told.get("avatar", given))
+	return given
+
+func take_shared(table: Dictionary) -> void:
+	var taken: Dictionary[String, String] = {}
+	for given: Variant in table:
+		if given is String and table[given] is String and not avatars.entry(str(table[given])).is_empty():
+			taken[str(given)] = str(table[given])
+	var changes: Dictionary = {}
+	for given: String in shared:
+		if taken.get(given, "") != shared[given]:
+			changes[given] = true
+	for given: String in taken:
+		if not shared.has(given):
+			changes[given] = true
+	shared = taken
+	if not changes.is_empty():
+		shared_changed.emit(changes)
+
+func is_own(key: String) -> bool:
+	return own_name.is_valid() and key == PlayerRaces.key_of(str(own_name.call()))
+
 func avatar_of(player_name: String, race: String = "") -> String:
-	var known: Dictionary = entries.get(PlayerRaces.key_of(player_name), {})
-	var avatar: String = str(known.get("avatar", ""))
+	var key: String = PlayerRaces.key_of(player_name)
+	var avatar: String = chosen_of(key) if not is_own(key) else ""
 	var item: Dictionary = avatars.entry(avatar)
 	if item.is_empty():
 		return ""

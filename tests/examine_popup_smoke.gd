@@ -57,6 +57,13 @@ var app: Node3D
 var link: OfflineLink
 var popup: ExaminePopup
 
+func left_click(at: Vector2) -> bool:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	return app.commands.mouse(press)
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -357,14 +364,14 @@ func run() -> void:
 	link.sent.clear()
 	var at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.occupants.view_of(ORC).global_position + Vector3(0.0, 1.0, 0.0))
 	app.room_context.clear()
-	app.room_menu.show_room_context(at)
-	check(link.sent.is_empty() and quiet_command().begins_with("examine "), "right-click sends a quiet Examine")
+	app.input_controller.select_figure(ORC)
+	check(link.sent.is_empty() and quiet_command().begins_with("examine "), "selecting the figure sends a quiet Examine")
 	check(popup.up() and popup.title.text == "A big orc" and not app.room_context.visible and app.room_context.item_count == 0,
 		"and opens the dialog at once, with no room menu: %s" % popup.title.text)
 	popup.close()
 	await orc_reply()
 	check(not popup.up() and popup.waiting() == 0, "a late Examine cannot reopen the closed card")
-	app.room_menu.show_room_context(at)
+	app.input_controller.select_figure(ORC)
 	await orc_reply()
 	check(popup.up() and popup.condition_line.text == "The big orc is in an excellent condition.", "the reply fills it")
 	link.feed([[Protocol.MMAPPER_CHAR_INVENTORY, {"peek": true, "owner": "orc", "items": [{"name": "a rusty key", "count": 1, "flags": []}]}]])
@@ -543,14 +550,15 @@ func run() -> void:
 	var orc_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.occupants.view_of(ORC).global_position + Vector3(0.0, 1.0, 0.0))
 	var mel_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.occupants.view_of(MEL).global_position + Vector3(0.0, 1.0, 0.0))
 	link.sent.clear()
-	check(app.commands.right_click(mel_at) and popup.up() and popup.title.text == "Melrandir" and link.sent.is_empty()
-		and quiet_command() == "examine melrandir", "a right click on a player opens the dialog and sends a quiet Examine")
+	check(left_click(mel_at) and popup.up() and popup.title.text == "Melrandir" and link.sent.is_empty()
+		and quiet_command() == "examine melrandir", "a left click on a player opens the dialog and sends a quiet Examine")
 	await melrandir_reply(true)
-	check(app.commands.right_click(orc_at) and popup.title.text == "A big orc", "and on a mob: reused for the next figure")
+	popup.close()
+	check(left_click(orc_at) and popup.title.text == "A big orc", "and on a mob")
 	await orc_reply()
 	popup.close()
 	# FIX.239: the same mouse on a figure in every view and on its row of the room info panel. Room view (the camera
-	# preset): the figure is large on screen, and a right click anywhere on its body opens the dialog.
+	# preset): the figure is large on screen, and a left click anywhere on its body opens the dialog.
 	app.camera_controller.focus_room()
 	app.rig.follow_enabled = false
 	app.rig.camera.size = 5.0 * app.camera_controller.view_scale()
@@ -569,8 +577,8 @@ func run() -> void:
 	for spot: Vector2 in on_body:
 		popup.close()
 		link.sent.clear()
-		check(app.occupants.figure_at(spot, room_camera) == ORC and app.commands.right_click(spot) and popup.up() and popup.title.text == "A big orc",
-			"Room view: a right click on the orc's body at %s (%.0f px tall) opens its dialog: %s" % [spot - orc_foot, tall_px, link.sent])
+		check(app.occupants.figure_at(spot, room_camera) == ORC and left_click(spot) and popup.up() and popup.title.text == "A big orc",
+			"Room view: a left click on the orc's body at %s (%.0f px tall) opens its dialog: %s" % [spot - orc_foot, tall_px, link.sent])
 		await orc_reply()
 	popup.close()
 	# The room info panel's figure rows: each button does what it does on the figure in the world.
@@ -578,16 +586,19 @@ func run() -> void:
 	row_press.button_index = MOUSE_BUTTON_RIGHT
 	row_press.pressed = true
 	link.sent.clear()
+	var was_target: int = app.combat.targets.selected
 	hud.info.people_list.row_pressed.emit(InfoBar.PERSON, ORC, row_press)
-	check(popup.up() and popup.title.text == "A big orc" and link.sent.is_empty() and quiet_command().begins_with("examine "),
-		"a right click on the orc's row opens its details dialog, as in the world")
-	await orc_reply()
-	popup.close()
+	check(app.combat.targets.selected == ORC and not popup.up() and link.sent.is_empty(),
+		"a right click on the orc's row makes it the target and sends nothing, as in the world: %s" % [link.sent])
+	app.combat.targets.select(was_target)
 	var row_left := InputEventMouseButton.new()
 	row_left.button_index = MOUSE_BUTTON_LEFT
 	row_left.pressed = true
-	hud.info.people_list.row_pressed.emit(InfoBar.PERSON, WOLF, row_left)
-	check(app.combat.targets.shown == WOLF, "a left click on a row selects the figure, as Left on mob in the world: %d" % app.combat.targets.shown)
+	hud.info.people_list.row_pressed.emit(InfoBar.PERSON, ORC, row_left)
+	check(app.combat.targets.shown == ORC and app.combat.targets.selected == was_target and popup.up() and popup.title.text == "A big orc"
+		and quiet_command().begins_with("examine "), "a left click on a row selects and examines the figure, as Left on mob in the world")
+	await orc_reply()
+	popup.close()
 	app.commands.run("#bind Middle on mob=#examine $mob")
 	var row_middle := InputEventMouseButton.new()
 	row_middle.button_index = MOUSE_BUTTON_MIDDLE
@@ -684,8 +695,9 @@ func run() -> void:
 	app.thing_card.close()
 	app.input_controller.select_figure(ORC)
 	await settle(2)
-	check(app.thing_card.up() and not popup.up(), "selecting a mob opens only its thing card, not both cards at once")
-	app.thing_card.close()
+	check(popup.up() and not app.thing_card.up(), "selecting a mob opens only its details dialog, not both cards at once")
+	await orc_reply()
+	popup.close()
 
 	app.session_controller.run_line("examine melrandir")
 	await melrandir_reply()
