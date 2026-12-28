@@ -983,3 +983,5 @@ dossier_hidden_ways_smoke map
 player_looks_smoke fast
 changed_rooms_smoke fast
 look_exchange_smoke fast
+secret_lamp_smoke fast
+wall_look_roof_smoke fast

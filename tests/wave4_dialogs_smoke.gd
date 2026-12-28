@@ -150,6 +150,11 @@ func check_dialogs_and_layouts() -> void:
 			and text_reader.posts_for("global", "news").size() == 4,
 			"completing paged list loads all 4 posts and stops auto-load")
 
+		global_reader.next_unread_button.pressed.emit()
+		check(sent[-1] == "news 21002", "Next unread asks for the oldest unread post by its number: %s" % sent[-1])
+		text_reader.feed_terminal("Third post body.\no HP:Fine>", true)
+		await settle(1)
+
 		global_reader.board_query.text = "#21001"
 		global_reader.board_go.pressed.emit()
 		check(sent[-1] == "news 21001", "number query emits direct MUME news <N> command: %s" % sent[-1])
