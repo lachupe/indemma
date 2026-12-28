@@ -253,6 +253,29 @@ class Openings(unittest.TestCase):
             found = C.classify(p, 0, C.from_parts(step.built_parts(StoreyField(p, 0), p, 0)))
             self.assertEqual((found["way_seam"], found["way_covered"]), ({}, {}), direction)
 
+    def test_an_opening_to_the_open_sky_is_no_way_seam_but_a_missing_lining_is(self):
+        from bake.cave_shell import step, ways
+        p = way_cave("up")
+        p.way_spots[("1", "up")]["far"], p.open_land = "2", frozenset({"2"})
+        found = C.classify(p, 0, C.from_parts(step.built_parts(StoreyField(p, 0), p, 0)))
+        self.assertEqual((found["way_seam"], found["way_covered"]), ({}, {}))
+        cut = ways.cut_shafts(mesh.build(StoreyField(p, 0)), [ways.up_boxes(p, 0)[0][1]], ways.CEILING_PARTS)
+        self.assertEqual(sorted(C.classify(p, 0, C.from_parts(cut))["way_seam"]), ["1"])
+
+    def test_the_open_end_of_a_way_up_is_no_seam_of_the_way_down_beside_it(self):
+        """A room with a way down next to its way up to open land (111549): the way up's open end is counted against neither."""
+        from bake.cave_shell import step, ways
+        from test_cave_shell_ways import cave_of, record
+        spots = {("1", "up"): record("up", "ladder", at=(1.5, 3.0)), ("1", "down"): record("down", "hole", at=(-1.5, 3.0))}
+        p = cave_of(spots)
+        for k, spot in spots.items():
+            spot.update(far="9", hidden=False)
+        p.open_land = frozenset({"9"})
+        ways.seat({0: StoreyField(p, 0)}, p)
+        parts = step.built_parts(StoreyField(p, 0), p, 0)
+        self.assertIn("sky", parts)
+        self.assertEqual(C.way_seams(p, 0, C.from_parts(parts)), {})
+
     def test_an_opening_cut_with_no_lining_on_its_edge_is_a_way_seam(self):
         from bake.cave_shell import ways
         for direction in ("down", "up"):

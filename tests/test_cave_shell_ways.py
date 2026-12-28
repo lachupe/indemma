@@ -373,6 +373,39 @@ class Cut(unittest.TestCase):
             toward = np.stack([mx - lv[:, 0], np.zeros(len(lv)), -my - lv[:, 2]], axis=1)
             self.assertTrue(((ln * toward).sum(axis=1) > 0).all(), direction + ": the lining faces in")
 
+    def test_a_way_up_to_open_land_shows_the_sky(self):
+        """A way up out of the rock onto land under the open sky has nothing drawn over its opening: the lining ends open. The hollow is closed
+        but for that end (mesh.loose_edges()), and a way up into rock or a way down keeps its lid."""
+        for kind in ("ladder", "climb", "stairs"):
+            p = cave("up", kind)
+            p.way_spots[("1", "up")]["far"] = "2"
+            dark = packing.one_block(step.storey_parts(StoreyField(p, 0), p, 0))
+            p.open_land = frozenset({"2"})
+            f = StoreyField(p, 0)
+            parts = step.storey_parts(f, p, 0)
+            self.assertNotIn("lid", parts, kind)
+            self.assertEqual([len(e) for e in mesh.loose_edges(f, parts)], [0, 0], kind)
+            e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
+            open_, over = packing.one_block(parts), lambda batches: [b for b, (v, _n, tri) in batches.items() if b not in packing.FLOOR_BATCHES
+                                                                     and ceiling_over({"ceiling": (v, None, tri)}, e, -n) is not None]
+            self.assertEqual(over(open_), [], kind)
+            self.assertEqual(over(dark), [packing.BATCHES["lid"]], kind + ": into the rock the lid stays")
+            self.assertEqual(sum(len(t) for tiles in packing.tiles_of(parts).values() for _v, _n, t in tiles.values()),
+                             sum(len(t) for _v, _n, t in open_.values()), kind)
+        p = cave("down", "ladder")
+        p.way_spots[("1", "down")]["far"] = "2"
+        p.open_land = frozenset({"2"})
+        self.assertIn("lid", step.storey_parts(StoreyField(p, 0), p, 0))
+
+    def test_the_open_land_a_place_knows_is_its_vertical_ways_far_rooms_under_the_sky(self):
+        """Asked of the real Skies, whose rooms are numbers: a far room in the rock or under water, one off the map and a level way's are none."""
+        from bake.inputs import sky
+        terrains = {1: "CAVERN", 2: "FIELD", 3: "CAVERN", 4: "UNDERWATER", 5: "FIELD", 6: "HILLS", 7: "FIELD", 8: "INDOORS"}
+        skies = sky.Skies({k: "k%d" % k for k in terrains}, terrains, {"k7": "underground"})
+        edges = [{"a": "1", "b": k, "passage": "vertical"} for k in ("2", "3", "4", "7", "8", "77")]
+        edges += [{"a": "1", "b": "5", "passage": "level"}, {"a": "1", "b": None, "far": "6", "passage": "vertical"}]
+        self.assertEqual(R.open_land(edges, {str(k): {"terrain": t} for k, t in terrains.items()}, skies), ["2", "6"])
+
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
         void's edge back to it; the lining stands on that chain and the hollow is open only on the void's edge (mesh.loose_edges())."""
@@ -1130,7 +1163,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
+                            "chambers": both(True), "trunks": {}, "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [],
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):
