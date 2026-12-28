@@ -10,11 +10,12 @@ verification: {"measurement": "Remove only the idle transition after both confir
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Controlled marker steps, compare observed restart traces"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
 branch: "perf/cache-cave-1228"
 worktree: "mume3d-cache-cave-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cache-cave-1228", "branch": "perf/cache-cave-1228", "started": "2026-12-28T01:07:12Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+review: {"reviewer": "Codex GPT-6 /root/review294", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "2c4d3ebbb993", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "Warmup smoke 270 checks. First marker 4 ticks with one undrawn tick, 2 required draws and transition directly to ATTACH. One idle tick removed per trusted intermediate batch, 111 and 116 for historical batch counts. Not elapsed wall time.", "source": "storage/perf/cache-cave-1228/review.md, results.md, finalgate.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.295 — Leave the trusted replay marker on its last required draw
@@ -39,3 +40,15 @@ Fact and owner: start.warm_kinds, WarmKindsCensus. ShaderWarmup owns batch seque
 ## Validation
 
 shader_warmup_smoke controlled marker and frame checks. Review against recorded laptop restarts.
+
+## Independent review 2026-12-28 · 2c4d3ebbb993 · Codex GPT-6 /root/review294
+
+- reviewer: Codex GPT-6 /root/review294
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: 2c4d3ebbb993
+- verdict: land
+- check: shader_warmup_smoke
+- measured: Warmup smoke 270 checks. First marker 4 ticks with one undrawn tick, 2 required draws and transition directly to ATTACH. One idle tick removed per trusted intermediate batch, 111 and 116 for historical batch counts. Not elapsed wall time.
+- source: storage/perf/cache-cave-1228/review.md, results.md, finalgate.log
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
