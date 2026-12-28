@@ -1,7 +1,7 @@
 ---
 id: "FIX.2024"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "eae08d428df1 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eae08d428df1", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "after the bake: stairs_smoke green on 107215 and 108615; one large move seen (115137 or 122718)", "source": "storage/topics/bugfixing-1224b/review-independent-71.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "eae08d428df1 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: stairs_smoke green on 107215 and 108615; one large move seen (115137 or 122718); a review of what landed (22 commit(s) with changes after the judged eae08d428df1) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["test_cave_shell_ways.py", "stairs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "eae08d428df1 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2024 — stairs_smoke is red on main: people stand on the stairs up in two tunnels (107215 Rough Tunnel, 108615 Underground Ravine)
@@ -81,3 +80,14 @@ The cave shell's import of bake.ways.room_slots is declared in bake/folders.json
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 115137 and 122718: the figure stands clear of the stairs (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2024_*.png); stairs_smoke green.
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: test_cave_shell_ways.py, stairs_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
