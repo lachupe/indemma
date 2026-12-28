@@ -180,6 +180,17 @@ def place_of(looks: dict, frame: str) -> dict:
     return looks["places"].get(frame, {})
 
 
+def looks_for(looks: dict, place: dict) -> dict:
+    own = place.get("ornament")
+    if not own:
+        return looks
+    source = looks["looks"][own["from"]]
+    dress = {**source["dress"], **own["dress"]}
+    dress["arcade"] = {**source["dress"]["arcade"], **own["dress"]["arcade"]}
+    ornament = {"dress": dress, "made_of": source["made_of"], "patina": own["patina"], "trim": own["trim"]}
+    return {**looks, "looks": {name: {**look, **ornament} for name, look in looks["looks"].items()}}
+
+
 def held_in(world, rows: dict, homes: dict[str, elven_homes.Home], place: dict, names: Names) -> dict[str, dict]:
     held = {room: said for room, said in roofed_rooms(world, rows).items() if room not in homes and rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
     held.update({room: {"look": home.look, "house": room, "capped": False} for room, home in homes.items() if room in rows and not home.open})
@@ -239,6 +250,7 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
              names: Names | None = None) -> dict[str, dict]:
     names = names or Names()
     place, homes = place_of(looks, frame), homes or {}
+    looks = looks_for(looks, place)
     held, stands = held_in(world, rows, homes, place, names), stands_in(world, rows)
     coverings = {room: said["look"] for room, said in held.items()}
     coverings.update({room: names.covering(place, room, home.look) for room, home in homes.items() if room in rows and home.open})
@@ -298,14 +310,15 @@ def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: li
     out = {}
     for tops in joined:
         place = place_of(looks, roofs[tops[0]]["frame"])
+        local = looks_for(looks, place)
         held, stands = held_in(world, rows, homes or {}, place, names), stands_in(world, rows)
         row, finishes = B.row_of([roof_cell(room, rows[room]) for room in tops]), {held[room]["look"] for room in tops}
         if row is None or len(finishes) != 1:
             raise NoJoin("no ridge along the longer side runs through all of the rooms %s under one covering" % ", ".join(tops))
         covers = B.row_covers(row, stops(rows, stands, held, row[1]), {room: held[room]["house"] for room in tops})
         look = finishes.pop()
-        shape = shape_for(looks, place, look, name)
-        finish, order = finish_of(looks, shape, look), [cell.key for cell in row[1]]
+        shape = shape_for(local, place, look, name)
+        finish, order = finish_of(local, shape, look), [cell.key for cell in row[1]]
         profile, block = profile_beside(rows, row[1], B.Profile(**shape["profile"]), finish), min(tops, key=int)
         for at, cover in enumerate(covers):
             mates = {side: order[at + (1 if side in ("east", "north") else -1)] for side in cover.ridge}
