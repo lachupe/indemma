@@ -10,11 +10,12 @@ verification: {"visual": "The columns meet the transverse rib centres in the sam
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "Inspect Dum Khazdul upward and across both bays for aligned capitals, clear aisles and no gaps"
-implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 stage: "in-progress"
 branch: "fix/dwarf-ribs-1228"
 worktree: "mume3d-dwarf-sites-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/dwarf-ribs-1228", "started": "2026-12-28T19:49:12Z"}
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+review: {"reviewer": "codex-rib-final", "model": "Codex high", "day": "2026-12-28", "sha": "45f4cf83b6f8", "verdict": "land", "check": ["dwarven_hall_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/rib-review2.md and rib-review1.md. Final 45f4cf83b6 covers generated seats, play scales and interrupted vaults.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FIX.2219 — Seat dwarven hall ribs directly on substantial column capitals
@@ -34,3 +35,14 @@ Follow FIX.2215 in the shared fitted kit. See storage/ered1228/vault2/vault-up.p
 ## Validation
 
 Capture rooms: 97325, 97326
+
+## Independent review 2026-12-28 · 45f4cf83b6f8 · codex-rib-final
+
+- reviewer: codex-rib-final
+- model: Codex high
+- day: 2026-12-28
+- sha: 45f4cf83b6f8
+- verdict: land
+- check: dwarven_hall_smoke, ceiling_halls_smoke
+- source: storage/ered1228/rib-review2.md and rib-review1.md. Final 45f4cf83b6 covers generated seats, play scales and interrupted vaults.
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
