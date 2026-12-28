@@ -602,11 +602,11 @@ static func along_side(layout: MapLayout, id: String, side: int, line: Vector3, 
 	var shift := (line - middle).dot(Vector3.UP.cross(RectIndex.side_normal(side)))
 	return windows.map(func(glass: Rect2) -> Rect2: return Rect2(glass.position - Vector2(shift, 0.0), glass.size))
 
-static func frame_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int) -> String:
+static func frame_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, shared := false) -> String:
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	var owners := BuildingIndex.resolved(catalogue, "owners")
 	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
-		var alone := SidePieces.sides_of(key).all(func(face: Array) -> bool: return str(face[0]) == id or not owners.has(face[0]))
+		var alone := shared or SidePieces.sides_of(key).all(func(face: Array) -> bool: return str(face[0]) == id or not owners.has(face[0]))
 		if alone and pieces.draws(key) and pieces.covered_rooms(catalogue, key).is_empty() \
 				and (courses.has(key) or not pieces.wall_spans(pieces.wall_layout(key)).is_empty()):
 			return key
@@ -1280,9 +1280,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
 			var faces := TypedRead.dict(way, "faces")
+			var opening := {}
 			for face: Dictionary in faces.values():
 				if sockets.has(TypedRead.text(face, "room")):
-					doorway(spans, seats[0], boundary, TypedRead.dict(face, "window"), bed, bases, headers)
+					opening = TypedRead.dict(face, "window")
+					doorway(spans, seats[0], boundary, opening, bed, bases, headers)
 					break
 			var framing: Array = []
 			var windows: Array = []
@@ -1313,13 +1315,19 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():
 					framing = HouseWays.planned_framing(framing, plan_finish)
-					headers.assign(headers.map(func(box: AABB) -> AABB: return slimmed(box, normal)))
+					var set_back_by := float(plan_finish.get("recess", false))
+					headers.assign(headers.map(func(box: AABB) -> AABB: return HouseWays.set_in(slimmed(box, normal), normal, set_back_by, 0.0)))
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
 						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
 				if plan_finish.has("part") and along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 					var spot := frame_centre(catalogue.layout, owner, side, tile) - normal * TypedRead.num(TypedRead.dict(plan_finish, "part"), "out")
 					HouseWays.hang_front(holder, plan_finish, owner, Vector3(spot.x, seats[0].x, spot.z))
+			if owners == 2:
+				var logged := HouseWays.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, opening, headers)
+				if not logged.is_empty():
+					framing = logged
+					timbers = logged
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
 			if owners == 1:
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")

@@ -325,12 +325,12 @@ class Build:
         marks = [ends[0], *((a[1] + b[0]) / 2 for a, b in itertools.pairwise(runs)), ends[1]]
         return [(a, b, run[2]) for (a, b), run in zip(itertools.pairwise(marks), runs, strict=True)]
 
-    def inside(self, rows: list[dict], wall: Wall, key: str, sunk: float) -> list[dict]:
+    def inside(self, rows: list[dict], wall: Wall, key: str, sunk: float, runs: list[tuple[float, float, float]] | None = None) -> list[dict]:
         reach, step, axis = self.log["radius"], self.log["step"], SIDES[wall.side][0]
         y = wall.foot + reach * 0.86 - (step / 2 if axis == 0 else 0.0)
         made, course = [], 0
         while y < wall.top - reach / 2:
-            for start, stop, face in self.faced(rows, wall.side, y):
+            for start, stop, face in runs or self.faced(rows, wall.side, y):
                 spans, at = [], start
                 for a, b in sorted((a, b) for a, b, y0, y1 in wall.holes if y0 < y < y1):
                     spans.append((at, min(a, stop)))
@@ -402,6 +402,22 @@ class Build:
         for row in self.shutters(kept):
             laid[side_of(row)].append(row)
         return kept, laid
+
+    def partitions(self) -> dict[tuple[int, str], list[dict]]:
+        sizes = [16.0 * share for share in self.size]
+        taken = [tuple(cell) for cell in self.cells]
+        made = {}
+        for index, (x, y) in enumerate(taken):
+            centre = (x * sizes[0], -y * sizes[1])
+            for side, (axis, way, _yaw) in SIDES.items():
+                across = 0 if axis == 0 else 1
+                if ((x + way, y) if axis == 0 else (x, y - way)) not in taken:
+                    continue
+                face = way * centre[across] + sizes[across] / 2 - 0.3
+                run = centre[1 - across] - sizes[1 - across] / 2 + 0.3, centre[1 - across] + sizes[1 - across] / 2 - 0.3, face
+                wall = Wall(side, face, run[0], run[1], self.log["foot"], self.crown["wall_top"], (False, False), [], [], True)
+                made[index, side] = self.inside([], wall, f"partition-{index}/{side}", SUNK, [run])
+        return made
 
     def gable(self, end: int, face: float) -> list[dict]:
         roof, top, step, reach = self.roof, self.roof.top, self.log["step"], self.log["radius"]
@@ -477,7 +493,8 @@ class Build:
         kept, laid = self.storey(before, self.log["foot"], crown["wall_top"], True)
         for row in self.sign(faces) + self.small_window(faces):
             laid[side_of(row)].append(row)
-        ground = kept + [{**row, "ground": True} for side in laid for row in laid[side]]
+        between = self.partitions()
+        ground = kept + [{**row, "ground": True} for rows in (*laid.values(), *between.values()) for row in rows]
         at = {row["key"]: i for i, row in enumerate(ground)}
         if len(at) != len(ground):
             raise ValueError(f"{self.design}: two rows of its ground bear one key")
@@ -485,6 +502,8 @@ class Build:
             for side, frame in sides.items():
                 old = [before[i]["key"] for i in frame["rows"]]
                 frame["rows"] = [at[key] for key in old if key in at] + [at[row["key"]] for row in laid.get(side, ()) if self.room_at(row, side) == room]
+        for (index, side), rows in between.items():
+            list(crown["frames"].values())[index][side] = {"out": 0.0, "way": [], "rows": [at[row["key"]] for row in rows]}
         crown["miniature_ground"] = ground
         crown["finish"].update(framing=[], recess=True)
         upper = [row for row in crown["placements"] if not row["key"].startswith("roof/") and row["part"] not in FRAMED]

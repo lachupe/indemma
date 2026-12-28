@@ -125,6 +125,26 @@ class LogHouses(unittest.TestCase):
                             x += 0.25
         self.assertEqual(bare[:8], [], len(bare))
 
+    def test_a_wall_between_two_rooms_of_a_log_house_is_logs_on_both_faces(self):
+        bare = []
+        for design in shipped_log_designs():
+            doc, plot = made(design), plots.Plot.read(design)
+            cells = [tuple(offset) for offset in plot.offsets]
+            for (x, y), sides in zip(cells, doc["frames"].values(), strict=True):
+                for side, (axis, way, _yaw) in log_houses.SIDES.items():
+                    if ((x + way, y) if axis == 0 else (x, y - way)) not in cells:
+                        continue
+                    rows = [doc["miniature_ground"][i] for i in sides.get(side, {}).get("rows", [])]
+                    logs = [row for row in rows if row["part"] == log_houses.LOG and "/inside/" in row["key"]]
+                    middle = -y * 16.0 * plot.size[1] if axis == 0 else x * 16.0 * plot.size[0]
+                    half = 8.0 * plot.size[1 if axis == 0 else 0]
+                    for height in (0.5, 1.4, 2.3, 3.2):
+                        for step in range(int((half - 0.4) * 8) + 1):
+                            at = middle - half + 0.4 + step / 4
+                            if not any(abs(log["origin"][1] - height) < 0.5 and abs(log["origin"][2 - axis] - at) <= log["size"][0] / 2 for log in logs):
+                                bare.append((design.split("-")[4], side, round(at, 2), height))
+        self.assertEqual(bare[:8], [], len(bare))
+
     def test_no_log_runs_on_past_the_end_of_its_house(self):
         over = []
         for design in shipped_log_designs():

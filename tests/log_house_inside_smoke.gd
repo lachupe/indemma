@@ -108,7 +108,7 @@ func check_wall(room: String, side: int, finish: Dictionary) -> void:
 	stood.free()
 	if wood.is_empty() and board.is_empty():
 		return
-	judge("room %s %s" % [room, Grid.SIDES[side]], wood, board, normal, along, half, Vector2(floor_y + 0.55, floor_y + 3.3), holes)
+	judge("room %s %s" % [room, Grid.SIDES[side]], wood, board, along, half, Vector2(floor_y + 0.55, floor_y + 3.3), holes)
 
 func check_upstairs(file: String, design: Dictionary) -> void:
 	var cells := TypedRead.arr(design, "rooms")
@@ -145,12 +145,12 @@ func check_upstairs(file: String, design: Dictionary) -> void:
 			var unused := PackedVector3Array()
 			gather(up_logs, Transform3D.IDENTITY, BASE + middle, normal, unused, wood)
 			gather(up_board, Transform3D.IDENTITY, BASE + middle, normal, unused, board)
-			judge("%s room %s %s upstairs" % [file, room, Grid.SIDES[side]], wood, board, normal, along, half,
+			judge("%s room %s %s upstairs" % [file, room, Grid.SIDES[side]], wood, board, along, half,
 				Vector2(foot + 0.3, high - 0.3), [])
 			for holder: Node3D in [up_logs, up_board]:
 				holder.free()
 
-func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, normal: Vector3, along: float, half: float, heights: Vector2, holes: Array) -> void:
+func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, along: float, half: float, heights: Vector2, holes: Array) -> void:
 	var columns := int((along - 1.0) * 2.0 / ACROSS) + 1
 	var lines := int((heights.y - heights.x) / UP) + 1
 	var grid := Rect2(-(along - 1.0), heights.x, ACROSS, UP)
