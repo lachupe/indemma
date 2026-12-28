@@ -84,7 +84,6 @@ func run() -> void:
 	check(missing == 0, "a room the map does not hold gets no hole (%d)" % missing)
 	check(policy.way_unknown(map, "gone", "down"), "a way of a room the map does not hold is not known")
 	check(policy.way_unknown(null, "s1", "down"), "with no map no way is known")
-	check(RoomExits.hidden_hatch(view, null, "down"), "with no map a hatch is hidden")
 	var grid := MinimapSource.new(map)
 	check(grid.way_unknown("gone", "north"), "the minimap knows no way of a room the map does not hold")
 	policy.enabled = false

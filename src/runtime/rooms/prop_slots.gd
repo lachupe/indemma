@@ -753,7 +753,7 @@ static func turn_slot(room: MapRoomView) -> Dictionary:
 static func deck_openings(room: MapRoomView, yaw: float) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	var anchor: Dictionary = room.anchors.get("exit:down", {})
-	if anchor.is_empty() or anchor.has("shut") or not bool(anchor.get("beside_deck", false)):
+	if anchor.is_empty() or not bool(anchor.get("beside_deck", false)):
 		return result
 	var size: Vector2 = WayShape.size_of(anchor)
 	var back: float = size.y / 2.0

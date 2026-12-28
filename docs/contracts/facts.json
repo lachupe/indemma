@@ -2751,17 +2751,20 @@
   },
   {
    "id": "way.shut_floor",
-   "sees": "whether a way down with a door is still hidden, so the room's floor is whole over it: no cut in the floor, live or baked (a baked floor is not taken for such a room), and no ground kept clear over it, so spots, figures, live props and the marker stand on it as floor (the exit anchor's `shut`); the floor opens and the lid and way show once it is found (ADR 0504, FIX.2147)",
+   "sees": "whether a way up or down is hidden and not found: nothing of it is drawn or kept clear (no anchor, stair, ladder, rope, lid or arrow), the floor under it and the ceiling over it are whole, no baked floor that assumed otherwise is taken, and spots, figures, live props, trees, hedges and the walker treat the place as plain room; it all appears once the way is found; a way its own room's words describe openly stays shown (ADR 0504, FIX.2147, FIX.2148)",
    "stage": "6 game",
-   "owner": "src/shared/map/known_ways.gd:hidden_down",
-   "record": "the room table's exit flags (DOOR) and the player's finds in the profile",
+   "owner": "src/shared/map/known_ways.gd:hidden_way",
+   "record": "the room table's exit flags (DOOR), the baked edges' described ways and the player's finds in the profile",
    "readers": [
+    "src/runtime/profile/known_exits.gd",
+    "src/shared/rooms/dressing_site.gd",
     "src/shared/rooms/room_floor.gd",
     "src/runtime/rooms/room_tiles.gd",
-    "src/runtime/rooms/map_room_view.gd"
+    "src/runtime/world/exit_lines.gd",
+    "bake/room_tiles/room_emit.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (every room with a hidden way down: no cut not found; 774 open once found)",
-   "ticket": "FIX.2147",
+   "drawn_check": "tests/ways_up_down_smoke.gd (every room with a hidden way up or down: none drawn or kept clear not found; drawn once found, the neighbour in view too); tests/door_ways_down_smoke.gd (774 open once found)",
+   "ticket": "FIX.2148",
    "state": "settled"
   },
   {

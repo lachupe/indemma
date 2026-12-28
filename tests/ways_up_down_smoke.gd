@@ -9,6 +9,17 @@ const HOUSE: String = "11532"
 const BESIDE: String = "11533"
 const ALONE: String = "37575"
 
+class HiddenKnowledge extends RecordingKnowledge:
+	var id: String
+	var direction: String
+
+	func way_unknown(map: MapCatalogue, room: String, way: String) -> bool:
+		var answer: bool = super.way_unknown(map, room, way)
+		if room != id or way != direction:
+			return answer
+		note([RecordingKnowledge.UNKNOWN, true, way, room, ""])
+		return true
+
 var failed: bool = false
 var app: MapExplorer
 
@@ -37,6 +48,7 @@ func count(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var drawn: Dictionary = {"up": PackedStringArray(), "down": PackedStringArray()}
 	var kept: Dictionary = {"up": PackedStringArray(), "down": PackedStringArray()}
 	var shut_above: PackedStringArray = []
+	var one_way: PackedStringArray = []
 	var unlearnt: PackedStringArray = []
 	var openly: PackedStringArray = []
 	for id: String in catalogue.room_table.ids():
@@ -59,12 +71,15 @@ func count(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				kept[direction].append(id)
 			var back: String = BakedRooms.opposite(direction)
 			for far: String in catalogue.room_table.leads(id, direction):
-				if catalogue.room_table.leads(far, back) != [id] or catalogue.room_table.leads(id, direction).size() != 1:
+				if not id in catalogue.room_table.leads(far, back):
+					one_way.append("%s %s" % [id, direction])
+				elif catalogue.room_table.leads(far, back).size() != 1 or catalogue.room_table.leads(id, direction).size() != 1:
 					unlearnt.append("%s %s" % [id, direction])
 				elif unfound(catalogue, far, back):
 					shut_above.append("%s %s" % [id, direction])
 	print("Hidden ways not found: %d up, %d down; described openly: %d" % [hidden["up"], hidden["down"], described])
-	print("  hidden at both ends: %d; walking them from the far end does not find them: %d %s" % [shut_above.size(), unlearnt.size(), unlearnt.slice(0, 12)])
+	print("  hidden at both ends: %d; no way back into it from the far end: %d %s; comes into it from the far end but does not learn it: %d %s" % [
+		shut_above.size(), one_way.size(), one_way.slice(0, 40), unlearnt.size(), unlearnt.slice(0, 40)])
 	check(hidden["up"] > 0 and hidden["down"] > 0, "There are hidden ways both up and down to count")
 	for direction: String in ["up", "down"]:
 		check(drawn[direction].is_empty(), "No room draws a hidden way %s not found: %d of %d do, %s" % [direction, drawn[direction].size(), hidden[direction], drawn[direction].slice(0, 8)])
@@ -89,8 +104,10 @@ func rows(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var id: String = pair[0]
 		var direction: String = pair[1]
 		var shown: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
-		var other: Dictionary = RoomEmit.entry(catalogue, overlay, id,
-			FlippedKnowledge.of([RecordingKnowledge.UNKNOWN, false, direction, id, ""]), {}, {})
+		var hiding := HiddenKnowledge.new()
+		hiding.id = id
+		hiding.direction = direction
+		var other: Dictionary = RoomEmit.entry(catalogue, overlay, id, hiding, {}, {})
 		check(not shown.is_empty() and not other.is_empty(), "%s: the room has a built row" % id)
 		check(not refuses(shown, WayKnowledge.new(), catalogue) and refuses(shown, policy, catalogue),
 			"%s %s: the row baked with every way shown serves only a player who sees that way" % [id, direction])
