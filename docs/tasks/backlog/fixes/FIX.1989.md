@@ -147,3 +147,7 @@ Checked against git: 601f7ec112 (fix/bugfixing-joint-1227s) is part of origin/ma
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: does NOT hold: 1384 north shows no opening and no label (storage/rented/results/probe-look-nb4-1228-1228-083508-3888879/pics/1384n.png). Back in work.
+
+## Decisions and evidence
+
+28 Dec, stopped by the bug fixing session: fix/1989-leg-before-mouth-1228 @ 2af3210497 (bridge leg before the mouth, test red and green) changes nothing one sees at 1384 (pictures south before and after identical), so it is not handed over. Hide probe at 1384 south: the dark mass is drawn by the world terrain node, the dripping dark pieces by the room's dressing; which mesh is not proven. Open: why no opening shows north. Next: a probe of 1384 that prints position, bounds and visibility of the entrance's own node.
