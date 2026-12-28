@@ -12,23 +12,20 @@ verification: {}
 # FIX.2233 — A fifth of the orc gate model's faces are wound inside out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the Bugfixing session, 2026-12-28, while curing the wall models of Men (FIX.1469).
+Outcome: every face of assets/wallkits/orcish/gate.glb shows from its outside.
+Measured: 1348 of its 7034 triangles are wound inward. The game does not draw back faces, so they are holes or see-through spots.
+Not looked at in the game yet. The other wall kits are listed in storage/topics/bugfixing-1224b/1469-findings.md.
+The model lives in the private store: changing it needs the user's yes for a store push.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The kit culling test (tests/test_wall_kit_culling.py) covers the orc gate and passes.
+- A picture of an orc gate from both sides shows no hole.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_wall_kit_culling.py, red before; two pictures.
 
 ## Decisions and evidence
 
