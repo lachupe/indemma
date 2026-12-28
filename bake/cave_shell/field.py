@@ -954,6 +954,9 @@ def void_ledges(field_obj):
     return [(x0, y0, x1, y1) for x0, x1, y0, y1 in merged_ns] + merged_ew + void_seams(rects)
 
 
+HELD_EPS = 1e-6
+
+
 class Shapes:
     """Every shape of a storey's field (`f`) in tables, a row each, made once a field: what the field's reads of a block of points go over."""
 
@@ -988,6 +991,9 @@ class Shapes:
         self.ribs = segments([side for _a, _b, side in f.ribs])
         self.ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened])
         self.hidden = self.ways_out(f, f.cuts, f.cut_paths)
+        ends = [frozenset((r.id, str(o))) for r, _d, _w, o in f.cuts] + [frozenset((a.id, b.id)) for a, b, _path in f.cut_paths]
+        self.held = [(side, [i for i, end in enumerate(ends) if end == pair], segments([line for a, b, line in f.ribs if frozenset((a, b)) == pair]))
+                     for pair, side in f.cut_held.items()]
         self.reach(f)
 
     @staticmethod
@@ -1056,6 +1062,7 @@ class StoreyField:
         self.secret_lines = [line for k, d, _, _ in place.secrets if k in ids for line in stub_lines(place.rooms[k], d)]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], np.atleast_1d(np.array(cut[2], int))) if cut is not None else (None, None)
+        self.cut_held = {frozenset(pair): side for *pair, side in (cut[3] if cut is not None and len(cut) > 3 else ())}
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
         self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
         ways = self.stubs + self.cuts
@@ -1282,11 +1289,17 @@ class StoreyField:
         ribs = shapes.ribs
         if cut:
             hidden, melts = shapes.hidden
-            open_ways.append(hidden(x, y))
+            rows = np.array(hidden(x, y))
+            for (axis, at, sign), own, _ribs in shapes.held:
+                rows[own] = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, FAR, rows[own])
+            open_ways.append(rows)
             d = melted(d, open_ways[-1], melts)
             ribs = shapes.ribs_cut
         d = np.maximum(d, RIB_HALF - nearest(segment_rows, ribs, qx, qy))
         d = np.maximum(d, RIB_HALF * 0.6 - nearest(segment_rows, ribs, x, y))
+        for (axis, at, sign), _own, kept in shapes.held if cut else ():
+            rib = np.maximum(RIB_HALF - nearest(segment_rows, kept, qx, qy), RIB_HALF * 0.6 - nearest(segment_rows, kept, x, y))
+            d = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, np.maximum(d, rib), d)
         d = np.maximum(d, RIB_HALF - nearest(rect_rows, shapes.open, qx, qy))
         for rows in open_ways:
             d = np.minimum(d, np.minimum.reduce(rows, axis=0, initial=FAR))

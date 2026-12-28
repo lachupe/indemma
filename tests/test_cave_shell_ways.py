@@ -349,6 +349,25 @@ class Found(unittest.TestCase):
         rows = {key: row for key, (row, _parts) in got.items()}
         self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
 
+    def test_a_joint_patch_of_two_rooms_keeps_a_way_not_found_shut(self):
+        p = self.passage("up", (5.5, 0.0), chamber=True)
+        p.links = []
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
+        main, r = StoreyField(p, 0), p.rooms["1"]
+        side = R.side_point(r, (1, 0))
+        n = side[1] + np.linspace(-6.0, 6.0, 25)
+        at = lambda f, past: f(np.full(25, side[0] + past), n)
+        held = secrets.field_with(p, (("2", "west"), ("1", "up")), main)[0]
+        alone = secrets.field_with(p, (("1", "up"),), main)[0]
+        both = secrets.field_with(p, (("1", "east"), ("2", "west"), ("1", "up")), main)[0]
+        for past in (-0.1, -0.5, -1.0):
+            np.testing.assert_array_equal(at(held, past) < 0.0, at(alone, past) < 0.0, str(past))
+            self.assertGreater(float(at(held, past)[12]), 0.0, "the way east is not found")
+            self.assertLess(float(at(both, past)[12]), 0.0, "found too, it is open")
+        self.assertLess(float(at(held, 0.5)[12]), 0.0, "the way west is open as far as the side")
+        rows = {key: row for key, (row, _parts) in patches_of(p, main).items()}
+        self.assertGreaterEqual(rows["2:west"]["end"][0], side[0] + secrets.BACK_IN - 1e-3, "its dark back stands before the rock")
+
 
 class Cut(unittest.TestCase):
     def test_a_rolling_floor_over_the_arrow_is_cut_clear(self):
