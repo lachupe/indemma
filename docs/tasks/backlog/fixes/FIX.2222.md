@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2222 — A flat black square lies in the Ingrove room 9548 (stone_blocks prop, material lane-a)
