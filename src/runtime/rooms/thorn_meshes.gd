@@ -2,9 +2,16 @@ extends RefCounted
 
 const _BushSprays = preload("res://src/runtime/rooms/bush_sprays.gd")
 const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
-const SPECIES: Array[String] = ["blackthorn", "hawthorn", "wild_rose", "blackberry"]
-const BARK: Dictionary[String, Color] = {"blackthorn": Color("443935"), "hawthorn": Color("69513b"), "wild_rose": Color("77503b"), "blackberry": Color("574436")}
-const GREEN: Dictionary[String, Color] = {"blackthorn": Color(0.61, 0.74, 0.97), "hawthorn": Color(0.89, 0.96, 0.75), "wild_rose": Color(0.70, 0.90, 0.86), "blackberry": Color(0.56, 0.72, 0.48)}
+const FIELD_BERRIES: Array[String] = ["raspberry", "gooseberry", "currant"]
+const SPECIES: Array[String] = ["blackthorn", "hawthorn", "wild_rose", "blackberry", "raspberry", "gooseberry", "currant"]
+const BARK: Dictionary[String, Color] = {
+	"blackthorn": Color("443935"), "hawthorn": Color("69513b"), "wild_rose": Color("77503b"), "blackberry": Color("574436"),
+	"raspberry": Color("89583f"), "gooseberry": Color("675339"), "currant": Color("735544"),
+}
+const GREEN: Dictionary[String, Color] = {
+	"blackthorn": Color(0.61, 0.74, 0.97), "hawthorn": Color(0.89, 0.96, 0.75), "wild_rose": Color(0.70, 0.90, 0.86), "blackberry": Color(0.56, 0.72, 0.48),
+	"raspberry": Color(0.69, 0.88, 0.72), "gooseberry": Color(0.86, 0.93, 0.58), "currant": Color(0.53, 0.78, 0.59),
+}
 const NEAR := 0
 const MIDDLE := 1
 const FAR := 2
@@ -147,6 +154,9 @@ static func mesh(piece: String, reduced: bool = false) -> ArrayMesh:
 	if height <= 0.0:
 		return null
 	var size := bounds.size * (height / bounds.size.y)
+	if species in FIELD_BERRIES:
+		size.x = NatureKit.width_of(species)
+		size.z = NatureKit.depth_of(species)
 	var target := AABB(Vector3(-0.5 * size.x, 0.0, -0.5 * size.z), size)
 	var matte := MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF)
 	var atlas: Texture2D = MaterialLibrary.texture(FieldFoliage.LEAF_ATLAS)
@@ -188,6 +198,15 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 			"hawthorn":
 				p += out * radius * (0.73 * t + 0.12 * sin(t * PI)) + side * sway
 				p.y = (1.66 - 0.56 * radius * radius) * t * stretch
+			"raspberry":
+				p += out * radius * (0.32 * t + 0.22 * t * t) + side * sway * 0.52
+				p.y = (1.55 - 0.30 * radius) * sin(t * 1.36) * stretch
+			"gooseberry":
+				p += out * radius * t * 0.88 + side * sway
+				p.y = (1.10 - 0.55 * radius) * sin(t * (1.45 + 0.95 * radius)) * stretch
+			"currant":
+				p += out * radius * (0.80 * t + 0.16 * sin(t * PI)) + side * sway
+				p.y = (1.42 - 0.45 * radius) * t * stretch
 			"blackberry":
 				var arch := 1.68 + 0.45 * radius + sin(angle * 2.1) * 0.18
 				var sweep := sin(t * 3.2 + angle) * 0.13 + t * sin(angle * 1.7) * 0.09
@@ -217,7 +236,8 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 				level.stem(p, tip, thick * 0.43, 0.002, bark)
 			var spur := (out - side * sign_ * 0.27 - branch * 0.42).normalized()
 			var thorn_length := 0.12 if piece == "blackthorn" else 0.075 if piece == "blackberry" else 0.046
-			levels[NEAR].thorn(p, p + spur * thorn_length, bark)
+			if piece != "currant":
+				levels[NEAR].thorn(p, p + spur * thorn_length, bark)
 			_fan(piece, p, tip, out, levels, rng)
 			_flower_or_fruit(piece, tip, (out + axis + Vector3.UP * rng.randf_range(0.1, 0.8)).normalized(), levels, rng)
 		last = p
@@ -263,6 +283,30 @@ static func _flower_or_fruit(piece: String, tip: Vector3, normal: Vector3, level
 			levels[NEAR].berry(center, 0.019, sloe)
 			if i < 2:
 				levels[MIDDLE].berry(center, 0.023, sloe)
+	elif piece == "raspberry":
+		far_tint = Color("b82e48")
+		radius = 0.044
+		for i: int in 4:
+			var offset := Vector3.RIGHT.rotated(Vector3.UP, float(i) * PI * 0.5)
+			levels[NEAR].berry(tip + offset * 0.014 - Vector3.UP * 0.014, 0.019, far_tint.lightened(0.05 * float(i)))
+		levels[NEAR].berry(tip - Vector3.UP * 0.035, 0.018, far_tint)
+		levels[MIDDLE].berry(tip - Vector3.UP * 0.019, 0.034, far_tint)
+	elif piece == "gooseberry":
+		far_tint = Color("bbbe59").lerp(Color("87983e"), rng.randf())
+		radius = 0.032
+		var berry := tip - Vector3.UP * 0.026
+		levels[NEAR].berry(berry, 0.029, far_tint)
+		levels[MIDDLE].berry(berry, 0.032, far_tint)
+	elif piece == "currant":
+		far_tint = Color("a32935")
+		radius = 0.039
+		var fall := (Vector3.DOWN + right * 0.22).normalized()
+		for i: int in 5:
+			var center := tip + fall * (0.012 + 0.021 * float(i))
+			var offset := normal * (0.006 if i % 2 == 0 else -0.006)
+			levels[NEAR].berry(center + offset, 0.016, far_tint.lightened(0.035 * float(i)))
+		levels[MIDDLE].berry(tip + fall * 0.020, 0.025, far_tint)
+		levels[MIDDLE].berry(tip + fall * 0.063, 0.022, far_tint)
 	elif piece == "blackberry":
 		far_tint = Color("352448")
 		radius = 0.042

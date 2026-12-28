@@ -2380,7 +2380,9 @@ func check_thorn_species() -> void:
 	check(NatureKit.entry_of("bush_flowering").get("thorn_species") == "wild_rose", "flowering bush resolves to the rose")
 	if not ResourceLoader.exists(FIELD.LEAF_ATLAS):
 		return
-	for piece: String in ["wild_rose", "blackthorn", "hawthorn", "blackberry", "bush_flowering"]:
+	for piece: String in ["wild_rose", "blackthorn", "hawthorn", "blackberry", "bush_flowering", "raspberry", "gooseberry", "currant"]:
+		if piece in ["raspberry", "gooseberry", "currant"]:
+			check(NatureMeshes.ThornMeshes.species_of(piece) == piece and not pool.has(piece), "%s uses its own canes only where the words support it" % piece)
 		check(NatureKit.is_plant(piece), "%s is living foliage" % piece)
 		for reduced: bool in [false, true]:
 			var mesh: Mesh = NatureMeshes.mesh(piece, reduced)
@@ -2391,6 +2393,8 @@ func check_thorn_species() -> void:
 			check(mesh == NatureMeshes.mesh(piece, reduced), "%s reuses its mesh" % label)
 			var box := mesh.get_aabb()
 			check(absf(box.position.y) < 0.001 and is_equal_approx(box.size.y, NatureKit.height_of(piece)), "%s keeps its height and roots" % label)
+			if piece in NatureMeshes.ThornMeshes.FIELD_BERRIES:
+				check(is_equal_approx(box.size.x, NatureKit.width_of(piece)) and is_equal_approx(box.size.z, NatureKit.depth_of(piece)), "%s keeps its planting footprint" % label)
 			var leaves := mesh.surface_get_material(1) as StandardMaterial3D
 			check(leaves != null and bush_shader_ok(Palette.shade(leaves, Palette.COUNTRY), false), "%s draws cutout leaves" % label)
 			var whole: Array = mesh.get_meta(GpuReadback.WHOLE, [])

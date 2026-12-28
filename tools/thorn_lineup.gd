@@ -1,7 +1,7 @@
 extends "res://tools/bush_lineup.gd"
 
 const Species = preload("res://src/runtime/rooms/thorn_meshes.gd")
-const NAMES: Array[String] = ["blackthorn", "hawthorn", "wild_rose", "blackberry"]
+const NAMES: Array[String] = Species.SPECIES
 const LEVEL: Array[String] = ["near", "middle", "far"]
 
 func run() -> void:

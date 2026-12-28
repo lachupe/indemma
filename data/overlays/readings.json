@@ -8651,6 +8651,24 @@
 			],
 			"note": "hand entry: A Rose Garden (116170), using the wild rose model for the described planted rows. Two rows of five sit along the north and south sides of the west-half room; the central east-west path stays open for the west way and the bird bath and well stay clear."
 		},
+		"mume:13403756": {
+			"curated": true,
+			"suppress": ["bush"],
+			"hand": [
+				{"prop": "bush", "pieces": ["raspberry"], "anchor": "floor", "at": [-3.85, 3.55], "facing": 126.0, "height": 1.16, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["raspberry"], "anchor": "floor", "at": [-2.27, 3.71], "facing": 345.0, "height": 1.24, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["currant"], "anchor": "floor", "at": [3.3, 2.38], "facing": 29.0, "height": 1.08, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["currant"], "anchor": "floor", "at": [3.55, 4.27], "facing": 137.0, "height": 0.99, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["gooseberry"], "anchor": "floor", "at": [-3.6, -3.14], "facing": 342.0, "height": 0.84, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""},
+				{"prop": "bush", "pieces": ["gooseberry"], "anchor": "floor", "at": [2.92, -3.62], "facing": 45.0, "height": 0.91, "tint": "none", "evidence": "A Berry Field (2412): \"Gooseberries, currants and raspberries grow here in abundance.\""}
+			],
+			"note": "FEAT.845: A Berry Field (2412). Keep a clear crossing between the groups of small berry bushes and leave the fence and its west gate clear. The room description names three crops. The blackberry occurs only in the contents."
+		},
+		"mume:12780032": {
+			"curated": true,
+			"suppress": ["bush"],
+			"note": "FEAT.845: Rugged Transition (12195). The description says the elements keep the rise bare of growth. The two generic bushes derive solely from holly in the room contents, which may be living entities."
+		},
 		"mume:12829924": {
 			"curated": true,
 			"hand": [

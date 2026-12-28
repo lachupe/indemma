@@ -7578,6 +7578,39 @@
 			"what": "an old neglected vine row segment on leaning stakes, wild and tangled",
 			"sink": 0.2
 		},
+		"raspberry": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "raspberry",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 1.25,
+			"plant": true,
+			"centre": true,
+			"what": "Tall raspberry canes with nodding crimson fruit. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.25
+		},
+		"gooseberry": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"thorn_species": "gooseberry",
+			"width": 1.55,
+			"depth": 1.41,
+			"height": 0.88,
+			"plant": true,
+			"centre": true,
+			"what": "A spreading thorny gooseberry bush with pale green fruit. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 0.88
+		},
+		"currant": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "currant",
+			"width": 1.42,
+			"depth": 1.33,
+			"height": 1.12,
+			"plant": true,
+			"centre": true,
+			"what": "A fan of smooth currant stems with dangling strings of red berries. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.12
+		},
 		"blackberry": {
 			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
 			"thorn_species": "blackberry",
