@@ -1,22 +1,19 @@
 ---
 id: "FIX.1565"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PROFILE unchanged: neither quick-button script names a key prefix"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_key_stable"
 deep_check: "Godot smokes quick_places, overlay_keys, architecture"
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1228f@e4b5771269"
-worktree: "mume3d-bf-1776"
-stage_note: "PLEASE LAND sent 28 Dec 13:3x, no bake, release 0.5.1"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f@e4b5771269", "started": "2026-12-28T12:35:48Z"}
 implementers: ["Bugfixing", "Claude fixer FIX.1565", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["test_room_key_stable.py"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user in the Bugfixing session, on tickets landed on main but not closed", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
@@ -105,3 +102,9 @@ Checked against git: 95ce048b46 (fix/quick-room-keys-1223) is part of origin/mai
 - check: test_room_key_stable.py
 - source: storage/topics/bugfixing-1224b/review-independent-111.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user in the Bugfixing session, on tickets landed on main but not closed. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
