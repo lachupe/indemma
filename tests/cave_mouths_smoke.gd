@@ -18,6 +18,7 @@ func run() -> void:
 	abutment_opening_rule()
 	bridge_leaves_the_way_open()
 	opening_stands_on_its_bridge()
+	a_natural_leg_leaves_the_way_in_sight()
 	a_way_in_without_a_model_is_drawn_as_its_word_says()
 	stair_border_on_slope()
 	if argument("map").is_empty():
@@ -283,6 +284,46 @@ func opening_stands_on_its_bridge() -> void:
 		"The bridge a storey over the river is found from under it, and nowhere beside: '%s', '%s'" % [BridgeFace.deck_room_over(map, "4"), BridgeFace.deck_room_over(map, "5")])
 	check(absf(BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING) - 2.0) < 0.05, "The high span's pier stands 2 units in from its bank: %.2f" % BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING))
 	check(is_equal_approx(BridgeFace.over(map, "5", CaveMouth.ABUT_OPENING), BridgeAbutment.DEPTH), "Under no bridge the opening keeps the abutment's depth")
+
+func a_natural_leg_leaves_the_way_in_sight() -> void:
+	var map := MapCatalogue.new()
+	room(map, "1", Vector3i(0, 0, 0), "CITY", {"south": "2"})
+	room(map, "2", Vector3i(0, -1, 0), "CITY", {"north": "1", "south": "3"}, "1529262")
+	room(map, "3", Vector3i(0, -2, 0), "CITY", {"north": "2"})
+	room(map, "4", Vector3i(0, -1, -1), "WATER", {"east": "5"})
+	room(map, "5", Vector3i(1, -1, -1), "WATER", {"west": "4"})
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"space:town": {"rooms": ["1", "2", "3", "4", "5"], "origin": "hand", "display": "instance"}}))
+	bake_made_up(map, MapOverlay.new())
+	var seats_path: String = map.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
+	var seats_file := FileAccess.open(seats_path, FileAccess.WRITE)
+	seats_file.store_string(JSON.stringify({"drawn": {"4:north": {"drawn": "abutment_opening"}, "4:south": {"drawn": "abutment_opening"}}}))
+	seats_file.close()
+	BakedFixture.twin(seats_path)
+	var view := MapRoomView.new()
+	view.id = "2"
+	var props := Node3D.new()
+	props.name = "Props"
+	var holder := Node3D.new()
+	holder.name = "bridge"
+	holder.set_meta("appearance", "natural")
+	props.add_child(holder)
+	view.add_child(props)
+	root.add_child(view)
+	BridgeAbutment.build(view, map)
+	var legs := view.find_child(BridgeAbutment.NODE_NAME, true, false) as MeshInstance3D
+	check(legs != null, "A natural bridge over a river has its rock legs")
+	if legs != null:
+		var rock: TriangleMesh = legs.mesh.generate_triangle_mesh()
+		var water: float = map.layout.ground.room_floor("4") - map.layout.ground.room_floor("2")
+		var reach: float = Grid.SIZE * 0.5 - BridgeAbutment.DEPTH - CaveMouth.ABUT_OFF
+		for end: float in [-1.0, 1.0]:
+			var covered: Array[String] = []
+			for height: float in [0.1, 0.5, 0.9, 1.3, 1.7]:
+				for across: float in [-1.5, -0.8, 0.0, 0.8, 1.5]:
+					if not rock.intersect_segment(Vector3(0.0, water + height, 0.0), Vector3(across, water + height, end * reach)).is_empty():
+						covered.append("%.1f up %.1f across" % [height, across])
+			check(covered.is_empty(), "The way out under a natural bridge's %s leg is in sight from the room: rock before it %s" % ["north" if end < 0.0 else "south", covered])
+	view.free()
 
 func a_way_in_without_a_model_is_drawn_as_its_word_says() -> void:
 	for word: String in ["abutment_opening", "none"]:
