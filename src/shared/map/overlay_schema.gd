@@ -155,7 +155,7 @@ const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "sil
 	"orcish", "trollish"]
 const MATERIAL_STATES: Array[String] = ["ruined", "forgotten", "abandoned", "neglected", "worn", "defiled"]
 const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road", "named"]
-const MATERIAL_ROOFS: Array[String] = ["timber", "stone", "hide"]
+const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
 const MATERIAL_ROOF_STONES: Array[String] = ["slate", "dark_slate"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
@@ -169,7 +169,7 @@ const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
-const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail"]
+const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen"]
 const SIDE_HEIGHTS: Array[String] = ["low", "high"]
 const SIDE_ALONG: Array[String] = ["west half", "east half", "north half", "south half", "west end", "east end",
 	"north end", "south end"]
@@ -198,7 +198,6 @@ const SPACE_FIELDS: Dictionary = {
 	"earthworks": "earthworks",
 	"hillside": "hillside",
 	"ring_course": "ring_course",
-	"wood_round": "wood_round",
 	"frame": "frame", "parent": "space_parent",
 	"number": "space_number",
 	"aliases": "aliases",
@@ -460,8 +459,6 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return valid_hillside(value)
 		"ring_course":
 			return valid_ring_courses(value)
-		"wood_round":
-			return valid_wood_round(value)
 		"way":
 			return valid_way(value)
 		"portals":
@@ -790,8 +787,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
 					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
 				return false
+			if value.has("hole_high") and (not value.has("hole") or not finite_number(value["hole_high"])
+					or float(value["hole_high"]) < 1.0 or float(value["hole_high"]) > Grid.SIZE):
+				return false
 			for part: Variant in value:
-				if part in [height, "basin"]:
+				if part in [height, "hole_high", "basin"]:
 					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \
@@ -1264,19 +1264,6 @@ static func valid_item_id(item: String) -> bool:
 			return rest.strip_edges() == rest and not rest.contains(" ")
 	var ordinal: String = rest.get_slice("#", 1)
 	return rest.contains("#") and ordinal.is_valid_int() and int(ordinal) >= 0 and not rest.get_slice("#", 0).is_empty()
-
-static func valid_wood_round(value: Variant) -> bool:
-	if not value is Dictionary:
-		return false
-	var said: Dictionary = value
-	for key: Variant in said:
-		if not str(key) in ["clear", "band", "evidence"]:
-			return false
-	for part: Array in [["clear", 0, 3], ["band", 1, 5]]:
-		var number: Variant = said.get(part[0])
-		if not finite_number(number) or not is_equal_approx(float(number), roundf(float(number))) or float(number) < part[1] or float(number) > part[2]:
-			return false
-	return int(said["clear"]) + int(said["band"]) <= 5 and said.get("evidence") is String and not str(said["evidence"]).strip_edges().is_empty()
 
 static func valid_earthworks(value: Variant) -> bool:
 	if not value is Dictionary:

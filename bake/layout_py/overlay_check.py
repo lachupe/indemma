@@ -58,7 +58,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -78,7 +78,7 @@ MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
 MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road", "named")
-MATERIAL_ROOFS = ("timber", "stone", "hide")
+MATERIAL_ROOFS = ("timber", "stone")
 MATERIAL_ROOF_STONES = ("slate", "dark_slate")
 FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 ENVIRONMENTS = ("interior", "outdoor")
@@ -94,7 +94,7 @@ ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
-RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -397,8 +397,6 @@ def valid_space_value(kind, value):
         return valid_hillside(value)
     if kind == "ring_course":
         return valid_ring_course(value)
-    if kind == "wood_round":
-        return valid_wood_round(value)
     if kind == "way":
         return valid_way(value)
     if kind == "portals":
@@ -790,17 +788,6 @@ def valid_filler(value):
     return True
 
 
-def valid_wood_round(value):
-    """A space's ring of its region's own trees (FEAT.769): `clear` cells stay open round its rooms, `band` cells of wood follow, five at most together."""
-    if not isinstance(value, dict) or any(key not in ("clear", "band", "evidence") for key in value):
-        return False
-    for key, least, most in (("clear", 0, 3), ("band", 1, 5)):
-        number = value.get(key)
-        if not finite_number(number) or float(number) != round(float(number)) or not least <= number <= most:
-            return False
-    return value["clear"] + value["band"] <= 5 and isinstance(value.get("evidence"), str) and bool(value["evidence"].strip())
-
-
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
@@ -977,8 +964,10 @@ def valid_waterfall(value):
     if "basin" in value and ("drop" not in value or "behind" in value or not finite_number(value["basin"])
                              or not 1.0 <= float(value["basin"]) <= grid.CELL_UNITS):
         return False
+    if "hole_high" in value and ("hole" not in value or not finite_number(value["hole_high"]) or not 1.0 <= float(value["hole_high"]) <= grid.CELL_UNITS):
+        return False
     for part, said in value.items():
-        if part in (height, "basin"):
+        if part in (height, "hole_high", "basin"):
             continue
         if part in ("width", "along"):
             if not finite_number(said) or (part == "width" and not 0.0 < float(said) <= grid.CELL_UNITS) \
