@@ -55,6 +55,7 @@ func run() -> void:
 		ways_apart(result.catalogue)
 		pulled_panels(result.catalogue)
 		nobody_across(result.catalogue)
+		shells_keep(result.catalogue, result.overlay)
 		drawn_dark(result.catalogue, result.overlay, dark_beside_sky(result.catalogue))
 		backed_ways(result.catalogue, result.overlay)
 		passages(result.catalogue, result.overlay)
@@ -428,6 +429,28 @@ func nobody_across(catalogue: MapCatalogue) -> void:
 	check(looked_at["bake"] > 0 and looked_at["shell"] > 0, "no opening with nobody across was looked at")
 	check(swallowed.is_empty(), "the dark behind a cave's opening stands behind the frame in it (%d): %s" % [swallowed.size(), ", ".join(swallowed)])
 	check(bare.is_empty(), "an underground opening with nobody drawn across it shows its dark (%d): %s" % [bare.size(), ", ".join(bare)])
+
+func shells_keep(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var kept: int = 0
+	var gained: Array[String] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id):
+			continue
+		var shells: Array = range(4).filter(func(side: int) -> bool: return SidePieces.drawer_of(catalogue, id, side) == "shell")
+		if shells.is_empty():
+			continue
+		var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), BakedRooms.flag(catalogue, id, "aloft"))[0]
+		for side: int in shells:
+			var panels: int = (MapRoomView.level_step(catalogue, id, side).get("blind", []) as Array).size() + (steps[side].get("blind", []) as Array).size()
+			if panels == 0:
+				continue
+			if BakedRooms.sky(catalogue, id) == BakedRooms.UNDERGROUND and not MapRoomView.looks_out(catalogue, id, side):
+				kept += 1
+			else:
+				gained.append("%s %s" % [id, Grid.SIDES[side]])
+	print("shell sides with a dark panel: %d underground, %d others: %s" % [kept, gained.size(), ", ".join(gained)])
+	check(kept > 0 and gained.is_empty(), "no shell side under the sky or looking out gets a dark panel (%d do, %d underground keep theirs): %s" % [gained.size(), kept, ", ".join(gained.slice(0, 30))])
 
 func dark_beside_sky(catalogue: MapCatalogue) -> Dictionary:
 	var doorways: Dictionary = {}
