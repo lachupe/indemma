@@ -1,0 +1,46 @@
+{
+ "name": "feat848-shepherdess-cabin",
+ "who": "the user, 2026-12-28 (FEAT.848: \"Small elven places, for example.\"; what each room is built of is the House kit worker's reading of its words)",
+ "rooms": [
+  {
+   "room": "map:581",
+   "frame": "space:shepherdess-home",
+   "fields": {
+    "materials": {
+     "walls": "timber",
+     "culture": "elven",
+     "floor": "planks",
+     "roof": "timber",
+     "how": {
+      "walls": "implied",
+      "culture": "implied",
+      "floor": "implied",
+      "roof": "implied"
+     },
+     "evidence": "walls timber (implied) the lone cabin of 580, \"the threshold of a lone cabin\", whose outer model is built of logs (home_log_wall); culture elven (implied) an elven shepherdess lives in it, \"An elven woman of indeterminate age\"; floor planks (implied) a timber cabin; roof timber (implied) its walls, \"the ceiling support beams\". Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin)"
+    }
+   },
+   "evidence": "walls timber (implied) the lone cabin of 580, \"the threshold of a lone cabin\", whose outer model is built of logs (home_log_wall); culture elven (implied) an elven shepherdess lives in it, \"An elven woman of indeterminate age\"; floor planks (implied) a timber cabin; roof timber (implied) its walls, \"the ceiling support beams\". Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin)"
+  },
+  {
+   "room": "map:582",
+   "frame": "space:shepherdess-home",
+   "fields": {
+    "materials": {
+     "walls": "timber",
+     "culture": "elven",
+     "floor": "planks",
+     "roof": "timber",
+     "how": {
+      "walls": "implied",
+      "culture": "implied",
+      "floor": "implied",
+      "roof": "implied"
+     },
+     "evidence": "walls timber (implied) the same cabin as 581, the room west of it, one building under one roof, whose outer model is built of logs (home_log_wall); culture elven (implied) the shepherdess' home, as 581; floor planks (implied) a timber cabin; roof timber (implied) its walls. Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin)"
+    }
+   },
+   "evidence": "walls timber (implied) the same cabin as 581, the room west of it, one building under one roof, whose outer model is built of logs (home_log_wall); culture elven (implied) the shepherdess' home, as 581; floor planks (implied) a timber cabin; roof timber (implied) its walls. Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin)"
+  }
+ ]
+}
