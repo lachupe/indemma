@@ -34,9 +34,10 @@ Constraints: no hand placement of the user moves; no bake.
 The test that owns the guard, with a case for a seeded neighbour that fails on the old code.
 
 ## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Guard: tools/hand_exits_meet.py `separated` (fed by data/overlays/layout_hand.json alone until this fix). Layer it missed: data/overlays/pandora_seed.json (bake/shared/overlay_defaults.py).
+Now over_seed() lays the hand layer over the seed through room_overlay.layer(), the merge the load uses. Counted 2026-12-28 on the shipped data: 55 separated pairs with the seed, 56 without; 17 more pairs are judged.
+New and real: 74858-11636 (gap 0.375 cells), 37905-37906 (gap 1.25). Gone because they do meet: 7680-7681, 11673-11674, 11674-11675. No placement was moved.
+No seed position is required or frozen: one side of a reported pair is always a hand line. Review: storage/bugfixing-ten-1227/review-1950.md.
 
 ## Handoff / resume
 
