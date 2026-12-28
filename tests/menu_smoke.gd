@@ -229,6 +229,7 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Settings › Developer › Ground › Frozen water",
 	"Settings › Developer › Ground › Wet ground",
 	"Settings › Developer › Mobs",
+	"Settings › Developer › Shift steps about in the room",
 ]
 
 const BAR_TREE: PackedStringArray = [
