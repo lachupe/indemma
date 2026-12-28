@@ -13,9 +13,9 @@ extends RefCounted
 ## Main thread only. What it found is kept in Engine's meta (NATIVE_META), as FrameBudget keeps its one, so the library is
 ## asked for and its warning given once a process.
 
-const LIBRARY: String = "res://native/band_body.gdextension"
+const LIBRARY: String = NativeLoader.BANDS
 ## Another .gdextension to load instead of LIBRARY (the test hook in the header).
-const LIBRARY_ENV: String = "INDEMMA_NATIVE_LIBRARY"
+const LIBRARY_ENV: String = NativeLoader.BANDS_ENV
 const NATIVE_ENV: String = "INDEMMA_NATIVE_BANDS"
 const NATIVE_FLAG: String = "--native-bands"
 const WORKERS_ENV: String = "INDEMMA_PLAN_WORKERS"

@@ -82,6 +82,10 @@ AGENTS.md principles 3 and 4. Each skill's
 | Many reads by a model (readings, write-ups, gem studies) | the Batch API (`tools/claude_batch.py`), not agents; priced first | as the run's job.json |
 
 Rules for every row:
+- Opus means `claude-opus-5-6` and Sonnet means `claude-sonnet-5-6`, reviews included (the user, 2026-12-28: "Adjust our
+  internal skills to use 5.6 opus and sonnet"). The `env` block in `.claude/settings.json` binds the names `opus` and `sonnet`
+  to them. Without it, older Claude Code starts a 5.5 worker when the worker's family differs from the session's.
+  Raise the version there and in this line together. An API run names the full id in its job.json.
 - A fresh agent only for independent work or an outside view, never for a lookup a few commands answer.
 - Every launch names its model and effort. A subsession gets one bounded job, hands over and ends.
 - Quick Sonnet workers do bounded reading and mechanical checks. Start only what the goal's critical path needs.

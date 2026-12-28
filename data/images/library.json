@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1894,
+ "count": 1896,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -35855,6 +35855,74 @@
      "credits": 15,
      "at": "2026-11-05 16:16"
     }
+   ]
+  },
+  {
+   "id": "things/prop/havens-fish-counter",
+   "file": "havens-fish-counter.png",
+   "sha256": "4eb2f5d1b9ae166fb5921291a89178804206de55188de75139d4e6516ed35a52",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "A single detailed realistic 3D game asset isolated on uniform light grey, full object centred with clear margins, slight high three-quarter view from the front. A low fishmonger's counter at an old western Elven seaport, long and broad, 3.2 metres wide, 1.25 deep, 1.1 high. Four stout salt-bleached oak legs joined by lower rails and a pegged apron with a shallow carved curling wave along its worn edge. Two deep wooden trays set into the sloped top, a row of six whole silver mackerel on damp dark bladderwrack and a smaller group of closed oysters and two russet crabs. Visible grain, silvery scales, weathered dovetails, dark damp patches, quiet skilled craftsmanship. Natural real proportions, subdued grey greens, brown timber, restrained highlights, physically convincing worn surfaces, soft diffuse daylight. No people, text, scenery, ground plane, pedestal, canopy, dangling parts, bright colours, toy shapes, flat shading, and no low-poly facets.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-fish-counter",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bc3a-aaac-7790-92cc-59ee5b8a3765",
+     "credits": 15,
+     "at": "2026-12-28 11:38"
+    }
+   ],
+   "task": "70f19e31-4d81-4e5b-9e76-1d1bd708dfb6",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/havens-fish-counter/picture.png"
+   ]
+  },
+  {
+   "id": "things/prop/havens-pipe-cabinet",
+   "file": "havens-pipe-cabinet.png",
+   "sha256": "5dfc52f3ae16280d22267a4c9b5f657e4f7b794e66e79746c71fae5ab1db6ebe",
+   "made": "2026-12-28",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "One realistic 3D game asset, isolated on plain light grey with clear margins, slightly elevated front three-quarter view, whole object visible. A fine old sea-Elven pipeweed lounge cabinet, 3.9 metres wide, 2.35 high, 0.75 deep, substantial joined walnut with warm rubbed edges and deep brown patina. Broad closed paneled base cupboards on short feet, recessed upper display with three gently arched bays under a shallow, hand-carved crown. Display a legible row of gracefully curved long wooden smoking pipes with distinct bowls in fitted rests against a dark worn backing, above a shelf of lidded earthenware tobacco jars in muted moss and umber. Slender leaf carving cut into the stiles, small tarnished brass pulls, real timber grain, faded wax finish, traces of use. No front glass glare. Understated close-to-life craftsmanship and natural proportions. Soft even daylight. No surrounding room, floor, base plate, smoke, people, text, bright colour, toy shapes, flat shading, and no low-poly facets.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-pipe-cabinet",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bc3c-885f-72a7-91c4-7114dc8af070",
+     "credits": 15,
+     "at": "2026-12-28 11:40"
+    }
+   ],
+   "task": "0306c9cc-1ece-482a-8d61-6d4d654a436a",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/havens-pipe-cabinet/picture.png"
    ]
   },
   {

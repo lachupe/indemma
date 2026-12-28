@@ -19,6 +19,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	tile_priority_and_families()
+	nearby_preparation()
 	sparse_ground_batches()
 	catalogue = MapCatalogue.new()
 	var x: int = 0
@@ -55,6 +56,17 @@ func run() -> void:
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func nearby_preparation() -> void:
+	var offsets := PackedInt32Array([0, 0, 2, 4, 4, 5, 7])
+	var rows := PackedInt32Array([10, 11, 12, 13, 20, 21, 22])
+	check_eq(RoomFill.nearest_groups(offsets, rows, 3, 0.4), 2, "retain a populated neighbour after an empty tile")
+	check_eq(offsets, PackedInt32Array([0, 0, 2, 2, 2, 3, 3]), "both tile ranges exclude the distant rows")
+	check_eq(rows, PackedInt32Array([10, 11, 20]), "floor and dressing stay together")
+	var record: Dictionary[String, Dictionary] = {"models": {DressingStore.OWN: {}, DressingStore.FEATURES: {}}}
+	var bare := ReadyDressing.of(record, [], [], "light", {}, false, false)
+	var restored := ReadyDressing.of(record, [], [], "light", {}, false, true)
+	check(bare != null and bare.features == null and restored != null and restored.features != null, "features can return from the same record")
 
 func tile_priority_and_families() -> void:
 	var fill := RoomFill.new()
@@ -1085,7 +1097,10 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 	if not rows_of.is_empty():
 		var row: int = rows_of.keys()[0]
 		var ready: ReadyDressing = rows_of[row]
-		var other: Array = [key[0], key[1], (key[2] as Dictionary).duplicate(true), key[3]]
+		var toggled: Array = key.duplicate()
+		toggled[4] = not bool(key[4])
+		check(not fill.dressing_ready(row, toggled), "a live feature change invalidates the prepared plan")
+		var other: Array = [key[0], key[1], (key[2] as Dictionary).duplicate(true), key[3], key[4]]
 		check(not fill.dressing_ready(row, other), "another dial is not taken for this one")
 		var again: ReadyDressing = fill.dressing(row, other, catalogue)
 		check(again != null and again != ready and again.own.rows.size() == ready.own.rows.size(), "another dial's dressing is made again from the kept tile")

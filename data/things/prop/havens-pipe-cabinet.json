@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-pipe-cabinet",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-pipe-cabinet",
+    "forlond",
+    "pipeweed lounge",
+    "pipe cabinet"
+   ],
+   "picture": "things/prop/havens-pipe-cabinet",
+   "shows": "Carved three-bay walnut display of long smoking pipes and lidded leaf jars",
+   "source": "meshy/havens-pipe-cabinet",
+   "verdict": "rejected",
+   "why": "Gap beneath the crown and pipe stems partly merged with the backing in the angled view."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

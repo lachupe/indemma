@@ -73,6 +73,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var stood: Array = []
 	var hosts: Dictionary = {}
 	var webbed: Array[Vector3] = []
+	var murals: Array[Dictionary] = []
 	for item: Dictionary in exact:
 		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced, moved)
 		if laid == null:
@@ -80,6 +81,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not hosts.has(str(item["prop"])):
 			hosts[str(item["prop"])] = laid
 		var laid_kind: String = PropNames.kind_of(str(item["prop"]))
+		if laid_kind == PropWallArt.MURAL:
+			PropWallArt.record_hand_mural(murals, room, laid, item)
 		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kind_row(laid_kind), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
 		firm.append_array(footprint)
@@ -127,7 +130,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var after_the_furniture: Array[int] = spares + furthers
 	order.append_array(furthers)
 	var hung: Dictionary = {}
-	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
+	var before_art := taken.size()
+	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, murals, unplaced, catalogue, overlay)
+	if taken.size() > before_art and DwarvenHall.fitted(room, catalogue):
+		firm.append_array(taken.slice(before_art))
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
@@ -798,7 +804,8 @@ static func _along_walls(group: Node3D, room: MapRoomView, catalogue: MapCatalog
 				inset = maxf(inset, radius + 0.3)
 				keep = maxf(keep, radius + 0.3)
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
-				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
+				var clear := PropSlots.beside_pier(room, side, offset, radius)
+				var slot: Dictionary = PropSlots.wall_slot(room, normal, clear, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
 				if not slot.is_empty():
 					slots.append(slot)
 		by_side.append(slots)

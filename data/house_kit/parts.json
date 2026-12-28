@@ -182,6 +182,10 @@
    "files": ["fort/rohan-watchtower-door-left", "fort/rohan-watchtower-door-right"], "made": [1.6, 2.5, 0.16], "hold": [0.05, 0.3, 0.04], "size": [[1.55, 2.4, 0.08], [1.65, 2.6, 0.2]],
    "hung": true, "tail": "rohan-watchtower", "takes": ["door_leaf"]
   },
+  "door_leaf_marble": {
+   "files": ["alkarambar/door-left", "alkarambar/door-right"], "made": [1.4, 3.6, 0.2], "hold": [0.05, 0.3, 0.04], "size": [[1.4, 3.6, 0.2], [1.4, 3.6, 0.2]],
+   "hung": true, "tail": "marble", "takes": ["door_leaf"]
+  },
   "fort_white_tower": {
    "files": ["fort/white-tower"], "made": [8.564, 16.0, 9.363], "hold": [0.0, 0.0, 0.0], "size": [[8.564, 16.0, 9.363], [8.564, 16.0, 9.363]], "takes": ["fort_white_tower"],
    "surfaces": {"body": {"material": "ashlar", "colour": "f4f2ec"}, "trim": {"material": "cut_stone", "colour": "8d9196"}, "accent": {"material": "oak", "colour": "8f6d4c"}}
@@ -198,6 +202,11 @@
    "files": ["door-leaf-ruined-left", "door-leaf-ruined-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
    "hung": true, "takes": ["door_leaf"], "roles": ["ruined"],
    "surfaces": {"body": {"material": "oak", "colour": "6b5138"}, "accent": {"material": "brass"}}
+  },
+  "door_leaf_peephole": {
+   "files": ["door-leaf-peephole-left", "door-leaf-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
+   "hung": true, "tail": "peephole", "takes": ["door_leaf"],
+   "surfaces": {"accent": {"material": "glass"}}
   },
   "door_leaf": {
    "files": ["door-leaf-left", "door-leaf-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
@@ -217,10 +226,18 @@
     "takes": ["home_thatch_run_wide"]},
   "home_thatch_gable_wide": {"files": ["homestead/thatch-gable-wide"], "made": [3.0, 8.0, 8.0], "hold": [0.0, 0.0, 0.0], "size": [[3.0, 6.8, 6.8], [3.0, 9.6, 9.6]],
     "takes": ["home_thatch_gable_wide"]},
+  "home_thatch_run_wide_torn": {"files": ["homestead/thatch-run-wide-torn-a", "homestead/thatch-run-wide-torn-b"], "made": [2.0, 8.0, 8.0], "hold": [0.0, 0.0, 0.0], "size": [[1.2, 6.8, 6.8], [3.0, 9.6, 9.6]],
+    "takes": ["home_thatch_run_wide_torn"]},
+  "home_thatch_gable_wide_torn": {"files": ["homestead/thatch-gable-wide-torn"], "made": [3.0, 8.0, 8.0], "hold": [0.0, 0.0, 0.0], "size": [[3.0, 6.8, 6.8], [3.0, 9.6, 9.6]],
+    "takes": ["home_thatch_gable_wide_torn"]},
+  "home_thatch_gable_wide_torn_far": {"files": ["homestead/thatch-gable-wide-torn-far"], "made": [3.0, 8.0, 8.0], "hold": [0.0, 0.0, 0.0], "size": [[3.0, 6.8, 6.8], [3.0, 9.6, 9.6]],
+    "takes": ["home_thatch_gable_wide_torn_far"]},
   "home_thatch_half_wide": {"files": ["homestead/thatch-half-wide"], "made": [3.0, 8.0, 8.0], "hold": [0.0, 0.0, 0.0], "size": [[3.0, 6.8, 6.8], [3.0, 9.6, 9.6]],
     "takes": ["home_thatch_half_wide"]},
   "home_timber": {"files": ["homestead/timber-a", "homestead/timber-b", "homestead/timber-c"], "made": [2.0, 0.2, 0.16], "hold": [0.0, 0.0, 0.0], "size": [[0.4, 0.1, 0.08], [9.0, 0.4, 0.4]],
     "takes": ["home_timber"]},
+  "home_timber_broken": {"files": ["homestead/timber-broken-a", "homestead/timber-broken-b"], "made": [2.0, 0.2, 0.16], "hold": [0.0, 0.0, 0.0], "size": [[0.4, 0.1, 0.08], [9.0, 0.4, 0.4]],
+    "takes": ["home_timber_broken"]},
   "home_log_wall": {"files": ["homestead/log-wall"], "made": [2.0, 2.2, 0.3], "hold": [0.0, 0.0, 0.0], "size": [[0.5, 1.8, 0.3], [3.4, 2.8, 0.3]],
     "takes": ["home_log_wall"]},
   "home_log_corner": {"files": ["homestead/log-corner"], "made": [0.8, 2.2, 0.8], "hold": [0.0, 0.0, 0.0], "size": [[0.8, 1.8, 0.8], [0.8, 2.8, 0.8]],
@@ -231,6 +248,10 @@
     "takes": ["home_log_gable"]},
   "home_board_wall": {"files": ["homestead/board-wall"], "made": [2.0, 2.4, 0.2], "hold": [0.0, 0.0, 0.0], "size": [[0.4, 1.6, 0.2], [3.4, 3.4, 0.2]],
     "takes": ["home_board_wall"]},
+  "home_board_wall_broken": {"files": ["homestead/board-wall-broken-a", "homestead/board-wall-broken-b", "homestead/board-wall-broken-c"], "made": [2.0, 2.4, 0.2], "hold": [0.0, 0.0, 0.0], "size": [[0.4, 1.6, 0.2], [3.4, 3.4, 0.2]],
+    "takes": ["home_board_wall_broken"]},
+  "home_fallen_boards": {"files": ["homestead/fallen-boards-a", "homestead/fallen-boards-b", "homestead/fallen-boards-c"], "made": [2.8, 1.4, 2.2], "hold": [0.0, 0.0, 0.0], "size": [[2.8, 1.4, 2.2], [2.8, 1.4, 2.2]],
+    "takes": ["home_fallen_boards"]},
   "home_board_gable_half": {"files": ["homestead/board-gable-half"], "made": [5.8, 6.4416, 0.2], "hold": [0.0, 0.0, 0.0], "size": [[4.0, 4.4, 0.2], [7.0, 7.8, 0.2]],
     "takes": ["home_board_gable_half"]},
   "home_board_gable": {"files": ["homestead/board-gable"], "made": [5.8, 6.4416, 0.2], "hold": [0.0, 0.0, 0.0], "size": [[4.0, 4.4, 0.2], [7.0, 7.8, 0.2]],
