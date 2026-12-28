@@ -6,7 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Live session bugs"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 stage: "in-progress"
 branch: "main"
 worktree: "mume3d"
@@ -15,6 +14,8 @@ verification: {"scenario": "a killed animal lies in its own body, also after lea
 topic_plan: "self"
 fast_check: "containers_smoke,occupant_bodies_smoke"
 deep_check: "none: the smokes drive the real listing and re-entry"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+review: {"reviewer": "corpse-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6aa9cc258063", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-513.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FEAT.513 — Corpse models: most creatures have no corpse model
@@ -60,3 +61,14 @@ Blockers / unverified: none
 ## Carried over from FEAT.270 (2026-12-21)
 
 The user, 2026-11-13: "fresh corpses should be just simply 'dead' models of the actually killed mobs or players. We have the death animation." Acceptance: a mob killed in sight lies on in its death pose as its corpse; no swap to a generic shape when the corpse line arrives; players too.
+
+## Independent review 2026-12-28 · 6aa9cc258063 · corpse-review
+
+- reviewer: corpse-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6aa9cc258063
+- verdict: land
+- check: containers_smoke
+- source: <storage>/readings/hardening-five-1227/review-513.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
