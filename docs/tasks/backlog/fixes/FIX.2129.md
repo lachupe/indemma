@@ -39,6 +39,10 @@ Chosen with the cause; at least a repeat of the failing picture run (#view durin
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Mark proposals and name who decided each change.>
 
+2026-12-28: Godot 4.7.2 fills the cache of an untyped operator on its first run and reads it without a lock (godot#124010); tile_store.gd:248 `opened == null` compiled to one. Probe (tools/operator_race_probe.gd at 62d3fee5e4, rented machine, 8 threads): `handle == null` dies with signal 11 before round 1000 with the same one-line C++ trace as the picture run (libc +0x45330); `not is_instance_valid(handle)` survives 20000 rounds. The crash was not reproduced in the game itself, so that this was its cause stays inferred.
+Fixed on fix/bugfixing-ten-all-1228 at 90fbf8b1b3. Left: tile_store.gd:433 `count_indices % 3` is such an operator too, in release exports only; two labels, the main thread and JobQueue jobs can still meet on other cold operators.
+Reviews and logs: storage/bugfixing-ten-1227/review-2129.md and 2129/.
+
 ## Handoff / resume
 
 Updated: <date and timezone>
