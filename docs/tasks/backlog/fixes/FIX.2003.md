@@ -10,12 +10,12 @@ verification: {"scenario": "774 north shows no black wedge"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "d4b49337e0e3 2026-12-28"
 landed_work: "aa6f7ab4b59f"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa7b07fcffd1", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "By day, one great cavern with a mouth: the apron may show a seam beside the now lit hill. 774 at night, and one roofed room that sees outside.", "source": "storage/topics/bugfixing-1224b/review-independent-92.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d4b49337e0e3 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "a look by day at a great cavern with a mouth, and at a roofed room that sees outside", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "d4b49337e0e3 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: By day, one great cavern with a mouth: the apron may show a seam beside the now lit hill. 774 at night, and one roofed room that sees outside.; a review of what landed (it judged aa7b07fcffd1, the work is aa6f7ab4b59f) \u00b7 planned: scenario \u00b7 774 north shows no black wedge"
+stage_note: "Missing to close: the rest of the work: a look by day at a great cavern with a mouth, and at a roofed room that sees outside \u00b7 planned: scenario \u00b7 774 north shows no black wedge"
 ---
 
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
@@ -79,3 +79,15 @@ From room 774 (mine gate room), looking north through the doorway: a near-black 
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: 774 north at night holds: the opening is dark, no bright hill (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2003_774n_night.png). A great cavern with a mouth by day is still to be looked at.
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: instance_surround_smoke
+- remaining: a look by day at a great cavern with a mouth, and at a roofed room that sees outside
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
