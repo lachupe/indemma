@@ -14,12 +14,58 @@ func run() -> void:
 	chosen_checks()
 	worded_checks()
 	ledge_checks()
+	tracery_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func tracery_checks() -> void:
+	var size := Vector2(1.8, 4.15)
+	for kit: String in [DWARVEN, "elven_ruined", "elven_house_ruined", "elven_house", "rivendell_wall", "rivendell_house"]:
+		var maintained := kit in ["elven_house", "rivendell_wall", "rivendell_house"]
+		check(KitStair.has_tracery(kit, size, true) == maintained, "%s keeps its own finish" % kit)
+		check(not KitStair.has_tracery(kit, Vector2(1.6, 4.15), true), "narrow %s stairs keep the walking strip" % kit)
+	for up: bool in [true, false]:
+		for kit: String in ["rivendell_wall", "rivendell_house"]:
+			laid_checks(kit, size, 4.6, up)
+		var rails := KitStair.balustrade(up, 4.6, size)
+		check(rails != null and rails.get_surface_count() == 1, "wooden stairs have railings available")
+		if rails != null:
+			var points: PackedVector3Array = GpuReadback.arrays(rails, 0)[Mesh.ARRAY_VERTEX]
+			var nearest := INF
+			for point: Vector3 in points:
+				nearest = minf(nearest, absf(point.x))
+			check(nearest >= 0.58, "standalone rails leave the timber stair clear")
+	var distant := KitStair.laid("elven", true, 4.6, size, false)
+	check(distant != null and distant.get_aabb().end.y < 4.61, "distant steps keep the simple silhouette")
+
+func rail_checks(what: String, mesh: ArrayMesh, size: Vector2, reach: float, up: bool, highest: float) -> void:
+	var run := KitStair.run_of(size, up)
+	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	var left := 0
+	var right := 0
+	var top := -INF
+	var over := 0
+	for point: Vector3 in points:
+		var t := (point.z - KitStair.start_of(size, up)) / run
+		var above := point.y - (reach if up else -reach) * t
+		if absf(point.x) < 0.58 - 0.001:
+			top = maxf(top, point.y)
+			if above > 0.4:
+				over += 1
+		elif above > 0.9:
+			var section := 1 << clampi(floori(t * 3.0), 0, 2)
+			if point.x < 0.0:
+				left |= section
+			else:
+				right |= section
+	check(mesh.get_surface_count() == 1, "%s: stonework and ornament share a single surface" % what)
+	check(left == 7 and right == 7, "%s: both rails span foot, middle and head" % what)
+	check(over == 0 and absf(top - highest) < 0.01, "%s: walking strip is 1.16 m clear and reaches the highest tread" % what)
+	check(mesh.get_aabb().end.y <= highest + 1.45, "%s: finials stay at rail height" % what)
 
 func ledge_checks() -> void:
 	var size := Vector2(1.8, 3.4)
@@ -123,7 +169,11 @@ func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
 	var box := mesh.get_aabb()
 	check(box.position.x >= -size.x / 2.0 - 0.001 and box.end.x <= size.x / 2.0 + 0.001, "%s: no wider than the way: %s" % [what, box])
 	check(box.position.z >= -size.y / 2.0 - OVER and box.end.z <= size.y / 2.0 + OVER, "%s: no longer than the way: %s" % [what, box])
-	check(absf(box.end.y - (reach if up else -reach / count)) < 0.01, "%s: the highest tread at its height: %s" % [what, box])
+	var highest := reach if up else -reach / count
+	if kit in ["elven", "elven_house", "rivendell_wall", "rivendell_house"]:
+		rail_checks(what, mesh, size, reach, up, highest)
+	else:
+		check(absf(box.end.y - highest) < 0.01, "%s: the highest tread at its height: %s" % [what, box])
 	check(box.position.y >= -0.2 if up else absf(box.position.y + reach) < 0.01, "%s: from the floor: %s" % [what, box])
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	var anchor := {"way": "stairs", "size": [size.x, size.y], WayShape.REACH: reach, KitStair.KIT: kit}

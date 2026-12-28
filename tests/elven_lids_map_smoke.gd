@@ -81,6 +81,14 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
 	window.free()
 
+func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var view := MapRoomView.new()
+	view.begin_build(laid.catalogue, laid.overlay, "8060", index)
+	view.build_vertical_exit("up")
+	var way := view.stair_frames["up"].get_node_or_null("Way") as Node3D
+	check(way != null and way.has_node("Timber") and way.has_node("StairParts"), "The Royal Suites stair keeps its timber treads under openwork rails")
+	view.free()
+
 func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var window := MapWindow.new()
 	window.catalogue = laid.catalogue
@@ -96,6 +104,13 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 			view.build_vertical_exit(direction)
 		window.views[room] = view
 		window.add_child(view)
+	var middle := window.views["8050"]
+	var down := WayShape.stairwell_rect("down", TypedRead.dict(middle.anchors, "exit:down"))
+	var up := WayShape.stairwell_rect("up", TypedRead.dict(middle.anchors, "exit:up"))
+	var scale := laid.catalogue.layout.rect_of(middle.id).size
+	var down_run := Rect2(down.position * scale, down.size * scale)
+	var up_run := Rect2(up.position * scale, up.size * scale)
+	check(not down_run.grow(0.18).intersects(up_run), "The two flights have separate rails at the turn")
 	window.sync_hillside_stairs()
 	for upper: String in ["8050", "8058"]:
 		var lower := "8037" if upper == "8050" else "8050"
@@ -106,6 +121,9 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 		check(descent != null and ascent != null, "Both flights to %s have a way" % upper)
 		if descent == null or ascent == null:
 			continue
+		for way: Node3D in [ascent, descent]:
+			var rail := way.get_node_or_null("StairParts") as MeshInstance3D
+			check(rail != null and rail.get_aabb().size.y > 5.2, "Rails rise above the landing at both ends of " + upper)
 		check(descent.has_node("Well") and not descent.visible and ascent.visible, "The flight to %s stands clear of its descent liner" % upper)
 		var below := window.views[lower]
 		window.views.erase(lower)
@@ -376,6 +394,7 @@ func run() -> void:
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
 	var railings := 0
+	private_stair(laid, index)
 	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()

@@ -119,7 +119,120 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: 
 		lay_newels(tool, parts[2], size)
 	if up and with_core:
 		lay_faces(tool, core_faces(kit, reach, size))
+	if with_core and not ledge and has_tracery(kit, size, up):
+		if not up:
+			tool.deindex()
+		lay_tracery(tool, reach, size, up, up)
+		tread_inlays(tool, parts[0], reach, size, up)
 	return GpuReadback.made(tool)
+
+static func has_tracery(kit: String, size: Vector2, up: bool) -> bool:
+	return people_of(kit) == "elven" and not kit.ends_with("_ruined") and room_for_sides(size) and run_of(size, up) >= 1.0
+
+const LIGHT_STONE := Vector2(0.223, 0.036)
+const JOINT := Vector2(93.5, 47.5) / 512.0
+
+static func facet(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Vector2) -> void:
+	tool.set_normal((d - b).cross(c - a).normalized())
+	tool.set_uv(uv)
+	for point: Vector3 in [a, b, c, a, c, d]:
+		tool.add_vertex(point)
+
+static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float], uv: Vector2) -> void:
+	var previous: Array[Vector3] = []
+	for i: int in path.size():
+		var at := path[i]
+		var along := path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]
+		var radius := radii[i]
+		var side := Vector3.RIGHT * radius
+		var edge := Vector3.RIGHT.cross(along.normalized()) * radius
+		var ring: Array[Vector3] = [at + side, at + edge, at - side, at - edge]
+		if i == 0:
+			facet(tool, ring[3], ring[2], ring[1], ring[0], uv)
+		else:
+			for k: int in 4:
+				var next := (k + 1) % 4
+				facet(tool, previous[k], previous[next], ring[next], ring[k], uv)
+		previous = ring
+	facet(tool, previous[0], previous[1], previous[2], previous[3], uv)
+
+static func leaf_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
+	var neck := crown - Vector3.UP * 0.15
+	var tip := crown + Vector3.UP * 0.17
+	moulding(tool, [root, root + Vector3.UP * 0.12, neck, crown, crown + Vector3.UP * 0.07, tip], [0.105, 0.087, 0.063, 0.11, 0.078, 0.006], LIGHT_STONE)
+	moulding(tool, [neck, neck + Vector3.UP * 0.055, neck + Vector3.UP * 0.09], [0.063, 0.105, 0.085], JOINT)
+	for sign_: float in [-1.0, 1.0]:
+		var out := Vector3.BACK * sign_
+		moulding(tool, [crown, crown + out * 0.108 + Vector3.UP * 0.05, tip - Vector3.UP * 0.02], [0.026, 0.021, 0.012], LIGHT_STONE)
+
+static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float) -> void:
+	var stem := (a + b) * 0.5
+	var down := Vector3.DOWN * depth
+	var root := stem + down
+	moulding(tool, [root, stem + down * 0.63, stem], [0.046, 0.022, 0.016], LIGHT_STONE)
+	for end: Vector3 in [a, b]:
+		var arm := end - stem
+		moulding(tool, [root, stem + arm * 0.13 + down * 0.70, stem + arm * 0.42 + down * 0.37, end], [0.03, 0.025, 0.023, 0.035], LIGHT_STONE)
+		moulding(tool, [stem + arm * 0.30 + down * 0.49, stem + arm * 0.29 + down * 0.28, stem], [0.021, 0.016, 0.013], LIGHT_STONE)
+
+static func balustrade(up: bool, reach: float, size: Vector2) -> ArrayMesh:
+	if not room_for_sides(size) or run_of(size, up) < 1.0:
+		return null
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	lay_tracery(tool, reach, size, up, false)
+	return GpuReadback.made(tool)
+
+static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool) -> void:
+	var run := run_of(size, up)
+	var foot := Vector3(0.0, 0.0 if up else -reach, -size.y * 0.5 if up else size.y * 0.5)
+	var along := Vector3(0.0, reach / run, 1.0 if up else -1.0)
+	var span := run - 0.32
+	var panels := clampi(roundi(span / 0.68), 2, 10)
+	var half := (size.x - number("cheek", "wide")) * 0.5
+	var height := 1.02
+	var shoe := Vector3.UP * (number("cheek", "over") if cheeks else 0.0)
+	for side: float in [-1.0, 1.0]:
+		var start := foot + Vector3.RIGHT * half * side + along * 0.16
+		var end := start + along * span
+		var points: Array[Vector3] = []
+		var widths: Array[float] = []
+		for i: int in panels + 1:
+			var t := float(i) / panels
+			var sweep := 1.0 - 4.0 * t * (1.0 - t)
+			var at := start.lerp(end, t) + Vector3.UP * (height + sweep * 0.07)
+			points.append(at)
+			widths.append(0.055 + sweep * 0.02)
+			if i > 0:
+				leaf_panel(tool, points[i - 1], at, height - shoe.y + 0.07)
+		moulding(tool, points, widths, LIGHT_STONE)
+		leaf_post(tool, start - Vector3.UP * (0.16 * along.y), points[0])
+		leaf_post(tool, end - Vector3.UP * (0.16 * along.y), points[-1])
+		moulding(tool, [start + shoe, end + shoe], [minf(0.095, 0.16 * along.y + shoe.y), 0.095], LIGHT_STONE)
+
+static func tread_inlays(tool: SurfaceTool, step: Mesh, reach: float, size: Vector2, up: bool) -> void:
+	var run := run_of(size, up)
+	var count := steps(reach, run)
+	var tread := run / count
+	var rise := reach / count
+	var front := Vector3.FORWARD if up else Vector3.BACK
+	var part := step.get_aabb()
+	var nose := tread * number("in_rooms", "nose") / (part.size.z - number("in_rooms", "nose"))
+	var shoulder := size.x * 0.5 - number("cheek", "wide") - 0.07
+	for i: int in count if up else count - 1:
+		var edge := start_of(size, up) + (i if up else i + 1) * tread
+		var at := Vector3(0.0, rise * (i + 1) * (1.0 if up else -1.0), edge)
+		var face := at + front * (nose + 0.003) - Vector3.UP * (rise * 0.59)
+		var across := Vector3.RIGHT if up else Vector3.LEFT
+		var leaf := Vector3.UP * (rise * 0.21)
+		facet(tool, face - across * 0.075, face - leaf, face + across * 0.075, face + leaf, JOINT)
+		for side: float in [-1.0, 1.0]:
+			var mid := face + across * (side * (shoulder + 0.085) * 0.5)
+			var wing := across * ((shoulder - 0.085) * 0.5)
+			facet(tool, mid - wing, mid - leaf * 0.35, mid + wing, mid + leaf * 0.35, JOINT)
+			var top := at + Vector3.RIGHT * (side * shoulder) + Vector3.UP * 0.003 - front * (tread * 0.44)
+			var tip := Vector3.BACK * (tread * 0.31)
+			facet(tool, top - Vector3.RIGHT * 0.04, top - tip, top + Vector3.RIGHT * 0.04, top + tip, JOINT)
 
 static func core_width(size: Vector2) -> float:
 	return size.x - 0.12 if closed_sides(size, true) else size.x - 0.26
