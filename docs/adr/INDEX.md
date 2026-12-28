@@ -80,7 +80,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0572 — Releases and every delta come from GitHub; a new base moves installed launchers over](0572-releases-and-every-delta-come-from-github-a-new-base-moves-installed-l.md) · accepted · release, launcher, distribution, tooling
 - [0200 — One coordinator session leads and lands; either machine can host it](0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md) · accepted · process, landing
 - [0201 — A yes the user gave, passed on by another session of theirs, counts](0201-a-yes-the-user-gave-passed-on-by-another-session-of-theirs-counts.md) · accepted, revised in part by 0366 · process, channel
-- [0203 — Outdoor up/down rooms that are truly stacked may sit on a storey](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) · accepted · heights, layout
+- [0203 — Outdoor up/down rooms that are truly stacked may sit on a storey](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) · accepted, revised in part by 0586 · heights, layout
 - [0204 — Study results that touch only docs or unread files land directly as text](0204-study-results-that-touch-only-docs-or-unread-files-land-directly-as-te.md) · accepted · process, studies
 - [0206 — The Fable adviser role of ADR 0160 stands; an older "no Fable" note is void](0206-the-fable-adviser-role-of-adr-0160-stands.md) · accepted · process, agents
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted, revised in part by 0539 · start-up, release, ui, launcher
@@ -147,6 +147,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0443 — Summits follow descriptions and stand over their immediate surroundings](0443-summits-follow-descriptions-and-stand-over-their-immediate-surrounding.md) · accepted · land, hills, heights
 - [0451 — A walked path across a canyon dips a little, it does not drop to the canyon's floor](0451-a-walked-path-across-a-canyon-dips-a-little-it-does-not-drop-to-the-ca.md) · accepted · land, canyons, bake, heights
 - [0567 — Long rooms share a stopping place from opposite ends](0567-long-rooms-share-a-stopping-place-from-opposite-ends.md) · accepted · layout, movement
+- [0586 — Rooms joined by up and down in the open stand side by side with a proper stair](0586-rooms-joined-by-up-and-down-in-the-open-stand-side-by-side-with-a-prop.md) · accepted · layout, heights, ways
 
 ## Ground, cover and roads
 
@@ -382,7 +383,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **growth**: 0498
 - **guide**: 0489
 - **hand**: 0210, 0332, 0487
-- **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543
+- **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584
@@ -399,7 +400,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **language**: 0582
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
-- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583
+- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583, 0586
 - **link**: 0463
 - **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571
 - **lore**: 0124
@@ -485,5 +486,5 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542
-- **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570
+- **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570, 0586
 - **windows**: 0433, 0491

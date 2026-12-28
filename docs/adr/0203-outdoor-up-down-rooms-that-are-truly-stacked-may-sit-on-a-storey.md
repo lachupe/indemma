@@ -1,5 +1,5 @@
 # 0203 — Outdoor up/down rooms that are truly stacked may sit on a storey
-Status: accepted
+Status: accepted, revised in part by [0586](0586-rooms-joined-by-up-and-down-in-the-open-stand-side-by-side-with-a-prop.md) (only where the stacking explains itself)
 Date: 2026-12-01   Decided by: the user via the coordinator
 Tags: heights, layout   Tickets: FEAT.445
 
