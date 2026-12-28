@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## House kit: cause, rooms and fix, 2026-12-28
+
+Seen at the north door of 14194: see-through black corners between the round-topped leaf and the stepped head of the opening. measure() in tools/doorway_openings.py knows only arch, square and open and calls the corbelled head of house_parts/dwarven/gate-wide(-ruined) an arch, so WayOpening.fitted_leaf (bake/edges/way_opening.py) takes the plain round leaf. Fix at that owner: the stepped head gets its own shape and fitted_leaf takes a leaf that fills it. Needs a bake. Branch fix/2213-dwarven-door-corners-1228. Rooms and sizes: storage/topics/house-kit-1228/DWARVES.md.
