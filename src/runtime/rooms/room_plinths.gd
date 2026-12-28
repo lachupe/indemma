@@ -65,7 +65,7 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 	var below: String = ""
 	for other: String in candidates:
 		var walled := walled_storey(catalogue, other)
-		if not walled and gallery_kit(catalogue, id, other).is_empty():
+		if not walled and gallery_at(catalogue, id, other).is_empty():
 			continue
 		var top := SpaceRead.floor_in_frame(layout, other, frame) + (storey_walls(catalogue, other) if walled else MapRoof.wall_height())
 		if height - top + TERRACE_TOP > 0.01 and height - top < slot:
@@ -76,18 +76,18 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 	under.append(below)
 	return slot
 
-static func gallery_kit(catalogue: MapCatalogue, upper: String, court: String) -> String:
+static func gallery_at(catalogue: MapCatalogue, upper: String, court: String) -> Dictionary:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(upper)
 	if frame == MapLayout.WORLD or layout.storey_of(upper) != layout.storey_of(court) + 1 or BakedRooms.sky(catalogue, court) != BakedRooms.OPEN:
-		return ""
+		return {}
 	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
 	var gallery := TypedRead.dict(TypedRead.dict(places, str(frame)), "gallery")
 	if gallery.is_empty() or not TypedRead.arr(gallery, "courts").has(OverlayKeys.stable_key(catalogue, court)):
-		return ""
+		return {}
 	if not layout.rect_of(court).encloses(layout.rect_of(upper)):
-		return ""
-	return TypedRead.text(gallery, "kit")
+		return {}
+	return {} if TypedRead.text(gallery, "kit").is_empty() else gallery
 
 static func walled_storey(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.flag(catalogue, id, "encloses") and BakedRooms.flag(catalogue, id, "built") and BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED
@@ -123,11 +123,11 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	else:
 		var colours: Array = Palette.for_room(overlay.resolve(catalogue, under[0]))
 		slab = terrace_slab(gap, (colours[0] as Color).lerp(Color.WHITE, 0.35))
-	var kit := gallery_kit(catalogue, view.id, under[0])
-	if not kit.is_empty():
+	var gallery := gallery_at(catalogue, view.id, under[0])
+	if not gallery.is_empty():
 		var box := slab.mesh as BoxMesh
 		box.size = Vector3(Grid.SIZE, box.size.y, Grid.SIZE)
-		build_gallery(view, catalogue, under[0], kit, gap)
+		build_gallery(view, catalogue, under[0], gallery, gap)
 	if "down" in view.vertical_exits:
 		open_over(slab, RoomExits.stair_hole(view))
 	RoomGroundFrame.ground_node(view).add_child(slab)
@@ -296,16 +296,17 @@ static func shelf_mesh(hole: Rect2, banks: Array[Vector2], rise: float, wing := 
 					RoomCeiling.quad(tool, tops[p], tops[q], feet[q], feet[p], -normal, shade, Vector2.ZERO)
 	return GpuReadback.commit(tool)
 
-static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, kit: String, gap: float) -> void:
+static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, gallery: Dictionary, gap: float) -> void:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(view.id)
 	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, court, frame)
 	var above := layout.rect_of(view.id)
 	var below := layout.rect_of(court)
-	var parts := CaveKit.pillar_parts(kit, OverlayKeys.stable_key(catalogue, court))
+	var parts := CaveKit.pillar_parts(TypedRead.text(gallery, "kit"), OverlayKeys.stable_key(catalogue, court))
 	if parts.is_empty():
 		return
 	var holder := RoomGroundFrame.land_frame(view)
+	var heads: Array[Vector3] = []
 	var inset := below.size * 0.40
 	for east: float in [-inset.x, inset.x]:
 		for north: float in [-inset.y, inset.y]:
@@ -318,6 +319,47 @@ static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: Str
 			column.position = Vector3(offset.x, -rise, -offset.y)
 			MapProps.stand_parts(column, view, parts, rise - gap)
 			holder.add_child(column, true)
+			heads.append(Vector3(offset.x, -gap, -offset.y))
+	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Grid.SIZE, rise - gap)
+
+static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float) -> void:
+	if brace.is_empty() or heads.is_empty():
+		return
+	var spec := TypedRead.dict(TypedRead.dict(HouseKitParts.table(), "pieces"), TypedRead.text(brace, "slot"))
+	var mesh := HouseKitParts.piece_mesh(spec)
+	if mesh == null or ModelMeshes.is_stand_in(mesh):
+		return
+	var bounds := mesh.get_aabb()
+	var made := HouseKitParts.triple(TypedRead.arr(spec, "made"))
+	var drop := minf(made.y, height - 2.5)
+	if not bounds.has_volume() or drop <= 0.0:
+		return
+	var root := Vector3(0.0, bounds.end.y, bounds.position.z)
+	var stem_offset := 0.18
+	var poses: Array[Transform3D] = []
+	for head: Vector3 in heads:
+		for side: int in range(Grid.SIDES.size()):
+			var normal := RectIndex.side_normal(side)
+			var edge := span.dot(Vector2(absf(normal.x), absf(normal.z))) * 0.5 - head.dot(normal)
+			var reach := minf(made.z, edge - stem_offset - 0.04)
+			if not HouseKitParts.within(Vector3(made.x, drop, reach), TypedRead.arr(spec, "size")):
+				continue
+			var scale := Vector3(1.0, drop / bounds.size.y, reach / bounds.size.z)
+			var axes := Basis(Vector3.UP, CaveKit.facing(normal)) * Basis.from_scale(scale)
+			poses.append(Transform3D(axes, head + normal * stem_offset - axes * root))
+	if poses.is_empty():
+		return
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = poses.size()
+	for i: int in range(poses.size()):
+		batch.set_instance_transform(i, poses[i])
+	var node := DrawReach.batch(batch, FarLevels.bias_of(poses))
+	node.name = "GalleryBraces"
+	node.material_override = HouseKitCrown.shared_crown_material(TypedRead.text(brace, "material"), TypedRead.text(brace, "colour"))
+	BatchPoses.keep(node, poses)
+	holder.add_child(node)
 
 ## The slab (terrace_slab(), fit_slab()) drawn round `hole`, the opening a way down cuts in the room's floor (RoomExits.stair_hole(), the
 ## one opening the floor, a tree's deck and this slab leave): one mesh of the boxes round it, the slab's node and place kept. Left whole where

@@ -212,9 +212,18 @@ static func turn_of(row: Dictionary) -> Basis:
 		deg_to_rad(TypedRead.num(row, "roll"))))
 
 
+static func piece_mesh(spec: Dictionary) -> Mesh:
+	var files := TypedRead.arr(spec, "files")
+	return null if files.is_empty() else file_mesh(TypedRead.text_of(files.front()))
+
+
+static func file_mesh(file: String) -> Mesh:
+	return CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+
+
 static func shapes(file: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	var mesh := CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+	var mesh := file_mesh(file)
 	if mesh == null or ModelMeshes.is_stand_in(mesh):
 		return found
 	if mesh.has_meta(SHAPES):
@@ -526,9 +535,8 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, st
 
 static func stand(slot: String, own: String) -> MeshInstance3D:
 	var spec := TypedRead.dict(TypedRead.dict(table(), "pieces"), slot)
-	var file := TypedRead.text_of(TypedRead.arr(spec, "files").front())
 	var node := MeshInstance3D.new()
-	node.mesh = CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+	node.mesh = piece_mesh(spec)
 	for surface: int in node.mesh.get_surface_count() if node.mesh != null else 0:
 		var given := node.mesh.surface_get_material(surface)
 		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")

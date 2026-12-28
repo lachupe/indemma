@@ -143,17 +143,43 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 					var box := slab.transform * slab.get_aabb()
 					check(is_equal_approx(box.end.y, RoomPlinths.TERRACE_TOP) and is_equal_approx(box.position.y, -depth), "The slab meets the gallery floor at " + upper)
 				var rise := SpaceRead.floor_in_frame(layout, upper, StringName(frame)) - SpaceRead.floor_in_frame(layout, court, StringName(frame))
-				for column: Node in view.find_children("GalleryColumn*", "Node3D", true, false):
+				var columns := view.find_children("GalleryColumn*", "Node3D", true, false)
+				for column: Node in columns:
 					var post := column as Node3D
 					var bounds := post.transform * MapProps.extent_of(post)
 					check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y + depth) < 0.01, "The support joins the paving and the slab under " + upper)
 					posts += 1
+				if gallery.has("brace") and not columns.is_empty():
+					gallery_braces(view, columns, layout.rect_of(upper).size * Grid.SIZE, depth, rise)
 				view.end_build()
 				view.free()
 			check(posts == 4, "One post per corner of %s, including split galleries, got %d" % [court, posts])
 			covered += 1
 	check(covered > 0, "Covered courts have upper rooms")
-	check(RoomPlinths.gallery_kit(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
+	check(RoomPlinths.gallery_at(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
+
+func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, depth: float, rise: float) -> void:
+	var batches := view.find_children("GalleryBraces", "MultiMeshInstance3D", true, false)
+	check(batches.size() == 1, "The gallery at %s has one batch of carved brackets" % view.id)
+	if batches.size() != 1:
+		return
+	var node := batches[0] as MultiMeshInstance3D
+	var poses := BatchPoses.of(node)
+	check(poses.size() == columns.size() * Grid.SIDES.size() and poses.size() == node.multimesh.instance_count, "Four branches per capital at " + view.id)
+	var slab := Rect2(-span * 0.5, span)
+	for child: Node in columns:
+		var column := child as Node3D
+		var capital := column.transform * MapProps.extent_of(column)
+		var joined := 0
+		for pose: Transform3D in poses:
+			if capital.intersects(pose * node.multimesh.mesh.get_aabb()):
+				joined += 1
+		check(joined == Grid.SIDES.size(), "Each branch meets its column at " + view.id)
+	for pose: Transform3D in poses:
+		var box := pose * node.multimesh.mesh.get_aabb()
+		var footprint := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+		check(slab.encloses(footprint), "Branches stay inside the slab at " + view.id)
+		check(is_equal_approx(box.end.y, -depth) and box.position.y + rise > 2.49, "Branches meet the slab and leave headroom at " + view.id)
 
 func open_railings(laid: BakedMapLoad.Loaded, index: BuildingIndex, room: String) -> int:
 	var kinds := TypedRead.dict(laid.overlay.resolve(laid.catalogue, room), "side_kinds")
