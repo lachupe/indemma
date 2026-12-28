@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 from bake.ways import way_records
 from tools import house_drawers
@@ -73,6 +74,34 @@ class OuterCrownsTest(unittest.TestCase):
                 json.dump({"spaces": {"b": 4}}, handle)
             with self.assertRaisesRegex(ValueError, "more.json draws again b"):
                 house_drawers.outer_rows(kit)
+
+    def test_the_game_lists_every_outer_file_and_no_space_is_in_two(self):
+        with open(os.path.join(ROOT, "src", "runtime", "houses", "house_kit_crown.gd"), encoding="utf-8") as handle:
+            listed = handle.read().split("const OUTER_FILES", 1)[1].split("= [", 1)[1].split("]", 1)[0]
+        names = {path.strip().strip('"').rsplit("/", 1)[1] for path in listed.split(",") if "res://" in path}
+        folder = Path(ROOT) / "data" / "house_kit" / "outer"
+        self.assertEqual(names, {path.name for path in folder.glob("*.json")})
+        house_drawers.outer_rows(os.path.join(ROOT, "data", "house_kit"))
+
+    def test_a_front_in_a_hall_wall_is_a_legend_row_around_the_ways_own_leaf(self):
+        with open(os.path.join(ROOT, "data", "house_kit", "outer", "rock_homes.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["spaces"]
+        self.assertEqual(rows["space:the-entrance-home"]["rooms"], ["17260"])
+        for space, held in rows.items():
+            self.assertIs(held["legend"], True, space)
+            self.assertFalse(any(part["part"] == "door_leaf" for part in held["placements"]), space)
+
+    def test_the_census_counts_a_legend_row_only_for_a_record_with_its_house(self):
+        world = SimpleNamespace(outer={"space:home": {}}, homes={}, town_fronts={})
+        way, front = {"room": "street", "dir": "north"}, "street"
+
+        def drawer(record, facts):
+            return house_drawers.icon_drawer(world, "space:home", record, way, front, facts, ())
+
+        home = {"display": "legendhome", "icon": "house"}
+        self.assertEqual(drawer(home, {"lh": {"culture": "dwarven"}}), "kit_portal")
+        self.assertEqual(drawer(home, {}), "")
+        self.assertEqual(drawer(dict(home, outside="none"), {}), "")
 
     def test_khuzur_outer_crown_valid(self) -> None:
         with open(OUTER_PATH, encoding="utf-8") as handle:
@@ -247,7 +276,7 @@ class OuterCrownsTest(unittest.TestCase):
         for space, held in spaces.items():
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
-            key, face, row = outer_homes._single_entry(space, members, rows)
+            (key, face, row), _ = outer_homes._entries(space, members, rows, record["front"]["room"])
             self.assertEqual(held["door_side"], face["dir"], space)
             if held["leaf_kind"] == "none":
                 self.assertEqual(row["leaf"]["kind"], "none", space)

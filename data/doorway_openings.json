@@ -79,6 +79,18 @@
    "shape": "arch",
    "width": 2.0
   },
+  "house_parts/hobbit/white-cottage-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/hobbit/wing-cottage-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
   "house_parts/lorien/gate-leaf": {
    "depth": 0.17,
    "height": 3.33,
@@ -120,6 +132,18 @@
    "height": 3.34,
    "shape": "square",
    "width": 2.09
+  },
+  "house_parts/town_finish/black-rock-leaf": {
+   "depth": 0.12,
+   "height": 2.55,
+   "shape": "square",
+   "width": 0.53
+  },
+  "house_parts/town_finish/smooth-rock-leaf": {
+   "depth": 0.12,
+   "height": 2.55,
+   "shape": "square",
+   "width": 0.53
   },
   "house_parts/town_finish/tharbad-leaf-black": {
    "depth": 0.12,
@@ -393,6 +417,12 @@
    "shape": "square",
    "width": 2.0
   },
+  "house_parts/town_finish/black-rock-gate": {
+   "depth": 1.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
   "house_parts/town_finish/blue-board-gate": {
    "depth": 1.28,
    "height": 2.7,
@@ -506,6 +536,12 @@
    "height": 2.7,
    "shape": "square",
    "width": 2.0
+  },
+  "house_parts/town_finish/smooth-rock-gate": {
+   "depth": 1.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
   },
   "house_parts/town_finish/sooty-brick-gate": {
    "depth": 1.28,

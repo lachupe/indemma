@@ -2,7 +2,8 @@
 building or space and read by every room of it (ADR 0104; the user, 2026-12-09: "broken walls (mixed type)").
 
 A hand's wall kit (a room patch's `wall_kit`, layout_hand.json: no other layer states one) wins, always: the room keeps it whatever its
-group says, and the group takes the hand's kit over any count of readings. A kit whose row names the looks it is itself made of (`made_of`)
+group says, and the group takes the hand's kit over any count of readings, unless wall_kits.json says the kit `keeps_to_room` (a finish from one room's own
+words): that room wears it and states nothing to the others. A kit whose row names the looks it is itself made of (`made_of`)
 shows its own pieces where the hand's room says that look, not the plain wall of the look. A room's own reading (own()) is one vote. The group is the building (layout.house(), two rooms or more) or, for a room of a space in
 no such building, the space's rooms in no such building; a room of the world in no building is its own group. Of the group's rooms of
 the asker's masonry family and hewn state, the wear most of them state wins (the lowest room breaks a tie); a room with no reading of
@@ -118,6 +119,8 @@ def vote(w, members, family, hewn):
             continue
         mine = own(w, rid, patch, family)
         if mine["hand"]:
+            if wall_kits.keeps_to_room(mine["kit"]):
+                continue
             return rid
         if mine["default"]:
             continue

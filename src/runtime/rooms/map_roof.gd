@@ -149,6 +149,9 @@ var _anchor_cell := Vector3i.ZERO
 func read(cluster: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
 	drawn_with = SidePieces.taken_off_with(map_catalogue, rooms)
+	for room: String in TypedRead.arr(cluster, "cutaway_rooms"):
+		if not drawn_with.has(room):
+			drawn_with.append(room)
 	roof_facts = cluster.get("roof", {})
 	cells.assign(cluster["cells"])
 	name = "Roof_" + str(cluster["anchor"])

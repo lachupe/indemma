@@ -142,6 +142,10 @@ def own_colour(kit):
     return bool(row(kit).get("own_colour", False))
 
 
+def keeps_to_room(kit):
+    return bool(row(kit).get("keeps_to_room", False))
+
+
 def tint_of(kit):
     return tuple(row(kit).get("tint", (1.0, 1.0, 1.0)))
 

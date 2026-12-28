@@ -640,7 +640,8 @@ class Hung(unittest.TestCase):
                      and [float(v) for v in r["frame"]["size"]] != [float(v) for v in r["leaf"]["size"][:2]])
         self.assertEqual(off, [], "a free frame is its leaf's size")
         tall = sorted(k for k, r in rows.items() if way_records.yard_of(r.get("faces") or {}) and r["leaf"]["kind"] in way_records.YARD_BOARDS
-                      and not way_records.keeps_leaves(r["leaf"], way_records.yard_of(r["faces"])) and float(r["leaf"]["size"][1]) > fr.FIELD_GATE_H)
+                      and not way_records.keeps_leaves(r["leaf"], way_records.yard_of(r["faces"])) and float(r["leaf"]["size"][1]) > fr.FIELD_GATE_H
+                      and not way_records.house_door(r.get("frame"), r["leaf"]))
         self.assertEqual(tall, [], "a built leaf in a yard's low course is no taller than the gate's posts: %d, %s" % (len(tall), tall[:10]))
 
 

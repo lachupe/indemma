@@ -36,6 +36,17 @@ class TheKitTable(unittest.TestCase):
             self.assertIn(wall_kits.base(kit), ("natural", "worked"), kit)
             self.assertTrue(wall_kits.has_piece(kit, "wall"), kit)
 
+    def test_no_kit_takes_the_one_tone_from_a_house_part_an_even_kit_wears(self):
+        pieces = ("wall", "wall_half", "wall_detail", "corner", "gate")
+        for even, held in wall_kits.kits().items():
+            if not held.get("even"):
+                continue
+            paths = {wall_kits.path_of(even, piece) for piece in pieces if wall_kits.has_piece(even, piece)}
+            paths = {path for path in paths if path.startswith(wall_kits.ROOT.split("%s")[0] + "house_parts/")}
+            for kit, row in wall_kits.kits().items():
+                shared = paths.intersection(wall_kits.kit_path(file) for file in row["files"].values())
+                self.assertFalse(shared and not row.get("even"), "%s wears %s of %s and is not even" % (kit, sorted(shared), even))
+
     def test_a_leaf_a_kit_names_hangs_a_file_of_a_size_or_names_a_shared_leaf(self):
         for kit, row in wall_kits.kits().items():
             for entry in [row.get("own_leaf")] + [e for e in row.get("named_leaves", []) if "file" in e or "leaf" in e]:

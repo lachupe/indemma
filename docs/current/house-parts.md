@@ -20,7 +20,7 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `roof_older` | `map_roof.gd` lids over wall-kit rooms | the roof of any other building | a plan and the parts below |
 | `hobbit_hill`, `icon_hobbit` | `smial.gd`, `smial_model.gd` | a hobbit home in place, or at its way in | the generated hill with an authored `arch_front` |
 | `icon_code` | `portal_icon.gd` build_house, build_hut, build_cabin, `town_model.gd` | a place seen from outside that has no model | the place's own plan, or a sealed design |
-| `legend_home` | `legend_house.gd` | a named player's home by its street; in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls and gate under the open sky inside and out with no lid, its walls on the closed-side line; in Rivendell and the Grey Havens its kit house under the planned elven roof (counted as `kit_portal`); elsewhere its roofed kit house | a sealed design |
+| `legend_home` | `legend_house.gd` | a named player's home by its street; a home with a row of its own in the outer files draws that plan first (`outer/rock_homes.json`: stone step, jambs and lintel on the rock wall of a hall, around the door leaf the way draws, no roof; a row flagged `legend` is drawn only for a record with `legend_house`, so a home that stays a door gets the plain door; counted as `kit_portal`); else in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls and gate under the open sky inside and out with no lid, its walls on the closed-side line; in Rivendell and the Grey Havens its kit house under the planned elven roof (counted as `kit_portal`); elsewhere its roofed kit house | a sealed design |
 | `rooms_small` | the rooms themselves, small | a building's rooms in place, without a roof | a plan at the frame's scale |
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
@@ -108,6 +108,7 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 and a planked door in two hands. `python3 -m tools.house_lab.forts` then places them with their foundation, panes and door in `data/house_kit/outer/forts.json`; `--check` compares. After a new GLB run both, and `made` of its row in `parts.json` is its size.
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
 The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
+`white-tower`, `isengard-guardtower` and `dark-tower` come from `python3 -m tools.house_lab.watchtowers` instead, which needs no Blender; its `--check` compares the stored files with what it makes. Their middle level keeps every stone of a course but not its back and joint faces, their far level only the front of each stone over a core of one mortar tone; the core behind the stones is closed at every level.
 A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
 
 | Shape | Triangles near, middle, far |
@@ -118,6 +119,9 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | `river-fort` | 18,036, 9,728, 3,140 |
 | `rohan-watchtower` | 12,684, 6,756, 1,408 |
 | `isen-eyot-forts` | 8,388, 2,596, 1,216 |
+| `white-tower` | 8,756, 5,726, 2,886 |
+| `isengard-guardtower` | 6,456, 4,488, 1,312 |
+| `dark-tower` | 16,168, 9,914, 4,842 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
@@ -185,7 +189,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 `python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000.
 `data/props/wall_kits.json` names four kinds: `fornost_blind` (smooth), `fornost_mended` (patched now and then), `fornost_house` (patches and windows) and `fornost_ruined` (worn and broken). A house gets one by a hand `wall_kit`, chosen from its words; `tools/place_by_hand/fornost_house_walls.json` lists all 42 with them. A house whose words name no wall gets `fornost_house`; windowless or unworn rooms (the soldiers' quarters, the Savoury Tavern, the Circular Temple with its tower stairs) `fornost_blind`; the Poorhouse and Olly's Tavern `fornost_mended`; the stables with their missing walls `fornost_ruined`. The guardhouse cabin (3903) has plank walls (`bree_board_blind`), the passage under the city wall (3855) the stone of its gate towers (`old_stone_blind`). The gate towers keep the older, coarser `old_stone`.
 
-## The finishes single houses name
+## The finishes single houses and halls name
 
 `assets/house_parts/town_finish/` holds walls in the measures of Bree's for one house or two each, where the room's words name paint, cloth, soot or fittings. `python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish` models all of them; `KINDS` there lists each with its colours. The kits are `finish_*` in `data/props/wall_kits.json`; blue and green plaster, the hangings and the mahogany are pairs: the hand row names the outer kit, plain towards a street, and its `inside` (`finish_*_inside`) is what the room sees, as in Rivendell. For 117079, 117613, 117682, 117691, 117701 and 117702 the hand kit is the interior. Its `outside` supplies the street face, posts and gate, including at the covered market and the pier. Both sides share the green boards of 117690 ("on both the inside and outside"), the wool of 117693, the logs of 117706, the bare planks of 117649 and the gaps of 3859.
 
@@ -203,6 +207,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_rust_tube` | the Tube under Tharbad, 11677 to 11680, 11698 and 11699: rusted plates that curve in at foot and head, with riveted hoops; the south end of 11699 is `finish_old_brick` (`wall_kits_by_side`) |
 | `finish_mould` | the Long, Low-Roofed Tunnel 11617 and 11618: the same curve, grey-green with mould |
 | `finish_old_brick`, `finish_mossy_brick` | the Dead-end Tunnel 11619 and the Intersection 11684, whose green and black doors the kit names too; the shaft 11620 |
+| `finish_smooth_rock`, `finish_black_rock` | natural rock cut smooth, no courses or joints, edges rounded at corners and doors, each with a pair of plain slabs of the same rock as its door leaves: the oddly smooth chamber 119134; the smooth, well-proportioned passage 8135; the black Dunland corridor 60224 to 60227 and 60229 to 60233, and its closet 60832. Each needs a hand `wall_kit`; these two kits keep to their room (`keeps_to_room` in `wall_kits.json`): a neighbour in the same space never takes them from the group |
 
 Not drawn: the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690. A missing plank of the barn is a dark gap, not a hole one sees through.
 
@@ -291,12 +296,35 @@ winding stairs, slopes, wood and iron, and a model a hand names keep theirs. So 
 has a tag at the start of one of the room's words ("carved", "ancient", "cracks"), it stays; a model picked with no word for it gives way. Treads are shorter than the part's 0.30 where the footprint is (`least_tread`), cheeks and newels stand inside
 the footprint, and only on a stair that goes up.
 
+A stair that room words call broken (worn is not enough) has a hand row in the table's `broken`, one per drawn end, with the words quoted. Its flight lays the broken step on every
+`every`-th tread and, on the drawing that goes up, a few pieces of step on the floor at its foot. The solid under the treads, the levels and the way are those of a sound stair.
+
 The four elven kits (`elven`, `elven_house`, `elven_ruined`, `elven_house_ruined`) lay the same flight from their own parts, `assets/house_parts/elven/stair-step|cheek|newel.glb`
 (`tools/blender/elven_stairs.py`, the stone cut from the elven kit's wall picture), with the same sizes, so the table's numbers hold for both; the table's `elven` row names them.
 A room of an elven kit keeps no modelled look its words ask for (`words_keep_model`): "ancient" there is the people, not moss.
 The flight's width is still the way's record (1.8 m unless the bake states more): a wider flight needs the bake's way size rule.
 
+## Alkarambar and the outlying elven homes
+
+The northern exit from 12343 meets the south face of Alkarambar. The hall and the sanctuary share one instance.
+`tools/house_lab/alkarambar.py` supplies its exterior to `outer_crowns.py`. The two marble leaves each span 1.4 m
+of the 2.8 m opening. Keep the portico clear of that opening and the pillars on either side of the way.
+`python3 -m tools.house_lab.alkarambar_parts` builds the two leaves, column, pedestal, inscription and glazed panel.
+The west lancet is a relief. Check both door positions and the passage to the sanctuary after a world bake.
+
+Rural exteriors in `outer_homes.py` keep their site measurements, thatch and local timber. The elven finish adds
+carved ridge pieces clear of the chimney. A hall can specify its depth before the terrain and obstacle checks.
+The store of outer homes is rebuilt with `python3 -m tools.house_lab.outer_homes` and the selected space keys.
+
 ## Elven roofs
+
+The ridge span limit includes the overlap between pieces. A shape can supply `dress_fit` values for the eave root
+and verge seat. Check the dimensions of each ornament against `parts.json`, including joined roofs and the variants
+for undiscovered neighbours. Out-of-range parts lose the carved mesh and fall back to their simple shape.
+
+Outlying buildings use the same roof planner. A place can borrow only the metalwork and tracery with `ornament_of`, naming a place with its own `ornament`. Its tiles, shape and special ceilings remain local. The stable room keys under `keep` leave a whole cluster to its existing cover. This keeps house gables off the earthen tunnels on the coastal path and the stronghold parapet.
+
+An elven house drawn small on open land can instead stand as one fitted plan. Its `walls` entry in `plain_houses.json` names the source place for the elven roof and the frame and shutter colours. `tools/house_lab/elven_fitted.py` seats the roof on the measured wall top and retains the fitted plan's openings, plinth and chimney. A `window_side` uses the house's local sides with its main door facing south. An `unglazed` window keeps its frame and shutters. Regenerate these plans with `python3 -m tools.house_lab.plain_houses` and update their measured doors with `python3 tools/model_doors.py` when their dimensions change.
 
 Elven houses that touch share a roof. `data/house_kit/elven_looks.json` defines grey slate, white tile and weathered shingles. A room's stable key in `own` takes precedence over the town's `wears` mapping for planned roofs, smaller rooms and older lids. Rivendell's shingled houses take the `broad` profile. The bridge keeps its white tile and the cottage its grey slate, both with the default shape. A shape is a profile (rise per metre of half width, sag, lift at
 the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
@@ -371,6 +399,15 @@ both corners inward and begun again when the list ends; a wall between two roofe
 A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
 fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake. The plain bay (`wall-plain`) wears the plaster of the windowed
 bay (`wall`), laid by `tools/meshy/shared_plaster.py`, so the joint between the two falls on one tone.
+
+**Ost-in-Edhil.** The surface shops and citadel use the ruined elven kits on individual faces
+(`tools/place_by_hand/feat860_edhil_ruins.json`). Their carved stone bays, piers and pointed arches survive among
+cracked walls and empty window openings. The market keeps more broken stone than the rotunda and gallery.
+The battered rotunda entrance and the breached west face of the emporium have a 2.8 m opening.
+Shared walls and the windowless council chamber have solid bays. Applying these choices by side keeps them
+out of the vote for the halls below and leaves the existing white tile and open ruins alone.
+A house part is drawn in one tone only when every kit that wears its file says `even`, so the three Edhil kits say it
+as Rivendell's do.
 
 ## Ceilings
 
@@ -616,6 +653,8 @@ turf. A doorway is always a frame with its door in a wall; the family has no fre
 | `great-house` | the largest: 16 x 32 m, whitewashed, thatched, a wing and a long back, a carved oak door, two great windows in its east side |
 | `stone-hall` | 16 x 8 m, bare stone and thatch, few small windows, a round door at the ground |
 | `stone-cottage` | bare stone and turf, one hearth |
+| `white-cottage` | whitewashed and thatched, two arched windows at its door, its chimney outside the west end |
+| `wing-cottage` | bare stone and thatch, a wing beside the door, two hearths |
 | `burrow` | a hole in its own hill |
 
 | File | What it holds |
@@ -629,7 +668,7 @@ The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge
 
 The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.
 
-`python3 -m tools.house_lab.hobbit_plans` writes `data/house_kit/hobbit/`: three houses as plans, each part once a level (`only`), a pane for each window, one door in the front. The game reads them in Michel Delving two ways. The great house (Mayor's Office) and the stone hall (Mathom-house) stand over their rooms through a `house_model` line in `data/overlays/layout_hand.json`, the rows in `tools/house_lab/hobbit_rows.json` (`rows.rooms`). The stone cottage stands at the front of the Pawn Shop's space, `space:house-110144`: the same tool writes it, turned so its door lies on the north side as the shop's way enters, into `data/house_kit/outer/hobbit.json` (one of `HouseKitCrown.OUTER_FILES`), hung on the way `1881:south|110144:north` the row names, with that way's held opening `way_opening` and leaf kind, so `HouseKitCrown.portal_fits` takes it as it takes a home's. A room that names a house plan draws it around its own rooms; a space's front draws it by the outer row, and the room inside the instance then draws its own room. A leaf cut from a file is one leaf at any width, never the pair a plank door of that width would be (`HouseKitCrown.leaf_count`). The outer file is read by the game only: the bake does not read it, so it levels no land under the cottage. `tests/test_hobbit_plans.py` measures the rows against the rooms, the row against the way the world holds, and keeps the way from door to lane free.
+`python3 -m tools.house_lab.hobbit_plans` writes `data/house_kit/hobbit/`: five houses as plans, each part once a level (`only`), a pane for each window, one door in the front. The game reads them two ways. The great house (Mayor's Office) and the stone hall (Mathom-house) stand over their rooms through a `house_model` line in `data/overlays/layout_hand.json`, the rows in `tools/house_lab/hobbit_rows.json` (`rows.rooms`). The three cottages (stone, white and winged, all 12 x 9 m with the same door) stand so over single shops, a post office, a guard post and a home of the Shire's villages, neighbours never alike, named in `data/overlays/house_census.json`; `tests/test_small_place_outsides.py` holds them to roofed rooms of the Shire that are a home or a shop and whose words say neither a hole nor a ruin; a room no word keeps from being a hole needs the words of the room outside. The words of these rooms say no walls and no roof, so which cottage is our choice, by what they do say and then by the room's id. A hobbit plan the census names is fitted to its room; one the hand layer names has rooms of its own size (`fitted_to_its_room()` in `bake/verification/place_checks.py`). The stone cottage also stands at the front of the Pawn Shop's space, `space:house-110144`: the same tool writes it, turned so its door lies on the north side as the shop's way enters, into `data/house_kit/outer/hobbit.json` (one of `HouseKitCrown.OUTER_FILES`), hung on the way `1881:south|110144:north` the row names, with that way's held opening `way_opening` and leaf kind, so `HouseKitCrown.portal_fits` takes it as it takes a home's. It stands at the front of the Tipsy Cat's taproom too, `space:house-2841`, on the way `2840:east|2841:west`: the tool turns the plan by quarter turns, so the door may lie on any of the four sides (`door.side` of the row), and the plan's `low` and `size` turn with it. A room that names a house plan draws it around its own rooms; a space's front draws it by the outer row, and the room inside the instance then draws its own room. A leaf cut from a file is one leaf at any width, never the pair a plank door of that width would be (`HouseKitCrown.leaf_count`). The outer file is read by the game only: the bake does not read it, so it levels no land under the cottage. `tests/test_hobbit_plans.py` measures the rows against the rooms, the row against the way the world holds, and keeps the way from door to lane free.
 
 See the lab views with `tools/house_lab/ring_view.gd` and
 `--scene=res://tools/house_lab/hobbit_ring_view.json`, a scene `python3 -m tools.house_lab.hobbit_view` writes together with its views; `NAME@2` and
@@ -646,6 +685,8 @@ the door on the side of the way, windows on the front and on the sides that `bak
 - `tools/house_lab/home_site.py` chooses the size: the picked look first, then the type's other lengths and shifts. It refuses a look where the land falls more than 1.2 m under the 1.4 m foot
   or stands over the floor, or where the roof meets a road, a fence, a wall, a tree or a neighbour's house; the route to the door itself is allowed. A porch that would stand in a road or fence is left off.
   Where no look fits, the generator stops with the reasons and the place keeps its old model.
+- A long side of a barn can have fallen in (`fallen` in `outer_homes.py`, a side with no way): stumps of boards, a heap of them, the rafters and wall plate that came down, the thatch torn past the ridge
+  and boards closing the dark halls now seen from within. `python3 -m tools.house_lab.broken_parts` makes those parts.
 - Behind the door stands a dark hall a little deeper than the leaf is wide, so an open leaf turns inside it.
 - The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
 - The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.
