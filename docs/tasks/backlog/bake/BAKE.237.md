@@ -32,3 +32,7 @@ Next action: after nb5 is on main, dump, freeze, dump, lower the ceiling.
 ## Note 2026-12-28
 
 2026-12-28: tried on the engine's record: 177 lines convert, 358 legacy lines left (limit 402). Undone on purpose: freezing now would fix torches across piers. Waits for the final pier clearance of FEAT.844/849 (session 01a2ba4d); then dump, storage/topics/house-kit-1228/bake237.py apply, dump, compare on fix/hand-lines-237-1228.
+
+## Note 2026-12-28
+
+2026-12-28: converted on the dwarven session's final version: fix/hand-lines-237-final-1228 @ 8ab4906676 (177 lines, 358 left, ceiling 402; gate passed; review: the data edit is sound). Placement NOT yet proven: hand lines reach the game only through a bake, so the dump taken today shows the old lines. After the bake: tools/props_placed_dump.gd on the 50 rooms (storage/topics/house-kit-1228/bake237.py rooms), then bake237.py compare storage/ered1228/placements.json.gz NEW: expect 341 hand rows and 0 differences before it lands.
