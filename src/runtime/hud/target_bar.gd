@@ -7,6 +7,9 @@ signal shown_changed(on: bool)
 const FLEE_TEXT: String = "Flee"
 const LOOK_TEXT: String = "Look"
 const LOOK: StringName = &"look"
+const FF_LABEL: String = "ff"
+const FF_TEXT: String = "Label ff"
+const FF_DONE_TEXT: String = "Labelled ff"
 const ASSIST_TEXT: String = "Assist"
 const SAVE_TEXT: String = "Rescue"
 const SAVE_HOLD: float = 1.0
@@ -35,6 +38,7 @@ var model: ActionModel
 var row := HFlowContainer.new()
 var flee := Button.new()
 var look := Button.new()
+var label_ff := Button.new()
 var held_words: String = ""
 var save := Button.new()
 var assist := Button.new()
@@ -91,6 +95,7 @@ func _init() -> void:
 	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
 	inputs.fact(pk_active)
+	inputs.fact(has_ff)
 	inputs.fact(target_view_state)
 	HudStyle.soft_button(flee, FLEE_TEXT)
 	flee.name = "Flee"
@@ -98,6 +103,10 @@ func _init() -> void:
 	HudStyle.soft_button(look, LOOK_TEXT)
 	look.name = "Look"
 	look.pressed.connect(press_look)
+	HudStyle.soft_button(label_ff, FF_TEXT)
+	label_ff.name = "LabelFf"
+	label_ff.visible = false
+	label_ff.pressed.connect(press_label_ff)
 	HudStyle.soft_button(save, SAVE_TEXT)
 	save.name = "Save"
 	save.visible = false
@@ -129,7 +138,7 @@ func _init() -> void:
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.visible = false
-	for part: Control in [flee, save, assist, own_health, target, health, buffer, look]:
+	for part: Control in [flee, save, assist, own_health, target, health, buffer, look, label_ff]:
 		row.add_child(part)
 	visible = false
 
@@ -241,6 +250,20 @@ func press_label() -> void:
 	if targets == null or not playing or targets.label_waiting():
 		return
 	var command: String = targets.label_command()
+	if command.is_empty() or targets.aim_held():
+		return
+	if dispatch(command):
+		targets.label_asked(command)
+		refresh()
+
+func has_ff() -> bool:
+	var id: int = targets.target_id() if targets != null and targets.chars != null else -1
+	return id >= 0 and FF_LABEL in RoomChars.labels_of(targets.chars.occupants[id])
+
+func press_label_ff() -> void:
+	if targets == null or gate == null or not gate.playing() or has_ff() or targets.label_waiting():
+		return
+	var command: String = targets.label_line(targets.target_id(), FF_LABEL)
 	if command.is_empty() or targets.aim_held():
 		return
 	if dispatch(command):
@@ -583,7 +606,8 @@ func refresh() -> void:
 	var look_alpha: float = maxf(ActionNotice.alpha_of(answer_of(LOOK)), ActionNotice.USELESS_ALPHA) if playing else 1.0
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
-	var seen: String = "|".join(PackedStringArray([str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
+	var carries: bool = playing and has_ff()
+	var seen: String = "|".join(PackedStringArray([str(carries), str(id), str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
 		str(helping), str(waiting("rescue")), save_text, assist_text, assist_key, str(assist_alpha), str(waiting("assist")), flee_key, save_key, rescue_key, look_key, str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
@@ -620,6 +644,9 @@ func refresh() -> void:
 	var held_colour: Color = HudStyle.ink(buffer, &"danger") if held_self else HudStyle.ink(buffer, &"text")
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		buffer.add_theme_color_override(which, held_colour)
+	label_ff.visible = id >= 0
+	label_ff.text = FF_DONE_TEXT if carries else FF_TEXT
+	label_ff.disabled = carries
 	target.text = name_text
 	HudStyle.tint(target, &"warning" if not spared.is_empty() else &"title")
 	target.visible = not name_text.is_empty()
