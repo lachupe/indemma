@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: face_rows, redhorn, marquee cured on fix/2211-map-tests-1228 @ f769c2d134; plans_late is cured by FIX.2175 (0 objects left). The four hedges are NOT a stale name: they draw their own forest edge models (FEAT.845); the test will demand exactly that model. bridge_deck_crowd is slow under load, split in two with all checks. 2212-findings.md.
+
+## Decisions and evidence
+
+28 Dec: fix/2211-map-tests-1228 @ ba60ed5c71, 8 of 8 green without cache (rented run 1228-212508-3762523, read by the worker); src change read by Bugfixing; with the independent reviewer (review 120). The older leak of 60 objects is FIX.2223.
