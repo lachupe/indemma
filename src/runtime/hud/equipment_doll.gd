@@ -489,7 +489,7 @@ func drop(_cell: Control, _data: Dictionary) -> void:
 func tooltip_for(found: Control) -> Control:
 	return ItemTooltip.for_item(found.item, classifier, item_stats, item_database, {}, found.info)
 
-func select_item(_cell: Control) -> void:
+func select_item(_cell: Control, _shift: bool = false) -> void:
 	pass
 
 func context_for(_cell: Control) -> void:

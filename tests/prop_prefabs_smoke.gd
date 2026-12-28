@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 func run() -> void:
 	check_kinds()
 	check_repeated_demand()
+	check_shared_appearances()
 	check_warnings()
 	check_signs_shared()
 	check_named_models()
@@ -17,8 +18,32 @@ func run() -> void:
 class PreloadProbe:
 	extends PropsAhead
 
+	var queued: Array[String] = []
+
+	func _queue_look(spec: Dictionary, look: String) -> int:
+		queued.append(look)
+		return super._queue_look(spec, look)
+
 	func order() -> Array:
 		return [_to_make, _to_model, _houses.keys()]
+
+func check_shared_appearances() -> void:
+	var spec: Dictionary[String, Variant] = {
+		"pieces": [{"procedural": "body", "model": "plain"}],
+		"appearances": {
+			"bare": {"pieces": []},
+			"full": {"add": [{"procedural": "hat"}]},
+			"tinted": {"model": "blue"},
+		},
+	}
+	var ahead := PreloadProbe.new()
+	for look: String in ["full", "bare", "full", "tinted", "", "bare"]:
+		ahead.want("figure", spec, [look])
+	check_eq(ahead.queued, ["full", "bare", "tinted", ""], "each look expands once, requested first, including an empty result and a later default")
+	check_eq(ahead.instances, 6, "each request counts only its own procedural pieces")
+	ahead.want("other", spec, ["bare"])
+	check_eq(ahead.queued.slice(4), ["bare", "full", "tinted"], "another kind resolves the same names separately")
+	check_eq(ahead.wanted(), 4, "shared procedural prefabs are queued once across kinds")
 
 func check_repeated_demand() -> void:
 	var catalogue := MapCatalogue.new()

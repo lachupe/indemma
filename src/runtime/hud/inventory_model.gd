@@ -93,45 +93,46 @@ func set_inventory(items: Array) -> void:
 	inventory_ms = Time.get_ticks_msec()
 	rebuild_tabs()
 
-## Container ordinals can shift when a bag is given away or stolen. Keep stable caches,
-## but never attach old contents to a different same-keyword bag after a listing changes.
 func invalidate_changed_containers(before: Array, after: Array, role: String) -> void:
-	var signatures: Array = []
-	for listing: Array in [before, after]:
-		var signature: Array = []
-		for entry: Variant in listing:
-			# What is no item is passed over, as _copy() passes it over.
-			if entry is Dictionary and classifier.classify(str(entry.get("name", ""))).container:
-				signature.append([entry.get("name"), entry.get("count", 1)])
-		signatures.append(signature)
-	if signatures[0] != signatures[1]:
-		for tab: Dictionary in tabs:
-			if tab.get("source") == role:
-				contents.erase(tab.id)
+	var uncertain: Dictionary[String, bool] = CharItemsScript.uncertain_containers(before, after, classifier)
+	for tab: Dictionary in tabs:
+		if tab.source == role and (uncertain.has("*") or uncertain.has(str(tab.keyword))):
+			invalidate_contents(str(tab.id))
 
-## A container's listing. Returns the tab id it went to, or "" when it is not the character's
-## (a corpse or a chest in the room, which the room's own view shows).
+func invalidate_contents(tab_id: String) -> void:
+	contents.erase(tab_id)
+	if not _before.is_empty():
+		_before.contents.erase(tab_id)
+	for i: int in range(pending_looks.size() - 1, -1, -1):
+		if pending_looks[i].tab == tab_id:
+			pending_looks.remove_at(i)
+
+func contents_complete(tab_id: String) -> bool:
+	var held: Dictionary = contents_of(tab_id)
+	return held.has("items") and held.get("closed") != true and held.get("complete") != false
+
 func set_container(listing: Dictionary) -> String:
 	var keyword: String = str(listing.get("keyword", ""))
 	var where: String = str(listing.get("where", ""))
 	if where == "here":
 		return ""
 	var tab_id: String = ""
-	var target: String = str(listing.get("target", ""))
+	var target: String = "" if listing.get("target") == null else str(listing.target)
 	if not target.is_empty():
 		for tab: Dictionary in tabs:
-			if container_target(str(tab.id)) == target:
+			if tab.source != "room" and container_target(str(tab.id)) == target:
 				tab_id = tab.id
 				break
 	elif not listing.has("snapshotId"):
-		# Compatibility with older bridges; the current protocol never guesses an association.
-		tab_id = _claim_pending(where)
+		tab_id = _claim_pending(where, keyword)
 		if tab_id.is_empty():
 			var candidates: Array = tabs.filter(func(tab: Dictionary) -> bool:
 				return tab.source not in ["listing", "room"] and (where.is_empty() or tab.where == where) and _tab_answers(tab, keyword))
+			if candidates.size() > 1:
+				return ""
 			if candidates.size() == 1:
 				tab_id = candidates[0].id
-	if tab_id.is_empty() and listing.has("snapshotId"):
+	if tab_id.is_empty() and (listing.has("snapshotId") or not target.is_empty() or keyword.is_empty()):
 		return ""
 	if tab_id.is_empty():
 		tab_id = "listing|%s|%s" % [keyword, where]
@@ -139,13 +140,10 @@ func set_container(listing: Dictionary) -> String:
 			tabs.append({"id": tab_id, "keyword": keyword, "where": where, "source": "listing", "index": -1,
 				"name": keyword})
 	contents[tab_id] = {"items": _copy(listing.get("items", [])), "closed": bool(listing.get("closed", false)),
+		"complete": listing.get("complete") != false and listing.get("contentsKnown") != false,
 		"ms": Time.get_ticks_msec(), "target": target, "snapshotId": listing.get("snapshotId", ""), "listingMode": listing.get("listingMode", "unknown")}
 	return tab_id
 
-## The room's containers to show as tabs, from RoomContents (its `looked`, the one owner of what a container here
-## holds; set_container() leaves "here" to it): each {target, keyword, name, index, looked}. A container's tab keeps
-## what it was last seen to hold while `looked` is empty (a get clears RoomContents' listings) until it is looked into
-## again; one no longer listed loses its tab.
 func set_room_containers(found: Array) -> void:
 	var kept: Dictionary = {}
 	room_tabs.clear()
@@ -162,26 +160,27 @@ func set_room_containers(found: Array) -> void:
 			var unplaced: Array = looked.get("unplaced", [])
 			contents[tab_id] = {"items": _copy(looked.get("items", [])), "closed": false, "ms": Time.get_ticks_msec(),
 				"target": target, "snapshotId": "", "listingMode": str(looked.get("listingMode", "unknown")),
-				"unplaced": unplaced.duplicate()}
+				"unplaced": unplaced.duplicate(), "complete": looked.get("complete") != false}
+		else:
+			invalidate_contents(tab_id)
 	for tab_id: Variant in contents.keys():
 		if str(tab_id).begins_with("room|") and not kept.has(tab_id):
-			contents.erase(tab_id)
+			invalidate_contents(str(tab_id))
 	rebuild_tabs()
 
 func _tab_answers(tab: Dictionary, keyword: String) -> bool:
-	if keyword.is_empty():
+	if keyword.is_empty() or tab.is_empty():
 		return false
 	return tab.keyword == keyword or classifier.answers(str(tab.name), keyword)
 
-## The oldest look still waiting whose place fits, taken off the list; MUME answers in order.
-func _claim_pending(where: String) -> String:
+func _claim_pending(where: String, keyword: String) -> String:
 	var now: int = Time.get_ticks_msec()
 	for i: int in range(pending_looks.size() - 1, -1, -1):
 		if now - int(pending_looks[i].ms) > LOOK_WAIT_MS:
 			pending_looks.remove_at(i)
 	for i: int in range(pending_looks.size()):
 		var look: Dictionary = pending_looks[i]
-		if where.is_empty() or look.where == where:
+		if (where.is_empty() or look.where == where) and _tab_answers(tab_of(str(look.tab)), keyword):
 			pending_looks.remove_at(i)
 			return str(look.tab)
 	return ""
@@ -193,9 +192,6 @@ func expect_look(tab_id: String) -> void:
 		return
 	pending_looks.append({"tab": tab_id, "where": tab.where, "ms": Time.get_ticks_msec()})
 
-## The containers from what is worn, then what is carried, then what only a listing named. Each
-## worn or carried container is numbered among its namesakes in the same place, so that a tab
-## keeps its id -- and what it was seen to hold -- when the listings are replaced.
 func rebuild_tabs() -> void:
 	var listed: Array[Dictionary] = []
 	for tab: Dictionary in tabs:
@@ -214,14 +210,18 @@ func rebuild_tabs() -> void:
 			seen[key] = int(seen.get(key, 0)) + 1
 			built.append({"id": "%s|%d" % [key, seen[key]], "keyword": word, "where": pair[1], "source": pair[0],
 				"index": i, "name": name})
-	# A listing-only container that a worn or carried one now answers for gives it what it held.
 	for tab: Dictionary in listed:
 		var owner: Dictionary = {}
+		var ambiguous: bool = false
 		for candidate: Dictionary in built:
 			if (str(tab.where).is_empty() or candidate.where == tab.where) and _tab_answers(candidate, str(tab.keyword)):
+				if not owner.is_empty():
+					ambiguous = true
+					break
 				owner = candidate
-				break
-		if owner.is_empty():
+		if ambiguous:
+			invalidate_contents(str(tab.id))
+		elif owner.is_empty():
 			built.append(tab)
 		elif contents.has(tab.id):
 			if not contents.has(owner.id) or int(contents[owner.id].ms) < int(contents[tab.id].ms):
@@ -313,10 +313,14 @@ func worn_unsure() -> bool:
 
 func contents_unsure(tab_id: String) -> bool:
 	var held: Dictionary = contents_of(tab_id)
+	if held.get("complete") == false:
+		return true
 	var items: Array = held.get("items", [])
 	return range(items.size()).any(func(i: int) -> bool: return _place_unsure(held, i))
 
 func _place_unsure(held: Dictionary, index: int) -> bool:
+	if held.get("complete") == false:
+		return true
 	var items: Array = held.get("items", [])
 	var unplaced: Array = held.get("unplaced", [])
 	if unplaced.is_empty() or index < 0 or index >= items.size():
@@ -345,19 +349,16 @@ func carried_word(index: int) -> String:
 		return classifier.target_in(inventory, index)
 	return char_items.carried_word(inventory, index, not _before.is_empty())
 
-## The command a drag from `source` to `target` asks MUME for, or "" when that drop means
-## nothing. Sources are {role: inventory|equipment|container, index, tab}; targets are
-## {role: equipment, slot} for a paper-doll cell, {role: inventory, index} for the carried grid
-## (index -1 for an empty cell), {role: container, tab} for a container's grid, and
-## {role: drop} for the drop area.
-##
-## `what` names the item in place of its own place in the listing (a copy of a stack, Inventory.commands_for()).
 func command_for(source: Dictionary, target: Dictionary, what: String = "") -> String:
 	var item: Dictionary = item_at(source)
 	if item.is_empty():
 		return ""
 	var from: String = str(source.get("role", ""))
 	var to: String = str(target.get("role", ""))
+	if from == "container" and not contents_complete(str(source.get("tab", ""))):
+		return ""
+	if to == "container" and contents_of(str(target.get("tab", ""))).get("complete") == false:
+		return ""
 	if what.is_empty():
 		what = selector_of(source)
 	if what.is_empty():
@@ -374,11 +375,12 @@ func command_for(source: Dictionary, target: Dictionary, what: String = "") -> S
 			var into: String = container_target(str(target.get("tab", "")))
 			return "" if into.is_empty() else "put %s %s" % [what, into]
 		["inventory", "inventory"]:
-			# Onto a container carried in the grid: into it.
 			var index: int = int(target.get("index", -1))
 			if index < 0 or index == int(source.index) or index >= inventory.size():
 				return ""
 			var tab_id: String = tab_for("inventory", index)
+			if contents_of(tab_id).get("complete") == false:
+				return ""
 			var into: String = container_target(tab_id)
 			return "" if into.is_empty() else "put %s %s" % [what, into]
 		["container", "inventory"]:
@@ -525,14 +527,11 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			moved[mark] = true
 			inventory.push_front(moved)
 		"get":
-			var from_tabs: Array[String] = _tabs_named(str(event.get("container", "")) if event.get("container") != null else "")
+			var source_tab: String = _changed_tab(event)
 			var taken: Dictionary = {}
-			if not name.is_empty():
-				for tab_id: String in from_tabs:
-					if contents.has(tab_id):
-						_place_after_loss(contents[tab_id].items, name, _unplaced_in(tab_id), from_tabs.size() == 1)
-			if not from_tabs.is_empty() and contents.has(from_tabs[0]):
-				taken = _take(contents[from_tabs[0]].items, name)
+			if not name.is_empty() and contents.has(source_tab):
+				_place_after_loss(contents[source_tab].items, name, _unplaced_in(source_tab))
+				taken = _take(contents[source_tab].items, name)
 			if taken.is_empty():
 				taken = _guess(name)
 			if taken.is_empty():
@@ -543,15 +542,14 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			inventory.push_front(taken)
 		"put":
 			var moved: Dictionary = _take(inventory, name)
-			var into_tabs: Array[String] = _tabs_named(str(event.get("container", "")) if event.get("container") != null else "")
-			for tab_id: String in into_tabs:
-				if contents.has(tab_id):
-					_unplaced_in(tab_id).append(_seen_name(str(moved.get("name", name))))
+			var destination_tab: String = _changed_tab(event)
+			if contents.has(destination_tab):
+				_unplaced_in(destination_tab).append(_seen_name(str(moved.get("name", name))))
 			if moved.is_empty():
 				return false
-			if not into_tabs.is_empty() and contents.has(into_tabs[0]):
+			if contents.has(destination_tab):
 				moved[mark] = true
-				_add(contents[into_tabs[0]], moved)
+				_add(contents[destination_tab], moved)
 		"drop", "give":
 			if _take(inventory, name).is_empty():
 				return false
@@ -720,17 +718,22 @@ func find_in(list: Array, name: String) -> int:
 			return i
 	return -1
 
-func _tabs_named(name: String) -> Array[String]:
-	var found: Array[String] = []
+func _changed_tab(event: Dictionary) -> String:
+	if event.get("container") == null:
+		return ""
+	var name: String = str(event.container)
 	if name.is_empty():
-		return found
+		return ""
 	var wanted: String = name.strip_edges().to_lower()
 	var word: String = classifier.keyword(name)
-	var named: Array = tabs.filter(func(tab: Dictionary) -> bool: return str(tab.name).to_lower() == wanted)
+	var named: Array[Dictionary] = tabs.filter(func(tab: Dictionary) -> bool: return str(tab.name).to_lower() == wanted)
 	if named.is_empty():
 		named = tabs.filter(func(tab: Dictionary) -> bool: return tab.keyword == word)
-	found.assign(named.map(func(tab: Dictionary) -> String: return str(tab.id)))
-	return found
+	if named.size() == 1:
+		return str(named[0].id)
+	for tab: Dictionary in named:
+		invalidate_contents(str(tab.id))
+	return ""
 
 static func _seen_name(name: String) -> String:
 	var seen: String = name.strip_edges().to_lower()
@@ -740,7 +743,7 @@ func _unplaced_in(tab_id: String) -> Array:
 	var held: Dictionary = contents[tab_id]
 	return held.get_or_add("unplaced", [])
 
-func _place_after_loss(items: Array, name: String, unplaced: Array, only_here: bool = true) -> void:
+func _place_after_loss(items: Array, name: String, unplaced: Array) -> void:
 	var lost: String = _seen_name(name)
 	var rows: Array = items.filter(func(item: Dictionary) -> bool: return str(item.get("name", "")).to_lower() == lost)
 	if rows.is_empty():
@@ -748,7 +751,7 @@ func _place_after_loss(items: Array, name: String, unplaced: Array, only_here: b
 		rows = items.filter(func(item: Dictionary) -> bool: return classifier.answers(str(item.get("name", "")), word))
 	var row: Dictionary = rows[0] if not rows.is_empty() else {}
 	var row_name: String = str(row.get("name", "")).to_lower()
-	if not only_here or lost.is_empty() or row_name.is_empty() or (row_name != lost and rows.size() > 1) or ItemClassifier.loss_unsure(items, lost):
+	if lost.is_empty() or row_name.is_empty() or (row_name != lost and rows.size() > 1) or ItemClassifier.loss_unsure(items, lost):
 		unplaced.append(lost)
 	elif rows.size() == 1:
 		unplaced.erase(row_name)
@@ -759,7 +762,7 @@ func _forget_renumbered(name: String, places: Array) -> void:
 	var word: String = classifier.keyword(name)
 	for tab: Dictionary in tabs:
 		if tab.source in places and tab.keyword == word:
-			contents.erase(tab.id)
+			invalidate_contents(str(tab.id))
 
 ## Takes one of the named item out of a container's items, a grouped line counting down.
 func _take(items: Array, name: String) -> Dictionary:

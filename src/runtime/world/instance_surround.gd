@@ -1009,7 +1009,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.mesh = kept["rock"]
 		rock.material_override = looks["rock"]
 		DrawReach.none(rock)
-		rock.layers = RenderLayers.ROCK_LAYER
+		rock.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
 		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))

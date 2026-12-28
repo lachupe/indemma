@@ -141,11 +141,17 @@ func room_for(from: Vector3, feet: PackedVector2Array) -> Vector3:
 			deepest = depth
 	return best
 
-static func attach(view: Node, field: CaveRoomField, room_stretch: Vector2 = Vector2.ONE) -> void:
+static func attach(view: Node, field: CaveRoomField) -> void:
 	view.set_meta(SHELL, true)
 	if field != null:
-		field.stretch = room_stretch
 		view.set_meta(META, field)
+
+static func of_room(map: MapCatalogue, id: String) -> CaveRoomField:
+	var file: TileStore = TileStore.of(map)
+	var field: CaveRoomField = in_shell(file, id) if file.owns(id) else null
+	if field != null:
+		field.stretch = map.layout.dims_of(id)
+	return field
 
 static func of(room: Node) -> CaveRoomField:
 	if room == null or not room.has_meta(META):

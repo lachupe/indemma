@@ -182,6 +182,20 @@ func run() -> void:
 	for item: Control in [first, worded, first.hp, first.mana, first.moves]:
 		tips = tips or not item.tooltip_text.is_empty()
 	check(not tips, "no tooltips on the cards")
+	var timers_sheet := CharSheet.new()
+	timers_sheet.timers.group = group
+	timers_sheet.timers.clock = SessionClock.frozen_at(100)
+	column.timer_sheet = timers_sheet
+	group.receive("Group.Update", {"id": 10, "sanctuary": true})
+	check(column.is_processing() and first.sanctuary == "S", "a healthy group's sanctuary can start with just a flag")
+	timers_sheet.timers.on_affect("Frodo", "sanctuary", "up", {})
+	timers_sheet.timers.clock.advance(15.0)
+	column.process_frame_work(0.5)
+	check(first.sanctuary == "S~4:15", "the group clock advances without another group packet")
+	group.receive("Group.Update", {"id": 10, "sanctuary": false})
+	check(first.sanctuary.is_empty(), "the flag ends the badge")
+	column.timer_sheet = null
+	timers_sheet.free()
 	partial_pool_updates(group, first)
 
 	group.receive("Group.Update", {"id": 10, "hp": 30, "hp-string": "wounded"})

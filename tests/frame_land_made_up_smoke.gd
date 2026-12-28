@@ -319,7 +319,38 @@ func check_cliff_along_slope() -> void:
 		var middle: float = 16.0 * spacing - Grid.SIZE * 0.5
 		check_eq(soil_levels(drawn(ending, [], turned), Vector2(middle, middle)), 1, "Where a drop can be walked round, the ground is one surface")
 
-func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool) -> PackedByteArray:
+func check_bank_beside_water() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return -2.0 if column < 8 else 2.0 - 0.3 * row, open, turned,
+				func(column: int, _row: int) -> int: return int(column < 8))), "the shore decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
+		var toothed: int = 0
+		for row: int in range(4, 13):
+			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
+		check_eq(toothed, 0, "A bank sloping along the water has one unbroken top edge over its bed (turned %s)" % turned)
+		var face := Rect2(line - 0.5, spacing - Grid.SIZE * 0.5, 1.0, 14.0 * spacing)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "The bank's face meets the ground above and the bed below")
+
+func check_wall_foot_beside_water() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return 0.4 * column if row < 8 else -4.0,
+				func(column: int, row: int) -> int: return FrameLand.OPEN if row < 8 else (FrameLand.ROOM if column < 8 else FrameLandFile.WATER),
+				turned, func(column: int, row: int) -> int: return int(row >= 8 and column >= 8))), "the wet wall decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
+		var face := Rect2(line - 3.0 * spacing, line - 0.1, 3.0 * spacing + 0.1, 0.2)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "A wall's foot follows the ground to the water's corner (turned %s)" % turned)
+
+func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool,
+		water_at: Callable = func(_column: int, _row: int) -> int: return 0) -> PackedByteArray:
 	var size_of := Vector2i(deep, wide) if turned else Vector2i(wide, deep)
 	var across: int = size_of.x * per
 	var down: int = size_of.y * per
@@ -337,15 +368,19 @@ func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, k
 	var heights := PackedByteArray()
 	heights.resize(2 * across * down)
 	var kinds := PackedByteArray()
+	var waters := PackedByteArray()
 	for row: int in range(down):
 		for column: int in range(across):
 			var at := Vector2i(row, column) if turned else Vector2i(column, row)
 			heights.encode_s16(2 * (row * across + column), roundi(float(height_at.call(at.x, at.y)) * 100.0))
 			kinds.append(int(kind_at.call(at.x, at.y)))
+			waters.append(int(water_at.call(at.x, at.y)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
 	var none := PackedByteArray()
-	none.resize(across * down * 3)
+	none.resize(across * down)
+	raw.append_array(none)
+	raw.append_array(waters)
 	raw.append_array(none)
 	return raw
 
@@ -617,6 +652,8 @@ func run() -> void:
 	check_open_corners()
 	check_steep_hillside()
 	check_cliff_along_slope()
+	check_bank_beside_water()
+	check_wall_foot_beside_water()
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
 	check_ground_beside_socket()

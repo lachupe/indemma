@@ -125,7 +125,8 @@ void fragment() {
 				}
 			}
 		}
-		float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + whitewater * 0.4) * (1.0 - peat);
+		float lap_offset = (margin - 0.35) * 3.0;
+		float lap = exp(-(lap_offset * lap_offset)) * (0.3 + whitewater * 0.4) * (1.0 - peat);
 		foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
 		water = mix(water, (FOAM + vec3(0.26 * broken_water)) * water_light, foam * (0.85 + broken_water * 0.15));
 	}

@@ -32,6 +32,12 @@ var ask: Callable = Callable()
 ## The effects column, whose icons the effect lines carry.
 var icons_of: EffectsStrip = null
 var showing: bool = false
+var timer_labels: Dictionary[Label, String] = {}
+var extra: Label
+var scroll: ScrollContainer
+var elapsed: float = 0.0
+var timers_only: bool = false
+var stat_held: bool = false
 ## The lines shown now, as MUME wrote them; the effects among them, by line.
 var lines: PackedStringArray = []
 var effect_lines: Dictionary[int, String] = {}
@@ -65,7 +71,29 @@ func peek() -> Peeks.Peek:
 	return row
 
 ## The press: `stat` asked, the last answer shown at once where it is fresh, else a waiting line until it comes.
+func timer_peek() -> Peeks.Peek:
+	var row := peek()
+	row.name = "timers"
+	row.show = show_timers
+	row.hide = hide_timers
+	return row
+
+func show_timers() -> void:
+	timers_only = true
+	fill({})
+	showing = true
+	visible = true
+	shown_changed.emit(true)
+
+func hide_timers() -> void:
+	timers_only = false
+	if stat_held:
+		fill(sheet.section("stat") if sheet != null else {})
+	else:
+		close()
+
 func open() -> void:
+	stat_held = true
 	var fresh: bool = sheet != null and sheet.age("stat") >= 0.0 and sheet.age("stat") < FRESH_SECONDS
 	if fresh:
 		fill(sheet.section("stat"))
@@ -79,6 +107,9 @@ func open() -> void:
 		shown_changed.emit(true)
 
 func close() -> void:
+	stat_held = false
+	if timers_only:
+		return
 	if not showing:
 		return
 	showing = false
@@ -96,6 +127,18 @@ func fill(stat: Dictionary) -> void:
 		child.queue_free()
 	lines = PackedStringArray()
 	effect_lines.clear()
+	timer_labels.clear()
+	if timers_only:
+		scroll = ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.follow_focus = false
+		scroll.focus_mode = Control.FOCUS_NONE
+		add_child(scroll)
+		extra = timer_label()
+		extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(extra)
+		update_timers()
+		return
 	var text: String = str(stat.get("text", ""))
 	if text.is_empty():
 		lines.append(WAITING_WORDS)
@@ -107,6 +150,54 @@ func fill(stat: Dictionary) -> void:
 		if not effect.is_empty():
 			effect_lines[index] = effect
 		add_child(line_row(lines[index], effect, text.is_empty()))
+	extra = timer_label()
+	add_child(extra)
+	update_timers()
+
+func timer_label() -> Label:
+	var label: Label = HudStyle.text("", HudStyle.SMALL_SIZE, &"effect_gained")
+	label.add_theme_font_override("font", HudStyle.monospace())
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.shadowed(label)
+	return label
+
+func process_frame_work(delta: float) -> void:
+	if not showing:
+		return
+	elapsed += delta
+	if elapsed >= 0.25:
+		elapsed = 0.0
+		update_timers()
+
+func update_timers() -> void:
+	if sheet == null or extra == null:
+		return
+	var rows: PackedStringArray = []
+	if timers_only:
+		for entry: Dictionary in sheet.affects.list():
+			var name: String = entry.name
+			var timer: Dictionary = icons_of.countdown(name) if icons_of != null else {}
+			rows.append(name.capitalize() + "  " + (SpellTimers.estimate(timer.seconds_left) if not timer.is_empty() else "active"))
+	else:
+		for label: Label in timer_labels:
+			var timer: Dictionary = icons_of.countdown(timer_labels[label])
+			label.visible = not timer.is_empty()
+			if label.visible:
+				label.text = SpellTimers.estimate(timer.seconds_left)
+				label.add_theme_color_override("font_color", HudStyle.ink(label, &"warning" if timer.seconds_left <= 30.0 else &"effect_gained"))
+	rows.append_array(sheet.timers.others(sheet.affects.places.seconds_of("sanctuary")))
+	if rows.is_empty() and timers_only:
+		rows.append("No effects tracked")
+	extra.visible = not rows.is_empty()
+	extra.clip_text = true
+	extra.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if timers_only:
+		scroll.custom_minimum_size.y = minf(10, rows.size()) * (extra.get_line_height() + 4.0)
+	elif rows.size() > 10:
+		var hidden: int = rows.size() - 9
+		rows.resize(9)
+		rows.append("+%d more · #peek timers" % hidden)
+	extra.text = "\n".join(rows)
 
 ## The effect a line of the reply names: `- NAME` where NAME is one of the reply's `affects` (MMapper's reading of it),
 ## "" for any other line.
@@ -135,6 +226,9 @@ func line_row(line: String, effect: String, waiting: bool) -> Control:
 	row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	row.add_child(icons_of.icon_cell(effect))
 	row.add_child(words)
+	var timer := timer_label()
+	row.add_child(timer)
+	timer_labels[timer] = CharAffects.normalise(effect)
 	return row
 
 ## The rows' icons now, by line (for the checks): each effect line's icon cell.

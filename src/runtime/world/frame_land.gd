@@ -118,6 +118,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			kinds[k] = ROOM
 	var beside := join_walled(corners, gradients, heights, kinds, waters, wide, deep, Grid.SIZE / per, start, doorways)
 	var splits := join_cliffs(corners, beside, gradients, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
+	join_shores(splits, corners, beside, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -204,7 +205,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var open: int = k if kinds[k] == OPEN else k + 1
 				var level: float = heights[k + k + 1 - open]
 				foot_face(verts, norms, cols, Vector3(x, joined(corners, first, level), za), Vector3(x, joined(corners, second, level), zb),
-					joined(beside, first, heights[open]), joined(beside, second, heights[open]), normal, colour)
+					end_of(beside, splits, first, 2 + open - k, heights[open]), end_of(beside, splits, second, open - k, heights[open]), normal, colour)
 			elif splits.has(first) or splits.has(second):
 				split_face(verts, norms, cols, Vector3(x, 0.0, za) + shore.get(first, Vector3.ZERO), Vector3(x, 0.0, zb) + shore.get(second, Vector3.ZERO), PackedFloat32Array([
 					end_of(beside, splits, first, 2, heights[k]), end_of(beside, splits, first, 3, heights[k + 1]),
@@ -249,8 +250,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if foot:
 				var open: int = k if kinds[k] == OPEN else k + wide
 				var level: float = heights[k + k + wide - open]
+				var half: int = 0 if open == k else 2
 				foot_face(verts, norms, cols, Vector3(xa, joined(corners, first, level), z), Vector3(xb, joined(corners, first + 1, level), z),
-					joined(beside, first, heights[open]), joined(beside, first + 1, heights[open]), normal, colour)
+					end_of(beside, splits, first, 1 + half, heights[open]), end_of(beside, splits, first + 1, half, heights[open]), normal, colour)
 			elif cut_end:
 				split_face(verts, norms, cols, Vector3(xa, 0.0, z) + shore.get(first, Vector3.ZERO), Vector3(xb, 0.0, z) + shore.get(first + 1, Vector3.ZERO), PackedFloat32Array([
 					end_of(beside, splits, first, 1, heights[k]), end_of(beside, splits, first, 3, heights[k + wide]),
@@ -363,10 +365,41 @@ static func join_cliffs(corners: PackedFloat32Array, beside: PackedFloat32Array,
 				splits[at] = shared
 	return splits
 
-static func reached_by_grade(own: PackedFloat32Array, most: float) -> PackedInt32Array:
+static func join_shores(splits: Dictionary[int, PackedFloat32Array], corners: PackedFloat32Array, beside: PackedFloat32Array,
+		heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, size: Vector2i, spacing: float, start: Vector2,
+		doorways: Dictionary[Vector2i, Array]) -> void:
+	if waters.count(0) == waters.size():
+		return
+	var wide := size.x
+	for j: int in range(1, size.y):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			if waters[k - wide - 1] == 0 and waters[k - wide] == 0 and waters[k - 1] == 0 and waters[k] == 0:
+				continue
+			var at := k + j
+			if not is_nan(corners[at]) or not is_nan(beside[at]):
+				continue
+			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
+			var own := PackedFloat32Array()
+			var bank: Array[bool] = []
+			for point: int in points:
+				own.append(heights[point])
+				bank.append(kinds[point] == OPEN and waters[point] == 0)
+			var reached := reached_by_grade(own, minf(spacing, 2.0), bank)
+			var shared := own.duplicate()
+			for m: int in 4:
+				var sum := 0.0
+				for other: int in 4:
+					if reached[other] == reached[m]:
+						sum += own[other]
+				shared[m] = sum / reached.count(reached[m])
+			if shared != own and not in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
+				splits[at] = shared
+
+static func reached_by_grade(own: PackedFloat32Array, most: float, among: Array[bool] = [true, true, true, true]) -> PackedInt32Array:
 	var reached := PackedInt32Array([0, 1, 2, 3])
 	for pair: Vector2i in [Vector2i(0, 1), Vector2i(2, 3), Vector2i(0, 2), Vector2i(1, 3)]:
-		if absf(own[pair.x] - own[pair.y]) > most:
+		if not among[pair.x] or not among[pair.y] or absf(own[pair.x] - own[pair.y]) > most:
 			continue
 		var gone := reached[pair.y]
 		for m: int in 4:
