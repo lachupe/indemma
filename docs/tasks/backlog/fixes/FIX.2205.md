@@ -12,23 +12,20 @@ verification: {}
 # FIX.2205 — Rock Face 7972 is drawn as part of the Stone Hallway; the place the user gave it no longer applies
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+hand_lines_fresh_smoke: the user's line of 2026-10-08, one cell west for Rock Face (data/overlays/layout_hand.json, mume:1264144), is dead: the room is in space:stone-hallway since found.json was refreshed for nb1300 (29316dff7c, 25 Dec). Before, the space held 7973-7979 with its mouth at 7972 north; now it holds 7972 too and its mouth stands at 17782 Broken Forest north. readings_places_smoke is red over 7973 of the same space (likely the same cause). Which rule or data made the space grow is NOT traced yet. Needs a bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause in the finding rules is named, and other spaces that took in an open room outside at the same refresh are listed.
+- 7972 stands outside where the user put it, and the cave mouth is at the Rock Face again.
+- The hidden way at Broken Forest is given away nowhere.
+- hand_lines_fresh_smoke and readings_places_smoke are green after the bake. The smoke's checks stay as strict as they are; loosening one needs the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+hand_lines_fresh_smoke, readings_places_smoke; a picture of 7972 after the bake.
 
 ## Decisions and evidence
 

@@ -12,23 +12,19 @@ verification: {}
 # FIX.2206 — Room 2300: a wall torch stands in the mouth of the east way
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+hung_ways_smoke: torch at side 2, 1 of 1080 pieces. FIX.1764 had cured this room, so a later change reopened it; the suspect is FIX.1927 (147a51aefb, a piece moved off the rock after seating), a guess. No bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The torch hangs on the wall beside the way, and no hung piece of the map stands in a way.
+- The order of seating and moving off the rock is right by rule, not for one room.
+- hung_ways_smoke is green. The smoke's checks stay as strict as they are; loosening one needs the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+hung_ways_smoke; a picture of 2300 looking east.
 
 ## Decisions and evidence
 

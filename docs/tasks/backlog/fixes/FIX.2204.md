@@ -12,23 +12,19 @@ verification: {}
 # FIX.2204 — On a Graceful Bridge 111186: a second roof floats 3.6 above the railing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The covered bridge below Rivendell has its own roof; a house lid (base 4.55) hangs over it as well (town_sides_smoke: floats 3.60). By the measure; nobody has looked yet. Likely since MAPEDIT.1527 set 9 (b908284406), not proven. By reading it is not FIX.1956. Bake need open: none if the lid is made at run time.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 111186 shows one roof, that of the covered bridge.
+- A covered bridge gets no house lid by rule; the covered bridges of the map are counted.
+- town_sides_smoke is green. The smoke's checks stay as strict as they are; loosening one needs the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+town_sides_smoke; pictures of 111186 from outside and inside.
 
 ## Decisions and evidence
 

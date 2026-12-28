@@ -12,23 +12,19 @@ verification: {}
 # FIX.2209 — Shepherdess' cabin 580 keeps its old model although its kit cabin exists
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+entrance_models_smoke: space:shepherdess-home draws Village_Timber.glb. By reading: portal_fits (src/runtime/houses/house_kit_crown.gd) wants leaf kit and opening 1.7 x 3.6, the baked way 580 south has a plank leaf and 2.7 x 3.41. No bake if the crown's row is fitted to the way.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 580 shows the kit cabin with its door where the way is.
+- The other outer kit homes are counted for the same mismatch.
+- entrance_models_smoke is green. The smoke's checks stay as strict as they are; loosening one needs the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+entrance_models_smoke; a picture of 580.
 
 ## Decisions and evidence
 

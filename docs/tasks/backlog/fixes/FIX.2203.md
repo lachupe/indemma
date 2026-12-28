@@ -12,23 +12,19 @@ verification: {}
 # FIX.2203 — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Seen by a player: Herb Quay in the Grey Havens has a plain floor and no wharf edge or bollards on the water side. Cause by reading: build_quay_edges (src/runtime/rooms/map_room_view.gd) returns early unless MapLayout.unit_room, and MAPEDIT.1579 (065f082920) made 1662 1.5 x 1.0. MAPEDIT.1579 itself asks to keep the water edge. Room 1650 (also 1.5 x 1.0) has probably lost its stone quay edge: a guess until seen. Client only, no bake expected.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 1662 has its planks, wharf edge and bollards along its whole water side at its new width; 1650 its stone edge.
+- All quay rooms that are not one plain cell are counted over the map, and the edge follows the room's own rectangle by rule.
+- waterfront_smoke is green. The smoke's checks stay as strict as they are; loosening one needs the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+waterfront_smoke; pictures of 1662 and 1650 from the water side and from inside.
 
 ## Decisions and evidence
 

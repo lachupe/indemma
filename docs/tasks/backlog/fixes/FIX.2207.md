@@ -12,23 +12,17 @@ verification: {}
 # FIX.2207 — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+warm_held_smoke: rock_mass.gdshader on Side_kit_cavekit_gate-rock (tile 833,-1,-5,-15), a kind made by FIX.1911 (ddcfd1466b) after data/render/warm_kinds.json was last written (e8382d4ca2). The first such gate in view costs a compile; its length is not measured. Cure: write the list anew with tools/warm_kinds.sh on the rented machine. No bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The list holds the kind, and warm_held_smoke and warm_kinds_smoke bring no new red.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+warm_held_smoke, warm_kinds_smoke.
 
 ## Decisions and evidence
 

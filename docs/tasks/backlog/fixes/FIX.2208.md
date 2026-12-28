@@ -12,23 +12,19 @@ verification: {}
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+lid_height_map_smoke. 2217 is squeezed to half a cell (MAPEDIT.289, 290) and wears the named model great-house.json; lid_placement.gd keeps a named model at full scale while the walls shrink. Whether a player sees the gap is not known: look first. No bake expected.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A picture shows what is seen today, before any change.
+- The roof meets the walls of 2217, 110143 and 2219, by a rule for named models in squeezed rooms.
+- lid_height_map_smoke and great_house_group_smoke are green. The smoke's checks stay as strict as they are; loosening one needs the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+lid_height_map_smoke, great_house_group_smoke; pictures of the house.
 
 ## Decisions and evidence
 

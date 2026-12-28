@@ -12,23 +12,18 @@ verification: {}
 # FIX.2211 — Exit lines: an engine error when every line of a set is hidden, and one late rebuild in the test
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+src/runtime/world/exit_lines.gd:482 opens a surface when any segment is long enough but adds nothing when all are hidden: 'No vertices were added' in the log, nothing seen. Since c998dd79da by reading. Separately exit_lines_smoke was red once at 1494, by reading a timing race (a guess).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A wholly hidden set opens no surface, and no such error is in the logs.
+- If the 1494 red repeats, the test waits until the lines are built and checks the same as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+exit_lines_smoke, placement_contract_smoke.
 
 ## Decisions and evidence
 

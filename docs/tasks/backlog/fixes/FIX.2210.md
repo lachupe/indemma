@@ -12,23 +12,19 @@ verification: {}
 # FIX.2210 — Five framed doorways, most in the Grey Havens, where the paving does not run on
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+room_materials_smoke: 6 passed over, limit 3 (1699-1616 counted from both ends, 2463-2432, 2478-2479, 110637-110562, 1685-1686). Guess: the new widths and paving of MAPEDIT.1579 (065f082920). The limit rests on a decision of the user and stays.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is shown by comparing before and after MAPEDIT.1579.
+- The paving runs on through these doorways, or each one that stays is named with its reason.
+- room_materials_smoke is green with its limit of 3.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_materials_smoke; pictures of 1616 and 110562.
 
 ## Decisions and evidence
 

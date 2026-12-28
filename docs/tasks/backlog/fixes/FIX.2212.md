@@ -12,23 +12,19 @@ verification: {}
 # FIX.2212 — Map tests left behind by decided changes: face_rows, redhorn_pass, variance (two checks), bridge_deck_crowd
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+1. face_rows_smoke compares 0 faces: since PERF.302 (34b030bf74) the world is prepared only with enough memory; the test must set INDEMMA_PREPARE_WORLD=1. 2. redhorn_pass_smoke wants no floor in any deathtrap, but ADR 0492 draws deathtraps that are no fall by their words (109137, 109138, 109193); its country check uses a property removed by e5d2cf1d83, so the checks after it never run. 3. variance_smoke wants a roof part of the old shape on the wool marquee 117693 (FIX.2158 gave it a cloth roof). 4. variance_smoke compares hedge names without the region ending of FIX.1554. 5. bridge_deck_crowd_smoke passed its checks but ran over 600 s, and headless_world.gd:304 then touches a freed app. plans_late_smoke leaves 82 objects: run it with FIX.2175 first.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 28 Dec 2026 in the map tier on main 98a5503365 (release 0.5.1), sorted by reading only; no test was run for the sorting. Notes: storage/topics/bugfixing-1224b/map-tier-reds-98a5503365.md.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each test still guards what it guarded: face rows compares all faces; fall deathtraps have no floor and the others do; the marquee's roof is cloth; hedges are the closed variant with the closing mark.
+- The redhorn checks after the script error run again, and what they find is reported, not hidden.
+- No limit is raised. A check that would have to be loosened goes to the user first.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+face_rows_smoke, redhorn_pass_smoke, variance_smoke, bridge_deck_crowd_smoke, plans_late_smoke.
 
 ## Decisions and evidence
 
