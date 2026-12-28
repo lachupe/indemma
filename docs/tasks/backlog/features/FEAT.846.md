@@ -6,7 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "room_steps_smoke passes"}
+topic_plan: "self"
+fast_check: "room_steps_smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.846 — Step about inside the room (experiment, off by default)
