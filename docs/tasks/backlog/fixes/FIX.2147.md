@@ -53,3 +53,7 @@ Implemented: nothing
 Validation: none
 Next action: pick up
 Blockers / unverified: none
+
+## Decisions and evidence
+
+28 Dec: pictures accepted (storage/topics/bugfixing-1224b/2147-sheet.png: 774, 480, 728 unfound whole, found with their lid). Branch fix/2147-hidden-floor-hole-1228 @ 953a1245cf, gate passed (125 s, bake step 8t). Red smoke: 425 of 462 rooms were cut. Review 99 asked, with the question what the live floors cost. Ways up: FIX.2148.
