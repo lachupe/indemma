@@ -419,8 +419,8 @@ def gate(name: str, kind: Kind) -> Build:
 def slab_leaf(name: str, kind: Kind) -> Build:
     build = Build(name, kind)
     (_, tone, slot), = kind.layers
-    (wide, high), deep, bevel = kind.clear, 0.06, 0.03
-    build.made.box((-wide, -bevel, -deep), (wide, high, deep), tone, slot, build.seed(), bevel, skip=("under",))
+    half, high, deep, bevel = kind.clear[0] / 2 - 0.01, kind.clear[1] - 0.05, 0.06, 0.03
+    build.made.box((-half, -bevel, -deep), (half, high, deep), tone, slot, build.seed(), bevel, skip=("under",))
     return build
 
 

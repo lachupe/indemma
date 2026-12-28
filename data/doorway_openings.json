@@ -111,15 +111,15 @@
   },
   "house_parts/town_finish/black-rock-leaf": {
    "depth": 0.12,
-   "height": 2.6,
+   "height": 2.55,
    "shape": "square",
-   "width": 1.1
+   "width": 0.53
   },
   "house_parts/town_finish/smooth-rock-leaf": {
    "depth": 0.12,
-   "height": 2.6,
+   "height": 2.55,
    "shape": "square",
-   "width": 1.1
+   "width": 0.53
   },
   "house_parts/town_finish/tharbad-leaf-black": {
    "depth": 0.12,

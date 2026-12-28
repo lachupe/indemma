@@ -571,7 +571,7 @@
 			"files": {"wall": "../house_parts/town_finish/smooth-rock-wall", "wall_half": "../house_parts/town_finish/smooth-rock-wall-half", "wall_detail": "../house_parts/town_finish/smooth-rock-wall", "corner": "../house_parts/town_finish/smooth-rock-corner", "gate": "../house_parts/town_finish/smooth-rock-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/smooth-rock-leaf", "size": [1.1, 2.6, 0.12], "pair": false}
+			"own_leaf": {"file": "../house_parts/town_finish/smooth-rock-leaf", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_black_rock": {
 			"outside": "numenorean",
@@ -583,7 +583,7 @@
 			"files": {"wall": "../house_parts/town_finish/black-rock-wall", "wall_half": "../house_parts/town_finish/black-rock-wall-half", "wall_detail": "../house_parts/town_finish/black-rock-wall", "corner": "../house_parts/town_finish/black-rock-corner", "gate": "../house_parts/town_finish/black-rock-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/black-rock-leaf", "size": [1.1, 2.6, 0.12], "pair": false}
+			"own_leaf": {"file": "../house_parts/town_finish/black-rock-leaf", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_old_brick": {
 			"outside": "numenorean",
