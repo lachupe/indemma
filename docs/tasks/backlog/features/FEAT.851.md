@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"
 verification: {"visual": "Both harbours show distinct trades with routes open"}
 topic_plan: "self"
 fast_check: "Check placement ids, models and clearances at both harbours"
 deep_check: "Inspect visible furnishings against room texts and new street plate after shared bake"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
+stage: "in-progress"
+branch: "feat/havens-props-1228"
+worktree: "mume3d-havens-props-1228"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-props-1228", "branch": "feat/havens-props-1228", "started": "2026-12-28T09:57:20Z"}
 ---
 
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond
