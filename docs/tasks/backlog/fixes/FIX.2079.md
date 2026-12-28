@@ -3,7 +3,6 @@ id: "FIX.2079"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -16,6 +15,7 @@ landed: "079b2f6a17f6 2026-12-27"
 review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "ab89ac541ebf", "verdict": "land", "check": ["indemma-libs:TestLogRules", "indemma-libs:TestSpeech", "log_blank_lines_smoke"], "remaining": "Communications still shows two rows (follow-up ticket). Lands only after the native library holds indemma-libs b80974a; libs tests branch 88dc843 judged too", "source": "storage/log-blank-lines-1227/review-2079b.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "079b2f6a17f6 2026-12-27"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: Communications still shows two rows (follow-up ticket). Lands only after the native library holds indemma-libs b80974a; libs tests branch 88dc843 judged too; a review of what landed (22 commit(s) with changes after the judged ab89ac541ebf)"
+track: "Bugfixing"
 ---
 
 # FIX.2079 — A tell or other speech MUME wraps shows an empty line between its rows
