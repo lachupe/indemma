@@ -124,21 +124,23 @@ class Mesh:
                 self.face(corners, normals, surface, level, tone, coords)
 
     def block(self, a0, a1, y0, y1, r0, r1, proud, surface, level, tone):
-        cuts = max(1, int((a1 - a0) / (math.tau / SIDES)) + 1)
-        at = lambda a, r, y: np.array([r * math.sin(a), y, -r * math.cos(a)])
+        step = math.tau / SIDES
+        angles = [a0, *(step * k for k in range(math.floor(a0 / step + 1e-3) + 1, math.ceil(a1 / step - 1e-3))), a1]
+        rim = lambda a: math.cos(step / 2) / math.cos(a % step - step / 2)
+        at = lambda a, r, y: np.array([r * rim(a) * math.sin(a), y, -r * rim(a) * math.cos(a)])
         out = lambda a: np.array([math.sin(a), 0.0, -math.cos(a)])
-        for k in range(cuts):
-            a, b = a0 + (a1 - a0) * k / cuts, a0 + (a1 - a0) * (k + 1) / cuts
+        for a, b in zip(angles, angles[1:], strict=False):
             self.face([at(a, r0 + proud, y0), at(b, r0 + proud, y0), at(b, r1 + proud, y1), at(a, r1 + proud, y1)], [out(a), out(b), out(b), out(a)], surface, level, tone,
                       [(a * r0, -y0), (b * r0, -y0), (b * r0, -y1), (a * r0, -y1)])
-            self.face([at(a, r0 - 0.02, y0), at(b, r0 - 0.02, y0), at(b, r1 - 0.02, y1), at(a, r1 - 0.02, y1)], [-out(a), -out(b), -out(b), -out(a)], surface, level, tone)
-            for y, r, way in ((y0, r0, -1.0), (y1, r1, 1.0)):
-                self.face([at(a, r - 0.02, y), at(b, r - 0.02, y), at(b, r + proud, y), at(a, r + proud, y)], [UP * way] * 4, surface, level, tone)
+        self.face([at(a0, r0 - 0.02, y0), at(a1, r0 - 0.02, y0), at(a1, r1 - 0.02, y1), at(a0, r1 - 0.02, y1)], [-out(a0), -out(a1), -out(a1), -out(a0)], surface, level, tone)
+        for y, r, way in ((y0, r0, -1.0), (y1, r1, 1.0)):
+            ring = [at(a0, r - 0.02, y), *(at(a, r + proud, y) for a in angles), at(a1, r - 0.02, y)]
+            self.face(ring, [UP * way] * len(ring), surface, level, tone)
         for a, way in ((a0, -1.0), (a1, 1.0)):
             side = np.array([math.cos(a), 0.0, math.sin(a)]) * way
             self.face([at(a, r0 - 0.02, y0), at(a, r0 + proud, y0), at(a, r1 + proud, y1), at(a, r1 - 0.02, y1)], [side] * 4, surface, level, tone)
 
-    def courses(self, radius, low, high, rise, long, surface, tones, proud=0.035, joint=0.03, holes=(), level=FINE, every=4):
+    def courses(self, radius, low, high, rise, long, surface, tones, proud=0.012, joint=0.03, holes=(), level=FINE, every=4):
         count = max(1, round((high - low) / rise))
         for row in range(count):
             y0, y1 = low + (high - low) * row / count, low + (high - low) * (row + 1) / count

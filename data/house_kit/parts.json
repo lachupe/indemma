@@ -178,7 +178,7 @@
    "surfaces": {"body": {"material": "ashlar", "colour": "f4f2ec"}, "trim": {"material": "cut_stone", "colour": "e6e8ea"}, "accent": {"material": "dark_slate"}}
   },
   "fort_elven_elostirion": {
-   "files": ["fort/elven-elostirion"], "made": [8.326, 37.15, 8.326], "hold": [0.0, 0.0, 0.0], "size": [[8.326, 37.15, 8.326], [8.326, 37.15, 8.326]], "takes": ["fort_elven_elostirion"],
+   "files": ["fort/elven-elostirion"], "made": [8.3, 37.15, 8.3], "hold": [0.0, 0.0, 0.0], "size": [[8.3, 37.15, 8.3], [8.3, 37.15, 8.3]], "takes": ["fort_elven_elostirion"],
    "surfaces": {"body": {"material": "ashlar", "colour": "f4f2ec"}, "trim": {"material": "cut_stone", "colour": "e6e8ea"}, "accent": {"material": "dark_slate"}}
   },
   "fort_elven_black_tower": {
