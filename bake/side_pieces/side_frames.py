@@ -217,6 +217,12 @@ def side_grounds(rooms, deck=0, land=None, storey=0, support=None):
     return ground, footing
 
 
+def slope_of(land, storey):
+    """(the town's hillside, the storey the floors on it are measured from) for walk_line.floor_at(); None where the frame's land has none."""
+    from bake.inputs import hillside_spec
+    return (hillside_spec.Hillside(land.hillside), storey) if land is not None and land.hillside is not None else None
+
+
 def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
     """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place."""
     from bake.inputs import hillside_spec
@@ -630,6 +636,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     world["town_edge"] = base.get("town_edge")
     world["ring"], world["deck"], world["reliefs"] = base.get("ring"), deck, reliefs
     world["diked"] = land is not None and land.dug is not None
+    world["slope"] = slope_of(land, int(frame_rooms[rids[0]][4]) if rids else 0)
     world["fillers"] = (base.get("fillers") or ()) if deck == 0 else ()
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]

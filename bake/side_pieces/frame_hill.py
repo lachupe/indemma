@@ -26,6 +26,11 @@ def floors(hill, rid, px, py):
     return hill.floor(rid, x, y) + hill.storey * grid.LEVEL_HEIGHT
 
 
+def floor_at(hill, rid, point, storey):
+    """The floor of a room of the slope at one lattice point, over the level of the frame's storey `storey`."""
+    return float(hill.floor(rid, point[0] - CELL_MIDDLE, point[1] - CELL_MIDDLE)) + (hill.storey - storey) * grid.LEVEL_HEIGHT
+
+
 def area_rect(hill):
     return tuple(edge + CELL_MIDDLE for edge in hill.area)
 
