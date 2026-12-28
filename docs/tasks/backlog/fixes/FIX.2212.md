@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2212 — Map tests left behind by decided changes: face_rows, redhorn_pass, variance (two checks), bridge_deck_crowd
