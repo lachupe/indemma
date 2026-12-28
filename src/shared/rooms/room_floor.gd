@@ -123,7 +123,8 @@ static func own_ground(layout: MapLayout, room: String) -> bool:
 	return not layout.realised(room) or layout.ground.building_approaches.has(room) or layout.ground.on_slope(room)
 
 static func land_edge(map: MapCatalogue, room: String) -> PackedFloat32Array:
-	return PackedFloat32Array() if BakedRooms.indoor(map, room) else map.layout.ground.edge(room)
+	var ground := map.layout.ground
+	return PackedFloat32Array() if BakedRooms.indoor(map, room) and not ground.on_slope(room) else ground.edge(room)
 
 static func drawn_relief(map: MapCatalogue, room: String) -> Array[PackedFloat32Array]:
 	if BakedRooms.flag(map, room, "bridge") or not own_ground(map.layout, room):
