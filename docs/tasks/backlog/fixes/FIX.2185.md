@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+Capture rooms: 8036, 8037, 8050. Evidence storage/topics/rivendell-final-1228/walk/06-house.png
