@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-27
+checked: 2026-12-28
 ---
 # House kit track — one building from the approach to the interior
 
@@ -8,6 +8,13 @@ Goal 8 in [the goals](goals.md). The user made this one track on 2026-12-18. On 
 reaffirmed the worldwide repair of ordinary buildings and the exterior miniature as core outcomes.
 Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
 and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
+
+## Next check, 28 December 2026
+
+[Follow-up plan and capture recovery](house-kit-stairs-1228.md). First show the entrance arch to observatory walk
+on the new Rivendell bake (MAPEDIT.1586 and FIX.2216), then verify the Blue Mountains marble stair and its
+screened landing (FIX.2217). Check the observatory roof readback (FIX.2218). The earlier NB3 hold is historical.
+The track continues with Rivendell first, then Fornost, Tharbad and the Vale. Moria stays at study preparation.
 
 ## Roadmap, 24 December 2026 (the user; wins over every older order in this file)
 
