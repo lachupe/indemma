@@ -629,6 +629,8 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
+	for key: String in dialog.pickers:
+		check(RenderSnapshot.Costs.basis(key).size() == 2, "graphics control with a resource and cost basis: " + key)
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale", "anti_aliasing",
 		"textures", "characters", "full_textures", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",

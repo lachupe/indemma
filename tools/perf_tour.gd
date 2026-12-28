@@ -488,6 +488,8 @@ func merge_total(leg: Dictionary) -> void:
 		owners[owner] = float(owners.get(owner, 0.0)) + float(leg["owners"][owner])
 
 func print_leg(name: String, start: String, s: Dictionary) -> void:
+	if app.texture_stream.attached:
+		print("GRAPHICS_BYTES %s leg=%s %s" % [label, name, JSON.stringify(app.texture_stream.memory.snapshot())])
 	print("STANDINS %s leg=%s %s" % [label, name, " ".join(PackedStringArray(KitLoad.stood_in(15)))])
 	var shared: FrameBudget = FrameBudget.shared()
 	if shared != null:

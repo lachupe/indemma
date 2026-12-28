@@ -7,7 +7,9 @@ const ROWS: Dictionary[String, Array] = {
 	"dynamic_scale": ["pixels", "Adjusts resolution within the scale ceiling according to frame time."],
 	"fps": ["time", "Frame time in ms is 1000 divided by the cap. Zero removes the cap."],
 	"vsync": ["time", "Presentation follows the display and driver."],
-	"window": ["pixels", "Output surfaces depend on drawable width and height."],
+	"window": ["display", "Fullscreen and borderless modes depend on display support."],
+	"size": ["pixels", "Output surfaces depend on drawable width and height."],
+	"display_driver": ["display", "The display backend must be installed and available on the host."],
 	"warm_up": ["pipelines", "Preparing shader variants at startup trades loading time for fewer compilation stalls."],
 	"warm_scope": ["pipelines", "The chosen set of variants matters only with warm-up enabled."],
 	"shadows": ["geometry", "Sun shadow maps and caster passes. Mobile can release separate shadow meshes when off."],
@@ -28,8 +30,8 @@ const ROWS: Dictionary[String, Array] = {
 	"land_light": ["passes", "Natural lighting depends on renderer support. Compatibility uses map lighting."],
 	"barrier": ["geometry", "Detail scales with barriers in view. Auto prefers light outside Forward+."],
 	"cache_max": ["ram", "An explicit limit bounds the constructed rooms kept in available memory."],
-	"atlas": ["mips", "The terrain atlas depends on active world terrain and its coverage."],
-	"dim_unused": ["passes", "Dimming changes shading, with no guaranteed memory saving."],
+	"atlas": ["parameter", "Atlas contrast changes with world zoom without an extra pass."],
+	"dim_unused": ["time", "Caps the frame rate when the game is unused. It does not release the active scene."],
 	"culture_floors": ["mips", "Floor material demand depends on room culture."],
 	"land_features": ["geometry", "The terrain features present determine instance demand."],
 	"ssao": ["pixels", "Forward+ screen-space ambient occlusion uses depth and normals."],
@@ -41,6 +43,11 @@ const ROWS: Dictionary[String, Array] = {
 	"sdfgi_energy": ["parameter", "Changes SDFGI intensity while it is active."],
 	"ambient_fill": ["parameter", "Changes ambient illumination."],
 }
+
+const ALIASES: Dictionary[String, String] = {"textures": "model_textures", "characters": "character_textures", "dim": "dim_unused", "features": "land_features"}
+
+static func basis(key: String) -> Array:
+	return ROWS.get(ALIASES.get(key, key), [])
 
 static func surface_pixels(size: Vector2i, scale: float) -> int:
 	return roundi(size.x * scale) * roundi(size.y * scale)
