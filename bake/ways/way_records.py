@@ -511,7 +511,7 @@ def drawn_by_house(row, faces, f):
 
 
 def house_door(frame, leaf):
-    return isinstance(frame, dict) and frame.get("piece") == HOUSE_FRAME and leaf.get("kind") != "field_gate"
+    return isinstance(frame, dict) and frame.get("piece") == HOUSE_FRAME and leaf.get("kind") in YARD_BOARDS and leaf.get("kind") != "field_gate"
 
 
 def yard_face_gates(row, faces, leaf):
@@ -618,7 +618,7 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
-        house = isinstance(leaf, dict) and house_door(ans.get("frame") or row.get("frame"), leaf)
+        house = isinstance(leaf, dict) and bool(yard_of(faces)) and house_door(ans.get("frame") or row.get("frame"), leaf)
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
             or (None if house else ans.get("opening"))
         if taken:
