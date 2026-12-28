@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "logs inside at the doorways seen from 9548 and 9569, in pictures"}
 topic_plan: "self"
 fast_check: "test_log_houses.py"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "claude/log-houses-inside-1228"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "claude/log-houses-inside-1228", "started": "2026-12-28T13:01:50Z"}
 ---
 
 # FIX.2167 — Beorning houses show plank insides through their doorways; make the insides logs
