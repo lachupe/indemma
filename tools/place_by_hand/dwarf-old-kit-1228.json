@@ -308,6 +308,14 @@
 			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
 		},
 		{
+			"room": "map:119135",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
 			"room": "map:95150",
 			"frame": "space:a-stone-hall",
 			"fields": {

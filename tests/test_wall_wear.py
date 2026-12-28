@@ -109,6 +109,19 @@ class OneBuildingOneWear(unittest.TestCase):
         self.assertEqual(east["kit"], "finish_yellow_board")
         self.assertEqual(wear.of(w, "2", w.resolve("2"), "worked", side="north")["kit"], "finish_yellow_board")
 
+    def test_a_finish_that_keeps_to_its_room_is_never_the_buildings_wear(self):
+        finishes = [kit for kit, row in wall_kits.kits().items() if row.get("keeps_to_room")]
+        self.assertTrue(finishes)
+        for finish in finishes:
+            hand = {"1": {"wall_kit": finish}}
+            alone = World({**hand, "2": {}, "3": timber()}, houses=[("1", "2", "3")], hand=hand)
+            got = worn(alone)
+            self.assertEqual(got["1"][0], finish)
+            self.assertEqual({got[rid][:2] for rid in ("2", "3")}, {("", "timber")})
+            hand["2"] = {"wall_kit": "dwarven"}
+            pinned = World({**hand, "3": {}}, houses=[("1", "2", "3")], hand=hand)
+            self.assertEqual({rid: kit for rid, (kit, _, _) in worn(pinned).items()}, {"1": finish, "2": "dwarven", "3": "dwarven"})
+
     def test_every_room_of_a_building_wears_one_kit_and_one_look(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": timber()}, houses=[("1", "2", "3", "4")])
         got = worn(w)

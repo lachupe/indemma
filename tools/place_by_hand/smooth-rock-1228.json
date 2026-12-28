@@ -97,30 +97,6 @@
 				"wall_kit": "finish_black_rock"
 			},
 			"evidence": "Smoothly cut natural rock: A closet of relics, no wall words; the black rock of the corridor is our choice. Undo: drop this line (spec smooth-rock-1228)."
-		},
-		{
-			"room": "map:118957",
-			"frame": "space:the-troll-caves",
-			"fields": {
-				"wall_kit": "dwarven"
-			},
-			"evidence": "This chamber keeps the wall it wears today, so that the new finish in the same space does not move it. Undo: drop this line (spec smooth-rock-1228)."
-		},
-		{
-			"room": "map:8132",
-			"frame": "space:sloping-corridor",
-			"fields": {
-				"wall_kit": "dwarven_cut"
-			},
-			"evidence": "This passage keeps the wall it wears today, so that the new finish in the same space does not move it. Undo: drop this line (spec smooth-rock-1228)."
-		},
-		{
-			"room": "map:60223",
-			"frame": "space:back-corridor",
-			"fields": {
-				"wall_kit": "dwarven"
-			},
-			"evidence": "The marble archway: it keeps the wall it wears today, so that the new finish in the same space does not move it. Undo: drop this line (spec smooth-rock-1228)."
 		}
 	]
 }
