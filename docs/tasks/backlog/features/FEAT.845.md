@@ -7,7 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {"scenario": "Distinct woodland hedges, closed barriers, cheaper far scrub and scenery-backed species only"}
-topic_plan: "docs/plan/improving-visuals.md"
+topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke and shrub placement checks"
 deep_check: "Matched wooded barrier, scrub and berry views with primitive counts"
 ---
