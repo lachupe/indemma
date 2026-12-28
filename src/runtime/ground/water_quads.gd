@@ -7,15 +7,15 @@ const SHORE_DIP_MOST: float = 0.6
 
 static func quad_sheets(labels: Array[int], levels: PackedFloat32Array, group: PackedInt32Array, parted: Dictionary) -> Array[int]:
 	var lowest: float = INF
-	var sheets_here: Dictionary = {}
+	var sheets_here: Dictionary[int, bool] = {}
 	for r: int in labels:
 		if r <= 0:
 			continue
 		lowest = minf(lowest, levels[r])
 		var placed: bool = false
-		for other: Variant in sheets_here.keys():
-			if WaterSheet.joined(r, int(other), group, parted):
-				if levels[r] < levels[int(other)]:
+		for other: int in sheets_here.keys():
+			if WaterSheet.joined(r, other, group, parted):
+				if levels[r] < levels[other]:
 					sheets_here.erase(other)
 					sheets_here[r] = true
 				placed = true
@@ -23,8 +23,7 @@ static func quad_sheets(labels: Array[int], levels: PackedFloat32Array, group: P
 		if not placed:
 			sheets_here[r] = true
 	var drawn: Array[int] = []
-	for low_reach: Variant in sheets_here:
-		var reach: int = int(low_reach)
+	for reach: int in sheets_here:
 		if levels[reach] <= lowest + 0.02:
 			drawn.append(reach)
 	return drawn
