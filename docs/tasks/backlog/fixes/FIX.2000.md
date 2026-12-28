@@ -70,3 +70,7 @@ From MAPEDIT.662 (115023): cover_plan.gd gives tall_grass half the short blades 
 - remaining: landing gate; Fixes trailer; the look of the user
 - source: storage/topics/bugfixing-1224b/review-independent-109.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass in their ground, 1112 of them wholly.
