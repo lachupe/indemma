@@ -8,6 +8,8 @@ const LIES_LOW: float = 1.6
 const LANE_LEAST: float = 0.6
 const FLOOR_SLACK: float = 0.1
 const IN_ROCK: float = 0.3
+const STONE_LEAST: float = 0.6
+const SHUT_SHOWS: int = 5
 
 var map: MapCatalogue
 var overlay: MapOverlay
@@ -27,6 +29,7 @@ func run() -> void:
 	var in_rock: Array[String] = []
 	var in_way: Array[String] = []
 	var bare: Array[String] = []
+	var few: Array[String] = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -68,14 +71,18 @@ func run() -> void:
 				for leaf: MeshInstance3D in WayObject.hung_leaves(way):
 					WayLid.turn_leaf(view, Door.of(leaf).open_angle, leaf)
 				judge(view, way, named, standing, hovering, in_rock, in_way, bare)
+			var big: int = stones_of_size(view, direction)
+			if big < SHUT_SHOWS:
+				few.append("%s: %d" % [named, big])
 			view.free()
 	policy.configure(map, {}, false)
-	print("heap_door_smoke: faces by kind %s; shown while shut %d, standing as one piece %d, hovering %d, in rock %d, in the way %d, no stones %d"
-		% [tally, shown_shut.size(), standing.size(), hovering.size(), in_rock.size(), in_way.size(), bare.size()])
+	print("heap_door_smoke: faces by kind %s; shown while shut %d, standing as one piece %d, hovering %d, in rock %d, in the way %d, no stones %d, fewer stones than shut %d"
+		% [tally, shown_shut.size(), standing.size(), hovering.size(), in_rock.size(), in_way.size(), bare.size(), few.size()])
 	check(not tally.is_empty(), "the map has doors made of a heap of stones")
 	check(shown_shut.is_empty(), "shut, no stones lie laid out: %s" % [shown_shut.slice(0, 8)])
 	check(standing.is_empty(), "open, no heap stands as one piece: %d do, e.g. %s" % [standing.size(), standing.slice(0, 8)])
 	check(bare.is_empty(), "open, the stones lie at the side of the way: %d have none, e.g. %s" % [bare.size(), bare.slice(0, 8)])
+	check(few.is_empty(), "open, about as many stones lie as the shut heap shows: %d faces do not, e.g. %s" % [few.size(), few.slice(0, 8)])
 	check(hovering.is_empty(), "every stone lies on the ground or on another: %d do not, e.g. %s" % [hovering.size(), hovering.slice(0, 8)])
 	check(in_rock.is_empty(), "no stone stands in the wall: %d do, e.g. %s" % [in_rock.size(), in_rock.slice(0, 8)])
 	check(in_way.is_empty(), "the way is free: %d are not, e.g. %s" % [in_way.size(), in_way.slice(0, 8)])
@@ -89,6 +96,17 @@ func laid_stones(view: MapRoomView, direction: String) -> Array[Node]:
 				if (pile as Node3D).is_visible_in_tree():
 					out.append_array(pile.get_children())
 	return out
+
+func stones_of_size(view: MapRoomView, direction: String) -> int:
+	var count: int = 0
+	for node: Node in laid_stones(view, direction):
+		var stone := node as MeshInstance3D
+		if stone == null or stone.mesh == null:
+			continue
+		var box: AABB = stone.global_transform * stone.mesh.get_aabb()
+		if maxf(box.size.x, box.size.z) >= STONE_LEAST:
+			count += 1
+	return count
 
 func judge(view: MapRoomView, way: WayObject, named: String, standing: Array[String], hovering: Array[String], in_rock: Array[String],
 		in_way: Array[String], bare: Array[String]) -> void:
