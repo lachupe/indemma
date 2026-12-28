@@ -98,3 +98,7 @@ Nearly black is only shade: the face is rock with the right ground average; the 
 - remaining: the picture of Fornost's cliff by day
 - source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: does NOT hold. Fornost's cliff is still a near black, ribbed wall high over the town, with a saw-toothed foot (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1953_ridge.png, 1953_south.png, 1953_east.png). Reopened.
