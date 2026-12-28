@@ -256,8 +256,7 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 					continue
 				var material := (layer as MultiMeshInstance3D).material_override as ShaderMaterial
 				var rock: bool = material != null and material.shader == Palette.ROCK_SHADER
-				for at: int in multi.instance_count:
-					var pose: Transform3D = multi.get_instance_transform(at)
+				for pose: Transform3D in SideKitDraw.poses_of(multi.buffer):
 					if (pose * multi.mesh.get_aabb().get_center() - pose.origin).dot(cave) > 0.0:
 						seams[edge] = true
 						if not rock:
