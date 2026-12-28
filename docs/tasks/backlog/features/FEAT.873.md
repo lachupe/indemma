@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
 verification: {"visual": "Ruby seams rise on the piers and the upper stone face has depth"}
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "ceilings_smoke"
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+stage: "in-progress"
+branch: "feat/dwarf-inlay-1228"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-inlay-1228", "started": "2026-12-28T15:37:44Z"}
 ---
 
 # FEAT.873 — Inlay the Hall of Rubies and facet tall natural walls in the Blue Mountains
