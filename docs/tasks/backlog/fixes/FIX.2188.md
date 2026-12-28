@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The path between sarcophagi in 23 stays free and the six skeletons in 119194 remain"}
+topic_plan: "self"
+fast_check: "overlay_source_smoke"
+deep_check: "Inspect 23 and 119194 on the new world"
 ---
 
 # FIX.2188 — Clear the living dwarven burial aisles and place sealed sarcophagi with votive lamps
