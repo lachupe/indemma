@@ -289,7 +289,7 @@ static func knob_aside(open: AABB, half: float) -> Vector3:
 	var push := Vector3.ZERO
 	if open.position.x < half and open.end.x > -half:
 		push.x = half - open.position.x if open.get_center().x >= 0.0 else -half - open.end.x
-	if open.position.z >= -KNOB_LEAF_IN:
+	if open.get_center().z > -KNOB_LEAF_IN:
 		push.z = -KNOB_LEAF_IN - open.get_center().z
 	return push
 
