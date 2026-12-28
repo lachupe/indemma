@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "With Discovery on, no row of the window names an unfound way; found, the row is there"}
+topic_plan: "self"
+fast_check: "the smoke"
+deep_check: "the smoke over all hidden ways of the map"
 ---
 
 # FIX.2159 — The room details window names a hidden way up or down before it is found
