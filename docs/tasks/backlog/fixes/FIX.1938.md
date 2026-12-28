@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 requests: ["FEAT.776"]
 verification: {"scenario": "A hidden way up or down in a cave room shows no opened rock before it is found; once found its rock, ceiling or floor is open"}
 topic_plan: "self"
 fast_check: "test_cave_shell_ways.py"
 deep_check: "count over every hidden way of the map; pictures of 123225 after the bake"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/1938-hidden-cave-ways-1228"
+worktree: "mume3d-bugfix-1226"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/1938-hidden-cave-ways-1228", "started": "2026-12-28T11:03:55Z"}
 ---
 
 # FIX.1938 — Rock round a hidden way up or down in a cave passage opens only once the way is found
