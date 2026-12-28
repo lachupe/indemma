@@ -183,15 +183,15 @@
    "hung": true, "tail": "rohan-watchtower", "takes": ["door_leaf"]
   },
   "fort_white_tower": {
-   "files": ["fort/white-tower"], "made": [8.624, 16.0, 9.327], "hold": [0.0, 0.0, 0.0], "size": [[8.624, 16.0, 9.327], [8.624, 16.0, 9.327]], "takes": ["fort_white_tower"],
+   "files": ["fort/white-tower"], "made": [8.564, 16.0, 9.363], "hold": [0.0, 0.0, 0.0], "size": [[8.564, 16.0, 9.363], [8.564, 16.0, 9.363]], "takes": ["fort_white_tower"],
    "surfaces": {"body": {"material": "ashlar", "colour": "f4f2ec"}, "trim": {"material": "cut_stone", "colour": "8d9196"}, "accent": {"material": "oak", "colour": "8f6d4c"}}
   },
   "fort_isengard_guardtower": {
-   "files": ["fort/isengard-guardtower"], "made": [5.461, 11.639, 5.459], "hold": [0.0, 0.0, 0.0], "size": [[5.461, 11.639, 5.459], [5.461, 11.639, 5.459]], "takes": ["fort_isengard_guardtower"],
+   "files": ["fort/isengard-guardtower"], "made": [5.428, 11.639, 5.427], "hold": [0.0, 0.0, 0.0], "size": [[5.428, 11.639, 5.427], [5.428, 11.639, 5.427]], "takes": ["fort_isengard_guardtower"],
    "surfaces": {"body": {"material": "cut_stone", "colour": "6a7079"}, "trim": {"material": "cut_stone", "colour": "80858d"}, "accent": {"material": "oak", "colour": "6b523b"}}
   },
   "fort_dark_tower": {
-   "files": ["fort/dark-tower"], "made": [10.735, 14.785, 10.989], "hold": [0.0, 0.0, 0.0], "size": [[10.735, 14.785, 10.989], [10.735, 14.785, 10.989]], "takes": ["fort_dark_tower"],
+   "files": ["fort/dark-tower"], "made": [10.727, 14.782, 10.932], "hold": [0.0, 0.0, 0.0], "size": [[10.727, 14.782, 10.932], [10.727, 14.782, 10.932]], "takes": ["fort_dark_tower"],
    "surfaces": {"body": {"material": "cut_stone", "colour": "747a80"}, "trim": {"material": "cut_stone", "colour": "868b90"}, "accent": {"material": "wrought_iron", "colour": "3f3b34"}}
   },
   "door_leaf_ruined": {

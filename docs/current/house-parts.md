@@ -108,7 +108,7 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 and a planked door in two hands. `python3 -m tools.house_lab.forts` then places them with their foundation, panes and door in `data/house_kit/outer/forts.json`; `--check` compares. After a new GLB run both, and `made` of its row in `parts.json` is its size.
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
 The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
-`white-tower`, `isengard-guardtower` and `dark-tower` come from `python3 -m tools.house_lab.watchtowers` instead, which needs no Blender; its `--check` compares the stored files with what it makes. Their middle level keeps every stone of a course but not its back and joint faces; the core behind the stones is closed at every level.
+`white-tower`, `isengard-guardtower` and `dark-tower` come from `python3 -m tools.house_lab.watchtowers` instead, which needs no Blender; its `--check` compares the stored files with what it makes. Their middle level keeps every stone of a course but not its back and joint faces, their far level only the front of each stone over a core of one mortar tone; the core behind the stones is closed at every level.
 A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
 
 | Shape | Triangles near, middle, far |
@@ -119,9 +119,9 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | `river-fort` | 18,036, 9,728, 3,140 |
 | `rohan-watchtower` | 12,684, 6,756, 1,408 |
 | `isen-eyot-forts` | 8,388, 2,596, 1,216 |
-| `white-tower` | 9,568, 6,460, 2,572 |
-| `isengard-guardtower` | 6,444, 4,380, 516 |
-| `dark-tower` | 16,000, 9,808, 2,728 |
+| `white-tower` | 8,756, 5,726, 2,886 |
+| `isengard-guardtower` | 6,456, 4,488, 1,312 |
+| `dark-tower` | 16,168, 9,914, 4,842 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
