@@ -4,6 +4,7 @@ extends RefCounted
 enum Hearth { COLD, HOME, SMITHY }
 
 const SHADER: Shader = preload("res://src/runtime/houses/shaders/chimney_smoke.gdshader")
+const MOUTHS_PATH: String = "res://data/props/chimney_mouths.json"
 const LABEL: StringName = &"ChimneySmoke"
 const PUFFS: int = 14
 const RISE: float = 9.0
@@ -16,6 +17,8 @@ const FLUES: Array[String] = ["chimney", "chimney_cap", "chimney_pot"]
 const STANDING_FLUE: String = "home_chimney"
 const SMITH_SERVICES: Array[String] = ["weapon shop", "armour shop"]
 const SMITH_WORDS: Array[String] = ["forge", "smithy", "blacksmith", "weaponsmith", "armourer", "armourers", "metalworker"]
+const EMPTY_WORDS: Array[String] = ["ruin", "ruins", "ruined", "abandoned", "deserted", "burned", "burnt", "haunted", "collapsed", "wreck", "wrecked", "desolate", "charred"]
+const UNHEATED_NAMES: Array[String] = ["crypt", "crypts", "tomb", "tombs", "barrow", "catacomb", "catacombs", "mausoleum", "grave", "shed", "outhouse", "barn", "cellar", "dungeon", "prison", "sewer", "sewers"]
 const CLOTH_WORDS: Array[String] = ["tailor", "tailors", "clothes"]
 const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.24, 0.5), Hearth.SMITHY: Vector2(0.46, 0.2)}
 
@@ -24,15 +27,26 @@ static var _plume: ArrayMesh = null
 
 static func hearth_of(catalogue: MapCatalogue, rooms: Array) -> Hearth:
 	if catalogue == null:
-		return Hearth.HOME
-	var known: Array = rooms.filter(func(room: String) -> bool: return catalogue.room_table.has(room))
-	if known.is_empty():
-		return Hearth.HOME
-	var lived: Array = known.filter(func(room: String) -> bool: return RoomWindows.inhabited(catalogue, room))
+		return Hearth.COLD
+	var lived: Array = rooms.filter(func(room: String) -> bool: return lived_in(catalogue, room))
 	if lived.any(func(room: String) -> bool:
 			return smithy_told(BakedRooms.ids(catalogue, room, "services"), RoomWords.name_of(catalogue, room))):
 		return Hearth.SMITHY
 	return Hearth.COLD if lived.is_empty() else Hearth.HOME
+
+
+static func lived_in(catalogue: MapCatalogue, room: String) -> bool:
+	if not catalogue.room_table.has(room):
+		return false
+	var title := WindowLight.words_of(RoomWords.name_of(catalogue, room))
+	if smithy_told(BakedRooms.ids(catalogue, room, "services"), ""):
+		return true
+	if BakedRooms.look_sky(catalogue, room) != BakedRooms.ROOFED \
+			and not (BakedRooms.flag(catalogue, room, "home") and BakedRooms.sky(catalogue, room) == BakedRooms.ROOFED):
+		return false
+	var said := WindowLight.words_of(RoomWords.joined(catalogue, room))
+	return not EMPTY_WORDS.any(func(word: String) -> bool: return said.has(word)) \
+		and not UNHEATED_NAMES.any(func(word: String) -> bool: return title.has(word))
 
 
 static func smithy_told(services: PackedStringArray, title: String) -> bool:
@@ -64,6 +78,14 @@ static func mouths(plan: Dictionary) -> PackedVector3Array:
 			tops.append(top)
 		elif top.y > tops[held].y:
 			tops[held] = top
+	return tops
+
+
+static func model_mouths(path: String, seat: Transform3D) -> PackedVector3Array:
+	var tops := PackedVector3Array()
+	var models := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MOUTHS_PATH)), "models")
+	for told: Variant in TypedRead.arr(models, path):
+		tops.append(seat * SmialModel.as_vector(told))
 	return tops
 
 
@@ -133,4 +155,4 @@ static func plume() -> ArrayMesh:
 static func warm_drawn() -> Array[Dictionary]:
 	var holder := Node3D.new()
 	rise(holder, Vector3.ZERO, Hearth.HOME, "warm")
-	return [{"piece": holder}]
+	return [{"piece": holder, "bare": true}]

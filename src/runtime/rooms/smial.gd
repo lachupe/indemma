@@ -588,6 +588,13 @@ static func append_chimney(stone: SurfaceTool, pieces: Array[Dictionary], edges:
 	stack_at(stone, chimney_at)
 	return true
 
+static func chimney_top(pieces: Array[Dictionary], seed_key: String, level: float) -> Vector3:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("smial:" + seed_key).hash()
+	var edges: Array[Dictionary] = exterior_edges(pieces)
+	var at := chimney_spot(pieces, edges, rng)
+	return at if at == Vector3.INF else Vector3(at.x, level + height_at(Vector2(at.x, at.z), pieces, edges) + POT_TOP, at.z)
+
 static func stack_at(stone: SurfaceTool, at: Vector3) -> void:
 	var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
 	GpuReadback.append(stone, stack, 0, Transform3D(Basis(), at + Vector3.UP * 0.5))
@@ -604,6 +611,7 @@ static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary]
 	stone.generate_normals()
 	return GpuReadback.made(stone)
 
+const POT_TOP := 1.8
 const RIDGE_STEPS := 32
 const HEM_SUNK := 0.28
 const BROW_OUT := 0.65

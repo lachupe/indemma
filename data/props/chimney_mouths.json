@@ -1,0 +1,22 @@
+{
+	"models": {
+		"res://assets/props/meshy-houses/Cosy_Hut.glb": [[3.126, 6.196, -0.565]],
+		"res://assets/props/meshy-houses/Dunland_Round.glb": [[0.195, 5.008, 0.031]],
+		"res://assets/props/meshy-houses/Elven_Cottage.glb": [[-0.262, 7.523, -2.42]],
+		"res://assets/props/meshy-houses/Farmhouse.glb": [[4.506, 5.672, 0.142]],
+		"res://assets/props/meshy-houses/Hobbit_Great.glb": [[-3.671, 3.914, 0.558], [3.645, 4.382, 0.788]],
+		"res://assets/props/meshy-houses/Hobbit_Hole.glb": [[1.602, 3.421, -1.028]],
+		"res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb": [[2.547, 3.639, 1.128]],
+		"res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb": [[-1.772, 4.942, 0.071]],
+		"res://assets/props/meshy-houses/Hobbit_Two_Wing.glb": [[-2.848, 3.406, 1.335], [2.826, 3.41, 1.335]],
+		"res://assets/props/meshy-houses/Hut_Round.glb": [[-0.009, 4.7, -0.013]],
+		"res://assets/props/meshy-houses/Small_Cabin.glb": [[2.443, 5.519, 0.898]],
+		"res://assets/props/meshy-houses/Timbered_House.glb": [[-2.262, 10.204, 1.126]],
+		"res://assets/props/meshy-houses/Tudor_Cottage.glb": [[-3.016, 9.631, 0.0], [3.016, 9.631, 0.0]],
+		"res://assets/props/meshy-houses/Village_Timber.glb": [[4.679, 11.098, -0.57]],
+		"res://assets/props/meshy-mapedit-models/Dunedain_Mansion_Worn.glb": [[-5.436, 8.723, -1.196], [7.455, 8.8, -1.196]],
+		"res://assets/props/meshy-mapedits/Farmstead_Mannish.glb": [[-6.977, 6.498, -4.401]],
+		"res://assets/props/meshy-next/Dunland_Round_House.glb": [[0.176, 4.498, 0.044]],
+		"res://assets/town/meshy-mannish/Cozy_Cottage.glb": [[-0.913, 0.714, 0.255]]
+	}
+}

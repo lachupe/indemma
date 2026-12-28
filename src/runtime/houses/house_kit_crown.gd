@@ -1612,9 +1612,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 			icon.set_meta(PLAN_FOOT_META, sunk)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
-	var layout: MapLayout = icon.catalogue_of().layout if icon.catalogue_of() != null else null
-	var lived := ChimneySmoke.hearth_of(icon.catalogue_of(), SpaceRead.members_of(layout, icon.space) if layout != null else [])
-	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, lived, space_id))
+	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))

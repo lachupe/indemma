@@ -21626,7 +21626,10 @@
    "record": "",
    "readers": [
     "src/runtime/houses/house_kit_crown.gd:draw_plans",
-    "src/runtime/rooms/map_roof.gd:smoke_smithy"
+    "src/runtime/rooms/map_roof.gd:smoke_at",
+    "src/runtime/rooms/map_roof.gd:add_chimney",
+    "src/runtime/rooms/map_roof.gd:smoke_smithy",
+    "src/runtime/rooms/portal_icon.gd:hearth"
    ],
    "mirrors": [],
    "forbid": [],

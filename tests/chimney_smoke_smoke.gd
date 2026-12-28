@@ -21,6 +21,9 @@ func run() -> void:
 	map = loaded["catalogue"]
 	hearths()
 	roofs()
+	reseated()
+	hills()
+	models()
 	end_test(1 if failed else 0)
 
 func told() -> void:
@@ -59,6 +62,10 @@ func hearths() -> void:
 		if RoomWords.name_of(map, id).to_lower().contains("abandoned") and ChimneySmoke.hearth_of(map, [id]) != ChimneySmoke.Hearth.COLD:
 			cold += 1
 	check(cold == 0, "no abandoned room smokes: %d" % cold)
+	check(ChimneySmoke.hearth_of(map, ["113059"]) == ChimneySmoke.Hearth.SMITHY, "a workshop whose words say polished is no shed")
+	check(ChimneySmoke.hearth_of(map, ["2227"]) == ChimneySmoke.Hearth.COLD, "A Ruined Cottage is cold")
+	check(ChimneySmoke.hearth_of(map, ["2205"]) == ChimneySmoke.Hearth.HOME, "In a Hobbit Hole has a fire")
+	check(ChimneySmoke.hearth_of(map, []) == ChimneySmoke.Hearth.COLD, "no room, no fire")
 
 func roofs() -> void:
 	var crowns: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.FORNOST_PATH)), "crowns")
@@ -74,3 +81,44 @@ func roofs() -> void:
 		roof.set_faded(true)
 		check(plumes.all(func(plume: MeshInstance3D) -> bool: return not plume.visible), "%s: the smoke goes with the opened roof" % room)
 		roof.free()
+
+func reseated() -> void:
+	var roof := MapRoof.new()
+	roof.map_catalogue = map
+	roof.rooms.assign(["3887"])
+	roof.fits_wall_top = true
+	roof.covering = "town"
+	var plan: Dictionary = {"placements": [{"part": "chimney", "origin": [2.0, 8.0, 0.0], "size": [1.2, 6.0, 1.2], "layer": "roof"}]}
+	roof.glows.append_array(ChimneySmoke.of_plan(roof, plan, Transform3D.IDENTITY, ChimneySmoke.Hearth.HOME, "a"))
+	var before := roof.glows[0].position.y
+	roof.seat_on(roof.base + 1.5, roof.base)
+	check(is_equal_approx(roof.glows[0].position.y, before + 1.5), "smoke rises with a crown set on taller walls: %.2f" % (roof.glows[0].position.y - before))
+	roof.free()
+
+func hills() -> void:
+	var specs: Array[Dictionary] = [{"rect": Rect2(-6.0, -4.0, 12.0, 10.0), "sides": ["bank", "front", "bank", "bank"], "banks": [3.0, 0.0, 3.0, 3.0]}]
+	var parts := Smial.build(specs, Vector3(0.0, 0.0, -4.0 - Smial.FACE_OUT), Vector3.FORWARD, {}, "a hole", 0.0)
+	var top := Smial.chimney_top(specs, "a hole", 0.0)
+	check(top != Vector3.INF, "a built hill has a stack")
+	for part: Array in parts:
+		if str(part[2]) == "Stonework":
+			var mesh: Mesh = part[0]
+			check(absf(mesh.get_aabb().end.y - top.y) < 0.15, "its smoke starts at the pot: %.2f, %.2f" % [mesh.get_aabb().end.y, top.y])
+
+func models() -> void:
+	var all: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ChimneySmoke.MOUTHS_PATH)), "models")
+	check(all.size() > 10, "the house models' chimneys are known: %d" % all.size())
+	for path: String in all:
+		check(ResourceLoader.exists(path), "%s is there" % path)
+		var bounds := AABB()
+		var scene: PackedScene = KitLoad.scene(path)
+		var found: Array[Array] = []
+		var holder: Node = scene.instantiate()
+		PortalIcon.model_meshes(holder, Transform3D.IDENTITY, found)
+		holder.free()
+		for each: Array in found:
+			var pose: Transform3D = each[1]
+			var mesh: Mesh = each[0]
+			bounds = pose * mesh.get_aabb() if bounds.size == Vector3.ZERO else bounds.merge(pose * mesh.get_aabb())
+		for mouth: Vector3 in ChimneySmoke.model_mouths(path, Transform3D.IDENTITY):
+			check(bounds.grow(0.05).has_point(mouth) and mouth.y > bounds.position.y + bounds.size.y * 0.8, "%s smokes from its top: %s in %s" % [path, mouth, bounds])
