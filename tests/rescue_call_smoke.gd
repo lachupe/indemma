@@ -273,14 +273,6 @@ func fighting() -> void:
 	await settle(2)
 	check(labels() == ["Rescue Sam"], "and Sam again: %s" % [labels()])
 
-func state() -> String:
-	var out: Array = []
-	for index: int in range(quick.buttons.size()):
-		var entry: QuickButtons.Entry = quick.standing()[index]
-		out.append([entry.label, quick.buttons[index].visible, quick.resting(entry.number), quick.click_rests(entry),
-			quick.buttons[index].get_global_rect()])
-	return str([out, hud.get_viewport().get_visible_rect().size, quick.size])
-
 func in_numbers() -> bool:
 	var numbers: Array[int] = []
 	for label: String in quick.drawn_labels():
@@ -368,9 +360,7 @@ func places() -> void:
 	check(lines.size() == 2 and lines[0] != lines[1], "two of one first word: two buttons with words of their own: %s" % [quick.listing()])
 	for index: int in range(mini(2, lines.size())):
 		bar.pending.clear()
-		sent.clear()
-		quick.buttons[index].pressed.emit()
-		check(sent == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s %s" % [index, sent, lines, state()])
+		check(await click(quick.labels()[index]) == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s" % [index, sent, lines])
 	say("Group.Remove", 4)
 
 func crowded() -> void:
@@ -472,7 +462,7 @@ func own_numbers() -> void:
 	quick.clear()
 	await settle(2)
 	for index: int in range(QuickButtons.MOST - 1):
-		quick.put("b%d" % index, "look", QuickButtons.PRIORITY_LEAST)
+		quick.put("b%d" % index, "look", QuickButtons.PRIORITY_SPARE)
 	var only: int = number_of("Rescue Sam")
 	say("Room.Chars.Update", {"id": SAM, "fighting": null})
 	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
@@ -481,10 +471,10 @@ func own_numbers() -> void:
 	bar.pending.clear()
 	sent.clear()
 	quick.press_number(number_of("Rescue Gandalf"))
-	check(sent.is_empty(), "a taken number rests: %s, Sam had %d: %s" % [sent, only, quick.listing()])
+	check(sent.is_empty() and number_of("Rescue Gandalf") == only, "a taken number rests: %s, Sam had %d: %s" % [sent, only, quick.listing()])
 	later(QuickButtons.TAKEOVER_REST)
 	quick.press_number(number_of("Rescue Gandalf"))
-	check(sent == ["rescue gandalf"], "and then presses the new button: %s %s" % [sent, state()])
+	check(sent == ["rescue gandalf"], "and then presses the new button: %s" % [sent])
 	bar.pending.clear()
 	quick.clear()
 	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})

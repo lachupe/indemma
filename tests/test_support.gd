@@ -313,7 +313,10 @@ func click_quick(quick: QuickButtons, label: String) -> void:
 		quick.advance(QuickButtons.TAKEOVER_REST + 0.01)
 		at = quick.labels().find(label)
 	if at >= 0 and at < quick.buttons.size():
-		quick.buttons[at].pressed.emit()
+		if quick.buttons[at].visible:
+			quick.buttons[at].pressed.emit()
+		else:
+			quick.press_entry(quick.standing()[at])
 
 func settle_reads_at_once(reads: QuietRead) -> void:
 	var at: Array[float] = [0.0]
