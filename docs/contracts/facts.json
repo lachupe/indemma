@@ -1058,7 +1058,7 @@
   },
   {
    "id": "room_chunks.ready",
-   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes; each baked room's floor mesh and laid dressing buffers (ReadyDressing, per room and tree kit and dial) made once and kept, all at Loading when the performance switch prepare_world is on (the fill then takes most of each frame until the start settles, a small slice after), else when the room first asks; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
+   "sees": "RoomFill reads room_tiles.bin on workers in distance order. Auto prepares nearby floor meshes and dressing within the RAM allowance and retains distant tile bytes for later use. Explicit prepare_world selects all or on demand. Tree kit, dial and landscape feature settings identify reusable dressing. RoomTiles.usable_row checks player knowledge.",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_fill.gd:RoomFill",
    "record": "data/world/room_tiles.bin",
