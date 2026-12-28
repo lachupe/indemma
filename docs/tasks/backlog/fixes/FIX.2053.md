@@ -1,7 +1,7 @@
 ---
 id: "FIX.2053"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "landing gate"
 landed: "766fea804ec2 2026-12-28"
 landed_work: "70cbfd784cc6"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_counted_once.py"], "remaining": "nothing", "source": "bugfix-1226/2052-2053-review.md", "landed": "766fea804ec2 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: nothing \u00b7 planned: measurement \u00b7 whole-map prop list before and after, gains and losses named"
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_counted_once.py"], "source": "bugfix-1226/2052-2053-review.md", "landed": "766fea804ec2 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+closed: "2026-12-28"
 ---
 
 # FIX.2053 — Counts add up two mentions of one thing, and count things the words say are gone
@@ -77,3 +76,14 @@ Picture in bugfix-1226/after-nb4-pics: 37518 has no standing statues. Open: an i
 ## Side finds of the review (2026-12-28), no part of this ticket's acceptance
 
 95998: a forge and its bellows count as two smithies. 3153, 3151, 101764, 113778: one bed, campfire or hearth probably counted twice; the words can be read either way.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_counted_once.py
+- source: bugfix-1226/2052-2053-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
