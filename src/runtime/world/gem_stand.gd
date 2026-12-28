@@ -106,7 +106,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
-	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
+	var ring: Node3D = PalisadeRing.of_row(row, catalogue)     # its enclosure, as the bake decided it (gates on its ways in)
 	if ring != null:
 		holder.add_child(ring)
 	view.add_child(holder)
@@ -176,6 +176,8 @@ static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictiona
 		holder.transform = spot_in(row, layout, view.id) * (gate["frame"] as Transform3D)   # the gem's frame as its carrier's holder stands it
 		view.add_child(holder)
 		GemRingGate.hang(view, holder, Transform3D.IDENTITY)
+		if KnownWays.secret_of(catalogue, view.id, str(gate["direction"])):
+			PalisadeRing.UnfoundGate.follow(holder, catalogue, [[view.id, str(gate["direction"])]])
 		for leaf: Node in holder.get_children():
 			if Door.of(leaf) != null:
 				Door.of(leaf).fixed = true
