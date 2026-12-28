@@ -12,36 +12,20 @@ verification: {}
 # FEAT.882 — Smoke from the chimneys of houses, and over the weaponsmiths' and armourers' workshops
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "Add smoke coming out of the ehhh, this smoke pipes, fireplaces out pipe on the houses. Where weaponsmith and armourer work too." (the user, 2026-12-28)
+Outcome: every chimney the client draws on a lived-in house smokes; weaponsmiths' and armourers' houses smoke thicker and darker, also without a chimney of their own.
+Constraints: one draw call a plume, no script work per frame; the smoke goes with an opened roof.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: house.smoke (`src/runtime/houses/chimney_smoke.gd:hearth_of`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Smoke rises from the chimneys of the kit houses, the plain roofs, the smials and the homes in the open land.
+- Ruined and abandoned houses do not smoke.
+- A house with a weapon or armour shop, or named a forge or smithy, smokes thicker and darker; a tailor's does not.
+- The smoke is hidden when the roof is opened.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `chimney_smoke_smoke`; `warm_kinds_smoke`, `plain_roof_smoke`, `smial_roofs_smoke` for regressions.
+- Pictures by day and at night, looked at.
