@@ -51,3 +51,7 @@ Arch handover requested by the user on 27 December. Start with PERF.282 sync JSO
 ## Note 2026-12-28
 
 Counted on main 6bd69ee953 (storage/topics/room-data-1227/287.md): in play no repeated room decodes. While loading 71 % of 103,288 room decodes are repeats, 6.3 s summed over threads. Coalescing not worth it (0.7 %). Next: keep all rows while loading, compare loading time and peak memory.
+
+## Note 2026-12-28
+
+Measured, no change. Keeping every row removes the repeats (73,231 -> 3) but loading without the shader set stays 20.9 against 21.3 s and peak memory rises 10,072 -> 10,955 MB (one pair, busy machine). In play there are no repeats at all. Evidence: storage/topics/room-data-1227/287.md.
