@@ -12,36 +12,25 @@ verification: {}
 # FIX.2188 — Clear the living dwarven burial aisles and place sealed sarcophagi with votive lamps
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on December 28 requested “I guess in the room where the dead lie there should be no skeletons on the ground. Not in the living dwarven city. Make a few pictures, borrow the design.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+They clarified “Keep the six in the forgotten tomb and clear the living city’s burial rooms”. Preserve the six recorded skeletons in 119194. In the Blue Mountains Hall of the Dead, borrow the reference’s ordered stone sarcophagi, votive lamps and clear centre aisle. Leave Moria alone.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 23 has an unobstructed path from the north between two ranks of sealed stone sarcophagi. Retain the dim torches and notice board.
+- Room 119194 retains the recorded six skeletons in its forgotten tomb. Ordinary halls of heroes retain their statues.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 23, 119194
+
+Inspect the post-bake Hall of the Dead from the central aisle. Compare the forgotten tomb with the previous capture. Check hand placement and the overlay schema.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The living city’s burial room contains no recorded skeletons. Its reading asks for eight sarcophagi, four torches, and a board. The conflicting screenshot shows a separate forgotten tomb on the Ancient Broken Road whose saved contents say “There are six skeletons here.” The user chose to keep them in place.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Verify the two rooms on the next bake.
