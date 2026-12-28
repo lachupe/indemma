@@ -77,3 +77,7 @@ Doors hung at the footprint's face were rejected on pictures (seen-2017-sheet.pn
 - remaining: after the bake: hand_edits_hold_smoke; pictures of 98918 n, 98914, 117421
 - source: storage/topics/bugfixing-1224b/review-independent-77.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 98918 north shows the door down to its foot; 98914 and 117421 stand level (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2017_*.png).
