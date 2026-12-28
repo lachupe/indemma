@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Tent roofs now look like stretched canvas and hide, and neighbouring tents join without steps.
+
+## 2026-12-28 — Tents now have cloth or leather roofs instead of house roofs, and elven log cabins are thatched.
+
+## 2026-12-28 — Who joined the data collection program sees the avatars and bodies other joined players chose, without an introduction.
+
 ## 2026-12-28 — Dropdown menus show an empty box or ring at entries that are off.
 
 ## 2026-12-28 — With your consent, Indemma notices when a room's name, description, area or terrain has changed in MUME and tells the project, so the map can follow.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — Deadly places that can be described are now there to look into.
 
 ## 2026-12-28 — A door between two rooms now stands in an open doorway seen from either side.
-
-## 2026-12-28 — A secret way in a town wall now looks like the wall beside it until you find it.
-
-## 2026-12-28 — Some farmhouses, huts and sheds now have the timber walls, inside and out, that are described at their doors.
-
-## 2026-12-28 — A hidden way through a town wall no longer shows a gate or a break in the wall before it is found.
