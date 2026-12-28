@@ -1,7 +1,7 @@
 ---
 id: "FEAT.832"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"scenario": "Each button opens its window or tab with the answer;
 topic_plan: "self"
 fast_check: "menu_smoke, info_window_smoke"
 deep_check: "landing gate"
-implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "ea3df595108a 2026-12-27"
-review: {"reviewer": "Codex second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "5a67d108c166", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "storage/mapedits-1227/ui-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "landed": "ea3df595108a 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (37 commit(s) with changes after the judged 5a67d108c166) \u00b7 planned: scenario \u00b7 Each button opens its window or tab with the answer; the user sees a picture first"
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-112.md", "landed": "ea3df595108a 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.832 — A column of icon buttons on the right edge: Who, Where, Whois, Comms, Group, Quests, Achievements, Track, Locate, Scout and the world's news
@@ -124,3 +123,14 @@ Blockers / unverified: none
 ## Note 2026-12-27
 
 User 2026-12-27: "Ok, keep them separate for right now" and "Land the changes, id sayz". Keep Communications and Field Intel separate. User has seen the corrected preview and requests landing.
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: wave4_dialogs_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-112.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
