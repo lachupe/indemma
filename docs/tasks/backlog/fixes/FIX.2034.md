@@ -96,3 +96,7 @@ After package nb5-1228 lands: pictures of 101335 south and 105227, then close an
 ## Verification 2026-12-28: failed
 
 The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (116613) printed the same before and after the package (tools/room_changes.py show FIX.2034): an unchanged room cannot pass, so it is open again.
+
+## Decisions and evidence
+
+28 Dec, closing picture on storage/topics/bugfixing-1224b/seen-nb5-closing.png (main 1b3a1ecfb6), judged by the bug fixing session: 116613 north, door and way stand, the wall over the door is closed by rock (darker than the rock beside it). Still owed: the count of doorway feet over the whole map (0 left or each named) and an independent review.
