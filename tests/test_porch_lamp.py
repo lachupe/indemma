@@ -15,16 +15,19 @@ def function(path, name):
 
 
 class PorchLamp(unittest.TestCase):
-    def test_no_lamp_is_hung_at_a_secret_way(self):
+    def test_no_lamp_is_hung_and_no_window_lit_at_a_secret_way(self):
         porch = function("src/runtime/rooms/portal_icon.gd", "attach_inhabited_porch")
-        self.assertIn("if lamp_at_way(record):\n\t\tglows.append(PropLights.attach_porch(", porch)
-        rule = function("src/runtime/rooms/portal_icon.gd", "lamp_at_way")
+        self.assertIn("if lit and not has_meta(HouseKitCrown.NO_LAMP_META):\n\t\tglows.append(PropLights.attach_porch(", porch)
+        self.assertIn("ModelWindows.attach(self, model_path, model_seat, record, lit)", porch)
+        rule = function("src/runtime/rooms/portal_icon.gd", "lit_at_way")
         self.assertIn("KnownWays.secret_of(", rule)
         self.assertNotIn("Discovery", rule)
+        kit = function("src/runtime/houses/house_kit_crown.gd", "build_portal")
+        self.assertIn("panes.dark = not icon.lit_at_way(", kit)
 
     def test_a_place_may_say_it_has_no_lamp(self):
-        rule = function("src/runtime/rooms/portal_icon.gd", "lamp_at_way")
-        self.assertIn("HouseKitCrown.NO_LAMP_META", rule)
+        rule = function("src/runtime/rooms/portal_icon.gd", "attach_inhabited_porch")
+        self.assertIn("if lit and not has_meta(HouseKitCrown.NO_LAMP_META):", rule)
         build = function("src/runtime/houses/house_kit_crown.gd", "build_portal")
         self.assertIn('icon.set_meta(NO_LAMP_META', build)
         plan = json.loads((ROOT / "data" / "house_kit" / "outer" / "forts.json").read_text(encoding="utf-8"))["spaces"]
