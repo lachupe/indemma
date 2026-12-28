@@ -131,3 +131,7 @@ Room 84 is SHALLOW with water, a boat flag and two canoes. Room 17652 west is a 
 ## Decisions and evidence
 
 28 Dec, the user on the sheet of 1583-1585: "On the screenshot we can still see the hall opening to the right" (read as: right of the right pier, under the painted ceiling, seen from 84). The hall front waits for an answer of the Blue Mountains session 01a2ba4d (who builds it; clash in dwarven_hall.gd with feat/dwarf-inlay-1228 and feat/dwarf-memorial-1228).
+
+## Decisions and evidence
+
+28 Dec, agreed with the Blue Mountains session (board e03fa375419b): Bugfixing builds the front of 81 and closes its outside, in a file of its own; none of their branches does.
