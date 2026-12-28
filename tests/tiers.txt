@@ -984,3 +984,4 @@ player_looks_smoke fast
 changed_rooms_smoke fast
 look_exchange_smoke fast
 wall_look_roof_smoke fast
+login_probe_load_smoke fast
