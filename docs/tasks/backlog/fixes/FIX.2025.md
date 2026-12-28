@@ -78,3 +78,7 @@ place_vertical (bake/layout_py/storeys.py and its GDScript twin) drops an entran
 ## Decisions and evidence
 
 - 2026-12-28 on baked main 6bd69ee953: map_smoke green (storage/rented/results/probe-look-nb4-1228-1228-094326-490157).
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 7642, 7880, 111823, 111830, 112145, 112146 have their hatch, ladder or opening (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2025_*.png); map_smoke green.
