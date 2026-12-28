@@ -16,6 +16,7 @@ RECORD = os.path.join(ROOT, "data", "render", "model_stand_ins.json")
 ASSETS = os.path.join(ROOT, "assets")
 HOUSES = os.path.join(ROOT, "src", "runtime", "houses")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
+PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
 SKIPPED = ("creatures", "animations", "texture_variants")
 EXTENSIONS = (".glb", ".gltf", ".fbx", ".obj", ".tscn", ".scn")
 HASH_CHARS = 16
@@ -60,6 +61,19 @@ class Coverage(unittest.TestCase):
                 stale.append(res_path(path))
         self.assertEqual([], missing, "model files without a stand-in row: run tools/model_stand_ins.gd")
         self.assertEqual([], stale, "rows written from another version of the file: run tools/model_stand_ins.gd")
+
+    def test_every_level_of_a_piece_stands_in_as_the_piece_does(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            rows = json.load(handle)["models"]
+        with open(PIECES, encoding="utf-8") as handle:
+            pieces = json.load(handle)["pieces"]
+        differing = []
+        for name, piece in pieces.items():
+            for level in piece.get("lod", []):
+                own, far = rows.get(piece["path"], [None])[0], rows.get(level, [None])[0]
+                if far != own:
+                    differing.append("%s: %s reads %s, the piece %s" % (name, level, far, own))
+        self.assertEqual([], differing, "a piece's levels stand in unlike the piece: run tools/model_stand_ins.gd")
 
     def test_every_wall_kit_file_is_written_as_the_path_its_row_has(self):
         with open(RECORD, encoding="utf-8") as handle:

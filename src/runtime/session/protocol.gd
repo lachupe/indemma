@@ -85,6 +85,7 @@ const MMAPPER_CHAR_SKILLS: String = "MMapper.Char.Skills"
 const MMAPPER_CHAR_STAT: String = "MMapper.Char.Stat"
 const MMAPPER_CHAR_TRACK: String = "MMapper.Char.Track"
 const MMAPPER_CHAR_TROPHIES: String = "MMapper.Char.Trophies"
+const MMAPPER_CHAR_WHOIS: String = "MMapper.Char.Whois"
 ## {wimpy}: MUME's answer to `change wimpy N` ("Wimpy set to: N"). MMapper does not send it yet (2026-10-01).
 const MMAPPER_CHAR_WIMPY: String = "MMapper.Char.Wimpy"
 ## A skill improved by use, an event: {skill (null where MUME named none), text}.

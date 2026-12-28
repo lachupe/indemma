@@ -100,6 +100,8 @@ func run() -> void:
 	check_action_bar()
 	check_oil()
 	check_shop()
+	check_shop_left()
+	check_next_shop()
 	check_more_actions()
 	check_counted_anew()
 	await check_put_on_unasked()
@@ -136,6 +138,8 @@ func build() -> void:
 	catalogue.room_table.add(room_record("smithy", {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}))
 	catalogue.room_table.add(room_record("street", {"fields": {"mobflag": []}}))
 	catalogue.room_table.add(room_record("market", {"fields": {"mobflag": ["SHOP"]}}))
+	catalogue.room_table.add(room_record("armoury", {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}))
+	catalogue.room_table.add(room_record("inn", {"fields": {"mobflag": ["RENT"]}}))
 	var features: Array[Node] = [items]
 	var contexts := Contexts.new()
 	contexts.session.readers.use_char_items(items)
@@ -606,6 +610,68 @@ func check_shop() -> void:
 		"its words stand whole in the status line, the money as coins in the row: %s" % trade.shop.words.text)
 	trade.close_all()
 	body_room = "street"
+
+func press_bar(label: String) -> void:
+	for child: Node in inventory.window.action_bar.get_children():
+		var button := child as Button
+		if button != null and button.text == label:
+			button.pressed.emit()
+			return
+	check(false, "the bar has %s: %s" % [label, bar_labels()])
+
+func walk_to(room: String) -> void:
+	body_room = room
+	inventory.process_frame_work(0.0)
+
+func check_trading_buttons(here: bool, where: String) -> void:
+	var labels: Array[String] = bar_labels()
+	check(("Offer" in labels) == here and ("Sell" in labels) == here, "%s: Offer and Sell %s: %s" % [where, "shown" if here else "gone", labels])
+
+func check_shop_left() -> void:
+	var window: Variant = inventory.window
+	inventory.open()
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
+	walk_to("smithy")
+	window.select_item(window.cell_for("inventory", 0))
+	check_trading_buttons(true, "in the shop")
+	press_bar("Sell")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done"})
+	carry([thing("a loaf of bread", 3)])
+	walk_to("street")
+	check_trading_buttons(false, "after selling and leaving the shop")
+	walk_to("smithy")
+	check_trading_buttons(true, "back in the shop")
+	window.select_item(window.cell_for("inventory", 0))
+	var asked: int = trade_requests().size()
+	press_bar("Offer")
+	check(trade_requests().size() == asked + 1 and (trade_requests().back()[1] as Dictionary).get("action") == "shop.value",
+		"Offer on the bar asks for shop.value: %s" % [trade_requests().slice(asked)])
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "done"})
+	walk_to("inn")
+	check_trading_buttons(false, "after an offer, in the inn")
+	walk_to("smithy")
+	window.select_item(window.cell_for("inventory", 0))
+	window.transfer(drag_of("inventory", 0), window.sell_cell.target())
+	check(not window.action_bar.visible, "a thing dropped on Sell leaves no bar for it")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done"})
+	inventory.operations.cancel()
+	walk_to("street")
+
+func check_next_shop() -> void:
+	var window: Variant = inventory.window
+	var sword: Dictionary = thing("a long sword")
+	sword["condition"] = "dented"
+	carry([sword, thing("a metal shield")])
+	for round: Array in [[0, {"smithy": ["Mend"], "market": [], "armoury": []}], [1, {"smithy": [], "armoury": ["Resize"], "market": []}]]:
+		walk_to("street")
+		window.select_item(window.cell_for("inventory", round[0]))
+		for shop: String in round[1]:
+			walk_to(shop)
+			check_trading_buttons(true, shop)
+			var verbs: Array = bar_labels().filter(func(label: String) -> bool: return label in ["Mend", "Resize"])
+			check(verbs == round[1][shop], "row %d in the %s: %s, wanted %s" % [round[0], shop, bar_labels(), round[1][shop]])
+	walk_to("street")
+	check_trading_buttons(false, "after the shops")
 
 # -- The rest of 9.2's actions ---------------------------------------------------------------------
 

@@ -115,6 +115,7 @@ func decoder_checks() -> void:
 		Protocol.MMAPPER_INPUT_REPLY + ' {"processed":1}',
 		Protocol.MMAPPER_INPUT_REPLY + ' {"complete":"false"}',
 		Protocol.MMAPPER_TIME_STATE + ' {"moon": {"waxing": "yes"}}',
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply": ["info"]}',
 	]
 	for frame: String in bad:
 		link.receive(frame)
