@@ -175,6 +175,70 @@ class Carried(unittest.TestCase):
             self.assertEqual(got["faces"]["a"]["seat"], seat, kwargs)
             self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [], kwargs)
 
+    def test_the_gate_in_a_line_is_a_field_gate_never_the_house_door(self):
+        arch = {"width": 2.75, "height": 3.4, "shape": "arch", "depth": 1.3}
+        row = {"key": "k", "drawer": "model:space:x", "kind": "door", "states": ["closed", "open"], "by": {},
+               "leaf": {"kind": "kit", "material": "timber", "size": [2.75, 3.4], "opening": arch,
+                        "per_face": {"a": {"model": {"file": "res://assets/a/house_door.glb"}}, "b": {}}},
+               "faces": {"a": {"room": "1", "dir": "east", "frame": "world", "window": {"width": 2.75, "height": 3.4}},
+                         "b": {"room": "2", "dir": "west", "frame": "space:x", "window": {"width": 2.75, "height": 3.4}}}}
+        doc = {"sides": {"schema": 1, "rows": {"k": json.loads(json.dumps(row))}}}
+        answers = {"k": {"faces": {"a": {"wall": "land", "depth": 0.0}, "b": {"wall": "course:fence", "depth": 0.6}},
+                         "own_door": {"a": False, "b": False}, "asks_gate": True}}
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"]["k"]
+        self.assertEqual(way_records.set_walls(doc, answers), 0, "a second stamp changes nothing")
+        self.assertEqual(got["faces"]["a"]["seat"], "line")
+        self.assertEqual(got["leaf"]["per_face"]["a"], {"kind": "field_gate", "material": "timber", "size": [2.75, 1.4],
+                                                        "opening": {"width": 2.75, "height": 1.4, "shape": "open", "depth": 1.3}})
+        self.assertEqual(got["faces"]["a"]["window"]["height"], 1.4)
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [])
+
+    def two_on_a_line(self, secret=False):
+        def row(key, drawer, face_a, face_b):
+            return {"key": key, "drawer": drawer, "kind": "door", "states": ["closed", "open"], "by": {},
+                    "leaf": {"kind": "timber_gate", "material": "timber", "size": [2.7, 3.4]}, "faces": {"a": face_a, "b": face_b}}
+
+        yard = row("y", "model:space:x", {"room": "1", "dir": "east", "frame": "world", "window": {}},
+                   {"room": "2", "dir": "west", "frame": "space:x", "window": {}})
+        farm = row("f", "way_object", {"room": "3", "dir": "east", "frame": "space:y", "window": {}},
+                   {"room": "4", "dir": "west", "frame": "world", "window": {}})
+        if secret:
+            farm["faces"]["b"]["secret"] = True
+        rows = {"y": yard, "f": farm}
+        doc = {"sides": {"schema": 1, "rows": json.loads(json.dumps(rows))}}
+        answers = {"y": {"faces": {"a": {"wall": "course:fence", "depth": 0.6}, "b": {"wall": "model:space:x", "depth": 0.6}},
+                         "own_door": {"a": False, "b": False}, "asks_gate": True, "back": {"a": ["f", "b"]}},
+                   "f": {"faces": {"a": {"wall": "kit", "depth": 0.6}, "b": {"wall": "course:drystone_wall", "depth": 0.6}},
+                         "back": {"b": ["y", "a"]}}}
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"]
+        self.assertEqual(way_records.set_walls(doc, answers), 0, "a second stamp changes nothing")
+        return rows, got
+
+    def test_the_way_behind_a_gate_in_the_line_hangs_nothing_on_it(self):
+        rows, got = self.two_on_a_line()
+        far = got["f"]["faces"]["b"]
+        self.assertEqual((far.get("seat"), far.get("leafless")), ("behind", True))
+        self.assertNotIn("leafless", got["f"]["faces"]["a"])
+        self.assertNotIn("leafless", got["y"]["faces"]["a"])
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": rows}, {"schema": 1, "rows": got}), [])
+
+    def test_a_hidden_way_behind_a_gate_is_left_alone(self):
+        far = self.two_on_a_line(secret=True)[1]["f"]["faces"]["b"]
+        self.assertNotIn("seat", far)
+        self.assertNotIn("leafless", far)
+
+    def test_two_ways_stand_back_to_back_where_their_world_faces_share_a_stretch(self):
+        from bake.side_pieces import side_pieces as sp
+        rooms = {"1": {"x": 4, "y": 7, "z": 0}, "2": {"x": 5, "y": 7, "z": 0}, "3": {"x": 5, "y": 7, "z": 1}}
+
+        def row(room, side):
+            return {"faces": {"a": {"room": room, "dir": side, "frame": "world"}, "b": {"room": "9", "dir": "west", "frame": "space:x"}}}
+
+        self.assertEqual(sp.line_backs(rooms, {"y": row("1", "east"), "f": row("2", "west")}), {"y": {"a": ["f", "a"]}, "f": {"a": ["y", "a"]}})
+        self.assertEqual(sp.line_backs(rooms, {"y": row("1", "east"), "f": row("3", "west")}), {}, "another storey")
+
     def test_a_way_with_no_model_at_it_takes_no_seat_but_the_gate_in_the_line(self):
         self.assertNotIn("seat", self.seated(own=None)[1]["faces"]["a"])
         self.assertEqual(self.seated(own=None, gate=True)[1]["faces"]["a"]["seat"], "line")
