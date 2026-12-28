@@ -269,16 +269,15 @@ class Found(unittest.TestCase):
             self.assertLess(float(f(walk[:, 0], walk[:, 1]).max()), 0.0, what)
             e, n = middle(ways.hole_box(anchor, r))
             self.assertTrue(row["rect"][0] < e < row["rect"][2] and row["rect"][1] < -n < row["rect"][3], what)
-            open_, whole = (("ceiling", 3), ("floor", 0)) if direction == "up" else (("floor", 0), ("ceiling", 3))
-            over = {"ceiling": lambda parts: self.over(parts, 3, e, -n), "floor": lambda parts: self.over(parts, 0, e, -n)}
-            self.assertFalse(over[open_[0]](parts), what)
-            self.assertTrue(over[whole[0]](parts), what)
+            open_, whole = (3, 0) if direction == "up" else (0, 3)
+            self.assertFalse(self.over(parts, open_, e, -n), what)
+            self.assertTrue(self.over(parts, whole, e, -n), what)
 
     def over(self, parts, batch, x, z):
         from bake.tools import cave_shell_census as C
         v, t = parts[batch]
         a, b, c = (v[t[:, i]][:, [0, 2]] for i in range(3))
-        t = t[np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) > 1e-9]     # one that packing drew onto an upright line covers nothing
+        t = t[np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) > 1e-9]
         inside, _h = C.covered(np.array([x]), np.array([z]), v, t)
         return bool(inside.any())
 

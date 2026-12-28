@@ -332,11 +332,11 @@ class Place:
                 out.append(own)
         return out
 
-    def found(self, ways):
-        """This place with its hidden ways up and down `ways` ((room, direction)) found: they stand in it as any way that shows."""
+    def found(self, known):
+        """This place with its hidden ways up and down `known` ((room, direction)) found: they stand in it as any way that shows."""
         shown = copy.copy(self)
-        shown.way_spots = {key: dict(anchor, hidden=False) if key in ways else anchor for key, anchor in self.way_spots.items()}
-        shown.passages = self.passages + [row for way, row in self.hidden_passages.items() if way in ways]
+        shown.way_spots = {key: dict(anchor, hidden=False) if key in known else anchor for key, anchor in self.way_spots.items()}
+        shown.passages = self.passages + [row for way, row in self.hidden_passages.items() if way in known]
         return shown
 
     def storeys(self):
