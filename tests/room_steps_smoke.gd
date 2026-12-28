@@ -9,6 +9,9 @@ const EAST_OF_LANE: String = "7"
 const BRINK: String = "14"
 const PIT: String = "15"
 const GUARD: int = 31
+const HORSE: int = 32
+const ROOM_HALF: float = 8.0
+const DECK: Rect2 = Rect2(-10.0, -1.0, 20.0, 2.0)
 
 var failed: bool = false
 var app: Node3D
@@ -47,6 +50,10 @@ func run() -> void:
 	await cut_off_goes_nowhere(steps)
 	await never_over_the_brink(steps)
 	await others_keep_their_place(steps)
+	await a_deck_holds_its_walker(steps)
+	await the_mount_walks(steps)
+	await only_from_a_known_place(steps)
+	only_those_spoken_with()
 	steps.set_on(false)
 	print("Room steps smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -70,7 +77,9 @@ func stays_in(steps: RoomSteps) -> void:
 		for frame: int in range(150):
 			await process_frame
 			var view: MapRoomView = app.window.view_of(LANE)
-			least_inside = least_inside and steps.on_floor(view, app.actor.global_position)
+			var local: Vector3 = view.to_local(app.actor.global_position)
+			least_inside = least_inside and steps.on_floor(view, app.actor.global_position) \
+				and absf(local.x) < ROOM_HALF and absf(local.z) < ROOM_HALF
 		check(app.body_view.body_room == LANE, "held against the side, %s stays in the room" % OS.get_keycode_string(code))
 		app.input_controller.cancel_holds()
 		await settle(2)
@@ -97,10 +106,14 @@ func never_over_the_brink(steps: RoomSteps) -> void:
 	check(BakedRooms.deathtrap(app.catalogue, PIT), "the pit is a deathtrap")
 	check(not app.catalogue.known_targets(BRINK, "east").is_empty(), "the brink has a way over it")
 	await stand(BRINK)
+	var brink: Vector3 = app.walker.doors_of(BRINK)["east"]
+	var from: float = RoomOccupants.flat_distance(app.actor.global_position, brink)
 	await hold(KEY_D, 1)
 	for frame: int in range(150):
 		await process_frame
 		check_quiet(steps.door != "east", "the way into the pit is never offered")
+	var left: float = RoomOccupants.flat_distance(app.actor.global_position, brink)
+	check(left < from - 1.0 and left < RoomSteps.DOOR_REACH, "it walked up to the brink: %.2f from it, %.2f at first" % [left, from])
 	await let_go(KEY_D)
 	await settle(4)
 	check(app.body_view.body_room == BRINK, "letting go at the brink stays: in %s" % app.body_view.body_room)
@@ -123,6 +136,98 @@ func others_keep_their_place(steps: RoomSteps) -> void:
 	await create_timer(1.0).timeout
 	var towards: Vector3 = app.actor.position - guard.position
 	check(absf(angle_difference(guard.rotation.y, atan2(towards.x, towards.z))) < 0.1, "spoken with, the guard turns to where one stands")
+
+func a_deck_holds_its_walker(steps: RoomSteps) -> void:
+	await stand(BRINK)
+	var view: MapRoomView = app.window.view_of(BRINK)
+	var props := view.get_node_or_null("Props") as Node3D
+	var made: Node3D = null
+	if props == null:
+		props = Node3D.new()
+		props.name = "Props"
+		view.add_child(props)
+		made = props
+	var deck := Node3D.new()
+	deck.name = "bridge"
+	deck.set_meta(ObjectBridges.RECT_META, DECK)
+	props.add_child(deck)
+	var farthest: float = 0.0
+	var along: float = app.actor.global_position.x
+	for code: Key in [KEY_W, KEY_S, KEY_A]:
+		await hold(code, 1)
+		for frame: int in range(90):
+			await process_frame
+			farthest = maxf(farthest, absf(view.to_local(app.actor.global_position).z))
+		app.input_controller.cancel_holds()
+		await settle(2)
+	check(farthest < 1.0, "a narrow deck is not walked off: %.2f from its middle" % farthest)
+	check(along - app.actor.global_position.x > 1.0, "along the deck one walks: %.2f" % (along - app.actor.global_position.x))
+	deck.free()
+	if made != null:
+		made.free()
+
+func the_mount_walks(steps: RoomSteps) -> void:
+	await stand(LANE)
+	app.room_chars.apply_set([{"id": HORSE, "name": "a trained horse", "type": "npc", "position": "standing", "riding": "you"}])
+	await await_until(func() -> bool: return app.actor.saddle.mount != null, 5.0, "the player sits a horse")
+	await settle(5)
+	var horse: EntityView = app.actor.saddle.mount
+	if horse == null:
+		return
+	var from: Vector3 = horse.global_position
+	await hold(KEY_W, 20)
+	check(horse.strolling and RoomOccupants.flat_distance(horse.global_position, from) > 0.2, "the horse walks")
+	check(steps.feet().is_equal_approx(horse.global_position), "the place is the horse's")
+	press(KEY_W, false, true)
+	await settle(3)
+	check(steps.about and not horse.moving() and horse.gait().is_empty(), "the key up, Shift down: the horse stands")
+	press(KEY_W, true, true)
+	await settle(3)
+	await let_go(KEY_W)
+	check(not steps.about and not horse.moving() and horse.gait().is_empty(), "letting go, the horse stands")
+	await hold(KEY_W, 3)
+	app.room_chars.apply_set([])
+	await settle(3)
+	check(not steps.about and not app.actor.moving(), "the horse gone, the walk ends")
+	app.input_controller.cancel_holds()
+	await settle(2)
+
+func only_from_a_known_place(steps: RoomSteps) -> void:
+	await stand(LANE)
+	var upstream: Callable = app.contexts.session._mume_upstream
+	app.link.attached = true
+	app.link.driving = true
+	app.contexts.session._mume_upstream = func() -> String: return "connected"
+	app.navigator.moves.directions.clear()
+	app.body_view.place_synced(MapMatch.CONFIRMED)
+	check(not app.navigator.free_travel(), "in the live game")
+	app.link.sent.clear()
+	await hold(KEY_D, 1)
+	check(steps.about, "placed by the game, one walks about")
+	await await_until(func() -> bool: return steps.door == "east", 5.0, "the east way in the live game")
+	app.navigator.moves.sent("north", Time.get_ticks_msec())
+	await let_go(KEY_D)
+	check(app.link.sent.is_empty(), "a move not yet answered: letting go sends nothing: %s" % [app.link.sent])
+	await hold(KEY_D, 1)
+	check(not steps.about, "nor does a walk start")
+	app.input_controller.cancel_holds()
+	app.navigator.moves.directions.clear()
+	app.body_view.confirm_body(false)
+	app.link.sent.clear()
+	await hold(KEY_D, 1)
+	check(not steps.about, "a body the game has not placed walks nowhere")
+	app.input_controller.cancel_holds()
+	await settle(2)
+	app.contexts.session._mume_upstream = upstream
+	app.link.attached = false
+	app.link.driving = false
+	app.navigator.moves.directions.clear()
+
+func only_those_spoken_with() -> void:
+	check(RoomSteps.spoken_with({"tag": "say", "text": "Beren says 'Hail.'"}) == "Beren", "one who speaks to the room")
+	check(RoomSteps.spoken_with({"tag": "tell", "text": "You tell Beren 'Hail.'"}) == "Beren", "one you tell something")
+	check(RoomSteps.spoken_with({"tag": "say", "text": "Beren says to Luthien 'Hail.'"}).is_empty(), "not one who speaks to another")
+	check(RoomSteps.spoken_with({"tag": "yell", "text": "Beren yells 'Hail.'"}).is_empty(), "nor one who yells")
 
 func check_quiet(condition: bool, message: String) -> void:
 	if not condition:

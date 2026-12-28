@@ -9,6 +9,8 @@ const CLOSER: float = 0.5
 const BODY_ROOM: float = 0.9
 const LEDGE: float = 0.5
 const LEDGE_SLOPE: float = 1.5
+const LOOK_AHEAD: float = 0.5
+const DECK_MARGIN: float = 0.4
 const LONGEST_FRAME: float = 0.05
 const SLIDES: Array[float] = [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 80.0, -80.0]
 const NO_WAY_OUT: Array[String] = ["FALL", "DAMAGE"]
@@ -24,6 +26,7 @@ var door: String = ""
 var _held: Dictionary[HeldKeys.Hold, Vector2] = {}
 var _room: String = ""
 var _strayed: String = ""
+var _walking: EntityView = null
 var _doors: Dictionary[String, Vector3] = {}
 var _first_off: Dictionary[String, float] = {}
 var _sign: Node3D = null
@@ -66,12 +69,22 @@ func free_to_start() -> bool:
 
 func fit_to_go() -> bool:
 	var actor: EntityView = ports.body.actor
-	return not ports.body_view.peeking and not actor.engaged and not actor.is_down() and actor.target() in ["idle", "ride"]
+	return place_known() and not ports.body_view.peeking and not actor.engaged and not actor.is_down() \
+		and actor.target() in ["idle", "ride"]
+
+func place_known() -> bool:
+	if navigator.route.active():
+		return false
+	if navigator.free_travel():
+		return true
+	navigator.moves.forget_old(Time.get_ticks_msec())
+	return ports.body_view.body_placed() and navigator.moves.directions.is_empty()
 
 func start() -> void:
 	about = true
 	_room = ports.body_view.body_room
 	_strayed = _room
+	_walking = RoomOccupants.mover(ports.body.actor)
 	_doors = doors_to_leave_by(_room)
 	_first_off.clear()
 	for way: String in _doors:
@@ -94,12 +107,16 @@ func _shift_up(hold: HeldKeys.Hold) -> void:
 		navigator.move_key(way, false)
 
 func stop() -> void:
-	if about and ports.body.actor.strolling:
-		ports.body.actor.stop_moving()
+	stand_still()
+	_walking = null
 	about = false
 	_held.clear()
 	_doors.clear()
 	point_out("")
+
+func stand_still() -> void:
+	if is_instance_valid(_walking) and _walking.strolling:
+		_walking.stop_moving()
 
 func frame(delta: float) -> void:
 	if _strayed.is_empty():
@@ -108,7 +125,7 @@ func frame(delta: float) -> void:
 		_strayed = ""
 		stop()
 		return
-	if about and not fit_to_go():
+	if about and (not fit_to_go() or RoomOccupants.mover(ports.body.actor) != _walking):
 		stop()
 	if not about:
 		if ports.body.actor.engaged:
@@ -118,19 +135,19 @@ func frame(delta: float) -> void:
 	if view == null:
 		stop()
 		return
-	if ports.body.actor.moving() and not ports.body.actor.strolling:
+	if _walking.moving() and not _walking.strolling:
 		return
 	var wanted: Vector3 = heading()
 	if wanted == Vector3.ZERO or not go(view, wanted, minf(delta, LONGEST_FRAME)):
-		if ports.body.actor.strolling:
-			ports.body.actor.stop_moving()
+		stand_still()
 	point_out(way_near())
 
 func back_in_line() -> void:
 	_strayed = ""
 	var actor: EntityView = ports.body.actor
-	var at: Vector3 = RoomOccupants.parent_space(actor, ports.session.occupants.to_global(ports.session.occupants.viewer))
-	if RoomOccupants.flat_distance(at, actor.position) > 0.1:
+	var figure: EntityView = RoomOccupants.mover(actor)
+	var at: Vector3 = RoomOccupants.parent_space(figure, ports.session.occupants.to_global(ports.session.occupants.viewer))
+	if RoomOccupants.flat_distance(at, figure.position) > 0.1:
 		actor.move_to(at, RoomOccupants.WALK_SECONDS)
 
 func heading() -> Vector3:
@@ -144,14 +161,14 @@ func heading() -> Vector3:
 
 func go(view: MapRoomView, wanted: Vector3, delta: float) -> bool:
 	var actor: EntityView = ports.body.actor
-	var pace: float = RoomOccupants.mover(actor).natural_speed("walk") * PACE
+	var pace: float = _walking.natural_speed("walk") * PACE
 	var from: Vector3 = feet()
 	for turn: float in SLIDES:
 		var way: Vector3 = wanted.rotated(Vector3.UP, deg_to_rad(turn))
 		var length: float = pace * delta * cos(deg_to_rad(turn))
 		var to: Vector3 = walker.on_drawn_ground(from + way * length, _room)
 		if may_stand(view, from, to, length):
-			actor.stroll(RoomOccupants.parent_space(actor, to), pace, delta)
+			actor.stroll(RoomOccupants.parent_space(_walking, to), pace, delta)
 			return true
 	return false
 
@@ -161,18 +178,27 @@ func may_stand(view: MapRoomView, from: Vector3, to: Vector3, length: float) -> 
 	if not clear_of_people(from, to):
 		return false
 	if on_floor(view, to):
-		return true
+		return not steep_ahead(view, from, to)
 	var stand: Vector3 = view.to_global(RoomArea.of(view).stand)
 	return not on_floor(view, from) and RoomOccupants.flat_distance(to, stand) < RoomOccupants.flat_distance(from, stand)
+
+func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
+	var reach: float = LOOK_AHEAD * view.scale.y
+	var flat: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+	var ahead: Vector3 = walker.on_drawn_ground(from + flat * reach, _room)
+	return on_floor(view, ahead) and absf(ahead.y - from.y) > LEDGE * view.scale.y + reach * LEDGE_SLOPE
 
 func on_floor(view: MapRoomView, at: Vector3) -> bool:
 	return in_room(view, view.to_local(at)) and StandClear.is_free(StandClear.solids(view), at)
 
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
+	var area: ActiveArea = RoomArea.of(view)
+	var deck: Node3D = FigureFloor.deck_of(view) if area.zone.is_empty() else null
+	if deck != null:
+		return FigureFloor.on_deck(deck, view.to_global(local), DECK_MARGIN * view.global_basis.get_scale().x)
 	var measured: ActiveArea = PeopleFloor.measured(view)
 	if measured != null:
 		return measured.in_zone(local)
-	var area: ActiveArea = RoomArea.of(view)
 	return area.on_area(local) or (area.zone.is_empty() and area.on_way(local))
 
 func clear_of_people(from: Vector3, to: Vector3) -> bool:
@@ -190,7 +216,7 @@ func clear_of_people(from: Vector3, to: Vector3) -> bool:
 	return true
 
 func feet() -> Vector3:
-	return ports.body.actor.global_position
+	return RoomOccupants.mover(ports.body.actor).global_position
 
 func doors_to_leave_by(id: String) -> Dictionary[String, Vector3]:
 	var found: Dictionary[String, Vector3] = {}
@@ -240,14 +266,33 @@ func point_out(way: String) -> void:
 	label.kind = LabelKinds.LETTERS
 	label.draw_over()
 
+static func spoken_with(element: Dictionary) -> String:
+	var told: String = LastTeller.sent_from_speech(element)
+	if told.is_empty():
+		told = LastTeller.from_speech(element)
+	if not told.is_empty() or str(CommsFeed.TAG_TO_CHANNEL.get(XmlStream.tag(element).to_lower(), "")) != "room":
+		return told
+	var line: String = AnsiText.plain(XmlStream.text(element))
+	var opening: String = line.left(maxi(line.find("'"), 0)).to_lower() + " "
+	return "" if opening.contains(" to ") and not opening.contains(" to you ") else LastTeller.speaker_from_speech(element)
+
 func heard(speaker: String) -> void:
 	var occupants: RoomOccupants = ports.session.occupants
 	if not on or speaker.is_empty() or occupants == null or _strayed.is_empty() or _strayed != ports.body_view.body_room:
 		return
-	var id: int = occupants.id_named(speaker)
+	var id: int = only_one_named(occupants, RoomOccupants.match_name(speaker))
 	if id < 0 or occupants.in_fight(id):
 		return
 	var figure: EntityView = RoomOccupants.mover(occupants.views[id])
 	if figure.moving() or figure.is_down() or figure == occupants.own_mount_view():
 		return
 	figure.face_towards(RoomOccupants.parent_space(figure, feet()) - figure.position)
+
+static func only_one_named(occupants: RoomOccupants, wanted: String) -> int:
+	var found: int = -1
+	for id: int in occupants.views:
+		if RoomOccupants.who(occupants.mob_of(id)) == wanted:
+			if found >= 0:
+				return -1
+			found = id
+	return found

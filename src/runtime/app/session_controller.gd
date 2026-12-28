@@ -849,8 +849,7 @@ func on_speech_heard(element: Dictionary) -> void:
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_speech(element), LastTeller.Tier.TELL)
 		commands.note_candidate(LastTeller.speaker_from_speech(element), LastTeller.Tier.SEEN)
-		commands.input_controller.steps.heard(LastTeller.speaker_from_speech(element))
-		commands.input_controller.steps.heard(LastTeller.sent_from_speech(element))
+		commands.input_controller.steps.heard(RoomSteps.spoken_with(element))
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)

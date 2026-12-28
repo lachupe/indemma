@@ -8382,7 +8382,8 @@
     "src/runtime/hud/peeks.gd",
     "src/runtime/app/camera_controller.gd",
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/room_steps.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9265,7 +9266,8 @@
    "readers": [
     "src/runtime/bodies/body_actions.gd",
     "src/runtime/app/walker.gd",
-    "src/runtime/world/room_occupants.gd"
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/room_steps.gd"
    ],
    "mirrors": [],
    "forbid": [
