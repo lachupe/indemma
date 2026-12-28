@@ -83,7 +83,7 @@ func floor_drawn_at(view: MapRoomView, at: Vector2) -> bool:
 	return blocked(meshes, point + Vector3.UP * 20.0, point + Vector3.DOWN * 20.0)
 
 func player_spot(view: MapRoomView) -> Vector2:
-	var at: Array = view.anchors["spot:center"]["at"]
+	var at: Array = view.anchors["spot:player"]["at"]
 	return Vector2(float(at[0]), float(at[1]))
 
 func floor_is_whole(catalogue: MapCatalogue, id: String, middle: Vector2, when: String) -> void:
