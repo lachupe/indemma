@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Covers
+
+2026-12-28 · reporter 86c4c606 · Kizdin Crafts (69) · <keep>/finds/request-pictures/53fe5bb58e2701269098b7d98a02f278.webp “it seems news are not marked as read after reading them. could that be?” The Global Reader shows News (7), the Unread filter, post 2803 open and post 2804 still in the list after its text appeared in the log. Check selection versus a server acknowledgement, including refresh. The screenshot alone cannot establish persistence.
