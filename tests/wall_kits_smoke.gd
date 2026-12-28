@@ -77,6 +77,8 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"finish_oak_panel": Vector3(4.2, 4.15, 1.28),
 	"finish_rust_tube": Vector3(4.2, 4.15, 1.34),
 	"finish_mould": Vector3(4.2, 4.15, 1.214),
+	"finish_smooth_rock": Vector3(4.2, 4.15, 1.178),
+	"finish_black_rock": Vector3(4.2, 4.15, 1.178),
 	"finish_old_brick": Vector3(4.2, 4.145, 1.296),
 	"finish_mossy_brick": Vector3(4.2, 4.145, 1.33),
 }
