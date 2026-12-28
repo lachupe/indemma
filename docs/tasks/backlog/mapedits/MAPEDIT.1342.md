@@ -223,3 +223,7 @@ Built at 98fd3333d6. Only the bake shows the slab, the cliff and the cleared val
 - remaining: Pictures after the next bake
 - source: review-941-pen-land.md
 - recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
+
+## Pictures after the bake, 2026-12-28
+
+Shape good: the slab juts over a clear drop above the charred valley. Not good: it is one flat grey-green with no rock texture, unlike all rock round it (the pack's rock_ledge). Needs the surrounding rock's material. slabS, slab0, valleyN, valley0. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
