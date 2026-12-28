@@ -36,5 +36,16 @@ coordinator ruled two points the user was not asked:
 - A window is one the player really sees. The windows `RoomWindows` draws sit in the outer face of the wall and do not
   show inside, so they give no light. Giving those rooms an inner side is a separate matter.
 
+## Amendment 2026-12-28: stated daylight is never dimmer than a window
+
+Decided by: the Bugfixing session (the coordinator); the user sees the pictures before it lands. Ticket: FIX.2126.
+
+Changed: the first ruling above let a room with a window be lit more strongly inside than a room whose words call it
+sunlit. In an instanced frame a room with daylight from its words or from an open roof now takes at least the window
+share by day, window or not. It still shows the sky outside. There is one number, `WINDOW_SHARE`. The shared world, DARK
+rooms, rooms whose words call them dim, dappled or dark, and the night are unchanged.
+
+Why: a room described as sunlit was darker by day than a room that only has a window, which is backwards.
+
 ## Sources
 FIX.1949; `src/runtime/rooms/room_glazing.gd`; `src/runtime/render/map_lighting.gd`; the coordinator's notes, 2026-12-26.
