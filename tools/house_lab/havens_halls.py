@@ -103,7 +103,7 @@ def roof_model(placements: list[dict]) -> dict:
             end["slopes"].add(words[2])
         elif row["part"] == "verge_board":
             model["verges"][side, words[2]] = row["size"][1]
-        elif row["part"] == "eave_run":
+        elif words[0] == "eave":
             held = [(*out_and_along(side, p), p[1]) for p in standing_points(row)]
             low, high = spread(v for _, v, _ in held)
             run = model["eaves"].setdefault(side, {"v": [low, high], "outline": [(u, y) for u, _, y in held[:len(held) // 2]]})

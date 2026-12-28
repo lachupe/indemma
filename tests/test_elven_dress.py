@@ -210,7 +210,7 @@ class ElvenDress(unittest.TestCase):
                 rows = D.rows_of(cover, profile, finish, wearer=wearer)
                 parts = {row["part"] for row in rows}
                 self.assertEqual(opened(rows), {"south"})
-                self.assertTrue({"crest_wave", "finial_knot", "gable_light", "eave_run", "gable_lantern"} <= parts)
+                self.assertTrue({"crest_wave", "finial_knot", "gable_light", "look_eave", "gable_lantern"} <= parts)
                 self.assertEqual("front_arch" in parts, kit == wall)
                 self.assertEqual("leaf_column" in parts, kit == wall)
                 for row in rows:
@@ -218,8 +218,8 @@ class ElvenDress(unittest.TestCase):
 
     def test_havens_use_the_coastal_parts_under_their_own_roofs(self):
         worn = {row["part"] for _room, plan in places(HAVENS) for row in plan["placements"]}
-        self.assertTrue({"crest_wave", "finial_knot", "gable_light", "eave_run"} <= worn)
-        self.assertFalse(worn & {"look_window", "look_eave", "crest_bud", "finial_bud"})
+        self.assertTrue({"crest_wave", "finial_knot", "gable_light", "look_eave"} <= worn)
+        self.assertFalse(worn & {"look_window", "eave_run", "crest_bud", "finial_bud"})
 
     @unittest.skipUnless(EDGES.exists(), "no baked world")
     def test_no_open_gable_of_the_map_tells_of_a_hidden_way(self):

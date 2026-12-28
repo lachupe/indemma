@@ -12,7 +12,7 @@
           "finial": ["finial_knot"],
           "tracery": ["gable_tracery_star", "gable_tracery_lancet"],
           "arcade": {"walls": ["havens_house"]},
-          "own_parts": {},
+          "own_parts": {"eave_run": "look_eave"},
           "root": 0.32,
           "verge_seat": 0.0,
           "stop": {"verge": 0.06, "diagonal": 0.25}
