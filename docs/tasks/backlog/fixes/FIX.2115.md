@@ -6,15 +6,15 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-verification: {"scenario": "the acceptance lines hold in the running game"}
-topic_plan: "self"
-fast_check: "a test red before the cure"
-deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2115-window-toolbox-1228"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2115-window-toolbox-1228", "started": "2026-12-28T10:59:11Z"}
+verification: {"test": "window_move_resize_smoke"}
+topic_plan: "self"
+fast_check: "window_move_resize_smoke"
+deep_check: "none: the smoke drives three screen sizes"
 ---
 
 # FIX.2115 — A dragged window can cover the toolbox column's buttons
