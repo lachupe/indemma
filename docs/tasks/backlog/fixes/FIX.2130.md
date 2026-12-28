@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "A two-target exit in a made-up map reads"}
 topic_plan: "self"
 fast_check: "a fixture case in a smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/bugfixing-ten-all-1228"
+worktree: "bugfix-lead-1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:04:08Z"}
 ---
 
 # FIX.2130 — Test maps with a two-target exit fail with an unreadable edge table
