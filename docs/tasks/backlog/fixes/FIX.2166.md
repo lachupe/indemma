@@ -12,23 +12,20 @@ verification: {}
 # FIX.2166 — One click on an exit marked as a death trap walks straight in
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Found while reviewing the modern room view (Codex review, <storage>/room-card-modern-1226/CODEX-REVIEW.md); the user, 2026-12-28: "start with the fixes, changes and build the thing." Told to the user on 2026-12-27: "One left click on that exit sends the move, and I saw no guard in the click code."
+Outcome: a left click on a room card exit marked `deathtrap` asks first; a second click within 3 s goes.
+Constraints: only an exit the card itself marks asks, so Discovery mode gives nothing away. Keys and typed moves are unchanged.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: InfoBar.confirm_way().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The first click sends nothing and says "Down is a death trap. Click again to go."; the second within 3 s sends the move.
+- A later second click asks again; a plain exit goes at once.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_rows_smoke (card).
 
 ## Decisions and evidence
 

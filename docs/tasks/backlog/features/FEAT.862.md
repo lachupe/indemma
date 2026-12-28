@@ -12,23 +12,34 @@ verification: {}
 # FEAT.862 — Modern room view: MUME's lines as highlighted syntax, in MUME's order
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user, 2026-12-26 to 28: "from all the ideas i like formatting. This should be similat output, no need to draw images. This is
+mostly about representing the data." "Order is actually given by the game and it is sometimes important. we should just provide
+additional syntax, fonts". "try to take away some of the text part, but without looking the meaning. folding in the same mobs, may be ok
+(but not players)". "Some icons may be good, but modest". On the mouse: "We changed the logic for the main view, follow the same logic."
+"Implement and push the changes, to be landed after the bake lands".
+Outcome: the optional modern room view reads MUME's lines as syntax, in MUME's order. Classic keeps its look and order. The concept and
+its review: <storage>/room-card-modern-1226/CONCEPT.md, CODEX-REVIEW.md.
+Depends on: none in code. The clicks of ADR 0574 come with FEAT.797; rows run the figure's bindings either way.
+Constraints: ADR 0574; HUD v1 section 4 for the classic view.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: room.card_people_rows (docs/contracts/facts.json).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With Modern room view ticked in the card's gear, rows keep MUME's order; a name is bold; only "is here", "is standing here", articles
+  and the words the arrow, "on" and brackets replace go unsaid. A line without the name stays whole. The tooltip and a held Keypad 5
+  show MUME's own sentence.
+- Neighbours alike fold as "x3" and say the first one's word. Players, fighters, riders, mounts, keepers and labelled, selected or
+  targeted figures never fold. A click on the count unfolds and sends nothing.
+- `!`, a red dot and a blue ring mark attacker, target and selection. Attackers scrolled away are counted.
+- A press right after another figure slid under the pointer does nothing.
+- The classic view's rows, order and clicks are unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_rows_smoke; room_card_smoke, hud_smoke, wave5_ux_smoke for the classic view. 8,999 distinct room lines of the old play logs read by the
+row reader on 2026-12-28: only "is, are, here, standing, stands, lying, a, an, the, fighting, trying to fight, wielding, riding" went missing.
+Not proven live: whether MUME sends glowing, hidden and auras in `desc` or `flags`.
 
 ## Decisions and evidence
 

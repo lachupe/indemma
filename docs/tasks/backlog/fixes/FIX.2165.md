@@ -12,23 +12,22 @@ verification: {}
 # FIX.2165 — The room card says fighting YOU after the fight ended, or misses one that began
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Found while reviewing the modern room view (Codex review, <storage>/room-card-modern-1226/CODEX-REVIEW.md); the user, 2026-12-28: "start with the fixes, changes and build the thing."
+Outcome: the room card's sentence for a figure agrees with whom it fights now. `Room.Chars.Update` can change `fighting` without
+a new `desc`: 5 of the 26 updates with `fighting` in the recorded sessions had none. Classic and modern view alike.
+Constraints: MUME's words stay otherwise as they are (HUD v1 section 4).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: RoomRows.live_sentence(), read by InfoBar.person_sentence().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `fighting: null` after "A big orc is here, fighting YOU." shows "A big orc is here."
+- `fighting: "you"` after "A big orc is standing here (glowing)." shows "A big orc is standing here, fighting YOU (glowing)."
+- "A dog is here, fighting for scraps." is no fight and stays. A sentence without a `fighting` field stays.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_rows_smoke (sentences), room_card_smoke.
 
 ## Decisions and evidence
 
