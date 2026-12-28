@@ -169,3 +169,7 @@ Landed on main at 049c22b380: hung pieces on the drawn rock (87722fab48).
 ## Note 2026-12-27
 
 Slave pit (9427) and chasm (by 9459) handed over 27 Dec: feat/orc-pit-chasm-776-1227 @ d1fb713daa, for the bake after nb3. Review: storage/topics/goblin-shape/round-1227-mouths/PIT-REVIEW.md. Look at 9427, 9456, 9458, 9459 after it.
+
+## Note 2026-12-28
+
+Orc pit: both rock faults cured at the cause on feat/orc-pit-rim-776-1228 @ 78cf3eead2 (merged with main): turned faces 115 and 148 to 0, the chasm's south-east corner closed. Running: comparison of all caves (job orc-pit-identity-1228), review. Open: gate, pictures. Notes storage/topics/house-kit-1228/ORC-PIT.md.
