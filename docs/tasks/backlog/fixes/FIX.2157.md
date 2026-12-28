@@ -10,13 +10,13 @@ verification: {"scenario": "The 10353 tree and other sampled trees fit their dec
 topic_plan: "self"
 fast_check: "feature_dressing_smoke"
 deep_check: "Check against the shipped map with feature_dressing_smoke and compare the affected rooms against deb2541994."
-stage: "in-progress"
-branch: "fix/check-2157-1228"
-worktree: "mume3d-check-2157-1228"
-stage_note: "User approved 28 December. Rented checks only."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2157-1228", "branch": "fix/check-2157-1228", "started": "2026-12-28T09:58:44Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "reviewtree", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "541641d3986b", "verdict": "land", "check": ["dressing_rows_smoke", "feature_dressing_smoke"], "remaining": "Rerun feature_dressing_smoke on regenerated room tiles before closing.", "source": "storage/topics/alpha-checks-1228/review2157.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "fix/check-2157-1228@541641d3986be72047f11e6ad7a1e33fd08ddaa3"
+worktree: "mume3d-check-2157-1228"
+stage_note: "Rented gate passed including dressing_rows_smoke. Needs room tiles rebuilt, then feature_dressing_smoke."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2157-1228", "branch": "fix/check-2157-1228@541641d3986be72047f11e6ad7a1e33fd08ddaa3", "started": "2026-12-28T10:10:07Z"}
 ---
 
 # FIX.2157 — Lone tree in 10353 exceeds its height class in feature_dressing_smoke
