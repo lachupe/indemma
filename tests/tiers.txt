@@ -989,3 +989,4 @@ secret_lamp_smoke fast
 wall_look_roof_smoke fast
 heap_door_smoke map timeout=900
 auto_transcript_smoke fast
+painted_hall_outside_smoke fast
