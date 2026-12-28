@@ -70,7 +70,7 @@ def outward(triangle, normal):
     v = [c[0][d] - a[0][d] for d in range(3)]
     cross = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
     length = sum(c * c for c in cross) ** 0.5
-    if sum(x * y for x, y in zip(cross, normal)) < 0.0:
+    if sum(x * y for x, y in zip(cross, normal, strict=False)) < 0.0:
         a, b, c = a, c, b
         length = -length
     return tuple(x / length for x in cross), (a, b, c)
@@ -88,7 +88,7 @@ def dressed(picture, stones):
             half = 1.4 * area / around if around else 0.0
             if half < 4.0:
                 continue
-            x, y = (sum(s * p[d] for s, p in zip(sides, (a, b, c))) / around for d in range(2))
+            x, y = (sum(s * p[d] for s, p in zip(sides, (a, b, c), strict=False)) / around for d in range(2))
             stat = ImageStat.Stat(picture.crop((round(x - half), round(y - half), round(x + half), round(y + half))))
             found.append((half, stat.stddev[0], stat.mean[0],
                           ((x - half) / wide, (y - half) / high, (x + half) / wide, (y + half) / high)))
@@ -110,7 +110,7 @@ def courses(stones):
         low = [min(s["low"][d] for s in course) for d in range(3)]
         high = [max(s["high"][d] for s in course) for d in range(3)]
         spans.append({"low": low, "high": high, "stones": course})
-    for under, over in zip(spans, spans[1:]):
+    for under, over in zip(spans, spans[1:], strict=False):
         if 0.0 < over["low"][1] - under["high"][1] <= COURSE:
             under["high"][1] = over["low"][1]
     return spans
@@ -121,7 +121,7 @@ def joints(course, start, end):
     front = sorted((s for s in course["stones"] if s["low"][2] + s["high"][2] < middle * 2.0),
                    key=lambda s: s["low"][0])
     cuts = [start]
-    for a, b in zip(front, front[1:]):
+    for a, b in zip(front, front[1:], strict=False):
         x = (a["high"][0] + b["low"][0]) * 0.5
         if x - cuts[-1] >= BLOCK_SHORTEST and end - x >= BLOCK_SHORTEST:
             cuts.append(x)
@@ -137,17 +137,17 @@ def band(course, start, end, patches, first):
 
     def quad(corners, spread, normal, patch):
         u0, v0, u1, v1 = patch
-        placed = [(p, (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t)) for p, (s, t) in zip(corners, spread)]
+        placed = [(p, (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t)) for p, (s, t) in zip(corners, spread, strict=False)]
         for triangle in ((placed[0], placed[1], placed[2]), (placed[0], placed[2], placed[3])):
             yield outward(triangle, normal)
 
     outs = ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
     cuts = joints(course, start, end)
-    for n, (left, right) in enumerate(zip(cuts, cuts[1:])):
+    for n, (left, right) in enumerate(zip(cuts, cuts[1:], strict=False)):
         patch = patches[(first + n) % len(patches)]
         sections = [ring(left, GROOVE_DEEP), ring(left + GROOVE_HALF, 0.0),
                     ring(right - GROOVE_HALF, 0.0), ring(right, GROOVE_DEEP)]
-        for a, b in zip(sections, sections[1:]):
+        for a, b in zip(sections, sections[1:], strict=False):
             s, t = ((p[0][0] - left) / (right - left) for p in (a, b))
             for side, out in enumerate(outs):
                 other = (side + 1) % 4
@@ -221,7 +221,7 @@ def solid(path, out):
         primitive = part["primitive"]
         arrays = rebuilt(part, mine, plain_faces(doc, blob, primitive, part["stones"]), left, right)
         indices = [primitive["attributes"][n] for n in ("POSITION", "NORMAL", "TEXCOORD_0")] + [primitive["indices"]]
-        packed.update(zip(indices, arrays))
+        packed.update(zip(indices, arrays, strict=False))
         after += len(arrays[3]) // 3
     write(out, doc, blob, packed)
     print("%s: %d stones became %d courses at y %s; %d triangles (were %d)" % (

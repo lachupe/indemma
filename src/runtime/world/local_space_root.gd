@@ -971,7 +971,7 @@ func clear_covered() -> void:
 
 func lid_cluster(key: String) -> Dictionary:
 	var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout, lids_seen())
-	return {} if BridgeCatalogue.roofs_itself(catalogue, TypedRead.arr(cluster, "rooms")) else cluster
+	return {} if BridgeModel.roofs_itself(catalogue, TypedRead.arr(cluster, "rooms")) else cluster
 
 func add_lid_for(id: String, made: HouseDraft = null) -> void:
 	var key: String = lid_key(id)

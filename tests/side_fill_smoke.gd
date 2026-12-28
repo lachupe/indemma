@@ -19,6 +19,21 @@ class QueueProbe:
 	func selection() -> Array:
 		return [_wave, _left]
 
+class NamedFill:
+	extends SideFill
+
+	func rows() -> PackedByteArray:
+		return _decoded[0]["rows"]
+
+class GrowthDraw:
+	extends SideDraw
+
+	var named := NamedFill.new()
+
+	func _init() -> void:
+		super()
+		_fill = named
+
 class OriginalQueue:
 	extends QueueProbe
 
@@ -109,13 +124,13 @@ func named_tile(made: Array, hand: Array) -> PackedByteArray:
 	window.overlay = overlay
 	var pieces := SidePieces.new()
 	pieces.frames = PackedStringArray(["ground"])
-	var draw := SideDraw.new()
+	var draw := GrowthDraw.new()
 	draw.catalogue = map
 	draw.attached = window
 	draw.take_pieces(pieces)
 	draw.start_fill(Vector2.ZERO, 0)
 	draw.fill().step(draw, true)
-	var named: PackedByteArray = draw.fill()._decoded[0]["rows"]
+	var named: PackedByteArray = draw.named.rows()
 	draw.fill().reset()
 	draw.catalogue = null
 	draw.free()
