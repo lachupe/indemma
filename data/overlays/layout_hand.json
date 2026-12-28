@@ -6477,7 +6477,9 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the granite walls that form this room\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:15579688": {
-			"local": {"at": [28.0, -87.0, 2.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 1.0]}
+			"climb": {"evidence": "FIX.2227: \"Steps from the court below lead up to this terrace\" (1807). Undo: drop this line (spec hand-20261228-avallone-terrace)", "kind": "stairs", "origin": "hand", "rise": 2.4},
+			"elevation": 0.0,
+			"local": {"at": [28.0, -87.0, 2.0], "evidence": "FIX.2227: the Court of Chimes keeps its place, at the foot of the steps to the terrace (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-avallone-terrace)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 1.0]}
 		},
 		"mume:15581701": {
 			"elevation": 4.6,
@@ -7948,6 +7950,11 @@
 		"mume:2117307": {
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: tree wood, \"cut out of trees, parts of which still form the walls\", \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
 			"wall_kit": "finish_pale_wood"
+		},
+		"mume:2135077": {
+			"climb": {"evidence": "FIX.2227: \"The valley goes up a steep slope to the south\" (108026). Undo: drop this line (spec hand-20261228-thorny-valley)", "kind": "slope", "origin": "hand", "rise": 2.4},
+			"elevation": -2.4,
+			"local": {"at": [553.0, -72.0, 0.0], "evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"The valley goes up a steep slope to the south\" (108026), so the valley lies north of the ground above it, 2.4 m down. The depth is the one the words rule gave the valley already (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-thorny-valley)", "origin": "hand", "space": "space:a-space-in-the-old-forest-road-2", "was": [553.0, -73.0, -1.0]}
 		},
 		"mume:2137388": {
 			"local": {"space": "space:a-mill-yard"},
@@ -12172,6 +12179,11 @@
 		"mume:6734335": {
 			"local": {"at": [353.0, -195.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Circular Tunnel (MMapper 60209): east again", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:6736657": {
+			"climb": {"evidence": "FIX.2227: \"The ground slopes steeply towards the east\" (106803). Undo: drop this line (spec hand-20261228-tangled-ravine)", "kind": "slope", "origin": "hand", "rise": 2.4},
+			"elevation": -2.4,
+			"local": {"at": [553.0, -88.0, 0.0], "evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"The ground slopes steeply towards the east\" (106803), \"the bottom of the hollow\" (106804), so the hollow lies east, 2.4 m down. The depth is the one the words rule gave the hollow already (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-tangled-ravine)", "origin": "hand", "space": "space:tangled-forest", "was": [552.0, -88.0, -1.0]}
+		},
 		"mume:6742471": {
 			"position": {"at": [592.0, -69.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Precarious Overhang 111518 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -78.0, 0.0]}
 		},
@@ -13087,7 +13099,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "8062 Patio; the size its position's evidence gives (tools/place_by_hand.py, rivendell-hillside)", "in": "local", "origin": "hand"}
 		},
 		"mume:7784161": {
-			"local": {"at": [28.0, -87.0, 3.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 2.0]}
+			"elevation": 2.4,
+			"local": {"at": [28.0, -86.0, 2.0], "evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"Steps from the court below lead up to this terrace\" (1807), so the terrace stands beside the court, 2.4 m up, north of it, keeping the move north of the ship (FIX.596). The side and the height are our choice (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-avallone-terrace)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 2.0]}
 		},
 		"mume:7787277": {
 			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
