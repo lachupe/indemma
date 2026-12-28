@@ -12,9 +12,10 @@ fast_check: "dwarven_hall_smoke"
 deep_check: "ceilings_smoke"
 review: {"reviewer": "codex-inlay-review", "model": "Codex high", "day": "2026-12-28", "sha": "fe75aca9302d", "verdict": "land", "check": ["dwarven_hall_smoke", "ceilings_smoke"], "source": "storage/ered1228/inlay-review.md. Ruby facets and upper rock skirt checked.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/dwarf-inlay-1228"
 worktree: "mume3d-dwarf-sites-1228"
+stage_note: "package nb7"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-inlay-1228", "started": "2026-12-28T15:37:44Z"}
 ---
 

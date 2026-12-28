@@ -12,10 +12,10 @@ fast_check: "TestXmlElements and TestLineEngine with repeated text"
 deep_check: "TestMumeCore replay with missing and present XML ranges"
 review: {"reviewer": "speech-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "9b124ef845d7", "verdict": "land", "check": ["client_actions_smoke", "indemma-libs:TestLineEngine"], "remaining": "speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule", "source": "<storage>/readings/feat-871/review.md", "topic": {}, "recorded_by": "8c932278-6290-5937-8caa-55442753f239"}
 implementers: ["8c932278-6290-5937-8caa-55442753f239", "Cockpit tickets"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/actions-ignore-speech-1228@9b124ef845"
 worktree: "mume3d-speech"
-stage_note: "Pair with indemma-libs feat/actions-ignore-speech-1228 @ affc075a6f67f757d242549ee6dc90f62b856a18; land together, rebuild the core. Not tried live."
+stage_note: "package nb7"
 assignment: {"session": "8c932278-6290-5937-8caa-55442753f239", "name": "Cockpit tickets", "machine": "archalpha", "worktree": "mume3d-speech", "branch": "feat/actions-ignore-speech-1228@9b124ef845", "started": "2026-12-28T16:42:29Z"}
 ---
 

@@ -14,9 +14,10 @@ fast_check: "wave4_text_core_smoke, wave4_dialogs_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "examine_popup_smoke"], "remaining": "Not tried live.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/ui-reports-1228@45d88ad5db"
 worktree: "mume3d-uxui"
+stage_note: "package nb7"
 assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/ui-reports-1228@45d88ad5db", "started": "2026-12-28T19:15:51Z"}
 ---
 
