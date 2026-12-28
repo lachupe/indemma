@@ -2,7 +2,6 @@ extends RefCounted
 
 const JUNIPER: String = "Tevy_Juniper_Shrub.glb"
 const HEATHER: String = "Tevy_Heather_Carpet.glb"
-const HAZEL: String = "Tevy_Hazel_Shrub.glb"
 const BILBERRY: String = "Tevy_Bilberry_Bush.glb"
 const GORSE_A: String = "Gorse_Bush_A.glb"
 const GORSE_B: String = "Gorse_Bush_B.glb"
@@ -12,26 +11,12 @@ const BRAMBLE_C: String = "Bramble_Mound_C.glb"
 const _MaterialLibrary = preload("res://src/runtime/render/material_library.gd")
 
 static func authored_levels(glb_basename: String, near: Mesh, levels: Array[Mesh]) -> Array[Mesh]:
-	if near == null or levels.is_empty():
+	if near == null or levels.is_empty() or glb_basename not in [JUNIPER, HEATHER, BILBERRY]:
 		return levels
-	var factors: Array[float] = []
-	match glb_basename:
-		JUNIPER:
-			factors = [0.894, 0.866, 1.028]
-		HEATHER:
-			factors = [0.854, 0.854]
-		BILBERRY:
-			factors = [1.032, 0.951]
-		HAZEL:
-			return levels
-		_:
-			return levels
-	var anchor: Vector3 = near.get_aabb().get_center()
+	var footprint: AABB = near.get_aabb()
 	var corrected: Array[Mesh] = []
-	for index: int in range(levels.size()):
-		var level: Mesh = levels[index]
-		var factor: float = factors[index] if index < factors.size() else 1.0
-		corrected.append(_scaled_horizontal(level, anchor, factor) if absf(factor - 1.0) > 0.001 else level)
+	for level: Mesh in levels:
+		corrected.append(_fit_footprint(level, footprint))
 	return corrected
 
 static func scrub(glb_basename: String, mesh: Mesh) -> Mesh:
@@ -59,23 +44,28 @@ static func scrub(glb_basename: String, mesh: Mesh) -> Mesh:
 			return mesh
 	return _relief(mesh, strength, phase)
 
-static func _scaled_horizontal(mesh: Mesh, anchor: Vector3, factor: float) -> Mesh:
+static func _fit_footprint(mesh: Mesh, footprint: AABB) -> Mesh:
+	var source: AABB = mesh.get_aabb()
+	if source.size.x <= 0.0 or source.size.z <= 0.0 or footprint.size.x <= 0.0 or footprint.size.z <= 0.0:
+		return mesh
+	var stretch := Vector3(footprint.size.x / source.size.x, 1.0, footprint.size.z / source.size.z)
+	var offset: Vector3 = footprint.position - source.position * stretch
+	offset.y = 0.0
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(mesh, surface).duplicate(true)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for index: int in range(vertices.size()):
-			var relative: Vector3 = vertices[index] - anchor
-			vertices[index] = anchor + Vector3(relative.x * factor, relative.y, relative.z * factor)
+			vertices[index] = vertices[index] * stretch + offset
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
 		for index: int in range(normals.size()):
-			normals[index] = Vector3(normals[index].x / factor, normals[index].y, normals[index].z / factor).normalized()
+			normals[index] = (normals[index] / stretch).normalized()
 		if not normals.is_empty():
 			arrays[Mesh.ARRAY_NORMAL] = normals
 		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array else PackedFloat32Array()
 		for index: int in range(0, tangents.size(), 4):
-			var tangent := Vector3(tangents[index] * factor, tangents[index + 1], tangents[index + 2] * factor).normalized()
+			var tangent := (Vector3(tangents[index], tangents[index + 1], tangents[index + 2]) * stretch).normalized()
 			tangents[index] = tangent.x
 			tangents[index + 1] = tangent.y
 			tangents[index + 2] = tangent.z

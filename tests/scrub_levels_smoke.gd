@@ -9,6 +9,8 @@ func run() -> void:
 	if not NatureKit.available():
 		skip("Scenery kit unavailable")
 		return
+	for piece: String in ["tevy_heather_carpet", "tevy_bilberry_bush", "tevy_juniper_shrub"]:
+		check_footprint(piece)
 	for piece: String in PIECES:
 		var entry := NatureKit.entry_of(piece, false)
 		var path: String = ModelTextures.resolve(str(entry.get("path", "")))
@@ -23,6 +25,28 @@ func run() -> void:
 		for surface: int in scrub.get_surface_count():
 			check_surface(piece, scrub, original, surface)
 	end_test(1 if failed else 0)
+
+func check_footprint(piece: String) -> void:
+	var entry := NatureKit.entry_of(piece, false)
+	var path: String = str(entry.get("path", ""))
+	var near: Mesh = NatureMeshes.geometry_of(ModelTextures.resolve(path))
+	var levels: Array[Mesh] = []
+	for file: String in NatureMeshes.lod_paths_of(entry):
+		levels.append(NatureMeshes.geometry_of(file))
+	check(near != null and not levels.is_empty() and not levels.has(null), "%s has installed distance levels" % piece)
+	if near == null or levels.is_empty() or levels.has(null):
+		return
+	var reference: AABB = near.get_aabb()
+	var precision: float = reference.get_longest_axis_size() * 0.0001
+	var fitted: Array[Mesh] = NatureMeshes.ShrubDetail.authored_levels(path.get_file(), near, levels)
+	check(fitted.size() == levels.size(), "%s keeps each authored level" % piece)
+	for index: int in fitted.size():
+		var box: AABB = fitted[index].get_aabb()
+		var original: AABB = levels[index].get_aabb()
+		for axis: int in [Vector3.AXIS_X, Vector3.AXIS_Z]:
+			check(absf(box.position[axis] - reference.position[axis]) < precision and absf(box.end[axis] - reference.end[axis]) < precision,
+				"%s level %d keeps the placed footprint on axis %d" % [piece, index + 1, axis])
+		check(absf(box.position.y - original.position.y) < precision and absf(box.size.y - original.size.y) < precision, "%s keeps the authored foot and height" % piece)
 
 func check_surface(piece: String, mesh: Mesh, original: Mesh, surface: int) -> void:
 	var arrays := GpuReadback.arrays(mesh, surface)
