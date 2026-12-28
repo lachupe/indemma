@@ -911,3 +911,7 @@ feat/small-places-hobbit-1228 @ 70424c926d passed the gate but is not handed ove
 ## Walls branch needs its houses, 28 Dec
 
 feat/small-places-walls-1228 must not land alone: its smaller doorways need 35 new plot designs, one plain design and ten rebuilt outer homes; without them the bake stops. All of it is being built on feat/small-places-walls-homes-1228, which replaces it. Report: storage/topics/feat-633/small-rest-1227/BUILD-OUTSIDES-REPORT.md parts 6 and 7.
+
+## Note 2026-12-28
+
+Place button, room/portal menu, seven user-approved Tripo paintings and lore handed to coordinator d7bffafdb3ed on integration/place-pack-1228 @ 3e7b7a22e5. Local landing gate passed, 7/7 plus 29 Python modules.
