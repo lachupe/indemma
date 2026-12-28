@@ -12,36 +12,28 @@ verification: {}
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-28, House Kit Grey Havens
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Do the same work as House kit session with rivendell, but apply to grey havens. Use the same, but adjusted elven kit. Add detail etc
+>
+> Ask the session for manual and advices.
+
+Apply the shared Rivendell ornament rules (FEAT.766) to the Havens. Preserve ADR 0548 and wall.wears in bake/room_rules/room_facts/wear.py. See the house kit track plan.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Give Havens houses varied, stable elven roof and gable details in local materials. Retain the gentle profile, coverings, wave-carved walls and clear observatory.
+- Keep doors clear and hidden ways indistinguishable from absent ones. Preserve Rivendell and other towns.
+- Check the result at street level and across roofs.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check tests/test_elven_dress.py, roof generation and the connected miniature inputs. Review the first views before landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+House kit asked on the board in f5ffa1840999. Local references include the marble house mm:108331 and star-silver portico mume:14431843.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implementation in progress. Test machine reserved for nb4.
