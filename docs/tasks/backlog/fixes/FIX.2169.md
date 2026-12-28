@@ -12,36 +12,24 @@ verification: {}
 # FIX.2169 — Four doors in rock mouths may still stand empty when found: 107235 west, 107238 east, 11595 north, 7349 south
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over from FIX.2152 (hidden boulder door), found by its review and its worker on 28 Dec 2026, from code and data; nobody has looked at the four places.
+Outcome: these ways follow the rule of FIX.2152: unfound nothing shows, found and shut the leaf fills the mouth, open the mouth is free.
+Constraints: 107235 west and 107238 east take their leaf from a house model; 11595 north (covered) and 7349 south are drawn by CaveMouth.build_abutment_opening(), which sets no frame opening. The fallback heap for a rock model that is not installed keeps the old behaviour too.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The four ways are checked in the three states and those with the fault are cured, or the ticket says why they have none.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Checks: tests/knob_way_smoke.gd extended to these ways.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Review: storage/bugfixing-ten-1227/review-2152.md, finding 6 and answer 5.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 (CET)
+Implemented: nothing
+Next action: after FIX.2152 has landed, measure the four ways with knob_way_smoke
