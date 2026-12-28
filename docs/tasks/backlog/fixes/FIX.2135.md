@@ -1,22 +1,21 @@
 ---
 id: "FIX.2135"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
+owner: "unassigned"
 verification: {"scenario": "Exercise inventory_model_smoke and inventory_actions_smoke against the acceptance cases"}
 topic_plan: "self"
 fast_check: "inventory_model_smoke"
 deep_check: "inventory_actions_smoke"
-review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["inventory_model_smoke", "room_contents_smoke", "inventory_actions_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
-stage: "baking"
-branch: "feat/coin-loot-1227@4990a64130"
-worktree: "mume3d-coin"
-stage_note: "package nb4f-1228"
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@4990a64130", "started": "2026-12-28T09:28:55Z"}
+landed: "048c84603690 2026-12-28"
+landed_work: "4990a641302c"
+review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["inventory_model_smoke", "room_contents_smoke", "inventory_actions_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "048c84603690 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (6 commit(s) with changes after the judged ad2488b70e) \u00b7 planned: scenario \u00b7 Exercise inventory_model_smoke and inventory_actions_smoke against the acceptance cases"
 ---
 
 # FIX.2135 — Protect partial container listings and invalidate ambiguous container identities

@@ -1,22 +1,20 @@
 ---
 id: "FEAT.850"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
+owner: "unassigned"
 verification: {"scenario": "Use an observed shield and sanctuary cast, a stored duplicate, a blind and a charm, then remove and reset"}
 topic_plan: "self"
 fast_check: "stat_peek_smoke"
 deep_check: "effects_strip_smoke and indemma-libs TestCommandFlow"
-review: {"reviewer": "hightimers", "model": "Codex high", "day": "2026-12-28", "sha": "c37b55dc12", "verdict": "land", "check": ["stat_peek_smoke", "effects_strip_smoke", "group_frames_smoke", "indemma-libs:TestCommandFlow"], "source": "storage/readings/indemma-info/timers2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-timers"]
-stage: "baking"
-branch: "feat/spell-timers-1228@c37b55dc12"
-worktree: "mume3d-spelltimers"
-stage_note: "package nb4f-1228"
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-spelltimers", "branch": "feat/spell-timers-1228@c37b55dc12", "started": "2026-12-28T09:30:30Z"}
+landed: "d23b7cf2125e 2026-12-28"
+landed_work: "c37b55dc12f7"
+review: {"reviewer": "hightimers", "model": "Codex high", "day": "2026-12-28", "sha": "c37b55dc12", "verdict": "land", "check": ["stat_peek_smoke", "effects_strip_smoke", "group_frames_smoke", "indemma-libs:TestCommandFlow"], "source": "storage/readings/indemma-info/timers2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "d23b7cf2125e 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FEAT.850 — Show spell timers on character effects and the stat peek, track targets and group sanctuary
