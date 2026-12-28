@@ -49,3 +49,7 @@ Candidate b9b6ea46b2 plus 20dd585c30 reuses live target and exit decisions in ea
 ## Native preparation 27 Dec
 
 User: “DO implement minimap preparation, for sure!” Proceed with a C++ batch for resolving incoming and outgoing edges from the live profile snapshot. Keep secrets and directional signs under existing rules. Compare both paths on the same profiles before changing default.
+
+## Warm starts 2026-12-28
+
+On main (e57fcac75c). Laptop preset on arch, before = the three script files of deb2541994. Quiet pair: 15.3 s / 10,084 MB with the change, 14.7 s / 9,704 MB before; another run with it 15.6 s / 10,096 MB. Three later runs shared the machine and say nothing on time. No gain in time to Play shown; a higher peak is possible, not proven. Clean repeat due after bake nb5-1228. No new pack. Evidence: <storage>/topics/room-data-1227/235.md
