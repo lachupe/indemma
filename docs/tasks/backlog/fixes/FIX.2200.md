@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Show connected bearing from the Observatory through arched supports from the valley. Keep both stair openings, the painted entrance plaque and routes clear."}
+topic_plan: "self"
+fast_check: "Check springing, headroom and stairs"
+deep_check: "7995 and 8036 matching camera captures"
 ---
 
 # FIX.2200 — Give Rivendell Observatory visible arched supports from the valley
