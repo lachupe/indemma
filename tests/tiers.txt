@@ -863,6 +863,7 @@ room_table_parts_smoke fast
 room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
+log_house_inside_smoke map timeout=900
 plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast

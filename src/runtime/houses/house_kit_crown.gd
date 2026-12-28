@@ -1273,7 +1273,7 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
-		holder.add_child(node)
+		holder.add_child(node, true)
 
 
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
