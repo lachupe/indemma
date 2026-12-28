@@ -10,12 +10,13 @@ verification: {"scenario": "The side is measured to the room its exit leads to, 
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2005-across-sides-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2005-across-sides-1228", "started": "2026-12-28T10:04:51Z"}
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "23941667865b", "verdict": "land", "check": ["test_layout_ground.py", "face_opening_smoke"], "remaining": "after the bake: recount gives 0 wrong sides; the seven stretches keep their walls; Discovery look at 34359/34354 and 38219/37922", "source": "storage/bugfixing-ten-1227/review-2005.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-1228b"
+worktree: "bugfix-lead-1227"
+stage_note: "handed over @ 8825646e20, needs a bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-1228b", "started": "2026-12-28T12:36:49Z"}
 ---
 
 # FIX.2005 — Two rooms across one side: a raised room's side is measured to the first in cell order, not the one its exit leads to
