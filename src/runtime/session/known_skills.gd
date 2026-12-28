@@ -298,7 +298,7 @@ func outstanding() -> bool:
 func ask(source: String = "") -> bool:
 	if not playing or reader == null or (outstanding() and not (source.is_empty() and reader.holds(REQUEST))):
 		return false
-	if reader.ask(REQUEST, on_read, source) == QuietRead.Way.NONE:
+	if reader.ask_dialog(REQUEST, on_read, source) == QuietRead.Way.NONE:
 		return false
 	sent += 1
 	asked_at = now()

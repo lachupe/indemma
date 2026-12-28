@@ -195,6 +195,16 @@ changes, in a fight only as one of the short reads below. `TeleportLook` sends o
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
 
+**Dialog boundaries (FEAT.868).** With `quiet` 5, `bracket: true` also covers quiet `examine <target>`,
+`show <number>`, `prac`, `stat` and `score`. Use `container: true` on a bounded examination to require a
+complete container listing for that exact target. On trade requests the read actions are `shop.list`,
+`shop.pieces`, `shop.value`, `guild.list`, `inn.offer` and `char.trophies`. Each pair has a five-second
+deadline and costs two of three instant slots per five seconds. Count stat itself as a third slot.
+The verified closing marker confirms processing (`processed`). Only a recognized whole answer confirms
+success (`complete`). A failed or interrupted read never authorizes replaying a transfer or purchase.
+Use ordinary reads on older connections and when the pair cannot safely start. A requested bounded
+container read can be refused before sending if the core is busy or its marker allowance is exhausted.
+
 **Inventory boundaries (FEAT.841).** With `quiet` 4 the client can request `auto: true, bracket: true` for
 `inventory` or `equipment`. Two distinct marked `info` replies delimit one listing. Both markers share the
 three-in-five-seconds instant read allowance. Inventory takes priority when both lists are due. Ordinary polls,
