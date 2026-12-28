@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const DWARVEN: String = "dwarven"
-const ELVEN_KITS: Array[String] = ["elven", "elven_house", "elven_ruined", "elven_house_ruined"]
+const ELVEN_KITS: Array[String] = ["elven", "elven_house", "elven_ruined", "elven_house_ruined", "rivendell_wall", "rivendell_house"]
 const OVER: float = 0.04
 
 var failed: bool = false
@@ -84,6 +84,7 @@ func chosen_checks() -> void:
 		check(not KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "the kit '%s' lays no kit stair" % kit)
 	for kit: String in ELVEN_KITS:
 		check(KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "a finished room of the kit '%s' lays its stair from the elven parts" % kit)
+		check(KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, false), "the kit '%s' also dresses a descending stair" % kit)
 		check(KitStair.files(kit).all(func(path: String) -> bool: return path.begins_with("res://assets/house_parts/elven/")), "the kit '%s' stands on elven parts only" % kit)
 	check(KitStair.files(DWARVEN).all(func(path: String) -> bool: return path.begins_with("res://assets/house_parts/dwarven/")), "the dwarven kit keeps its parts")
 	for kind: String in ["winding", "slope", "ladder", "hole"]:
@@ -161,7 +162,8 @@ func texture_checks(what: String, kit: String, held: Dictionary, size: Vector2) 
 	check(joints == not (patch["joint"] as Dictionary).is_empty(), "%s: the core has joint strips where its stone has no joints of its own, and only there" % what)
 	var per_metre := drawn / maxf(metres, 0.0001)
 	var wanted := spread.x * spread.y / (block.x * block.y)
-	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05, "%s: the core's faces carry the stone at the wall's course size: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
+	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05,
+		"%s: the core's faces carry the stone at the wall's course size: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
 	check(outside == 0, "%s: the core's texture stays inside the stone patches: %d points out" % [what, outside])
 	check(block.y > 0.4 and block.y < 0.7 and block.x > 1.0 and block.x < 1.7, "%s: a course is as high and a block as long as the wall's: %s" % [what, block])
 	var wide := KitStair.core_width(size)
