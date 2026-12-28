@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: not reproduced in 27 window sizes and scales (2194-findings.md). Enlarged, the user's picture misses one pixel row at the height of the round letters (t without crossbar); not a control lying over the label. Waits for the user's window size, interface scale and display scale.
