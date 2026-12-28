@@ -113,3 +113,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1584.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Blue Mountains assessment
+
+Room 76 at 169.1 degrees. The green cones belong to the baked drying_herbs rack. The room has no bunk in baked_props. Check the hover label separately. Retain the drying leaves from the description using a better rack, with a clear floor and space for the counter and wall lanterns.
