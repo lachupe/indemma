@@ -48,3 +48,7 @@ In the Dec 26 12:18 Mobile run, 1,084 making slices span 200.732 s, with 55.451 
 ## Rock face bake approved 27 December
 
 User requested “Go on with prebaking the rock faces as well, align with the bake session. What else can we move from startup to bake?” Continue the existing investigation on a separate post-release branch. No change to release or held BAKE.207.
+
+## Startup polling, 28 December
+
+At f06e58b422 LoadingPanel.gone only needs a live error flag while the Ready message lingers. Use a locked status read instead of copying all 17 stage dictionaries. WindowRoofs.lids_missing can stop at the first missing roof without constructing the full eligible map. Preserve dirty and local-space semantics. See storage/topics/crowd-native-1227/prod/alpha-polling.md. These observations do not explain the earlier long waits.
