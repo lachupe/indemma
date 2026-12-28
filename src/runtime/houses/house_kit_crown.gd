@@ -926,7 +926,7 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 	var homes: Dictionary[String, bool] = {}
 	for twin: Dictionary in TypedRead.arr(crown, "shut"):
 		var way := TypedRead.arr(twin, "way")
-		if way.size() == 2 and WayRecords.side_concealed(catalogue, str(way[0]), str(way[1])):
+		if way.size() == 2 and HouseDoor.kept_from_outside(catalogue, str(way[0]), str(way[1])):
 			homes[TypedRead.text(twin, "key").get_base_dir()] = false
 	if homes.is_empty():
 		return crown
@@ -1071,7 +1071,9 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		return openings
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.drawn_face(catalogue, room, side)
+		if HouseDoor.kept_from_outside(catalogue, room, side):
+			continue
+		var face := HouseDoor.entry_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:
