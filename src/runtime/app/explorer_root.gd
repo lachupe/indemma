@@ -57,8 +57,14 @@ static func add_features(explorer: MapExplorer) -> void:
 			explorer.profiles.set_field_now(chosen, field, value)
 		else:
 			ProfileStore.put_field(chosen, field, value)
-	explorer.add_feature(live_capture)
 	var share := FindsShare.new()
+	live_capture.allowed = false
+	live_capture.ask_consent = share.open_program
+	explorer.collector.allowed = false
+	explorer.collector.ask_consent = share.open_program
+	share.consent_changed.connect(live_capture.set_allowed)
+	share.consent_changed.connect(explorer.collector.set_allowed)
+	explorer.add_feature(live_capture)
 	explorer.session_controller.mapedit_requests.send = share.queue_request
 	explorer.session_controller.mapedit_requests.errors = explorer.error_ring
 	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)

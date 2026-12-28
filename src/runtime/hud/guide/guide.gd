@@ -315,7 +315,7 @@ func _show(fade: bool) -> void:
 
 static func question_words() -> Array:
 	var parts: Array = [["", DataProgramDialog.ASK]]
-	for said: String in [DataProgramDialog.SENT, DataProgramDialog.WHEN, DataProgramDialog.PRIVATE]:
+	for said: String in DataProgramDialog.PARTS:
 		parts.append([said.get_slice("\n", 0), said.substr(said.find("\n") + 1)])
 	return parts
 

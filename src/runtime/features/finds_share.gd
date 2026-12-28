@@ -12,7 +12,8 @@ extends Node
 # records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
 # network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
 # A record carries the request as saved, the character's name, the client version and the map's hash
-# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
+# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). Opt out deletes the outbox, and stops the capture and the
+# auto-examine with it (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
 # FEAT.363, FEAT.686: a request may carry a picture of the whole screen at the moment #createticket was typed
 # (RequestPicture: HUD windows, chat and log text included). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
 # never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
@@ -45,6 +46,13 @@ const PICTURE_SUFFIX: String = ".webp64"
 const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
+
+## Whether the player is in the program now: at the start once install.cfg is read, and at each Join and Opt out. The
+## capture and the auto-examine work only while it is true (FEAT.865).
+signal consent_changed(given: bool)
+
+## The version of the program's words a player agreed to (`terms` in install.cfg); an older one is asked again, once.
+const TERMS: int = 2
 
 var ctx: Contexts
 var root: String = ROOT
@@ -111,6 +119,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	consent_changed.emit(enabled)
 	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
 	_http.body_size_limit = ANSWER_LIMIT
@@ -210,7 +219,11 @@ func set_joined(join: bool) -> void:
 	asked = true
 	wait = SOON
 	save_config()
-	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; only separately confirmed performance reports can be sent"))
+	if not join:
+		leave(PackedStringArray(outbox()), {})
+		leave(PackedStringArray(pictures()), {})
+	consent_changed.emit(join)
+	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; capture and auto-examine are off, what waited to be sent is deleted, and only a performance report you confirm can be sent"))
 	var waiting: Array[Dictionary] = held.duplicate()
 	held.clear()
 	if join:
@@ -240,8 +253,9 @@ func load_config() -> void:
 	var config := ConfigFile.new()
 	if config.load(root.path_join("install.cfg")) != OK:
 		return
-	enabled = bool(config.get_value("share", "enabled", false))
-	asked = bool(config.get_value("share", "asked", false))
+	var agreed: bool = int(config.get_value("share", "terms", 1)) >= TERMS
+	enabled = agreed and bool(config.get_value("share", "enabled", false))
+	asked = agreed and bool(config.get_value("share", "asked", false))
 	install_id = str(config.get_value("share", "install_id", ""))
 	token = str(config.get_value("share", "token", ""))
 	contact = str(config.get_value("share", "contact", "")).left(DataProgramDialog.CONTACT_LIMIT)
@@ -250,6 +264,7 @@ func load_config() -> void:
 
 func save_config() -> void:
 	var config := ConfigFile.new()
+	config.set_value("share", "terms", TERMS)
 	config.set_value("share", "enabled", enabled)
 	config.set_value("share", "asked", asked)
 	config.set_value("share", "install_id", install_id)
