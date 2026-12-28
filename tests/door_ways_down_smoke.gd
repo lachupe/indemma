@@ -94,8 +94,8 @@ func floor_is_whole(catalogue: MapCatalogue, id: String, middle: Vector2, when: 
 		"%s, %s: figures and props have floor there" % [id, when])
 	check(player_spot(view) == Vector2.ZERO and RoomArea.walked_in(catalogue.layout, app.window.places(id), id, point).is_equal_approx(point),
 		"%s, %s: the marker keeps off nothing (%s)" % [id, when, player_spot(view)])
-	check(view.stair_frames.has("down") and not view.stair_frames["down"].is_visible_in_tree()
-		and shown_meshes(view.get_node_or_null("Hatch_down")) == 0, "%s, %s: no stair and no lid" % [id, when])
+	check(not view.stair_frames.has("down") and not view.anchors.has("exit:down")
+		and view.get_node_or_null("Hatch_down") == null, "%s, %s: no stair and no lid" % [id, when])
 
 func hidden_floor_stays_whole(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
@@ -118,7 +118,8 @@ func hidden_floor_stays_whole(catalogue: MapCatalogue, overlay: MapOverlay) -> v
 	policy.visit(ROOM)
 	await go(ROOM)
 	var view: MapRoomView = app.window.views[ROOM]
-	var middle: Vector2 = RoomSpots.hole_rect(view.anchors["exit:down"]).get_center()
+	var downs: Array[String] = ["down"]
+	var middle: Vector2 = RoomSpots.hole_rect(RoomAnchors.resolve(catalogue, overlay, ROOM, downs)["exit:down"]).get_center()
 	floor_is_whole(catalogue, ROOM, middle, "not found")
 
 	app.discovery.learn_discovery_secret(ROOM, "down", "searched")
@@ -233,10 +234,11 @@ func run() -> void:
 	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down") and (described == null or not described.described("12926", "down")):
 		check(shown_meshes(field.get_node_or_null("Hatch_down")) == 0,
 			"12926's hidden way down shows nothing at its spot until found (ADR 0327: no cover, patch or slab)")
-		check(field.stair_frames.has("down") and not field.stair_frames["down"].is_visible_in_tree(),
+		check(not field.stair_frames.has("down") and not field.anchors.has("exit:down"),
 			"and no piece, throat, ring or arrow")
-		DiscoveryPolicy.of(catalogue).learn("12926", "down")
-		await process_frame
+		app.discovery.learn_discovery_secret("12926", "down", "searched")
+		await settle_scene()
+		field = app.window.views["12926"]
 		check(lid_node(field, "DoorLeaf") != null, "found, its lid lies there at once")
 		check(field.stair_frames.has("down") and field.stair_frames["down"].is_visible_in_tree() and field.stair_frames["down"].get_child_count() > 0,
 			"found, the way shows whole: its piece and its arrow")

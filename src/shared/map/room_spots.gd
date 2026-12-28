@@ -29,7 +29,7 @@ static func ways_kept(places: Dictionary, vertical_exits: Array[String]) -> Arra
 	var kept: Array[Rect2] = []
 	for direction: String in vertical_exits:
 		var anchor: Dictionary = places.get("exit:" + direction, {})
-		if anchor.is_empty() or anchor.has("shut"):
+		if anchor.is_empty():
 			continue
 		kept.append(WayShape.stairwell_rect(direction, anchor))
 		kept.append_array(route_kept(anchor))
@@ -251,14 +251,12 @@ static func by_hand(key: String, anchor: Dictionary, hand: Dictionary) -> Dictio
 	return result
 
 static func assemble(catalogue: MapCatalogue, overlay: MapOverlay, id: String, vertical_exits: Array[String], ways: Dictionary,
-		layout: MapLayout, spiral: Dictionary, shut: Array[String] = []) -> Dictionary:
+		layout: MapLayout, spiral: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
 	for direction: String in vertical_exits:
 		if WayShape.exit_place(direction).is_empty() or not ways.has(direction):
 			continue
 		result["exit:" + direction] = (ways[direction] as Dictionary).duplicate(true)
-		if direction in shut:
-			result["exit:" + direction]["shut"] = true
 	var plate: Dictionary = {}
 	var on: MapLayout = layout if layout != null else catalogue.layout
 	if on != null and on.ground != null and on.ground.owns_any() and on.ground.land_holds(id):

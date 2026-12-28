@@ -968,6 +968,7 @@ built_room_readers_smoke fast
 wall_piece_rock_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+ways_up_down_smoke map
 way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast

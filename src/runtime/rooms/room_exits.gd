@@ -5,31 +5,6 @@ const WAY_ARROW: String = "WayArrow_"
 const HATCH: String = "Hatch_"
 const HATCH_SWING: float = PI / 2.0 + 0.18
 
-class FoundHatch extends Node:
-	var view: MapRoomView
-	var catalogue: MapCatalogue
-	var hatch: Node3D
-	var entry: Dictionary
-	var direction: String
-	var lid: Dictionary
-
-	func _enter_tree() -> void:
-		DiscoveryPolicy.of(catalogue).secrets_changed.connect(_on_secrets)
-
-	func _exit_tree() -> void:
-		var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-		if policy != null and policy.secrets_changed.is_connected(_on_secrets):
-			policy.secrets_changed.disconnect(_on_secrets)
-
-	func _on_secrets(id: String, way: String) -> void:
-		if id != view.id or way != direction or not is_instance_valid(hatch) or not is_instance_valid(view):
-			return
-		hatch.get_parent().remove_child(hatch)
-		hatch.queue_free()
-		if view.stair_frames.has(direction) and view.stair_frames[direction].get_parent() is Node3D:
-			(view.stair_frames[direction].get_parent() as Node3D).visible = true
-		RoomExits.build_vertical_door(view, catalogue, entry, direction, lid if not lid.is_empty() else {"found": true})
-
 static func build_scramble(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, lift: float) -> void:
 	if not NatureKit.available():
 		return
@@ -457,19 +432,14 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	var portal: Dictionary = BakedEdges.portal_on(catalogue, id, direction)
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
-static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
-	return catalogue == null or KnownWays.hidden_hatch(catalogue, view.id, direction, DiscoveryPolicy.of(catalogue))
-
 static func leaf_replaces_hatch(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return direction == "up" and WayRecords.stood(catalogue, id, direction)
 
-static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
+static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entry: Dictionary, direction: String) -> void:
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(anchor): return
 	if leaf_replaces_hatch(catalogue, view.id, direction): return
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownWays.far_end(catalogue, view.id, "up", DiscoveryPolicy.of(catalogue))): return
-	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, catalogue, direction)
-	if hidden and direction != "down": return
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
 	var border: bool = anchor.has("border")
 	var place: Dictionary = {} if border else WayMouth.cover(WayMouth.stamped(view, direction, anchor), direction)
@@ -494,22 +464,19 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		var mouth: Dictionary = WayModel.mouth(view, head)
 		hatch.transform = mouth["frame"]
 		place = {"center": Vector3.ZERO, "size": mouth["size"]}
-	if hidden:
-		hang_when_found(view, catalogue, hatch, entry, direction)
-		return
 	var on_land: bool = WayModel.is_way(view, direction)
 	var secret: bool = KnownWays.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
 	var seamless: bool = BakedEdges.seamless(catalogue, view.id, direction)
-	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
+	var door_lid: Dictionary = WayLid.lid_of(view, direction)
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
 	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
-		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty())
+		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless)
 		var leaf: MeshInstance3D = PlankLid.leaf(view, hatch, opening) if stony == null else view.box(hatch, Vector3.ZERO, lid_size("", opening), stony)
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
@@ -543,21 +510,8 @@ static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	Placement.lay_on_land(hatch, AABB(Vector3(box.position.x, 0.0, box.position.z), Vector3(box.size.x, 0.0, box.size.z)),
 		func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
 
-static func hang_when_found(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, entry: Dictionary, direction: String) -> void:
-	var lid: Dictionary = WayLid.lid_of(view, direction)
-	if catalogue == null:
-		return
-	var watcher := FoundHatch.new()
-	watcher.view = view
-	watcher.catalogue = catalogue
-	watcher.hatch = hatch
-	watcher.entry = entry
-	watcher.direction = direction
-	watcher.lid = lid
-	hatch.add_child(watcher)
-
-static func stone_lid(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
-	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))
+static func stone_lid(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool) -> Material:
+	var found: bool = bool(lid.get("secret", false)) and catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)
 	return view.stone[0] if lid_of_stone(lid, found, seamless) else null
 
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
@@ -639,7 +593,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	if anchor.has("shut") or not WayShape.has_down_opening(anchor):
+	if not WayShape.has_down_opening(anchor):
 		return Rect2()
 	if WayModel.is_way(view, "down"):
 		return Rect2()
