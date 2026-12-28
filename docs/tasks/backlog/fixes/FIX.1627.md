@@ -69,3 +69,7 @@ Pictures of 2aeb2886a5 (storage/topics/fix-1627/shots/): windows east, west and 
 ## Note 2026-12-28
 
 North window moved from x=+4 to x=+9 (a918d687ef): x=+4 sat on the seam between two baked wall edges (117088 / 117078 stretches), so neither drew its glass. Cause and views: storage/topics/fix-1627/build.md.
+
+## Note 2026-12-28
+
+Pictures looked at 2026-12-28 (taken at 8651b6c5fe): mono roof high on the north; both north windows with glass and shutters (117088 and 117078, eyes south). storage/topics/fix-1627/shots/v2. Branch fix/1627-dainty-home-1228 @ 4744c7d08a is merged with main a3dc2e22ee, test_bree_crowns, test_bree_small and test_model_stand_ins green there. Open: landing gate, waiting for the rented machine to get nb5's packs; then hand over.
