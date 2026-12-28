@@ -5,16 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no hidden exit is without secret in the baked edges"}
 topic_plan: "self"
 fast_check: "a test over the baked edges, red first"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2143-hidden-without-secret-1228"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2143-hidden-without-secret-1228", "started": "2026-12-28T05:51:38Z"}
+blocked_on: "user"
 ---
 
 # FIX.2143 — Five hidden ways are not marked secret, so Discovery mode shows them openly
@@ -55,3 +52,7 @@ Blockers / unverified: none
 ## Decisions and evidence
 
 28 Dec: this ticket would reverse half of a ruling of the user (ADR 0396, 2026-12-16: 'a one-face door is no door and no secret'), so nothing is built. Table of the six with the rooms' words: storage/topics/bugfixing-1224b/2143-findings.md. By their words 113385 n, 119251 e, 105442 w and 17342 s are truly hidden, 17860 d likely, 4599 e doubtful (perhaps a map error). Proposal if the user agrees: concealed again until found, still without a door leaf; crossing from either end finds it.
+
+## Question for the user
+
+- On 16 Dec you ruled that a one-face door is no door and no secret. Six such ways are flagged hidden and Discovery mode shows them openly. May they be hidden until found again, still without a door?
