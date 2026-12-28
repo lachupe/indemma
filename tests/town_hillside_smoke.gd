@@ -262,7 +262,7 @@ func check_shelf(map: MapCatalogue) -> void:
 	check(RoomPlinths.shelf_path(view, map).is_empty(), "A hidden room below gives no ledge away")
 	view.free()
 	for hole: Rect2 in [Rect2(4, -8, 4, 4), Rect2(-0.75, -3.5, 3.5, 1.5)]:
-		var mesh := RoomPlinths.shelf_mesh(hole, Vector2.UP, Grid.LEVEL_HEIGHT)
+		var mesh := RoomPlinths.shelf_mesh(hole, [Vector2.UP], Grid.LEVEL_HEIGHT)
 		var bounds := mesh.get_aabb()
 		check(bounds.position.y < -Grid.LEVEL_HEIGHT, "The buttress enters the rock at the lower path")
 		check(is_equal_approx(bounds.end.y, RoomPlinths.TERRACE_TOP), "The shelf meets the upper floor from below")
@@ -310,18 +310,38 @@ func check_moor_paths(map: MapCatalogue) -> void:
 	if shelf != null and shelf.mesh != null:
 		var cut := RoomExits.stair_hole(view).grow(-0.001)
 		var clear := cut.has_area()
+		var passage := true
+		var left := false
+		var right := false
 		for point: Vector3 in GpuReadback.faces(shelf.mesh):
 			clear = clear and not cut.has_point(Vector2(point.x, point.z))
+			if absf(point.x) <= 2.0 and point.z >= -2.0:
+				passage = passage and point.y + Grid.LEVEL_HEIGHT >= LedgeShelf.HEAD_ROOM
+			if point.z >= Grid.SIZE * 0.5 and point.y <= -Grid.LEVEL_HEIGHT:
+				left = left or point.x < 0.0
+				right = right or point.x > 0.0
 		check(clear, "The footing leaves the turning slope clear")
+		check(passage, "The open approach retains a full-height lane into the turn")
+		check(left and right, "The closed flanks reach the lower ground on both sides of the entrance")
 	down.erase("column")
 	check(RoomPlinths.shelf_path(view, map).is_empty(), "An unlinked slope cannot borrow a landing")
 	down["way"] = "climb"
 	map.layout.rects.sizes[HIGH] = Vector2(0.5, 1.5)
 	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT * 0.25
 	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A climb joins a narrow path under the outer half of the overlook")
-	check(not RoomPlinths.shelf_bedded(map, view.id, HIGH, Grid.LEVEL_HEIGHT), "A low crossing is no support")
+	check(not RoomPlinths.shelf_wing(map, view.id, HIGH, Grid.LEVEL_HEIGHT).has_area(), "A low crossing is no support")
 	land.bed = Grid.LEVEL_HEIGHT
-	check(RoomPlinths.shelf_bedded(map, view.id, HIGH, Grid.LEVEL_HEIGHT), "The overhang rests on the raised half beside the lower path")
+	var wing := RoomPlinths.shelf_wing(map, view.id, HIGH, Grid.LEVEL_HEIGHT)
+	check(wing.has_area() and wing.position.x == 0.0, "The overhang rests on the raised half beside the lower path")
+	var crossing := RoomPlinths.shelf_mesh(RoomExits.stair_hole(view), [], Grid.LEVEL_HEIGHT, wing)
+	var seated := false
+	var open := true
+	for point: Vector3 in GpuReadback.faces(crossing):
+		if point.x <= 0.0:
+			open = open and point.y + Grid.LEVEL_HEIGHT >= LedgeShelf.HEAD_ROOM
+		else:
+			seated = seated or point.y <= -Grid.LEVEL_HEIGHT
+	check(open and seated, "The sloping underside meets the bank while every exit below the projecting half stays clear")
 	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT
 	check(RoomPlinths.shelf_path(view, map).is_empty(), "A climb onto a neighbouring plot needs no shelf")
 	view.free()

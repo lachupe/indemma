@@ -167,28 +167,40 @@ static func build_shelf(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var hole := RoomExits.stair_hole(view)
 	if rise < LedgeShelf.HEAD_ROOM + 1.0 or not hole.has_area():
 		return
-	var bank := Vector2.ZERO
+	var banks: Array[Vector2] = []
+	var wing := Rect2()
 	if layout.rect_of(lower).encloses(layout.rect_of(view.id)):
-		bank = shelf_bank(catalogue, view.id, lower, low)
+		var bank := shelf_bank(catalogue, view.id, lower, low)
 		if bank == Vector2.ZERO:
 			return
-	elif not shelf_bedded(catalogue, view.id, lower, low + rise):
-		return
+		banks.append(bank)
+		if TypedRead.text(TypedRead.dict(view.anchors, "exit:down"), "way") == "slope":
+			for side: int in Grid.SIDES.size():
+				var step := Grid.OFFSETS[side]
+				var out := Vector2(step.x, -step.y)
+				if out != bank and catalogue.known_targets(lower, Grid.SIDES[side]).is_empty():
+					banks.append(out)
+	else:
+		wing = shelf_wing(catalogue, view.id, lower, low + rise)
+		if not wing.has_area():
+			return
 	var shelf := MeshInstance3D.new()
 	shelf.name = "RockShelf"
-	shelf.mesh = shelf_mesh(hole, bank, rise)
+	shelf.mesh = shelf_mesh(hole, banks, rise, wing)
 	shelf.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.ROCK)
 	RoomGroundFrame.ground_node(view).add_child(shelf)
 
-static func shelf_bedded(catalogue: MapCatalogue, upper: String, lower: String, top: float) -> bool:
+static func shelf_wing(catalogue: MapCatalogue, upper: String, lower: String, top: float) -> Rect2:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(upper)
 	var land := FrameLandFile.of(catalogue)
 	var rect := layout.rect_of(upper)
 	for wing: Rect2 in RectCut.less(rect, layout.rect_of(lower)):
 		if wing.get_area() >= REACH_SHARE * rect.get_area() and land.bed_at(frame, wing.get_center()) >= top - LedgeShelf.THIN:
-			return true
-	return false
+			var offset := (wing.get_center() - rect.get_center()) / rect.size * Grid.SIZE
+			var size := wing.size / rect.size * Grid.SIZE
+			return Rect2(Vector2(offset.x, -offset.y) - size * 0.5, size)
+	return Rect2()
 
 static func shelf_bank(catalogue: MapCatalogue, upper: String, lower: String, low: float) -> Vector2:
 	var frame := catalogue.layout.frame_of(upper)
@@ -211,39 +223,57 @@ static func shelf_bank(catalogue: MapCatalogue, upper: String, lower: String, lo
 			break
 	return bank
 
-static func shelf_axis(low: float, high: float) -> Array[float]:
+static func shelf_axis(low: float, high: float, wing_low: float, wing_high: float) -> Array[float]:
 	var half := Grid.SIZE * 0.5
 	var cuts: Array[float] = [-half, half]
-	for edge: float in [low, high]:
-		if edge > -half and edge < half:
+	for edge: float in [low, high, wing_low, wing_high]:
+		if edge > -half and edge < half and not cuts.has(edge):
 			cuts.append(edge)
 	for i: int in range(1, 10):
 		var at := Grid.SIZE * i / 10.0 - half
-		if absf(at - low) > 0.35 and absf(at - high) > 0.35:
+		if absf(at - low) > 0.35 and absf(at - high) > 0.35 and not cuts.has(at):
 			cuts.append(at)
 	cuts.sort()
 	return cuts
 
-static func shelf_mesh(hole: Rect2, bank: Vector2, rise: float) -> ArrayMesh:
+static func shelf_depth(spot: Vector2, hole: Rect2, banks: Array[Vector2], rise: float, wing: Rect2, noise: float) -> float:
 	var half := Grid.SIZE * 0.5
-	var xs := shelf_axis(hole.position.x, hole.end.x)
-	var zs := shelf_axis(hole.position.y, hole.end.y)
+	var depth := 0.24 + 0.36 * noise + 0.26 * GroundWayBuilder.smooth(spot.x + spot.y, 32.0)
+	var root := 0.0
+	for bank: Vector2 in banks:
+		var reach := half - bank.dot(spot)
+		var taper := 2.4 + noise * 0.5
+		if banks.size() > 1:
+			taper += 1.8
+			reach -= 1.2 + noise * 0.6
+		root = maxf(root, 1.0 - smoothstep(0.0, taper, reach))
+	if wing.has_area():
+		var inset := wing.size * 0.5 - (spot - wing.get_center()).abs()
+		var contact := minf(inset.x, inset.y)
+		var rim := half - (absf(spot.x) if wing.size.x < wing.size.y else absf(spot.y))
+		var vault := 1.0 - smoothstep(0.0, 3.0 + noise, minf(rim, -contact))
+		depth = lerpf(depth, maxf(depth, rise - LedgeShelf.HEAD_ROOM - 0.8 - noise * 0.3), vault)
+		root = smoothstep(0.0, 1.6, contact)
+	var from_stair := (spot - hole.get_center()).abs() - hole.size * 0.5
+	root *= smoothstep(1.0, 1.3 if banks.size() > 1 else 3.0, maxf(from_stair.x, from_stair.y))
+	return lerpf(depth, rise + 0.25, root)
+
+static func shelf_mesh(hole: Rect2, banks: Array[Vector2], rise: float, wing := Rect2()) -> ArrayMesh:
+	var half := Grid.SIZE * 0.5
+	var xs := shelf_axis(hole.position.x, hole.end.x, wing.position.x, wing.end.x)
+	var zs := shelf_axis(hole.position.y, hole.end.y, wing.position.y, wing.end.y)
 	var tops := PackedVector3Array()
 	var feet := PackedVector3Array()
 	for z: float in zs:
 		for x: float in xs:
 			var spot := Vector2(x, z)
 			var noise := GroundWayBuilder.hashed(x, z)
-			var reach := half - bank.dot(spot)
-			var depth := 0.24 + 0.36 * noise + 0.26 * GroundWayBuilder.smooth(x + z, 32.0)
-			var root := 1.0 - smoothstep(0.0, 2.4 + noise * 0.5, reach)
-			var from_stair := (spot - hole.get_center()).abs() - hole.size * 0.5
-			root *= smoothstep(1.0, 3.0, maxf(from_stair.x, from_stair.y))
+			var depth := shelf_depth(spot, hole, banks, rise, wing, noise)
 			var edge := Vector2(x if absf(x) == half else 0.0, z if absf(z) == half else 0.0) / half
 			if not hole.grow(0.01).has_point(spot):
 				spot += edge * (0.08 + noise * 0.34)
 			tops.append(Vector3(spot.x, TERRACE_TOP, spot.y))
-			feet.append(Vector3(spot.x, -lerpf(depth, rise + 0.25, root), spot.y))
+			feet.append(Vector3(spot.x, -depth, spot.y))
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stride := xs.size()
