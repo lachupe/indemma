@@ -170,6 +170,9 @@ var plan_pending: bool = false
 var rung: int = RoomRung.NONE
 var _patch: Dictionary = {}
 var _tint: Color = Color.WHITE
+
+func floor_tint() -> Color:
+	return _tint
 var _build_step: int = 0
 
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
@@ -748,8 +751,14 @@ static func gap_at_line(layout: MapLayout, room: String, side: int, far: String)
 	var step: Dictionary = layout.ground.across(room, side)
 	return 0.0 if bool(step.get("joined", false)) and str(step.get("room", "")) == far else layout.ground.floor_gap(far, room)
 
+static func other_space(catalogue: MapCatalogue, room: String, far: String) -> bool:
+	return catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != catalogue.layout.frame_of(room) and not OutdoorWays.open_land(catalogue, far)
+
+static func built_passage(catalogue: MapCatalogue, room: String, far: String) -> bool:
+	return other_space(catalogue, room, far) and not BakedRooms.flag(catalogue, room, "cave") and not BakedRooms.flag(catalogue, far, "cave")
+
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float, flight: bool = false) -> bool:
-	if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != catalogue.layout.frame_of(room) and not OutdoorWays.open_land(catalogue, far):
+	if other_space(catalogue, room, far):
 		return true
 	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and not looks_out(catalogue, room, side) \
 		and (flight or leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
@@ -796,7 +805,7 @@ static func abuts(layout: MapLayout, id: String, side: int, across: String) -> b
 
 const OPENING_SLACK: float = 0.1
 
-static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: String, blind: Array[Vector3] = []) -> Array[Vector3]:
+static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: String, blind: Array[Vector3] = [], passage: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	var layout: MapLayout = catalogue.layout
 	var facing: int = side
@@ -827,12 +836,14 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		found.append(opening)
 		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not TypedRead.text(face, "stands").is_empty()):
 			blind.append(opening)
+			if built_passage(catalogue, owner, far):
+				passage.append(opening)
 	return found
 
-static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = []) -> Array[Vector3]:
+static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = [], passage: Array[Vector3] = []) -> Array[Vector3]:
 	if float(step["rise"]) < -OPENING_SLACK:
 		return [] as Array[Vector3]
-	return openings_of(catalogue, id, side, id, blind)
+	return openings_of(catalogue, id, side, id, blind, passage)
 
 static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var step: Dictionary = {"rise": 0.0}
@@ -847,10 +858,12 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	if pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty():
 		return step
 	var blind: Array[Vector3] = []
-	var openings: Array[Vector3] = own_openings(catalogue, id, side, step, blind)
+	var passage: Array[Vector3] = []
+	var openings: Array[Vector3] = own_openings(catalogue, id, side, step, blind, passage)
 	var bare := func(opening: Vector3) -> bool: return not room_beside(catalogue, id, side, opening.z)
 	step["openings"] = openings.filter(bare)
 	step["blind"] = blind.filter(bare)
+	step["passage"] = passage.filter(bare)
 	step["blind_over"] = true
 	return step
 

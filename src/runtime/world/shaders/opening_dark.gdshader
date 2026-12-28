@@ -30,8 +30,15 @@ uniform vec3 facing = vec3(0.0, 0.0, -1.0);
 uniform float half_width = 1.3;
 uniform float spring = 2.0;
 uniform float lift = 0.0;
+uniform vec3 floor_tint : source_color = vec3(0.5);
+uniform vec4 gate = vec4(1.0, 2.5, 0.0, 0.45);
+
+const float PASSAGE_LONG = 3.0;
+const float FLAG_LONG = 0.75;
+const float COURSE_HIGH = 0.5;
 
 varying vec3 at;
+varying vec3 from;
 
 // A floor going in seen through an opening: a wedge from the sill (`up` 0) the full width (`side` -1..1 across), narrowing to the point
 // where the way vanishes at `vanish` of the opening's height, fading as it goes; its edge rough with the noise at `p`. Beside it, fainter,
@@ -47,10 +54,73 @@ float opening_path(float up, float side, float vanish, vec2 p) {
 	return max(floor_seen, 0.45 * walls) * step(0.0, up);
 }
 
+float passage_joint(float along, float every) {
+	float off = abs(fract(along / every) - 0.5) * every;
+	float soft = fwidth(along) + 0.02;
+	return smoothstep(every * 0.5 - soft, every * 0.5, off);
+}
+
+vec4 passage_seen(vec3 eye, vec3 spot, vec3 wall, vec3 floor_in, vec3 dark) {
+	vec3 across = vec3(-facing.z, 0.0, facing.x);
+	vec3 o = vec3(dot(eye, across), eye.y - gate.z, dot(eye, facing) + gate.w);
+	vec3 d = vec3(dot(spot, across), spot.y - gate.z, dot(spot, facing) + gate.w) - o;
+	float half_wide = gate.x;
+	float spring_at = max(gate.y - half_wide, 0.0);
+	if (d.z <= 0.0001) {
+		return vec4(dark, 0.0);
+	}
+	vec2 run = d.xy / d.z;
+	vec2 in_at = o.xy - run * o.z;
+	vec2 crown = vec2(in_at.x, in_at.y - spring_at);
+	bool outside = abs(in_at.x) > half_wide || in_at.y < 0.0 || (crown.y > 0.0 && length(crown) > half_wide);
+	float u = 0.0;
+	float shade = 0.7;
+	vec3 colour = wall;
+	if (!outside) {
+		u = PASSAGE_LONG;
+		int met = 0;
+		if (run.y < 0.0 && in_at.y / -run.y < u) {
+			u = in_at.y / -run.y;
+			met = 1;
+		}
+		float side = (half_wide - sign(run.x) * in_at.x) / max(abs(run.x), 0.0001);
+		if (side < u && in_at.y + run.y * side <= spring_at) {
+			u = side;
+			met = 2;
+		}
+		float a = max(dot(run, run), 0.000001);
+		float b = dot(crown, run);
+		float under = b * b - a * (dot(crown, crown) - half_wide * half_wide);
+		float vault = under > 0.0 ? (-b + sqrt(under)) / a : PASSAGE_LONG;
+		if (vault > 0.0 && vault < u && in_at.y + run.y * vault > spring_at) {
+			u = vault;
+			met = 3;
+		}
+		vec2 hit = in_at + run * u;
+		float n = opening_dark_noise(vec2(hit.x + hit.y, u) * 2.3);
+		if (met == 1) {
+			float joint = max(passage_joint(u, FLAG_LONG), passage_joint(hit.x + 0.4 * step(FLAG_LONG, mod(u, 2.0 * FLAG_LONG)), 0.8));
+			colour = floor_in;
+			shade = (0.95 + 0.15 * n) * (1.0 - 0.3 * joint);
+		} else if (met == 2) {
+			float course = floor(hit.y / COURSE_HIGH);
+			float joint = max(passage_joint(hit.y, COURSE_HIGH), passage_joint(u + 0.45 * mod(course, 2.0), 0.9));
+			shade = (0.62 + 0.16 * n) * (1.0 - 0.35 * joint);
+		} else if (met == 3) {
+			shade = (0.45 + 0.1 * n) * (1.0 - 0.35 * passage_joint(u, FLAG_LONG));
+		} else {
+			shade = 0.0;
+		}
+	}
+	float lit = 1.0 - smoothstep(0.0, PASSAGE_LONG, u);
+	return vec4(mix(dark, colour * shade, lit), lit);
+}
+
 void vertex() {
 	at = VERTEX;
+	vec3 eye = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	from = PROJECTION_MATRIX[3][3] > 0.5 ? VERTEX - (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, -1.0, 0.0)).xyz * 100.0 : eye;
 	if (lift > 0.0) {
-		vec3 eye = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 		float off = dot(NORMAL, VERTEX - eye);
 		if (off < -lift) {
 			VERTEX = eye + (VERTEX - eye) * (1.0 + lift / off);
@@ -59,6 +129,7 @@ void vertex() {
 }
 
 void fragment() {
+	float lit_in = -1.0;
 	float edge = 0.0;
 	float depth = 1.0;
 	float path = 0.0;
@@ -86,6 +157,11 @@ void fragment() {
 		depth = 0.0;
 		// the way going in from the sill: up in units of the opening's height, across in its half widths
 		path = opening_path(p.y / max(spring + w, 0.1), p.x / w, 0.4, p);
+	} else if (shape == 5) {
+		vec3 wall = srgb_in(tint);
+		vec4 seen = passage_seen(from, at, wall, srgb_in(floor_tint), opening_deep_colour(1.0, at.xy + vec2(at.z), wall, srgb_in(deep)));
+		lit_in = seen.a;
+		ALBEDO = to_output(seen.rgb);
 	} else if (shape == 3) {
 		edge = COLOR.r;
 		depth = 0.0;
@@ -101,13 +177,13 @@ void fragment() {
 		float rings = 0.5 + 0.5 * sin(edge * 26.0 + opening_dark_noise(uv * 3.0) * 2.5);
 		path = rings * smoothstep(0.15, 0.85, edge) * 0.35;
 	}
-	if (shape == 4) {
+	if (shape == 5) {
+	} else if (shape == 4) {
 		ALBEDO = to_output(opening_shaft_colour(UV.y, at.xz + vec2(at.y * 1.3), srgb_in(tint), srgb_in(deep)));
 	} else {
 		ALBEDO = to_output(opening_dark_colour(edge, depth, p, srgb_in(tint), path, srgb_in(deep), srgb_in(haze)));
 	}
 	ROUGHNESS = 1.0;
-	// the inside takes little of the sky's light (it read as a blue-grey slab in daylight and at night): ambient only, toward the middle
-	AO = shape == 4 ? mix(1.0, 0.3, clamp(UV.y, 0.0, 1.0)) : mix(0.25, 1.0, clamp(edge, 0.0, 1.0));     // a shaft: its lip lit, darker going down
+	AO = lit_in >= 0.0 ? mix(0.3, 1.0, lit_in) : (shape == 4 ? mix(1.0, 0.3, clamp(UV.y, 0.0, 1.0)) : mix(0.25, 1.0, clamp(edge, 0.0, 1.0)));
 	AO_LIGHT_AFFECT = 0.0;
 }

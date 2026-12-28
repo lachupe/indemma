@@ -18,6 +18,7 @@ const ARCH: int = 1
 const FLAT: int = 2
 const FAN: int = 3
 const SHAFT: int = 4
+const PASSAGE: int = 5
 
 ## The dark of a volume set behind its opening (a box, a half sphere, a cylinder): its rim fits the mesh's own bounds across `facing`,
 ## the axis of the mesh the opening looks along (the mesh's own, before the piece's transform turns or scales it).
@@ -25,6 +26,10 @@ static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK, lift: float 
 	var bounds: AABB = mesh.get_aabb()
 	return made({"tint": Color(tint, 1.0), "shape": VOLUME,
 		"centre": snapped_vector(bounds.get_center()), "half_size": snapped_vector(bounds.size * 0.5), "facing": facing.abs(), "lift": lift})
+
+static func passage(into: Vector3, gate: Vector4, floor_in: Color, wall: Color, lift: float = 0.0) -> ShaderMaterial:
+	return made({"tint": Color(wall, 1.0), "floor_tint": Color(floor_in, 1.0), "shape": PASSAGE, "facing": into,
+		"gate": Vector4(snappedf(gate.x, 0.01), snappedf(gate.y, 0.01), snappedf(gate.z, 0.001), snappedf(gate.w, 0.001)), "lift": lift})
 
 ## The dark of an arch-shaped panel (MouthFrame.dark()): straight sides to `spring`, a round crown of half width `half_width`.
 static func arch(half_width: float, spring: float, tint: Color = ROCK) -> ShaderMaterial:

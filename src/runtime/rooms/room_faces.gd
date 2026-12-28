@@ -20,7 +20,9 @@ static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	for opening: Vector3 in step.get("blind", [] as Array[Vector3]):
 		if view.piece_span == Vector2.ZERO or absf(opening.x) <= Grid.SIZE * 0.5:
 			var held: Node3D = RoomGroundFrame.ground_side(view, surface, side)
-			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step), blind_lift(step))
+			var through: bool = (step.get("passage", [] as Array[Vector3]) as Array).has(opening)
+			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step), blind_lift(step),
+				view.floor_tint() if through else Color.TRANSPARENT)
 			if blind_rise(step) > 0.0:
 				hang_on_room(view, held, dark)
 			else:
@@ -46,9 +48,9 @@ static func blind_lift(step: Dictionary) -> float:
 static func blind_into(normal: Vector3, rise: float) -> Vector3:
 	return -normal if rise < 0.0 else normal
 
-static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, back: float = BLIND_BACK) -> AABB:
+static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, back: float = BLIND_BACK, under: float = FACE_TOE) -> AABB:
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var low: float = minf(rise, 0.0) - FACE_TOE
+	var low: float = minf(rise, 0.0) - under
 	var high: float = opening.z + FACE_TOE + BLIND_MARGIN
 	if not is_zero_approx(rise):
 		high = minf(high, maxf(rise, 0.0) + SurfaceRank.offset(SurfaceRank.Layer.FOUNDATION))
@@ -56,8 +58,9 @@ static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: f
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
-static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0) -> MeshInstance3D:
-	var box: AABB = blind_box(normal, plane, opening, rise, back)
+static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0, floor_in: Color = Color.TRANSPARENT) -> MeshInstance3D:
+	var through: bool = floor_in.a > 0.0
+	var box: AABB = blind_box(normal, plane, opening, rise, back, PASSAGE_UNDER if through else FACE_TOE)
 	var mesh := BoxMesh.new()
 	mesh.size = box.size
 	var node := MeshInstance3D.new()
@@ -66,7 +69,11 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	node.set_meta(BLIND, into)
 	node.mesh = mesh
 	node.position = box.get_center()
-	node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint, lift)
+	if through:
+		var gate := Vector4(opening.y * PASSAGE_WIDE, opening.z - PASSAGE_HEAD, plane.y - box.get_center().y, back + BLIND_THICK * 0.5)
+		node.material_override = OpeningDark.passage(into, gate, floor_in, OpeningDark.ROCK * tint, lift)
+	else:
+		node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint, lift)
 	if lift > 0.0:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	SightLand.mark(node)
@@ -77,7 +84,7 @@ static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
 	if span.y <= 0.0 or not (step.has("openings") or step.has("footing")):
 		return step
 	var piece: Dictionary = step.duplicate()
-	for key: String in ["openings", "footing", "blind"]:
+	for key: String in ["openings", "footing", "blind", "passage"]:
 		if not step.has(key):
 			continue
 		var moved: Array[Vector3] = []
@@ -863,6 +870,12 @@ const BLIND_THICK: float = 0.2
 const BLIND_OVER: float = 0.02
 
 const BLIND_MARGIN: float = 0.6
+
+const PASSAGE_WIDE: float = 0.9
+
+const PASSAGE_HEAD: float = 0.1
+
+const PASSAGE_UNDER: float = 0.7
 
 const FACE_MARCH: int = 18
 
