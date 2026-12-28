@@ -107,3 +107,7 @@ Correction: the drop at the rim (60190) is NOT a separate pit. The layout joins 
 - remaining: the shaft's straight edges (the user, 2026-12-28); pictures from 60819 and 60837
 - source: <storage>/topics/chasm-light/bottom-review.md
 - recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
+
+## The user's look at the lit bottom 2026-12-28
+
+The user, on the before/after pictures of fix/639-chasm-bottom-1228: "The bottom looks great. The very straight lines of all edge is off. But merge this look first, then move on". Next, the straight edges. Cause read in the code, not yet proven by a change: the shell cuts the shaft along the rooms rectangles (rooms.Place.open_over(), mesh.open_voids(), field.void_ledges()), and shaft_bottom.gd stands its walls and ice on the same cells. One wandering outline for all of them, which needs a world bake (ADR 0003). From the review, with that work (none blocks this landing): storey_read.gd falls_and_floors() and floor_height() ask deathtrap where FIX.2046 moved the file to undrawn; shaft_floor() (ShaftLiner) should use joined_bottoms(); shaft_bottom.gd _key lacks layout.version; joined_bottoms() ignores storeys; chasm_smoke counts exactly 3 cells, which is map state; shaft_side_top and hiding at the bottom have no test.
