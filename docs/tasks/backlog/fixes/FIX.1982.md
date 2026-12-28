@@ -11,6 +11,7 @@ verification: {"scenario": "The land of a miniature draws whole under its rooms 
 topic_plan: "self"
 fast_check: "a headless probe of such a room"
 deep_check: "quick_gate.sh --landing"
+track: "Bugfixing"
 ---
 
 # FIX.1982 — Rooms up a tree inside a miniature with its own land may still cut a hole in that land (suspected, instance_surround.gd)
