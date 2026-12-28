@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume3d-bf-1787"
+owner: "Bugfixing"
 verification: {"scenario": "a roofed room whose words state daylight is at least as bright by day as a silent room with a window; dim, dappled and dark words keep their order"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "before and after pictures of four rooms"
-implementers: ["aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
 stage: "in-progress"
 branch: "fix/2126-stated-daylight-1228"
 worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "mume3d-bf-1787", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2126-stated-daylight-1228", "started": "2026-12-27T23:37:45Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2126-stated-daylight-1228", "started": "2026-12-27T23:37:45Z"}
 ---
 
 # FIX.2126 — Rooms described as sunlit are dimmer by day than rooms that only have a window
