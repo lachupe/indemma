@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2169 — Four doors in rock mouths may still stand empty when found: 107235 west, 107238 east, 11595 north, 7349 south
