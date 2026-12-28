@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 requests: ["89d36e00b0d7d42bbfeeac566b3a147e"]
 track: "UX & UI track"
 verification: {"scenario": "see acceptance"}
 topic_plan: "self"
 fast_check: "wave4_text_core_smoke, wave4_dialogs_smoke"
 deep_check: "landing gate"
+implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
+stage: "in-progress"
+branch: "feat/clicks-797b-1228"
+worktree: "mume3d-uxui"
+assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/clicks-797b-1228", "started": "2026-12-28T18:42:19Z"}
 ---
 
 # FIX.2198 — Right-click on a carp highlights it but leaves the player with No target at A Big Pond
