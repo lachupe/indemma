@@ -16,7 +16,7 @@ const CASING: float = 0.3
 const WOOD: String = "GroundFrame"
 const LEAF_SIDE: float = 0.2
 const UNWALLED: Array[String] = ["9557 north"]
-const OTHER_GENERATOR: Dictionary[String, String] = {"9702": "FIX.2167-follow-up", "9704": "FIX.2167-follow-up"}
+const OTHER_GENERATOR: Dictionary[String, String] = {"9702": "FIX.2228", "9704": "FIX.2228"}
 
 var failed: bool = false
 var walls: int = 0
