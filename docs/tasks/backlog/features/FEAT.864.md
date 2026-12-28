@@ -6,42 +6,44 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Idle landed worktrees go with their branch after a landing; those holding work stay and are named"}
+topic_plan: "self"
+fast_check: "python3 -B -m unittest tests.test_worktree_sweep"
+deep_check: "python3 -B -m unittest tests.test_landing"
 ---
 
 # FEAT.864 — Landings clear the worktrees whose work is on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-28: "Clean up finished worktrees, delete finished branches both local and remote." and, to the
+proposal that sessions remove their worktree after landing and push unpushed work: "Do so, make sure thatthis is part of
+the skill and scripts".
+Outcome: a landing removes the worktrees whose work is on main, with their local branch, and names the ones that still
+hold work; the clean-up and hand-over skills tell a session to remove its own at LANDED. Nothing is forced or pushed.
+Depends on: none
+Constraints: ADR 0400 (records copy in each worktree); never touch another session's unsaved work (AGENTS.md "Integrate").
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: whether a worktree may go: `tools/worktree_sweep.py` (`verdict`); the removal: `tools/worktree_remove.py`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a landing, an idle, clean worktree whose branch adds nothing to origin/main is gone with its local branch, and `.git/swept-worktrees.log` holds branch and SHA.
+- A worktree with uncommitted files, unlanded commits, unpublished records, a process in it or recent activity stays and is named; locked, detached, `-retain-` and landing worktrees are never touched.
+- A sweep that fails or hangs does not fail the landing.
+- The skills indemma-cleanup and indemma-gate-and-hand-over name the command.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- test_worktree_sweep.py
+- test_landing.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Four idle hours: the limit the user accepted for the clean-up by hand on 2026-12-28.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28
+Implemented: tool, hook in land.sh, tests, skills and docs on feat/worktree-cleanup-1228
+Next action: independent review, gate, hand-over
+Blockers / unverified: none
