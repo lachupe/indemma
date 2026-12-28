@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Only the intended occurrence triggers a rule, including on legacy input"}
+topic_plan: "docs/plan/dialog-reads.md"
+fast_check: "TestXmlElements and TestLineEngine with repeated text"
+deep_check: "TestMumeCore replay with missing and present XML ranges"
 ---
 
 # FEAT.871 — Use exact XML context in line rules where identical text has different meanings
