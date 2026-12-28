@@ -171,6 +171,7 @@ func use_bare() -> void:
 	if bare:
 		return
 	bare = true
+	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	set_named(false)
 	for cell: Button in [mood, alertness]:
 		cell.alignment = HORIZONTAL_ALIGNMENT_RIGHT

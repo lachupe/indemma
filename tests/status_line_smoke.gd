@@ -522,6 +522,7 @@ func run() -> void:
 	# -- No names (HUD v1 round 3; the user: "No need to write 'mood', 'alert', 'cast'") --
 	say("Char.Vitals", {"alertness": "paranoid"})
 	await settle(2)
+	check_mode_spacing(badges, 2)
 	for width: float in [1800.0, 1422.0, 1280.0, 1067.0, 1024.0, 800.0]:
 		hud.layout(Vector2(width, 800.0))
 		var rect: Rect2 = badges.get_rect()
@@ -542,6 +543,7 @@ func run() -> void:
 	say("Char.Vitals", {"alertness": "normal"})
 	hud.layout()
 	await settle(3)
+	check_mode_spacing(badges, 1)
 	check(not badges.labelled and places() == before, "back at 1280 every cell is where it was")
 
 	# -- The hints: eight in one row, clear of one another --
@@ -666,3 +668,17 @@ func check_alertness_switch(stats: StatsBar) -> void:
 	check(not badge.visible and not stats.badges.dot.visible, "old vitals and info never return for another character")
 	stats.sheet.clock = sheet_clock
 	stats.modes.clock = modes_clock
+
+func check_mode_spacing(badges: ModeBadges, expected_dots: int) -> void:
+	var visible_cells: Array[Control] = []
+	for child: Node in badges.get_children():
+		var cell := child as Control
+		if cell != null and cell.visible:
+			visible_cells.append(cell)
+	check(visible_cells.size() == expected_dots * 2 + 1, "one separator between each visible pair of combat settings")
+	for index: int in range(1, visible_cells.size() - 1, 2):
+		var dot: Control = visible_cells[index]
+		var left_gap: float = dot.position.x - visible_cells[index - 1].get_rect().end.x
+		var right_gap: float = visible_cells[index + 1].position.x - dot.get_rect().end.x
+		check(dot is Label and left_gap >= HudStyle.GAP_ROW and right_gap >= HudStyle.GAP_ROW,
+			"combat setting separator has space on both sides: %.1f and %.1f" % [left_gap, right_gap])
