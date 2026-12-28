@@ -67,7 +67,7 @@ LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
 
-APPROACHES = {"forlond": ("gem.grey-havens-forlond", ((-1.0, -18.8, 1.75), (-1.25, -17.3, 1.75), (-1.5, -16.0, 1.75), (-0.7, -14.3, 1.55), (0.7, -12.6, 1.3), (1.2, -11.2, 1.1), (1.2, -9.6, 1.0)))}
+APPROACHES = {"forlond": ("gem.grey-havens-forlond", ((-0.55, -18.8, 1.45), (-0.9, -17.5, 1.45), (-1.1, -16.2, 1.45), (-0.5, -14.5, 1.35), (0.7, -12.7, 1.2), (1.2, -11.2, 1.1), (1.2, -9.6, 1.0)))}
 
 LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
 
@@ -1328,14 +1328,13 @@ def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
 
 
 def lod_parts(data: dict, lod: int) -> list[tuple[str, object]]:
-    parts = [("paving", lambda b: add_paving(b, data, lod))]
+    parts = [("approach", lambda b: add_approach(b, data, lod))] if lod < 2 else []
+    parts += [("paving", lambda b: add_paving(b, data, lod))]
     if lod < 2:
         parts += [("streets", lambda b: add_streets(b, data)), ("quays", lambda b: add_quays(b, data, lod)), ("green", lambda b: add_green(b, data, lod))]
     if lod == 0:
         parts += [("lamps", lambda b: add_lamps(b, data))]
     parts += [("vessels", lambda b: add_harbour_vessels(b, data, lod))]
-    if lod < 2:
-        parts += [("approach", lambda b: add_approach(b, data, lod))]
     return [*parts, ("wall", lambda b: add_town_wall(b, data, lod)), ("gate", lambda b: add_gatehouse(b, data, lod)), ("halls", lambda b: add_buildings(b, data, lod)), ("lighthouse", lambda b: add_lighthouse(b, data, lod))]
 
 
@@ -1344,6 +1343,18 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     for _, draw in lod_parts(data, lod):
         draw(b)
     return b
+
+
+def write_town(path: Path, data: dict, lod: int, builder: MeshBuilder, extras: dict) -> dict:
+    track = MeshBuilder()
+    if lod < 2:
+        add_approach(track, data, lod)
+    if not track.indices:
+        return write_glb(path, builder, extras)
+    raw, made = small_ground.glb_bytes(path.stem, "HavensSmall", "indemma-havens-small", builder, (len(track.verts), len(track.indices)), extras)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return made
 
 
 def triangle_split(data: dict, lod: int) -> dict[str, int]:
@@ -1411,7 +1422,7 @@ def main() -> int:
         if any(count > limit for count, limit in zip(counts, (LOD0_LIMIT, LOD1_LIMIT, LOD2_LIMIT), strict=True)):
             print(f"FAIL: triangle budget exceeded: havens_{h} {counts} {[triangle_split(data, lod) for lod in range(3)]}", file=sys.stderr)
             return 1
-        made = [write_glb(out_dir / f"havens_{h}{suffix}.glb", b, extras) for suffix, b in zip(("", "_LOD1", "_LOD2"), built, strict=True)]
+        made = [write_town(out_dir / f"havens_{h}{suffix}.glb", data, lod, b, extras) for lod, (suffix, b) in enumerate(zip(("", "_LOD1", "_LOD2"), built, strict=True))]
         print(f"havens_{h} (buildings={len(data['buildings'])}, quays={len(data['quays'])}): size={[round(made[0]['max'][i] - made[0]['min'][i], 3) for i in range(3)]}")
         for lod in range(3):
             print(f"  LOD{lod} {counts[lod]}: {triangle_split(data, lod)}")

@@ -58,10 +58,13 @@ def glb_colours(document, binary):
 
 
 def glb_triangles(path):
-    doc, binary = glb_share_picture.read(path.read_bytes())
-    held = [np.frombuffer(binary, "<f4", count=doc["accessors"][i]["count"] * 3, offset=doc["bufferViews"][i]["byteOffset"]).reshape(-1, 3).astype(np.float64) for i in (0, 1)]
-    order = np.frombuffer(binary, "<u4", count=doc["accessors"][3]["count"], offset=doc["bufferViews"][3]["byteOffset"])
-    return held[0][order].reshape(-1, 3, 3), held[1][order].reshape(-1, 3, 3)
+    _, spots, ways, _, faces = small.small_ground.read_glb(path.read_bytes())
+    return spots[faces].astype(np.float64), ways[faces].astype(np.float64)
+
+
+def glb_shades(path):
+    _, _, _, tones, faces = small.small_ground.read_glb(path.read_bytes())
+    return tones[faces[:, 0], :3]
 
 
 def first_seen(corners, start, way):
@@ -273,8 +276,11 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 extras = doc["asset"]["extras"]
                 self.assertEqual(extras["lighthouse"], space)
                 self.assertEqual(extras["vessels"], small.harbour_vessels_meta(half))
-                self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
-                count = doc["accessors"][3]["count"] // 3
+                parts = doc["meshes"][0]["primitives"]
+                named = [doc["materials"][part["material"]]["name"] for part in parts]
+                track = [small.small_ground.MATERIAL] if half == "forlond" and lod < 2 else []
+                self.assertEqual(named, ["HavensSmall", *track], "the game leaves the town ground's own colour alone")
+                count = sum(doc["accessors"][part["indices"]]["count"] for part in parts) // 3
                 self.assertLess(count, previous, path.name)
                 previous = count
                 self.assertLessEqual(count, (small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT)[lod])
@@ -417,9 +423,7 @@ class HavensMiniatureSites(unittest.TestCase):
             along = np.array([out[1], out[0]])
             for suffix in ("", "_LOD1", "_LOD2"):
                 corners, normals = glb_triangles(OUT / f"havens_{half}{suffix}.glb")
-                doc, binary = glb_share_picture.read((OUT / f"havens_{half}{suffix}.glb").read_bytes())
-                order = np.frombuffer(binary, "<u4", count=doc["accessors"][3]["count"], offset=doc["bufferViews"][3]["byteOffset"])
-                shades = glb_colours(doc, binary)[order].reshape(-1, 3, 3)[:, 0]
+                shades = glb_shades(OUT / f"havens_{half}{suffix}.glb")
                 facing = normals[:, 0][:, [0, 2]] * np.array([-1.0, 1.0]) @ out
 
                 def plates(tone, seen, corners=corners, shades=shades):
