@@ -205,6 +205,8 @@ func _build_locate_page() -> void:
 
 	HudStyle.window_button(open_disc_button, "Open the map")
 	open_disc_button.disabled = true
+	open_disc_button.visible = false
+	open_disc_button.tooltip_text = "Locate object gives a map"
 	open_disc_button.pressed.connect(func() -> void:
 		if state != null and not state.locate_disc.is_empty():
 			open_disc_requested.emit("Locate Vision", state.locate_disc))
@@ -212,6 +214,7 @@ func _build_locate_page() -> void:
 
 	HudStyle.window_button(copy_locate_button, "Copy all")
 	copy_locate_button.disabled = true
+	copy_locate_button.visible = false
 	copy_locate_button.tooltip_text = "No locate results yet"
 	copy_locate_button.pressed.connect(_copy_locate_all)
 	tools.add_child(copy_locate_button)
