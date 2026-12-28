@@ -6,6 +6,7 @@ import math
 import os
 import random
 import struct
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -104,7 +105,7 @@ class Mesh:
                 profile.insert(0, (0.0, profile[0][1]))
             if profile[-1][0] > 1e-6:
                 profile.append((0.0, profile[-1][1]))
-        for (r0, y0), (r1, y1) in zip(profile, profile[1:], strict=False):
+        for (r0, y0), (r1, y1) in pairwise(profile):
             run = math.hypot(r1 - r0, y1 - y0)
             if run < 1e-6:
                 continue
@@ -129,7 +130,7 @@ class Mesh:
         rim = lambda a: math.cos(step / 2) / math.cos(a % step - step / 2)
         at = lambda a, r, y: np.array([r * rim(a) * math.sin(a), y, -r * rim(a) * math.cos(a)])
         out = lambda a: np.array([math.sin(a), 0.0, -math.cos(a)])
-        for a, b in zip(angles, angles[1:], strict=False):
+        for a, b in pairwise(angles):
             self.face([at(a, r0 + proud, y0), at(b, r0 + proud, y0), at(b, r1 + proud, y1), at(a, r1 + proud, y1)], [out(a), out(b), out(b), out(a)], surface, level, tone,
                       [(a * r0, -y0), (b * r0, -y0), (b * r0, -y1), (a * r0, -y1)])
         self.face([at(a0, r0 - 0.02, y0), at(a1, r0 - 0.02, y0), at(a1, r1 - 0.02, y1), at(a0, r1 - 0.02, y1)], [-out(a0), -out(a1), -out(a1), -out(a0)], surface, level, tone)
@@ -235,7 +236,7 @@ def doorway(mesh, radius, front, floor, wide, tall, pier, top, surface, tone, da
     for side in (-1.0, 1.0):
         cells.append([at(side * half, floor), at(side * outer, floor), at(side * outer, spring), at(side * half, spring)])
         cells.append([at(side * outer, spring), at(side * outer, top), at(side * half, top), at(side * half, spring)])
-    for (x0, y0), (x1, y1) in zip(arch, arch[1:], strict=False):
+    for (x0, y0), (x1, y1) in pairwise(arch):
         cells.append([at(x0, y0), at(x0, top), at(x1, top), at(x1, y1)])
     mesh.extrude(cells, ahead, back + front, surface, SOLID, tone)
     mesh.cap([at(x, floor + y, -(radius + 0.06)) for x, y in outline(wide, tall)], ahead, 0.06, "accent", SOLID, dark)
