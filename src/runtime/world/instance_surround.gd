@@ -511,10 +511,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
+			var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null and known else {}
 			if known and bool(state["land"]):
-				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin))
+				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin, resolved))
 			if overlay != null and known:
-				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true
 				var envelope: Variant = resolved.get("envelope")
