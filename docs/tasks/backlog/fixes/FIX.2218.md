@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "Inspect the roof visibility path on entering Observatory from Stairway and verify no GPU readback"}
 topic_plan: "self"
 fast_check: "elven_lids_map_smoke"
 deep_check: "Inspect capture log on 8050 to 8058"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-roof-readback-28"
+worktree: "mume3d-rv-roof-readback-28"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-roof-readback-28", "branch": "fix/rv-roof-readback-28", "started": "2026-12-28T20:26:38Z"}
 ---
 
 # FIX.2218 — Rivendell observatory capture triggers a mesh readback during roof visibility checks
