@@ -16,7 +16,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check model assignment and portal dimensions"
 deep_check: "Inspect exterior and both interior rooms after baking"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit"]
-review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "00fa4749e601", "verdict": "land", "check": ["test_alkarambar.py", "test_house_parts.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_alkarambar.py", "test_house_parts.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south
@@ -148,4 +148,16 @@ Approval from House Kit b37bd60271ea. New 6-column marble portico, paired 2.8 m 
 - check: test_alkarambar.py, test_house_parts.py
 - remaining: Visual verification on the next baked world remains pending.
 - source: Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Independent review 2026-12-28 · 273aa8e3b6dc · elvenfresh
+
+- reviewer: elvenfresh
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: 273aa8e3b6dc
+- verdict: land
+- check: test_alkarambar.py, test_house_parts.py
+- remaining: Visual verification on the next baked world remains pending.
+- source: Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
