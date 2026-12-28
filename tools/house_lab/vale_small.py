@@ -787,7 +787,17 @@ def house_faces(data: dict, house: dict, lod: int) -> list:
         near = house_form(data, house)[0].build(0)
         form.tones = {**form.tones, "log_mean": mean_of_faces(near, "log"), "thatch_mean": mean_of_faces(near, "thatch")}
     faces = form.build(lod)
-    return faces if lod == 2 else [face for face in faces if not hidden(face.points)]
+    if lod == 2:
+        return raised(faces, max(float(face.points[:, 1].max()) for face in near))
+    return [face for face in faces if not hidden(face.points)]
+
+
+def raised(faces: list, top: float) -> list:
+    lift = max(0.0, top - max(float(face.points[:, 1].max()) for face in faces))
+    for face in faces:
+        if face.kind == "thatch":
+            face.points[face.points[:, 1] > face.points[:, 1].min() + 1e-6, 1] += lift
+    return faces
 
 
 def solids(data: dict) -> list[tuple]:
