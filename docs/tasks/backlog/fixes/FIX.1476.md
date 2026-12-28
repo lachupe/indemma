@@ -1,7 +1,7 @@
 ---
 id: "FIX.1476"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 landed: "def4d07af4d2 2026-12-25"
 landed_work: "def4d07af4d2"
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "def4d07af4", "verdict": "land", "check": ["test_shell_rock.py"], "remaining": "bake side_pieces and cave_shell, then look at 103155 (and 8438, 5588) for a slot at the cap rim; tests not run", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "def4d07af4d2 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake side_pieces and cave_shell, then look at 103155 (and 8438, 5588) for a slot at the cap rim; tests not run \u00b7 planned: scenario \u00b7 No stepped hole with blue showing through in the ground south-west of the building at 103155"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1476 — A stepped hole in the ground (blue shows through) south-west of the building at 103155
@@ -69,3 +69,9 @@ Branch fix/1476-ground-hole-1224 @ d35341bb1e (pushed, not landed). Cause: in th
 - remaining: bake side_pieces and cave_shell, then look at 103155 (and 8438, 5588) for a slot at the cap rim; tests not run
 - source: storage/verify-queue/review-repaired-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

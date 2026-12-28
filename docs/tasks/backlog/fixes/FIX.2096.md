@@ -1,7 +1,7 @@
 ---
 id: "FIX.2096"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 landed: "860110aecb8b 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "6b38fdad3260", "verdict": "land", "check": ["tooltips_smoke", "action_buttons_smoke", "char_create_wizard_smoke", "discovery_options_smoke", "login_dialog_smoke"], "source": "<storage>/reviews-1227/review-hud-reds.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "860110aecb8b 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 6b38fdad3260, the work is 860110aecb8b) \u00b7 planned: scenario \u00b7 No tooltip repeats its control's word and greyed window controls say why"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2096 — tooltips_smoke is red on main: five button tooltips repeat their word, 11 disabled controls give no reason (ceiling 9)
@@ -66,3 +66,9 @@ Blockers / unverified: <explicit, or none>
 - check: tooltips_smoke, action_buttons_smoke, char_create_wizard_smoke, discovery_options_smoke, login_dialog_smoke
 - source: <storage>/reviews-1227/review-hud-reds.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

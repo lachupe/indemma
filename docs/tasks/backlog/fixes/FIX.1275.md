@@ -1,7 +1,7 @@
 ---
 id: "FIX.1275"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "quick_gate.sh + bake + visual check"
 requests: ["5290c84fccdbee1ba825f06c63362e02"]
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "agy-ca702afd", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "74f375af77ae 2026-12-25"
-stage: "shots"
-stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1275 — Dark circular translucent mesh artifact on the ground in Barazinbar (72)
@@ -93,3 +93,9 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix on fix/1275-refix-1224 @ 13cc77e4f7 (pushed, not landed). Cause: the mountain model is double-skinned (rock skin plus a smooth inner cone facing the middle); opened and drawn cull_back, the far half of the cone was the arc and scattered ledges of the far rock the shards. Change: opened shells wear palette_shell.gdshader (both sides drawn, faces authored toward the shell box middle discarded); fade body shared in palette_fade.gdshaderinc. Unrun: all Godot tests incl. shell_open_smoke and shader_compile_smoke, gate, pictures, warm_kinds census; .uid files for palette_shell.gdshader and palette_fade.gdshaderinc not generated (needs a Godot import, gate will ask). Evidence so far is a software render of the GLBs only. A picture of 72 must show: no arc across floor or stair, no torn shards, one unbroken see-through rock ring at the mountain's edge. That ring stays by the user's 60% decision; removing it needs the user.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

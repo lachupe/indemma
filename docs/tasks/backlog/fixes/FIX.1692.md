@@ -1,7 +1,7 @@
 ---
 id: "FIX.1692"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_aloft_land.py"
 deep_check: "bake verification of decks over their land"
 implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "0972aa08ada4 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 bake check finds no deck up a tree under its ground clearance"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1692 — Platforms up in trees lie inside the hill: 107060 Grey, Silky Ladders and 111335 Atop Tangled Boughs 8 under the ground since the bake of 12-25
@@ -69,3 +69,9 @@ Reworked: fix/aloft-decks-1692-1225 @ 0972aa08ad; replay 0 faults of 26 decks (1
 ## Note 2026-12-25
 
 Second independent review: LAND at 0972aa08ad, merged into merge/bake-1225. The bake's aloft_decks check must confirm it (nine decks at 2.00-2.02 against 2.0). Look after the bake: 109115/109116, 111358/111360, 114146, 115278. Left: FIX.1693, FIX.1694.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

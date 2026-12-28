@@ -1,7 +1,7 @@
 ---
 id: "FIX.1364"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 landed: "6caf04ce67c8 2026-12-25"
 landed_work: "b83bebe5de99"
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b83bebe5de", "verdict": "land", "check": ["test_house_model_owner.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "by key removed from space:house-15120; all its keys are in SPACE_FIELDS", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "6caf04ce67c8 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1364 names MAPEDIT.1272, MAPEDIT.1467; say whose request it is with task_index.py set FIX.1364 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A front a hand gives 2.0 x 1.0 cells is drawn at that size over both cells; 15125 sees one building over 15120 and 15121; every front that grows is looked at on pictures after a bake"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1364 — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms
@@ -108,3 +108,9 @@ fix/1364-whole-cell-model-1224 @ 7532988f35, pushed, not landed. Cause: hand_fro
 - held_by: indemma-reviewer-1225
 - answers: by key removed from space:house-15120; all its keys are in SPACE_FIELDS
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "BAKE.228"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Every task of Moria and Goblin-town replayed old against new"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "519b23528e1b 2026-12-27"
 landed_work: "519b23528e1b"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 Goblin-town tiles CPU side by side with equal results"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.228 — Step 7k reads every line and room of a storey for points that only a third of them can be nearest to
@@ -70,3 +70,9 @@ Review fixes on perf/bake-228-1227 @ 519b23528e: CULL_MIN=5000 (rows*points >= 5
 ## Measured in the bake 2026-12-27
 
 Measured in real bakes on arch, 2026-12-27, nb2 (02:48) against nb3 (15:06), both a full step: 7k 894 s to 358 s, processor time 5,698 s to 2,335 s (user and system). BAKE.226, 227 and 228 together; the map and other cave changes differ between the two bakes, so the output is not compared byte for byte here (that was shown on 216 tasks before).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1969"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -16,8 +16,8 @@ deep_check: "landing gate"
 implementers: ["Get all, chest place, Halls of Mandos name", "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
 landed: "4d0372c54d7f 2026-12-27"
 review: {"reviewer": "indemma-reviewer (fresh subagent)", "model": "opus", "day": "2026-12-27", "sha": "632b390be843", "verdict": "land", "check": ["teleport_look_smoke"], "source": "review of the merge of main c7a5ea6b09, 12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "landed": "4d0372c54d7f 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged 632b390be843, the work is 4d0372c54d7f); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A teleport with no room text is followed by a quiet look"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1969 — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci
@@ -171,3 +171,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: teleport_look_smoke
 - source: review of the merge of main c7a5ea6b09, 12-27
 - recorded_by: f2703e80-d10d-4b01-b61e-cb81c4bd91d0
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

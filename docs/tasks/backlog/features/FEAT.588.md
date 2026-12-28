@@ -1,7 +1,7 @@
 ---
 id: "FEAT.588"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["Log Analysis", "log-analysis"]
 landed: "984f820b09a0 2026-12-26"
 landed_work: "61ef05864fe7"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.588 — Built-in commands still unfinished: one list (colours, how long a notice stays, the form of #show, scripts)
@@ -81,3 +81,9 @@ User approved replacing #show ZONE TEXT with #notice, #banner, #status, and #pri
 ## Decision 2026-12-26
 
 User approved Entry 4 (#tells, #fight, #gauge). Implemented #tells (FloatingMessages), #fight (GroupCalls.show_line), and #gauge (GaugesRow in StatusCorner with one-shot ExpiryTimer); gated on 61ef05864f (10/10 Godot smokes, 19/19 Python).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

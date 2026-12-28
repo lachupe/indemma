@@ -1,7 +1,7 @@
 ---
 id: "FIX.1686"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "python test_bridge_headroom.py"
 deep_check: "bake verification bridge headroom check"
 implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "ed500c826702 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 Bridge 116166 model underside clears room 12034 floor by 2.5 at the middle in the next bake's heights"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1686 — The river under the Mighty Tree Bridge 116166 rose toward its deck; the bake must keep a bridge's room clear of its underside
@@ -59,3 +59,9 @@ bridge_deck_crowd_smoke, red on the landed world of nb1224c (75eaca60e2), green 
 ## Note 2026-12-25
 
 Decided by the Bake session 2026-12-25 from the room's text ("Built low and almost flat ... so close to the surface of the water"): bridge 11216 keeps its low deck, as an exception row with its reason. The river's new level stays: the texts back the dam and the deep pool above it.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

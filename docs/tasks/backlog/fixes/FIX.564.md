@@ -1,7 +1,7 @@
 ---
 id: "FIX.564"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 track: "House kit track"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "4837e3de09c9 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.564 — A hand open_water side kind draws boulders and land where no water room lies beyond (Tharbad docks 119659 south)
@@ -56,3 +56,9 @@ side kind. FIX.807's laptop picture of 2026-12-04 (storage/dev-1204/fix807/f807-
 beyond the south edge, but boulders still lie along that edge either side of the plank steps down the south way ("The
 Greyflood, 1 storey down"): they look like the way's or the edge's dressing, not land, and their drawer is not known.
 Picture wanted: 119659 play-south and side-south, daylight, on today's main; then find which drawer stands the boulders.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

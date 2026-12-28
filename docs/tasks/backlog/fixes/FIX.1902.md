@@ -1,7 +1,7 @@
 ---
 id: "FIX.1902"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -14,8 +14,8 @@ deep_check: "whole-map count before and after, and landing gate"
 implementers: ["5e341e68-4e1d-42c8-b985-b59ab043149b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "a5d8d52e3764 2026-12-27"
 landed_work: "62762bb37fb6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1902 — Rooms whose words deny a thing get it drawn: "No torches light it" draws torches (105777)
@@ -76,3 +76,9 @@ No visible change to look for: room 105777's torch was only in the word rules' r
 - remaining: smell of fungus and a torch's ray of light are not read as denials; no visible change, 105777's torch was never baked
 - source: bugfix-1226/review.md, round 2
 - recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

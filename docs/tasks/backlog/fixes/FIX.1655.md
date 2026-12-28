@@ -1,7 +1,7 @@
 ---
 id: "FIX.1655"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 landed: "ac240ec46650 2026-12-25"
 review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "a76d708ed67c", "verdict": "land", "check": ["way_openings_smoke", "architecture_smoke"], "source": "review of git diff a163bd1d96 HEAD", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "ac240ec46650 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1655 --session=NAME)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1655 — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house
@@ -106,3 +106,9 @@ Capture rooms: 17700, 1880, 760, 707
 ## Main and verification, 26 Dec
 
 Needs verification. The Michel Delving hatch, house floor and lane changes landed on main at 890c0854e2 and 07fd40386c with follow-ups through a76d708ed6. Their earlier branch copies are also in the village history. Still need the baked Mathom-house entrance and floor check, bank review and frame cost recorded above.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

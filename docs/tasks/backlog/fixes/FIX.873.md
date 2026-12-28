@@ -1,7 +1,7 @@
 ---
 id: "FIX.873"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 landed: "f815bd35cddf 2026-12-25"
 landed_work: "ef155d6f801e"
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ef155d6f80", "verdict": "land", "check": ["prop_amount_dial_smoke"], "remaining": "near and far picture of a littered room", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "f815bd35cddf 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: near and far picture of a littered room"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.873 — Cover kinds of amount many or littered thin far through PiecePlacer.thinning(), as props do (Fable's ruling on FIX.754)
@@ -80,3 +80,9 @@ picture of a littered cover room (one with a littered accent, e.g. from cover_st
 - remaining: near and far picture of a littered room
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

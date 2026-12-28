@@ -1,7 +1,7 @@
 ---
 id: "FIX.1988"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "fresh review, and the stored camera view after the bake"
 implementers: ["Grey Havens and Harlond map edits", "Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
 landed: "ed95a4c6c333 2026-12-28"
 landed_work: "7adc4ced1552"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Check the actual span visible from 1122 against both banks. Keep the replacement design on the related map edit."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1988 — Harlond east approach bridge hangs above its support
@@ -137,3 +137,9 @@ Havens 2026-12-27, pictures at c9760ad949 (main e741f3eda2 world, rented machine
 ## Pictures after the bake, 2026-12-28
 
 Good: from 1122 and from the river at 1375 the span and trestles rest on the banks, no floating part seen. bridge1988e, bridge1988r. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

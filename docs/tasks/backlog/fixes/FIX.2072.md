@@ -1,7 +1,7 @@
 ---
 id: "FIX.2072"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ deep_check: "landing gate"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
 landed: "985fd8b155c6 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "985fd8b155c6", "verdict": "land", "check": ["comms_window_move_smoke", "window_move_resize_smoke", "room_window_interaction_smoke"], "source": "<storage>/reviews-1227/review-comms-moves-985f.md", "held_by": ["Reviews (Antigravity)"], "answers": "985fd8b155 commits tests/comms_window_move_smoke.gd.uid and tests/tiers.txt entry (both verified on integration/client-fixes-1227 too), re-keeps clamped rect in WindowFrame.moving(), and clamps resize point to bounds_of(panel).end; rented 16/16 and joint 9/9 pass incl. room_window_interaction_smoke", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "985fd8b155c6 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2072 — The Communications window cannot be moved
@@ -84,3 +84,9 @@ Blockers / unverified: none
 - held_by: Reviews (Antigravity)
 - answers: 985fd8b155 commits tests/comms_window_move_smoke.gd.uid and tests/tiers.txt entry (both verified on integration/client-fixes-1227 too), re-keeps clamped rect in WindowFrame.moving(), and clamps resize point to bounds_of(panel).end; rented 16/16 and joint 9/9 pass incl. room_window_interaction_smoke
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

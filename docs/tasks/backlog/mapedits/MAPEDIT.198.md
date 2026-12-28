@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.198"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,8 +11,8 @@ requested_at: "2026-10-31T12:23:32Z"
 review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 108350 after a bake; corpses wait on prop:skeleton-animal-lying", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 landed: "f88dbccdc578 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture 108350 after a bake; corpses wait on prop:skeleton-animal-lying; a closing verdict (the review of 2026-12-27 by refix-reviewer-1227b says hold); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav
@@ -165,3 +165,9 @@ Re-fix 2026-12-27 (448a7147b0): a smaller heap of bones in place of 24 small kit
 ## Second fix handed over 2026-12-27
 
 Stronger hand lines are on claude/mapedit-refix-check-1227-326b7a @ fc6e825541, sent to the coordinator. Not pictured: dressing is baked. After the bake, picture it and judge; the review said do not close before that.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

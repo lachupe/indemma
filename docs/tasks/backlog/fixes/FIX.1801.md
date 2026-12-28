@@ -1,7 +1,7 @@
 ---
 id: "FIX.1801"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage C"]
 landed: "37020a7da2c9 2026-12-27"
 landed_work: "6040b17f5a3b"
 review: {"reviewer": "Codex second_slots_c", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "625ed82978d4", "verdict": "land", "check": ["test_godot_slot.py"], "source": "storage/agy-stage-c/second-slots.md after review-slots.md. Reviewed in the combined Stage C branch.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "landed": "37020a7da2c9 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 625ed82978d4)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1801 — Reap interrupted Godot commands and settle package slot records
@@ -63,3 +63,9 @@ AGY concurrency review checked against f1f09e6ed2. See storage/agy-stage-c/slot.
 - check: test_godot_slot.py
 - source: storage/agy-stage-c/second-slots.md after review-slots.md. Reviewed in the combined Stage C branch.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

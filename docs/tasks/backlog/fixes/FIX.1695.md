@@ -1,7 +1,7 @@
 ---
 id: "FIX.1695"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "map_report_smoke, overlay_provenance_smoke"
 deep_check: "landing gate"
 landed: "94e170bc65d2 2026-12-25"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ab706a2e74", "verdict": "land", "check": ["map_report_smoke", "overlay_provenance_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1695.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "94e170bc65d2 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1695 --session=NAME) \u00b7 planned: scenario \u00b7 Both smokes pass on main on the rented machine"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1695 — Two smokes are red on main: map_report_smoke counts two doubly claimed cells, overlay_provenance_smoke finds no baked looks
@@ -61,3 +61,9 @@ In work since 2026-12-25 04:25: branch fix/1695-red-smokes-1225, a worker of the
 - check: map_report_smoke, overlay_provenance_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-1695.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

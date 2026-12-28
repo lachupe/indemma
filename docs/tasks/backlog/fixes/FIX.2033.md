@@ -1,7 +1,7 @@
 ---
 id: "FIX.2033"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ implementers: ["529e8701-64c8-4a77-bb58-26253e29991f", "Dark tree at 1950", "Fix
 landed: "1a8f0b657922 2026-12-27"
 landed_work: "1a8f0b657922"
 review: {"reviewer": "independent Opus reviewer (fresh context)", "model": "opus", "day": "2026-12-27", "sha": "7119661f6332", "verdict": "land", "check": ["space_model_smoke"], "source": "storage/topics/fix-2033/review-final.md", "topic": {}, "recorded_by": "529e8701-64c8-4a77-bb58-26253e29991f", "landed": "1a8f0b657922 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 7119661f6332)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2033 — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)
@@ -71,3 +71,9 @@ Next action: land; no bake needed
 - check: space_model_smoke
 - source: storage/topics/fix-2033/review-final.md
 - recorded_by: 529e8701-64c8-4a77-bb58-26253e29991f
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

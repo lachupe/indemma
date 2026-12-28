@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1557"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -16,8 +16,8 @@ implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
 landed: "35d577867b4f 2026-12-27"
 landed_work: "35d577867b4f"
 review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["test_readings_ceilings.py"], "remaining": "picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "35d577867b4f 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised; a review of what landed (1 commit(s) with changes after the judged 95b023287f); the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1557 — Felak Mahal 22, 25: draw the giant natural cavern as natural rock, not dwarven walls and paving
@@ -98,3 +98,9 @@ The exact ceiling lines were taken back: main's FIX.1787 (from_roof) already sea
 ## Pictures before the bake 2026-12-27
 
 Taken @ 642fcf5622 without a bake: the rooms look as before (laid stone, two altars, stalactites at the old height). The readings reach the game through the baked overlay, so neither the rock, the height nor the single altar can be judged before the package's bake. The pictures prove nothing about the change. Folder: storage/ticket-shots/mapedits-1557-1227/. Repeat the four views after the bake: 25 orbit 0 0.8 36 and 20 0.15 18, 22 orbit 0 0.6 30 and 340 0.15 18.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

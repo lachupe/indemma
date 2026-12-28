@@ -1,7 +1,7 @@
 ---
 id: "FIX.584"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,9 +9,9 @@ owner: "unassigned"
 track: "Shaders track"
 landed: "ba8245b462e0 2026-12-26"
 review: {"reviewer": "independent reviewer a2d67d27d47d424d3 (read only)", "day": "2026-12-26", "sha": "ba8245b462e0", "verdict": "land", "check": ["test_road_surfaces.py", "test_land_tiles_set.py"], "source": "<storage>/topics/shaders-1221/land-painter/land-2-review-late.md", "landed": "ba8245b462e0 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.584 --session=NAME)"
 implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.584 — A dark smear along the Greenway just north of Bree 117098
@@ -84,3 +84,9 @@ road_surface.gdshaderinc:135-139 turns the stone colour of flagstone and setts r
 - check: test_road_surfaces.py, test_land_tiles_set.py
 - source: <storage>/topics/shaders-1221/land-painter/land-2-review-late.md
 - recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

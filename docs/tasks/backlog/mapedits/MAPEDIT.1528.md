@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1528"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ fast_check: "place_by_hand check and layout tests"
 deep_check: "rented run with the instance smokes"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "2dd27ccbb032 2026-12-26"
-stage: "shots"
-stage_note: "landed 2026-12-26; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The 12 rooms show as one house with gate and hedge and all five ways work"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1528 — I think this whole place could be an instance and allow the surrounding zone to be more simplier con
@@ -174,3 +174,9 @@ Correction: stating the door look `fence` alone did not draw the gate, because a
 ## The gated house leaves no side open and stands behind the gap (25 Dec 2026)
 
 Two faults found by the reviewer, both cured in bake/planes/building_fronts.py. First, beyond() gave a front for a gated way, so the side pass left 3268 south open with no fence and no posts; now it gives none for a gated way (as for a course gate) and the fence runs from the gate to both corners. Second, the gated house stood with gap 0 on the fence line and its wall filled the gate opening; a gated front now takes the course gate's gap (5.0, then 6.0 and 8.0) like a course front. Tests: one through compose (fence corner to corner, left and right runs above 0), two on the front (no side front, gap at least 5.0); all three fail on the earlier code. The rented smoke on the made-up map bakes neither side pieces nor front rows, so the posts beside the leaf and the gap are proved in these Python tests only; the real lot at [2,3] (house 12.5 by 12.5 in a lot 56 deep) is read, not baked. Other portals changed: 0 (the one stated fence look is 3268 south).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

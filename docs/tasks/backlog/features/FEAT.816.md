@@ -1,7 +1,7 @@
 ---
 id: "FEAT.816"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Replay combat, paging, reconnect and shared inventory and trade tra
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
 landed: "461ae28dc933 2026-12-27"
 review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "cdbb56c7fe61", "verdict": "land", "check": ["character_sheet_smoke", "char_sheet_info_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "461ae28dc933 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged cdbb56c7fe61, the work is 461ae28dc933) \u00b7 planned: scenario \u00b7 One eligible read updates stale visible values and fresh answers suppress duplicates"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads
@@ -72,3 +72,9 @@ User 2026-12-27 “Use info trick witk markers for us!” “And how they refres
 - check: character_sheet_smoke, char_sheet_info_smoke, test_auto_gate_contract.py
 - source: <storage>/review816/second.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

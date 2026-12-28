@@ -1,7 +1,7 @@
 ---
 id: "FIX.2098"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 landed: "211262ed92ea 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "8375167d8e51", "verdict": "land", "check": ["skill_slots_smoke", "bottom_bars_smoke"], "source": "<storage>/reviews-1227/review-fix-2098.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "211262ed92ea 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 8375167d8e51, the work is 211262ed92ea) \u00b7 planned: scenario \u00b7 Hints with the shipped slot keys read as decided, by skill_slots_smoke"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2098 — skill_slots_smoke is red: its hints expect no slot key, F1-F12 are bound
@@ -68,3 +68,9 @@ The hints are as decided, the checks were stale. FEAT.786 (ADR 0483 item 13) shi
 - check: skill_slots_smoke, bottom_bars_smoke
 - source: <storage>/reviews-1227/review-fix-2098.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

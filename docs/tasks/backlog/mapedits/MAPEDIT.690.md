@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.690"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 landed: "a10ebf993df5 2026-12-25"
 landed_work: "a10ebf993df5"
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a10ebf993d", "verdict": "land", "check": ["test_word_cliffs.py"], "remaining": "bake; pictures 5245 and 5278 south, 5555 n, 118729 w, 120472 e", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "a10ebf993df5 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: bake; pictures 5245 and 5278 south, 5555 n, 118729 w, 120472 e"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.690 — south here is NOT AN EXIT. looks very sloppy and easylly walkable
@@ -184,3 +184,9 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 - remaining: bake; pictures 5245 and 5278 south, 5555 n, 118729 w, 120472 e
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

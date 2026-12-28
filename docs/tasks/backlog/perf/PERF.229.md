@@ -1,7 +1,7 @@
 ---
 id: "PERF.229"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Performance", "Performance worker, ed1e9ec8", "ed1e9ec8-f2bc-44b
 landed: "8186c5ea6ae4 2026-12-27"
 landed_work: "8186c5ea6ae4"
 review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "8186c5ea6ae4", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "remaining": "The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes", "source": "<storage>/topics/perf-229-1227/review-landing.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "8186c5ea6ae4 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes; the measured number \u00b7 planned: measurement \u00b7 Reduce quiet and total held time against the same cold input with zero new misses, premature releases, invalid stamps or renderer errors. Report peak memory and first-frame cost."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.229 — Reduce repeated quiet waits on cold and changed shader batches without early release
@@ -85,3 +85,9 @@ Laptop 2026-12-28, main ed06893ce5, one cold pair: set 388.2 to 214.9 s, loading
 ## Note 2026-12-28
 
 Trial evaluated by PERF.298 on 2026-12-28. One Intel Mobile pair saw 388.2 to 214.9 s held, +33 MiB peak RSS, unequal free memory. Matched restart and zero DRAW requests. ADR 0576 accepts hidden Intel Mobile only. Independent review of 6623b22fb0 passed subject to gate.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

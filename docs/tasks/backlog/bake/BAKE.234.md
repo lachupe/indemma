@@ -1,15 +1,15 @@
 ---
 id: "BAKE.234"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "8821f6e77cff 2026-12-27"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.234 --session=ID"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.234 — bake/needs marks 8f/8g/8t stale for edits that cannot change bake output (run.sh, project.godot, fan_out.gd are hashed whole)
@@ -52,3 +52,9 @@ Blockers / unverified: <explicit, or none>
 ## User's proposal, 2026-12-27
 
 Split run.sh into separate launchers: a small engine launcher the bake hashes, and the player's run.sh on top, which the bake does not list. Do it with a bake, since the change itself wakes the steps.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

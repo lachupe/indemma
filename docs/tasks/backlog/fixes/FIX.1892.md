@@ -1,7 +1,7 @@
 ---
 id: "FIX.1892"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "9a7686a1-03f3-4834-8fb2-
 landed: "a34254ee7d63 2026-12-27"
 landed_work: "f69b1d5c6e0a"
 review: {"reviewer": "fresh indemma-reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "9ed1ac80c172", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_shipped.py"], "remaining": "Acceptance line 3 not met as worded: cave wall, floor and rim faces lean into built rooms at the cave's height (17 found among the rooms checked, mostly to 0.24 units, same before this change; rooms no cave passes were not all counted): count over the whole map, cure at the wall, map test. Bake 7k then 7ky, pictures of the five rooms.", "source": "reviewer hand-back 2026-12-26 on 9ed1ac80c1", "held_by": ["fresh indemma-reviewer subagent"], "topic": {}, "recorded_by": "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "landed": "a34254ee7d63 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Acceptance line 3 not met as worded: cave wall, floor and rim faces lean into built rooms at the cave's height (17 found among the rooms checked, mostly to 0.24 units, same before this change; rooms no cave passes were not all counted): count over the whole map, cure at the wall, map test. Bake 7k then 7ky, pictures of the five rooms."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1892 — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint
@@ -89,3 +89,9 @@ Merged into fix/bugfixing-laptop-1226b @ f69b1d5c6e (tree identical to 9ed1ac80c
 ## Seen after nb2 (2026-12-27)
 
 Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 60218 S and 37391 S end in the dark now, no lit rock. 116613 N is open too and shows its door; the hole above that door is FIX.1791's. Good; 123176 and 123174 end at rock because a room stands level beside them.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

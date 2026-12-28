@@ -1,7 +1,7 @@
 ---
 id: "FIX.2076"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ deep_check: "landing gate"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once", "Transcript", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "d84161c8ee35 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "c148b1890e", "verdict": "land", "check": ["tell_echo_smoke"], "source": "<storage>/reviews-1227/review-transcript.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d84161c8ee35 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged c148b1890e, the work is d84161c8ee35); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A sent tell stands once in the Transcript"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2076 — A tell you send stands twice: the typed line and `You tell ...`
@@ -58,3 +58,9 @@ Blockers / unverified: none
 - check: tell_echo_smoke
 - source: <storage>/reviews-1227/review-transcript.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

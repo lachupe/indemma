@@ -1,7 +1,7 @@
 ---
 id: "FEAT.692"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "After approval verify each family across distance, entry, reload an
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit"]
 landed: "78530520b28f 2026-12-26"
 landed_work: "3c92bd6f557f"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.692 names FEAT.690, FEAT.691, MAPEDIT.1453, FIX.793; say whose request it is with task_index.py set FEAT.692 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.692 — Retire legacy house walls by verified building coverage
@@ -88,3 +88,9 @@ Design note storage topics/feat-633/review-43/claude-1221/everywhere.md, pilot f
 ## Dependency taken from this record's own text, and user review (2026-12-25)
 
 Depends on: FEAT.690, FEAT.691
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

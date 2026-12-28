@@ -1,7 +1,7 @@
 ---
 id: "PERF.222"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "laptop cold and warm start, startup.jsonl tiles row"
 implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance", "Performance worker A", "Tile preparation after Loading (PERF.131)", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 landed: "a61ecb9f8dbd 2026-12-27"
 landed_work: "67915b5f884f"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 laptop tiles elapsed_ms lower than 252 s at the same settings, with fill_facts_wait_smoke green"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.222 — Loading: the walls' facts are made beside the fill's other stages, not after them
@@ -61,3 +61,9 @@ Blockers / unverified: the gain; the rooms stage time; thread safety beyond read
 ## Note 2026-12-27
 
 Laptop, warm, two starts each (<storage>/topics/performance-check-1226/measure-0315): tiles 296.8 / 292.4 s to 225.2 / 235.5 s, all settled 349 / 333 s to 293 / 292 s, rooms stage 43.3 / 42.5 s to 44.7 / 38.1 s. Time to Play 42.6 / 33.6 against 55.2 / 46.7 s comes from the boot stage, before changed code runs (reviewer agrees). Second review review-222b.md: LAND; changelog line corrected, same code now on perf/222-tiles-1227 @ 5c9ec5ae7bf2dd5af1dff734b1b25f32ca730281. Open from the review: cold start and machines with 6 threads or fewer not measured (low priority work gets one worker there); no test covers the line in map_window.gd that sets rooms_waiting.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

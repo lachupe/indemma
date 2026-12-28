@@ -1,7 +1,7 @@
 ---
 id: "BAKE.199"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_planes_tiles.py, tests/test_planes_keep.py, tests/test_p
 deep_check: "next bake that runs step 5"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "13ce3a38a3f7 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 the next bake makes the planes tiles and their windows in one shared pool, faster than step 5's former tiles"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.199 — Planes tiles: 3 of 12 threads at a charge of 1,700 MB, while the processes that make their windows are charged to nobody
@@ -58,3 +58,9 @@ Blockers / unverified: no bake measured; the windows' memory is not known yet
 ## After nb2256
 
 Landed with nb2256; the package log kept no pool lines. Read them from the coming bake (nb1226). Step 5 took 559 s in that full bake.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

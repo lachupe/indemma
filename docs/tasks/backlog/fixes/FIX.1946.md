@@ -1,7 +1,7 @@
 ---
 id: "FIX.1946"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,10 +9,10 @@ owner: "unassigned"
 verification: {}
 landed: "indemma-libs:dc37f2b2dab4 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:dc37f2b2dab4", "verdict": "land", "check": ["indemma-libs:TestMumeSync", "indemma-libs:TestMumeCore", "indemma-libs:TestFrontend"], "remaining": "update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses)", "source": "<storage>/reviews-1227/review-sync-1946-dc37f2b.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "indemma-libs:dc37f2b2dab4 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses); the builder's name, to know the review is independent (ticket_review.py attribute FIX.1946 --session=NAME)"
 implementers: ["Online game performance"]
 track: "Bugfixing"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1946 — Position sync: wrong terrain or an id the map lacks loses the player
@@ -91,3 +91,9 @@ Branch fix/sync-evidence-1226 @ dc37f2b2dab42f7957b921495b89fe9e417657f7 (indemm
 - remaining: update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses)
 - source: <storage>/reviews-1227/review-sync-1946-dc37f2b.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1967"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -16,8 +16,8 @@ deep_check: "landing gate"
 implementers: ["Get all, chest place, Halls of Mandos name", "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
 landed: "4d0372c54d7f 2026-12-27"
 review: {"reviewer": "indemma-reviewer (fresh subagent)", "model": "opus", "day": "2026-12-27", "sha": "632b390be843", "verdict": "land", "check": ["containers_smoke"], "source": "review of the merge of main c7a5ea6b09, 12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "landed": "4d0372c54d7f 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 632b390be843, the work is 4d0372c54d7f) \u00b7 planned: scenario \u00b7 A room's container stands at the same place on every visit"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1967 — crate or checst in a room does not remember its place
@@ -129,3 +129,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: containers_smoke
 - source: review of the merge of main c7a5ea6b09, 12-27
 - recorded_by: f2703e80-d10d-4b01-b61e-cb81c4bd91d0
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

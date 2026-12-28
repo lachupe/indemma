@@ -1,7 +1,7 @@
 ---
 id: "FIX.1911"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "ddcfd1466b58 2026-12-28"
 landed_work: "24765a6e9ab4"
 review: {"reviewer": "independent Opus reviewer (fresh, read only); its four corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "ddcfd1466b58", "verdict": "land", "check": ["side_one_drawer_smoke", "cave_way_drawn_smoke"], "remaining": "the rock on these pieces is darker than the cave around it, its own ticket", "source": "storage/bugfixing-ten-1227/review-1911.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "ddcfd1466b58 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the rock on these pieces is darker than the cave around it, its own ticket \u00b7 planned: scenario \u00b7 From the cave side at a seam, the wall beside the doorway reads as the cave's rock, not a flat smooth strip"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1911 — A cave-kit half wall beside a gate stays flat-coloured towards the cave
@@ -69,3 +69,9 @@ Second example: the gate 8137 west / 8138 east reads as a flat tan panel with an
 - remaining: the rock on these pieces is darker than the cave around it, its own ticket
 - source: storage/bugfixing-ten-1227/review-1911.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

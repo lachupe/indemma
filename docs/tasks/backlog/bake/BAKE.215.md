@@ -1,7 +1,7 @@
 ---
 id: "BAKE.215"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduc
 landed: "d175ab38db36 2026-12-27"
 landed_work: "d175ab38db36"
 review: {"reviewer": "review215", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "d175ab38db36", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py", "test_warm_read_back.py", "test_heights_step.py", "test_story_cache.py"], "measured": "Final tip live window 2,-2 fresh 34.965 CPU s to 7.993 reused. Block 1,0 0.556 to 0.109. Matched stored outputs, dependency and code records.", "remaining": "Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.", "source": "<storage>/topics/performance-laptop-1226/build345/review215.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "d175ab38db36 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost. \u00b7 planned: measurement \u00b7 On a story miss reduce repeated initial solves while preserving all ordered height outputs and each floor adjustment."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.215 — Reuse the initial room heights across matching windows of step 5h
@@ -88,3 +88,9 @@ At d175ab38db, 171 combined and 105 final focused tests passed. Arch build345/li
 ## Note 2026-12-27
 
 The live bake solved 11 initial heights and reused 22 (three passes: 11 computed and 0 reused, then twice 0 computed and 11 reused), where 33 were solved before: the acceptance count is met. Step 5h took 137.4 s against 144.4 s the night before, so the gain in wall time is small. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: identical ground bytes and peak memory not compared on this package.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

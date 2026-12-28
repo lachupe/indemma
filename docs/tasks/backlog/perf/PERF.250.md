@@ -1,7 +1,7 @@
 ---
 id: "PERF.250"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "676965594813 2026-12-27"
 landed_work: "676965594813"
 review: {"reviewer": "review250", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "676965594813", "verdict": "land", "check": ["fight_keys_smoke"], "measured": "60 flee key lookups on Arch, list 13917 us and indexed 24 us. All 256 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review250.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "676965594813 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 On the same bindings compare repeated key lookups and full-list reconstruction count. Keep display and controls identical."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.250 — Resolve the target bar aim and flee key once without rebuilding the bindings list
@@ -63,3 +63,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Online laptop effect unmeasured.
 - source: <storage>/topics/runtime-review-1227/review250.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1960"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -17,8 +17,8 @@ implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
 landed: "e3f2c1040653 2026-12-27"
 landed_work: "4f5011bc0bbc"
 review: {"reviewer": "Opus subagent (indemma-reviewer)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4f5011bc0bbc", "verdict": "land", "check": ["riding_smoke"], "source": "subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b", "topic": {}, "recorded_by": "bd34376f-9138-4d59-857f-67178cc28fe1", "landed": "e3f2c1040653 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1960 — backriding is not shown
@@ -159,3 +159,9 @@ Outcome / batch / undo / visual acceptance: pending.
 The user, in game (request 059c22ac01447ee19654ad64e7a25260, room 87): "i am backriding, but it is not shown". The lines
 there read "Kwarin and you leave west riding a mountain mule." The fix waits to land on
 `claude/feat-riding-posture-1551-1553-94ad54`. Picture: `<keep>/finds/request-pictures/059c22ac01447ee19654ad64e7a25260.webp`.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

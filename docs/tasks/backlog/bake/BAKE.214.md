@@ -1,7 +1,7 @@
 ---
 id: "BAKE.214"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate on the rented machine"
 implementers: ["Bake", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "e4b57320c82d 2026-12-26"
 landed_work: "e4b57320c82d"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.214 — Sandbox tests go red on a machine that forbids namespaces
@@ -73,3 +73,9 @@ fix/bake-214-1226 @ f2c1a0c2fd delivered to af654083 after HOLD fixes (exit 76 s
 ## Note 2026-12-26
 
 Fixes at f2c1a0c2fd read: sandbox skips have their own exit code 76 and record field, ordinary whole skips land again, one probe, the board hears partial. Rented gate PARTIAL as intended. Still needs a full gate on arch, after package nb1226.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

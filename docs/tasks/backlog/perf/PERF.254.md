@@ -1,7 +1,7 @@
 ---
 id: "PERF.254"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Performance", "ed1e9ec8-
 landed: "86f51eb9d80a 2026-12-27"
 landed_work: "574ffc95aa27"
 review: {"reviewer": "Independent Claude Opus 48a96c49", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "5df8fd081f", "verdict": "land", "check": ["test_shader_inputs.py"], "measured": "50 unnecessary include edges removed. tuft_sink affected shader rows 128 to 2, rock_held 229 to 91, no missed active dependencies across three renderer families.", "remaining": "Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226.", "source": "storage/perf/shader-resume-1227/includes-resolution.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "86f51eb9d80a 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226. \u00b7 planned: measurement \u00b7 Editing tuft_sink invalidates only actual consumers, without missed active edits, report held counts and start times"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.254 — Limit shader update invalidation to the includes a variant uses
@@ -60,3 +60,9 @@ Performance reports serial A/B/C pass on 50ca7aceb0, storage/topics/performance-
 ## Note 2026-12-27
 
 Landed in c7a5ea6b09. Holding all 479 final rows constant and walking dependencies before (27155dae67) vs after, tuft_sink reaches 132 to 2 rows, rock_held 233 to 91. Live single-include held count and elapsed time remain unverified.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

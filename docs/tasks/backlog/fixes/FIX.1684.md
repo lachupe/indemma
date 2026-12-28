@@ -1,7 +1,7 @@
 ---
 id: "FIX.1684"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "the next laptop session: no mural in models_late, no disk wait in t
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
 landed: "c6b529dd6b9f 2026-12-25"
 landed_work: "c6b529dd6b9f"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 After Loading, drawing a cave or a mural on rock reads no picture from disk"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1684 — Mural rock pictures are read after the Loading step: missing from the preload list
@@ -54,3 +54,9 @@ Blockers / unverified: that this read was the freeze. Cost, by the reviewer's re
 ## Independent review 2026-12-25 · 1c505d1265 · fresh Sonnet reviewer
 
 Verdict LAND, no must-fix; by reading, notes in `<storage>/perf/bree-1225/review-1684.md`. Follow-ups, pictures no list names that are first read in play: way_material.gd:75 (scree), world_terrain.gd:278 (LandTable.GROUND_MAPS), room_ceiling.gd:955, room_trees.gd:66-67, cave_formations.gd:199, town_kit.gd:178. The murals are read on the Compatibility renderer too, which never draws them on rock.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

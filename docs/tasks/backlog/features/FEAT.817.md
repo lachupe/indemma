@@ -1,7 +1,7 @@
 ---
 id: "FEAT.817"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Replay idle, gift, theft, drag burst, busy gate, late reply, trade 
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
 landed: "461ae28dc933 2026-12-27"
 review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "787d32c46b03", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "461ae28dc933 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 787d32c46b03, the work is 461ae28dc933) \u00b7 planned: scenario \u00b7 Only needed reads go out and stale replies cannot validate an item action"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests
@@ -73,3 +73,9 @@ User 2026-12-27 “Carried inventory periodic poll” “Make it 5” and “Giv
 - check: inventory_smoke, char_items_smoke
 - source: <storage>/feat817-second/review.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

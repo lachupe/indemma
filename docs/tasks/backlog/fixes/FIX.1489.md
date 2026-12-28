@@ -1,7 +1,7 @@
 ---
 id: "FIX.1489"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "shader_compile_smoke, foliage_clear_rules_smoke, closer_sight_smoke
 deep_check: "pictures of 8778 before and after, and GPU time of the palette shaders"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "4a317362f8c0 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1489 — Trunks, walls and props open in front of the figure as a grid of dots
@@ -52,3 +52,9 @@ Capture rooms: 8778
 ## Note 2026-12-24
 
 Branch fix/1489-refix-1224 @ e1039bb87d, pushed, not handed over for landing (no gate record). Changed: sight_cleared(), the house opening (palette_both, bayer4 removed) and the cave shell's cut use the crowns' leaves_out(), moved to palette.gdshaderinc; no 4x4 pattern left in them. Unrun: everything - shader compile, shader_compile_smoke, foliage_clear_rules_smoke, closer_sight_smoke, landscape_view_rules_smoke, gate, pictures of 8778 at 100 and 75 percent, GPU time. To look at: share left out at cone edges is only approximately as before; 0.3 m gap size on walls and trunks; cost of the noise on every palette shader. Likely merge contact: fix/1247 (palette_canopy), fix/1445 and fix/1251 (cave_shell_top). The record's next action said to build when the Bree plan allows; built on the coordinator's assignment.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

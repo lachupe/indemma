@@ -1,15 +1,15 @@
 ---
 id: "FIX.1018"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "4a317362f8c0 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1018 — Click-only process starts go through one posix_spawn helper (no fork of the whole game)
@@ -81,3 +81,9 @@ The user, 2026-12-24: "We should not open a folder at all, i think. Which one is
 ## Built 2026-12-24
 
 fix/1018-refix-1224@cfb4e0830d, pushed, not handed over. PathTeller (src/runtime/core/path_teller.gd) shows and copies the path in all five places; Demo studio menu entry and demo_entry.gd gone (./demo.sh starts it); main_thread_waits_smoke allows only the launcher; tests and docs adjusted. Unrun: everything (Godot, tests, import, gate). path_teller.gd.uid was written by hand in Godot's format because no import could run: check an import keeps it. By hand still: paste after each of the five places, and see that the Info tab, the Sounds page line, the import status line and the Keys note show the path.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

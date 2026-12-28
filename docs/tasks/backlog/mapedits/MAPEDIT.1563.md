@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1563"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -16,8 +16,8 @@ deep_check: "fresh review, and the stored camera view after the bake"
 implementers: ["Grey Havens and Harlond map edits", "Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
 landed: "ed95a4c6c333 2026-12-28"
 landed_work: "7adc4ced1552"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1563 — This room, rooms west, room south are all legendhome
@@ -152,3 +152,9 @@ The west way of 1694 is a wooden gate in the hedge to the legend home, the old g
 ## Note 2026-12-28
 
 Legend home at 1694 works in the pictures of main deb2541994, but a house wall stands close behind the gate. LEFT: the user's look, asked on 12-28, no answer yet. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

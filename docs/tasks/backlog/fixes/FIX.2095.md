@@ -1,7 +1,7 @@
 ---
 id: "FIX.2095"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "combined client landing gate"
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Codex"]
 landed: "461ae28dc933 2026-12-27"
 review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "2763b6a8bd5d", "verdict": "land", "check": ["character_sheet_smoke", "quiet_read_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "461ae28dc933 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 2763b6a8bd5d, the work is 461ae28dc933); camera unclear: the text of FIX.2095 names FIX.2091; say whose request it is with task_index.py set FIX.2095 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A closed sheet refreshes stale avatar counts through marked info at ten-second intervals or slower. No automated read in combat, after five idle minutes or on legacy cores. Failed background reads wait sixty seconds."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2095 — Refresh stale avatar vitals with quiet marked info
@@ -63,3 +63,9 @@ User “Ok, i observed stale hp in avatar window and the same actually got my gr
 - check: character_sheet_smoke, quiet_read_smoke
 - source: <storage>/readings/indemma-info/secondclient.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

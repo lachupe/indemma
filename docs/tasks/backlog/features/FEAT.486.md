@@ -1,15 +1,15 @@
 ---
 id: "FEAT.486"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "gameplay/tracking"
 renamed_from: []
 owner: "unassigned"
 landed: "ac2c163d7d86 2026-12-27"
 review: {"reviewer": "indemma-reviewer (f84697ff-0f8e-4692-bebf-73d8929686c7)", "model": "inherit", "day": "2026-12-27", "sha": "ac2c163d7d", "verdict": "land", "check": ["track_state_smoke", "pk_switch_smoke", "keeper_card_smoke", "thing_card_smoke", "wave4_dialogs_smoke", "scripts_compile_smoke", "architecture_smoke"], "source": "storage/small-fixes-1225/review-486-client.md", "topic": {}, "recorded_by": "unregistered", "landed": "ac2c163d7d86 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FEAT.486 --session=NAME)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.486 — Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD
@@ -172,3 +172,9 @@ No track package is in session/protocol.gd, so the MMapper reader and its packag
 - check: track_state_smoke, pk_switch_smoke, keeper_card_smoke, thing_card_smoke, wave4_dialogs_smoke, scripts_compile_smoke, architecture_smoke
 - source: storage/small-fixes-1225/review-486-client.md
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1579"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 landed: "065f082920a7 2026-12-28"
 landed_work: "a692b7dac840"
 review: {"reviewer": "Codex streetreview", "model": "Codex", "day": "2026-12-28", "sha": "94aa2675deed", "verdict": "land", "check": ["test_hand_exits_meet.py", "test_havens_open_walls.py", "test_havens_quays.py"], "remaining": "Check applied child shop placement against reviewed geometry. Confirm views after shared bake.", "source": "Two static layout reviews in storage/readings/havens1579/review.md and second.md", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "065f082920a7 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check applied child shop placement against reviewed geometry. Confirm views after shared bake.; a review of what landed (3 commit(s) with changes after the judged 94aa2675deed)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1579 — Grey Havens street widths, building layout and special place study
@@ -68,3 +68,9 @@ Applied 28 plots and 21 street profiles. All 63 centres and sizes matched, inclu
 ## Note 2026-12-28
 
 Reviewed 12 eye-level views on landed a3dc2e22ee, knowledge study/havens-streets-1228 studies/grey-havens-2026-12-28/street-review/index.html. All 28 baked plots match. Well Passage still wider than an arm span, Crab Alley lacks opposite windows, Valinor spiral stair appears disconnected from tower in view 1643 towards 1642. Shaded Lane roots intrude. Central Street and Forlond forecourt fit. No movement test. Props remain deferred.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

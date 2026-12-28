@@ -1,7 +1,7 @@
 ---
 id: "FIX.1919"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "7b7655312a93 2026-12-27"
 landed_work: "6ede0de0ab97"
 review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "31537ff5a1b5", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)", "source": "subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b", "landed": "7b7655312a93 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053) \u00b7 planned: measurement \u00b7 items with n over 1 that place one piece are 0 or named"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls
@@ -90,3 +90,9 @@ Judged tip de7f2b8c51f0579ac63eb19151e873b3582f1e99 (supersedes 7b7655312a): 171
 ## Note 2026-12-27
 
 Judged tip 31537ff5a1b5eccd2246d9af941f8a3dd6c8dc5d, supersedes the de7f2b8c51 note: that tip was held because the copies took floor first and 35 pieces of main went missing (hearths, chairs, rubble); 402 was a wrong net figure. Now further pieces are built last. Every kind, 277 rooms against main: 1438 to 1862, 424 added in 181 room and kind pairs, none lost or moved. New test red on the held code; gate --landing --no-cache passed; review LAND.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

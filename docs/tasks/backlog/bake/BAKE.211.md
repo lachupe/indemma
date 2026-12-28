@@ -1,7 +1,7 @@
 ---
 id: "BAKE.211"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduc
 landed: "de424ffb129e 2026-12-27"
 landed_work: "3c1ff469adc0"
 review: {"reviewer": "reviewland", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "3c1ff469adc0", "verdict": "land", "check": ["test_constraint_pieces.py", "test_planes_tiles.py", "test_planes_keep.py", "test_planes_tile_keys.py"], "measured": "193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.", "remaining": "Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review211.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "de424ffb129e 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory. \u00b7 planned: measurement \u00b7 Less time and fewer bytes per land window with identical plane and surface output"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.211 — Prepare only the surface constraints the planes windows consume in step 5
@@ -108,3 +108,9 @@ At de424ffb12, Arch input af0d8d0028b4e3a7 and 20,956 planes (91fc995374e654e1).
 ## Note 2026-12-27
 
 Step 5 with everything redone for code: 470.8 s against 557.2 s the night before. The planes' windows ran on 3 workers in 55.1 s, a worker's peak 569 MB. A later pass with one changed file took 360.0 s, one with all 193 tiles pasted 253.9 s. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: identical bytes and the bytes sent per window were not compared on this package.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1916"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "a51690ca1f99 2026-12-28"
 landed_work: "70cbfd784cc6"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "4641 and 101109 south, after FIX.1922", "source": "bugfix-1226/landed-five-review.md", "landed": "a51690ca1f99 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 4641 and 101109 south, after FIX.1922 \u00b7 planned: measurement \u00b7 wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1916 — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)
@@ -104,3 +104,9 @@ Picture n113256 beside the one before (1909-pics6): the strip of sky beside the 
 - remaining: 4641 and 101109 south, after FIX.1922
 - source: bugfix-1226/landed-five-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

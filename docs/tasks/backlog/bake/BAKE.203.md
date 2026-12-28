@@ -1,7 +1,7 @@
 ---
 id: "BAKE.203"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "whole map compared (done 2026-12-25); next bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "0af353c3a44e 2026-12-26"
 landed_work: "0af353c3a44e"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 7y and 8y print the same verdicts and take about a third of their time in the next bake"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.203 — The verify steps of the land and the pieces take 41 and 28 seconds, mostly on one core
@@ -70,3 +70,9 @@ d647ffed7f5f1ea2f3592325a9e48401f1b52b67: the five points of the review are fixe
 Whole map against the base 5369099a27, on a copy of the landing store and the landing world: every verdict line of 7y (34 checks) and 8y (7 checks) equal with 1 and 4 workers; a second 7y run reuses all 34.
 7y with every check run again: 30 s with 1 worker, 14 s with 4 (one run each, a rental helper beside it; whole process). The base was not timed in this set, its verdicts were kept.
 Tests OK: test_verify_pieces 35, test_pits_reach 8, test_file_sizes 7, test_bake_recipe 38, test_bake_import_contracts 60; ruff nothing new. No gate, no bake. Wakes step 5 once (bake/land/pits.py).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

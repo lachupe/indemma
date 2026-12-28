@@ -1,7 +1,7 @@
 ---
 id: "FIX.2102"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "landing gate"
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 landed: "0f058cc62adf 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "2f496a981f06", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Non-blocking nit: blank row codes += row.replace(\" \",\"\").replace(\"\\t\",\"\") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result", "source": "<storage>/reviews-1227/review-fix-2102.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "0f058cc62adf 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Non-blocking nit: blank row codes += row.replace(\" \",\"\").replace(\"\\t\",\"\") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result; a review of what landed (it judged 2f496a981f06, the work is 0f058cc62adf); camera unclear: the text of FIX.2102 names FIX.1968; say whose request it is with task_index.py set FIX.2102 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 track: "Bugfixing"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2102 — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log
@@ -60,3 +60,9 @@ Built, not tested: fix/comms-one-line-1227b @ 2f496a981f (one commit on integrat
 - remaining: Non-blocking nit: blank row codes += row.replace(" ","").replace("\t","") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result
 - source: <storage>/reviews-1227/review-fix-2102.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

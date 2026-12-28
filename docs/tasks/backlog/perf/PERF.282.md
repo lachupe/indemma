@@ -1,7 +1,7 @@
 ---
 id: "PERF.282"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "recorded walk through both readers; cold and warm load time, peak a
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 landed: "f76a9d015044 2026-12-27"
 landed_work: "ce16b5b18161"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: scenario \u00b7 Same candidates, order, confidence and decisions on identical recorded packets through both readers"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.282 — Bake the position sync map and avoid the second full room JSON load
@@ -56,3 +56,9 @@ Laptop performance confirms the current LinkThread._load_sync reports only succe
 ## Improvement topic
 
 Arch handover requested by the user on 27 December. Start with PERF.282 sync JSON and fuzzy lookup counts. The related work covers PERF.283 packed map startup, PERF.284 keyed room features, PERF.285 secret approaches, PERF.286 profile knowledge and PERF.287 row cache contention. Pick up each ticket through the board. Laptop Performance can read new trace counters. Performance neighbours retains PERF.238 prop demand and PERF.280 dressing.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

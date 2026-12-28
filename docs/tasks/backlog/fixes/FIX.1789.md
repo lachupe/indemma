@@ -1,7 +1,7 @@
 ---
 id: "FIX.1789"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -14,8 +14,8 @@ deep_check: "whole-map count of such banks, before and after"
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "988ee8eceeeb 2026-12-27"
 review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "988ee8eceeeb", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "landed": "988ee8eceeeb 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264 \u00b7 planned: scenario \u00b7 No closed water bank stands over ground behind it that lies under its water"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
@@ -103,3 +103,9 @@ Confirmed by the user, 2026-12-26: "Keep 41.0", after being told that the tower 
 - remaining: after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264
 - source: the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece
 - recorded_by: 94d0fc3b-99c8-4447-9ed6-97f2287e419d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

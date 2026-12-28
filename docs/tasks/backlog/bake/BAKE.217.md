@@ -1,7 +1,7 @@
 ---
 id: "BAKE.217"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduc
 landed: "c29fd2658105 2026-12-27"
 landed_work: "c29fd2658105"
 review: {"reviewer": "review217", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "c29fd2658105", "verdict": "land", "check": ["test_edges_land_if.py", "test_edges_per_room.py", "test_transform_edges.py", "test_transform_edge_land.py"], "measured": "1280 post-150 real records 6.611 to 6.322 CPU s. Independent sample of land entries 1.986 to 1.777 CPU s. 6970 pieces and 814 choices matched.", "remaining": "Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.", "source": "<storage>/topics/performance-laptop-1226/build345/review217.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "c29fd2658105 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks. \u00b7 planned: measurement \u00b7 Reduce measured edge time on representative inputs while preserving the ordered alternatives, all reads and resulting sides."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.217 — Measure and remove repeated land alternatives within one edge after BAKE.150
@@ -77,3 +77,9 @@ At c29fd26581, 189 branch tests and 54 with the pending BAKE.150 edge changes pa
 ## Note 2026-12-27
 
 Step 3 redone for code: 101.2 s against 234.0 s the night before; the edges' pool 63.1 s on 4 workers, a worker's peak 894 MB. Step 6e: 23.8 s against 29.9 s. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: which part of the gain is this ticket's, and identical output, were not separated on this package.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1965"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -17,8 +17,8 @@ implementers: ["740882d6-588e-4702-9566-9050322204ac", "Doors: sticking out, fli
 landed: "320992284236 2026-12-27"
 landed_work: "5359d801aba3"
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "5359d801aba3", "verdict": "land", "check": ["door_both_sides_smoke"], "remaining": "Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges)", "source": "reviewer subagent's hand-back message to the coordinator, FIX.1965 re-review at 5359d801ab", "topic": {}, "recorded_by": "740882d6-588e-4702-9566-9050322204ac", "landed": "320992284236 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The reported north door is drawn right in the room"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1965 — the door north is no highlighted
@@ -150,3 +150,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges)
 - source: reviewer subagent's hand-back message to the coordinator, FIX.1965 re-review at 5359d801ab
 - recorded_by: 740882d6-588e-4702-9566-9050322204ac
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.742"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e
 landed: "2f210c99424a 2026-12-28"
 landed_work: "291312e8e367"
 review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_edges_records.py"], "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "landed": "2f210c99424a 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 9b8c5f559c)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.742 — same thing with the stair E U
@@ -112,3 +112,9 @@ Looked into today; it waits on FEAT.272 (ways up and down drawn from the words).
 - check: test_edges_records.py
 - source: Opus re-review at 9b8c5f559c, 2026-12-27
 - recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

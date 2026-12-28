@@ -1,7 +1,7 @@
 ---
 id: "PERF.232"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-
 landed: "6c1427375b08 2026-12-27"
 landed_work: "67915b5f884f"
 review: {"reviewer": "Independent review session PERF.232", "model": "Claude Opus 5.6", "day": "2026-12-26", "sha": "d399e7769847", "verdict": "land", "check": ["baked_layout_smoke", "test_baked_layout_pieces.py"], "measured": "All-sides lookup over 30,057 rooms, median of 3 on arch: 882 ms geometry, 136 ms packed; 0 of 120,228 ordered sides different (beside_probe, projected layout)", "remaining": "After the package bake: beside_probe without --layout must give 0 different, plus baked_layout_smoke and the packed-world map smokes. Startup and walking effect not measured.", "source": "storage/topics/performance-check-1226/review-232.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "6c1427375b08 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: After the package bake: beside_probe without --layout must give 0 different, plus baked_layout_smoke and the packed-world map smokes. Startup and walking effect not measured.; a review of what landed (1 commit(s) with changes after the judged d399e7769847) \u00b7 planned: measurement \u00b7 All four ordered lists per laid-out room match geometry including multiple neighbours and edits. Measure time, retained memory and packed size against existing beside."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.232 — Keep ordered direct room neighbours by side in the baked layout
@@ -74,3 +74,9 @@ minimap_smoke and props_smoke on main 28ba318a07: minimap_smoke passes, props_sm
 ## Note 2026-12-27
 
 On the landed bake, main da3e28cd31, rented machine: tools/beside_probe.gd 15 checks, 0 failures; 120,228 room sides compared, 0 different. Reading all sides: geometry 1.22-1.35 s, packed 0.17-0.21 s. baked_layout_smoke and minimap_smoke pass on the same commit. Results: arch storage/rented/results/main-1227-213239-417470 and main-1227-212607-206967.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

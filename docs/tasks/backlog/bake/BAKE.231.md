@@ -1,7 +1,7 @@
 ---
 id: "BAKE.231"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "a full and a partial pack on a kept store, old against new"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "5587ebae2c12 2026-12-27"
 landed_work: "5587ebae2c12"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 every packed tile equal before and after; seconds, processor seconds and memory of step 8tp"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.231 — Room tiles packed one after another on one core: 113 seconds of the bake of 27 December, and nearly half come out the same
@@ -58,3 +58,9 @@ Delivered perf/bake-231-1227 @ 5587ebae2c (off perf/bake-184-1227 @ 8ca388a140).
 ## Measured in the bake 2026-12-27
 
 Step 8tp in real bakes on arch, nb2 (02:48) against nb3 (15:06): 113 s to 12 s, 3104 and 3099 tiles redone. The pool ran 12 workers.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

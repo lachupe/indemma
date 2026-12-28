@@ -1,7 +1,7 @@
 ---
 id: "FIX.2168"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "look-278/part.sh numbers run on Full, quiet and with memory short"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
 landed: "2899c5cc3bfa 2026-12-28"
 landed_work: "45819ec600b8"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 Full, scrub 120909, memory short: no texture swap over 20 ms"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2168 — Swapping in a sharp texture holds one frame 250-480 ms when the machine is short of memory: its picture data is read back from swap on the main thread
@@ -61,3 +61,9 @@ Final version of PERF.278 (f58c89ab81) on Full, arch at load 12-14 with about 15
 ## Rendered evidence
 
 Rendered c7de62bf6f Mobile 1280x800, storage/rented/results/perf-shared-start-1228-1228-124949-3696379. Simulated 16 GiB texture budget and 2.5 GiB available, launcher Auto skip of whole preparation, 435/3102 tiles prepared. Minimum/Laptop/Full peaks 1791/1807/2392 MiB Godot, RSS 12173/12297/14353 MiB, skipped 924953984/851643456/0 bytes. Medium 2048 in two frames and zero model reads after Play for all three. Peak replacement 711/705/1009 us by character check, 4/5 late settles, no frame >250ms during tour. Not an Intel test. No real swap so physical pressure verdict remains open. Merged release worker safety 084584f5c2 after this run. Independent reviews review302.md and review302high.md in storage/topics/gpu-buffers-1227, corrected test key and comments.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

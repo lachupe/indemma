@@ -1,7 +1,7 @@
 ---
 id: "FIX.1251"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "
 landed: "b481c94467dd 2026-12-25"
 landed_work: "eab1fa2129a8"
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "eab1fa2129a8", "verdict": "land", "check": ["tile_store_smoke"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "origin/main merged; branch const renamed CAVE_TOP_SHADER, no duplicate; fades() and cuts() keep SCAN_SHADER and the cave top; stone arrays have one owner (RockMass), CaveShellDraw.pictures() reads it", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "b481c94467dd 2026-12-25"}
-stage: "shots"
-stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
@@ -119,3 +119,9 @@ Rework 2026-12-24, branch fix/1251-refix-1224 @ 8f568dc854. Cause (read from cod
 - held_by: indemma-reviewer-1225
 - answers: origin/main merged; branch const renamed CAVE_TOP_SHADER, no duplicate; fades() and cuts() keep SCAN_SHADER and the cave top; stone arrays have one owner (RockMass), CaveShellDraw.pictures() reads it
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

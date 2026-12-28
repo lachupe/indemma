@@ -1,7 +1,7 @@
 ---
 id: "FEAT.848"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "bake, then pictures of 580 581 582"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "1351a7c2f521 2026-12-28"
 landed_work: "2261e46e5950"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 581 and 582 share wooden walls, plank floor and timber roof, read elven; the outer door follows 580's words or the ticket says what is missing"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.848 — The elven shepherdess' cabin (581, 582): one wooden inside to match the log cabin outside
@@ -55,3 +55,9 @@ Findings: <storage>/topics/feat-848/.
 ## Built and reviewed, 2026-12-28 (House kit worker)
 
 Branch feat/shepherdess-cabin-581-1228 @ 765048877f, pushed; not baked, no picture. 581 and 582 get log walls, plank floor, timber roof, both elven, by hand materials rows (spec feat848-shepherdess-cabin). Logs, not boards, because the cabin's outer model is a log house; the room texts say only cabin. Review 1 (Sonnet): hold until tested, <storage>/topics/feat-848/review-1.md. Answers: its worry that implied walls might not reach every face does not apply, that rule (kit_face.note_own) is for kits with a separate inside version and a log room has none; the real baked layout gives logs to both rooms and changes no other room (wall_groups.txt beside it). The builder ran place_by_hand's apply with its Godot guard stubbed; the real guard is queued on the rented machine and must pass before hand-over. Left out: the green door with a tiny window of 580's words. Outer homes have one fixed oak leaf: missing are a door-colour field in tools/house_lab/homes.py and a leaf part with a small window. For the pictures: the inner side of 581's hidden door turns from the elven leaf to a plain one, 581's big glass window was never drawn, and roof, ceiling and corners of the log rooms.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

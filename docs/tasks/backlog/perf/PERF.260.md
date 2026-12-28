@@ -1,7 +1,7 @@
 ---
 id: "PERF.260"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "15abd63abb0c 2026-12-27"
 landed_work: "5b51a213d27b"
 review: {"reviewer": "review260", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "5b51a213d27b", "verdict": "land", "check": ["crowd_smoke"], "measured": "1452 crowd floor candidate checks on Arch, single 6535 us and prepared 4857 us. Candidate membership, measured floors and fresh placement passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review260.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "15abd63abb0c 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Compare identical floor candidates and durations with fresh and reused door lists and transforms."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.260 — Prepare crowd floor checks once per candidate pass
@@ -62,3 +62,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Online laptop effect unmeasured.
 - source: <storage>/topics/runtime-review-1227/review260.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

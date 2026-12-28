@@ -1,15 +1,15 @@
 ---
 id: "FIX.383"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "d869c508-761f-535d-9205-e0d6efccbc04", "fixer FIX.383"]
 landed: "4a317362f8c0 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.383 — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)
@@ -69,3 +69,9 @@ fix/383-refix-1224 @ 69b47257b1 (pushed, not gated, not landed). redhorn_pass_sm
 - check: redhorn_pass_smoke
 - source: storage/verify-queue/reviews-1225.md
 - recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

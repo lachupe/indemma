@@ -1,7 +1,7 @@
 ---
 id: "FEAT.839"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tools/py_tests.sh on all tests/test_status*.py"
 implementers: ["170d0d0e-2678-44f3-bfb9-90375a0f4328", "Board packages"]
 landed: "d42aa15683c5 2026-12-27"
 landed_work: "d42aa15683c5"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The live board shows one row per joined package with its hand-overs inside, and no hand-over whose work is on main"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.839 — The status board shows a joined package as one row with its members, and drops hand-overs already on main
@@ -46,3 +46,9 @@ A joining branch is one named `integration/` or `prep/` with commits in the last
 Commit: d598234bad97 on fix/board-packages-1227
 Validation: 32 Python modules passed on the test machine at that commit (status, landing kind, facts owners, file sizes, ruff, hand-over check).
 Next action: independent review, landing gate, then restart the board service after the landing.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

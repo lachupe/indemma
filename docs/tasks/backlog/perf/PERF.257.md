@@ -1,7 +1,7 @@
 ---
 id: "PERF.257"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "82cd15e08d16 2026-12-27"
 landed_work: "82cd15e08d16"
 review: {"reviewer": "review257", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "82cd15e08d16", "verdict": "land", "check": ["containers_smoke"], "measured": "Over 120 frames each, unlisted 0 refreshes, unmatched 0 and lost view 1. Previously 120 by control flow per case. Empty and fixture footprint scans 0. All 152 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review257.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "82cd15e08d16 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Measure work before and after the change with identical outputs and no stale state."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.257 — Avoid repeated container refreshes and unused placement scans
@@ -62,3 +62,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Online laptop effect unmeasured.
 - source: <storage>/topics/runtime-review-1227/review257.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

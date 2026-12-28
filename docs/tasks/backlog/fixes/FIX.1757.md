@@ -1,7 +1,7 @@
 ---
 id: "FIX.1757"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "pictures of 14094 and 117802 from above after the bake"
 implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "a807a710be9a 2026-12-27"
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "14946d5e7481", "verdict": "land", "check": ["test_auto_display.py"], "remaining": "after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step", "source": "independent review 2026-12-26 of the follow-up on fix/bugfixing-laptop-1226d", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "a807a710be9a 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
@@ -100,3 +100,9 @@ Follow-up 14946d5e74 on fix/bugfixing-laptop-1226d: the centring ran only for au
 ## Seen after nb2 (2026-12-27)
 
 Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. From above: 14094's village has its gate on the way, 117802's camp opens to the west onto its room, 115027 E looks between the two houses. Good.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

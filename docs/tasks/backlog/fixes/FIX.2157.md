@@ -1,7 +1,7 @@
 ---
 id: "FIX.2157"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "541641d3986b 2026-12-28"
 landed_work: "541641d3986b"
 review: {"reviewer": "reviewtree", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "541641d3986b", "verdict": "land", "check": ["dressing_rows_smoke", "feature_dressing_smoke"], "remaining": "Rerun feature_dressing_smoke on regenerated room tiles before closing.", "source": "storage/topics/alpha-checks-1228/review2157.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "541641d3986b 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Rerun feature_dressing_smoke on regenerated room tiles before closing. \u00b7 planned: scenario \u00b7 The 10353 tree and other sampled trees fit their declared classes after decoding. Preserve the authored class limits and unrelated decorations."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2157 — Lone tree in 10353 exceeds its height class in feature_dressing_smoke
@@ -67,3 +67,9 @@ Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/
 - remaining: Rerun feature_dressing_smoke on regenerated room tiles before closing.
 - source: storage/topics/alpha-checks-1228/review2157.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

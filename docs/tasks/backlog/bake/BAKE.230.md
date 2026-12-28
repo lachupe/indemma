@@ -1,7 +1,7 @@
 ---
 id: "BAKE.230"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Replay of the real map's banks and docks"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "2161abc464ae 2026-12-27"
 landed_work: "2161abc464ae"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 Seconds and box sizes on the real map, equal heights if changed"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.230 — Step 5 may work out docks' banks and the land near water over a box as wide as the map
@@ -57,3 +57,9 @@ Delivered perf/bake-230-1227 @ 4098e479fb (off origin/perf/bake-164-1227 @ 1e405
 ## Note 2026-12-27
 
 Follow-up (perf/bake-230-1227 @ 2161abc464): extracted water_verdict.tile_sheet(lab, model, sheets=None) and called it from both sheet_bands() and dock_root._sheet_box(). Verified: ruff clean (0 new); all 16 water_verdict/test_banks Python modules passed on arch; sheet_bands parity (d2ee2b0bb4efc7fa b130a6f28d002984 == old) and decks_stage parity (b1bbdfe9f877d1a0 0ae57132720e3b5a 5, wall 4.3s / CPU 4.1s) byte-for-byte identical; rented landing gate on vast-9950x PASSED in 26s (35/35 Python, gate record on arch).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

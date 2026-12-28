@@ -1,7 +1,7 @@
 ---
 id: "PERF.251"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "c7fdde914b33 2026-12-27"
 landed_work: "c7fdde914b33"
 review: {"reviewer": "review251", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "c7fdde914b33", "verdict": "land", "check": ["exact_target_smoke", "room_card_smoke"], "measured": "Mean us per list over 16 runs on Arch, single vs batch by occupancy. 1 person 19.5 vs 20.2, 8 people 562.5 vs 103.7, 24 people 2999.4 vs 192.2. Same targets and entries.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review251.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "c7fdde914b33 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Check exact ordered target parity and total preparation cost across small and crowded rooms."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.251 — Build exact person targets once per room list, in room order
@@ -62,3 +62,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Online laptop effect unmeasured.
 - source: <storage>/topics/runtime-review-1227/review251.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1685"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ verification: {}
 requests: ["e8986ee3e6ebad9677b2d2dc78442b82"]
 track: "House kit"
 landed: "cb74d7fc4874 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute FIX.1685 --session=ID"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1685 — 93651 Inside a Small Stone Building: terrain draws through the floor
@@ -57,3 +57,8 @@ Blockers / unverified: the dark triangle at the south wall foot; grass tufts thr
 - the user: "terrain is drawing through the ground"
 - picture: `<keep>/finds/request-pictures/MAPEDIT.1534.webp`
 
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

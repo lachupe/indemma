@@ -1,7 +1,7 @@
 ---
 id: "FIX.2158"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Landing gate and pictures of 1585 1587 1590 581 582 and other peopl
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "b597d039ab34 2026-12-28"
 landed_work: "20b655e03af1"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2158 names FEAT.842; say whose request it is with task_index.py set FIX.2158 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2158 — Elven tents (1585-1588, 1590) and the shepherdess' log cabin (581, 582) get grey slate roofs: cloth and thatch instead
@@ -80,3 +80,9 @@ Handed over to Bake 2026-12-28: fix/2158-tent-roofs-1228 @ 0735e9644c, after nb5
 ## Note 2026-12-28
 
 Landing gate PASSED at b2fca0e28d (merged with main a3dc2e22ee), handed to the coordinator 2026-12-28, no bake.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

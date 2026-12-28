@@ -1,7 +1,7 @@
 ---
 id: "FIX.1721"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test at 1280x720"
 landed: "a2b0f847dc55 2026-12-25"
 review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "a2b0f847dc", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent a70686dce19f2f683", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8", "landed": "a2b0f847dc55 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1721 --session=NAME)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1721 — At 1280x720 a long message on the line above the bottom bars is drawn over the Log
@@ -63,3 +63,9 @@ Blockers / unverified: <explicit, or none>
 - check: bottom_bars_smoke
 - source: subagent a70686dce19f2f683
 - recorded_by: d53a0e84-eb9a-5b04-851b-64f3238971d8
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

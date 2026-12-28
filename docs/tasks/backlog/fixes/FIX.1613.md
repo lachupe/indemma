@@ -1,7 +1,7 @@
 ---
 id: "FIX.1613"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "Look at 103306 and 103307 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
 landed: "81054d7e6ae7 2026-12-26"
 landed_work: "ca7a9dacebb3"
-stage: "shots"
-stage_note: "landed 2026-12-26; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1613 — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)
@@ -73,3 +73,9 @@ Both homes are baked with `lh` culture elven and kit mannish. data/world/people.
 ## One more room of the same kind
 
 115199 in Rivendell also wears the kit of Men, like 103306 and 103307 (found by the Rivendell look work, FEAT.766, 24 December 2026).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

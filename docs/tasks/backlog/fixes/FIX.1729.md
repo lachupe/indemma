@@ -1,7 +1,7 @@
 ---
 id: "FIX.1729"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake maintenance"]
 landed: "545404fa1eb2 2026-12-25"
 landed_work: "71cebe3ea2be"
 review: {"reviewer": "fresh reviewer FIX.1729", "model": "sonnet", "day": "2026-12-25", "sha": "545404fa1eb2", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/bake-review-1221/review-FIX1729.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97", "landed": "545404fa1eb2 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 545404fa1eb2)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1729 — The winding stair of the Last Homely House's northern entrance (105225) stands where people stand: stairs_smoke is red on main
@@ -80,3 +80,9 @@ turn a way back about its spot in every stretched room, with the openings cut fo
 - check: stairs_smoke
 - source: storage/bake-review-1221/review-FIX1729.md
 - recorded_by: 29a42101-26b3-5da6-908d-7615aaec9d97
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

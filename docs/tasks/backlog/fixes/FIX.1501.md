@@ -1,7 +1,7 @@
 ---
 id: "FIX.1501"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "b999788368f0 2026-12-25"
 landed_work: "103a4ca85370"
 review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["test_past_walls.py"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "b999788368f0 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (120 commit(s) with changes after the judged 75eaca60e2) \u00b7 planned: scenario \u00b7 No gable in Bree or Fornost passes into a neighbour's room one storey up"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1501 — Gables in Bree and Fornost pass into a neighbour's room one storey up
@@ -61,3 +61,9 @@ Blockers / unverified: <explicit, or none>
 - check: test_past_walls.py
 - source: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

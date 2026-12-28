@@ -1,7 +1,7 @@
 ---
 id: "BAKE.201"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "whole map compared (done 2026-12-26); next bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "03778041a670 2026-12-26"
 landed_work: "03778041a670"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 props and 3l give equal output with 1 and 4 workers and take less wall time in the next bake"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.201 — Steps 3l and props compute 30,000 rooms on one core: 62 and 27 seconds in a full run
@@ -74,3 +74,9 @@ Wakes props, 3l, 6e, 6w, 8, 8s.
 
 At ced5edad68, which contains 9b38cc4e24: 90,173 outputs of props and 32,072 of 3l equal to the base with 1 and 4 workers, step rows and stair files too (review-202.md in the storage folder bake-review-1221).
 On the loaded machine (load 15 to 22) 4 workers were no faster than 1: 164.5 s against 133.5 s for both steps, one run each. Handed to the coordinator; needs a bake.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

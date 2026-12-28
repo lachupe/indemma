@@ -1,7 +1,7 @@
 ---
 id: "FIX.2116"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "e96a8c5c7d93 2026-12-28"
 landed_work: "e8dffe2b7985"
 review: {"reviewer": "Opus reviewer abf73420af90f587b (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e96a8c5c7d93", "verdict": "land", "check": ["position_sync_smoke"], "source": "storage/bugfixing-ten-1227/review-2116.md (judged as ef23cab8a7, the same change)", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "e96a8c5c7d93 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged e96a8c5c7d93) \u00b7 planned: scenario \u00b7 Old sync files go, a refused one is written once more"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2116 — Sync map files pile up in user://sync, and a damaged one of the right length is never rewritten
@@ -62,3 +62,9 @@ Blockers / unverified: a mark that cannot be written is not tested; its cost is 
 - check: position_sync_smoke
 - source: storage/bugfixing-ten-1227/review-2116.md (judged as ef23cab8a7, the same change)
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

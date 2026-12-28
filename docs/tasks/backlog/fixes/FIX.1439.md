@@ -1,7 +1,7 @@
 ---
 id: "FIX.1439"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "float_smoke part B at zero tolerance or a new parity test; land_cod
 deep_check: "one walk across a cut line"
 landed: "3b4558042d77 2026-12-25"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3b4558042d", "verdict": "land", "check": ["ring0_snap_parity_smoke"], "remaining": "the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1439.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3b4558042d77 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake \u00b7 planned: scenario \u00b7 the CPU copy follows the shader's order, slack and the live ring0_step; a parity test with no tolerance passes over random cuts with tied heights at ring0_step 0.5, 1.0 and 2.0; live \u00b7 the walker stands on the drawn ground at a cut line in ring 0 (one view at 5939 on land_mesh 1)"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1439 — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines
@@ -96,3 +96,9 @@ Review 2026-12-25 of e2bfc04ef3, left out of the bake: HOLD. The parity test and
 ## Arch shader parity on main, 2026-12-27
 
 Arch 2026-12-27. The extra GPU check ring0_snap_parity_smoke failed equally on unmodified main 7f21d64c93 and PERF.142 ddf66ee943. All nine step summaries agree between branches. Split cuts at 0.5, 1 and 2 have 9, 2 and 3 differing vertices with worst x/z of one ULP, worst height delta 0.00000023841858. The test compares GroundHeight directly with the shader, independent of the tile builder. No tolerance changed. Main log storage/topics/performance-laptop-1226/spatial/build/baseline-snap/ring0_snap_parity_smoke.log.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

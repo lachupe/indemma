@@ -1,7 +1,7 @@
 ---
 id: "BAKE.233"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "the coarse bodies twice on the kept inputs of a real bake, copied a
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "049326c9ddaa 2026-12-28"
 landed_work: "049326c9ddaa"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of the part when read back, and equal values"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.233 — Step 5 works out the coarse land bodies for 22 seconds and throws them away: a file it read seems to change while it runs
@@ -54,3 +54,9 @@ Blockers / unverified: none
 ## Note 2026-12-27
 
 Implemented on perf/bake-233-1227 @ 049326c9dd: wrapped call_cache.py cache-machinery I/O in _machinery() (code_ran._MAKING stack) leaving call(), code_ran.hit(), and code_ran._handed() unguarded; refusal log names changed file(s) and reason. Deep check (storage/bake-review-1221/measure_bake_233.txt): cold desolation+coarse_bodies 27.93s kept (376 files, 0 cache refs) -> warm read-back 0.49s (57.0x faster), byte-equal outputs. All Python tests incl. test_call_cache (36/36) and test_code_ran green on arch; rented --landing gate PASSED (exit 0).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1990"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "tests/house_door_point_smoke.gd and a two-way crossing of 114373, 1
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell arrivals"]
 landed: "a7d46c6b47b5 2026-12-27"
 landed_work: "af5d8bb0daf0"
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Walk both directions along the long axis to the same clear stop. Cross 114373 on the direct line between 8039 and 114372."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1990 — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373
@@ -132,3 +132,9 @@ Replay the captured view and the return approach on the candidate build. Record 
 ## Handoff / resume
 
 Filed from the 27 December reports. No runtime verification yet.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

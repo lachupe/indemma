@@ -1,7 +1,7 @@
 ---
 id: "BAKE.196"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "79014fe218e9 2026-12-26"
 landed_work: "79014fe218e9"
 proven: "91837364094d 2026-12-26 test_tools_conventions.py"
 proof_landing: "79014fe218e9 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.196 — space_shell_smoke goes red on a busy machine: "The window settled" waits by the clock or a frame count, not for the thing itself
@@ -55,3 +55,9 @@ Judged ecc2e25018: hold. The cause holds (a wall-clock limit of 120 s ran out wh
 plans_late_smoke no longer parses, room_ladder_smoke is red on the branch and green on main, a stall does not fail a test whose caller ignores the result, and a window that stays busy has no limit but the runner's 600 s.
 All changed smokes on the rented machine: 70 of 78 passed; of the 8 reds two are the branch's, five are known from main or other branches, tree_kit_switch_smoke was killed at 0 s (cause unproven).
 Decided by the Bake session: the ticket covers space_shell_smoke and its helper only, the other 73 files go back.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

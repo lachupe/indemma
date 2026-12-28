@@ -1,7 +1,7 @@
 ---
 id: "FIX.1914"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "whole-map count before and after, and landing gate"
 implementers: ["5e341e68-4e1d-42c8-b985-b59ab043149b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "a5d8d52e3764 2026-12-27"
 landed_work: "62762bb37fb6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1914 — White ice spikes close a side because the text calls the water icy (15558 to 15607; 103 sides carry ice)
@@ -71,3 +71,9 @@ From FIX.1893's worker (storage/topics/bugfixing-1224b/1782-findings.md): bake/s
 ## Note 2026-12-27
 
 Cured and reviewed (land) at a5d8d52e37. Side composer on the committed bake, before and after: sides with ice 117 to 33, none gained, no side lost its blocker. Of the 103: 31 keep ice, 63 get another blocker, 9 had none before. Needs the side bake to be seen. Open: 15558 west / 15607 east now gets reed_bed.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "PERF.292"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "texture_stream_smoke"
 deep_check: "Rendered Mobile route and live GPU sample"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
 landed: "2899c5cc3bfa 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Compare memory targets and actual use on the same route"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.292 — Adapt texture residency to the active GPU and share headroom across categories
@@ -70,3 +70,9 @@ c4aa8a0b61 on rented 9950x, 7/7 focused checks passed uncached (run 022748-25294
 ## Handoff / resume
 
 Pushed verified 0044ee38760108aee35d57b5e646e9fc77cad536 merging nb4. Arch gate 10/10 passed 210 s indemma-gate-3098728. Handover check passed after store refresh. HOLD per dedfdb2e20ef, parent PERF.278 pending Full hang and timings, coordinator informed. Await final streaming SHA before handover. If changed integrate and gate new tip. Contains perf/vram-mobile-1227.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

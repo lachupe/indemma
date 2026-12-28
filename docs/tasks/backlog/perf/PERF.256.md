@@ -1,7 +1,7 @@
 ---
 id: "PERF.256"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "a5c539a9d770 2026-12-27"
 landed_work: "7c17fecf460f"
 review: {"reviewer": "review256", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "7c17fecf460f", "verdict": "land", "check": ["player_sounds_smoke", "profiles_smoke", "input_layer_smoke", "minimap_lines_smoke"], "measured": "Closed reader regression fixed in test fixture. Shared run on Arch passed, 32 selections and reads had 64 probes cached, 0 kept and 64 after close.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review256.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "a5c539a9d770 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Measure work before and after the change with identical outputs and no stale state."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.256 — Reuse held audio resources before probing recordings during play
@@ -75,3 +75,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Online laptop effect unmeasured.
 - source: <storage>/topics/runtime-review-1227/review256.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

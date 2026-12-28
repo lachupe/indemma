@@ -1,7 +1,7 @@
 ---
 id: "PERF.291"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "bake_folder_smoke for reload and missing files"
 deep_check: "Compare startup, first room, peak memory and floor answers before and after preparation."
 implementers: ["Performance neighbours"]
 landed: "78297fa66e0d 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Measure people floor loading separately and remove file checks from prepared rooms."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.291 — Prepare people floors during map loading before the first room
@@ -53,3 +53,9 @@ Reading the real 18,468-room floor table and querying 1,000 entries took 54.545 
 ## Note 2026-12-28
 
 Laptop 2026-12-28, main 6bd69ee953, 3 warm Mobile starts, no errors: people_floors_ms 109, 121, 143 while the map loads. storage/topics/laptop-1228/RESULTS.md
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

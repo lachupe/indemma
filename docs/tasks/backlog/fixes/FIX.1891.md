@@ -1,7 +1,7 @@
 ---
 id: "FIX.1891"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "32dd8989-1197-4493-b6b7-
 landed: "2e152847ce15 2026-12-27"
 landed_work: "7dcb7b265421"
 review: {"reviewer": "indemma-reviewer agent, combined branch", "model": "opus", "day": "2026-12-26", "sha": "2e152847ce15", "verdict": "land", "check": ["masonry_rule_smoke", "test_room_facts.py"], "source": "storage/topics/six-lids-1226/combined/review.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114", "landed": "2e152847ce15 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 2e152847ce15)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)
@@ -95,3 +95,9 @@ Commit: fix/built-rooms-not-caves-1226 @ b94a929ca6fe412ee8527408053ca40cb72393e
 ## Hand-over 2026-12-27
 
 Tip handed over for the second bake: fix/shell-roofs-and-built-rooms-nb2-1226 @ 7dcb7b2654 (the stage line still names the older aaecaebba4).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

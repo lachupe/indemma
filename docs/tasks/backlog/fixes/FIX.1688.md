@@ -1,7 +1,7 @@
 ---
 id: "FIX.1688"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "eyes-up shots in 14 rooms"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Ceilings of their place", "House kit"]
 landed: "6990f335873f 2026-12-25"
 landed_work: "fa64f4b74e86"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Eyes-up views of elven, Men, hobbit, orc, cave and dwarven rooms show a ceiling of their place"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1688 — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault
@@ -61,3 +61,9 @@ Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
 Elven plaster tone (25 Dec, second look). Cause: the vertex colour is white, so the brown was the layer's mottling (the coat only half flattened it, AO from the layer's alpha and normals darkened the stains) times the atlas tint times the region's kit tint (room 108331: 0.69, 0.67, 0.60). Final albedo for 108331 before: (0.669, 0.656, 0.614); the wall under it (the wall kit's own colour): (0.840, 0.865, 0.884). After: the plaster is flat (coat lifts the picture to white, AO off) and its tint is the wall's own colour, so the ceiling is (0.834, 0.859, 0.877). Room 1832: before (0.679, 0.666, 0.623), wall (0.770, 0.765, 0.749), after (0.765, 0.760, 0.744). The smoke checks the ceiling against its wall within a tenth for eight elven rooms and that 91 elven and silvan stone rooms all have the plaster layer.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

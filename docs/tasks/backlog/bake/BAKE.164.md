@@ -1,7 +1,7 @@
 ---
 id: "BAKE.164"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.77"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "af654083-97a6-5d
 landed: "7c73523226f8 2026-12-27"
 landed_work: "1e405a85b0aa"
 review: {"reviewer": "Fresh reviewer of the land cuts", "day": "2026-12-22", "sha": "b147d29763", "verdict": "land", "check": ["test_side_land.py", "test_height_grid.py", "test_planes_tiles.py", "test_bake_speedups.py", "test_stage_folder.py"], "measured": "old to new at load 7 to 9: A 11.9 to 0.75 s (real land, no store), B 21.3 to 6.6 s (real rooms), C 0.08 to 0.007 s and 119 to 3 MB a tile, D 15.0 to 7.6 s and 19.6 to 11.9 s (C, D made-up land of the real size)", "remaining": "wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-77.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "7c73523226f8 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window); a review of what landed (3103 commit(s) with changes after the judged b147d29763) \u00b7 planned: measurement \u00b7 the clocks of the land step's log (room planes, side_land, join, windows) in the next cold bake against 24, 42 and 118 seconds before, with the same bytes of every land file in a replay of the join"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.164 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
@@ -130,3 +130,9 @@ Second round, perf/bake-164-1227 @ d1d02b0d34: decks ask only doors that can rea
 ## Note 2026-12-27
 
 Reviewed (review-164.md): code right, 18,828 made-up lands without a difference; its test findings are done in 1e405a85b0. The stage's cold-bake time (acceptance 2) stays open: this ticket does not close with the branch, although commit 7c73523226 says Fixes.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

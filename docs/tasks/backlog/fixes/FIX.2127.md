@@ -1,7 +1,7 @@
 ---
 id: "FIX.2127"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "1aed817697ef 2026-12-28"
 landed_work: "6346a0134b8d"
 review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1aed817697ef", "verdict": "land", "check": ["door_leaf_kits_smoke"], "source": "storage/bugfixing-ten-1227/review-2127.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "1aed817697ef 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 1aed817697ef) \u00b7 planned: scenario \u00b7 door_leaf_kits_smoke green"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2127 — door_leaf_kits_smoke does not know a kit that hangs its base's leaf (tall_board_opening)
@@ -55,3 +55,9 @@ Blockers / unverified: needs a bake
 - check: door_leaf_kits_smoke
 - source: storage/bugfixing-ten-1227/review-2127.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

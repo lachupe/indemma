@@ -1,7 +1,7 @@
 ---
 id: "FIX.1706"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 track: "House kit track"
 landed: "11302b862470 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1706 --session=ID"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1706 — Rivendell: Naron's mansion (103760) stands in Day's Laboratory (110120)
@@ -53,3 +53,9 @@ Blockers / unverified: <explicit, or none>
 ## Evidence and scope
 
 By the baked map of nb1225, not by a picture: the player's home 103760 stands over the same ground as 110120 (393.5, -20.5, frame rivendell-2). 110120 is drawn at 0.71 of full size, 1 x 0.5 cell, its floor at 4.6; the mansion's floor is 1.24 m above it, so the two rooms' bodies cross and 110120 can have no roof (its plan in elven_roofs.json is empty). Cause: our new layout of Rivendell. Outcome: the mansion stands on free ground by its lane, or 110120 moves; then plan the roofs again. Needs a bake. First a look in the game at 110120 and at the mansion's door.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

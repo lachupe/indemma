@@ -1,7 +1,7 @@
 ---
 id: "FIX.1661"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "reach_preload_smoke: 40 typed steps at 200 ms, the room stepped int
 deep_check: "several walks each with the change on and off, under load, counting rooms not built before the step"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "4a317362f8c0 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 On long typed walks under load the room stepped into already stands at every step"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1661 — On a long typed walk the room stepped into may not stand yet: the next steps' rooms have no place of their own in the window's build queue
@@ -60,3 +60,9 @@ reach_preload_smoke, 40 typed steps at 200 ms: in 4 of 10 old walks 3 rooms were
 ## Change 2026-12-24
 
 fix/1661-refix-1224 @ 02d90cb9f8, pushed, not handed over. ReachPreload.into_first(): the typed line's next 4 rooms waiting in MapWindow.pending go to the front, behind the body's room; called in MapWindow.refresh after order_along()/beside_first(). critical_waiting() left as it is: nothing calls it. Unrun: everything (no Godot, scripts compile, tests, gate, walks with the change on and off); no new test. Overlap: origin/perf/206-forest-standing (PERF.206, held by Claude fixer PERF.206, not on main) already has a ReachPreload.into_first() with a wider rule (steps_into(): 4 to 12 line rooms, else the room behind each exit) and drops critical_waiting(). If PERF.206 lands, take its version and drop this one. The coordinator to choose whether this lands before it.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

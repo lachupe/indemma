@@ -1,7 +1,7 @@
 ---
 id: "PERF.228"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Serial isolated warm Mobile first-view trace with valid frame bound
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Performance", "Shader Performance Implementation", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 landed: "2d99d81ce1b4 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "cb7f6a2c0bcb", "verdict": "land", "check": ["fan_out_smoke", "fill_facts_wait_smoke", "workers_smoke"], "remaining": "Gate + fan_out_smoke/fill_facts_wait_smoke/workers_smoke not yet run (arch frozen); follow-ups unchanged from d8fe168568: CaveWebSeats 1-item task off low-prio, CompileWait._marker_low overlap risk, strengthen fan_out_smoke, measure total tile arrival time and second freeze", "source": "<storage>/reviews-1227/review-perf-228-cb7f.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "2d99d81ce1b4 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Gate + fan_out_smoke/fill_facts_wait_smoke/workers_smoke not yet run (arch frozen); follow-ups unchanged from d8fe168568: CaveWebSeats 1-item task off low-prio, CompileWait._marker_low overlap risk, strengthen fan_out_smoke, measure total tile arrival time and second freeze; the measured number \u00b7 planned: measurement \u00b7 Report first visible frame wall, draw, fill, sampled waits and request deltas without double counting. Zero misjoined frames in fixtures."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
@@ -113,3 +113,9 @@ Laptop trial 2026-12-27 16:54, warm Mobile @ f5376ce0bb, VALID: background group
 ## Note 2026-12-28
 
 Laptop 2026-12-28, main ed06893ce5, 3 warm Mobile starts: second freeze gone (longest frame after frame 400: 0.5, 0.7, 2.0 s; was 19.2-23.8 s), first view 5.8, 5.4, 5.2 s (was 15.6-16.7 s), blocked about 0.2 s in it. What is left is side_draw.fill, fill.room_tiles, place_cover on the main thread. storage/topics/laptop-1228/RESULTS.md
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

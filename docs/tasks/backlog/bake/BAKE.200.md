@@ -1,7 +1,7 @@
 ---
 id: "BAKE.200"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "a full trial bake with 1 and with 2 on a free machine, outputs comp
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "5ba03c43a5f5 2026-12-26"
 landed_work: "33cf65ad5fd2"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 a trial bake with 1 and with 2 steps at once gives equal files and pieces and the 2 run is about 260 s shorter"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.200 — The bake runs its 45 steps one after another: two at once, by their declared inputs, save about 260 seconds
@@ -65,3 +65,9 @@ Review: independent, 2026-12-25 (<storage>/bake-review-1221/review-200.md): land
 Wakes: nearly every step once, for bake/shared/piece_runner.py changed; so it goes into a bake that is a full one anyway
 Next action: the coordinator lands it with BAKE_STEPS unset (1); a full trial bake with 1 and with 2 on a free machine, compared; only then BAKE_STEPS=2 in the machine.conf of arch
 Blockers / unverified: the full comparison needs a free machine
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2129"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "084584f5c239 2026-12-28"
 landed_work: "6346a0134b8d"
 review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "084584f5c239", "verdict": "land", "check": ["fan_out_smoke"], "source": "storage/bugfixing-ten-1227/review-2129.md (judged as 5320798175, the same change)", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "084584f5c239 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 084584f5c239) \u00b7 planned: scenario \u00b7 The crash's cause is named, or the runs tried are listed"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2129 — Signal 11 in a picture run while land builds: tile_store.gd section() read from a pool thread (seen once, memory low)
@@ -66,3 +66,9 @@ seen once, memory low (available_mb=540 at view_shown). Cause unproven; not fixe
 - check: fan_out_smoke
 - source: storage/bugfixing-ten-1227/review-2129.md (judged as 5320798175, the same change)
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

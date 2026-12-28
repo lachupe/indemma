@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1243"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e
 landed: "c2202612c5db 2026-12-28"
 landed_work: "291312e8e367"
 review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "landed": "c2202612c5db 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.; a review of what landed (3 commit(s) with changes after the judged 9b8c5f559c)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1243 — the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?
@@ -119,3 +119,9 @@ Looked into today; it waits on FIX.1599 (hand prop lines without an amount). two
 - remaining: Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.
 - source: Opus re-review at 9b8c5f559c, 2026-12-27
 - recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

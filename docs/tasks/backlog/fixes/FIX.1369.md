@@ -1,7 +1,7 @@
 ---
 id: "FIX.1369"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-
 landed: "819894434b2f 2026-12-25"
 landed_work: "819894434b2f"
 review: {"reviewer": "claude-reviewer-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "819894434b2f", "verdict": "land", "check": ["test_props_registry.py"], "remaining": "elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md", "held_by": ["claude-reviewer-1221"], "answers": "HOLD met: the elven stand-in (m3_elven_chair) is decided by House kit lead and pinned as an exact named set in the test; iron throne texts corrected", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "819894434b2f 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures; camera unclear: the text of FIX.1369 names MAPEDIT.1267; say whose request it is with task_index.py set FIX.1369 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair
@@ -127,3 +127,9 @@ Acceptance: a throne fitting its people; elves: the high elven seat (m3_elven_ch
 - held_by: claude-reviewer-1221
 - answers: HOLD met: the elven stand-in (m3_elven_chair) is decided by House kit lead and pinned as an exact named set in the test; iron throne texts corrected
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

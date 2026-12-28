@@ -1,7 +1,7 @@
 ---
 id: "PERF.280"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Measure startup, unique appearance construction, packed bytes, miss
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "78297fa66e0d 2026-12-28"
 review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["room_tiles_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "78297fa66e0d 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The timings the acceptance asks for; the measured number \u00b7 planned: measurement \u00b7 Identical live appearance and measured startup cost by phase"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.280 — Prepare static dressing appearance inputs in room tiles
@@ -78,3 +78,9 @@ Preparing and binding 3,000 identical four-row look sequences took 40.581 ms wit
 ## Note 2026-12-28
 
 Laptop 2026-12-28, main 6bd69ee953, 3 warm Mobile starts, no errors: 16,411 sequences, 5,551 hits, 181 skipped; key_usec 0.35-0.55 s over the fill. Open: fill.room_tiles in the first-view frame rose from 1.5-1.9 to 2.0-2.7 s with this package, cause unknown, given to Performance neighbours. storage/topics/laptop-1228/RESULTS.md
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

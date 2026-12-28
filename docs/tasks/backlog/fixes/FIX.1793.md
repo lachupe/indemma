@@ -1,7 +1,7 @@
 ---
 id: "FIX.1793"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "9a7686a1-03f3-4834-8fb2-
 landed: "3738e2bf91be 2026-12-27"
 landed_work: "14946d5e7481"
 review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke"], "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "landed": "3738e2bf91be 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged bc7e19d8d59f)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1793 — A lying trunk is kept off paths by its middle only, so its ends can lie across the way
@@ -71,3 +71,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-26
 
 Checked by the lead 2026-12-26: claude/fix-1793-1794-fallen-trees-bf3e13 @ 3738e2bf91 is ready. Its gate is red only in way_models_walk_smoke (105226 north, 8020 north) and test_step_folders.py; the walk smoke fails on bare f66f798a0d in the same lines. It waits for joint 1225k to land and then goes to the landing with FIX.1802 and FIX.1792's lamp half.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

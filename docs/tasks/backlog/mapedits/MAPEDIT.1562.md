@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1562"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -17,8 +17,8 @@ implementers: ["Grey Havens and Harlond map edits", "Havens mapedits", "dde89bf7
 landed: "ed95a4c6c333 2026-12-28"
 landed_work: "7adc4ced1552"
 review: {"reviewer": "indemma-reviewer (Havens)", "day": "2026-12-27", "sha": "ed95a4c6c333", "verdict": "land", "check": ["waterfront_smoke"], "source": "fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3", "topic": {}, "recorded_by": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "landed": "ed95a4c6c333 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1562 — i am sure, all this boats do not make sense here. some should be in the water
@@ -156,3 +156,9 @@ Cause: a boat read from the description is an edge piece, stood on the floor eve
 ## Pictures after the bake, 2026-12-28
 
 Good: from the stored bearing at 1727 no boat stands on the planks, the boats lie in the water at the quay. Two hulls stay ashore in Shipyard 1728/1729, one on props, as recorded. quay1562. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.752"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "the landing package's bake and the town pictures of Ingrove"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Ingrove"]
 landed: "d990cef4e063 2026-12-26"
 landed_work: "80659811b51f"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the baked village in the game: ring, gate by the door's state, log houses, street, fountain"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.752 — The Beorning walled village in the Vale of Anduin on the house kit: green wall, gate, houses
@@ -51,3 +51,9 @@ The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city an
 ## State 2026-12-24 evening
 
 Built whole on feat/vale-village-1224 @ 1efe648775; pictures vale-pics/village-*.png. Lands with the bake after tonight's. The tree cure in RoomTrees.model_material reaches every lone room up a tree: picture one elsewhere first.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

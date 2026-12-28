@@ -1,7 +1,7 @@
 ---
 id: "BAKE.222"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
 landed: "afd5dd6c864f 2026-12-28"
 landed_work: "afd5dd6c864f"
 review: {"reviewer": "fresh reviewer", "model": "Claude Sonnet", "day": "2026-12-27", "sha": "485f5abd62b9", "verdict": "land", "check": ["test_cave_shell_shared.py"], "measured": "CPU s on replayed tasks, before to after: Goblin-town 415.5 to 200.3, Moria 398.1 to 142.3, 64 other frames 519 to 414 (not strictly paired)", "remaining": "step 7k wall time, peak memory and whole-file equality from the landing bake", "source": "<storage>/topics/bake-222-1227/review.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97", "landed": "afd5dd6c864f 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: step 7k wall time, peak memory and whole-file equality from the landing bake; a review of what landed (2 commit(s) with changes after the judged 485f5abd62b9) \u00b7 planned: measurement \u00b7 Report actual candidate counts, index cost, peak memory and step 7k time. Keep only a measured speedup with identical bytes."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.222 — Profile cave centre and ruined-wall membership scans in step 7k
@@ -55,3 +55,9 @@ Filed 2026-12-26 CET for later work. No implementation or verification yet. Star
 - remaining: step 7k wall time, peak memory and whole-file equality from the landing bake
 - source: <storage>/topics/bake-222-1227/review.md
 - recorded_by: 29a42101-26b3-5da6-908d-7615aaec9d97
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

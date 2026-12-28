@@ -1,7 +1,7 @@
 ---
 id: "FIX.1239"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "quick_gate --landing + visual check"
 requests: ["500da91e07b5ff42e699e5d73165e07d", "d5423a592a21c2812b19ed30a8d07b7e", "6402bcaca501594f1a495b2b44a01bf8", "373abcb6758d3a9cb2a4f83206dcaab7"]
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "agy-ca702afd", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "74f375af77ae 2026-12-25"
-stage: "shots"
-stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1239 — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)
@@ -86,3 +86,9 @@ The user, 2026-12-24, on the off-screen picture 116313-side-west.png (main 8cbc5
 ## Note 2026-12-24
 
 2026-12-24 (116313 west): branch fix/1239-refix-1224 @ 981153f783, pushed, not landed. Cause: the cave shell carves and sizes an arch for a rock door (2.8 wide x 4.99 tall at 116313 west), but the runtime asked for it only on leaf kind plug; the way row says boulder, so a 2.7x3.4 rounded boulder hung in it. Change: plug, boulder and heap leaves fill the shell's arch with its rubble fall (way_looks.gd); where the shell measured no hollow, the row's opening stands; rule added to tests/door_leaf_fit_smoke.gd. Reaches every boulder/heap side inside a cave shell (about 260). Unrun: Godot, tests, gate, picture. Not covered: kit and slab leaves in shell arches; boulder sides outside a shell (8567, 117114); the 6921 face of this door keeps its framed 2.7x3.4 boulder; 'no wall around the door' (MAPEDIT.1361) and MAPEDIT.1382; the square outline is FEAT.754. Picture must show at 116313 west: the rock fall covers the arch side to side and floor to top, no daylight past it, then open and the gap clear; also 116313 south and 100838 north.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.906"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonne
 landed: "679192e39489 2026-12-25"
 landed_work: "64ea2aefd7d8"
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "64ea2aefd7d8", "verdict": "land", "check": ["test_way_stretched_checks.py"], "remaining": "after the bake: look at 37839 37443 3932 3191 109516; read ways_stand, ways_on_ground, ways_lean and the lid note", "source": "storage/topics/bugfixing-1223/review-906.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "679192e39489 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: look at 37839 37443 3932 3191 109516; read ways_stand, ways_on_ground, ways_lean and the lid note \u00b7 planned: measurement \u00b7 ways leaned on a wall of a stretched room and their distance from it, before and after"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.906 — WayRules places a way in a stretched room as if its shape units were room units (side_support, the against-the-wall spots); the sides rows' window at may be the same class
@@ -79,3 +79,9 @@ test on synthetic 2x1 and 1x2 rooms; then the sides rows' window `at`.
 ## Note 2026-12-24
 
 96 of 281 ways in 255 rooms larger or smaller than one cell move by more than 0.1 m, all to their wall as drawn; most in 37443 A Long Stair (down 17.28 m, up 14.71 m), 118907 Luminous Cave 12.86, 14 and 119445 Felak-Azan 10.28, 115782 Broken Stairs 8.62. No new stand or lean fault. Eleven ways now count as overlapping a person's spot, seven of them did before too, four came out of the wall. List: storage/topics/bugfixing-1223/b6-906-findings.md.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

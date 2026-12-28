@@ -1,7 +1,7 @@
 ---
 id: "FIX.1355"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "the made-up case of the acceptance"
 deep_check: "landing gate"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Big Stabilization", "Bug fix tickets", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "4a317362f8c0 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1355 names MAPEDIT.1335; say whose request it is with task_index.py set FIX.1355 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 made-up pair has no rib and 109292's cause of no change is named"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage
@@ -101,3 +101,9 @@ Second look 2026-12-24 (reading and the rule functions on the baked edges, no ba
 ## Note 2026-12-24
 
 2026-12-24: the red way_placement_smoke pair (floor step 200/201) is a setup error in the smoke, read in code, not run. It made the step with a room entry's elevation, which the made-up bake applies to no world room (space_elevation.apply_hand leaves the world frame to the land step, and the made-up map had no land), so every floor was 0. The note above that only 200/201 is levelled is wrong: run_all.sh prints a smoke's first 8 failure lines only, so the pairs 220-250 were cut off and, by reading, were level too. Changed on fix/1355-refix-1224: the step is now a sampled land (BakedFixture.land). The side passage rule is unchanged, and by this reading real pairs do not lose their passage this way (their heights come from the land step). Unrun: way_placement_smoke, gate. Still open from before: the picture of 109292 and the arrow fault at 60838.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

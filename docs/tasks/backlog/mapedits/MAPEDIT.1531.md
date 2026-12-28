@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1531"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ fast_check: "python3 tools/place_by_hand.py check on the spec"
 deep_check: "shots of 101675 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "270984e678c1 2026-12-25"
-stage: "shots"
-stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1531 — This room is part of the instance 1s, why is it drawn this way?
@@ -147,3 +147,9 @@ Assigned to House kit. In work on fix/fornost-home-911-1225.
 ## What was wrong and what changed, 2026-12-25 (House kit)
 
 Why it was drawn so: the hovel's three rooms each read their own people (101674 orcish by its own words, 101675 and 101676 mannish from the site), only 101674 was roofed and the cave shell needs every room underground, so the quarters came out as an open dirt box beside a separate dark block. Cured by hand rows (spec hand-20261225-damp-chamber-1531, applied on the rented machine): one people (orcish) for all three rooms and 101674 underground like the quarters it opens into; 101676 stays the tower above; the way in at 101581 north is unchanged. NOT SEEN: the bake must show 101674 and 101675 as one dirt and stone cellar with a rocky ceiling and 101676 above. The rule behind it (134 spaces mix underground INDOORS rooms with roofed or open ones) is listed in storage/topics/feat-633/review-43/claude-1221/mixed-instances-1225.md for the rule ticket; none of them is changed here.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

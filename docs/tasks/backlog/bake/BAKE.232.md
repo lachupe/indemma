@@ -1,7 +1,7 @@
 ---
 id: "BAKE.232"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "the Python tests of tools/store_check.py"
 deep_check: "a push of a full world into a local bare repository"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "6ebd4f548593 2026-12-27"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of each part of the push; same tree, manifest and record if code changes"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.232 — The store push takes 239 seconds of the bake of 27 December: find which part is work and which is the upload
@@ -67,3 +67,9 @@ Round 2 (2ee0a961fe) addresses all 6 findings from review-232.md: red-on-b76b939
 ## Note 2026-12-27
 
 Round 3 (6d4350a67e) addresses all 4 items from review-232.md Round 2: upload_world fetches origin/main and queries main_world(repo, root) first (saved value fallback only), proven red on 2ee0a961fe in storage/bake-review-1221/red_232_round3_on_2ee0a961fe.txt; missing-staged-world message updated to exact working command (tools/store.sh push --only=world --take-mine, commit data/store.json, then run land.sh again) and executed in test; TIMED OUT line says 'run land.sh again' and test verifies push process gone and lock free; added tests for main moved during gate and another world pushed over ours. 307/307 Python tests green on arch (17/17 test_store_upload, 82/82 test_landing), rented --landing gate 16/17 (only accepted vast-9950x test_landing exits_7).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

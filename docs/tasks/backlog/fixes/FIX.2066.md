@@ -1,7 +1,7 @@
 ---
 id: "FIX.2066"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ deep_check: "landing gate"
 implementers: ["Group card, moves, assist", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "bfc4e1c62817 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "1c007a485297", "verdict": "land", "check": ["unit_frame_smoke", "architecture_smoke"], "remaining": "Re-confirm unit_frame_smoke and architecture_smoke on the joint branch run including 8a725108a6 / 1c007a4852", "source": "<storage>/reviews-1227/review-console-merge-1227.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "bfc4e1c62817 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Re-confirm unit_frame_smoke and architecture_smoke on the joint branch run including 8a725108a6 / 1c007a4852; a review of what landed (it judged 1c007a485297, the work is bfc4e1c62817); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2066 — Moves do not update: your own bar and the group member's card
@@ -91,3 +91,9 @@ Blockers / unverified: none
 ## Note 2026-12-27
 
 User approved the recommended quiet marked info refresh after 10s stale outside combat, with idle stop, “Please, get on this recommented topics. Ths seems critical”. Follow-up FIX.2091/2092/2095 includes joint branch 1c007a4852 and extends count expiry to full.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

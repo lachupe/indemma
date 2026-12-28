@@ -1,7 +1,7 @@
 ---
 id: "BAKE.218"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "old and new bank pass on the shipped land, equal bytes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "78840840274d 2026-12-27"
 landed_work: "78840840274d"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of BAKE.218 names FIX.1773; say whose request it is with task_index.py set BAKE.218 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 closed_side_banks in step 5's clock at most 5 s with equal output"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.218 — Step 5: the closed sides' banks take 27 to 33 seconds since FIX.1773, 3 before
@@ -49,3 +49,9 @@ Implemented: perf/closed-banks-1226. Next action: review, landing gate, hand ove
 ## Note 2026-12-26
 
 2026-12-26: second commit 7884084027 after the review (its point: the same walk over every dry room's stand box, middle and line per side), reviewed LAND too. 54.7 s before, 3.4 s now at load 12, equal land, labels and report. An exit without targets now raises for any room; none of the 66,769 exits of the real inputs is one.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

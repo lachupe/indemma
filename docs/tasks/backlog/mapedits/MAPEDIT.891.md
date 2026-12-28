@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.891"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-
 landed: "938ef69716b0 2026-12-27"
 landed_work: "7dcb7b265421"
 review: {"reviewer": "trunk-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "0485f18fc282", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "found refresh, bake, pictures 121459 121460 109118 17173 106928", "source": "<storage>/topics/mapedits-1226/review-891.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "938ef69716b0 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: found refresh, bake, pictures 121459 121460 109118 17173 106928; a review of what landed (2 commit(s) with changes after the judged 0485f18fc282)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
@@ -169,3 +169,9 @@ The user, asked what should happen with the hollow trunk one can enter: "Build t
 ## Hand-over 2026-12-27
 
 Tip handed over for the second bake: fix/shell-roofs-and-built-rooms-nb2-1226 @ 7dcb7b2654 (the stage line still names the older aaecaebba4).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1538"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
 landed: "dee9649239c9 2026-12-27"
 landed_work: "35d577867b4f"
 review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "picture: 37927 north, 37926 south, 37920-37922, 37905 north arch", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "dee9649239c9 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture: 37927 north, 37926 south, 37920-37922, 37905 north arch; a review of what landed (1 commit(s) with changes after the judged 95b023287f)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1538 — Three Moria ways whose passage is blocked by the corridor lying between their doorways: 37926/37927, 37905/37906, 37201/37255
@@ -104,3 +104,9 @@ The final layout (66d3b085a6) applied with exit 0 and is on mapedit/1538-1557-12
 ## hand_edits_hold_smoke 2026-12-27
 
 Red @ 35d577867b before the bake: it reads the baked base_moved rows, which still hold the old 'was' of 37904, 37905, 37926, 37927. The branch's 'was' equals the present base for all four, so the next bake writes none. Must be run after the package's bake.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

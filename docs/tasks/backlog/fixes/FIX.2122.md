@@ -1,7 +1,7 @@
 ---
 id: "FIX.2122"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2122", "ded4d561-b1d6-4c
 landed: "6aa5af2f2b91 2026-12-28"
 landed_work: "e8dffe2b7985"
 review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["test_model_stand_ins.py"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "6aa5af2f2b91 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (24 commit(s) with changes after the judged 6aa5af2f2b91)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2122 — Detail-level model files lose their piece's loading stand-in (the Beorn byre's far levels read block)
@@ -67,3 +67,9 @@ tools/model_stand_ins.gd _pieces() keys a piece's row by its `path` only, so a f
 - check: test_model_stand_ins.py
 - source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

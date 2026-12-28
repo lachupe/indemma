@@ -1,7 +1,7 @@
 ---
 id: "FIX.1992"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "Match 105225 and 105227 captured views after bake, check stair and 
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-bbc2-7671-84d8-4a1443175d92", "Rivendell entrance walls"]
 landed: "af2ae4609f40 2026-12-27"
 landed_work: "af5d8bb0daf0"
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1992 — Rivendell northern entrance has an opening in the building shell
@@ -124,3 +124,9 @@ Replay the captured view and the return approach on the candidate build. Record 
 ## Handoff / resume
 
 Filed from the 27 December reports. No runtime verification yet.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

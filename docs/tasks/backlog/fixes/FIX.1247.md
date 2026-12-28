@@ -1,7 +1,7 @@
 ---
 id: "FIX.1247"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "
 landed: "612ec9b427b0 2026-12-25"
 landed_work: "612ec9b427b0"
 review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "612ec9b427b0", "verdict": "land", "check": ["storey_rendering_smoke"], "remaining": "run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet)", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "612ec9b427b0 2026-12-25"}
-stage: "shots"
-stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet); the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
@@ -107,3 +107,9 @@ Re-fix pushed: fix/1247-refix-1224 @ 612ec9b427. Cause (from code reading, not r
 - remaining: run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet)
 - source: <storage>/verify-queue/review-green-1224.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1592"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "tests/test_town_roads.py"
 deep_check: "Look from 11603 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
 landed: "4837e3de09c9 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1592 — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road
@@ -68,3 +68,9 @@ Found by FIX.1591 (Bree's roads run into the town). 11603 north into Tharbad has
 ## Capture rooms (House kit, 2026-12-24)
 
 Capture rooms: 11603
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "PERF.290"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "props_placed_smoke with water edges and occupancy changes"
 deep_check: "Compare first and repeat costs and placements on identical room walks."
 implementers: ["Performance neighbours"]
 landed: "78297fa66e0d 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Reduce repeated props.slot sampling with identical placements and RNG state."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.290 — Reuse water samples for repeated floating props in one room build
@@ -49,3 +49,9 @@ Local branch perf/float-water-1227 at f69be38304. Static inspection only. Execut
 ## Rented machine comparison, 28 December
 
 On a synthetic shelf with occupancy changes the first floating placement took 9.871 ms before and 6.655 ms with reuse. The second took 9.844 and 0.689 ms with median water reads dropping from 8,450 to zero. Five successive positions and RNG states matched for all ten seeds. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

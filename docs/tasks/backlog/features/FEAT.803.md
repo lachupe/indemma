@@ -1,7 +1,7 @@
 ---
 id: "FEAT.803"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -17,8 +17,8 @@ implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
 landed: "50a23a454499 2026-12-27"
 landed_work: "4f5011bc0bbc"
 review: {"reviewer": "Opus subagent (indemma-reviewer)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4f5011bc0bbc", "verdict": "land", "check": ["posture_controls_smoke"], "source": "subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b", "topic": {}, "recorded_by": "bd34376f-9138-4d59-857f-67178cc28fe1", "landed": "50a23a454499 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.803 — Mmm, we need controlls for stand, rest, sleep
@@ -156,3 +156,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: posture_controls_smoke
 - source: subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b
 - recorded_by: bd34376f-9138-4d59-857f-67178cc28fe1
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

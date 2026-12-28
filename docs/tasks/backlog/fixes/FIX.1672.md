@@ -1,7 +1,7 @@
 ---
 id: "FIX.1672"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Pictures after a bake of 105212, 105219, 8050"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "6bd1b3f00dfa 2026-12-26"
 landed_work: "ca7a9dacebb3"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1672 — Rivendell 105212: a black timber gate wall in the east and an old grey town gate in the south, where the text has white carved stone
@@ -62,3 +62,9 @@ Seen after the bake nb1233, v105212-eyes.png and v105212-play.png in storage/top
 ## Checked against the hillside 2026-12-24
 
 Read offline at 6eb11bf23f; the edge step was not run. East: the shared line lies at y -22.5 to -21.5 now and both floors at 9.2, so the white stair in the pictures goes and the two floors meet. The timber stays: the wall is owned by 105219, whose reading in data/overlays/readings_materials.json takes walls: timber from a home two rooms away (how: building), not from its own words, which name a white wooden platform with flowerboxes and a roof and no wall. The same guess stands on 105220 and 105222. Needed: a hand materials row for 105219 and 105220 without that wall (culture elven), or the reading rule not taking walls from a home into an open pavilion; then the edge step. South: the edge 8050 north, 105212 south is unchanged by the new cells (y -26.5, both floors 4.6). Its record in the last kept bake has kit elven (wallkits/elven/gate-open) on both faces, because both rooms are read as open to the sky; the north and west faces of 105212 have kit rivendell_house, the white one. Needed: the white kit on that side for both rooms.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

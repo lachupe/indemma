@@ -1,7 +1,7 @@
 ---
 id: "FIX.2136"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
 landed: "12cf956bf231 2026-12-28"
 landed_work: "4990a641302c"
 review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "e009c9fdb4", "verdict": "land", "check": ["inventory_smoke", "inventory_operations_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "12cf956bf231 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged e009c9fdb4) \u00b7 planned: scenario \u00b7 Exercise inventory_smoke and inventory_operations_smoke against the acceptance cases"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2136 — Reconcile source and destination after uncertain transfers and refresh visible container first
@@ -62,3 +62,9 @@ Review and gate the combined client and core branches before landing.
 - check: inventory_smoke, inventory_operations_smoke
 - source: storage/readings/indemma-info/bags2.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

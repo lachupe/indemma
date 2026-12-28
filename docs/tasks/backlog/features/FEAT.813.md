@@ -1,7 +1,7 @@
 ---
 id: "FEAT.813"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang
 landed: "a1ceafcf52c4 2026-12-28"
 landed_work: "0af6d208f8dc"
 review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1", "landed": "a1ceafcf52c4 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FEAT.813 names MAPEDIT.1342; say whose request it is with task_index.py set FEAT.813 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Pictures of 111518 from the south edge and from the valley 111657 show a rugged slab jutting over a clear drop"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
@@ -83,3 +83,9 @@ From MAPEDIT.1342 (111518): the words ask for a rugged slab of rock hanging over
 - check: test_hand_parity.py, exact_hand_smoke
 - source: review-941-pen-land.md
 - recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

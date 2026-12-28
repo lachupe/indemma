@@ -1,7 +1,7 @@
 ---
 id: "PERF.225"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "perf"
@@ -15,8 +15,8 @@ implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Performance", "ed1e9ec8-
 landed: "50ca7aceb06d 2026-12-27"
 landed_work: "574ffc95aa27"
 review: {"reviewer": "independent review agent (third review)", "model": "Claude Opus", "day": "2026-12-26", "sha": "21aa91c91a", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "measured": "shader cache writes in play 4 in 20 s to 0; one write at the quit; next start warm (laptop, 2026-12-27)", "remaining": "quit after new shaders 27.5 and 43.8 s against 10.6 s", "source": "<storage>/topics/performance-check-1226/review-225c.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "50ca7aceb06d 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: quit after new shaders 27.5 and 43.8 s against 10.6 s \u00b7 planned: measurement \u00b7 a live session on the laptop: no rewrite of the pipeline cache file in play and one at most at the quit"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.225 — Freezes in play: the whole shader pipeline cache is rewritten after entering a new place
@@ -119,3 +119,9 @@ Correction to the note above: frame 5627 (24.8 s) in start A is not in play. It 
 ## Note 2026-12-27
 
 Repeated on the laptop @ 574ffc95aa, merged with FIX.1959's close handler (<storage>/topics/performance-check-1226/prove-225/run-1227-051942): no FAIL. 0 writes in play, 1 whole write at the quit (596.3 MB), quit 13.0 s with new pipelines (27.5 and 43.8 s before the merge), the next start read the file and was proven warm. Frames over 250 ms on the walk: 29 in the cold start, 8 in the next.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

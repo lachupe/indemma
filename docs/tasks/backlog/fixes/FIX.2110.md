@@ -1,7 +1,7 @@
 ---
 id: "FIX.2110"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ landed_work: "e8dffe2b7985"
 review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["terrain_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "f82c4f7597cf 2026-12-28"}
 proven: "c2ca5406a2fa 2026-12-28 terrain_smoke"
 proof_landing: "f82c4f7597cf 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: a review of what landed (24 commit(s) with changes after the judged 6aa5af2f2b91)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2110 — terrain_smoke check_mask_cells sometimes reads the terrain mask while it is still empty and fails
@@ -81,3 +81,9 @@ tests/terrain_smoke.gd:1148 in check_mask_cells(): 'Out of bounds get index 0 (o
 - check: terrain_smoke
 - source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

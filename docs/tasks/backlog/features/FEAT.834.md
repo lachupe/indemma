@@ -1,7 +1,7 @@
 ---
 id: "FEAT.834"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "Check both rooms have one matching crown and clear openings"
 deep_check: "Inspect from garden, road and balcony and check neighbour and cutaways"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 landed: "b85ad7b0e010 2026-12-27"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.834 names FEAT.633; say whose request it is with task_index.py set FEAT.834 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Climb and descend the tower without blocking the entrance"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.834 — Bree western hill — give the Sorcerer’s Stone Tower and its covered balcony a landmark silhouette
@@ -54,3 +54,9 @@ Pushed fit correction f0408cdbf1 on feat/bree-sorcerer-1227. Balcony posts seat 
 ## Note 2026-12-28
 
 28 Dec: feat/bree-tower-merged-1228 @ 43e61c2eed handed to the coordinator, gate passed, contains FIX.1627; small_town_smoke skipped on the rented machine, to run on arch.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

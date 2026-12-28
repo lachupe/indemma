@@ -1,7 +1,7 @@
 ---
 id: "PERF.223"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls", "W
 landed: "b702bc522453 2026-12-26"
 landed_work: "b7f07445d8e7"
 review: {"reviewer": "indemma-reviewer (fresh agent); first two commits: review-223.md", "model": "claude-sonnet-5-6", "day": "2026-12-26", "sha": "4a41baaf5255", "verdict": "land", "check": ["far_ways_smoke"], "measured": "far_ways + far_ways.nodes, median ms a step: 9.72 and 10.22 before, 0.65 and 0.74 after (four paired warm laptop runs, 2026-12-26; measured before the nb1226 merge)", "remaining": "Steps still hold over 100 ms (median 143-154 ms after); before.flush is 82-85 percent of before.other and its cause is not named; opened_door cost per rebuild after the nb1226 merge not measured; PERF.50 stays open", "source": "<storage>/topics/performance-check-1226/review-223-fix.md", "topic": {}, "recorded_by": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "landed": "b702bc522453 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Steps still hold over 100 ms (median 143-154 ms after); before.flush is 82-85 percent of before.other and its cause is not named; opened_door cost per rebuild after the nb1226 merge not measured; PERF.50 stays open \u00b7 planned: measurement \u00b7 Laptop drawn walk, 20 steps, probe scopes: far_ways time per step down, and before.other split into before.flush and the rest"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.223 — An ordinary walking step holds the main thread over 100 ms on the laptop
@@ -84,3 +84,9 @@ Branch claude/perf-walk-stalls-1226-6a5891@ec7d737a5f pushed, no Godot run; awai
 - remaining: Steps still hold over 100 ms (median 143-154 ms after); before.flush is 82-85 percent of before.other and its cause is not named; opened_door cost per rebuild after the nb1226 merge not measured; PERF.50 stays open
 - source: <storage>/topics/performance-check-1226/review-223-fix.md
 - recorded_by: 91bb110c-fcef-45a8-9cb3-db0f5e0a5701
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1199"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ requests: ["5f6d1301c6de5ccdc1522e4ee6f7df4a", "MAPEDIT.1385", "MAPEDIT.1391", "
 dropped_requests: ["FIX.1192"]
 implementers: ["36f60157-aa50-45f7-9bd0-54ab25b2770b", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "74f375af77ae 2026-12-25"
-stage: "shots"
-stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
@@ -213,3 +213,9 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix of the found web at 106590 east, branch fix/1199-refix-1224 @ 0a382b78cd (pushed). Cause: the bake is right (cloth/web); WayObject.web_material() was one flat colour at alpha 0.3 on a doorway-sized sheet, so the found leaf read as a tan board. Change: the material carries spokes and rings with clear gaps (WayLooks.web_strands()); WayObject.dress_web() is the one that sets colour and strands, the ladybird mist stays a plain veil; spider_comfort_smoke extended. Unrun: every Godot test (spider_comfort_smoke, way_object_smoke, test_face_cover), gate, lint and screenshots; nothing has been seen drawn. A picture at 106590 east, found, must show separate threads across the doorway with the cave behind visible between them; unfound it stays rock. Seen in passing: way_object.gd is over 1200 lines and not in tests/size_allowlist.json on the base too (1616 lines).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.810"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "feature"
@@ -15,8 +15,8 @@ deep_check: "One independent review; no picture stored in the request"
 implementers: ["Compact smiley picker for the command prompt", "Emote picker", "fd3ddaba-3872-4586-8267-97afea3b5bf8"]
 landed: "051048a1984f 2026-12-27"
 review: {"reviewer": "indemma-reviewer-agent", "model": "claude", "day": "2026-12-27", "sha": "be896f288a95", "verdict": "land", "check": ["emote_picker_smoke"], "source": "reviewer agent's final report to the builder session, 2026-12-27", "topic": {}, "recorded_by": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "landed": "051048a1984f 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged be896f288a95)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.810 — Emote and smiley picker on the command line; received emotes shown as icons
@@ -89,3 +89,9 @@ No test covers refresh_live picturing or the wheel over the picker. Copied trans
 - check: emote_picker_smoke
 - source: reviewer agent's final report to the builder session, 2026-12-27
 - recorded_by: fd3ddaba-3872-4586-8267-97afea3b5bf8
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

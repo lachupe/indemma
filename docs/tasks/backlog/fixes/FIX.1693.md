@@ -1,7 +1,7 @@
 ---
 id: "FIX.1693"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "next bake and a picture"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "cad6362d587d 2026-12-26"
 landed_work: "4331e2a1dddd"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1693 — Cobwebbed Tube 107061, up in the trees, stands on the ground below the room that climbs to it
@@ -75,3 +75,9 @@ Next action: after tonight's landing merge main into fix/1693-1225, find why the
 - The stand-in sky of test_ground_ways, which test_cave_shell_ways borrows, answers look_sky.
 On both bases OK: test_stands_aloft_reading, test_cave_shell_ways, test_ground_ways, test_way_placement; test_room_facts OK on its own base, one failure on the joint branch that is there without this fix too. No gate, no bake.
 found.json has to be refreshed with it: its list of aloft rooms lacks 107061 and 107062.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

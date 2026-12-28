@@ -1,7 +1,7 @@
 ---
 id: "FIX.2088"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["Window audit", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "475ba8119962 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "4e47b80c5dcb", "verdict": "land", "check": ["window_escape_smoke", "window_move_resize_smoke", "comms_window_move_smoke", "mob_panel_smoke"], "remaining": "Pre-existing test_hud_window_rules.py test_no_window_centres_on_the_screen fails on closing_panel.gd:30 (FIX.1959); optional 1-line ADR 0491 note that dragged windows other than MobPanel may cover bottom bars", "source": "<storage>/reviews-1227/review-window-audit-2088-4e47.md", "held_by": ["Reviews (Antigravity)"], "answers": "4e47b80c5d tests Escape on CommsDrawer (comms_window_move_smoke), tests MobPanel corner grip and bounds (window_escape_smoke), uses Hud.window_left() for every framed window/native dialog and ABOVE_BARS for MobPanel (freeing old slot when kept), adds WINDOW_CALLS ratchet in test_hud_window_rules.py, and persists native dialog places; rented 10/10 pass", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "475ba8119962 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Pre-existing test_hud_window_rules.py test_no_window_centres_on_the_screen fails on closing_panel.gd:30 (FIX.1959); optional 1-line ADR 0491 note that dragged windows other than MobPanel may cover bottom bars; a review of what landed (it judged 4e47b80c5dcb, the work is 475ba8119962) \u00b7 planned: scenario \u00b7 A smoke opens every window by its real route and checks Escape, drag, and the place after a restart"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2088 — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts
@@ -72,3 +72,9 @@ Blockers / unverified: none
 - held_by: Reviews (Antigravity)
 - answers: 4e47b80c5d tests Escape on CommsDrawer (comms_window_move_smoke), tests MobPanel corner grip and bounds (window_escape_smoke), uses Hud.window_left() for every framed window/native dialog and ABOVE_BARS for MobPanel (freeing old slot when kept), adds WINDOW_CALLS ratchet in test_hud_window_rules.py, and persists native dialog places; rented 10/10 pass
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

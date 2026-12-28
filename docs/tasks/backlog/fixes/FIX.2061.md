@@ -1,7 +1,7 @@
 ---
 id: "FIX.2061"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ deep_check: "landing gate"
 implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "94ac2c443fa0 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["important_log_smoke", "log_hookup_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "94ac2c443fa0 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged b8e0dd219b3d, the work is 94ac2c443fa0) \u00b7 planned: scenario \u00b7 A group tell has its own colour, own and others'"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2061 — Communications keeps the lines' colours; your own group tell in the Log has the tell colour
@@ -57,3 +57,9 @@ Blockers / unverified: none
 - check: important_log_smoke, log_hookup_smoke
 - source: <storage>/reviews-1227/review-group-comms.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

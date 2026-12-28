@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.741"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "c89ab0c8abe6907f32c5789de5ca752d"
 requested_at: "2026-11-14T16:17:20Z"
 implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedit tickets from Cloudflare", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
 landed: "4fafb847b84b 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.741 — same stairs thing to the west down here. eastern stair is a secret and needs a doorleaf
@@ -159,3 +159,9 @@ The boulder in front of the secret door was its leaf: the name stonestair was re
 ## Note 2026-12-28
 
 In bake nb5-1228. LEFT after it lands: pictures of 5424 on the rented machine, unfound and found: '#discovery unfound|found' with '#view a:5424:eyes:90', '#view b:5424:orbit:0:0.7:26', '#view c:5425:orbit:0:0.7:26'. Pass: no boulder beside or over the frame, a stone leaf once found, a plain wall before. Known risk: black corners beside the round-topped leaf in a square opening, as at 5426 west today. Shot script to copy: arch storage/slabdoor-1228/shots.sh. The user's words 12-28: 'Fix both. Give the slab rock texture and clear the boulders from the secret door'. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

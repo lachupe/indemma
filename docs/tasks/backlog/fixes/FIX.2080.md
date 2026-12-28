@@ -1,7 +1,7 @@
 ---
 id: "FIX.2080"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -13,6 +13,8 @@ fast_check: "log_hookup_smoke"
 deep_check: "landing gate"
 implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "5294939f9903 2026-12-27"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2080 — Communications says a speaker's name twice: Kwarin: Kwarin tells you
@@ -54,3 +56,9 @@ Blockers / unverified: none
 - check: log_hookup_smoke
 - source: <storage>/reviews-1227/review-group-comms.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

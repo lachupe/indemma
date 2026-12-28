@@ -1,7 +1,7 @@
 ---
 id: "PERF.253"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "hud, keeper_card, thing_card, mobs, crowd and link smokes"
 implementers: ["Sightings once a frame", "dd7d4f80-6cc1-4f06-93a1-407de61a868a"]
 landed: "e9e016edfc59 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "287839227ff3", "verdict": "land", "check": ["room_card_smoke"], "remaining": "Measurement from arch, laptop, or a recorded session once arch is unfrozen (rented probe already measured 24 creatures 169.65-182.31 -> 36.18-36.59 ms enter, 380.66-408.92 -> 98.44-98.70 ms update)", "source": "<storage>/reviews-1227/review-sightings-253.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "e9e016edfc59 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Measurement from arch, laptop, or a recorded session once arch is unfrozen (rented probe already measured 24 creatures 169.65-182.31 -> 36.18-36.59 ms enter, 380.66-408.92 -> 98.44-98.70 ms update); a review of what landed (it judged 287839227ff3, the work is e9e016edfc59); the measured number \u00b7 planned: measurement \u00b7 Time and list count of the same entry and updates before and after on Arch"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.253 — A creature sighting refreshes the room's figures and list once a frame, not once per sighting
@@ -90,3 +90,9 @@ Agreed with Performance neighbours (Codex): perf/253-sighting-refresh-1227 @ 79a
 - remaining: Measurement from arch, laptop, or a recorded session once arch is unfrozen (rented probe already measured 24 creatures 169.65-182.31 -> 36.18-36.59 ms enter, 380.66-408.92 -> 98.44-98.70 ms update)
 - source: <storage>/reviews-1227/review-sightings-253.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1913"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Para
 landed: "5047f9aab6da 2026-12-27"
 landed_work: "62762bb37fb6"
 review: {"reviewer": "Opus reviewer a9131a75e868ff79a (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6f09bbd756e1", "verdict": "land", "check": ["crystal_facet_smoke"], "source": "storage/bugfix-1226/1909-1913-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "landed": "5047f9aab6da 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 6f09bbd756e1) \u00b7 planned: scenario \u00b7 At 784 the crystal in the rock reads as crystal, not as a checkerboard over walls and floor"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1913 — A crystal cave's rock is covered in grey and black squares
@@ -62,3 +62,9 @@ Blockers / unverified: how often a player sees it outside 784.
 ## Cure 2026-12-26
 
 claude/fix-1909-1913-cave-exits-0e0db1 @ 6f09bbd756. crystal_facet() gave each lattice cube one random normal on the whole sphere: square cells, half of them facing into the rock. Irregular cells now lean from the surface normal. It runs only where the rock has crystal. Cost per crystal pixel: 27 hashes, frame time not measured. Check: crystal_facet_smoke@forward_plus (capture tier, run by name). Pictures: <storage>/bugfix-1226/1909-pics4/. Seen beside it, not filed: black slivers in the floor at 37221, stretched rock texture at 784.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

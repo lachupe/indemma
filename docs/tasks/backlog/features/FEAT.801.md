@@ -1,7 +1,7 @@
 ---
 id: "FEAT.801"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "ui"
@@ -15,8 +15,8 @@ landed: "2a18ca6d1377 2026-12-28"
 landed_work: "2a18ca6d1377"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Live-session-bugs"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["info_window_smoke"], "remaining": "the user's look at the whois card", "source": "storage/topics/bugfixing-1224b/review-independent-112.md", "landed": "2a18ca6d1377 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the user's look at the whois card \u00b7 planned: scenario \u00b7 Maps and Weather in the toolbox column open their view with MUME's reply; whois shown in a structured card"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
@@ -96,3 +96,9 @@ The World button of this ticket is replaced by the button column of FEAT.832 (th
 - remaining: the user's look at the whois card
 - source: storage/topics/bugfixing-1224b/review-independent-112.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

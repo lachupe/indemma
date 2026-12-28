@@ -1,7 +1,7 @@
 ---
 id: "FEAT.829"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 landed: "42300f8cfce3 2026-12-27"
 landed_work: "42300f8cfce3"
 review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "42300f8cfce3", "verdict": "land", "check": ["keys_capture_smoke"], "remaining": "Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key", "source": "<storage>/log-blank-lines-1227/review-829.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "42300f8cfce3 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.829 — Keys window: your key goes on top of a built-in one at once, and built-in keys are marked
@@ -78,3 +78,9 @@ Next action: Sonnet worker, own worktree, tests on the rented machine only while
 - remaining: Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key
 - source: <storage>/log-blank-lines-1227/review-829.md
 - recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

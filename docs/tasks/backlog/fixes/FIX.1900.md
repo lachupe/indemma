@@ -1,7 +1,7 @@
 ---
 id: "FIX.1900"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "4c17cdca1aaa 2026-12-28"
 landed_work: "e8dffe2b7985"
 review: {"reviewer": "Opus reviewer a6bf2aa530808fbf3 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "4c17cdca1aaa", "verdict": "land", "check": ["props_smoke"], "source": "storage/bugfixing-ten-1227/review-1900.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "4c17cdca1aaa 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 4c17cdca1aaa) \u00b7 planned: scenario \u00b7 Logs in 12356 lie on dry land"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1900 — Logs drawn as props stand under the water in 12356: the log kind has no rule to lie on dry land
@@ -62,3 +62,9 @@ Blockers / unverified: none
 - check: props_smoke
 - source: storage/bugfixing-ten-1227/review-1900.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

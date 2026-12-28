@@ -1,7 +1,7 @@
 ---
 id: "FEAT.842"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "pictures of the capture rooms after the package's bake"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "6bd3ea41c5ce 2026-12-28"
 landed_work: "2261e46e5950"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.842 names FEAT.652; say whose request it is with task_index.py set FEAT.842 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.842 — The elven village and hunting camp by the road to the Havens (1582-1605, 1956-1962) on the house kit: tents of cloth, houses of light wood, a stone hut
@@ -111,3 +111,9 @@ Thin dark posts (roof finials) stand alone in the middle of the ridges of the tw
 ## Released, 2026-12-28 10:52
 
 The user, 2026-12-28 10:47, passed on by the coordinator (board 6733de0d7275): 'No need to wait for my approval for something moving from the old wall kit to some new version. It is always desired.' Released for the 13:00 bake @ 2261e46e59. Tent and cabin roofs follow in FIX.2158.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

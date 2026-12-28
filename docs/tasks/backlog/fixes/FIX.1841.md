@@ -1,7 +1,7 @@
 ---
 id: "FIX.1841"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
 landed: "221696ca84c2 2026-12-27"
 landed_work: "93b9ca529a5b"
 review: {"reviewer": "Codex second_e and refresh_high", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "29505615b4e4", "verdict": "land", "check": ["test_piece_store.py"], "source": "Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "landed": "221696ca84c2 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 29505615b4e4)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1841 — Accept only round-trippable piece store JSON
@@ -56,3 +56,9 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/world.md
 ## Note 2026-12-27
 
 2026-12-27: the merge of fix/agy-e-batch (513ec0d150) keeps only the nested set and tuple half. 'Reject nonfinite values' was dropped from the branch, because the landed store holds Infinity and the next bake would stop; that half of the acceptance moved to FIX.2021. The review at 29505615b4 judged the state before that.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1976"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 landed: "86eef316057f 2026-12-27"
 landed_work: "86eef316057f"
 review: {"reviewer": "Independent reviewer (step work and login keys)", "model": "opus", "day": "2026-12-27", "sha": "9a546e694b", "verdict": "land", "check": ["input_layer_smoke"], "remaining": "The user presses I on the login screen", "source": "subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "86eef316057f 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The user presses I on the login screen"
 track: "Bugfixing"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
@@ -66,3 +66,9 @@ fix/login-keys-1227 @ f5aec16267: the new check in input_layer_smoke passes. key
 - remaining: The user presses I on the login screen
 - source: subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

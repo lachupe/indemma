@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1536"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "capture of the room after a bake"
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
 review: {"reviewer": "leaves-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "04e9d0018d", "verdict": "hold", "check": ["tree_deck_set_smoke"], "remaining": "the leaves saved as wood in the oak model itself; the runtime rule goes", "source": "<storage>/topics/mapedits-1226/review-1536-leaves.md", "landed": "f76642c91171 2026-12-26", "holders": ["landed-reviewer-1227", "leaves-reviewer-1227"], "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 landed: "a72ea947f455 2026-12-27"
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the leaves saved as wood in the oak model itself; the runtime rule goes; a closing verdict (the review of 2026-12-27 by landed-reviewer-1227, leaves-reviewer-1227 says hold); the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
@@ -236,3 +236,9 @@ Store push done (store 3325c512; now 4d955a6a with the orc palisade). It lands w
 ## Oak cleared 2026-12-27
 
 2989 from above, main @ 27155dae67 (old oak, its plates still seen at 118067) against cee171a32c: the same gaps in the crowns, so they are the crown opening over the player, not the oak. storage/ticket-shots/mapedits-1536-forest-main-1227/. Left: the dark leaf pieces through the deck's south edge (older than this change).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2063"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "the user walks into Home of the Grey"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 landed: "indemma-libs:3e4dc174ee24 2026-12-28"
 review: {"reviewer": "Independent reviewer (position sync)", "model": "opus", "day": "2026-12-27", "sha": "indemma-libs:8076c9251754", "verdict": "land", "check": ["indemma-libs:TestMumeSync"], "remaining": "The user walks north from An Excavation into Home of the Grey", "source": "subagent report to Live session bugs, 2026-12-27: LAND, by reading only; a far room with the same words can be tracked after a step that fits nothing", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "indemma-libs:3e4dc174ee24 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The user walks north from An Excavation into Home of the Grey \u00b7 planned: live \u00b7 North from An Excavation the figure stands in Home of the Grey"
 track: "Bugfixing"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2063 — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)
@@ -60,3 +60,9 @@ Blockers / unverified: not yet walked live.
 - remaining: The user walks north from An Excavation into Home of the Grey
 - source: subagent report to Live session bugs, 2026-12-27: LAND, by reading only; a far room with the same words can be tracked after a step that fits nothing
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

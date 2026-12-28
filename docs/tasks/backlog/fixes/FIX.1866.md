@@ -1,7 +1,7 @@
 ---
 id: "FIX.1866"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
 landed: "28fbc1e6511b 2026-12-27"
 proven: "f2af430fc5cf 2026-12-27 test_quick_gate_cache.py"
 proof_landing: "28fbc1e6511b 2026-12-27"
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1866 — Account for room budget and water mode in Godot result reuse
@@ -78,3 +78,9 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/ops.md f
 ## Note 2026-12-28
 
 The review of 2026-12-27 is of cd7d4c47d6, the branch's last commit, which is on main since ce83e81621 and contains 28fbc1e651, the commit named as landed (the two differ in three strict=True). The reviewed text is what landed; only the comparison of the numbers says a review is missing.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

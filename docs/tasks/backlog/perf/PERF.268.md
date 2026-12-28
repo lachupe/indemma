@@ -1,7 +1,7 @@
 ---
 id: "PERF.268"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "Frame recorder on the laptop with and without an attached client"
 implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
 landed: "d48a95a5dedf 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "e40d1d42854c", "verdict": "land", "check": ["inspector_smoke", "client_port_smoke"], "remaining": "laptop median session.inspector per frame with an attached idle client (<= 0.5 ms)", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d48a95a5dedf 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: laptop median session.inspector per frame with an attached idle client (<= 0.5 ms); a review of what landed (it judged e40d1d42854c, the work is d48a95a5dedf); the measured number \u00b7 planned: measurement \u00b7 Median session.inspector time per frame, with a client attached and without"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.268 — While another client is attached the inspector takes 3 ms of every frame
@@ -68,3 +68,9 @@ Fixed on perf/freezes-1227 @ 751323c1e8. Slow frames go out once a second, the l
 - remaining: laptop median session.inspector per frame with an attached idle client (<= 0.5 ms)
 - source: <storage>/reviews-1227/review-perf-freezes.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

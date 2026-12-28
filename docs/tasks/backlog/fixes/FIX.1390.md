@@ -1,7 +1,7 @@
 ---
 id: "FIX.1390"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 landed: "52d9e6ecb62a 2026-12-25"
 landed_work: "52d9e6ecb62a"
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "52d9e6ecb6", "verdict": "land", "check": ["test_layout_paths.py"], "remaining": "count of changed paths (acceptance 2) and pictures at 112685 after bake", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "52d9e6ecb62a 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: count of changed paths (acceptance 2) and pictures at 112685 after bake; camera unclear: the text of FIX.1390 names MAPEDIT.1351; say whose request it is with task_index.py set FIX.1390 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A made-up case, two road rooms in line with one empty cell between them, has a straight road of road width; measurement \u00b7 The count of the paths that change"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1390 — A path over an empty cell between two rooms in line twists, and is a trail between two roads
@@ -86,3 +86,9 @@ Branch fix/1390-twisting-path-1224 @ 6ee1b97192, pushed, not handed over, no PLE
 - remaining: count of changed paths (acceptance 2) and pictures at 112685 after bake
 - source: storage/verify-queue/review-repaired-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

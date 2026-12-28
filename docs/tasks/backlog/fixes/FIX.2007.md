@@ -1,7 +1,7 @@
 ---
 id: "FIX.2007"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "a98fc710ec5a 2026-12-28"
 landed_work: "e8dffe2b7985"
 review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a98fc710ec5a", "verdict": "land", "check": ["face_rows_smoke"], "source": "storage/bugfixing-ten-1227/review-2007.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "a98fc710ec5a 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged a98fc710ec5a) \u00b7 planned: scenario \u00b7 face_rows_smoke green"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2007 — face_rows_smoke red on main: the prepared faces of room 15333 differ from the faces worked out live
@@ -59,3 +59,9 @@ Red on main afe17b05de and 27155dae67 (rented machine, 2026-12-27), all four sid
 - check: face_rows_smoke
 - source: storage/bugfixing-ten-1227/review-2007.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

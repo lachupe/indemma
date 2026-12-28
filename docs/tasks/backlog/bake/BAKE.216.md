@@ -1,7 +1,7 @@
 ---
 id: "BAKE.216"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduc
 landed: "d909554f3172 2026-12-27"
 landed_work: "a8a058ddf1d4"
 review: {"reviewer": "review216", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "a8a058ddf1d4", "verdict": "land", "check": ["test_side_keys.py", "test_building_fronts.py", "test_side_frames.py"], "measured": "Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.", "remaining": "Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.", "source": "<storage>/topics/performance-laptop-1226/build345/review216.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "d909554f3172 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory. \u00b7 planned: measurement \u00b7 Step 7s rebuilds only affected groups on a fit-only code edit and still rebuilds all consumers of a changed shared rule."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.216 — Avoid rebuilding every side when only the terrain fit of a building front changes
@@ -95,3 +95,9 @@ At d909554f31, 459 focused tests passed after asset setup. Step 7s now records f
 ## Note 2026-12-27
 
 Step 7s with everything redone: 139.9 s against 183.7 s the night before. A resumed pass took all 13603 first sides and 66 laid sides from the store: 98.0 s. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: no fit-only code edit happened in this package, so the reuse this ticket is about has not been seen live.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

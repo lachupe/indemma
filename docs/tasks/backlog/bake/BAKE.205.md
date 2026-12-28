@@ -1,7 +1,7 @@
 ---
 id: "BAKE.205"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "whole map compared on a store copy; next bake"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "3f25f8e5ec93 2026-12-27"
 landed_work: "3f25f8e5ec93"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 props and 3l spend at most 20 s outside their pools with equal output"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.205 — Steps 3l and props keep 46 seconds on one core, whatever the number of workers
@@ -67,3 +67,9 @@ perf/bake-205-1225 @ 28677d8eb6 delivered to af654083: rented landing gate PASSE
 ## Note 2026-12-26
 
 The accepted branch broke the bake of made-up maps (edge table read store.Encoded views as plain values): crowd, cobweb_holds, ceilings, ceiling_halls and props smokes red on the next bake's base. Mended in 3f25f8e5ec with a test that fails on the old code; crowd, ceilings, ceiling_halls pass on arch. props_smoke still fails there on the torch of room 9420 (FEAT.776), as on many other branches cut before 1d25f62609. The 39 module gate had been Python only.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

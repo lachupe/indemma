@@ -1,7 +1,7 @@
 ---
 id: "FIX.2075"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ deep_check: "landing gate"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 landed: "7b4105df2f20 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "33ab6f500296", "verdict": "land", "check": ["effects_strip_smoke", "effect_bubbles_smoke", "bottom_bars_smoke"], "remaining": "no MUME end line is known for unable to quit (ends at next stat); pre-existing main failures on effects_strip_smoke (512 vs 516 width, FIX.2090) and hud_palette_smoke (FIX.2089)", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "7b4105df2f20 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: no MUME end line is known for unable to quit (ends at next stat); pre-existing main failures on effects_strip_smoke (512 vs 516 width, FIX.2090) and hud_palette_smoke (FIX.2089); a review of what landed (it judged 33ab6f500296, the work is 7b4105df2f20); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2075 — The scroll icon beside the own status says nothing about what it is
@@ -62,3 +62,9 @@ Cause (session log of 2026-12-27 12:51): the scroll was Parchment.png, the stand
 - remaining: no MUME end line is known for unable to quit (ends at next stat); pre-existing main failures on effects_strip_smoke (512 vs 516 width, FIX.2090) and hud_palette_smoke (FIX.2089)
 - source: <storage>/reviews-1227/review-status-icons.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "PERF.264"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "perf"
@@ -14,8 +14,8 @@ deep_check: "Compare fresh and cached combat and crowd layouts with and without 
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "cd96a57336ea 2026-12-28"
 review: {"reviewer": "landcheck", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "77ef08824678", "verdict": "land", "check": ["crowd_smoke", "native_fallback_smoke", "bridge_deck_crowd_smoke"], "measured": "264 linked samples with zero mismatches. Fresh furnished placement 10.419 to 8.311 ms, combat 6.154 to 4.993 ms. Repeat 531 to 532.5 microseconds. The user's production request supersedes the earlier opt-in trial.", "remaining": "No matched startup or laptop timing. Investigate shutdown warning separately.", "source": "storage/topics/crowd-native-1227/prod/landing-review-77ef.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "cd96a57336ea 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: No matched startup or laptop timing. Investigate shutdown warning separately. \u00b7 planned: measurement \u00b7 Measure linked GDExtension clearance including packing with exact ordered fallback parity."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.264 — Batch crowd and combat clearance in the native room library
@@ -67,3 +67,9 @@ User 27 Dec, “Yes, remove those ten finished checkouts”. Applies only to mum
 - remaining: No matched startup or laptop timing. Investigate shutdown warning separately.
 - source: storage/topics/crowd-native-1227/prod/landing-review-77ef.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

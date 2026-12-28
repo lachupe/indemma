@@ -1,7 +1,7 @@
 ---
 id: "FEAT.809"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["8d520b56-bd93-4b5e-953f-3c31d6c8b321", "No-ride signs at houses"
 landed: "454e68162d0e 2026-12-27"
 landed_work: "454e68162d0e"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "454e68162d0e", "verdict": "land", "check": ["sign_kit_smoke", "house_marks_smoke"], "remaining": "Picture check of room 9548 from the reported camera; test_fact_owners, test_folder_split, test_tools_conventions deferred while arch is frozen", "source": "<storage>/reviews-1227/review-no-ride-809.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "454e68162d0e 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Picture check of room 9548 from the reported camera; test_fact_owners, test_folder_split, test_tools_conventions deferred while arch is frozen; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 No no-ride sign stands at a way into a house; signs elsewhere and the exit words stay"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.809 — Remove no-ride signs from house doors
@@ -145,3 +145,9 @@ Filed from the 27 December reports. No runtime verification yet.
 - remaining: Picture check of room 9548 from the reported camera; test_fact_owners, test_folder_split, test_tools_conventions deferred while arch is frozen
 - source: <storage>/reviews-1227/review-no-ride-809.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

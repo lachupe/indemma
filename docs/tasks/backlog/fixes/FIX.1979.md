@@ -1,7 +1,7 @@
 ---
 id: "FIX.1979"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-1979", "ded
 landed: "45873107f7b1 2026-12-28"
 landed_work: "45873107f7b1"
 review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "45873107f7b1", "verdict": "land", "check": ["test_side_closers_census.py"], "remaining": "needs a bake (side_kits.py changed, same output); 7600 east and 7602 south not decided by data", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "45873107f7b1 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: needs a bake (side_kits.py changed, same output); 7600 east and 7602 south not decided by data"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1979 — The census of closed sides counts a rock face from floor heights without checking that one is drawn
@@ -64,3 +64,9 @@ tools/side_closers_census.py (about line 460) answers 'face' from the two floors
 - remaining: needs a bake (side_kits.py changed, same output); 7600 east and 7602 south not decided by data
 - source: storage/bugfixing-ten-1227/review.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

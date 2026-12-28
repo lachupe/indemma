@@ -1,7 +1,7 @@
 ---
 id: "PERF.267"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "Ask story 3600 of a game with half an hour of record and read the l
 implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
 landed: "0cac51e66578 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "751323c1e8fa", "verdict": "land", "check": ["inspector_smoke", "client_inspect_smoke"], "remaining": "longest frame on the laptop for story 3600 on half an hour of record", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "0cac51e66578 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: longest frame on the laptop for story 3600 on half an hour of record; a review of what landed (it judged 751323c1e8fa, the work is 0cac51e66578); the measured number \u00b7 planned: measurement \u00b7 Longest frame while story 3600 and story 420 are answered on a full record"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.267 — An attached session's story request freezes the game for 5 to 6 seconds and then answers that it is too large
@@ -68,3 +68,9 @@ Fixed on perf/freezes-1227 @ 751323c1e8. Story, wire and trace run on a worker; 
 - remaining: longest frame on the laptop for story 3600 on half an hour of record
 - source: <storage>/reviews-1227/review-perf-freezes.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

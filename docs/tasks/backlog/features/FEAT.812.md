@@ -1,7 +1,7 @@
 ---
 id: "FEAT.812"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "ui"
@@ -15,8 +15,8 @@ implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Liv
 landed: "3d625771408e 2026-12-28"
 landed_work: "3d625771408e"
 review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "747269820ab7", "verdict": "land", "check": ["bottom_bars_smoke"], "remaining": "the user's look at the corner and the seven icons", "source": "<storage>/readings/hardening-five-1227/review-798-812.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "3d625771408e 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the user's look at the corner and the seven icons \u00b7 planned: scenario \u00b7 The corner is wider and leaves the action block clear at 1280x720 and 1920x1080; every icon reads at its size; a player's card offers Whois"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.812 — Lower-right HUD: grouped SystemButtons, Group button, wider StatusCorner, separate XP/TP rows, icon audit, and Abandon/Whois room actions
@@ -93,3 +93,9 @@ Built; joint branch feat/hardening-five-1228 @ 4af3c9db5a (FEAT.798, FEAT.812 wi
 - remaining: the user's look at the corner and the seven icons
 - source: <storage>/readings/hardening-five-1227/review-798-812.md
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

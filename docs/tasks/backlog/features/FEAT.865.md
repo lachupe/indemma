@@ -1,7 +1,7 @@
 ---
 id: "FEAT.865"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "the pages and both menus looked at in pictures, before and after co
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 landed: "6b45927ce4d8 2026-12-28"
 review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["finds_share_smoke", "collector_smoke", "live_capture_smoke", "client_effects_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "6b45927ce4d8 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 26eec82746e0) \u00b7 planned: live \u00b7 The consent page names every kind sent (requests, pictures, bug tickets, learned items, exits and mobs, run reports), what stays on the machine, where"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.865 — Data consent: one page that says what is collected, how, where it goes and who can read it, with examples; no consent, no capture and no auto-examine; both icons open a menu
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 - check: finds_share_smoke, collector_smoke, live_capture_smoke, client_effects_smoke
 - source: <storage>/topics/sharing-1228/review-865-866-867.md
 - recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

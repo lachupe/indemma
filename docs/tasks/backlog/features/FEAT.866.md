@@ -1,7 +1,7 @@
 ---
 id: "FEAT.866"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "two clients in one group, with and without consent"
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 landed: "6b45927ce4d8 2026-12-28"
 review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "e9f0661b6aed", "verdict": "land", "check": ["player_looks_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "6b45927ce4d8 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged e9f0661b6aed) \u00b7 planned: live \u00b7 With consent on both sides, a groupmate's figure and portrait show the avatar and body that player chose; without it, today's guess stays."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.866 — Players who use Indemma see each other's chosen avatar and body, if both agreed
@@ -69,3 +69,9 @@ Asked which way avatars should travel (server, group greeting, description note)
 - check: player_looks_smoke
 - source: <storage>/topics/sharing-1228/review-865-866-867.md
 - recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

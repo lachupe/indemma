@@ -1,7 +1,7 @@
 ---
 id: "BAKE.220"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "old and new side plan, equal hashes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "eaa78c2e2daf 2026-12-27"
 landed_work: "51976b27bf74"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 the side plan of step 5 in the bake's clock falls with equal output"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.220 — Step 5 reads the same map, rooms and world several times in one run and writes its large JSON with the slow encoder
@@ -55,3 +55,9 @@ Review of 13b1552f7e: LAND AFTER FIXES. Wrong word match across a comma in words
 ## Note 2026-12-26
 
 perf/bake-220-1226 @ eaa78c2e2d delivered to af654083 after review-220 fixes (F1-F4); sides.json hash 8ac3aeb6b5af3127 unchanged; rented landing gate PASSED in 29s (35/35).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

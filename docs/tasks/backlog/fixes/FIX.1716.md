@@ -1,7 +1,7 @@
 ---
 id: "FIX.1716"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
 landed: "e8d163a5bcd9 2026-12-25"
 review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "e8d163a5bc", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent ab45cacad43f8a10f", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8", "landed": "e8d163a5bcd9 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1716 --session=NAME) \u00b7 planned: scenario \u00b7 After a failed or empty reply the window says what happened and no longer says it is asking."
 implementers: ["Sonnet fixer subagent"]
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1716 — Shop and guild windows keep 'Asking the keeper/teacher…' after the request has ended
@@ -64,3 +64,9 @@ Blockers / unverified: <explicit, or none>
 - check: trade_windows_smoke
 - source: subagent ab45cacad43f8a10f
 - recorded_by: d53a0e84-eb9a-5b04-851b-64f3238971d8
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1687"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "entrance_position_smoke and cave_mouths_smoke after the bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "63a9981668fe 2026-12-26"
 landed_work: "9fa97ec7598a"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1687 — A palisade ring gate's own way in (3902 west, 3933 east) draws nothing but the bake does not record it as none
@@ -64,3 +64,9 @@ entrance_position_smoke: undrawn but worded 3902 west model, 3933 east. The ring
 ## Note 2026-12-26
 
 entrance_position_smoke and cave_mouths_smoke pass on main f330f17c58 (rented, results main-1226-094013-38170, not cached). Still to do: a look at 112226 west and 119310 north from outside, taken in one round with FIX.1693 and FIX.1694 after the next bake.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

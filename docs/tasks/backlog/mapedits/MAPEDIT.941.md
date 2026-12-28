@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.941"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "6403b04e-c62a-49a2-ae8c-
 landed: "9a6d93f6c432 2026-12-28"
 landed_work: "0af6d208f8dc"
 review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_front_stair_plates.py", "test_height_grid.py"], "remaining": "Pictures after the next bake", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1", "landed": "9a6d93f6c432 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Pictures after the next bake"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.941 — make this rooms floor more even and if possible, as description suggests "enclosed ingranite"
@@ -144,3 +144,9 @@ Built at 98fd3333d6: the pen takes a whole cell (461.75, -57.5), In a Valley 828
 ## Pictures after the bake, 2026-12-28
 
 Good: level yard, rail fence between the rocks, trough, hay, free gate, hut at its door; small gaps beside the rocks remain. pen0, pen180, penE, penS, penW. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

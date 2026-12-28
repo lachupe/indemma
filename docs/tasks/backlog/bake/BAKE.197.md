@@ -1,7 +1,7 @@
 ---
 id: "BAKE.197"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "476ff28f9e50 2026-12-26"
 landed_work: "476ff28f9e50"
 proven: "b95a23abeb00 2026-12-26 test_tools_conventions.py"
 proof_landing: "476ff28f9e50 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.197 — warm_kinds_smoke takes 80 seconds and ran 868 times in two weeks, more machine time than any other test
@@ -59,3 +59,9 @@ Judged e1c5b873fd: land after fixes. The faster census loses no kind by reading;
 
 476ff28f9e50e10b6d2a008b1c1054d77651e9df: the five points are fixed, the gate scope is at least as wide as before. warm_kinds_smoke passed on the rented machine on this SHA in 43 s (one run; the commit before it 34, 29, 33 s; main 92, 116, 106 s).
 Handed to the coordinator. No full gate.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1980"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
 landed: "1e79a2d1dd86 2026-12-27"
 landed_work: "e21724bdff68"
 review: {"reviewer": "land-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "e21724bdff", "verdict": "land", "check": ["test_ground_owners.py"], "remaining": "picture of 109989 and 109990", "source": "<storage>/topics/mapedits-1226/review-1980.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "1e79a2d1dd86 2026-12-27"}
-stage: "shots"
-stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: picture of 109989 and 109990; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1980 — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)
@@ -77,3 +77,9 @@ On e21724bdff (rented run fix-land-under-tree-rooms-1227-1227-005959-2934872), <
 ## Landing 2026-12-27
 
 The coordinator: goes in the second bake (after nb2), not the morning delta.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

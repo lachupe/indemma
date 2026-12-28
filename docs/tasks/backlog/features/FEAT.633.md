@@ -1,22 +1,19 @@
 ---
 id: "FEAT.633"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "presentation/towns"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 verification: {"visual": "Complete and modular houses share convincing detail at street and roof level across different widths", "scenario": "Instance, miniature and placeholder respect their access and visibility. The five-room inn stays at town scale."}
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
 landed: "b3c804d0ecc0 2026-12-26"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "01a2b484-7cd8-7d62-942e-dcd483625d8a", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "handed-over"
-branch: "fix/nb3-smuggler-tents-1227@da7efe44d8"
-worktree: "mume3d-nb3-smuggler-tents-1227"
-stage_note: "Release blocker only. 14/14 tests passed on b04d56861e, both reviews cleared. Bree follow-up dc46085844 remains separately queued. Do not close shared topic."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-nb3-smuggler-tents-1227", "branch": "fix/nb3-smuggler-tents-1227@da7efe44d8", "started": "2026-12-27T15:01:58Z"}
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
@@ -931,3 +928,9 @@ House Kit (laptop) hands over: storage/topics/feat-633/HANDOVER-HOUSE-KIT-1228.m
 ## Note 2026-12-28
 
 28 Dec: feat/rohan-forts-inside-1228 @ d7144eed83 and feat/small-places-hobbit3-1228 @ 3311ef957a handed to Bake; entrance_models_smoke must be green on the baked world.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

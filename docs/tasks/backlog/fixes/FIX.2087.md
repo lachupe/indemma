@@ -1,7 +1,7 @@
 ---
 id: "FIX.2087"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "combat_smoke, crowd_smoke"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 landed: "2422f4c8dbb1 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b4ec634d63a8", "verdict": "land", "check": ["skill_acts_smoke", "combat_smoke"], "source": "<storage>/reviews-1227/review-stab-2087.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "2422f4c8dbb1 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged b4ec634d63a8, the work is 2422f4c8dbb1) \u00b7 planned: scenario \u00b7 skill_acts_smoke passes unchanged: the stabbed orc keeps its place, its back turned, then faces the player"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2087 — A backstabbed orc that fights back leaves its place and turns: skill_acts_smoke is red on main
@@ -66,3 +66,9 @@ Next action: join integration/client-fixes-1227 when the tests pass; independent
 - check: skill_acts_smoke, combat_smoke
 - source: <storage>/reviews-1227/review-stab-2087.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

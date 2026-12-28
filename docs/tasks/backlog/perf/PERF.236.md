@@ -1,7 +1,7 @@
 ---
 id: "PERF.236"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "full queue order comparison over stationary waves, moves, dial chan
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 landed: "cd96a57336ea 2026-12-28"
 review: {"reviewer": "landcheck", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "77ef08824678", "verdict": "land", "check": ["side_fill_smoke", "side_dial_smoke", "architecture_smoke"], "measured": "Setup 5.310 to 1.981 ms, selection 249.514 to 114.153 ms, 52064 bytes of temporary distances. First wave 371 ms in the busy run.", "remaining": "No matched startup or laptop timing. Investigate shutdown warning separately.", "source": "storage/topics/crowd-native-1227/prod/landing-review-77ef.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "cd96a57336ea 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: No matched startup or laptop timing. Investigate shutdown warning separately. \u00b7 planned: measurement \u00b7 Reduce CPU with identical delivery. Report frame lookup, sort time, first useful wave, memory and total loading."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.236 — Reuse frame lookups and unchanged priorities in the side tile queue
@@ -54,3 +54,9 @@ Filed 2026-12-26 CET for later work. No implementation or verification yet. Star
 - remaining: No matched startup or laptop timing. Investigate shutdown warning separately.
 - source: storage/topics/crowd-native-1227/prod/landing-review-77ef.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

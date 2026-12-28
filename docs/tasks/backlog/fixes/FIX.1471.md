@@ -1,7 +1,7 @@
 ---
 id: "FIX.1471"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "covering tests of the changed files"
 deep_check: "look at 103155 in the game after the next bake or import"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 landed: "d6c7de5233de 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 At 103155 no blue strip shows along a wall foot and no blue wedge beside the room, from the overview camera"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1471 — 103155: blue strips at the wall feet and a blue wedge
@@ -56,3 +56,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Cause: in a frame with a land only the surround's rock mesh is shown; surround faces straddling a land ROCK column (held only by underground rooms) were classed ground by their corners and drawn by neither. Change: SurroundField.over_land_gap(), used by SurroundMesh.make(); two checks in tests/frame_land_made_up_smoke.gd. Branch fix/1471-wall-foot-strips-1224 @ d6c7de5233, pushed, not handed over, no PLEASE LAND. Unrun: no Godot, tests, import, gate or screenshot (test machine closed); cause inferred from code and the baked land kinds, not seen fixed. Look at 103155: wall feet of the north gap and the south-west foot; also that no soil slivers stand over low green land along those columns.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

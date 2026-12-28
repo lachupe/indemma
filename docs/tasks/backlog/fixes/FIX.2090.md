@@ -1,7 +1,7 @@
 ---
 id: "FIX.2090"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 landed: "68d554a98aeb 2026-12-27"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "f0ac4252beff", "verdict": "land", "check": ["effects_strip_smoke"], "source": "<storage>/reviews-1227/review-hud-reds.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "68d554a98aeb 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged f0ac4252beff, the work is 68d554a98aeb)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2090 — effects_strip_smoke: the fullest fight row check at 1280 is red on main
@@ -64,3 +64,9 @@ effects_strip_smoke is red on main 049c22b380 and on the joined client fixes in 
 - check: effects_strip_smoke
 - source: <storage>/reviews-1227/review-hud-reds.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

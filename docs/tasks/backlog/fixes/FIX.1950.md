@@ -1,7 +1,7 @@
 ---
 id: "FIX.1950"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "cceda91f4f1a 2026-12-28"
 landed_work: "e8dffe2b7985"
 review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "2c94b1479a3d", "verdict": "land", "check": ["test_hand_exits_meet.py"], "source": "storage/bugfixing-ten-1227/review-1950.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "cceda91f4f1a 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged 2c94b1479a3d) \u00b7 planned: scenario \u00b7 The guard reports a hand placement too close to a seeded place"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1950 — The separation guard of hand placements does not read the seed layer
@@ -59,3 +59,9 @@ Blockers / unverified: a `spaces` row in the seed layer is not read by room_over
 - check: test_hand_exits_meet.py
 - source: storage/bugfixing-ten-1227/review-1950.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

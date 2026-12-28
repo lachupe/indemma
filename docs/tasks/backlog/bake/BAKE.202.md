@@ -1,7 +1,7 @@
 ---
 id: "BAKE.202"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "whole map compared on a store copy; next full bake"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "b0a995781e5f 2026-12-27"
 landed_work: "b0a995781e5f"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 steps 7, 8 and 6e give equal output with 1 and 4 workers and step 8 halves its processor time outside the pool"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.202 — Step 8 searches the placement of found land on one core: 72 seconds of wall time, 7 and 6e are one-core steps too
@@ -66,3 +66,9 @@ Fixes asked: work into the pool, one path instead of old and new, a test that ca
 ## Note 2026-12-26
 
 Checked the fixes: a layout object could no longer be unpickled (endless recursion in GodotObject.__getattr__), fixed with a test in 93f8c3e7f0. The goals of step 8 at most 30 s and steps 7 and 6e at most half stay missed: worker's times step 8 123 -> 57 s wall with 4 workers, step 7 CPU 78 -> 59 s, 6e 55 -> 34 s.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

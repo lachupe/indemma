@@ -1,7 +1,7 @@
 ---
 id: "BAKE.157"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "names of both entries on the real map; next bake with a hand edit"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "d5455aa89693 2026-12-27"
 landed_work: "d5455aa89693"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 a hand edit neither call reads gives both kept results back, about 56 s less in step 5"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.157 — Two kept calls of the land step name every hand layer and run again for any hand edit: about 56 seconds a bake
@@ -69,3 +69,9 @@ Independent review of 41c2689330: HOLD. A file absent when the entry was made gi
 ## Note 2026-12-26
 
 Real-map call_cache entry file counts before vs after (perf/bake-157-1226 @ 593111fb5a): coarse_bodies 412 -> 366 total (52 whole overlay files incl. drafts -> 7: found.json, gems_hand.json, land_hand.json, landmarks_hand.json, layout_hand.json, massifs.json, readings_land.json.gz; 108 keyed overlay parts; listed=['map/rooms']); side_compose 253 -> 207 total (52 whole overlay files incl. drafts -> 7: found.json, land_hand.json, landmarks_hand.json, layout_hand.json, massifs.json, readings_land.json.gz, sides_hand.json; 115 keyed overlay parts; listed=['map/rooms']); desolation 184 -> 183 total (1 whole overlay readings_land.json.gz; 105 keyed overlay parts; listed=['map/rooms']).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

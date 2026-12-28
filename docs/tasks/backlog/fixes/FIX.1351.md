@@ -1,7 +1,7 @@
 ---
 id: "FIX.1351"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate and pictures"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "1f09259e0763 2026-12-28"
 review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "1f09259e0763 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148; a review of what landed (4768 commit(s) with changes after the judged d893412e0ced)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1351 — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone
@@ -96,3 +96,9 @@ On fix/client-bundle-mapedits-1222: an opened boulder stands clear of its gap (b
 - remaining: Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

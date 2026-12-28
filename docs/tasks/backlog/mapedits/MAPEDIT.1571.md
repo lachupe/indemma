@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1571"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ track: "House kit"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
 landed: "15ec0120fd47 2026-12-28"
 landed_work: "3b52d6851879"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
@@ -197,3 +197,9 @@ User decision, 2026-12-28: “Legendhome doors should be visible only on the sid
 ## Note 2026-12-28
 
 Verified on 887adcc7a7 retained world, rooms 8007, 8006 and 8047. Scaled bays now close over the guild threshold outside and keep its pointed timber door inside. Pictures storage/rented/results/integration-rivendell-valley-1228-1228-040536-273653/views/. New world verification outstanding.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

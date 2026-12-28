@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1342"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
 implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit tickets from Cloudflare", "Mapedits", "Tickets Verification", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "4fafb847b84b 2026-12-28"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
@@ -233,3 +233,9 @@ Slab texture fixed on fix/slab-and-stairdoor-1228 @ b9995f74a5: the model says l
 ## Note 2026-12-28
 
 In bake nb5-1228. Pictures already judged good on the branch (see the note before). LEFT: the user's look. Not free work: it is fixed, do not start it again. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1959"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 landed: "6d4df1a08c35 2026-12-27"
 landed_work: "6d4df1a08c35"
 review: {"reviewer": "Independent reviewer (closing line)", "model": "opus", "day": "2026-12-27", "sha": "3b4ac19701", "verdict": "land", "check": ["closing_panel_smoke"], "remaining": "The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen", "source": "subagent report to Live session bugs, 2026-12-27 04:00; first verdict HOLD at a3e35ae923, met by 3b4ac19701", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "6d4df1a08c35 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen"
 track: "Bugfixing"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1959 — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart
@@ -68,3 +68,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 Review 2026-12-27: HOLD at a3e35ae923 (two frames were drawn after the shader warm-up was taken down; a dimmed window could pass every step undrawn; a check read source text), all met at 3b4ac19701, verdict land. Merging with fix/shader-release-1226-c conflicts only in map_explorer.gd's close handler: keep this branch's side, drop the minimize block and that branch's early keeps_compiled() call. The order in map_explorer.gd has no test of its own. Open: the user's next close on the laptop.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

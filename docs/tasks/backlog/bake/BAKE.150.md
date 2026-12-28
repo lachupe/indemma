@@ -1,7 +1,7 @@
 ---
 id: "BAKE.150"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_edges_per_room.py, tests/test_edges_doorways.py, tests/t
 deep_check: "old against new on a store copy; next full bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "6a2e467fe07b 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 step 3 and 6e together at least 30 s shorter in a full run, every edge equal but for climb_doorway"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.150 — Step 3 asks the land about sides that cannot touch it, and writes one vote on the wall style into 3,180 edges
@@ -58,3 +58,9 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker, together with BAKE.103 or right after it
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

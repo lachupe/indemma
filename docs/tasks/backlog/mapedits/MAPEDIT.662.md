@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.662"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,8 +11,8 @@ requested_at: "2026-11-13T20:51:40Z"
 review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 115023 after a bake; short grass is FIX.2000", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "369596246582 2026-12-21", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 landed: "f88dbccdc578 2026-12-28"
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture 115023 after a bake; short grass is FIX.2000; a closing verdict (the review of 2026-12-27 by refix-reviewer-1227b says hold); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
@@ -161,3 +161,9 @@ Re-fix 2026-12-27 (448a7147b0): undergrowth 'whole' on 115023; shows after a bak
 ## Second fix handed over 2026-12-27
 
 Stronger hand lines are on claude/mapedit-refix-check-1227-326b7a @ fc6e825541, sent to the coordinator. Not pictured: dressing is baked. After the bake, picture it and judge; the review said do not close before that.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

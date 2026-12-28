@@ -1,12 +1,12 @@
 ---
 id: "MAPEDIT.1567"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 request_id: "7e350c16e17991bdbc76e9ce4865736b"
 requested_at: "2026-12-27T00:16:00Z"
 verification: {"visual": "Compare the southern descent, valley and house sightline from the captured room and reverse from the bridge"}
@@ -16,11 +16,8 @@ deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
 landed: "31ad12c30dfe 2026-12-28"
 review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "9e1e3bbae2", "verdict": "land", "check": ["test_hillside.py"], "remaining": "Inspect thicket contact and west exit at 8001 after next bake.", "source": "storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "House kit Rivendell", "Rivendell full size woods"]
-stage: "handed-over"
-branch: "integration/rv-stairs-1228"
-worktree: "mume3d-rv-stairs-1228"
-stage_note: "Gate passed 0a0de7898f. Painted arch and gallery supports seen in storage/topics/rivendell-final-1228/painted. Check staggered western trails and northern path in next package, including 115621 north, 105227 north, 105225 south and the two source doors."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stairs-1228", "branch": "integration/rv-stairs-1228", "started": "2026-12-28T16:57:41Z"}
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s
@@ -203,3 +200,9 @@ User decision, 2026-12-28 on the western hillside left of the bridge: “Stagger
 - remaining: Inspect thicket contact and west exit at 8001 after next bake.
 - source: storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

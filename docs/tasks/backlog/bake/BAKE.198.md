@@ -1,7 +1,7 @@
 ---
 id: "BAKE.198"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_side_frames_pool.py, tests/test_piece_runner.py"
 deep_check: "pool lines of the next two bakes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "13ce3a38a3f7 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 the next bakes' pool lines show each pool sized by its measured need"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # BAKE.198 — Bake pools: storeys, surface tiles, planes tiles and cave shells run on 2-3 of 12 threads, because of old one-off memory peaks and a 10 GB reserve
@@ -67,3 +67,9 @@ Blockers / unverified: no bake measured
 ## After nb2256
 
 Landed with nb2256; the package log kept no pool lines. Read them from the coming bake (nb1226).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

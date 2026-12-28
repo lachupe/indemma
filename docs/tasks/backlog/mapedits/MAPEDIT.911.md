@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.911"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ track: "House kit track"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "b067bc51a2d0 2026-12-26"
 landed_work: "61ae6e8aa71c"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.911 — west of here the city wall goes through the buildings
@@ -151,3 +151,9 @@ The first apply stopped: room 119733 was still read in space:tranquil-garden whe
 ## Applied, 2026-12-25 (House kit; NOT SEEN, needs the bake)
 
 Applied on the rented machine (specs hand-20261225-fornost-home-911-space, then hand-20261225-fornost-home-911; the space entry needed --force: its evidence belonged to the old legend-homes spec). Result in the layer: 119733 a town room at 214.6875,-12 size 0.375 x 1; 3851 at 215.1875,-12 size 0.625 x 1; space:tranquil-garden rejected; ways unchanged; check lists the same 3 unmet exits as before (3852 north and up, 4020 down), none new. The garden's old cell was the shaft; the cliff foot now stays at x 214.5 (course_cliffs takes the nearest ground room's edge: the garden's own west edge). House: none fits a 6 m strip (plot designs need a half cell, 8 m); no lean-to exists as a plain hand row; so the garden keeps low walls north and south and its words, no building. Pond (FIX.1652): not a plain hand row, left. The bake must show: the cliff unbroken behind the garden, no brown shaft, no floating lines, the gate/way from 3851 west still walkable both ways, the garden's inside seeing cliff and town.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

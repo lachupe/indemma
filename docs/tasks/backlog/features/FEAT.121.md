@@ -1,7 +1,7 @@
 ---
 id: "FEAT.121"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.121"
@@ -10,8 +10,8 @@ implementers: ["Testing track", "indemma-fixer subagent 5301a4d6"]
 landed: "4dabb4c79cb2 2026-12-26"
 landed_work: "4dabb4c79cb2"
 review: {"reviewer": "indemma-reviewer subagent 91f4b2b2", "day": "2026-12-26", "sha": "4dabb4c79cb2", "verdict": "land", "check": ["shared_input_smoke", "menu_smoke"], "remaining": "Live play test with a classic client + Indemma on one character", "source": "subagent 91f4b2b2-7564-4527-9e95-feb82a5fa5cf", "topic": {}, "recorded_by": "unregistered", "landed": "4dabb4c79cb2 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Live play test with a classic client + Indemma on one character"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.121 — Shared input: a classic client and Indemma play one character together
@@ -102,3 +102,9 @@ Implemented MMapper shared-input mode on https://github.com/lachupe/MMapper.git 
 - remaining: Live play test with a classic client + Indemma on one character
 - source: subagent 91f4b2b2-7564-4527-9e95-feb82a5fa5cf
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

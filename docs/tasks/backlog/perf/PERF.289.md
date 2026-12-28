@@ -1,7 +1,7 @@
 ---
 id: "PERF.289"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Compare normal exit, planned quit, map replacement and startup canc
 implementers: ["Performance neighbours"]
 landed: "78297fa66e0d 2026-12-28"
 review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "4008e0032357", "verdict": "land", "check": ["props_smoke"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-small-four.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "78297fa66e0d 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The timings the acceptance asks for; the measured number \u00b7 planned: scenario \u00b7 No unjoined cave web group after map replacement or exit with unused results."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # PERF.289 — Drain unused cave web worker groups on map replacement and shutdown
@@ -54,3 +54,9 @@ Joining the final unused cave web group took 0.117 ms median across eleven jobs,
 ## Note 2026-12-28
 
 Laptop 2026-12-28, main 6bd69ee953, 3 warm Mobile starts, no errors: no worker group warning. storage/topics/laptop-1228/RESULTS.md
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

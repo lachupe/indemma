@@ -1,7 +1,7 @@
 ---
 id: "FIX.1995"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "tests/bridge_deck_crowd_smoke.gd, tests/cave_mouths_smoke.gd and ba
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-3435-7992-a78a-561636ce974b", "House Kit span"]
 landed: "93f89a99b697 2026-12-27"
 landed_work: "af5d8bb0daf0"
-stage: "live"
-stage_note: "Missing to close: an independent review; through FEAT.633: camera unclear: the text of FEAT.633 names FIX.1174, FIX.1172, MAPEDIT.1450; say whose request it is with task_index.py set FEAT.633 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 From 7998 and 8036 see one curved off-white span with bare edges. Walk it both ways and check both landings and clearance above water."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1995 — Rivendell’s Bruinen crossing 8035 loses its pale stone and single arch
@@ -36,3 +36,9 @@ Compare bank views from 7998 and 8036, view from the water, and walk across both
 ## Handoff / resume
 
 Static diagnosis only. Verify against the installed bake.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

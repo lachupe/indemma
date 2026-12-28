@@ -1,7 +1,7 @@
 ---
 id: "FIX.2152"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "15bfc7f7d173 2026-12-28"
 landed_work: "24765a6e9ab4"
 review: {"reviewer": "two independent Opus reviewers (fresh, read only); the last one-line correction checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "15bfc7f7d173", "verdict": "land", "check": ["knob_way_smoke", "door_leaf_fit_smoke"], "remaining": "a look at the final seating at 105261 north (stone door) and 13448 north; the unfound state is proven by the test only", "source": "storage/bugfixing-ten-1227/review-2152b.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "15bfc7f7d173 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a look at the final seating at 105261 north (stone door) and 13448 north; the unfound state is proven by the test only \u00b7 planned: scenario \u00b7 Unfound shows no way; found and shut the boulder fills the mouth; open the mouth is free"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2152 — The hidden boulder door 108657 south shows an empty cave mouth
@@ -52,3 +52,9 @@ Checks: door_leaf_fit_smoke.
 - remaining: a look at the final seating at 105261 north (stone door) and 13448 north; the unfound state is proven by the test only
 - source: storage/bugfixing-ten-1227/review-2152b.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

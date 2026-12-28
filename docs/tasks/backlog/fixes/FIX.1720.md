@@ -1,7 +1,7 @@
 ---
 id: "FIX.1720"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
 landed: "9b965340d9d2 2026-12-25"
 review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "9b965340d9", "verdict": "land", "check": ["account_profiles_smoke", "account_screen_smoke"], "source": "subagent a0342db1e93608a8b", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8", "landed": "9b965340d9d2 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1720 --session=NAME) \u00b7 planned: scenario \u00b7 On a character's first play, finishing the profile setup sends play and enters the world."
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1720 — First play: 'Save & Enter World' returns to the character list without entering
@@ -63,3 +63,9 @@ Blockers / unverified: <explicit, or none>
 - check: account_profiles_smoke, account_screen_smoke
 - source: subagent a0342db1e93608a8b
 - recorded_by: d53a0e84-eb9a-5b04-851b-64f3238971d8
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

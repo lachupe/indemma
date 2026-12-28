@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1273"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-802
 landed: "b94300a68422 2026-12-28"
 landed_work: "fc6e82554135"
 review: {"reviewer": "refix-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "b94300a684", "verdict": "land", "remaining": "bake; place_by_hand check at landing; picture 14881 (land rises behind, the back may sit in the hill)", "source": "<storage>/verify-queue/refix-1227/review-opus-1227.md", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "landed": "b94300a68422 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: bake; place_by_hand check at landing; picture 14881 (land rises behind, the back may sit in the hill); a review of what landed (5 commit(s) with changes after the judged b94300a684); the picture check (the request stores a camera)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east
@@ -174,3 +174,9 @@ Refix on mapedit/refix-e-1224 @ c159384002. User: "the building to the east is l
 - remaining: bake; place_by_hand check at landing; picture 14881 (land rises behind, the back may sit in the hill)
 - source: <storage>/verify-queue/refix-1227/review-opus-1227.md
 - recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.844"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 landed: "4b01d1d581a6 2026-12-28"
 landed_work: "77840afd3e21"
 review: {"reviewer": "codex-fresh-ered-1228", "model": "Codex high", "day": "2026-12-28", "sha": "bcf6951be7ae", "verdict": "land", "check": ["dwarven_hall_smoke", "town_hillside_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/fresh-review.md, cleared for ramp application and verification. Six-room revision preserved the western home door, place_by_hand check clean and test_specs_apply.py passed. Whole-room visual acceptance after bake.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "4b01d1d581a6 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged bcf6951be7ae)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
@@ -64,3 +64,9 @@ Start with docs/plan/dwarven-kit-resume-1228.md on ledger (fc025740f81f). Check 
 ## Moria coordination 28 December
 
 User update superseding the hold on Moria — We already are starting up moria, claude session does. Alogn with it please and continue your work so far. Agreed with 8d4accec in da971fde608d. See docs/plan/dwarven-kit-resume-1228.md and storage/ered1228/fork-kit. Blue Mountains verification stays here.
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1496"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Pictures inside 8048 looking east and 1709 looking west"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "842882473c54 2026-12-26"
 landed_work: "ca7a9dacebb3"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Yes", "day": "2026-12-28", "source": "chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1496 — Roofs in Rivendell stand up through the rooms above them (8015 and 8056 to 8057, 103176, 105212; 114395, 114396; 1638)
@@ -67,3 +67,9 @@ Held. 8048 east and 1709 west show no roof through the ceiling. Missing: bullet 
 ## Roof spire 2026-12-25
 
 Cause: 119420 (half size, no plan) got the older lid; MapRoof.drawn_eaves asked only rooms beside on its own storey, so its east verge and spire stood in 1709 over open ground 1608. Rule: an older lid side is shut where a room whose floor stands 0.5 to 2.5 storeys over its own meets the overhang strip (MapRoof.shut_over, MapLayout.stands_over_reach, floor_height), for every room of the lid; corners only where the side at the end is open. 1638 north: a 2.08 m wall of the half-size houses under a 4.15 m ceiling left a slot (skirt capped at 1.3 m); the skirt of a wall side of a worked room now meets the wall (RoomCeiling.skirt_start); 95192b7a58 did not touch it (no posts on that edge). Checks: tests/roof_clear_of_upper_rooms_smoke (every cluster of the baked map), ceilings_smoke, tools/roofs_through_floors.py (0 rows; --eaves-by-ground-only shows the old sides). Red run: the branch without the rule line (tmp branch d601c31c59, not main) named 119420 side 2 under 1709 among 118 sides, results tmp-roof-spire-1496-red-1225-1225-031628-3199488. Pictures: 1709 west (no gable or spire, floor clean) and 1638 eyes (slot closed) opened by the reviewer on f594cc7f72. Not proven: the node by a probe, all 25 changed lids seen. Separate fault: FIX.1700 (stone wall at 105228).
+
+## Closed by the user, 2026-12-28
+
+> Yes
+
+Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
