@@ -26,3 +26,8 @@ an 8 wide opening in its west wall, and 104381 has neither the hole in its east 
 
 The hand fact `waterfall` of a room (src/runtime/world/ Waterfalls; the mouth word `fall_opening`) is a way in behind falling water, not
 water leaving a hole: whether it can carry this is not checked.
+
+## Validation
+
+Capture rooms: 104381, 100528
+Look east from 104381 and at the west side of 100528, both after a bake.
