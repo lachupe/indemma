@@ -24,6 +24,7 @@ COPIES = {
     "curtain_fault": (curtain_spec.fault, True),
     "ditch_fault": (ditch_spec.ditch_fault, True),
     "waterway_fault": (waterway_spec.fault, True),
+    "exact_hand_error": (overlay_check.exact_hand_error, True),
     "water_dry": (lambda value: overlay_check.valid_value("water_dry", value), False),
     "envelope": (lambda value: place_envelopes.valid_envelope(value) == "", False),
     "envelope_side": (lambda value: place_envelopes.valid_side("east", value) == "", False),

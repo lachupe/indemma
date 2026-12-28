@@ -23,6 +23,23 @@ def made(design):
     return json.loads((plot_houses.OUT / f"{design}.json").read_text(encoding="utf-8"))
 
 
+class LogCourses(unittest.TestCase):
+    def test_every_detail_level_of_a_log_fills_its_course(self):
+        rule = log_houses.table()["log"]
+        needed = (rule["step"] + 2 * log_houses.COURSE_JITTER) / (2 * rule["radius"] * log_houses.THINNEST) * log_parts.LOG_WIDE
+        for word in "abc":
+            rows = np.array(log_parts.log(f"log-{word}").rows)
+            for level in (log_parts.FINE, log_parts.MIDDLE, log_parts.CORE):
+                ring = rows[np.isclose(rows[:, 9], level) & (np.abs(rows[:, 3]) < 0.5)]
+                for x in np.unique(ring[:, 0]):
+                    heights = ring[ring[:, 0] == x][:, 1]
+                    self.assertGreaterEqual(heights.max() - heights.min(), needed, (word, level, x))
+
+    def test_the_committed_logs_are_the_ones_the_generator_makes(self):
+        for word in "abc":
+            self.assertEqual((log_parts.FOLDER / f"log-{word}.glb").read_bytes(), log_parts.log(f"log-{word}").glb(), word)
+
+
 class LogHouses(unittest.TestCase):
     def test_every_house_of_the_table_stands_as_its_file_says(self):
         for design in DESIGNS:

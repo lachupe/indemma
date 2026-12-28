@@ -1,7 +1,8 @@
 """The vertical seat's reads (FEAT.599 layer 9): the layout state read live by LandLayout.of_state answers as its baked pieces read by
 LandLayout.of_store; a room inside an instance keeps scale 1 as MapLayout.scale_of; the spaces seated and their ways' ends as
 Storeys.vertical_seating and vertical_ways ask them of RoomLayout.placed_ways (Ways.room_ways: the way rules with the step's front
-stairs over them, or the way records alone where they are the map's).
+stairs over them, or the way records alone where they are the map's); a shaft under or over its front room meets the entrance room's own middle, and the
+entrance's way only where that way is seated.
 
     python3 -m unittest tests.test_layout_seat
 """
@@ -13,8 +14,11 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import baked_layout, land_layout  # noqa: E402
+from bake.layout_py import godot_math as gm  # noqa: E402
 from bake.layout_py import godot_values as gv  # noqa: E402
+from bake.layout_py import map_layout, storeys  # noqa: E402
 from bake.layout_rooms import seat_vertical  # noqa: E402
+from bake.shared import grid  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import land_ways, placed_ways, way_encode  # noqa: E402
 
@@ -211,6 +215,55 @@ class RoomWays(unittest.TestCase):
         partial_dir = {"1": {"down": record("Hall", [1.0, 2.0]), "up": record("Cellar", [3.0, 4.0])}}
         with self.assertRaises(placed_ways.WrongRecords):
             RuleWays(self.w, None, None, [], None, {}, partial_dir)
+
+
+def shaft_state():
+    front = {"room": "1", "dir": "down", "to": "3"}
+    settings = gv.GodotObject("RuleSettings", {"stairwell_spot": 5.0, "vertical_scales": [1.0, 0.5, 0.25], "miniature_floor": 0.25,
+                                               "tower_cells": 2, "stacked_storeys": 3})
+    return gv.GodotObject("MapLayout", {
+        "rooms": {"1": {"map_position_enu": [0, 0, 0]}, "3": {"map_position_enu": [0, 0, -1]}},
+        "rects": gv.GodotObject("RoomRects", {"centres": {"3": gv.Vector2(0.125, 0.0)}, "sizes": {}, "realised": {}, "scales": {},
+                                              "authored": {}}),
+        "frames": gv.GodotObject("LayoutFrames", {"spaces": {"space:cellar": {"members": ["3"]}}, "groups": {}, "cells": {},
+                                                  "frame_of": {}}),
+        "places": gv.GodotObject("RoomPlaces", {"local": {"3": gv.Vector3i(0, 0, -1)}}),
+        "doors": gv.GodotObject("SpaceDoors", {"front_ways": {"space:cellar": front}, "side_cells": {}}),
+        "claimed": gv.GodotObject("LayoutClaims", {"cells": {}, "vertical": {}, "touching": {}}),
+        "settings": settings,
+        "_world_cells": {},
+    })
+
+
+class ShaftAtItsStair(unittest.TestCase):
+    def place(self, ways, taken=()):
+        layout = shaft_state()
+        if taken:
+            layout.claimed.vertical[map_layout.WORLD] = {gv.Vector3i(x, 0, -1): "space:other" for x in taken}
+        record = {"id": "space:cellar", "entry": {"display": "miniature"}, "parent": map_layout.WORLD, "front_level": -1,
+                  "box": {"low": gv.Vector3i(0, 0, -1), "high": gv.Vector3i(0, 0, -1)}}
+        storeys.place_vertical(layout, record, ways)
+        return record
+
+    def stands(self, record, east_of_middle=0.0):
+        own = gm.v3(0.125 * grid.CELL_UNITS + east_of_middle, -grid.LEVEL_HEIGHT, 0.0)
+        got = gm.transform_xform(record["level"]["transform"], own)
+        want = record["level"]["centre"]
+        self.assertAlmostEqual(got[0], want[0], places=4)
+        self.assertAlmostEqual(got[2], want[2], places=4)
+
+    def test_an_unseated_entrance_stands_by_its_own_middle(self):
+        self.stands(self.place({}))
+
+    def test_a_seated_entrance_brings_its_way_to_the_stair(self):
+        record = self.place({"outside": {"at": [0.0, 0.0]}, "inside": {"at": [6.0, 0.0]}})
+        self.assertTrue(record["ways_meet"])
+        self.stands(record, 6.0)
+
+    def test_an_entrance_whose_way_does_not_fit_stands_by_its_own_middle(self):
+        record = self.place({"outside": {"at": [0.0, 0.0]}, "inside": {"at": [-100.0, 0.0]}}, range(1, 9))
+        self.assertFalse(record["ways_meet"])
+        self.stands(record)
 
 
 class Commit(unittest.TestCase):

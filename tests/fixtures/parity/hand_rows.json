@@ -1364,5 +1364,97 @@
    },
    "fault": "waterway opening portal is not a room"
   }
+ ],
+ "exact_hand_error": [
+  {
+   "value": {
+    "prop": "boulder",
+    "pieces": [
+     "m1121_boulder"
+    ],
+    "anchor": "wall",
+    "side": "south",
+    "along": 0.5,
+    "off": 0.0,
+    "up": 0.0,
+    "facing": 0.0,
+    "height": 2.0,
+    "tint": "none",
+    "evidence": "a rock at a drop's edge"
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "prop": "boulder",
+    "pieces": [
+     "m1121_boulder"
+    ],
+    "anchor": "wall",
+    "side": "south",
+    "along": 0.5,
+    "off": 0.0,
+    "up": -1.5,
+    "facing": 0.0,
+    "height": 2.0,
+    "tint": "none",
+    "evidence": "a rock at a drop's edge"
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "prop": "boulder",
+    "pieces": [
+     "m1121_boulder"
+    ],
+    "anchor": "wall",
+    "side": "south",
+    "along": 0.5,
+    "off": 0.0,
+    "up": -2.0,
+    "facing": 0.0,
+    "height": 2.0,
+    "tint": "none",
+    "evidence": "a rock at a drop's edge"
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "prop": "boulder",
+    "pieces": [
+     "m1121_boulder"
+    ],
+    "anchor": "wall",
+    "side": "south",
+    "along": 0.5,
+    "off": 0.0,
+    "up": -2.1,
+    "facing": 0.0,
+    "height": 2.0,
+    "tint": "none",
+    "evidence": "a rock at a drop's edge"
+   },
+   "fault": "`up` is metres over the floor, or under it by the item's height at the most"
+  },
+  {
+   "value": {
+    "prop": "boulder",
+    "pieces": [
+     "m1121_boulder"
+    ],
+    "anchor": "wall",
+    "side": "south",
+    "along": 0.5,
+    "off": 0.0,
+    "up": 40.5,
+    "facing": 0.0,
+    "height": 2.0,
+    "tint": "none",
+    "evidence": "a rock at a drop's edge"
+   },
+   "fault": "`up` is metres over the floor, or under it by the item's height at the most"
+  }
  ]
 }

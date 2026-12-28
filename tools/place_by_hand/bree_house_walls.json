@@ -27,6 +27,17 @@
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Fletcher's Workshop, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
 		},
 		{
+			"room": "map:117657",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house",
+				"wall_kits_by_side": {
+					"south": "bree_stone_blind"
+				}
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Bazaar, no wall material in its words. FIX.2015 (2026-12-27): The shelves on the south wall back onto the stone north wall of the Guards’ Station. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
 			"room": "map:117658",
 			"frame": "space:bree",
 			"fields": {
@@ -163,6 +174,17 @@
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Prancing Pony Inn, \"clad with wide planks painted in a pale blue shade on the walls\", \"a few small windows\". Undo: drop this line (spec bree-house-walls)."
 		},
 		{
+			"room": "map:117080",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board",
+				"wall_kits_by_side": {
+					"north": "mannish"
+				}
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Lodging Foyer, a room of the Prancing Pony. FIX.2015 (2026-12-27): The north wall returns along Mill Road in its mannish kit, keeping the timber finish inside. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
 			"room": "map:117610",
 			"frame": "space:bree",
 			"fields": {
@@ -259,6 +281,25 @@
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Wrong-looking House, \"The floors, ceiling, and walls of this room are made from solid wood\". Undo: drop this line (spec bree-house-walls)."
 		},
 		{
+			"room": "map:117644",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Base of the Guard Tower, \"made from large stones, stacked up high into the air\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117641",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board_blind",
+				"wall_kits_by_side": {
+					"south": "mannish"
+				}
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Guard Watering Hole in the guard tower's house, \"Wooden walls frame this room in all directions but west\". FIX.2015 (2026-12-27): The timber south face uses the measured East Gate doorway’s mannish frame. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
 			"room": "map:117681",
 			"frame": "space:bree",
 			"fields": {
@@ -305,6 +346,38 @@
 				"wall_kit": "finish_sooty_brick"
 			},
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Metalworker's Forge, \"The walls of this brick room are covered in a thick layer of black soot\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117642",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_drape"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Mess Hall, \"the walls are fully covered with red and golden wool drapes\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117643",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): ready room of the guard tower's house, \"Along the northern and western stone wall\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117645",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): office landing inside the guard tower, whose base (117644) is \"made from large stones, stacked up high into the air\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117646",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): arms storage inside the guard tower, whose base (117644) is \"made from large stones, stacked up high into the air\". Undo: drop this line (spec bree-house-walls)."
 		},
 		{
 			"room": "map:117655",

@@ -49,7 +49,7 @@ static func hold(catalogue: MapCatalogue, made: BakedRooms) -> void:
 	catalogue.set_meta(HELD, made)
 
 func read(file_path: String) -> void:
-	var table: WorldRows = WorldRows.read(file_path)
+	var table: WorldRows = WorldRows.read(file_path, "", true)
 	if table.error.is_empty():
 		take(table)
 	else:

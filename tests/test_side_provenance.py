@@ -43,6 +43,10 @@ class AWatersBank(unittest.TestCase):
         step = world(CLOSED, PAIR, terrain={"1": "WATER", "2": "FIELD"})
         self.assertEqual(boundary.local_boundary(step, "1", EAST, False, step.land)["kind"], "hedge")
 
+    def test_a_wall_round_water_under_the_ground_is_rock(self):
+        step = world(CLOSED, PAIR, terrain={"1": "WATER", "2": "FIELD"}, hand={"1": {"sky": "underground"}})
+        self.assertEqual(boundary.local_boundary(step, "1", WEST, False, step.land)["kind"], "rock")
+
     def test_water_has_no_bank_against_a_deck_over_it(self):
         step = world(CLOSED, PAIR, terrain={"1": "WATER", "2": "CITY"})
         piece(step, "2")["is_deck"] = True

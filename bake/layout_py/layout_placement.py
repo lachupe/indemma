@@ -147,6 +147,7 @@ def stands_in_world(layout, record, holder):
     return not cave(record)
 
 LEGEND_HOUSE = 1.0
+STANDING_CLEAR = 1.0
 FULL_FIT = 1.0 - 0.0001
 FOREST_GROUND = ("FOREST", "BRUSH")
 STACKED = "stacked storeys"
@@ -311,6 +312,26 @@ def face_taken(layout, front_room, side, at, size, round_middle):
     half = gm.mul2(gm.div2(size, grid.CELL_UNITS), 0.5)
     cell = gm.rect2(gm.sub2(Vector2(float(across[0]), float(across[1])), Vector2(0.5, 0.5)), gm.ONE2)
     return gm.rect_intersects(gm.rect_grow(gm.rect2(gm.sub2(middle, half), gm.mul2(half, 2.0)), -0.01), cell)
+
+
+def clear_behind(layout, front_room, own, normal, origin, at, size):
+    front_cell = ml.cell_of(layout, front_room)
+    axis = 0 if normal.x else 1
+    near = at[axis] * normal[axis] - size[axis] * 0.5
+    far = near + size[axis]
+    for room in layout.rooms:
+        cell = ml.cell_of(layout, room)
+        if room == front_room or room in own or cell[2] != front_cell[2] or abs(cell[0] - front_cell[0]) > 1 \
+                or abs(cell[1] - front_cell[1]) > 1 or ml.frame_of(layout, room) != ml.frame_of(layout, front_room):
+            continue
+        rel = gm.mul2(gm.sub2(ml.centre_of(layout, room), origin), grid.CELL_UNITS)
+        out = rel[axis] * normal[axis]
+        if near + STANDING_CLEAR < out <= far and abs(rel[1 - axis] - at[1 - axis]) < size[1 - axis] * 0.5:
+            far = out - STANDING_CLEAR
+    if far == near + size[axis]:
+        return at, size
+    middle, depth = (near + far) * 0.5 * normal[axis], far - near
+    return (gm.v2(middle, at.y), gm.v2(depth, size.y)) if axis == 0 else (gm.v2(at.x, middle), gm.v2(size.x, depth))
 
 
 def put_fit(record, origin, at, size, facing):
@@ -1015,6 +1036,9 @@ def place(layout, record, sky):
     origin = gm.v2_of(front_cell)
     if stated_at or bool(record["inside"]):
         origin = ml.centre_of(layout, front_room)
+    if not stated_at and str(record["icon"]) in space_schema.HOUSE_ICONS and not space_schema.door_only(record):
+        own = set(record["claimed"]) | set(record["members"])
+        at, size = clear_behind(layout, front_room, own, normal2, origin, at, size)
     rotation = facing - ml.BEARINGS[door]
     quarter = gm.posmod(gm.roundi(rotation / 90.0), 2) == 1
     east_span = float(span[1] if quarter else span[0])
