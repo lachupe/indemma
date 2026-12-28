@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "logs inside at the doorways seen from 9548 and 9569, in pictures"}
+topic_plan: "self"
+fast_check: "test_log_houses.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2167 — Beorning houses show plank insides through their doorways; make the insides logs
