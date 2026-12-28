@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The room card's sentence follows the fight field"}
+topic_plan: "self"
+fast_check: "room_rows_smoke, room_card_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2165 — The room card says fighting YOU after the fight ended, or misses one that began
