@@ -6,6 +6,8 @@ const SHORE_DIP: float = 0.12
 const SHORE_DIP_MOST: float = 0.6
 
 static func quad_sheets(labels: Array[int], levels: PackedFloat32Array, group: PackedInt32Array, parted: Dictionary) -> Array[int]:
+	if labels[0] > 0 and labels.count(labels[0]) == labels.size():
+		return [labels[0]]
 	var lowest: float = INF
 	var sheets_here: Dictionary[int, bool] = {}
 	for r: int in labels:
