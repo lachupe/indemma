@@ -62,8 +62,8 @@ func run() -> void:
 
 static func world_text() -> String:
 	return SeedMaps.join([SmallWorld.rooms_text(),
-		SmallWorld._room(BRINK, "A Brink", Vector3i(1, -5, 0), "FIELD", {"east": PIT}),
-		SmallWorld._room(PIT, "A Pit", Vector3i(2, -5, 0), "FIELD", {}, [["loadflag", "DEATHTRAP"]])])
+		SeedMaps.room(BRINK, "4200000014", "A Brink", Vector3i(1, -5, 0), "FIELD", {"east": PIT}),
+		SeedMaps.room(PIT, "4200000015", "A Pit", Vector3i(2, -5, 0), "FIELD", {}, [["loadflag", "DEATHTRAP"]])])
 
 func stays_in(steps: RoomSteps) -> void:
 	await stand(LANE)
@@ -261,10 +261,9 @@ func the_mount_walks(steps: RoomSteps) -> void:
 
 func only_from_a_known_place(steps: RoomSteps) -> void:
 	await stand(LANE)
-	var upstream: Callable = app.contexts.session._mume_upstream
 	app.link.attached = true
 	app.link.driving = true
-	app.contexts.session._mume_upstream = func() -> String: return "connected"
+	app.contexts.session.set_mume_upstream("connected")
 	app.navigator.moves.directions.clear()
 	app.body_view.place_synced(MapMatch.CONFIRMED)
 	check(not app.navigator.free_travel(), "in the live game")
@@ -285,7 +284,7 @@ func only_from_a_known_place(steps: RoomSteps) -> void:
 	check(not steps.about and app.link.sent.is_empty(), "a body the game has not placed walks nowhere, and no step goes out: %s" % [app.link.sent])
 	app.input_controller.cancel_holds()
 	await settle(2)
-	app.contexts.session._mume_upstream = upstream
+	app.contexts.session.set_mume_upstream("")
 	app.link.attached = false
 	app.link.driving = false
 	app.navigator.moves.directions.clear()
