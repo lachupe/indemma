@@ -10,12 +10,13 @@ verification: {"scenario": "Only the intended occurrence triggers a rule, includ
 topic_plan: "docs/plan/dialog-reads.md"
 fast_check: "TestXmlElements and TestLineEngine with repeated text"
 deep_check: "TestMumeCore replay with missing and present XML ranges"
-implementers: ["8c932278-6290-5937-8caa-55442753f239", "Cockpit tickets"]
 stage: "in-progress"
 branch: "feat/actions-ignore-speech-1228"
 worktree: "mume3d-speech"
 stage_note: "User 2026-12-28 on actions ignoring speech by default, with rules written for speech, like $1 tells you, still working: 'Yes, would be fine'. Found case: ^&3 unlocks the $1. matches Bob tells you 'Orc unlocks the gate.' in the built matcher; hear() passes no tags or ranges."
 assignment: {"session": "8c932278-6290-5937-8caa-55442753f239", "name": "Cockpit tickets", "machine": "archalpha", "worktree": "mume3d-speech", "branch": "feat/actions-ignore-speech-1228", "started": "2026-12-28T15:53:11Z"}
+implementers: ["8c932278-6290-5937-8caa-55442753f239", "Cockpit tickets"]
+review: {"reviewer": "speech-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "9b124ef845d7", "verdict": "land", "check": ["client_actions_smoke", "indemma-libs:TestLineEngine"], "remaining": "speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule", "source": "<storage>/readings/feat-871/review.md", "topic": {}, "recorded_by": "8c932278-6290-5937-8caa-55442753f239"}
 ---
 
 # FEAT.871 — Use exact XML context in line rules where identical text has different meanings
@@ -39,3 +40,15 @@ Use TestXmlElements and TestLineEngine with a repeated phrase, then TestMumeCore
 ## Decisions and evidence
 
 The FEAT.820 review found range production in the shared core and no rule consumer. Start by identifying a rule that benefits before changing behaviour.
+
+## Independent review 2026-12-28 · 9b124ef845d7 · speech-review
+
+- reviewer: speech-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 9b124ef845d7
+- verdict: land
+- check: client_actions_smoke, indemma-libs:TestLineEngine
+- remaining: speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule
+- source: <storage>/readings/feat-871/review.md
+- recorded_by: 8c932278-6290-5937-8caa-55442753f239
