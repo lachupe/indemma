@@ -133,7 +133,13 @@ func walls_of(map: MapCatalogue) -> Array[Array]:
 	return walls
 
 func has_painted(map: MapCatalogue) -> bool:
-	return walls_of(map).any(func(wall: Array) -> bool: return names_of(wall).has("PaintedDoor"))
+	return shows(map, "PaintedDoor")
+
+func shows(map: MapCatalogue, piece: String) -> bool:
+	var tile := built(map)
+	var found := range(tile.get_child_count()).any(func(at: int) -> bool: return names_of(drawn(tile, at)).has(piece))
+	tile.free()
+	return found
 
 func house_is_shut() -> void:
 	var home := ["home"]
@@ -197,18 +203,19 @@ func painted_while_shut(side: String, at: int) -> void:
 	check_eq(walls_of(map), off, said + ": Discovery off again, and it is gone")
 
 func painted_until_seen_from_inside() -> void:
-	for inside: String in ["", "open"]:
-		var map := painted_town("south", way_row(inside, "covered"))
-		var policy := DiscoveryPolicy.of(map)
-		policy.configure(map, {}, true)
-		policy.visit("lane")
-		check(has_painted(map), "a door the street hides: the street does not show it")
-		policy.visit("home")
-		check(has_painted(map), "a visit indoors leaves the street's painted door")
-		check(not names_of(walls_of(map)[0]).has("HouseTrade"), "and no door part beside it")
-		policy.learn("home", "north")
-		check(not has_painted(map), "found, the painted door goes")
-		check(names_of(walls_of(map)[0]).has("HouseTrade"), "and the found side has its part in the same step")
+	for side: String in ["south", "north"]:
+		for inside: String in ["", "open"]:
+			var map := painted_town(side, way_row(inside, "covered"))
+			var policy := DiscoveryPolicy.of(map)
+			policy.configure(map, {}, true)
+			policy.visit("lane")
+			check(has_painted(map), "a door the street hides: the street does not show it")
+			policy.visit("home")
+			check(has_painted(map), "a visit indoors leaves the street's painted door")
+			check(not shows(map, "HouseTrade"), "and no door part beside it")
+			policy.learn("home", "north")
+			check(not has_painted(map), "found, the painted door goes")
+			check(shows(map, "HouseTrade"), "and the found side has its part in the same step")
 
 func painted_until_seen_from_the_street() -> void:
 	var map := painted_town("south", way_row("covered", "open"))
