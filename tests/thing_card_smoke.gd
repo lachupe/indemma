@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 # verbs first: tests/keeper_card_smoke.gd), a player, a member of the group, a plain thing with and without a sure
 # word, a container by what is known
 # of it, a corpse; and that the right-click room menu's entries are that list, word for word and in its order, for
-# a figure and for a container. That a click on a figure in the scene and a click on its row pick it and open its
+# a figure and for a container. That a click on a figure in the scene and a click on its row select it and open its
 # card when calm, and only pick it in a fight, while a thing's row and a click on a container open a card in a
 # fight too; that no card opens with the pointer taken, with Space or Shift held, or under the large map; that a
 # second click on the subject, a click elsewhere, Escape, the camera moving, the subject leaving, the room
@@ -62,7 +62,7 @@ func pointer(at: Vector2) -> void:
 	await settle(2)
 
 ## A press and release at a point of the canvas, as the mouse gives it.
-func click_at(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+func click_at(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT, double: bool = false) -> void:
 	await pointer(at)
 	var point: Vector2 = root.get_final_transform() * at
 	var down := InputEventMouseButton.new()
@@ -71,6 +71,7 @@ func click_at(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	down.button_index = button
 	down.button_mask = MOUSE_BUTTON_MASK_LEFT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT
 	down.pressed = true
+	down.double_click = double
 	Input.parse_input_event(down)
 	await settle(1)
 	var up: InputEventMouseButton = down.duplicate()
@@ -88,6 +89,100 @@ func key(code: Key, pressed: bool) -> void:
 	event.shift_pressed = code == KEY_SHIFT and pressed
 	Input.parse_input_event(event)
 	await settle(2)
+
+func card_on(id: int) -> void:
+	app.examine_popup.close()
+	app.combat.targets.show(id)
+	card.click_figure(id)
+	await settle(2)
+
+func labels_sent() -> PackedStringArray:
+	return PackedStringArray(link.sent.filter(func(line: String) -> bool: return line.begins_with("label ")))
+
+func attacks_sent() -> Array:
+	return link.sent.filter(func(line: String) -> bool: return line.begins_with("kill ") or line.begins_with("hit "))
+
+func the_clicks(at: Vector2, what: String) -> void:
+	var targets: TargetState = app.combat.targets
+	var quiet: QuietRead = app.session_controller.quiet
+	quiet.on_session_state({"role": "driving", "upstream": "connected", "game": "playing", "quiet": 1})
+	var waiting: int = app.examine_popup.waiting()
+	var selected: int = targets.selected
+	app.examine_popup.close()
+	targets.show(-1)
+	link.sent.clear()
+	await click_at(at)
+	check(app.examine_popup.up() and app.examine_popup.figure == ORC2 and targets.shown == ORC2 and targets.selected == selected and not card.up()
+		and quiet.out.get("text", "") == "examine 2.orc" and app.examine_popup.waiting() == waiting + 1 and link.sent.is_empty(),
+		"a left click %s examines the figure, opens its dialog and selects it, and sets no target: %s" % [what, link.sent])
+	await click_at(at, MOUSE_BUTTON_LEFT, true)
+	var first: PackedStringArray = labels_sent()
+	check(first.size() == 1 and Array(first) == Array(link.sent) and str(first[0]).begins_with("label 2.orc ") and str(first[0]).get_slice(" ", 2) in targets.label_words
+		and app.examine_popup.up() and app.examine_popup.waiting() == waiting + 1 and targets.selected == selected,
+		"the second click of a double %s sends one label, keeps the dialog and examines no more: %s" % [what, link.sent])
+	app.examine_popup.close()
+	link.sent.clear()
+	await click_at(at)
+	await click_at(at, MOUSE_BUTTON_LEFT, true)
+	check(labels_sent().is_empty(), "a double %s while a label is pending sends no label: %s" % [what, link.sent])
+	targets.label_pending = {}
+	app.examine_popup.close()
+	link.sent.clear()
+	await click_at(at)
+	await click_at(at, MOUSE_BUTTON_LEFT, true)
+	var second: PackedStringArray = labels_sent()
+	check(second.size() == 1 and second[0] != first[0], "another double %s gives another word: %s, %s" % [what, first, second])
+	targets.label_pending = {}
+	app.examine_popup.close()
+	link.sent.clear()
+	await click_at(at, MOUSE_BUTTON_RIGHT)
+	check(targets.selected == ORC2 and link.sent.is_empty() and not app.examine_popup.up() and not card.up(),
+		"a right click %s targets the figure and sends nothing: %s %s" % [what, targets.selected, link.sent])
+	check(attacks_sent().is_empty(), "no click attacks: %s" % [link.sent])
+	targets.select(selected)
+	targets.label_pending = {}
+	quiet.stop()
+	app.examine_popup.close()
+	link.sent.clear()
+	await settle(2)
+
+func press_row_twice(people: RoomList, first: int, between: Array) -> void:
+	app.examine_popup.close()
+	app.combat.targets.label_pending = {}
+	link.sent.clear()
+	var at: Vector2 = row_point(people, first)
+	await click_at(at)
+	link.feed(between)
+	await settle(2)
+	await click_at(at, MOUSE_BUTTON_LEFT, true)
+
+func restore_street(street: Array) -> void:
+	app.combat.targets.label_pending = {}
+	app.examine_popup.close()
+	link.feed([ProtocolFrames.room_chars_set(street)])
+	await figures_still([ORC, ORC2, KEEPER, GANDALF, BOROMIR], "the street stands as it was")
+	link.sent.clear()
+
+func rows_that_move(street: Array, people: RoomList) -> void:
+	var under: Vector2 = row_point(people, GANDALF)
+	await press_row_twice(people, GANDALF, [[Protocol.ROOM_CHARS_REMOVE, KEEPER]])
+	check(people.rows[people.row_at(under - people.get_global_rect().position)]["key"] == BOROMIR, "the rows moved up under the pointer")
+	var sent: PackedStringArray = labels_sent()
+	check(sent.size() == 1 and str(sent[0]).begins_with("label gandalf "), "a double click on rows that moved labels the figure of its first press: %s" % [link.sent])
+	await restore_street(street)
+	await press_row_twice(people, GANDALF, [[Protocol.ROOM_CHARS_REMOVE, GANDALF]])
+	check(labels_sent().is_empty(), "the first press's figure gone, a double click labels nobody: %s" % [link.sent])
+	await restore_street(street)
+
+func label_while_stirred(street: Array, people: RoomList) -> void:
+	var chars: RoomChars = app.room_chars
+	var clock: Callable = chars.clock
+	var now: float = clock.call()
+	chars.clock = func() -> float: return now
+	await press_row_twice(people, ORC2, [[Protocol.ROOM_CHARS_ADD, {"id": 90, "name": "a big orc", "type": "npc", "desc": "A big orc is standing here."}]])
+	check(labels_sent().is_empty(), "a double click just after another orc arrived sends no label: %s" % [link.sent])
+	chars.clock = clock
+	await restore_street(street)
 
 ## The middle of the row of a list whose key is `wanted`, on the canvas.
 func row_point(list: RoomList, wanted: int) -> Vector2:
@@ -253,6 +348,10 @@ func menu_at(at: Vector2, named: String) -> PackedStringArray:
 	app.examine_popup.close()
 	link.sent.clear()
 	app.room_context.clear()
+	var figure: int = app.occupants.figure_at(at, app.get_viewport().get_camera_3d())
+	if figure >= 0:
+		card.examine_dialog(figure)
+		return menu_words(named)
 	var key: String = InputBindings.PLAY + "|Right on item"
 	var bound: Dictionary = app.commands.bindings()._bound
 	var was: Variant = bound.get(key)
@@ -506,13 +605,20 @@ func in_the_game() -> void:
 		and InfoBar.person_row({"id": 1, "name": "a Bree-lander", "target": "b"})["word"] == "b"
 		and InfoBar.person_row({"id": 1, "name": "a stray dog", "target": "dog"})["word"] == "dog", "so a Bree-lander has none, a label and \"dog\" stay")
 
-	# -- A click in the scene, calm: picked, and its card beside it --
+	await the_clicks(figure_point(ORC2), "in the scene")
+	await the_clicks(row_point(people, ORC2), "on a row")
+	await rows_that_move(street, people)
+	await label_while_stirred(street, people)
+	app.combat.targets.label_words = PackedStringArray(["orc", "gandalf", "quince"])
+	check(app.combat.targets.fresh_word() == "quince" and app.combat.targets.fresh_word() == "", "a word someone in the room answers to is never chosen, nor the last one again")
+	app.combat.targets.label_words = PackedStringArray(JSON.parse_string(FileAccess.get_file_as_string(TargetState.LABEL_WORDS_PATH)))
+
 	link.sent.clear()
 	var changes: Array = []
 	card.changed.connect(func(kind: StringName, which: int) -> void: changes.append([kind, which]))
-	await click_at(figure_point(ORC2))
+	await card_on(ORC2)
 	check(app.combat.targets.shown == ORC2 and card.up() and card.kind == ThingCard.FIGURE and card.key == ORC2 and card.visible and people.picked == ORC2,
-		"a click on a figure in the scene picks it and opens its card: %s" % [changes])
+		"the figure's card goes up beside it: %s" % [changes])
 	check(link.sent.is_empty(), "opening a card sends nothing: %s" % [link.sent])
 	var orc_words: PackedStringArray = PackedStringArray(["Examine", "Ask", "Say", "Nod", "Follow Big orc", "Group", "Track"]) + MARKS
 	check(card.text().split("\n").slice(0, 2) == PackedStringArray(["A big orc", "Resting"]) and card.text().ends_with("A big orc is resting here.")
@@ -574,31 +680,29 @@ func in_the_game() -> void:
 
 	# -- A second click, another subject, a click elsewhere, Escape --
 	card.close()
-	await click_at(orc_at)
+	await card_on(ORC2)
 	var first_place: Vector2 = card.card.position
-	check(card.up() and card.key == ORC2, "a click opens it again")
-	await click_at(orc_at)
-	check(not card.up() and not card.visible and app.combat.targets.shown == ORC2, "a second click on the same figure closes it, and the figure stays picked")
+	check(card.up() and card.key == ORC2, "it opens again")
+	check(not card.click_figure(ORC2) and not card.up() and not card.visible and app.combat.targets.shown == ORC2,
+		"asked again for the same figure it closes, and the figure stays selected")
+	await settle(2)
 	check(hover != null and not hover.window_open(app.get_viewport()), "and the hover card may come again")
-	await click_at(row_point(people, ORC2))
-	check(card.up() and card.key == ORC2 and card.card.position.is_equal_approx(first_place), "a click on its row opens the same card in the same place: %s" % card.card.position)
-	await click_at(row_point(people, ORC2))
-	check(not card.up(), "and a second click on the row closes it")
-	await click_at(row_point(people, ORC2))
-	await click_at(row_point(people, BOROMIR))
+	await card_on(ORC2)
+	check(card.up() and card.key == ORC2 and card.card.position.is_equal_approx(first_place), "and opens in the same place: %s" % card.card.position)
+	await card_on(BOROMIR)
 	check(card.up() and card.key == BOROMIR and app.combat.targets.shown == BOROMIR and not card.card.position.is_equal_approx(first_place),
-		"a click on another subject moves the card to it: %s" % [card.key])
+		"another subject moves the card to it: %s" % [card.key])
 	taken = card.card.get_global_rect()
 	check(not taken.intersects(card.subject_rect()) and not taken.has_point(card.player_rect().get_center()) and card.world_rect().encloses(taken),
 		"where it again covers neither him nor the player: %s" % taken)
 	await click_at(empty_point())
 	check(not card.up() and app.combat.targets.shown == BOROMIR, "a click elsewhere closes it")
-	await click_at(row_point(people, ORC2))
+	await card_on(ORC2)
 	var before_escape: Transform3D = app.get_viewport().get_camera_3d().global_transform
 	await key(KEY_ESCAPE, true)
 	await key(KEY_ESCAPE, false)
 	check(not card.up() and app.get_viewport().get_camera_3d().global_transform.is_equal_approx(before_escape), "Escape closes it, and does nothing else that press")
-	await click_at(row_point(people, ORC2))
+	await card_on(ORC2)
 	await click_at(card.card.get_global_rect().get_center())
 	check(card.up(), "a click on the card itself leaves it up")
 
@@ -647,11 +751,13 @@ func in_the_game() -> void:
 		"Ask puts `ask 2.orc ` on the command line, the caret after it, sends nothing, and the card goes: \"%s\"" % console.input.text)
 	# A click on a row takes the keys from the command line, as a click on the world does.
 	await click_at(row_point(people, ORC2))
-	check(not console.is_typing() and card.up(), "a click on a row takes the keys from the command line")
+	check(not console.is_typing() and app.examine_popup.up(), "a click on a row takes the keys from the command line")
+	await card_on(ORC2)
+	link.sent.clear()
 	card.button_of(&"say").pressed.emit()
 	await settle(2)
 	check(console.input.text == "say " and console.is_typing() and link.sent.is_empty(), "Say puts `say ` there: \"%s\"" % console.input.text)
-	await click_at(row_point(people, KEEPER))
+	await card_on(KEEPER)
 	check(card.up() and card.key == KEEPER and read(card.verbs).slice(0, 5) == PackedStringArray(["(Rent)", "Examine", "Ask", "Say", "Nod"]) and read(card.verbs)[5].begins_with("Follow Barliman") and read(card.verbs)[6] == "Group" and read(card.verbs)[7] == "Track" and card.verbs.size() == 11
 		and "Barliman Butterbur" in card.text() and link.sent.is_empty(),
 		"a keeper has a creature's card with his role's verb first (off: this MMapper never said it trades; tests/keeper_card_smoke.gd has the rest): %s" % [read(card.verbs)])
@@ -661,7 +767,7 @@ func in_the_game() -> void:
 	link.sent.clear()
 	await settle(2)
 
-	await click_at(row_point(people, BOROMIR))
+	await card_on(BOROMIR)
 	var boromir: PackedStringArray = read(card.verbs)
 	check(card.key == BOROMIR and boromir.slice(0, 6) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Nod", "Follow Boromir"]) and "Group" in boromir and not "Protect Boromir" in boromir
 		and "Player, an ally" in card.text() and "Boromir, son of Denethor, is standing here." in card.text(),
@@ -682,7 +788,7 @@ func in_the_game() -> void:
 	await settle(2)
 	check(console.input.text == "tell Boromir " and console.input.caret_column == 13 and console.is_typing() and link.sent.is_empty(),
 		"Tell puts `tell Boromir ` on the command line and sends nothing: \"%s\"" % console.input.text)
-	await click_at(row_point(people, GANDALF))
+	await card_on(GANDALF)
 	var gandalf: PackedStringArray = read(card.verbs)
 	check(card.key == GANDALF and "Protect Gandalf" in gandalf and gandalf.find("Protect Gandalf") > gandalf.find("Follow Gandalf")
 		and gandalf.find("Follow Gandalf") > gandalf.find("Say") and "In your group" in card.text(),
@@ -711,9 +817,10 @@ func in_the_game() -> void:
 	link.sent.clear()
 
 	# -- Things: a row, a container in the scene --
+	var target_before: int = app.combat.targets.selected
 	await click_at(row_point(things, SWORD))
 	check(card.up() and card.kind == ThingCard.THING and card.key == SWORD and card.text().split("\n") == PackedStringArray(["Long sword", "A long sword has been left here."])
-		and read(card.verbs) == PackedStringArray(["Examine", "Get"]) and link.sent.is_empty() and app.combat.targets.selected == GANDALF,
+		and read(card.verbs) == PackedStringArray(["Examine", "Get"]) and link.sent.is_empty() and app.combat.targets.selected == target_before,
 		"a plain thing's row opens its card, picks nobody and sends nothing: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	check(card.world_rect().encloses(card.card.get_global_rect()), "inside the world's part of the screen: %s" % card.card.get_global_rect())
 	check(KeyHints.hint_of(card.button_of(&"get")) == "get sword", "Get's hint says what it sends")
@@ -778,13 +885,13 @@ func in_the_game() -> void:
 	link.sent.clear()
 
 	# -- What puts it away: the camera, the subject leaving, the room --
-	await click_at(row_point(people, ORC2))
+	await card_on(ORC2)
 	check(card.up(), "the orc's card, to be put away")
 	app.rig.yaw += 0.3
 	await settle(4)
 	check(not card.up(), "the camera moving closes it")
 	await settle(60)
-	await click_at(row_point(people, ORC2))
+	await card_on(ORC2)
 	check(card.up(), "up again once the view is still")
 	link.feed([[Protocol.ROOM_CHARS_REMOVE, ORC2]])
 	await settle(3)
@@ -797,7 +904,7 @@ func in_the_game() -> void:
 	contents(lying)
 	link.feed([ProtocolFrames.room_chars_set(street)])
 	await settle(90)
-	await click_at(row_point(people, ORC2))
+	await card_on(ORC2)
 	check(card.up(), "up again")
 	app.navigator.confirm_room("2", true)
 	await settle(3)
@@ -811,22 +918,25 @@ func in_the_game() -> void:
 	app.combat.targets.show(-1)
 	await key(KEY_SHIFT, true)
 	await click_at(row_point(people, ORC2))
-	check(not card.up() and app.combat.targets.shown == ORC2, "with Shift held a row's click picks and opens no card")
+	check(not card.up() and app.combat.targets.shown == ORC2, "with Shift held a row's click selects and opens no card")
+	app.examine_popup.close()
 	await click_at(row_point(things, CHEST))
 	check(not card.up(), "nor a thing's")
 	await key(KEY_SHIFT, false)
 	app.input_controller._aiming = true
 	await click_at(row_point(people, ORC))
 	check(not card.up() and app.combat.targets.shown == ORC, "with Space held, none either")
+	app.examine_popup.close()
 	await click_at(own_point())
 	check(not app.own_card.up(), "nor the player's own card at a click on the own figure")
 	app.input_controller._aiming = false
-	await click_at(row_point(people, ORC2))
-	check(card.up(), "let go, a click opens one")
+	await click_at(row_point(things, CHEST))
+	check(card.up(), "let go, a click on a thing opens one")
 	app.camera_controller.set_large_map(true)
 	await settle(3)
 	check(not card.up(), "the large map opening closes it")
 	await click_at(row_point(people, ORC))
+	app.examine_popup.close()
 	await click_at(row_point(things, CHEST))
 	check(not card.up() and hud.map_large, "and under the large map no card opens")
 	app.camera_controller.set_large_map(false)
@@ -878,11 +988,11 @@ func in_the_game() -> void:
 	check(not own_card.up(), "Escape puts it away")
 	await click_at(own_at)
 	await click_at(figure_point(ORC2))
-	check(not own_card.up() and card.up() and card.key == ORC2, "a click on another figure closes it and opens that one's card")
-	card.close()
+	check(not own_card.up() and app.examine_popup.up() and app.examine_popup.figure == ORC2, "a click on another figure closes it and opens that one's dialog")
+	app.examine_popup.close()
 
 	# -- A fight --
-	await click_at(row_point(people, ORC2))
+	await card_on(ORC2)
 	check(card.up() and card.key == ORC2, "calm again, the orc's card")
 	# The fight's framing is held off, so that the scene stays where the clicks find it.
 	app.combat_camera.delay = 3600.0
@@ -896,11 +1006,10 @@ func in_the_game() -> void:
 	await figures_still([ORC, ORC2], "the fight's figures in their places")
 	app.combat.targets.show(-1)
 	link.sent.clear()
-	await click_at(row_point(people, ORC2))
-	check(app.combat.targets.shown == ORC2 and not card.up(), "in a fight a click on a figure's row only picks it")
-	app.combat.targets.show(-1)
-	await click_at(figure_point(ORC2))
-	check(app.combat.targets.shown == ORC2 and not card.up(), "and so does a click on it in the scene")
+	await the_clicks(row_point(people, ORC2), "on a row, in a fight")
+	await the_clicks(figure_point(ORC2), "in the scene, in a fight")
+	app.combat.targets.show(ORC2)
+	link.sent.clear()
 	await click_at(row_point(things, CORPSE))
 	check(card.up() and card.kind == ThingCard.THING and card.key == CORPSE and app.combat.targets.shown == ORC2, "a thing's row opens its card in a fight too")
 	card.close()
@@ -943,7 +1052,7 @@ func in_the_game() -> void:
 	await settle(120)
 
 	# -- Observing: everything that sends or types is off --
-	await click_at(row_point(people, GANDALF))
+	await card_on(GANDALF)
 	check(card.up() and not card.button_of(&"examine").disabled, "driving, a member's card has its verbs on")
 	link.driving = false
 	card.step(ThingCard.REFRESH_SECONDS + 0.01)

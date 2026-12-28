@@ -462,9 +462,16 @@ rows and at the top of its Combos.
 
 Two states (`TargetState`): the selection (`shown`, set by `#select`: what the cards, dialogs and the marked row show)
 and the target (`selected`, set by `#target`, Tab, the frames and the opponent taken: whom fight commands hit, the
-marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double Left on mob=#target $mob`,
-`Right on mob=#examine $mob` (same for players), `Left on item=#select $item`, `Double Left on item=#take $item`,
-`Tab=#target next`, `Double Left on room=#travel $room` (FEAT.596: the body walks there one step at a time, each sent
+marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double Left on mob=#label $mob`,
+`Right on mob=#target $mob` (same for players), `Left on item=#select $item`, `Double Left on item=#take $item`,
+`Tab=#target next`. No click on a figure, in the world or on its room card row, attacks. On a figure `#select` examines it and opens the details dialog; the second press
+of a double click keeps the first press's figure and is not taken by the dialog it opened. `#label` sends
+`label <target> <word>`, the word drawn from `data/combat/label_words.json`, never the last one drawn, one a figure in
+the room answers to, or a label there or pending; it sends nothing while a label is pending or while the figure's words have just changed.
+A double click on a room card row labels the figure of its first press, as in the world. The ground shows the selection as a thin dashed blue ring and the target
+as a thick solid red one, both when one figure is both; the blue ring stays after the dialog closes, until another figure is
+selected or it leaves. The fight line's Label ff sends `label <target> ff` and reads as done while the target carries it.
+`Double Left on room=#travel $room` (FEAT.596: the body walks there one step at a time, each sent
 once MMapper puts it in the room before, by `KnownRoute.walk()`: the shortest way over rooms entered and ways known, so
 Discovery mode never routes through a secret not found, and never into a deathtrap; a fight, any refusal of MUME's but a
 queued command, a step by hand, Escape, or arriving anywhere else stops it). `$target` and `$door` are the player's variables: `$target` follows the target (it is refilled
@@ -669,8 +676,8 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   and one Copy menu (as text; as JSON with the developer switch on).
 - **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines (name and
   condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
-  top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click opens it out of a fight; in a fight a click only selects (a container's or a
-  corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
+  top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click on a thing, a container or a corpse opens it; a figure has the details
+  dialog instead (`#card WORD` still shows a figure's card). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
   leaving, the room changing or a fight starting. A mount the player leads (a bound `mount` follower of
   `MMapper.Char.Followers`, never the ridden one) has Abandon (`abandon`); a player who follows has "Abandon NAME"
   (`drop name`, from `FollowersState.bond_offers()` only while the name is among `players`); both are asked of the action
@@ -694,7 +701,7 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   room and not followed (row `calm.beckon` of `data/ui/smart_panel.json`); the beckon is over once followed or once they leave.
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
-- **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
+- **Details dialog** (`ExaminePopup`): a left click on a figure, or on its row of the room card, sends `examine` and opens it beside the room card:
   the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the description (not the room's line for the figure,
   which the room card shows), the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
   a column beside (under it where the region is narrow), the marks in a foot row.
