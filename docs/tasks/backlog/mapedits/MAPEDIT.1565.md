@@ -183,3 +183,13 @@ Added acceptance:
 - The water runs as one bend from the south opening to the west opening, moving that way.
 - The passage and both openings are about as wide as the river under the bridge at 1384, with a clearly higher roof.
 - The water leaves through the west opening and falls to 104381.
+
+## Built 2026-12-28, f02b6da794 (seen only after a bake)
+
+- The passage is 8 wide and 6.5 high (was 5.2 and about 4).
+- Its two ways out are cut 8 wide, without timber posts, and the hole under the bridge at 1384 is drawn as large as its way.
+- The water moves at the pace of rapids and turns from the south opening to the west one.
+
+The first review held it: the openings had stayed narrow and the turn was mirrored; both are corrected in this commit.
+
+Left: the water falling from the west opening to 104381 is not built, and there is no picture of the size or the movement yet.
