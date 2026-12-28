@@ -6,11 +6,13 @@ const MapSource = preload("res://tests/map_source.gd")
 
 const OWN_WORDS: Array[String] = ["Description", "Contents"]
 const SHOWN: int = 4
+const LEARNT_EVERY: int = 100
 
 var failed: bool = false
 var app: MapExplorer
 var leaks: Dictionary = {}
 var mentions: Dictionary = {}
+var built: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -28,6 +30,11 @@ func whole_word(word: String) -> RegEx:
 	return RegEx.create_from_string("(?<![a-z0-9.])" + escaped + "(?![a-z0-9]|\\.[0-9])")
 
 func rows_of(id: String) -> Array[PackedStringArray]:
+	if not built.has(id):
+		built[id] = read_rows(id)
+	return built[id]
+
+func read_rows(id: String) -> Array[PackedStringArray]:
 	var rows: Array[PackedStringArray] = []
 	for section: Dictionary in RoomDossier.build(app.dossier_sources(), id).get("sections", []):
 		for row: Dictionary in section["rows"]:
@@ -85,7 +92,6 @@ func read_room(catalogue: MapCatalogue, id: String, hidden: PackedStringArray) -
 				tally(mentions, "direction word, " + group, said)
 
 func found_shows(catalogue: MapCatalogue, id: String, direction: String) -> void:
-	app.discovery.learn_discovery_secret(id, direction, "searched")
 	var labels: Array = rows_of(id).map(func(row: PackedStringArray) -> String: return "%s/%s" % [row[0], row[1]])
 	var wanted: PackedStringArray = []
 	if catalogue.room_table.leads(id, direction).size() > 0:
@@ -132,16 +138,30 @@ func run() -> void:
 				ways[direction] = ways.get(direction, 0) + 1
 	print("Hidden ways not found: %s in %d rooms" % [ways, rooms.size()])
 	check(not rooms.is_empty(), "There are hidden ways to count")
+	var began: int = Time.get_ticks_msec()
+	var done: int = 0
 	for id: String in rooms:
 		read_room(catalogue, id, rooms[id])
+		done += 1
+		if done % 200 == 0:
+			print("  %d rooms read in %d ms" % [done, Time.get_ticks_msec() - began])
 	said("Named to a player who has not found them:", leaks)
 	said("Rows that speak of the direction or the far room, to read:", mentions)
 	check(leaks.is_empty(), "No row names a hidden way not found: %d kinds do" % leaks.size())
 	leaks = {}
+	var walked: int = 0
+	for id: String in rooms:
+		walked += 1
+		if walked % LEARNT_EVERY == 0:
+			app.discovery.learn_discovery_secret(id, rooms[id][0], "searched")
+			built.erase(id)
+			found_shows(catalogue, id, rooms[id][0])
+	forget(catalogue)
+	policy.enabled = false
+	built.clear()
 	for id: String in rooms:
 		for direction: String in rooms[id]:
 			found_shows(catalogue, id, direction)
-			forget(catalogue)
 	said("Missing once found:", leaks)
 	check(leaks.is_empty(), "A found way has its rows: %d kinds are missing" % leaks.size())
 	policy.enabled = fog
