@@ -104,3 +104,7 @@ Walls merged into fix/bugfixing-joint-1227t @ 4107db20d0a7e13cbda424d542186c5959
 - remaining: after the bake: 17292, 17933, 2705, 117346 show their gaps; 116897, 9757 walls; outer faces of 2175, 4646, 11229, 12077 unchanged at hidden ways
 - source: storage/topics/bugfixing-1224b/review-independent-81.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds at 17292 (log walls, caved-in roof with sky), 116897 and 9757; 117346 has its gap in the ceiling, dark because a storey is above (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2019_*.png). Not looked at: 17933, 2705, the outer faces.
