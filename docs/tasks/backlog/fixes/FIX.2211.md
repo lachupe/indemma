@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "a wholly hidden set of exit lines logs no engine error"}
+topic_plan: "self"
+fast_check: "exit_lines_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2211 — Exit lines: an engine error when every line of a set is hidden, and one late rebuild in the test
