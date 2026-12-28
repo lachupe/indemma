@@ -182,7 +182,7 @@ func _init() -> void:
 		elif not _recovery_command.is_empty():
 			if status == "observed" and not _recovery_commands.is_empty() and _recovery_commands[0] == _recovery_command:
 				_recovery_commands.pop_front()
-				if _recovery_commands.is_empty():
+				if _recovery_commands.is_empty() and not _unverified_tabs:
 					window.say("State refreshed. " + _recovery_result)
 			else:
 				read_again(_recovery_command, message)
@@ -802,6 +802,8 @@ func preview_command_for(source: Dictionary, target: Dictionary) -> String:
 func command_for(source: Dictionary, target: Dictionary, preview: bool = false) -> String:
 	if not preview and ((operations.active and _operation_mutates) or not _queued_move.is_empty()):
 		return ""
+	if target.get("role") == "container" and model.contents_of(str(target.get("tab", ""))).get("complete") == false:
+		return ""
 	if source.get("role") != "ground":
 		if confirmed_mode and source.get("role") in ["container", "equipment"] and target.get("role") in ["container", "equipment"]:
 			if source.get("role") == target.get("role") and source.get("tab", "") == target.get("tab", ""):
@@ -961,6 +963,8 @@ func container_query(selector: String) -> String:
 ## `source`: the window's own look at a container tab opened with nothing listed (AutoCommands.SOURCE_INVENTORY,
 ## said in the Log); "" for the player's Look in.
 func look_in(tab_id: String, source: String = "") -> bool:
+	if not source.is_empty() and "@containers" in _recovery_commands and tab_id in _relook:
+		return true
 	_automatic_refresh_failed = false
 	var into: String = model.container_target(tab_id)
 	if into.is_empty():
@@ -974,7 +978,8 @@ func look_in(tab_id: String, source: String = "") -> bool:
 		_queued_look = tab_id
 		_queued_look_source = source
 		return true
-	_recovery_commands.clear()
+	if "@containers" not in _recovery_commands:
+		_recovery_commands.clear()
 	if model.tab_of(tab_id).get("source") != "room":
 		model.expect_look(tab_id)
 	var query: String = container_query(into)
@@ -1104,6 +1109,7 @@ func check_next_container() -> bool:
 			model.expect_look(tab_id)
 		if read(container_query(selector)):
 			return true
+		invalidate_tab(tab_id)
 		_recovery_command = ""
 		_checking_tab = ""
 		return false
@@ -1164,7 +1170,7 @@ func read_equipment() -> bool:
 	if reader.waiting_for("equipment") or reader.reading() or not reader.settled():
 		return false
 	var prior: int = char_items.equipment_received
-	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), true) != QuietRead.Way.QUIET:
+	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), "inventory" not in _recovery_commands) != QuietRead.Way.QUIET:
 		return false
 	_asked_equipment_ms = Time.get_ticks_msec()
 	return true

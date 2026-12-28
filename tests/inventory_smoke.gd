@@ -604,6 +604,7 @@ func run() -> void:
 	inventory._relook.assign(["used|bag|1", "used|backpack|1"])
 	inventory._recovery_commands.assign(["@containers"])
 	inventory._recovery_retry_ms = 0
+	check(inventory.look_in("used|backpack|1", AutoCommands.SOURCE_INVENTORY) and "@containers" in inventory._recovery_commands, "opening a recovering tab preserves both endpoint checks")
 	check(inventory.request_recovery() and link.sent.back() == "examine equipment.backpack", "visible endpoint checked first")
 	frame("MMapper.Char.Command", {"id": "first", "command": "examine equipment.backpack", "status": "pending"})
 	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "complete": false, "items": []})

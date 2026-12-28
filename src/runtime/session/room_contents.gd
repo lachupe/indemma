@@ -115,7 +115,7 @@ func on_contents(payload: Dictionary) -> void:
 				objects.append(_object(entry))
 	for index: int in looked.keys():
 		var current: Dictionary = object_at(index)
-		if current.is_empty() or index >= previous.size() or not same_container(previous[index], current):
+		if current.is_empty() or index >= previous.size() or not same_container(previous[index], current, previous):
 			looked.erase(index)
 	for object: Dictionary in objects if entered else []:
 		var holds: Array[Dictionary] = _listed(object.get("holds"))
@@ -126,11 +126,11 @@ func on_contents(payload: Dictionary) -> void:
 	contents_changed.emit(server_id, objects)
 	show_containers()
 
-func same_container(previous: Dictionary, current: Dictionary) -> bool:
+func same_container(previous: Dictionary, current: Dictionary, prior: Array[Dictionary]) -> bool:
 	for field: String in ["index", "name", "target", "keyword", "count", "handle", "container"]:
 		if previous.get(field) != current.get(field):
 			return false
-	for other: Dictionary in objects:
+	for other: Dictionary in prior + objects:
 		if other.container and other.index != current.index and other.keyword == current.keyword and other.name == current.name:
 			return false
 	return true

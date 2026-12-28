@@ -195,6 +195,11 @@ func looked_checks() -> void:
 	contents.on_contents({"serverId": 4321, "entered": false, "objects": [
 		{"index": 0, "name": "an iron chest", "container": true, "keyword": "chest", "target": "chest"}]})
 	check(contents.looked.is_empty(), "a different chest at the old index starts unknown")
+	var identical := {"index": 0, "name": "an iron chest", "container": true, "keyword": "chest", "target": "chest"}
+	contents.on_contents({"serverId": 4321, "objects": [identical, identical.merged({"index": 1, "target": "2.chest"}, true)]})
+	contents.record_look(0, {"items": []})
+	contents.on_contents({"serverId": 4321, "entered": false, "objects": [identical]})
+	check(contents.looked.is_empty(), "a surviving identical chest cannot inherit the first listing")
 	link.receive('MMapper.Room.Contents {"serverId":123251,"seen":true,"entered":true,"objects":['
 		+ '{"index":0,"line":"The throne of Mandos can be seen in the largest cavern.","name":"throne of Mandos","count":1,'
 		+ '"container":true,"keyword":"throne","target":"throne","holds":[{"name":"piece of cheese","count":1,"text":"piece of cheese"},'
