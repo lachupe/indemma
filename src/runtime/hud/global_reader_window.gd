@@ -131,8 +131,8 @@ func _init() -> void:
 
 	board_query.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_query.custom_minimum_size.x = 120.0
-	board_query.placeholder_text = "#number, tail N, or search…"
-	board_query.tooltip_text = "Enter post number, tail count, or search words"
+	board_query.placeholder_text = "Post number or words to search…"
+	board_query.tooltip_text = "A number opens that post, words search this board, tail 50 lists the last 50"
 	board_query.text_submitted.connect(func(_text: String) -> void: _submit_board_query())
 	board_row.add_child(board_query)
 

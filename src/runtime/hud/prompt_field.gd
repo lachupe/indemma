@@ -25,6 +25,7 @@ var _selected_style: StyleBoxFlat
 var _normal_style: StyleBoxEmpty
 var _opening: bool = false
 var _return_focus: Control
+var _only_pick: bool = false
 
 func _init() -> void:
 	name = "PromptField"
@@ -113,13 +114,16 @@ func ask_search() -> void:
 		search.edit()
 
 func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable(),
-		pick_from: PackedStringArray = PackedStringArray(), picking: bool = false) -> void:
+		pick_from: PackedStringArray = PackedStringArray(), picking: bool = false, only_pick: bool = false) -> void:
 	leave_search()
 	_remember_focus()
 	caption.text = label if label.ends_with(":") else label + ":"
 	command = run_command
 	handler = taker
 	pick_row.visible = picking
+	_only_pick = picking and only_pick
+	field.visible = not _only_pick
+	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _only_pick else Control.SIZE_FILL
 	picks = pick_from if picking else PackedStringArray()
 	pick.text = initial if picking else ""
 	field.text = "" if picking else initial
@@ -128,7 +132,7 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 	for option: String in picks:
 		popup.add_item(option)
 	pick_button.disabled = picks.is_empty()
-	var focus_pick: bool = picking and initial.is_empty()
+	var focus_pick: bool = picking and (only_pick or initial.is_empty())
 	_opening = true
 	if picking:
 		_update_filtered(focus_pick)
@@ -263,6 +267,9 @@ func choose(option: String) -> void:
 	pick.text = option
 	pick.caret_column = pick.text.length()
 	_hide_pick_list()
+	if _only_pick:
+		submit("")
+		return
 	if is_inside_tree():
 		field.grab_focus()
 		field.edit()

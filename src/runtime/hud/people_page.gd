@@ -107,9 +107,7 @@ func _row(person: PlayerList.Person, own: bool) -> HBoxContainer:
 		words.append("(%s)" % person.state.to_lower())
 	var about := HudStyle.text(" ".join(words), HudStyle.SMALL_SIZE, &"text_dim")
 	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	about.clip_text = true
-	about.tooltip_text = about.text
-	about.mouse_filter = Control.MOUSE_FILTER_PASS
+	HudStyle.cut_with_dots(about)
 	line.add_child(about)
 	if own:
 		return line
