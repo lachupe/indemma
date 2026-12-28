@@ -69,7 +69,7 @@ It uses the width remaining between the protected left column and the right inse
 | under the minimap | `Hud.map_row`, right-aligned to the minimap's right edge, tops lined up: the offline world's Time, Weather, Ground and pause buttons and the place picture; it takes no room while empty. The room grid and Find (`EdgeMenu`'s buttons) stand in `Hud.map_tools`, in the minimap's upper right corner, Find right below the gear. Both are hidden with the minimap and under the large map. The minimap has a bottom-left resize grip and its preferred size saved per character |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
 | bottom middle | The action block includes followers' orders, the fight line, quick actions and twelve skill and spell cells. The cells split into two rows where needed. |
-| bottom right | `StatusCorner` stacks effects and notices over the Stats header (`target:` and `door:`, the names a player types as `$target` and `$door`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
+| bottom right | `StatusCorner` stacks effects and notices over the Stats header (`target:` and `door:`, the names a player types as `$target` and `$door`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. Its rows may take 28% of the window's width, up to 520 px less the button column (`Hud.corner_room()`), but only what the log and a full-size centred row of twelve action cells leave free; it never gets less than the 22% share. When the fight line and the quick buttons over the cells need more than that leaves, the corner steps back once to the 22% share and stays there until both are gone. |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 | windows | every game window (the popups `WindowPlace` places, the group window, Settings, the log's settings, loot, Room Details) moves by its title or free background and resizes from its right, bottom and corner grips, never under 240 x 140 or its content's least; the place is kept per window in the HUD settings (`hud.windows`) for the next start, and a double-click puts it back (`WindowFrame`, ADR 0491). A moved window stays right of Room Info while that shows. Communications opens in the lower right corner of the window area (`WindowPlace.set_corner()`, `Hud.corner_region()`) The block of group cards is kept there too: a card dragged off the cards moves the block, never over Room Info (a moved block reserves no room, so windows may open over it), a card dropped on another takes its place (kept per character in `group_view.order`), a right click ends the drag, and "Reset place and order" in a card's menu or Reset in the Group window puts both back (ADR 0569) |
@@ -138,6 +138,13 @@ exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-tran
 transcript is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
 three lines keep no header. The command row stays at the bottom in both modes.
+
+**The toolbox column (FEAT.832, FEAT.801).** `SideColumn` stands on the right edge above the system buttons: Who, Where,
+Whois, Comms; Quests, Achievements, News & Help, Maps, Weather; Track, Locate, Scout. Maps opens the news window's
+Viewed & Maps section and sends nothing; the buttons there ask `map`, `map global` and `map global darkness`. Weather
+opens the same section and sends `weather`. A typed `map` or `weather` is read into that section too (`TextReaderState`):
+as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that follows some text of
+the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped, so the next button can ask. A second press on Maps or Weather closes the window.
 
 ## Menus and the menu registry
 

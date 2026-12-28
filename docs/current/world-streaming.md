@@ -650,7 +650,11 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
 | `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
 | `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--pipeline-cache-chunk=` | the shader warm-up |
-| `INDEMMA_COLD_ROUNDS=1` | trial, off by default (PERF.229): a cold start waits two rounds between batches instead of the fixed quiet time |
+
+Intel adapters using Mobile with the hidden background pass wait two rounds between light cold batches (ADR 0576).
+Each round posts fresh high and low priority markers and checks that every worker broke off. Unreadable worker clocks
+keep the previous fallback. Heavy batches, binding, the last batch, opening and the cold tail keep their full waits.
+Only a full wait releases pending kinds for a restart note.
 
 ## History
 
