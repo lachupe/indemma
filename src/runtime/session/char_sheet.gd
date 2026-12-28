@@ -42,6 +42,7 @@ extends Node
 # The character sheet reads it; CharVitals.wimpy() reads the sheet's `wimpy`, the one copy.
 
 signal changed(section: String)
+signal stated(part: String, keys: Array, full: bool)
 
 ## A new wimpy figure (not a section: `changed` stays the sections').
 signal wimpy_changed
@@ -80,6 +81,9 @@ var received_at: Dictionary = {}
 var received: Dictionary = {"stat": 0, "score": 0, "burden": 0, "level": 0, "languages": 0, "ability_sets": 0}
 ## Section name -> {figure: when a reply last stated it there}, in the same seconds.
 var stated_at: Dictionary = {}
+var _order: Dictionary[String, Dictionary] = {}
+var _arrival: int = 0
+var stat_answers: int = 0
 ## Section name -> {figure: true} for the figures mark_stale() cast doubt on there, until a reply
 ## states them again.
 var doubted: Dictionary = {}
@@ -89,6 +93,9 @@ var affects := CharAffects.new()
 ## Hunger and thirst as MUME's lines tell them (FIX.188): up on the need lines, down on eating and drinking.
 var needs := CharNeeds.new()
 
+var last_info: float = -INF
+var last_bonuses: float = -INF
+var last_marked: float = -INF
 var _link: MumeLink = null
 
 func listen(link: MumeLink) -> void:
@@ -117,12 +124,25 @@ func receive(package: String, payload: Variant) -> void:
 		return
 	var part: String = PACKAGES[package]
 	var fields: Dictionary = (payload as Dictionary).duplicate(true)
+	var full: bool = fields.get("reply") == "info" and fields.has("abilities") and not Protocol.cut_short(fields)
+	if full:
+		last_info = now()
+	if fields.has_all(["ob", "db", "pb"]):
+		last_bonuses = now()
+	var stated_keys: Array = fields.keys()
 	var adds: bool = sections.has(part) and (part in MERGED or Protocol.cut_short(fields))
 	if adds and Protocol.cut_short(fields):
 		for key: Variant in fields.keys():
 			if fields[key] is Array:
 				fields.erase(key)
 	fields.erase("complete")
+	_arrival += 1
+	if part == "stat" and fields.has_all(["ob", "db", "pb"]):
+		stat_answers += 1
+	var order: Dictionary[String, int] = {}
+	if adds and _order.has(part):
+		order = _order[part]
+	_order[part] = order
 	var at: float = now()
 	var times: Dictionary = {}
 	var doubts: Dictionary = {}
@@ -132,6 +152,7 @@ func receive(package: String, payload: Variant) -> void:
 		times = stated_at.get(part, {})
 		doubts = doubted.get(part, {})
 	for key: Variant in fields:
+		order[key] = _arrival
 		times[key] = at
 		doubts.erase(key)
 	if adds:
@@ -141,6 +162,7 @@ func receive(package: String, payload: Variant) -> void:
 	doubted[part] = doubts
 	received_at[part] = at
 	received[part] = int(received[part]) + 1
+	stated.emit(part, stated_keys, full)
 	changed.emit(part)
 
 ## The hit points below which the character flees, as the last `stat`, `info` or MMapper.Char.Wimpy said (0: fights to
@@ -170,14 +192,17 @@ func value(key: String) -> Variant:
 ## The section that stated `key` last, or "" while none has.
 func newest_part(key: String) -> String:
 	var best: String = ""
+	var best_order: int = -1
 	var best_time: float = -INF
 	for part: String in sections:
 		if not (sections[part] as Dictionary).has(key):
 			continue
+		var rank: int = int((_order.get(part, {}) as Dictionary).get(key, 0))
 		var at: float = float((stated_at.get(part, {}) as Dictionary).get(key, -INF))
-		if best.is_empty() or at >= best_time:
-			best = part
+		if at > best_time or (at == best_time and rank > best_order):
 			best_time = at
+			best = part
+			best_order = rank
 	return best
 
 ## One section's payload as merged so far, or an empty Dictionary.
@@ -380,9 +405,13 @@ func stale(which: String) -> bool:
 
 ## The link went away: nothing observed outlives it.
 func clear() -> void:
+	last_info = -INF
+	last_bonuses = -INF
+	last_marked = -INF
 	sections.clear()
 	received_at.clear()
 	stated_at.clear()
+	_order.clear()
 	doubted.clear()
 	affects.clear()
 	needs.clear()

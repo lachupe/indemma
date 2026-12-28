@@ -49,6 +49,7 @@ from bake.room_rules.side_records import split_way
 from bake.side_pieces import side_city
 from bake.side_pieces import side_open
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
+from bake.side_pieces import city_fillers
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
@@ -629,6 +630,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     world["town_edge"] = base.get("town_edge")
     world["ring"], world["deck"], world["reliefs"] = base.get("ring"), deck, reliefs
     world["diked"] = land is not None and land.dug is not None
+    world["fillers"] = (base.get("fillers") or ()) if deck == 0 else ()
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
     if not here:
@@ -673,6 +675,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support)
+    world["house_rows"] = city_fillers.footprints(world, ground)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
@@ -747,7 +750,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None, places=None, built=frozenset(), reliefs=None):
+def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None, places=None, marks=frozenset(), reliefs=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -761,7 +764,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
         return []
     ids = {rid for f in frames.values() for rid in f["rooms"]}
     base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, *landform_field.hill_and_dry(land_dir))
-    side_open.mark_built(base["rooms"], built)
+    side_open.mark_rooms(base["rooms"], marks)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)
@@ -770,6 +773,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["places"] = places or {}
+    base["fillers"] = city_fillers.load(overlays_dir, table)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     base["ring_courses"] = ring_course.read(overlays_dir)
     base["gate_assemblies"] = gate_assembly.read(sk.box)
@@ -1021,7 +1025,7 @@ def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, l
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     dikes = result.setdefault("dikes", [])
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("built_rooms", frozenset()), reliefs) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("room_marks", frozenset()), reliefs) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
 
 
 def table_rooms(world, table, map_path, overlays_dir):

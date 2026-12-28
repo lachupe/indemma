@@ -61,10 +61,10 @@ def unstated(world, e, named=()):
         and all(open_sky(e, rid) and (e.get("closure_" + face_letter(e, rid)) or {}).get("kind") == "none" for rid, _, _ in fs)
 
 
-def mark_built(rooms, built):
-    for rid in built:
+def mark_rooms(rooms, marks):
+    for rid, mark in dict(marks).items():
         if rid in rooms:
-            rooms[rid]["built"] = True
+            rooms[rid].update(mark)
 
 
 def stated_open(e):

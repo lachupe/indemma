@@ -2,6 +2,7 @@ class_name MapGate
 extends RefCounted
 
 signal login_form_wanted
+signal in_game_changed(on: bool)
 
 const CHARACTER_LIFT: float = 64.0
 const LOGIN_CHIP_WORDS: String = "Back to login form"
@@ -44,11 +45,14 @@ func attach(owner_hud: Hud) -> void:
 	refresh()
 
 func set_in_game(on: bool, offline_run: bool = false) -> void:
+	var turned: bool = in_game != on
 	in_game = on
 	offline = offline_run
 	if on:
 		set_terminal_login(false)
 	refresh()
+	if turned:
+		in_game_changed.emit(on)
 
 func set_terminal_login(on: bool) -> void:
 	var want: bool = on and not in_game

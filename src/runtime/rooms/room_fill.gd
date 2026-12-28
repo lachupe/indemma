@@ -62,18 +62,21 @@ var started_ms: int = -1
 var took_ms: int = -1
 var floors_made: int = 0
 var _tiles: Array[Dictionary] = []
-var _rooms_of: Array[PackedInt32Array] = []
+var _offsets := PackedInt32Array()
+var _grouped := PackedInt32Array()
+var _next_row: int = 0
+var _ground_end: int = 0
 var _sinks: Array = []
 var _rooms: Dictionary[int, RoomSink] = {}
 var _order := PackedInt32Array()
-var _to_make: Array[int] = []
 var _lock := Mutex.new()
 var _task: int = -1
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 var _work_overlay: MapOverlay = null
-var _to_look: Array[int] = []
-var _looks: Dictionary[String, Array] = {}
+var _looks: Dictionary[String, Dictionary] = {}
+var _sequences: Dictionary[PackedByteArray, Dictionary] = {}
+var look_times: Dictionary[String, int] = {}
 var looks_made: int = 0
 var shells: TileStore = null
 var shells_made: int = 0
@@ -98,7 +101,6 @@ var face_hits: int = 0
 var face_misses: int = 0
 var pieces_made: int = 0
 var _formations: Dictionary[String, Array] = {}
-var _dressed_of: Array[PackedInt32Array] = []
 var _dressings: Dictionary[int, ReadyDressing] = {}
 var _dressing_key: Array = []
 var _fill_key: Array = []
@@ -174,7 +176,7 @@ func progress() -> Vector2i:
 		return Vector2i(0, tile_count())
 	var done: int = floors_made + looks_made + shells_made + closures_made + pieces_made
 	if stage == MAKING:
-		return Vector2i(done, done + _to_make.size() + _to_look.size() + _to_shell.size() + _to_close.size() + _facts_left() + _to_piece.size())
+		return Vector2i(done, done + _grouped.size() - _next_row + _to_shell.size() + _to_close.size() + _facts_left() + _to_piece.size())
 	return Vector2i(done, done)
 
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null) -> void:
@@ -197,25 +199,16 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_key_stored = dressing_stored(catalogue)
 	_tiles.resize(count)
 	_sinks.resize(count)
-	_rooms_of.resize(count)
-	_dressed_of.resize(count)
-	var trees: int = int(RoomTileKeys.TREES.get(str(_dressing_key[0]), 0)) if _key_stored else 0
-	for row: int in store.room_count() if prepare else 0:
-		var tile: int = store.room_rows.decode_u32(TileStore.ROOM_ROW * row + 4)
-		if tile >= count:
-			continue
-		var families: int = store.room_families(row)
-		if families & RoomTileKeys.GROUND:
-			_rooms_of[tile].append(row)
-		if families & trees:
-			_dressed_of[tile].append(row)
 	var home: int = store.room_row(near)
-	var from: int = store.room_rows.decode_u32(TileStore.ROOM_ROW * home + 4) if home >= 0 else -1
-	var order: Array = range(count)
-	if from >= 0 and from < count:
-		var place: Vector4i = tile_place(from)
-		order.sort_custom(func(a: int, b: int) -> bool: return tile_distance(a, place) < tile_distance(b, place))
-	_order = PackedInt32Array(order)
+	var from: int = _tile_of(home) if home >= 0 else -1
+	var body: Object = BandBodies.native_if_wanted() if Threads.main() else null
+	_order = tile_order(from, body)
+	if prepare:
+		var trees: int = int(RoomTileKeys.TREES.get(str(_dressing_key[0]), 0)) if _key_stored else 0
+		var groups: Array[PackedInt32Array] = tile_groups(_order, trees, body)
+		_offsets = groups[0]
+		_grouped = groups[1]
+		_ground_end = _offsets[count]
 	stage = READING
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
 	if PropPrefabs.on():
@@ -279,21 +272,17 @@ func step(until: int, block: bool = false) -> void:
 			return
 		_join_reads()
 		_to_shell.assign(range(_shell_keys.size() - 1, -1, -1))
-		for at: int in _order:
-			for row: int in _rooms_of[at]:
-				_to_make.append(row)
-			for row: int in _dressed_of[at]:
-				_to_look.append(row)
-		_to_make.reverse()
-		_to_look.reverse()
+		_offsets.clear()
+		_order.clear()
 		read_ms = Time.get_ticks_msec() - started_ms
 		stage = MAKING
 	if stage != MAKING:
 		return
 	slices += 1
 	var at: int = Time.get_ticks_usec()
-	while not _to_make.is_empty():
-		var row: int = _to_make.pop_back()
+	while _next_row < _ground_end:
+		var row: int = _grouped[_next_row]
+		_next_row += 1
 		ground_sink(row)
 		var tile: int = _tile_of(row)
 		if _sinks[tile] is Dictionary:
@@ -317,20 +306,26 @@ func step(until: int, block: bool = false) -> void:
 	if not block and not rooms_waiting:
 		close_some(catalogue, until, false)
 		at = _spend(&"facts", at)
-	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
+	if (_next_row < _grouped.size() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
 	if prepare_faces and not faces_begun and catalogue != null:
 		_start_faces(catalogue)
 		at = _spend(&"faces", at)
-	while not _to_look.is_empty() and catalogue != null:
-		_look(_to_look.pop_back(), catalogue)
+	if _next_row < _grouped.size() and catalogue != null:
+		_follow_dressing_key(dressing_key(catalogue), catalogue)
+	while _next_row < _grouped.size() and catalogue != null:
+		_look(_grouped[_next_row], catalogue)
+		_next_row += 1
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			_spend(&"looks", at)
 			return
 	at = _spend(&"looks", at)
-	_to_look.clear()
+	_grouped.clear()
+	_next_row = 0
+	_ground_end = 0
 	_looks.clear()
+	_sequences.clear()
 	while not _to_piece.is_empty():
 		_to_piece.pop_back().call()
 		pieces_made += 1
@@ -341,7 +336,7 @@ func step(until: int, block: bool = false) -> void:
 	if props_ahead != null and props_ahead.planning() and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
-	if props_ahead != null and not props_ahead.prepare_some(until):
+	if props_ahead != null and not props_ahead.prepare_some(until, self):
 		_spend(&"props", at)
 		return
 	at = _spend(&"props", at)
@@ -367,8 +362,6 @@ func step(until: int, block: bool = false) -> void:
 	_overlay = null
 	_work_overlay = null
 	_sinks.clear()
-	_rooms_of.clear()
-	_dressed_of.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
 
@@ -516,7 +509,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts", false)
+	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
 	return batch
 
 func _facts_left() -> int:
@@ -620,6 +613,50 @@ func forget_closures(catalogue: MapCatalogue, found: Array[String]) -> void:
 
 func fill_now() -> void:
 	step(-1, true)
+
+func tile_order(from: int, body: Object) -> PackedInt32Array:
+	var count: int = tile_count()
+	if body != null and body.has_method(&"tile_order"):
+		var sorted: PackedInt32Array = Callable(body, &"tile_order").call(store.tile_rows, from)
+		if sorted.size() == count:
+			return sorted
+	var order: Array[int] = []
+	order.assign(range(count))
+	if from >= 0 and from < count:
+		var place: Vector4i = tile_place(from)
+		var distances := PackedInt64Array()
+		distances.resize(count)
+		for at: int in count:
+			distances[at] = tile_distance(at, place)
+		order.sort_custom(func(a: int, b: int) -> bool: return distances[a] < distances[b])
+	return PackedInt32Array(order)
+
+func tile_groups(order: PackedInt32Array, trees: int, body: Object) -> Array[PackedInt32Array]:
+	var count: int = order.size()
+	if body != null and body.has_method(&"tile_groups"):
+		var packed: Array = Callable(body, &"tile_groups").call(store.room_rows, order, RoomTileKeys.GROUND, trees)
+		if packed.size() == 2:
+			var groups: Array[PackedInt32Array] = []
+			groups.assign(packed)
+			return groups
+	var by_tile: Array[PackedInt32Array] = []
+	by_tile.resize(2 * count)
+	for row: int in store.room_count():
+		var at: int = _tile_of(row)
+		if at >= count:
+			continue
+		var families: int = store.room_families(row)
+		if families & RoomTileKeys.GROUND:
+			by_tile[at].append(row)
+		if families & trees:
+			by_tile[count + at].append(row)
+	var offsets := PackedInt32Array([0])
+	var grouped := PackedInt32Array()
+	for base: int in [0, count]:
+		for at: int in order:
+			grouped.append_array(by_tile[base + at])
+			offsets.append(grouped.size())
+	return [offsets, grouped]
 
 func tile_place(at: int) -> Vector4i:
 	var bytes: PackedByteArray = store.tile_rows
@@ -727,7 +764,7 @@ func dressing_ready(row: int, key: Array) -> bool:
 	_lock.unlock()
 	return held
 
-func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
+func _follow_dressing_key(key: Array, catalogue: MapCatalogue) -> void:
 	_lock.lock()
 	var changed: bool = not same_key(key)
 	_lock.unlock()
@@ -739,6 +776,9 @@ func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
 			_dressing_key = key
 			_key_stored = stored
 		_lock.unlock()
+
+func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
+	_follow_dressing_key(key, catalogue)
 	_lock.lock()
 	var held: ReadyDressing = _dressings.get(row)
 	var stored_now: bool = _key_stored
@@ -747,43 +787,114 @@ func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
 		return held
 	var at: int = _tile_of(row)
 	var tile_held: Dictionary = tile(at)
-	_make_dressings(tile_held, tile_held.get(PLACED, PackedByteArray()), PackedInt32Array([row]), key, catalogue)
+	_make_dressings(tile_held, tile_held.get(PLACED, PackedByteArray()), PackedInt32Array([row]), 0, 1, key, catalogue)
 	_lock.lock()
 	held = _dressings.get(row)
 	_lock.unlock()
 	return held
 
+func _look_time(part: String, start: int) -> int:
+	var now: int = Time.get_ticks_usec()
+	look_times[part] = look_times.get(part, 0) + now - start
+	return now
+
+func appearance_of(row: int, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
+	var at: int = Time.get_ticks_usec()
+	var region: String = overlay.region_of(catalogue, id) if overlay != null else ""
+	if RoomTiles.matching_looks(catalogue, overlay, store):
+		var geometry: Dictionary = _tiles[_tile_of(row)][TileStore.GEOMETRY]
+		var held: Array = DressingStore.appearance_at(geometry, store.room_index(row))
+		if not held.is_empty() and held[DressingStore.Look.REGION] == region \
+				and held[DressingStore.Look.RAISED] == DressingSite.raised_tree(catalogue.layout, id) \
+				and held[DressingStore.Look.STAND] == str(DressingSite.growth_of(catalogue.layout, id).get("stand", "")):
+			look_times["baked"] = look_times.get("baked", 0) + 1
+			_look_time("lookup_usec", at)
+			return held
+	at = _look_time("lookup_usec", at)
+	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	at = _look_time("patch_usec", at)
+	var site: DressingSite = DressingSite.laid_of(catalogue, id, patch, str(_fill_key[0]) == "light")
+	site.region = region
+	at = _look_time("site_usec", at)
+	var result: Array = DressingStore.appearance(site)
+	_look_time("palette_usec", at)
+	look_times["live"] = look_times.get("live", 0) + 1
+	return result
+
 func _look(row: int, catalogue: MapCatalogue) -> void:
 	_lock.lock()
-	var ready: ReadyDressing = _dressings.get(row)
+	var ready: ReadyDressing = _dressings.get(row) if same_key(_fill_key) else null
 	_lock.unlock()
 	if ready == null:
 		return
 	var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
-	var patch: Dictionary = _overlay.resolve(catalogue, id) if _overlay != null else {}
-	var site: DressingSite = DressingSite.laid_of(catalogue, id, patch, str(_fill_key[0]) == "light")
-	var tone: RoomTone = RoomTone.of_room(catalogue, _overlay, id, patch)
-	var tint := Color(str(patch.get("ground_color", Vocab.ground_colour(site.terrain))))
-	var above: bool = site.deep or site.canopy_tier != Canopy.NONE
+	var appearance: Array = appearance_of(row, catalogue, _overlay, id)
+	var at: int = Time.get_ticks_usec()
 	var wood: String = "" if NatureKit.is_default_wood(NatureKit.trial_wood(id)) else id
-	var key: String = "%s|%.3f|%s|%s|%s|%s|" % [str(tone.tint), tone.saturation, tone.region, wood, str(tint), _fill_key[0]]
-	var made: Dictionary = {DressingStore.OWN: _looks_of(ready.own, tone, above, tint, key + str(above))}
+	_bind_looks(ready, id, appearance, wood, at)
+
+func _bind_looks(ready: ReadyDressing, id: String, appearance: Array, wood: String, at: int) -> void:
+	var sequence: PackedByteArray = ready.take_sequence(appearance, wood)
+	if sequence.is_empty():
+		look_times["sequence_skipped"] = look_times.get("sequence_skipped", 0) + 1
+	elif _sequences.has(sequence):
+		ready.looks = _sequences[sequence]
+		looks_made += 1
+		look_times["sequence_hits"] = look_times.get("sequence_hits", 0) + 1
+		_look_time("key_usec", at)
+		return
+	var above: bool = appearance[DressingStore.Look.ABOVE]
+	var prefix: String = appearance[DressingStore.Look.PREFIX]
+	var suffix: String = appearance[DressingStore.Look.SUFFIX]
+	var key: String = prefix + wood + suffix + str(_fill_key[0]) + "|"
+	_look_time("key_usec", at)
+	var made: Dictionary[String, Array] = {DressingStore.OWN: _looks_of(ready.own, id, appearance, above, key + str(above))}
 	if ready.features != null:
-		made[DressingStore.FEATURES] = _looks_of(ready.features, tone, false, tint, key + "false")
+		made[DressingStore.FEATURES] = _looks_of(ready.features, id, appearance, false, key + "false")
+	at = Time.get_ticks_usec()
 	for looks: Array in made.values():
 		for look: Array in looks:
-			if ModelMeshes.is_stand_in(look[DressingLook.SHOWN]):
+			var shown: Mesh = look[DressingLook.SHOWN]
+			if ModelMeshes.is_stand_in(shown):
+				look_times["sequence_stand_ins"] = look_times.get("sequence_stand_ins", 0) + 1
+				_look_time("check_usec", at)
 				return
+		looks.make_read_only()
+	made.make_read_only()
+	if not sequence.is_empty():
+		_sequences[sequence] = made
+		look_times["sequences"] = look_times.get("sequences", 0) + 1
+		look_times["sequence_bytes"] = look_times.get("sequence_bytes", 0) + sequence.size()
 	ready.looks = made
 	looks_made += 1
+	_look_time("check_usec", at)
 
-func _looks_of(laid: DressingPlan, tone: RoomTone, above: bool, tint: Color, key: String) -> Array:
-	var out: Array = []
+func _looks_of(laid: DressingPlan, id: String, appearance: Array, above: bool, key: String) -> Array[Array]:
+	var out: Array[Array] = []
+	var by_kind: Dictionary[String, Array]
+	if _looks.has(key):
+		by_kind = _looks[key]
+	else:
+		by_kind = {}
+		_looks[key] = by_kind
+	var tone: RoomTone = null
 	for rows: DressingRows in laid.rows:
-		var whole: String = key + "|" + rows.kind
-		if not _looks.has(whole):
-			_looks[whole] = DressingLook.of(tone, rows.kind, above, tint)
-		out.append(_looks[whole])
+		if by_kind.has(rows.kind):
+			out.append(by_kind[rows.kind])
+		else:
+			var at: int = Time.get_ticks_usec()
+			if tone == null:
+				tone = RoomTone.of_appearance(id, appearance)
+				at = _look_time("tone_usec", at)
+			var ground: Color = appearance[DressingStore.Look.GROUND]
+			var look: Array = DressingLook.of(tone, rows.kind, above, ground)
+			look.make_read_only()
+			var shown: Mesh = look[DressingLook.SHOWN]
+			if not ModelMeshes.is_stand_in(shown):
+				by_kind[rows.kind] = look
+				look_times["unique"] = look_times.get("unique", 0) + 1
+			out.append(look)
+			_look_time("resources_usec", at)
 	return out
 
 func note_dressing(ready: bool) -> void:
@@ -797,8 +908,8 @@ func note_dressing(ready: bool) -> void:
 func dressing_counts() -> Dictionary:
 	return {"made": dressings_made, "looks": looks_made, "shells": shells_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
 
-func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
-	if rows.is_empty() or catalogue == null:
+func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, first: int, end: int, key: Array, catalogue: MapCatalogue, for_fill: bool = false) -> void:
+	if first == end or catalogue == null:
 		return
 	var kit: String = key[0]
 	var dial: Dictionary = key[2]
@@ -813,14 +924,15 @@ func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt
 	var geometry: Dictionary = whole.get(TileStore.GEOMETRY, {})
 	var made: Dictionary[int, ReadyDressing] = {}
 	var instances: int = 0
-	for row: int in rows:
+	for k: int in range(first, end):
+		var row: int = rows[k]
 		var index: int = store.room_index(row)
 		var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
 		var dialled: bool = DressingSite.dialled(catalogue, id, dial, catalogue.layout.realised(id), BakedRooms.word(catalogue, id, "floor_terrain"))
 		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled)
 		if ready != null:
 			made[row] = ready
-			instances += ready.instances()
+			instances += ready.prepare_rows(kit, DressingStore.appearance_at(geometry, index) if for_fill else [])
 	_lock.lock()
 	if same_key(key):
 		for row: int in made:
@@ -858,10 +970,21 @@ func _read_at(index: int) -> void:
 	var at: int = _order[index]
 	var whole: Dictionary = _whole_tile(at)
 	_keep_light(at, whole)
-	_make_dressings(whole, whole[PLACED], _dressed_of[at], _fill_key, _catalogue.get_ref() as MapCatalogue)
-	var made: Dictionary = {}
-	for row: int in _rooms_of[at]:
-		var source := RoomSink.from_tile(whole, store.room_index(row), store, "")
+	if not prepare:
+		return
+	var trees: int = _order.size() + index
+	_make_dressings(whole, whole[PLACED], _grouped, _offsets[trees], _offsets[trees + 1], _fill_key, _catalogue.get_ref() as MapCatalogue, true)
+	var first: int = _offsets[index]
+	var end: int = _offsets[index + 1]
+	if first == end:
+		return
+	var ranges: Dictionary[int, Vector2i] = {}
+	if end - first > 1:
+		ranges = RoomSink.batch_ranges(whole)
+	var made: Dictionary[int, RoomSink] = {}
+	for k: int in range(first, end):
+		var row: int = _grouped[k]
+		var source := RoomSink.from_tile(whole, store.room_index(row), store, "", ranges)
 		for batch: Dictionary in source.of_part(RoomSink.GROUND):
 			GroundProducer.complete(batch)
 		made[row] = source

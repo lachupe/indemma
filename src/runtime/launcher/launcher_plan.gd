@@ -1,35 +1,6 @@
 class_name LauncherPlan
 extends RefCounted
 
-# What the launcher fetches, from where, and what it writes (FEAT.424, ADRs 0177 and 0193). Pure: it reads manifests and
-# file sizes and touches no file and no network, so tests/launcher_install_smoke.gd tests it as it is.
-#
-# A release is a base (every pack, on the game's GitHub Releases) plus at most one delta (only the entries that differ
-# from that base, cumulative, on R2). The remote release is the base's entries with the delta's laid over them by name;
-# a delta made for another base is ignored and said. An entry is fetched when the installed one has another version, or
-# when one of its files is missing or has the wrong size (a repair); otherwise it is kept. An engine for another
-# platform is left out. The engine and the launcher are the running program: their files are replaced as the others
-# are (every replaced file is renamed to .previous/ first, which Windows allows for a running executable); the new copy
-# runs from the next start (`restart`). What the installed manifest will say is `manifest`,
-# written by the installer last.
-#
-# Slice 3: a file path that could leave the install root (absolute, `..`, a backslash, a drive colon) or reach the
-# launcher's own folders (`.update`, `.previous`) is a problem of the plan, as is a release with no engine for this
-# platform and two files that share one flat remote name with different sums (sources are flat). An installed
-# manifest that holds a release back (`held`: the player went back from it) plans nothing while that release is the
-# remote one.
-#
-# Rollback protection (the 2026-12-01 launcher review, F1): every published manifest carries a signed `serial` that only
-# grows and its `kind` (base or delta). The installed manifest keeps `newest`, the highest serial it ever took (Go back
-# keeps it too). A remote release below it (an older signed release served again, or the base alone while a newer delta
-# is installed and the delta's host answers "not there") is not installed: the plan is held on the installed release
-# (`older`), and the player plays what is there. A base manifest of kind delta is a problem; a delta of kind base is
-# ignored. Manifests made before the serial count as serial 0.
-#
-# Slice 4: a file listed with zstd `chunks` is fetched as those chunks (Fetch.chunks; the installer unpacks them into
-# the file); its download is the chunks' bytes. A chunk without its name, size, sha256 or unpacked size, or chunks whose
-# unpacked sizes do not add up to the file's, make the entry a problem; chunk names count as flat names too.
-
 const BASE: String = "base"
 const DELTA: String = "delta"
 const ENGINE: String = "engine"

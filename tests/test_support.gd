@@ -45,6 +45,7 @@ class ScriptErrors extends Logger:
 	var count: int = 0
 	var signal_errors: int = 0
 	var unbaked_reads: int = 0
+	var built_catalogue_reads: int = 0
 
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
 			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
@@ -52,6 +53,8 @@ class ScriptErrors extends Logger:
 			count += 1
 		elif rationale.begins_with(MapBake.UNBAKED_READ) or code.begins_with(MapBake.UNBAKED_READ):
 			unbaked_reads += 1
+		elif rationale.begins_with(MapRoomView.BUILT_CATALOGUE_READ) or code.begins_with(MapRoomView.BUILT_CATALOGUE_READ):
+			built_catalogue_reads += 1
 		elif code.begins_with("Error calling from signal") or rationale.begins_with("Error calling from signal"):
 			signal_errors += 1
 		for text: String in [rationale, code]:
@@ -61,6 +64,7 @@ class ScriptErrors extends Logger:
 
 var _unbaked_refused: bool = _refuse_unbaked_reads()
 var _unbaked_forgiven: int = 0
+var _built_catalogue_forgiven: int = 0
 
 func _refuse_unbaked_reads() -> bool:
 	OS.set_environment(MapBake.UNBAKED_ENV, BakedFixture.unbaked_folder())
@@ -85,6 +89,13 @@ func unbaked_reads_of(body: Callable) -> int:
 	body.call()
 	var read: int = _script_errors.unbaked_reads - before
 	_unbaked_forgiven += read
+	return read
+
+func built_catalogue_reads_of(body: Callable) -> int:
+	var before: int = _script_errors.built_catalogue_reads
+	body.call()
+	var read: int = _script_errors.built_catalogue_reads - before
+	_built_catalogue_forgiven += read
 	return read
 
 func _watch_script_errors() -> ScriptErrors:
@@ -452,6 +463,14 @@ func test_path(name: String) -> String:
 
 var _test_paths: PackedStringArray = []
 
+static func block_writes(path: String, shut: bool) -> void:
+	var staged: Callable = AtomicFile.staging_path.bind(path)
+	for staging: String in [staged.call(), IoQueue.run(staged).wait_to_finish()]:
+		if shut:
+			DirAccess.make_dir_recursive_absolute(staging.path_join("in the way"))
+		else:
+			_remove_path(staging)
+
 static func _remove_path(path: String) -> void:
 	if DirAccess.dir_exists_absolute(path):
 		for name: String in DirAccess.get_directories_at(path):
@@ -484,6 +503,9 @@ func _finalize() -> void:
 	if fail_on_signal_errors and _script_errors.signal_errors > 0:
 		reasons.append("%d error(s) calling from a signal" % _script_errors.signal_errors)
 	reasons.append_array(_unbaked_reasons())
+	var built_reads: int = _script_errors.built_catalogue_reads - _built_catalogue_forgiven
+	if built_reads > 0:
+		reasons.append("%d built view catalogue read(s) (%s)" % [built_reads, MapRoomView.BUILT_CATALOGUE_READ])
 	reasons.append_array(_support_failures)
 	if world_readonly:
 		var answer: Variant = _world_call(&"held_change")

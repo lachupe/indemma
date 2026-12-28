@@ -1100,6 +1100,8 @@ def work_row(board: dict, one: dict, part: str) -> str:
     if one.get("landing"):
         head += (f' <span class="landing-kind {e(one["landing"]["kind"].replace(" ", "-"))}" title="{e(one["landing"].get("why", ""))}">'
                  f'{e(status_board.landing_mark(one["landing"]))}</span>')
+    if one.get("members"):
+        head += f' <span class="tag">{e(status_board.package_mark(one))}</span>'
     facts = one.get("ticket_facts", [])
     if facts:
         tickets = '<ul class="tickets">' + "".join(ticket_line(t) for t in facts) + '</ul>'
@@ -1112,7 +1114,28 @@ def work_row(board: dict, one: dict, part: str) -> str:
     shown = "".join(f'<div><span class="dim">{e(label)}:</span> <code>{e(value)}</code></div>' for label, value in rows if value)
     details = f'<details><summary class="dim">Branch, commit and job</summary>{shown}</details>' if shown else ""
     return (f'<tr class="{e(one["kind"])}"><td class="dim">{timing(one, part)}</td><td>{head}{tickets}'
-            f'<div class="dim">by {who_link(board, one)}</div>{details}</td></tr>')
+            f'<div class="dim">by {who_link(board, one)}</div>{package_members(one)}{details}</td></tr>')
+
+
+def member_line(one: dict) -> str:
+    return (f'<div class="busy-line"><b>{e(one["branch"])}</b> <code>{e(one["sha"][:10])}</code> '
+            f'<span class="dim">{linked(" · ".join(status_board.member_bits(one)))}</span></div>')
+
+
+def package_members(one: dict) -> str:
+    if not one.get("members"):
+        return ""
+    return (f'<details id="{key("package", one["branches"][0])}"><summary>In this package · {len(one["members"])}</summary>'
+            + "".join(map(member_line, one["members"])) + '</details>')
+
+
+def landing_now(packages: list[dict], now: datetime.datetime) -> str:
+    if not packages:
+        return ""
+    return (f'<div class="queue" id="landing-now"><h3>Landing now · {len(packages)}</h3>'
+            + "".join(f'<details id="{key("landing-now", package["package"])}"><summary>{linked(status_board.landing_now_head(package, now))}</summary>'
+                      + "".join(f'<div class="busy-line"><b>{e(name)}</b></div>' for name in package["branches"]) + "</details>"
+                      for package in packages) + "</div>")
 
 
 def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
@@ -1158,7 +1181,8 @@ def landing_queue(board: dict, now: datetime.datetime, found: dict | None = None
     window = e(status_board.landing_kind.window(now)["label"])
     out = [f'<section id="landing"><div class="section-head"><h2>Waiting to land · {count(places["plan"], normal + waiting)}</h2>'
            f'<span class="dim">Planned packages first, then hand-overs by how long they wait</span></div>',
-           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p><div class="queues">',
+           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p>', landing_now(places["landing now"], now),
+           '<div class="queues">',
            f'<div class="queue" id="normal-queue"><h3>Without a bake · {count(plain, normal)}</h3>',
            planned(plain, now) + (work_table(board, normal, "waiting", "waiting to land without a bake") if normal or not plain else ""),
            f'</div><div class="queue" id="bake-queue"><h3>Bake · {count(baked, waiting)}</h3>',
@@ -1176,7 +1200,8 @@ def place_line(one: dict, now: datetime.datetime) -> str:
 
 def planned(packages: list[dict], now: datetime.datetime) -> str:
     return "".join(f'<details open id="{key("plan", package["package"])}"><summary>{linked(status_board.plan_head(package))}</summary>'
-                   + "".join(place_line(one, now) for one in package["rows"]) + "</details>" for package in packages)
+                   + "".join(place_line(one, now) for one in package["rows"])
+                   + "".join(map(member_line, package["members"])) + "</details>" for package in packages)
 
 
 def named_in_requests(places: dict) -> str:

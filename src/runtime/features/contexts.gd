@@ -304,6 +304,7 @@ class UiContext extends RefCounted:
 	var host_account_screen: Callable
 	var host_viewport: Callable
 	var host_add_node: Callable
+	var host_refresh_marks: Callable
 	var host_refresh_present: Callable
 	var host_show_away: Callable
 	var host_set_login_dialog: Callable
@@ -324,24 +325,36 @@ class UiContext extends RefCounted:
 	func notice() -> String:
 		return status.text
 
-	var _position_depth: int = 0
-	var _present_pending: bool = false
+	var _present_holds: int = 0
+	var _present_due: bool = false
+	var _marks_due: bool = false
 
-	func begin_position() -> void:
-		_position_depth += 1
+	func hold_present() -> void:
+		_present_holds += 1
 
-	func end_position() -> void:
-		_position_depth -= 1
-		if _position_depth == 0 and _present_pending:
-			_present_pending = false
-			refresh_present()
+	func release_present() -> void:
+		_present_holds -= 1
+		if _present_holds == 0:
+			settle_present()
 
 	func refresh_present() -> void:
-		if _position_depth > 0:
-			_present_pending = true
-			return
-		if host_refresh_present.is_valid():
-			host_refresh_present.call()
+		_present_due = true
+		if _present_holds == 0:
+			settle_present()
+
+	func refresh_sightings() -> void:
+		_marks_due = true
+		refresh_present()
+
+	func settle_present() -> void:
+		if _marks_due:
+			_marks_due = false
+			if host_refresh_marks.is_valid():
+				host_refresh_marks.call()
+		if _present_due:
+			_present_due = false
+			if host_refresh_present.is_valid():
+				host_refresh_present.call()
 
 	func show_away() -> void:
 		if host_show_away.is_valid():

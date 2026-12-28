@@ -159,11 +159,13 @@ func check_walked_floor(map: MapCatalogue) -> void:
 	var room := HillRoom.new(map)
 	room.ground_facts.relief = flat_relief()
 	room.ground_facts.land_edge = slope_edge(6.0)
+	room.ground_facts.on_slope = map.layout.ground.on_slope(HIGH)
 	for z: float in [-7.0, 0.0, 7.0]:
 		var drawn: float = -z / 8.0 * 6.0
 		check(ShapedRooms.beside_floor(room, Vector3(0.0, drawn, z)) < 0.05, "a walker on the slope is on its floor at %.0f" % z)
 	check(ShapedRooms.beside_floor(room, Vector3(0.0, 12.0, 0.0)) > Grid.LEVEL_HEIGHT, "one a storey over it is not")
 	room.id = LOW
+	room.ground_facts.on_slope = map.layout.ground.on_slope(LOW)
 	check(ShapedRooms.beside_floor(room, Vector3(0.0, 5.25, -7.0)) > Grid.LEVEL_HEIGHT, "a room of no slope is measured from its own level")
 	room.free()
 

@@ -1,31 +1,5 @@
 extends Node
 
-# The character sheet (TODO 10.4): what MUME's `stat`, `score` and `info` said of the character,
-# with the live figures, in a window of its own (character_sheet_window.gd). P, or Game > Character
-# sheet, opens and closes it; while it is open Escape closes it, and the other letters stay off the
-# world, as with the inventory (inventory.gd). P is a letter taken from play because the user
-# chose it (2026-09-30); typed into the command line it is still only typed, since a field that
-# takes a key keeps it from the hotkeys.
-#
-# Each opening asks MUME for the Info sheet once, quietly (FEAT.30): `info` through QuietRead, the
-# reply kept out of the terminal where MMapper has the quiet command; until it comes the sheet shows
-# what the last replies said, each part with a dot for how fresh that is. Refresh asks again, and the
-# Unmodified, Unaffected and Reference buttons ask for MUME's other sets of abilities (`info MMAB
-# <set> %b|%G|%B`, read by MMapper into MMapper.Char.Abilities), all quietly; Change language is sent
-# as typed. The sheet follows when MMapper's package arrives (CharSheet.changed). One dialog at a
-# time: opening the sheet closes the inventory, and the inventory closes the sheet (the group
-# DIALOGS). In the first-person view it leaves the pointer to the eyes: Escape frees it for the
-# buttons first (TODO 9.11), and closes the sheet on the next press.
-#
-# It keeps CharSheet honest in between: a piece of gear worn, wielded, held or removed
-# (MMapper.Char.Item) puts the fighting figures in doubt, a new mood (Char.Vitals) puts OB, DB and
-# PB in doubt, and something picked up, dropped, given or received the burden; those parts' dots
-# turn red until MUME states them again (CharSheet.mark_stale()).
-#
-# It joins the explorer as a feature (add_feature) and reads the explorer through the typed contexts:
-# the character sheet, the vitals, the modes, the profile, the link, the HUD, the first-person view
-# and the explorer's pickers.
-
 const WindowScript = preload("res://src/runtime/hud/character_sheet_window.gd")
 
 ## MMapper.Char.Item actions that change what is worn, and the figures they put in doubt.
@@ -35,7 +9,12 @@ const GEAR_KEYS: PackedStringArray = ["ob", "db", "pb", "armour", "abilities", "
 const CARRY_ACTIONS: PackedStringArray = ["get", "drop", "give", "receive"]
 ## The figures a new mood changes.
 const MOOD_KEYS: PackedStringArray = ["ob", "db", "pb"]
-## How often an open sheet is drawn again, for its dots to age, in seconds.
+const REOPEN_S: float = 30.0
+const REPEAT_S: float = 10.0
+const MIN_READ_S: float = 2.0
+const SETTLE_S: float = 0.5
+const IDLE_MS: int = 300000
+const EXTRA_FIELDS: PackedStringArray = ["citizen", "warFame", "playedHours", "ob", "db", "pb", "armour", "wimpy"]
 const REDRAW_S: float = 1.0
 ## The windows of which only one is open at a time: the sheet and the inventory (the user, 2026-10-16:
 ## "one dialog at a time", wanted, not yet a rule for every dialog).
@@ -63,6 +42,20 @@ var vitals: CharVitals = null
 ## What the buttons sent since the explorer started, for the tests.
 var sent: Array[String] = []
 var _mood: String = ""
+var _position: String = ""
+var _affects: PackedStringArray = []
+var _changed_at: float = -INF
+var _needs: Dictionary[String, bool] = {}
+var _opening_due: bool = false
+var _last_attempt: float = -INF
+var _background_after: float = -INF
+var _next_repeat: float = INF
+var _failed: int = 0
+var _snapshot: Dictionary[String, int] = {}
+var _epoch: int = -1
+var _revision: Dictionary[String, int] = {}
+var _sent_revision: Dictionary[String, int] = {}
+var _wimpy_serial: int = -1
 var _since_redraw: float = 0.0
 
 func _init() -> void:
@@ -82,14 +75,26 @@ func _ready() -> void:
 	sheet = ctx.session.char_sheet
 	vitals = ctx.session.vitals
 	if sheet != null:
+		set_process(vitals != null)
+		_affects = affect_names()
+		sheet.affects.changed.connect(on_affects)
+		sheet.stated.connect(on_stated)
 		sheet.changed.connect(func(section: String) -> void:
-			# A reply came: the "Sent" line and the buttons' pending look have done their work.
+			if section == "" and sheet.sections.is_empty():
+				_changed_at = -INF
+				_needs.clear()
+				_last_attempt = -INF
+				_background_after = -INF
+				_failed = 0
+				_next_repeat = -INF
+				_epoch = -1
 			if section in ["stat", "score", "burden", "ability_sets"] and sheet.age(section) < 0.5:
 				window.say("")
 				window.answered()
 			refresh_if_open())
 	if vitals != null:
 		_mood = vitals.mood()
+		_position = vitals.position()
 		vitals.vitals_changed.connect(on_vitals)
 		vitals.status_changed.connect(refresh_if_open)
 	var link: MumeLink = ctx.session.link
@@ -111,8 +116,6 @@ func _ready() -> void:
 func is_open() -> bool:
 	return window.visible
 
-## Shows the sheet as it stands and asks MUME for the Info sheet once, quietly. Closes the other dialog
-## of DIALOGS, and leaves the pointer where it is.
 func open() -> void:
 	if is_inside_tree():
 		for other: Node in get_tree().get_nodes_in_group(DIALOGS):
@@ -122,13 +125,23 @@ func open() -> void:
 	refresh()
 	_since_redraw = 0.0
 	set_process(true)
-	ask(WindowScript.REFRESH, false)
+	_failed = 0
+	if sheet == null:
+		return
+	var at: float = sheet.now()
+	_next_repeat = at + REPEAT_S
+	_opening_due = at - sheet.last_info >= REOPEN_S
+	if full_due():
+		ask(WindowScript.REFRESH, false)
+	elif at - sheet.last_marked >= REOPEN_S:
+		_next_repeat = at
 
 func close() -> void:
+	_opening_due = false
 	window.visible = false
 	if ctx != null and ctx.session.quiet != null:
 		ctx.session.quiet.cancel_pending(self)
-	set_process(false)
+	set_process(vitals != null and sheet != null)
 
 ## Escape on the open sheet: frees the pointer when it is held for looking (MouseLook), else closes.
 func back() -> void:
@@ -157,6 +170,133 @@ func process_frame_work(delta: float) -> void:
 	if _since_redraw >= REDRAW_S:
 		_since_redraw = 0.0
 		refresh_if_open()
+		poll(IoQueue.idle_ms())
+
+func poll(idle_ms: int) -> void:
+	if sheet == null or ctx == null or vitals == null or idle_ms >= IDLE_MS:
+		return
+	var reader: QuietRead = ctx.session.quiet
+	if reader == null or not reader.playing:
+		_background_after = -INF
+		return
+	var at: float = sheet.now()
+	if _background_after == -INF:
+		_background_after = at + REPEAT_S
+	if not window.visible and (reader.quiet < 2 or reader.gate == null or not reader.gate.in_game or at < _background_after or at - _last_attempt < REPEAT_S):
+		return
+	if reader.reading() or not reader.settled() or not reader.gate_open("info") or reader.waiting_for("info"):
+		return
+	if at - _last_attempt < MIN_READ_S or at - _changed_at < SETTLE_S:
+		return
+	if not window.visible:
+		if vitals.needs_refresh(vitals.now()) and reader.can_poll_info():
+			reader.ask("info", on_background, AutoCommands.SOURCE_CHARACTER_SHEET, "info", false, self, snapshot)
+		return
+	if _failed >= 2:
+		return
+	var due: bool = not _needs.is_empty()
+	if full_due() or sheet.last_info == -INF or (due and reader.quiet < 2):
+		ask(WindowScript.REFRESH, false)
+		return
+	if reader.quiet < 2 or (not due and (at < _next_repeat or (sheet.last_marked != -INF and at - sheet.last_bonuses < REPEAT_S))):
+		return
+	if reader.can_poll_info():
+		reader.ask("info", on_marked, AutoCommands.SOURCE_CHARACTER_SHEET, "info", false, self, snapshot)
+
+func on_background(reply: Dictionary) -> void:
+	if _epoch != vitals.character_epoch or reply.get("status") == "stopped":
+		return
+	var prior: int = _failed
+	on_marked(reply)
+	_failed = prior
+	var fields: Variant = reply.get("sheet")
+	var answered: bool = reply.get("status") == "done" and reply.get("complete") == true and fields is Dictionary and (fields.has_all(["hp", "maxhp"]) or fields.has_all(["mp", "maxmp"]))
+	_background_after = sheet.now() + (REPEAT_S if answered or QuietRead.unsent_for(reply) == QuietRead.FIGHT else 60.0)
+
+func snapshot() -> void:
+	_sent_revision = _revision.duplicate()
+	_last_attempt = sheet.now()
+	_snapshot = vitals.pool_updates.duplicate()
+	_epoch = vitals.character_epoch
+	_wimpy_serial = sheet.wimpy_serial
+
+func on_marked(reply: Dictionary) -> void:
+	if _epoch != vitals.character_epoch or reply.get("status") == "stopped" or QuietRead.unsent_for(reply) == QuietRead.FIGHT:
+		return
+	if reply.get("status") != "done" or reply.get("complete") != true or not reply.get("sheet") is Dictionary:
+		_failed += 1
+		return
+	var fields: Dictionary = reply["sheet"]
+	if fields.is_empty():
+		_failed += 1
+		return
+	var updates: Dictionary = {}
+	for key: String in EXTRA_FIELDS:
+		if not fields.has(key):
+			continue
+		if key == "wimpy" and sheet.wimpy_serial != _wimpy_serial:
+			continue
+		if _sent_revision.get(key) != _revision.get(key):
+			continue
+		updates[key] = fields[key]
+	sheet.last_marked = sheet.now()
+	_next_repeat = sheet.last_marked + REPEAT_S
+	if not updates.is_empty():
+		sheet.receive(Protocol.MMAPPER_CHAR_SCORE, updates)
+	vitals.apply_marked_vitals(fields, _snapshot)
+	_failed = 0 if _needs.is_empty() else _failed + 1
+
+func full_due() -> bool:
+	return _opening_due or _needs.has("burden") or _needs.has("abilities") or _needs.has("effects")
+
+func on_stated(part: String, keys: Array, full: bool) -> void:
+	var owed: bool = not _needs.is_empty()
+	if part == "burden" and keys.has("pounds"):
+		_needs.erase("burden")
+	for key: String in keys:
+		if key in EXTRA_FIELDS:
+			_revision[key] = int(_revision.get(key, 0)) + 1
+		if key != "burden":
+			_needs.erase(key)
+	if full:
+		_opening_due = false
+		_next_repeat = sheet.now() + REPEAT_S
+	if not _opening_due and _needs.is_empty() and (full or owed) and sheet.last_info != -INF:
+		_failed = 0
+		if ctx.session.quiet != null and ctx.session.quiet.holds("info"):
+			ctx.session.quiet.cancel_pending(self)
+
+func on_full_reply(reply: Dictionary) -> void:
+	if reply.get("status") == "stopped" or QuietRead.unsent_for(reply) == QuietRead.FIGHT:
+		return
+	if reply.get("status") != "done" or reply.get("complete") != true or sheet.last_info < _last_attempt or not _needs.is_empty():
+		_failed += 1
+		return
+	_failed = 0
+	_last_attempt = sheet.now()
+	_next_repeat = _last_attempt if sheet.last_marked == -INF else _last_attempt + REPEAT_S
+
+func invalidate(full: bool) -> void:
+	_changed_at = sheet.now()
+	for key: String in GEAR_KEYS if full else MOOD_KEYS:
+		if key != "affects":
+			_needs[key] = true
+			_revision[key] = int(_revision.get(key, 0)) + 1
+	sheet.mark_stale("", GEAR_KEYS if full else MOOD_KEYS)
+
+func affect_names() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for entry: Dictionary in sheet.affects.list():
+		names.append(str(entry["name"]))
+	names.sort()
+	return names
+
+func on_affects() -> void:
+	var names: PackedStringArray = affect_names()
+	if names != _affects:
+		_affects = names
+		if sheet.affects.known:
+			invalidate(true)
 
 # -- What makes the figures doubtful --------------------------------------------------------------
 
@@ -165,14 +305,19 @@ func on_package(_package: String, payload: Variant) -> void:
 		return
 	var action: String = str((payload as Dictionary).get("action", ""))
 	if action in GEAR_ACTIONS:
-		sheet.mark_stale("", GEAR_KEYS)
+		invalidate(true)
 	elif action in CARRY_ACTIONS:
 		sheet.mark_stale("burden")
+		_needs["burden"] = true
+		_changed_at = sheet.now()
 
 func on_vitals() -> void:
 	var mood: String = vitals.mood()
-	if not mood.is_empty() and not _mood.is_empty() and mood != _mood and sheet != null:
-		sheet.mark_stale("", MOOD_KEYS)
+	var position: String = vitals.position()
+	var posture: bool = not position.is_empty() and not _position.is_empty() and position != _position
+	if sheet != null and (posture or (not mood.is_empty() and not _mood.is_empty() and mood != _mood)):
+		invalidate(false)
+	_position = position
 	_mood = mood
 	refresh_if_open()
 
@@ -194,14 +339,17 @@ func ask(command: String, by_player: bool = true) -> void:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	var way: QuietRead.Way = QuietRead.Way.NONE
 	if reader != null:
-		way = reader.ask(command, Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, null if by_player else self)
+		var callback: Callable = on_full_reply if command == WindowScript.REFRESH else Callable()
+		way = reader.ask(command, callback, AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, null if by_player else self)
+		if way != QuietRead.Way.NONE and command == WindowScript.REFRESH:
+			_last_attempt = sheet.now()
 	if way == QuietRead.Way.NONE:
 		window.say("Not asked: MUME is not connected here, or this client does not drive the session.")
 		return
 	sent.append(command)
 	window.waiting(command)
 	if way == QuietRead.Way.HELD:
-		window.say("`%s` is asked once the fight is over and the room is quiet." % QUIET_SAID[command])
+		window.say("`%s` is waiting for a safe moment." % QUIET_SAID[command])
 		return
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
 

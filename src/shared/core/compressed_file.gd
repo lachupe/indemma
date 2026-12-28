@@ -7,6 +7,7 @@ const WORD: int = 4
 const SHARE: int = 1 << 20
 
 var value: Variant = null
+var digest: String = ""
 var error: String = ""
 var _packed: PackedByteArray = []
 var _starts: PackedInt64Array = []
@@ -16,13 +17,13 @@ var _step: int = 0
 var _parts: Array[PackedByteArray] = []
 
 
-static func read(path: String) -> CompressedFile:
+static func read(path: String, fingerprint: bool = false) -> CompressedFile:
 	var made := CompressedFile.new()
-	made.take_file(path)
+	made.take_file(path, fingerprint)
 	return made
 
 
-func take_file(path: String) -> void:
+func take_file(path: String, fingerprint: bool = false) -> void:
 	_packed = FileAccess.get_file_as_bytes(path)
 	if _packed.is_empty():
 		var why: Error = FileAccess.get_open_error()
@@ -30,6 +31,11 @@ func take_file(path: String) -> void:
 		return
 	error = _take_head()
 	if error.is_empty():
+		if fingerprint:
+			var hash := HashingContext.new()
+			hash.start(HashingContext.HASH_SHA256)
+			hash.update(_packed)
+			digest = hash.finish().hex_encode()
 		var payload: PackedByteArray = _inflated()
 		_packed.clear()
 		_take_value(payload)

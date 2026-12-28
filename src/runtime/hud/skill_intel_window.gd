@@ -3,14 +3,27 @@ extends PanelContainer
 
 signal closed
 signal command_requested(command: String)
+signal tell_requested(named: String)
 signal open_disc_requested(title: String, disc_text: String)
+signal whois_requested
 
-const TABS: PackedStringArray = ["track", "locate", "scout", "custom"]
+const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout", "custom"]
+const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
 	"track": "Track",
 	"locate": "Locate",
-	"scout": "Scout & Where",
+	"who": "Who",
+	"where": "Where",
+	"whois": "Whois",
+	"quests": "Quests",
+	"achievements": "Achievements",
+	"scout": "Scout",
 	"custom": "Custom",
+}
+const TEXT_PAGES: Dictionary[String, Dictionary] = {
+	"whois": {"button": "Whois…", "tip": "Ask MUME about a player", "empty": "Press Whois… and pick a name"},
+	"quests": {"button": "Quests", "tip": "Ask MUME for your quests", "empty": "Press Quests to read your quest log", "command": "quests"},
+	"achievements": {"button": "Achievements", "tip": "Ask MUME for your achievements", "empty": "Press Achievements to read what you have achieved", "command": "achievements"},
 }
 const BODY_HEIGHT: float = 170.0
 const LOG_SHARE: float = 0.75
@@ -31,14 +44,25 @@ var pursue_button := Button.new()
 var locate_page := VBoxContainer.new()
 var locate_rows_box := VBoxContainer.new()
 var locate_empty := HudStyle.text("Run Locate life or Locate object to inspect targets", HudStyle.SMALL_SIZE, &"text_dim")
+var locate_name := LineEdit.new()
+var locate_object_button := Button.new()
 var locate_life_button := Button.new()
 var open_disc_button := Button.new()
 var copy_locate_button := Button.new()
 
 var scout_page := VBoxContainer.new()
 var scout_view := RichTextLabel.new()
+var scout_buttons: Dictionary[String, Button] = {}
 var scout_up := Button.new()
 var scout_down := Button.new()
+
+var people_pages: Dictionary[String, PeoplePage] = {
+	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
+	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where", "List the players in your zone or group"),
+}
+
+var text_pages: Dictionary[String, VBoxContainer] = {}
+var text_views: Dictionary[String, RichTextLabel] = {}
 
 var custom_page := VBoxContainer.new()
 var custom_input := LineEdit.new()
@@ -56,6 +80,8 @@ var covered: bool = false
 
 func _init() -> void:
 	name = "SkillIntelWindow"
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	set_meta(WindowFrame.ABOVE_BARS, true)
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	WindowPlace.fit(self, &"list", true)
@@ -81,14 +107,19 @@ func _init() -> void:
 	tabs_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	tabs_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	frame.add_child(tabs_row)
-	for tab: String in TABS:
-		var btn := Button.new()
-		HudStyle.window_button(btn, str(TAB_LABELS[tab]))
-		btn.name = "Tab_" + tab.capitalize()
-		btn.toggle_mode = true
-		btn.pressed.connect(select_tab.bind(tab))
-		tabs_row.add_child(btn)
-		tab_buttons[tab] = btn
+	for group: String in TAB_GROUPS:
+		if tabs_row.get_child_count() > 0:
+			var divider := HudStyle.rule(true)
+			divider.name = "TabDivider%d" % tabs_row.get_child_count()
+			tabs_row.add_child(divider)
+		for tab: String in group.split(" "):
+			var btn := Button.new()
+			HudStyle.window_button(btn, str(TAB_LABELS.get(tab, tab.capitalize())))
+			btn.name = "Tab_" + tab.capitalize()
+			btn.toggle_mode = true
+			btn.pressed.connect(select_tab.bind(tab))
+			tabs_row.add_child(btn)
+			tab_buttons[tab] = btn
 
 	body_holder.name = "TabBody"
 	body_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -98,7 +129,9 @@ func _init() -> void:
 
 	_build_track_page()
 	_build_locate_page()
+	_build_people_pages()
 	_build_scout_page()
+	_build_text_pages()
 	_build_custom_page()
 
 	repaint()
@@ -145,15 +178,25 @@ func _build_locate_page() -> void:
 	locate_page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	body_holder.add_child(locate_page)
 
+	locate_name.placeholder_text = "Player or object name…"
+	locate_name.text_changed.connect(func(value: String) -> void: locate_object_button.disabled = value.strip_edges().is_empty())
+	locate_page.add_child(locate_name)
+
 	var tools := HFlowContainer.new()
 	tools.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	tools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	locate_page.add_child(tools)
 
 	HudStyle.window_button(locate_life_button, "Locate life", &"primary")
-	locate_life_button.tooltip_text = "Cast locate life"
-	locate_life_button.pressed.connect(func() -> void: command_requested.emit("cast 'locate life'"))
+	locate_life_button.tooltip_text = "Cast locate life, optionally with a name"
+	locate_life_button.pressed.connect(_locate.bind(true))
 	tools.add_child(locate_life_button)
+
+	HudStyle.window_button(locate_object_button, "Locate object")
+	locate_object_button.tooltip_text = "Cast locate on the named object"
+	locate_object_button.disabled = true
+	locate_object_button.pressed.connect(_locate.bind(false))
+	tools.add_child(locate_object_button)
 
 	HudStyle.window_button(open_disc_button, "Open disc in Reader")
 	open_disc_button.disabled = true
@@ -182,6 +225,20 @@ func _build_locate_page() -> void:
 	locate_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	locate_rows_box.add_child(locate_empty)
 
+func _locate(life: bool) -> void:
+	var target: String = locate_name.text.strip_edges()
+	if not life and target.is_empty():
+		return
+	var cast: String = "cast 'locate life'" if life else "cast 'locate'"
+	command_requested.emit(cast if target.is_empty() else cast + " " + target)
+
+func _build_people_pages() -> void:
+	for source: String in people_pages:
+		var page: PeoplePage = people_pages[source]
+		page.command_requested.connect(_emit_cmd)
+		page.tell_requested.connect(func(named: String) -> void: tell_requested.emit(named))
+		body_holder.add_child(page)
+
 func _build_scout_page() -> void:
 	scout_page.name = "ScoutPage"
 	scout_page.visible = false
@@ -200,14 +257,7 @@ func _build_scout_page() -> void:
 		btn.tooltip_text = "Scout " + dir
 		btn.custom_minimum_size.x = HudStyle.HIT
 		btn.pressed.connect(_emit_cmd.bind("scout " + dir))
-		tools.add_child(btn)
-
-	for pair: Array in [["Where", "where", "Show nearby players in zone"], ["Who", "who", "List players online"]]:
-		var btn := Button.new()
-		HudStyle.window_button(btn, str(pair[0]))
-		btn.tooltip_text = str(pair[2])
-		var cmd: String = str(pair[1])
-		btn.pressed.connect(_emit_cmd.bind(cmd))
+		scout_buttons[dir] = btn
 		tools.add_child(btn)
 
 	HudStyle.window_button(scout_up, "▲")
@@ -224,6 +274,34 @@ func _build_scout_page() -> void:
 
 	_setup_rich_view(scout_view, "ScoutOutput")
 	scout_page.add_child(scout_view)
+
+func _build_text_pages() -> void:
+	for tab: String in TEXT_PAGES:
+		var spec := TEXT_PAGES[tab]
+		var page := VBoxContainer.new()
+		page.name = tab.capitalize() + "Page"
+		page.visible = false
+		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		body_holder.add_child(page)
+		var tools := HBoxContainer.new()
+		tools.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		page.add_child(tools)
+		var ask := Button.new()
+		HudStyle.window_button(ask, str(spec["button"]), &"primary")
+		ask.name = "Ask"
+		ask.tooltip_text = str(spec["tip"])
+		if spec.has("command"):
+			ask.pressed.connect(_emit_cmd.bind(str(spec["command"])))
+		else:
+			ask.pressed.connect(whois_requested.emit)
+		tools.add_child(ask)
+		var view := RichTextLabel.new()
+		_setup_rich_view(view, tab.capitalize() + "Output")
+		page.add_child(view)
+		text_pages[tab] = page
+		text_views[tab] = view
+		view.text = str(spec["empty"])
 
 func _build_custom_page() -> void:
 	custom_page.name = "CustomPage"
@@ -289,8 +367,15 @@ func bind(source: SkillIntelState) -> void:
 		_sync_pursue())
 	state.locate_updated.connect(func(_rows: Array[Dictionary], _disc: String) -> void:
 		_rebuild_locate())
-	state.scout_updated.connect(func(_dir: String, _lines: PackedStringArray, _src: String) -> void:
+	state.scout_updated.connect(func(_dir: String, _lines: PackedStringArray) -> void:
 		_rebuild_scout())
+	state.people_read.connect(func(list: PlayerList, source: String) -> void:
+		people_pages[source].show_people(list))
+	state.whois_read.connect(_show_whois)
+	state.quests_read.connect(func(_lines: PackedStringArray) -> void:
+		_rebuild_text("quests"))
+	state.achievements_read.connect(func(_lines: PackedStringArray) -> void:
+		_rebuild_text("achievements"))
 	state.custom_line_added.connect(func(_entry: Dictionary) -> void:
 		_rebuild_custom())
 	state.cleared.connect(refresh_all)
@@ -309,7 +394,8 @@ func _refresh_track() -> void:
 	_sync_pursue()
 
 func open(tab: String = "") -> void:
-	if not tab.is_empty() and tab in TABS:
+	var beside_list: bool = state != null and state.asking_whois() and people_pages.has(active_tab)
+	if tab in TABS and not beside_list:
 		show_tab(tab)
 	wanted = true
 	visible = not covered
@@ -337,14 +423,21 @@ func show_tab(tab: String) -> void:
 			btn.set_pressed_no_signal(key == tab)
 	track_page.visible = tab == "track"
 	locate_page.visible = tab == "locate"
+	for source: String in people_pages:
+		people_pages[source].visible = tab == source
 	scout_page.visible = tab == "scout"
+	for key: String in text_pages:
+		text_pages[key].visible = tab == key
 	custom_page.visible = tab == "custom"
 
 func refresh_all() -> void:
 	_rebuild_tracks()
 	_sync_pursue()
 	_rebuild_locate()
+	_rebuild_people()
 	_rebuild_scout()
+	_rebuild_text("quests")
+	_rebuild_text("achievements")
 	_rebuild_custom()
 
 static func default_rect(log_rect: Rect2, log_right: float, right_limit: float, floor_y: float, margin: float) -> Rect2:
@@ -367,8 +460,8 @@ func place_at_default(default_rect: Rect2) -> void:
 	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else default_rect.size
 	WindowPlace.apply_class(self, room)
 	WindowPlace.fit_content(self, room.y)
-	position = default_rect.position
-	size = default_rect.size
+	size = default_rect.size.max(get_combined_minimum_size())
+	position = Vector2(default_rect.position.x, default_rect.end.y - size.y)
 	WindowFrame.settle(self, func() -> void:
 		var board: Hud = WindowPlace.hud_of(self)
 		if board != null:
@@ -512,11 +605,38 @@ func _copy_text(words: String) -> void:
 	if ConsolePanel.has_clipboard():
 		DisplayServer.clipboard_set(words)
 
+func _rebuild_people() -> void:
+	if state == null:
+		return
+	for source: String in people_pages:
+		people_pages[source].show_people(state.people.get(source))
+	_show_whois(state.whois_lines)
+
+func _show_whois(lines: PackedStringArray) -> void:
+	for source: String in people_pages:
+		people_pages[source].show_whois(lines)
+	_rebuild_text("whois")
+
+func _lines_of(tab: String) -> PackedStringArray:
+	if state == null:
+		return PackedStringArray()
+	match tab:
+		"whois":
+			return state.whois_lines
+		"quests":
+			return state.quests_lines
+		_:
+			return state.achievements_lines
+
+func _rebuild_text(tab: String) -> void:
+	var lines: PackedStringArray = _lines_of(tab)
+	text_views[tab].text = str(TEXT_PAGES[tab]["empty"]) if lines.is_empty() else AnsiText.escape("\n".join(lines))
+
 func _rebuild_scout() -> void:
 	if state == null or state.scout_lines.is_empty():
-		scout_view.text = "Choose N / E / S / W / U / D or Where / Who"
+		scout_view.text = "Choose N / E / S / W / U / D"
 		return
-	var header: String = state.scout_source.capitalize()
+	var header: String = "Scout"
 	if not state.scout_direction.is_empty():
 		header += " (%s)" % state.scout_direction
 	scout_view.text = "[b]%s[/b]\n%s" % [header, AnsiText.escape("\n".join(state.scout_lines))]
@@ -555,5 +675,9 @@ func repaint() -> void:
 	HudStyle.tint(title, &"title")
 	HudStyle.tint(track_empty, &"text_dim")
 	HudStyle.tint(locate_empty, &"text_dim")
+	for source: String in people_pages:
+		people_pages[source].repaint()
 	scout_view.add_theme_color_override("default_color", HudStyle.ink(scout_view, &"text"))
 	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))
+	for key: String in text_views:
+		text_views[key].add_theme_color_override("default_color", HudStyle.ink(text_views[key], &"text"))

@@ -848,7 +848,7 @@ MMapper.Session.State {
 ```
 
 - `quiet` is the version of the quiet command MMapper runs for `MMapper.Input.Quiet`
-  (section 36); it is 1 today. It is absent from an MMapper without it, which also answers the
+  (section 36). Version 2 adds the marked character read. Version 3 permits limited automatic combat reads. The key is absent from an MMapper without it, which also answers the
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
@@ -1151,8 +1151,10 @@ Sent only by the core, where the position sync runs:
 - `sync`, the **position sync (FEAT.414, ADR 0176)**. Once the game has given the core its map
   (`MumeCoreGodot.load_sync_map(path)`, the file's format at the top of indemma-libs `mumecore/src/frontend/FrontendSync.h`),
   the package carries `"sync":{"how":"tracked","room":"812","candidates":["812"],"count":1,"steps":3}`: `how` is
-  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit; `room` matched the most
-  evidence) or `searching` (none, or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
+  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit and `room` matched the most
+  evidence, or a single room is in doubt, so `count` can be 1: it was followed although something MUME showed contradicts
+  it, or MUME gave a `serverId` the map lacks and the room was found away from where the step led) or `searching` (none,
+  or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
   the keys of the game's map file (Indemma's map ids); `count` how many fit; `steps` the room displays since MUME last
   named the room.
 
@@ -2864,6 +2866,9 @@ entry have rules of their own:
   wounds. A line binding or cleaning the player's wound updates the one wound it can tell apart (the only
   one it fits, otherwise the most severe, unbound wounds first for a bind); that wound then has `source`
   "line" and `refreshed`. A line never adds a wound `stat` did not list.
+  "You don't have any wounds to bind." (event `effect` "none unbound") drops every wound that is not bound, and the
+  bleeding. It does not say the player has no wound: a bound one stays until a `stat` or `info` no longer lists it (in a
+  log of 2019-09-27 a `stat` right after the line still lists two, "(bound up)").
 
 These wound lines also come as `MMapper.Combat.Event` with kind `affect`, detail `wound`, no phase, and
 `effect` set to the new state.
@@ -2967,9 +2972,9 @@ an MMapper before them never sends):
 
 ```json
 MMapper.Char.Followers {"followers":[],"following":"Grayelf",
- "leader":{"name":"Grayelf","you":false},"players":["Budach"],
+ "leader":{"name":"Grayelf","you":false},"players":["Budrin"],
  "protect":{"protecting":["Kazadoe"]}}
-MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budach"]}
+MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budrin"]}
 MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 ```
 
@@ -3198,6 +3203,14 @@ next room display says what is really there. "X suddenly falls twisting to the g
 falling, suddenly disappears." is a fall room, not magic, and is no event. No closing line of a
 portal is known. Only the wearer is told of an icy ring wearing thin; middle stages, if MUME has
 any, are not in the logs.
+
+A campfire is no `MMapper.Room.Event`, but changes the room's objects the same way, `entered` false:
+"You finish gathering the wood into a pile and set it on fire." / "X finishes gathering the wood into
+a pile and sets it on fire." lists "A small campfire burns here, its low flames giving off only a
+little light." (`name` and `keyword` `campfire`), or relights the small campfire already listed; "You
+cover a campfire." / "X covers a campfire." turns a burning one into "... its embers barely giving off
+any light."; "A campfire slowly decays into dust." and "The small campfire flickers and diminishes into
+ashes." take it off the list. Nothing is added in a room the last display could not show.
 
 ### Watched rooms (watch room)
 
@@ -4623,6 +4636,34 @@ for all of them. It gives a frontend nothing it could not already send through
 
 ### 36.1 Request and reply
 
+With `quiet >= 2` a frontend can ask for a compact refresh with
+`MMapper.Input.Quiet {"id":"unique-request-id","text":"info","sheet":true}`.
+The core generates the formatted command and pairs the reply with its own delimiters.
+Only a complete successful matching reply can supply the optional `sheet` object on
+`MMapper.Input.Reply`. The request ID and logical text `info` remain unchanged.
+The optional text keys are `citizen` and `warFame`. Numeric keys are `playedHours`,
+`ob`, `db`, `pb`, `armour`, `wimpy`, `hp`, `maxhp`, `mana`, `maxmana`, `mp` and `maxmp`.
+Unavailable fields are absent. Keep citizenship separate from the list of welcoming towns.
+Only apply a vital together with its maximum when neither has been updated by GMCP since
+the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
+With `quiet >= 3`, an automatic read (`auto: true`) may run during combat for an exact
+`info`, the marked sheet, `stat` or the existing level query `info MMXP %l %x %X %t %T`.
+The core allows at most three such reads in any five seconds, one at a time.
+Player input, delayed actions, paging and trades still take priority. Older clients keep
+their existing gate. The character sheet gets HP, mana, movement and bonuses from one
+marked reply. No automatic `score` or alias dump is needed for these figures.
+[MUME news 2693](https://mume.org/news/game/2693.php) lists the instant commands and
+warns that a stat read immediately after a mood change can show the previous bonuses.
+
+A verified, complete, unpaged marked reply may include two positive integers.
+`checkpoint` is the marker's own departure number. `wireThrough` is the latest tracked
+departure at validation. Their difference counts later sends, including core commands.
+MUME may already have processed some of them. Neither number establishes command
+success, the number still queued, or whether an interrupted action took effect.
+Compare only within the same connection. Never retry an action on this evidence.
+Run `python3 tools/queue_checkpoints.py all-log-file` on a capture to see these observations.
+
+
 ```text
 MMapper.Input.Quiet {"id":"k1","text":"prac"}
 
@@ -4663,6 +4704,8 @@ Reply:
 | `refused` | `busy` | a trade operation or another quiet command is running or waiting: one thing at a time |
 | `refused` | `pager open` | MUME's pager is showing a reply of the player's: the command would answer it |
 | `refused` | `not idle` | MUME was not idle (36.2); refused at once, nothing was sent |
+| `refused` | `fight` | `quiet` 3: an automatic read without `hold` that cannot go at once while anyone in the room fights; nothing was sent |
+| `stopped` | `fight` | `quiet` 3: a fight began while an automatic read without `hold` waited in the queue; nothing was sent |
 | `failed` | `timeout` | no reply within five seconds of the command reaching MUME, or of the last pager answer; or the line never reached MUME (MMapper kept or rewrote it on the way) |
 | `failed` | `no reply` | the window closed with no line of a reply (another line went to MUME, and the next prompt came bare) |
 | `failed` | `overlapping command` | another line reached MUME between MMapper's sending the command and its reaching MUME; nothing was hidden, MUME's answer is in the terminal |
@@ -4690,7 +4733,7 @@ command is the command's:
   prompt, and half a second has passed since the last line was sent; or nothing was sent and nothing came for five
   seconds.
 
-Nothing waits inside MMapper: a request that cannot go is refused at once, and the frontend asks again when it likes.
+A queued read is checked again before dispatch. During combat the core refuses an automatic read that cannot go unless the caller explicitly requests a hold.
 
 ### 36.3 What is hidden
 
@@ -4877,7 +4920,8 @@ cast, condition, affect, rescue, assist, refused), `combat.<outcome>` (hit, parr
 `login`, `account`, `container`, `door`, `refused`, `items`, `item`, `stat`, `score`, `info`,
 `followers`, `shop`, `guild`, `inn`, `trophies`, `comm`, `comm.<kind>` (tell, gtell, narrate, yell,
 shout, say, song, pray, emote, social), `move`, `magic`, `achievement`, `weather`, and `text` when
-nothing else claimed the line. A message of communication over several lines is one record.
+nothing else claimed the line. A message of communication over several lines is one record, and both
+`text` and `plain` join them as one line: MUME's line breaks follow the player's line width.
 An `items` line of the player's own listing (and of every container) is about `you`; one of
 someone else's (`<Name> is using:`, a peek) has the owner among its names, so it is `other` or `group`.
 
@@ -4992,6 +5036,7 @@ It subscribes with `MMapper.Command 1`; `MMapper.Session.State` says `commandSta
 | `answer` | the lines taken as its answer, without colour, at most 32 of at most 1024 characters. Words heard before stay: a price after `rent`, unknown words before the real answer |
 | `answerCut` | true, only when the answer had more lines than that |
 | `ageMs` | how long ago it was asked for, when this was sent |
+| `wireSequence` | Optional departure number assigned when a tracked line leaves the core, starting at one for a new command list. Absent for lines that never left. |
 | `sentMs`, `answeredMs` | time from asking to leaving, and to the answer; absent until then |
 | `operation` | only for a line of a trade request: `{"id", "action", "step", "steps", "done", "refused", "unclear"}`. `id` is the request's, the line's own id is `<request id>#<step>`; `steps` is 0 when practising up to the limit. The three counts are lines of this request by state now |
 

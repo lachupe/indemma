@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import math
 
+from bake.room_rules.side_records import boundary
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
 from bake.layout.land_layout import OFFSETS
 from bake.shared import grid
@@ -61,6 +62,36 @@ def floor_step(w, laid, way):
 def mark(way, w, laid, lo, hi, hand):
     if not hand and not mapped_door(w, lo, hi) and side_joined(w, laid, lo, hi):
         ground_between.as_piece(way, "arrow", "side")
+
+
+def behind_leaf(ways, way, text):
+    if str(way.get("piece", "")) not in ("steps", "path"):
+        return
+    w, laid = ways.w, ways.laid
+    lo, hi, a, b = str(way["lo"]), str(way["hi"]), way["a"], way["b"]
+    if abs(b[1] - a[1]) <= FLAT or not mapped_door(w, lo, hi):
+        return
+    low_id, high_id = (lo, hi) if a[1] < b[1] else (hi, lo)
+    side = boundary.flight_door_side(w, low_id, high_id)
+    if side < 0:
+        return
+    low, high = (a, b) if a[1] < b[1] else (b, a)
+    along, across = (0, 2) if side in (0, 2) else (2, 0)
+    inward = -1.0 if side in (0, 1) else 1.0
+    plane = ground_ends.bounds(laid, low_id, 0.0)[(0, 2, 1, 3)[side]]
+    keep = ground_ends.bounds(laid, high_id, ground_ends.EDGE_KEEP)
+    own = ground_ends.bounds(laid, low_id, ground_ends.EDGE_KEEP)
+    run = max(float(way["run"]), abs(high[1] - low[1]) / ground_ends.MODEL_GRADE)
+    foot, head = [0.0, low[1], 0.0], [0.0, high[1], 0.0]
+    foot[along] = plane
+    head[along] = ground_ends.clampf(plane + inward * run, keep[along], keep[along + 1])
+    foot[across] = head[across] = ground_ends.clampf(ground_ends.clampf(high[across], own[across], own[across + 1]),
+                                                     keep[across], keep[across + 1])
+    ends = v.v3(*foot), v.v3(*head)
+    laid_way = ground_between.between(laid, *(ends if a[1] < b[1] else ends[::-1]), False, "stairs")
+    way.update({key: laid_way[key] for key in ("a", "b", "profile", "rise", "run")})
+    ground_between.as_piece(way, "steps", "flight door")
+    ground_look.look_of(way, "", text, "|".join(sorted((lo, hi))))
 
 
 def _model_way(w, laid, lo, hi, a, b, hand, model):

@@ -369,9 +369,11 @@ class LoneWallBesideHigherLand(unittest.TestCase):
         for rise in (0.0, 1.0, 3.0, 8.0):
             for name, way in (("closed", {}), ("doorway", {"kind": "opening", "doorway": {"piece": "gate", "file": "dungeonkit/gate"}, "door": {}})):
                 with self.subTest(rise=rise, side=name):
-                    feet = {}
-                    for p in self.lay(rise, **way):
-                        if p.role == "kit_door" and p.mesh != sk.mesh_name("dungeonkit/gate"):
+                    feet, ps = {}, self.lay(rise, **way)
+                    crowns = [p.z + p.h - sk.TIER_SINK - 1e-3 for p in ps if p.mesh == "kit:dungeonkit/gate"]
+                    self.assertEqual(len(crowns), len(way) and 1)
+                    for p in ps:
+                        if p.role == "kit_door" and p.z >= crowns[0]:
                             continue
                         at = (p.role, round(p.u, 1), round(p.x, 1), round(p.y, 1))
                         feet[at] = min(p.z, feet.get(at, p.z))
@@ -812,7 +814,9 @@ class Drops(unittest.TestCase):
             edges[0]["kit_b"] = dict(edges[0]["kit_b"], roofed=roofed)
             _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(X > CELL * 0.5, 15.8, 10.0)))
             ps = result["pieces"]["f:east|h:west"]
-            self.assertEqual(len([p for p in ps if p.role == "kit_door" and p.mesh == sk.mesh_name("dungeonkit/gate")]), 1)
+            gate, *cover = [p for p in ps if p.role == "kit_door"]
+            self.assertEqual(gate.mesh, "kit:" + edges[0]["doorway"]["file"])
+            self.assertTrue(all(p.z + p.h <= gate.z + 1e-3 or p.z >= gate.z + gate.h - sk.TIER_SINK - 1e-3 for p in cover), "the wall stands in the doorway")
             got.append(sorted((p.role, p.mesh, round(p.u, 3), round(p.z, 3), round(p.h, 3)) for p in ps))
         self.assertEqual(got[0], got[1])
 
@@ -1432,6 +1436,18 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         door, _, _ = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL - 1.6, 0.0, 10.0))
         self.assertAlmostEqual(door.z, 10.0, places=3)
         self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
+
+    def test_the_wall_under_a_doorway_over_a_deep_drop_is_stacked_and_only_its_lowest_course_stands_on_the_land(self):
+        key = "f:east|h:west"
+        with mock.patch.object(sk, "stands_on", return_value=[True, True]), mock.patch.object(sk, "chosen_face", return_value="b"):
+            door, walls, _ = self.gate(key, lambda X, Y: np.where(X < 0.5 * CELL, 0.0, 16.0), door=True)
+        under = sorted((p for p in self.result["pieces"][key] if p.role == door.role and p is not door and p.z < door.z - sk.TIER_SINK), key=lambda p: p.z)
+        beside = sorted({round(w.z, 3) for w in walls if w.z < door.z - 2.0 * sk.TIER_SINK})
+        self.assertGreater(len(beside), 1, "the drop is tall enough for more than one course")
+        self.assertEqual(sorted({round(p.z, 3) for p in under}), beside, "the courses under the door are those beside it")
+        for p in under:
+            self.assertEqual(p.lift > 0.0, p.z > under[0].z + sk.SEAM_STEP, p.z)
+            self.assertLessEqual(p.z + p.h, door.z + sk.TIER_SINK + sk.SEAM_STEP)
 
     def test_between_two_level_rooms_a_trench_under_the_line_leaves_it_in_place(self):
         for opened in (True, False):

@@ -84,22 +84,22 @@ def packed(name: str, blocks: list, look: dict, more: dict) -> bytes:
     return struct.pack("<III", 0x46546C67, 2, 12 + len(chunks)) + chunks
 
 
-def tube(made: Shape, marks, sides: int, level: float, share: float, bend, wave, tones) -> None:
+def tube(made: Shape, marks, sides: int, level: float, share: float, bend, wave, tones, crest: float = 0.0) -> None:
     reach, start = LOG_WIDE / 2 * share, made.rng.uniform(0.0, 3.0)
     rings, lines = [], []
     for x in marks:
         ring = []
         for k in range(sides + 1):
-            turn = math.tau * k / sides
+            turn = crest + math.tau * k / sides
             out = np.array((0.0, math.sin(turn), math.cos(turn)))
-            thick = reach * (1.0 + wave(x, turn) * (level == FINE))
+            thick = reach * (1.0 + max(0.0, wave(x, turn)) * (level == FINE))
             tone = tones(x, turn)
             ring.append(made.vertex((x, bend(x) + out[1] * thick, out[2] * thick), out, (tone, tone, tone), level, (x + LOG_LONG / 2 + start, reach * turn + start)))
         rings.append(ring)
         lines.append([tuple(made.rows[at][:3]) for at in ring[:-1]])
     for low, high in pairwise(rings):
         for k in range(sides):
-            mid = math.tau * (k + 0.5) / sides
+            mid = crest + math.tau * (k + 0.5) / sides
             made.face([low[k], low[k + 1], high[k + 1], high[k]], (0.0, math.sin(mid), math.cos(mid)))
     for points, way in ((lines[0], -1.0), (lines[-1], 1.0)):
         made.flat(points, (way, 0.0, 0.0), (0.78, 0.72, 0.62), level, [(p[1] * 0.4, p[2]) for p in points])
@@ -113,9 +113,9 @@ def log(name: str) -> Shape:
     bend = lambda x: bow * math.cos(math.pi * x / LOG_LONG)
     wave = lambda x, turn: 0.045 * math.sin(2 * turn + x * 0.9 + bow * 90) + 0.03 * math.sin(3 * turn - x * 1.7) + sum(0.07 * math.exp(-((x - at) / 0.18) ** 2 - (math.remainder(turn - way, math.tau) / 0.5) ** 2) for at, way in knots)
     tones = lambda x, turn: 0.93 + 0.07 * math.sin(turn + 0.4) - 0.34 * max(0.0, -math.sin(turn)) ** 2
-    tube(made, np.linspace(-half, half, 4), 9, FINE, 1.0, bend, wave, tones)
-    tube(made, (-half + 0.01, half - 0.01), 6, MIDDLE, 0.94, bend, wave, tones)
-    tube(made, (-half + 0.03, half - 0.03), 4, CORE, 0.74, bend, wave, tones)
+    tube(made, np.linspace(-half, half, 4), 9, FINE, 1.01, bend, wave, tones)
+    tube(made, (-half + 0.01, half - 0.01), 6, MIDDLE, 1.0, bend, wave, tones, math.pi / 2)
+    tube(made, (-half + 0.03, half - 0.03), 4, CORE, 1.0, bend, wave, tones)
     return made
 
 

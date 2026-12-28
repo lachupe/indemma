@@ -24006,13 +24006,13 @@
   },
   "mume:11855111": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (desc) \"s limestone walls are pale and smooth\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (desc) \"s limestone walls are pale and smooth\"",
+    "family": "natural",
     "how": {
      "walls": "desc"
     },
     "tone": "pale",
-    "walls": "hewn_rock"
+    "walls": "living_rock"
    }
   },
   "mume:11857105": {
@@ -26425,12 +26425,12 @@
   },
   "mume:12130399": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Within a Rocky Passage, 1 step away, smooth rock: \"consists of smooth rock\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (building) as Within a Rocky Passage, 1 step away, smooth rock: \"consists of smooth rock\"",
+    "family": "natural",
     "how": {
      "walls": "building"
     },
-    "walls": "hewn_rock"
+    "walls": "living_rock"
    }
   },
   "mume:12132656": {
@@ -51985,12 +51985,12 @@
   },
   "mume:15222853": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (stated) smooth rock: \"consists of smooth rock\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (stated) smooth rock: \"consists of smooth rock\"",
+    "family": "natural",
     "how": {
      "walls": "stated"
     },
-    "walls": "hewn_rock"
+    "walls": "living_rock"
    }
   },
   "mume:15223154": {
@@ -112302,14 +112302,14 @@
   },
   "mume:7476877": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (stated) smooth where water ran: \"the surrounding stone becomes smooth\"; ruined (stated) \"western end of this tunnel\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (stated) smooth where water ran: \"the surrounding stone becomes smooth\"; ruined (stated) \"western end of this tunnel\"",
+    "family": "natural",
     "how": {
      "state": "stated",
      "walls": "stated"
     },
     "state": "ruined",
-    "walls": "hewn_rock"
+    "walls": "living_rock"
    }
   },
   "mume:7478318": {
@@ -117627,15 +117627,15 @@
   },
   "mume:815658": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (desc) \"the grey stone walls\"; roof stone (implied, its own words)",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (desc) \"the grey stone walls\"; roof stone (implied, its own words)",
+    "family": "natural",
     "how": {
      "roof": "implied",
      "walls": "desc"
     },
     "roof": "stone",
     "tone": "grey",
-    "walls": "hewn_rock"
+    "walls": "living_rock"
    }
   },
   "mume:8158212": {

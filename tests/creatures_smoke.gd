@@ -68,6 +68,16 @@ func catalogue_checks() -> void:
 
 	check(catalogue.match_archetype("a thing from beyond") == "", "an unknown name matches nothing")
 
+	var table := MobDatabase.new()
+	table.load_file()
+	for name: String in ["Thurn", "Vig"]:
+		check(table.race_of(MobDatabase.key_of(name)) == "dwarf", "%s is a dwarf in the mob database" % name)
+	check(catalogue.resolve("Thurn", "dwarf")["archetype"] == "dwarf" and catalogue.resolve("Galadriel the Lady of Lórien", "elf")["archetype"] == "elf",
+		"a name that says no race is drawn by the database's race")
+	check(catalogue.resolve("an elven blacksmith", "dwarf")["archetype"] == "elf", "a race word in the name outranks the database")
+	check(catalogue.resolve("a merchant", "man")["archetype"] == "civilian" and catalogue.resolve("a merchant")["archetype"] == "civilian",
+		"Men and no race leave the trade as it was")
+
 	# Which is counted rather than lost, so the art backlog is ordered by what is met.
 	var resolved: Dictionary = catalogue.resolve("a thing from beyond")
 	check(resolved["archetype"] == "", "an unresolved creature says so")

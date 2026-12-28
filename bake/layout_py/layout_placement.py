@@ -1036,7 +1036,7 @@ def place(layout, record, sky):
     origin = gm.v2_of(front_cell)
     if stated_at or bool(record["inside"]):
         origin = ml.centre_of(layout, front_room)
-    if str(record["icon"]) in space_schema.HOUSE_ICONS and not space_schema.door_only(record):
+    if not stated_at and str(record["icon"]) in space_schema.HOUSE_ICONS and not space_schema.door_only(record):
         own = set(record["claimed"]) | set(record["members"])
         at, size = clear_behind(layout, front_room, own, normal2, origin, at, size)
     rotation = facing - ml.BEARINGS[door]

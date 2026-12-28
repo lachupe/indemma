@@ -54,6 +54,7 @@ FRAME_RECEIPTS = "bake/ways/frame_receipts.py"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
+    "way_stands": ("held", "tests/test_way_stands.py"),
     "note": ("words", "a note for people: applies nothing"),
     "by": ("words", "names who chose the model: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
@@ -76,7 +77,7 @@ ROOM_FIELD_ANSWERS = {
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
                                                       "up_a_tree")},
     **{field: ("receipt", LAND_RECEIPTS) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
-                                           "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
+                                           "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront", "stands_on",
                                            "town_edge", "envelope")},
     **{field: ("receipt", PROP_RECEIPTS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
 }

@@ -20,7 +20,7 @@ Apply these five checks to each control, window and line of text.
 Standing choices that win over this page ([decisions](../decisions/current-project-decisions.md),
 [HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; every window stands in
 the area outside the protected left and bottom HUD regions (ADR 0344). The
-Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay; effects are split by ADR 0191; letter keys are
+room card's Drawn/Missing lines stay, and the Log shows "(auto: ...)" lines only when asked (ADR 0565); effects are split by ADR 0191; letter keys are
 for play (ADR 0117). Three older choices met the user's words of 2026-12-03 and were decided anew (section 16): tooltips in play (ADR 0226
 supersedes ADR 0115 in part), the windows' larger type (ADR 0224 supersedes ADR 0195's numbers), and the interface
 growing with the window (ADR 0225).

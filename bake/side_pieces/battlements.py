@@ -37,15 +37,29 @@ HOLLOW = re.compile(r"\b(?:belly|hollow|trunk|inside|interior)\s+of\s+(?:a|an|th
 EDGE_WORDS = (
     ("palisade", re.compile(r"\bpalisades?\b|\bwooden spikes\b", re.I)),
     ("run", re.compile(r"\bbattlements?\b|\bcrenel+\w*|\bturretted walls?\b|\bembrasures\b", re.I)),
-    ("iron", re.compile(r"\biron (?:fence|railings?)\b|\brailings? of [\w ]{0,24}(?:iron|steel)\b", re.I)),
+    ("iron", re.compile(r"\biron (?:fence|(?:(?:hand|guard)-?)?rail(?:ing)?s?)\b|\b(?:(?:hand|guard)-?)?rail(?:ing)?s? of [\w ]{0,24}(?:iron|steel)\b", re.I)),
     ("stone_rail", re.compile(r"\bstone (?:railing|balustrade)s?\b|\bbalustrades?\b", re.I)),
-    ("wood_rail", re.compile(r"\b(?:fence|railing)s?\b", re.I)),
+    ("wood_rail", re.compile(r"\b(?:fences?|(?:(?:hand|guard)-?)?rail(?:ing)?s?)\b", re.I)),
     ("high", re.compile(r"\bwalls?\b[^.]{0,20}\brises?\s+high\s+above\s+(?:you\b|the\s+(?:landing|platform|roof)\b)", re.I)),
     ("low", re.compile(r"\blow\s+(?:stone\s+)?walls?\b|\bwalls?\b[^.]{0,60}\bfrom floor level\b", re.I)),
+    ("walled", re.compile(r"\bwalls?\b[^.]{0,40}\b(?:protect(?!ed\s+from\s+(?:the\s+)?(?:wind|weather))|(?<!the )surround|guard)\w*"
+                          r"|\b(?:protected|surrounded|enclosed|guarded)\b[^.]{0,30}\bwalls?\b", re.I)),
 )
 TOWARDS = (r"\b(?:to|on|along|at)\s+the\s+%s(?:ern)?\b(?!\s+(?:wilderness|lands?|road|horizon))|"
            r"\b%s(?:ern)?\s+(?:side|wall|edge|part|half|palisade|battlements?|parapets?|railings?|fence)\b")
+TIMBER_ON = ("tree", "ship")
 CRESTS_OF = {"palisade": "palisade", "iron": "rivendell_rail", "stone_rail": "havens_rail", "wood_rail": "wood_rail"}
+NO_EDGE = re.compile(r"\b(?:no|without|not\s+\w+\s+by)\s+(?:any\s+)?(?:walls?\s+(?:or|and|nor)\s+)?(?:(?:hand|guard)-?)?(?:rail(?:ing)?|fence|balustrade|parapet)s?\b"
+                     r"|\bno\s+(?:wall|parapet)s?\s+(?:protects?|guards?)\b|\b(?:has|have|with)\s+no\s+walls?\b"
+                     r"|\bnot\s+even\s+an?\s+(?:(?:hand|guard)-?)?(?:rail(?:ing)?|fence)\b", re.I)
+BUT_SIDE = re.compile(r"\b(?:all(?:\s+other)?\s+(?:sides|directions)|every\s+side)\s+(?:but|except)(?:\s+for)?(?:\s+(?:to\s+)?the)?\s+(north|south|east|west)", re.I)
+GONE = re.compile(r"\bwalls?\s+(?:is|are|has\s+been|have\s+been)\s+(?:completely\s+|entirely\s+|long\s+)?(?:gone|missing)\b", re.I)
+REMAINING = re.compile(r"\bremaining\s+walls?,?\s+((?:(?:north|south|east|west)(?:ern)?(?:\s*(?:,|and)\s*)?)+)", re.I)
+COMPASS = re.compile(r"\b(north|south|east|west)(?:ern)?\b", re.I)
+FORTIFIED = re.compile(r"\b\w*towers?\b(?!-like)|\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bgatehouses?\b|\bwall[- ]walks?\b|\bbalcon(?:y|ies)\b"
+                       r"|\b(?:(?:north|south|east|west)(?:ern)?|city|castle|outer|inner)\s+walls?\b(?!\s+of\s+(?:a|an|the)\s+(?:\w+\s+){0,2}(?:hall|room|chamber|cavern)\b)"
+                       r"|\bon\s+the\s+wall\b|\bwall\s+above\b|\babove\s+the\s+gates?\b", re.I)
+BESIDE = re.compile(r"\b(?:before|below|beneath|under|beside|near|outside)\s+(?:the|a|an)\s+[\w ]+", re.I)
 WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+of))\b", re.I)
 
 
@@ -134,22 +148,42 @@ def with_facts(world, e):
 
 def roof_room(world, rid):
     room = (world.get("rooms") or {}).get(rid)
-    if not room or not room.get("built") or room.get("undrawn") or HOLLOW.search(room.get("text") or ""):
+    if not room or not (room.get("built") or room.get("stands_on")) or room.get("undrawn") or HOLLOW.search(room.get("text") or ""):
         return False
     row = (world.get("frame_rows") or {}).get(rid)
     if (row[SKY] if row and len(row) > SKY else room.get("sky")) == "underground":
         return False
-    return int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
+    return bool(room.get("stands_on")) or int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
+
+
+def compass(text):
+    return {m.group(1).lower() for m in COMPASS.finditer(text)}
+
+
+def gone_walls(sentences):
+    kept = set().union(*(compass(m.group(1)) for s in sentences for m in REMAINING.finditer(s)))
+    gone = {}
+    for sentence in sentences:
+        if GONE.search(sentence):
+            for side in compass(sentence) or (set(SIDES) - kept if kept else ()):
+                gone[side] = sentence
+    return gone
 
 
 def edge_named(text, side):
     said = []
-    for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").split())):
-        here = " ".join(c for c in words.clauses_of(sentence) if not words.ELSEWHERE.search(c))
-        found = next((what for what, rx in EDGE_WORDS if rx.search(here)), None)
+    sentences = re.split(r"(?<=[.!?])\s+", " ".join((text or "").split()))
+    gone = gone_walls(sentences)
+    if side in gone:
+        return "low", gone[side]
+    for sentence in sentences:
+        seen = " ".join(c for c in words.clauses_of(sentence) if not words.ELSEWHERE.search(c))
+        found = "low" if NO_EDGE.search(sentence) else next((what for what, rx in EDGE_WORDS if rx.search(seen)), None)
+        if found and side in {m.group(1).lower() for m in BUT_SIDE.finditer(sentence)}:
+            return "low", sentence
         if found:
-            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), here, re.I)}
-            said.append((found, towards, here))
+            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), sentence, re.I)}
+            said.append((found, towards, sentence))
     mine = [s for s in said if side in s[1]] or [s for s in said if not s[1]]
     order = [what for what, _ in EDGE_WORDS]
     return min(((order.index(what), what, sentence) for what, _, sentence in mine), default=(None, None, ""))[1:]
@@ -173,14 +207,15 @@ def edge_facts(facts, what, sentence, room):
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
-    if what is None and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or "")):
+    if what is None and (room.get("stands_on") in TIMBER_ON or WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or ""))):
         what = "wood_rail"
     if what == "run":
         return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])
     if what in CRESTS_OF:
         from bake.side_pieces import side_kits as sk
         return dict(facts, crest=CRESTS_OF[what], low=sk.CRESTS[CRESTS_OF[what]][1])
-    return dict(facts, low=KERB_LOW if what == "low" else PARAPET_LOW)
+    fortified = FORTIFIED.search("%s. %s" % (BESIDE.sub("", room.get("name") or ""), room.get("stands_on_quote") or ""))
+    return dict(facts, low=KERB_LOW if what == "low" or (what is None and not fortified) else PARAPET_LOW)
 
 
 def roof_edge(world, e):

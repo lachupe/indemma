@@ -71,7 +71,7 @@ func _run() -> void:
 		return
 	print("WORLD_MEMORY_WORLD " + JSON.stringify({"rooms": _loaded.catalogue.room_table.size(),
 		"scope": "BakedMapLoad with startup callbacks and FeatureLayer, before view installation",
-		"map": path, "source_hash": _loaded.catalogue.source_hash, "bake_folder": _loaded.catalogue.bake_folder,
+		"map": path, "bake_folder": _loaded.catalogue.bake_folder,
 		"shared_room_table": is_same(_loaded.layout.room_table, _loaded.catalogue.room_table),
 		"shared_layout": is_same(_loaded.layout, _loaded.catalogue.layout),
 		"overlay": _loaded.overlay.compiled, "timings_ms": _loaded.timings}))

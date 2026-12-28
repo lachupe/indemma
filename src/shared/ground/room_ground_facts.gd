@@ -7,6 +7,8 @@ var land_edge := PackedFloat32Array()
 var relief_scale: float = 1.0
 var road_lines: Dictionary = {}
 var land_spans: Array = [[], [], [], []]
+var on_slope: bool = false
+var catalogue_read: Callable
 var _land_spans_set: bool = false
 var _cell := Vector3i.MAX
 
@@ -43,5 +45,6 @@ func take(other: RoomGroundFacts) -> void:
 	relief_scale = other.relief_scale
 	road_lines = other.road_lines
 	land_spans = other.land_spans
+	on_slope = other.on_slope
 	_land_spans_set = other.has_land_spans()
 	_cell = other.cell()

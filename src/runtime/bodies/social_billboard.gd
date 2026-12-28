@@ -130,7 +130,7 @@ func _init() -> void:
 	alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	no_depth_test = true
-	render_priority = 3
+	render_priority = SeeThroughOrder.STAMP
 	DrawReach.none(self)
 
 ## Raises the stamp for `social_name` on `holder` -- the actor's figure, or a stage node where the
@@ -421,7 +421,7 @@ static func dot_mesh() -> PrimitiveMesh:
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.no_depth_test = true
-	material.render_priority = 2
+	material.render_priority = SeeThroughOrder.WORD
 	dot.material = material
 	return dot
 
