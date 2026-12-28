@@ -165,3 +165,7 @@ Not fixed. Renders on the rented machine of main 7f21d64c93 at the request camer
 ## Not cured yet
 
 The far-parts fault found on the way is FIX.2038. The flicker of the door at 123232 is not shown cured: its far level needs 104 units, the camera reaches 71.
+
+## Decisions and evidence
+
+28 Dec: measured on the door of 123232 over ten small camera steps. The jittering dark dashes are hairline cracks between the planks (separate boxes, 0.03 to 0.8 pixel wide), not a texture fault and not two surfaces fighting. Closing the cracks removes only 8 % of the changing pixels under the default smoothing; the rest are ordinary edges. MSAA 4x halves them (447 to 199) and draws the cracks as steady faint lines; the game offers no MSAA today. So the cure is a graphics setting: the user's choice. Notes: storage/topics/bugfixing-1224b/1964-findings.md, 1964-crack-frames.png.
