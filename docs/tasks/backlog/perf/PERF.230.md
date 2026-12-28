@@ -38,3 +38,7 @@ Deep check · Match initial caches, room and tile settings on repeated Mobile st
 ## Decisions and evidence
 
 [Shader implementation order](../../../plan/shader-track.md#implementation-order--2026-12-26). Performance board 36b7e34ddc42 and 95b681834b07. These are implementation instructions and baselines, not a result.
+
+## Note 2026-12-28
+
+Current Intel Mobile matched repeat on ed06893ce5 in storage/topics/laptop-1228/run-0306/warm_rounds/godot.log: 487.4 MiB read, 0 shader cache misses, 448 cases after 127 shared, 1726 device-wide pipeline requests. 125.9 s after the view, 26.2 s paused, marker 0.5 s, quiet 3.4 s. PERF.295 saves one intermediate tick at matched grouping, 105 to 110 ticks in these three traces. Full timed paired startup after this patch remains open.
