@@ -12,36 +12,19 @@ verification: {}
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-28 in the study of FEAT.842; no words of the user.
+Outcome: a room without words about its walls or floor borrows only from its own building, never through a way down into an underground passage
+and up into another building.
+Seen: 1959 Storage Chamber (a barn) has walls dressed_stone "as Abandoned Hut, 3 steps away" and floor flagstones "as Stairs, 2 steps away";
+1958 has the same floor. The way is 1959 down, 1960, 116627, up to 1962.
+Fact and owner: tools/readings_materials.py `building_walk`: a way down is skipped only when the target's name says cellar.
+FEAT.842 cures these two rooms by hand rows; this ticket is the rule. The file is also changed on integration/rivendell-valley-1228.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The walk does not pass from a building through an underground passage into another building; cellars of the same house keep their rule.
+- The rooms whose materials change are counted and listed before and after, and a sample is read against their words.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+tests/test_readings_materials.py with a made-up barn, passage and hut.
