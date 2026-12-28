@@ -15,7 +15,8 @@ indemma server. If possible do it already".
 1. With the data collection program's consent a client gives the avatar of the character being played to the project's server
    and fetches the list of all given avatars, in the game, once an hour.
 2. The client takes the whole list and never asks about one name, so the server does not learn whom a player met.
-3. A character's name is stored only as a hash of its lower case form. Who knows or guesses a name can check it. No time is stored,
+3. A character's name is stored only as a hash of its lower case form. Who knows or guesses a name can check it. The list holds no time; a
+   counter of changes per installation and day, for the limit, goes after two days,
    and the list comes in the order of the names. A client gives an avatar only when the player's own choice changed, never
    because the list names another: such an answer would show who is playing.
 4. The newest word on a name wins, whoever gives it. A group tell heard later wins over the server, a later change on the
