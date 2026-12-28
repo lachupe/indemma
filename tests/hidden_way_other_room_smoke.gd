@@ -121,7 +121,7 @@ func guild_backing() -> void:
 			continue
 		var bays := ClosedBays.of_side(pieces, map, edge, tile)
 		var exterior: Array[Mesh] = []
-		for row: Array in bays.over(groups, SideKitDraw.drawn_scale(holder, map.layout)).values():
+		for row: Array in bays.over(groups).values():
 			var mesh_name := str(row[0])
 			if mesh_name.ends_with(":lining"):
 				continue

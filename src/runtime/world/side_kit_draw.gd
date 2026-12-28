@@ -1296,7 +1296,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var groups := TypedRead.dict(by_edge, edge)
 		var cave_rock: String = pieces.cave_rock(TileStore.of(catalogue), pieces.edge_index[edge]) if pieces.edge_index.has(edge) else ""
 		if hides_way and (walled or closes_edge(catalogue, edge)):
-			groups = ClosedBays.of_side(pieces, catalogue, edge, tile).over(groups, drawn_scale(holder, catalogue.layout))
+			groups = ClosedBays.of_side(pieces, catalogue, edge, tile).over(groups)
 		if paints and PaintedArch.shown_on(catalogue, edge):
 			var arch := PaintedArch.of_side(pieces, catalogue, edge, tile)
 			groups = arch.over(groups) if arch != null else groups

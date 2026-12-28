@@ -143,12 +143,12 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"runs": pieces.own_wall_runs(layout, id, key, floor) if pieces != null and not wall.is_empty() else [],
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
+		if not kinds.is_empty() and TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") == "railing":
+			found.back()["railing"] = true
 		var way := TypedRead.dict(WayRecords.sides(catalogue), key)
 		if pieces != null and not wall.is_empty() and DiscoveryPolicy.row_conceals(way) and HouseDoor.in_whole_wall(catalogue, way, id):
 			found.back()["way"] = way
 			found.back()["shut_runs"] = pieces.own_wall_runs(layout, id, key, floor, true)
-		if not kinds.is_empty() and TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") == "railing":
-			found.back()["railing"] = true
 		var course := TypedRead.dict(courses, key)
 		if not course.is_empty():
 			found.back()["walled"] = true
