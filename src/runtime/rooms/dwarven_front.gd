@@ -82,7 +82,9 @@ static func roof(tool: SurfaceTool, plan: Dictionary) -> void:
 	var columns := RoomCeiling.COURSES if bool(plan.get("domed", false)) else 1
 	var wide := Grid.SIZE / columns
 	var hole: Rect2 = plan["hole"]
-	var gaps: Array[Rect2] = [hole] if hole.has_area() else []
+	var gaps: Array[Rect2] = []
+	if hole.has_area():
+		gaps.append(hole)
 	var uv := RoomCeiling.swatch(str(plan["family"]))
 	for course: int in RoomCeiling.COURSES:
 		for column: int in columns:
