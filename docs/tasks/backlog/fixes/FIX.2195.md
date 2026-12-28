@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "a character unknown at war plays two minutes and the Transcript shows no marked info answer"}
 topic_plan: "self"
 fast_check: "indemma-libs TestCommandRunner, character_sheet_smoke"
 deep_check: "library ctest and landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2195-info-fame-1228"
+worktree: "indemma-libs-fame"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "indemma-libs-fame", "branch": "fix/2195-info-fame-1228", "started": "2026-12-28T16:50:50Z"}
 ---
 
 # FIX.2195 — The Transcript shows the whole answer of the client's own info read when the war fame has no number (unknown at war)
