@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1572"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -15,9 +15,6 @@ fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 landed: "1b2e69bb1b65 2026-12-28"
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "cd01d76e09", "verdict": "land", "check": ["test_vale_small_landmarks.py"], "remaining": "View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place", "source": "subagent review report of MAPEDIT.1572 at cd01d76e09, 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "1b2e69bb1b65 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1572 — ingrove is actually 1s of me
@@ -197,3 +194,7 @@ Relayed by the session "Mapedit tickets from Cloudflare"; the user's choice: "Sp
 ## Note 2026-12-28
 
 In bake nb5-1228 (claude/mapedit-homestead-ingrove-1227 is in it). LEFT after it lands: House kit takes the picture from 9545 looking south and measures the gap between Ingrove and the room's south edge; the user's report was that it looked 'like 1 full room away'. The insides of the log houses are FIX.2167. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
+
+## Verification 2026-12-28: failed
+
+The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9545) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1572): an unchanged room cannot pass, so it is open again.

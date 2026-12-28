@@ -1,7 +1,7 @@
 ---
 id: "FIX.2034"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "0a0751653abd 2026-12-28"
-landed_work: "e2f29724c945"
-review: {"reviewer": "indemma-reviewer-ab11bbab", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "0a0751653abd", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "after the bake: pictures of 101335 south and 105227", "source": "bugfix-1226/2034-hillside-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "0a0751653abd 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: pictures of 101335 south and 105227; a review of what landed (2 commit(s) with changes after the judged 0a0751653abd) \u00b7 planned: measurement \u00b7 holes in the rock over a door counted over the whole map are 0 or named, 116613 north among the cured"
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
@@ -96,3 +92,7 @@ The review (bugfix-1226/2034-hillside-review.md) found the garden path 105227 is
 ## Note 2026-12-28
 
 After package nb5-1228 lands: pictures of 101335 south and 105227, then close and delete branch fix/doorway-hillside-1228. Bugfixing laptop ends 2026-12-28; notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
+
+## Verification 2026-12-28: failed
+
+The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (116613) printed the same before and after the package (tools/room_changes.py show FIX.2034): an unchanged room cannot pass, so it is open again.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1994"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,6 @@ fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 landed: "79b03fa24b36 2026-12-28"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
@@ -248,3 +246,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1994/4f6b11600fca697f6d1b16feef4418b95a8cb67fa2cb240e68b54d10de7ddf28-2026-12-28-9547-player.png
 - <keep>/finds/after-pictures/FIX.1994/db2b3706c89f4bac8b3c0a2187ecfec6b2855a4bb5c8c44536fcd547faf9f622-2026-12-28-9569-player.png
 - <keep>/finds/after-pictures/FIX.1994/cfc194d41553de5b22cc64741d98ebc3adb3ff1546179bf173f5c330a7e3484f-2026-12-28-9547-overview.png
+
+## Verification 2026-12-28: failed
+
+The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9547) printed the same before and after the package (tools/room_changes.py show FIX.1994): an unchanged room cannot pass, so it is open again.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1573"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -15,8 +15,6 @@ fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 landed: "79b03fa24b36 2026-12-28"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
@@ -172,3 +170,7 @@ claude/mapedit-homestead-logs-floors-1227 @ 34ae7a205118ec87f5c598cae18a35523a65
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1573/9d6f1d4d6c340176e9d554197562394eb6142dc4e286cc4053cd22d617c86d08-2026-12-28-9548-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1573/5c5ddd5c9b7176a9caedbb46296578e76b2cd25d043cbf2d0c54c30d70f8b0b4-2026-12-28-9548-overview.png
+
+## Verification 2026-12-28: failed
+
+The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9548) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1573): an unchanged room cannot pass, so it is open again.
