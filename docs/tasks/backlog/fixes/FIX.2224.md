@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "collector_smoke: pending"}
+topic_plan: "self"
+fast_check: "collector_smoke"
+deep_check: "tests/test_finds_updates.py on the shipped items"
 ---
 
 # FIX.2224 — Examined bulletin boards are kept and sent as items, with the names and headings players wrote
