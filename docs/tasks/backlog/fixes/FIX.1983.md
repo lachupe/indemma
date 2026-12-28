@@ -16,7 +16,7 @@ branch: "fix/bugfixing-joint-1228a"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:21:49Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "68193a15eaa9", "verdict": "hold", "check": ["gem_stand_smoke"], "remaining": "hide only when WayRecords.conceals(face): 12998 south and 12864 east are described openly and must keep their gate; a covered:false test; pictures of both; slit of light at 12862", "source": "storage/topics/bugfixing-1224b/review-independent-110.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "df3f5f9d487a", "verdict": "land", "check": ["gem_stand_smoke"], "remaining": "the covers of hidden ways in other fences wait for a bake (fix/1983-gap-cover-1228)", "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
@@ -132,3 +132,16 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 ## Decisions and evidence
 
 28 Dec, client half df3f5f9d48 accepted by Bugfixing on 1983-sheet-after.png (12862 closed fence, 12998 and 12864 keep their described gates); in review 117. The gap covers (fix/1983-gap-cover-1228) wait for a bake.
+
+## Independent review 2026-12-28 · df3f5f9d487a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: df3f5f9d487a
+- verdict: land
+- check: gem_stand_smoke
+- remaining: the covers of hidden ways in other fences wait for a bake (fix/1983-gap-cover-1228)
+- source: storage/topics/bugfixing-1224b/review-independent-117.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
