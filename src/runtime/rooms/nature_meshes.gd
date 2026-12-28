@@ -36,7 +36,7 @@ static func installed(piece: String) -> Mesh:
 		KitLoad.missing(piece)
 	return found
 
-static func crown_of(piece: String, sparing: bool) -> ArrayMesh:
+static func leaf_crown(piece: String, sparing: bool) -> ArrayMesh:
 	if not sparing:
 		return mesh(piece) as ArrayMesh
 	var entry: Dictionary = TreeFoliage.for_full(entry_of(piece, false))

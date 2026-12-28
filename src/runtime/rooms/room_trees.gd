@@ -275,7 +275,7 @@ static func crown_shell(path: String, scene: PackedScene, found: Array[Array]) -
 	for piece: String in ImportedPieces.rows():
 		if NatureMeshes.path_of(piece, false) != path:
 			continue
-		var crown := NatureMeshes.crown_of(piece, GraphicsSettings.room_build()["trees"] == "light")
+		var crown := NatureMeshes.leaf_crown(piece, GraphicsSettings.room_build()["trees"] == "light")
 		if crown == null or not crown.has_meta(Palette.CANOPY_CUTOUT):
 			return
 		var parts := PlatformOak.parts(crown)
