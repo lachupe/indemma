@@ -21,10 +21,13 @@ from tests.test_wall_wear import World  # noqa: E402
 from tools import door_fit  # noqa: E402
 
 SPECS = ROOT / "tools" / "place_by_hand"
+NAMES = ("small-places-walls-1228", "small-places-walls-b2-1228")
 OVERLAYS = ROOT / "data" / "overlays"
 OTHER_PEOPLES = {"elven", "silvan", "orcish", "trollish", "dwarven", "dunlending"}
 CITY_KITS = {*look.CULTURE_KITS.values(), *(kit for kits in look.STATE_KITS.values() for kit in kits.values()), "numenorean-ashlar", "grey-castle",
              "tharbad_town"}
+WALL_FILES = {"boards": ("board", "mahogany", "oak-panel", "log-post", "stall"), "plaster": ("plaster", "bree/wall"), "brick": ("brick",),
+              "stone": ("stone", "fornost/", "numenorean/", "mannish", "Mannish")}
 UNDER_A_ROOF = {"INDOORS", "TUNNEL", "CAVERN"}
 CARRIED = ("floor", "roof", "state", "culture")
 ACROSS = {"east": "west", "west": "east"}
@@ -34,11 +37,20 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def made_of(kit):
+    wall = wall_kits.row(kit)["files"]["wall"]
+    return {material for material, words in WALL_FILES.items() if any(word in wall for word in words)}
+
+
+def faces_of(kit):
+    return made_of(wall_kits.inside_kit(kit) or kit), made_of(wall_kits.outside_kit(kit))
+
+
 class SmallPlacesWalls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.spec = read(SPECS / "small-places-walls-1228.json")
-        cls.fields = {row["room"].removeprefix("map:"): row["fields"] for row in cls.spec["rooms"]}
+        cls.specs = [read(SPECS / (name + ".json")) for name in NAMES]
+        cls.fields = {row["room"].removeprefix("map:"): row["fields"] for spec in cls.specs for row in spec["rooms"]}
         cls.map = Catalogue.read(str(ROOT / "data" / "map"))
         cls.mates = {room: cls.mates_of(room) for room in cls.fields}
         cls.keys = hand.stable_keys(set(cls.fields).union(*cls.mates.values()))
@@ -72,14 +84,20 @@ class SmallPlacesWalls(unittest.TestCase):
     def kit_rooms(self):
         return {room: fields["wall_kit"] for room, fields in self.fields.items() if "wall_kit" in fields}
 
+    def stated_kits(self):
+        return [(room, kit) for room, fields in self.fields.items()
+                for kit in (fields.get("wall_kit"), *fields.get("wall_kits_by_side", {}).values()) if kit]
+
     def worn(self, room):
         w = World({room: self.patch_of(room)}, terrains={room: self.terrain(room)}, hand={room: self.fields[room]})
         family = wear.family_of(w, room, w.resolve(room))
         return family, wear.of(w, room, w.resolve(room), family)
 
-    def test_every_line_of_the_spec_stands_in_the_hand_layer(self):
-        self.assertEqual(len(self.fields), len(self.spec["rooms"]))
-        self.assertCountEqual(read(SPECS / "applied" / (self.spec["name"] + ".json")), hand.stated(self.spec))
+    def test_every_line_of_the_specs_stands_in_the_hand_layer(self):
+        self.assertEqual(len(self.fields), sum(len(spec["rooms"]) for spec in self.specs))
+        for spec in self.specs:
+            with self.subTest(spec=spec["name"]):
+                self.assertCountEqual(read(SPECS / "applied" / (spec["name"] + ".json")), hand.stated(spec))
         for room, fields in self.fields.items():
             with self.subTest(room=room):
                 line = self.layer[self.keys[room]]
@@ -101,12 +119,29 @@ class SmallPlacesWalls(unittest.TestCase):
                     self.assertEqual({name: after["how"].get(name) for name in CARRIED}, {name: before.get("how", {}).get(name) for name in CARRIED})
 
     def test_every_kit_is_known_and_shows_no_city_wall_outside(self):
-        for room, kit in self.kit_rooms().items():
+        for room, kit in self.stated_kits():
             with self.subTest(room=room, kit=kit):
                 self.assertIn(kit, wall_kits.kits())
                 outside = wall_kits.outside_kit(kit)
                 if outside != kit:
                     self.assertNotIn(outside, CITY_KITS)
+
+    def test_a_kit_is_of_one_material_on_both_faces(self):
+        self.assertEqual(faces_of("finish_mahogany"), ({"boards"}, {"plaster"}))
+        for room, kit in self.stated_kits():
+            with self.subTest(room=room, kit=kit):
+                inside, outside = faces_of(kit)
+                self.assertEqual((len(inside), inside), (1, outside))
+
+    def test_a_kit_of_one_side_stands_on_that_side_alone(self):
+        for room, fields in self.fields.items():
+            for side, kit in fields.get("wall_kits_by_side", {}).items():
+                with self.subTest(room=room, side=side):
+                    w = World({room: self.patch_of(room)}, terrains={room: self.terrain(room)}, hand={room: fields})
+                    patch = {**w.resolve(room), "wall_kits_by_side": fields["wall_kits_by_side"]}
+                    family = wear.family_of(w, room, patch)
+                    worn = {one: wear.of(w, room, patch, family, side=one)["kit"] for one in (*ACROSS, "north", "south")}
+                    self.assertEqual(worn, {one: fields["wall_kits_by_side"].get(one, fields["wall_kit"]) for one in worn})
 
     def test_no_kit_sits_under_a_wall_look_that_hides_it(self):
         for room, kit in self.kit_rooms().items():

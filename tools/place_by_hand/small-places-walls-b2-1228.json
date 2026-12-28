@@ -1,0 +1,493 @@
+{
+	"name": "small-places-walls-b2-1228",
+	"who": "House kit, 2026-12-28, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:119365",
+			"frame": "space:elysian-sanctum",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Elysian Sanctum, \"chamber made of stone. The stones differ in light colours, forming a matching pattern on each wall\" (a chamber of the same house): from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:119393",
+			"frame": "space:elysian-sanctum",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Landing, \"chamber made of stone. The stones differ in light colours, forming a matching pattern on each wall\" (a chamber of the same house): from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:119394",
+			"frame": "space:elysian-sanctum",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A chamber of the same house, \"chamber made of stone. The stones differ in light colours, forming a matching pattern on each wall\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:98654",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:18849",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:18850",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:18851",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:18852",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:18853",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102595",
+			"frame": "",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:104208",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_blind",
+				"wall_kits_by_side": {
+					"south": "fornost_house"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. The south side takes the same ashlar with windows (`wall_kits_by_side`). Undo: drop `wall_kit` and `wall_kits_by_side` (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:104209",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:104210",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:108509",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102592",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:103260",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_blind",
+				"wall_kits_by_side": {
+					"south": "fornost_house"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. The south side takes the same ashlar with windows (`wall_kits_by_side`). Undo: drop `wall_kit` and `wall_kits_by_side` (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102627",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102628",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_blind",
+				"wall_kits_by_side": {
+					"north": "fornost_house"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. The north side takes the same ashlar with windows (`wall_kits_by_side`). Undo: drop `wall_kit` and `wall_kits_by_side` (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:95164",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:95165",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:95166",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102591",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_blind",
+				"wall_kits_by_side": {
+					"south": "fornost_house"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. The south side takes the same ashlar with windows (`wall_kits_by_side`). Undo: drop `wall_kit` and `wall_kits_by_side` (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:119734",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:119735",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:108505",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:104211",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:104212",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102597",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102598",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:123221",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:13163",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish by the kind of building, our choice, no wall words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102530",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102531",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102532",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102533",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102534",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102535",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102536",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102537",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102538",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:116332",
+			"frame": "space:wine-cellar-2",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Wine Cellar, \"A few low stones in a roughly square shape are all that remain\" (Insignificant Ruin): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:7259",
+			"frame": "space:cellar",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Cellar, \"one of the stone walls has started to crumble\" (Inside a Deserted Hut): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:7260",
+			"frame": "",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:115112",
+			"frame": "",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102075",
+			"frame": "space:underground-chamber",
+			"fields": {
+				"wall_kit": "old_stone_blind",
+				"door_leaves": {
+					"west": "woodendoor"
+				}
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Inner Chamber, \"The four walls were made of many natural stones pressed tightly together into the earth\": the wall its own words ask for. The leaf on its west side stays of timber, as before (`door_leaves`; the House kit lead asked for timber, 2026-12-28, the word is our choice). Undo: drop `wall_kit` and `door_leaves` (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:17202",
+			"frame": "",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Hunter's Cot, \"a lop-sided old house, its balks damaged by bark beetles\" (In Front of the Rustic House): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:98769",
+			"frame": "space:littered-cellar",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Littered Cellar, \"wash the black off the scorched stone\" (Blackened Ruins): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:101818",
+			"frame": "space:a-watery-basement",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Watery Basement, \"the old structure of a stone building\" (Old Ruins of a Water Mill): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:105922",
+			"frame": "",
+			"fields": {
+				"wall_kit": "fornost_mended"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:22607",
+			"frame": "space:inside-the-shelter",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Inside the Shelter, \"All along the oaken planks, the grains of the wood mingle with the stains caused by the rain\" (An Old Refuge in the Hills): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:118063",
+			"frame": "space:forgotten-cellar",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Forgotten Cellar, \"Many broken blocks which once have formed the building lie scattered around\" (Old Ruins): from the words about its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:106417",
+			"frame": "",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A Deteriorating Farmhouse: its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:117544",
+			"frame": "space:musty-root-cellar",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Musty Root Cellar, \"Moisture drips down the old, stone walls\": the wall its own words ask for. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:12079",
+			"frame": "",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:12080",
+			"frame": "",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the words of its building, our choice for this room. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:113747",
+			"frame": "space:root-cellar",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Root Cellar: its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:113748",
+			"frame": "space:root-cellar",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Narrow Niche: its words name no wall material, our choice by the kind of building. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:113749",
+			"frame": "",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): wall finish from the room's own words. Undo: drop this line (spec small-places-walls-b2-1228)."
+		},
+		{
+			"room": "map:102076",
+			"frame": "",
+			"fields": {
+				"wall_kit": "mannish"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A room keeps the wall it has today; our choice. Undo: drop this line (spec small-places-walls-b2-1228)."
+		}
+	]
+}
