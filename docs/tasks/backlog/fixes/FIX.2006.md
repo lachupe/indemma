@@ -91,3 +91,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, correction from review 116: the note above is wrong about living trees. In the full kit TreeFoliage swaps in split crowns for 18 models (the ticket's pine among them), whose trunk is its own wood surface, so 116,645 is only an upper limit of trees that keep the wide cone. The light kit does keep it. Joined fix/bugfixing-nobake-1228h.
+
+## Decisions and evidence
+
+28 Dec: in fix/bugfixing-nobake-1228h as 5f-squash of 5ff6683d92, plus ce598bf08a (the scaled leaf cone moved into sight_cone.gdshaderinc; meant to change nothing). Rented run at ce598bf08a: 5 of 5, no shader error in the logs. ce598bf08a itself is not reviewed yet.
