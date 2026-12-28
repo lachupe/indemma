@@ -6,7 +6,7 @@ across the band is dropped (out_of_water); a ford's own stones and reeds stay. W
 (wet_spans: exempt from the gap rules T0, T8).
 
 A local frame's flat ground (side_frames.flat_ground()) has no sheet: its `closed` marks, from the map's facts, the points of a water room (terrain
-WATER, RAPIDS, UNDERWATER: WATER) and of a deathtrap (PIT: never drawn, MapLayout.deathtrap(), so a hole with no floor; the falls among them). in_water
+WATER, RAPIDS, UNDERWATER: WATER) and of an undrawn deathtrap (PIT: never drawn, death_kind.undrawn(), so a hole with no floor; the falls among them). in_water
 holds both (FIX.418: the Ost-in-Edhil falls' boulders and bushes stood in the water and over the drop), so the land's rules apply in frames; and no
 piece's footing reaches over a pit (side_pieces.stand(), over_pit()).
 

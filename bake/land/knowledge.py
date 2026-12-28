@@ -48,7 +48,7 @@ LAYER_DEFAULTS = {
     # room, a cliff face with its lip wandering, eased in over the first half cell and out over the strip's last cell
     # (raise_land()); never lowered, and a room's own texels never moved. [{"room": "<map room id>", "side":
     # "north|east|south|west", "height": units, "reach": cells, "through": ["<a fall's room id>", ...], "evidence": "..."}];
-    # `through` lists rooms whose cells it may cover all the same (a deathtrap never drawn, whose cell is the land's).
+    # `through` lists rooms whose cells it may cover all the same (an undrawn deathtrap, whose cell is the land's).
     "raises": [],
     # A violated peak, valley, river or FLOW becomes an edge of this weight, for at most `rounds` solves.
     "inequality_weight": 4.0, "rounds": 5,

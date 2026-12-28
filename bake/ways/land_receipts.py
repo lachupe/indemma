@@ -13,7 +13,7 @@ from bake.shared import hand_values
 INPUTS = (ROOM_FACT, hand_receipts.book_kind(hand_receipts.SIDES))
 TAKEN = ("taken", "")
 FIELDS = ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler", "snow", "land", "relief_scale", "scale",
-          "water_pace", "waterfall", "waterfront", "town_edge", "envelope")
+          "water_pace", "waterfall", "waterfront", "stands_on", "town_edge", "envelope")
 
 
 def _said(value):

@@ -321,7 +321,8 @@
      "secret": true,
      "wall": "none",
      "cover": {
-      "of": "leaf"
+      "of": "leaf",
+      "word": ""
      },
      "window": {
       "at": [
@@ -791,7 +792,8 @@
      "secret": true,
      "wall": "none",
      "cover": {
-      "of": "leaf"
+      "of": "leaf",
+      "word": ""
      },
      "window": {
       "at": [

@@ -4,12 +4,13 @@ from __future__ import annotations
 import re
 
 from bake.room_rules.room_facts import reads, words
-from bake.shared import dry_ground, wood_city
+from bake.shared import dry_ground, vocab, wood_city
 
 ROCK_FLOOR = "CAVERN"
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
 DUG = ("CAVERN", "TUNNEL")
 SIDES = ("west", "north", "east", "south")
+WET = vocab.terrain("water_and_under")
 LAND_NAMES = (("mountains?", "MOUNTAINS"), ("peaks?", "MOUNTAINS"), ("crags?", "MOUNTAINS"), ("cliffs?", "MOUNTAINS"), ("ledges?", "MOUNTAINS"),
               ("rocks?", "MOUNTAINS"), ("ridges?", "MOUNTAINS"), ("hills?", "HILLS"), ("slopes?", "HILLS"), ("valley", "HILLS"), ("forest", "FOREST"),
               ("woods?", "FOREST"), ("meadows?", "FIELD"), ("fields?", "FIELD"), ("grass", "FIELD"))
@@ -50,9 +51,9 @@ class Floors:
 
     def floor_terrain(self, rid):
         reads.touch(rid)
-        if rid in self.rock_floors:
-            return ROCK_FLOOR
         own = self.catalogue.field(rid, "terrain", "FIELD")
+        if rid in self.rock_floors and (own not in WET or self.natural_terrain(rid)):
+            return ROCK_FLOOR
         if own not in ("INDOORS", wood_city.CITY) and own not in dry_ground.WATERS:
             return own
         natural = self.natural_terrain(rid)
@@ -121,7 +122,7 @@ class Floors:
                 continue
             if not (own == "INDOORS" or (own in DUG and c.field(rid, "sundeath") == "SUNDEATH")):
                 continue
-            if c.deathtrap(rid):
+            if c.undrawn(rid):
                 continue
             natural = self.place_terrain(room["name"], room["exits"], built)
             if natural:
