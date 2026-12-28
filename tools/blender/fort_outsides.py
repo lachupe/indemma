@@ -11,7 +11,11 @@ import bmesh
 import bpy
 from mathutils import Euler, Vector
 
-SOURCE = Path(__file__).resolve().parents[2] / "data" / "house_kit" / "forts.json"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.house_lab import watchtowers
+
+SOURCE = ROOT / "data" / "house_kit" / "forts.json"
 FINE, MIDDLE, CORE = 0.0, 0.7, 1.0
 HEXA = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
 GREY = ((1.0, 0.98, 0.93), (0.84, 0.83, 0.8), (0.94, 0.88, 0.78), (0.72, 0.71, 0.69), (0.88, 0.89, 0.86), (0.8, 0.75, 0.66))
@@ -21,6 +25,9 @@ RUST = (0.72, 0.42, 0.24)
 GRASS = ((0.5, 0.56, 0.3), (0.56, 0.58, 0.34), (0.38, 0.46, 0.24))
 PLAIN = (1.0, 1.0, 1.0)
 SUNK = 0.04
+ASHEN = (0.76, 0.74, 0.69)
+SCORCHED = ((0.5, 0.46, 0.43), (0.4, 0.37, 0.36), (0.58, 0.52, 0.45), (0.45, 0.43, 0.42))
+BRONZE = (0.34, 0.62, 0.5)
 
 
 def mixed(a, b, share):
@@ -1033,28 +1040,199 @@ def castle_ground(part, spec):
         part.box((x - 0.24, 0.0, z - 0.24), (x + 0.24, 0.12 + rng.uniform(0.0, 0.03), z + 0.24), "accent", MIDDLE, tint, (0.5, 1.0), 0.014, (0.0, turn, 0.0))
 
 
+def standing(part, frame, thick, top, holes=(), palette=GREY, tint=ASHEN, rise=0.46, run=0.92, low=0.0, faces=(True, True)):
+    mass(part, frame, thick, top, 0.45, holes=holes, tint=tint, inner=times(tint, 0.95), low=low)
+    if faces[0]:
+        courses(part, frame, top, rise, run, y0=low, holes=holes, proud=0.022, joint=0.022, keep=0.3, foot=0.55, palette=palette, deep=0.02)
+    if faces[1]:
+        back = Flat((frame.start.x + frame.way.x * frame.long, frame.start.z + frame.way.z * frame.long), (frame.start.x, frame.start.z), (-frame.out.x, -frame.out.z))
+        back.start = back.start - frame.out * thick
+        mirrored = [Hole(frame.long - h.middle, h.half * 2, h.low, h.high, h.spring) for h in holes]
+        courses(part, back, (lambda s: top(frame.long - s)) if callable(top) else top, rise, run * 1.15, y0=low, holes=mirrored, proud=0.02, joint=0.022, keep=0.15, foot=0.55, palette=palette, deep=0.02)
+
+
+def wall(part, spec):
+    frame = Flat(spec["from"], spec["to"], SIDES[spec["out"]])
+    top = ragged(part, spec["high"], [tuple(g) for g in spec.get("broken", ())], 0.3, frame.long, spec.get("wear", 0.14))
+    holes = [Hole(s, wide, low, high, (low + high) / 2) for s, wide, low, high in spec.get("holes", ())]
+    standing(part, frame, spec["thick"], top, holes)
+    if spec.get("parapet"):
+        firm = lambda s: min(top(s + reach) for reach in (-0.3, 0.0, 0.3))
+        crown(part, frame, spec["high"], 0.24, 0.55, 0.42, 0.3, 0.42, gone=0.75, top=firm, proud=0.022, cap=False)
+    verge(part, frame, 0.2, 0.14, 0.8, holes=holes, share=0.7)
+    for hole in holes:
+        for i in range(3):
+            spot = frame.at(hole.middle + (i - 1) * 0.28, 0.09, 0.2 + 0.06 * i)
+            part.boulder(spot, part.rng.uniform(0.2, 0.34), MIDDLE if i == 1 else FINE)
+
+
+def tumble(part, x, z, reach, high, count, palette=GREY, tint=(0.56, 0.54, 0.49)):
+    rng = part.rng
+    mound(part, (x, z), reach * 0.74, high * 0.72, 9, tint=tint, flat=0.4)
+    for i in range(count):
+        out = math.sqrt((i + 0.5) / count) * rng.uniform(0.8, 1.0)
+        turn = i * 2.39996 + rng.uniform(-0.25, 0.25)
+        big = rng.uniform(0.24, 0.48) * (1.15 - 0.35 * out)
+        rest = high * 0.72 * max(0.0, min(1.0, (0.76 - out) / 0.46))
+        level = CORE if i % 7 == 0 else MIDDLE if i % 3 == 0 else FINE
+        at = (x + math.cos(turn) * out * reach * 0.86, rest + big * 0.12, z + math.sin(turn) * out * reach * 0.86)
+        part.boulder(at, big, level, rng.choice(palette))
+
+
+def fallen_block(part, x, z, turn, long, tall, deep, y=0.0, lean=0.12, tint=None):
+    rng = part.rng
+    tint = tint or rng.choice(GREY)
+    part.box((x - long / 2, y - 0.03, z - deep / 2), (x + long / 2, y + tall, z + deep / 2), "body", CORE, tint, (0.66, 0.96), 0.02, (rng.uniform(-lean, lean), turn, rng.uniform(-lean, lean)))
+
+
+def portcullis(part, frame, hole, depth):
+    rng = part.rng
+    bars = 9
+    pitch = hole.half * 2 / bars
+    for i in range(bars):
+        s = hole.middle - hole.half + pitch * (i + 0.5)
+        tint = times((0.72, 0.4, 0.22), rng.uniform(0.62, 1.0))
+        slab(part, frame, (s - 0.033, s + 0.033), (0.03, hole.high), (depth - 0.033, depth + 0.033), "body", CORE, (tint, tint))
+    y = 0.28
+    while y < hole.high - 0.12:
+        tint = times((0.68, 0.37, 0.2), rng.uniform(0.62, 1.0))
+        slab(part, frame, (hole.middle - hole.half, hole.middle + hole.half), (y - 0.028, y + 0.028), (depth - 0.02, depth + 0.05), "body", CORE if y < 2.0 else MIDDLE, (tint, tint))
+        y += 0.36
+
+
+def keep_gate(part, spec):
+    rng = part.rng
+    box, high, gate = spec["box"], spec["high"], spec["portcullis"]
+    x0, x1, z0, z1 = box
+    thick = 0.45
+    hole = Hole((x1 - x0) / 2, gate["wide"], 0.0, gate["tall"], gate["tall"] - gate["wide"] * 0.42)
+    breach = spec["breach"]
+    broken = Hole(breach["at"], breach["wide"], breach["low"], breach["high"], (breach["low"] + breach["high"]) / 2)
+    slits = [("north", hole.middle + s, gate["tall"] + 0.85, 0.11, 0.62) for s in (-0.7, 0.7)]
+    holes = {"north": [hole], "south": [hole], "east": [broken]}
+    block(part, box, high, ("north", "south", "east", "west"), 0.46, 0.96, holes, 0.0, thick, quoin=0.5, keep=0.3, proud=0.022, slits=slits)
+    front, back = side_of(box, "north"), side_of(box, "south")
+    for frame in (front, back):
+        spandrels(part, frame, hole, (-thick, 0.0), ASHEN)
+        surround(part, frame, hole, 0.3, (-0.2, 0.07), 9, rise=0.46, rust=0.25)
+    portcullis(part, front, hole, -0.2)
+    for hand in (-1, 1):
+        a, b = sorted(((x0 + x1) / 2 + hand * gate["wide"] / 2, (x0 + x1) / 2 + hand * (x1 - x0 - thick) / 2))
+        part.box((a, 0.0, z0 + thick - 0.02), (b, gate["tall"], z1 - thick + 0.02), "body", CORE, (0.52, 0.5, 0.46), (0.7, 1.0))
+    part.box((x0 + 0.3, gate["tall"] + 0.02, z0 + 0.3), (x1 - 0.3, gate["tall"] + 0.24, z1 - 0.3), "body", CORE, (0.44, 0.42, 0.39), (0.7, 1.0))
+    part.box((x0 + 0.25, high - 0.2, z0 + 0.25), (x1 - 0.25, high + 0.03, z1 - 0.25), "body", CORE, ASHEN, (0.8, 1.0), 0.01)
+    paved(part, (x0 + 0.42, x1 - 0.42, z0 + 0.42, z1 - 0.42), high + 0.02, 0.5, share=0.7)
+    u, w = (x0 + x1) / 2 + 0.45, (z0 + z1) / 2 + 0.15
+    part.box((u - 0.24, high + 0.02, w - 0.17), (u + 0.24, high + 0.085, w + 0.17), "body", CORE, (0.05, 0.05, 0.05), (1.0, 1.0))
+    for name in ("north", "south", "east", "west"):
+        frame = side_of(box, name)
+        top = ragged(part, high + 0.8, [tuple(g) for g in spec["parapet"].get(name, ())], 0.3, frame.long, 0.1)
+        standing(part, frame, 0.26, lambda s, top=top: max(high, top(s)), low=high, faces=(True, False), rise=0.4, run=0.7)
+    verge(part, front, 0.18, 0.13, 0.7, holes=[Hole(hole.middle, gate["wide"] + 0.3, 0.0, 9.0)])
+    paved(part, ((x0 + x1) / 2 - gate["wide"] / 2, (x0 + x1) / 2 + gate["wide"] / 2, z0 - 0.3, z1 + 0.2), 0.055, 0.55, (0.55, 0.8), 0.85)
+
+
+def sliced_tower(part, spec):
+    rng = part.rng
+    at, reach, high = spec["at"], spec["across"] / 2, spec["high"]
+    thick = 0.3
+    drum = Drum(at, reach, 0.0)
+    turned = lambda degrees: degrees / 360 * drum.long
+    lip = ragged(part, 0.0, [], 0.28, drum.long, 0.14)
+    missing = ragged(part, 0.0, [], 0.22, drum.long, 0.55)
+    first, last = (turned(v) for v in spec["missing"])
+
+    def top(s):
+        s %= drum.long
+        here = high - spec["slice"] * (1.0 + math.sin(s / reach)) / 2 + lip(s)
+        if first < s < last:
+            share = abs((s - (first + last) / 2) / ((last - first) / 2))
+            here = min(here, high - spec["slice"] - 0.9 + (spec["slice"] * 0.5) * share ** 3 + missing(s))
+        return here
+
+    door = spec["door"]
+    entry = Hole(turned(door["turn"]), door["wide"], 0.0, door["tall"], door["tall"] - door["wide"] * 0.4)
+    breaks = [Hole(turned(turn), 0.28, high * share, high * share + 0.34, high * share + 0.17) for turn, share in spec["holes"]]
+    slits = [(turned(turn), high * share) for turn, share in spec["slits"]]
+    around = [entry, *breaks, *(about_slit(s, y, 0.1, 0.55) for s, y in slits)]
+    mass(part, drum, thick, top, 0.4, holes=[entry, *breaks], tint=ASHEN, inner=(0.66, 0.64, 0.59))
+    courses(part, drum, top, 0.44, 0.82, y0=0.4, holes=around, proud=0.022, joint=0.022, keep=0.3, foot=0.55, deep=0.02)
+    courses(part, Drum(at, reach + 0.07, 0.0), 0.4, 0.4, 0.95, holes=[Hole(entry.middle, entry.half * 2 + 0.3, 0.0, 9.0)], proud=0.035, joint=0.03, keep=0.8, deep=0.09, foot=0.55)
+    for s, y in slits:
+        slit(part, drum, s, y, 0.1, 0.55)
+    surround(part, drum, entry, 0.2, (-0.14, 0.05), 7, rise=0.4, wet=0.3)
+    for i in range(5):
+        a = entry.middle - entry.half + entry.half * 0.4 * i
+        tint = times(BRONZE, rng.uniform(0.75, 1.0))
+        slab(part, drum, (a + 0.008, a + entry.half * 0.4 - 0.008), (0.02, door["tall"] - 0.02 - abs(i - 2) * 0.08), (-0.2, -0.1), "body", CORE, (tint, tint))
+    for y in (door["tall"] * 0.22, door["tall"] * 0.68):
+        slab(part, drum, (entry.middle - entry.half + 0.03, entry.middle + entry.half - 0.03), (y, y + 0.08), (-0.11, -0.07), "body", MIDDLE, (times(BRONZE, 0.55), times(BRONZE, 0.62)))
+    inner = reach - thick
+    floor = high - spec["slice"] - 0.9
+    disc(part, at, inner + 0.08, (floor - 0.2, floor), (0.6, 0.55, 0.47), 16)
+    disc(part, at, inner + 0.08, (-0.02, 0.05), (0.42, 0.4, 0.36), 16)
+    roof = high - 1.18
+    for offset in (-0.66, -0.36, -0.06):
+        half = math.sqrt(max(0.0, (inner + 0.12) ** 2 - offset ** 2))
+        x = at[0] + offset * inner / 0.8
+        timbered(part, (x - 0.075, roof - 0.17, at[1] - half), (x + 0.075, roof, at[1] + half), CORE, 0.85)
+    z = at[1] - inner * 0.78
+    while z < at[1] + inner * 0.78:
+        deep = rng.uniform(0.17, 0.23)
+        span = math.sqrt(max(0.0, (inner + 0.06) ** 2 - (z + deep / 2 - at[1]) ** 2))
+        timbered(part, (at[0] - span, roof, z + 0.008), (at[0] + rng.uniform(-0.1, 0.28), roof + 0.05, z + deep - 0.008), CORE, 1.0)
+        z += deep
+    for i in range(7):
+        turn = turned(spec["missing"][0]) / reach + 0.2 * i
+        u, w = at[0] + math.sin(turn) * inner * 0.6, at[1] - math.cos(turn) * inner * 0.6
+        part.boulder((u, floor + 0.08, w), rng.uniform(0.18, 0.32), MIDDLE if i % 2 else FINE)
+    verge(part, Drum(at, reach + 0.07, 0.0), 0.12, 0.16, 0.6, holes=[Hole(entry.middle, entry.half * 2 + 0.4, 0.0, 9.0)])
+    for turn, y, wide, tall, count in spec["ivy"]:
+        ivy(part, drum, turned(turn), y, wide, tall, count, 0.09)
+
+
+def burnt_ring(part, spec):
+    rng = part.rng
+    at, reach, high = spec["at"], spec["across"] / 2, spec["high"]
+    drum = Drum(at, reach, 0.0)
+    south = 0.75 * drum.long
+    top = ragged(part, high, [(south - 0.95, south + 0.95, 0.18)], 0.45, drum.long, 0.4)
+    standing(part, drum, 0.34, lambda s: top(s % drum.long), palette=SCORCHED, tint=(0.44, 0.41, 0.39), rise=0.46, run=0.78, faces=(True, False))
+    disc(part, at, reach - 0.3, (-0.02, 0.06), (0.2, 0.19, 0.18), 14)
+    for i in range(9):
+        turn, out = rng.uniform(0, 6.28), reach * 0.55 * math.sqrt(rng.random())
+        part.boulder((at[0] + math.cos(turn) * out, 0.1, at[1] + math.sin(turn) * out), rng.uniform(0.2, 0.34), MIDDLE if i % 3 == 0 else FINE, rng.choice(SCORCHED))
+    for x, z, size in spec["spilled"]:
+        part.boulder((x, size * 0.22, z), size, CORE if size > 0.36 else MIDDLE, rng.choice(SCORCHED))
+
+
 def fortress(part, spec):
     rng = part.rng
     x0, x1, z0, z1 = spec["yard"]
-    paved(part, spec["yard"], 0.04, 1.0, (0.55, 0.8), 0.55)
-    for _ in range(26):
-        tuft(part, (rng.uniform(x0, x1), 0.05, rng.uniform(z0, z1)), rng.uniform(0.25, 0.5), 2)
-    for _ in range(24):
-        x, z, turn, long = rng.uniform(x0, x1), rng.uniform(z0, z1), rng.uniform(0, 6.28), rng.uniform(0.3, 0.8)
-        part.box((x - long / 2, 0.05, z - 0.03), (x + long / 2, 0.11, z + 0.03), "accent", FINE, (0.6, 0.5, 0.4), (0.7, 1.0), 0.0, (0.0, turn, 0.0))
-    gatehouse(part, spec["gatehouse"])
-    for run in spec["runs"]:
-        curtain(part, run, {"high": run["high"], "thick": 0.95})
-    for each in spec["towers"]:
-        round_tower(part, each)
+    part.box((x0, -0.2, z0), (x1, 0.025, z1), "body", CORE, (0.54, 0.52, 0.47), (0.7, 1.0))
+    size = 0.56
+    for i in range(int((x1 - x0) / size)):
+        for j in range(int((z1 - z0) / size)):
+            x, z = x0 + size * i, z0 + size * j
+            tint = stained(part, rng.choice(GREY), rng.uniform(0.62, 0.86), 9.0, 0.5)
+            part.box((x + 0.012, -0.02, z + 0.012), (x + size - 0.012, 0.045 + rng.uniform(0.0, 0.012), z + size - 0.012), "body", MIDDLE if (i + j) % 2 else FINE, tint, (0.7, 1.0), 0.004)
+    keep_gate(part, spec["gatehouse"])
+    for run in spec["walls"]:
+        wall(part, run)
+    sliced_tower(part, spec["tower"])
+    burnt_ring(part, spec["ring"])
     for x, z, reach, high, count in spec["heaps"]:
-        for turn, out, share in ((0.4, 0.0, 1.0), (2.5, 0.42, 0.62), (4.4, 0.5, 0.55)):
-            mound(part, (x + math.cos(turn) * out * reach, z + math.sin(turn) * out * reach), reach * share * 0.85, high * (0.55 if out else 0.72), 9, flat=0.45)
-        rubble(part, (x, z), reach, high, count, (0.4, 0.95))
-        for _ in range(3):
-            turn, out = rng.uniform(0, 6.28), reach * rng.uniform(0.4, 1.0)
-            u, w, tilt = x + math.cos(turn) * out, z + math.sin(turn) * out, rng.uniform(0.2, 0.6)
-            part.box((u - 0.7, high * 0.25, w - 0.35), (u + 0.7, high * 0.25 + 0.5, w + 0.35), "body", CORE, rng.choice(GREY), (0.55, 0.95), 0.05, (tilt, turn, tilt * 0.6))
+        tumble(part, x, z, reach, high, count)
+    for x, z, turn, long, tall, deep, y in spec["blocks"]:
+        fallen_block(part, x, z, turn, long, tall, deep, y)
+    for _ in range(30):
+        tuft(part, (rng.uniform(x0, x1), 0.04, rng.uniform(z0, z1)), rng.uniform(0.14, 0.3), 2)
+    for _ in range(36):
+        x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
+        part.box((x - 0.045, 0.045, z - 0.03), (x + 0.045, 0.062, z + 0.03), "trim", FINE, times(rng.choice(GRASS), 0.85), (0.8, 1.0), 0.008, (0.0, rng.uniform(0, 6.28), 0.0))
+    for _ in range(22):
+        x, z, turn, long = rng.uniform(x0, x1), rng.uniform(z0, z1), rng.uniform(0, 6.28), rng.uniform(0.2, 0.5)
+        timbered(part, (x - long / 2, 0.045, z - 0.014), (x + long / 2, 0.075, z + 0.014), FINE, 0.8, 0.0, (0.0, turn, 0.0))
 
 
 def pointed_tip(part, x, z, y0, y1, radius, level=MIDDLE, tone=0.72):
@@ -1847,6 +2025,9 @@ def main():
     places = json.loads(SOURCE.read_text(encoding="utf-8"))["places"]
     for shape in (shape for place in places.values() for shape in place["shapes"]):
         if args.only and shape["file"] not in args.only:
+            continue
+        if shape["kind"] in watchtowers.KINDS:
+            (Path(args.out) / (shape["file"] + ".glb")).write_bytes(watchtowers.made(shape))
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         part = Fort(shape["file"])

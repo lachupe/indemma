@@ -179,6 +179,19 @@ class Forts(unittest.TestCase):
         self.assertGreater(len(trim), 0)
         self.assertGreater(trim[:, 2].min(), sum(annex["deep"]) / 2)
 
+    def test_a_fortress_of_stone_keeps_the_heights_its_words_give(self):
+        shapes = [shape for spec in self.spec.values() for shape in spec["shapes"] if shape["kind"] == "fortress"]
+        self.assertGreater(len(shapes), 0)
+        for shape in shapes:
+            stone = next(each for each in forts.mesh_of(shape["file"]) if each["surface"] == "body")["vertices"]
+            self.assertGreaterEqual(float(stone[:, 1].max()), shape["tower"]["high"] - 0.1, shape["file"])
+            for wall in shape["walls"]:
+                if wall["out"] != "east":
+                    continue
+                x, z0, z1 = wall["from"][0], *sorted((wall["from"][1], wall["to"][1]))
+                along = stone[(abs(stone[:, 0] - x) < wall["thick"] / 2) & (stone[:, 2] > z0) & (stone[:, 2] < z1)]
+                self.assertTrue(3.0 <= float(along[:, 1].max()) <= 3.6, (shape["file"], float(along[:, 1].max())))
+
     def test_earth_forts_face_each_other_with_shut_gates_under_their_spikes(self):
         shapes = [shape for spec in self.spec.values() for shape in spec["shapes"] if shape["kind"] == "earth_forts"]
         self.assertGreater(len(shapes), 0)
