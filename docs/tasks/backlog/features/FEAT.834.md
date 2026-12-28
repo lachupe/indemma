@@ -50,3 +50,7 @@ Landing check PASSED in 464 s at d4baa6c25d, all four Python tower tests passed.
 ## Note 2026-12-27
 
 Pushed fit correction f0408cdbf1 on feat/bree-sorcerer-1227. Balcony posts seat independently and north corner clears neighbour. 34 framing/crown + 16 miniature/regeneration checks passed. Earlier landing gate was for d4baa6c25d only. Held for user release direction.
+
+## Note 2026-12-28
+
+28 Dec: feat/bree-tower-merged-1228 @ 43e61c2eed handed to the coordinator, gate passed, contains FIX.1627; small_town_smoke skipped on the rented machine, to run on arch.
