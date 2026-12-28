@@ -78,3 +78,7 @@ Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass i
 ## Decisions and evidence
 
 28 Dec: 2000-sheet.png is out of date. FEAT.837 (on main since nb5) changed lean, colours and least height of the same tall grass; merge main and take the pictures again before anyone judges.
+
+## Decisions and evidence
+
+28 Dec, a875f0537a judged by Bugfixing on 2000-sheet-nb5.png: not accepted yet. Tall blade density 80 to 180; the pictures do not show overgrown ground reading taller than a meadow and the frame time could not be resolved. New pictures and counts asked for.
