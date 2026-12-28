@@ -6,15 +6,19 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 request_id: "d2f17a0810edbf225ef72c73690fc0c1"
 requested_at: "2026-12-27T00:28:34Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 landed: "79b03fa24b36 2026-12-28"
+implementers: ["Bugfixing", "Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+stage: "in-progress"
+branch: "probe/homestead-1228"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "probe/homestead-1228", "started": "2026-12-28T18:40:37Z"}
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
