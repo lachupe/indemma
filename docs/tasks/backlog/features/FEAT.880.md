@@ -10,11 +10,12 @@ verification: {"test": "finds_share_smoke, guide_smoke, look_exchange_smoke: pen
 topic_plan: "self"
 fast_check: "finds_share_smoke"
 deep_check: "guide_smoke, client_effects_smoke and pictures of the page"
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
 branch: "feat/share-choices-1228"
 worktree: "mume3d-share-choices"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:19Z"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["look_exchange_smoke"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.880 — Consent split into three choices (what I discover, tickets, avatar) on a shorter, clearer page
@@ -41,3 +42,14 @@ Fact and owner: new: shared_kinds
 
 - `finds_share_smoke`: each choice alone, taken back, kept over a restart; `guide_smoke`: the question; `look_exchange_smoke`: the avatar.
 - Pictures of the page and of the guide's question, looked at.
+
+## Independent review 2026-12-28 · 6dfe65a23457 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-28
+- sha: 6dfe65a23457
+- verdict: land
+- check: look_exchange_smoke
+- source: review agent, two passes, 2026-12-28
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
