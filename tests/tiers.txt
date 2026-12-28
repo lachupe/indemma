@@ -492,6 +492,8 @@ barrier_preload_smoke fast
 kit_load_smoke fast
 reed_beds_smoke fast
 bridge_deck_crowd_smoke map
+bridge_deck_rooms_smoke map
+headless_settle_freed_smoke fast
 bridge_placeholders_smoke fast
 examine_marks_smoke fast
 edge_ways_smoke fast
@@ -903,7 +905,6 @@ indoor_bridge_ground_smoke fast
 dressing_roofed_keep_out_smoke fast
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
-frame_wood_smoke map
 way_rules_smoke fast
 cobweb_holds_smoke fast
 top_strip_smoke fast
@@ -985,3 +986,4 @@ player_looks_smoke fast
 changed_rooms_smoke fast
 look_exchange_smoke fast
 wall_look_roof_smoke fast
+auto_transcript_smoke fast
