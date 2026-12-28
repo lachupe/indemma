@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Both harbours show distinct trades with routes open"}
+topic_plan: "self"
+fast_check: "Check placement ids, models and clearances at both harbours"
+deep_check: "Inspect visible furnishings against room texts and new street plate after shared bake"
 ---
 
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond
