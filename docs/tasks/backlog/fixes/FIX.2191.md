@@ -10,12 +10,13 @@ verification: {"visual": "No roof or trunk changes shape in one visible step whi
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "tree_foliage_smoke"
 deep_check: "Matched zoom sweep at 1882 and 1950"
-implementers: ["7853f2d2-9086-5c16-a7d8-40d25d6479d2", "Improving visuals track"]
 stage: "in-progress"
 branch: "fix/2191-level-error"
 worktree: "mume3d-levels-1228"
 stage_note: "Diagnosis, sweep on main running"
 assignment: {"session": "7853f2d2-9086-5c16-a7d8-40d25d6479d2", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-levels-1228", "branch": "fix/2191-level-error", "started": "2026-12-28T16:36:50Z"}
+implementers: ["7853f2d2-9086-5c16-a7d8-40d25d6479d2", "Improving visuals track"]
+review: {"reviewer": "independent indemma-reviewer", "day": "2026-12-29", "sha": "9cc1b8a23189", "verdict": "land", "check": ["test_wood_levels.py"], "source": "storage/trees794/eight/review.md, Final look at 9cc1b8a231", "topic": {}, "recorded_by": "7853f2d2-9086-5c16-a7d8-40d25d6479d2"}
 ---
 
 # FIX.2191 — Thatched roofs and tree trunks jump to a much simpler shape while zooming at play distance
@@ -57,3 +58,13 @@ Branch fix/2191-level-error @ 7de1fcddd3: hobbit roofs and tree trunks done, rev
 ## Note 2026-12-29
 
 Result on the branch. Zoom out filmed at 1882 and 1950 (45 steps, size 36 to 110, Full): the roof jump at 48.8 to 50.1 (strength 168 and 122 on main) and the trunk jump at 40.9 to 41.9 (81) are gone; what the detector still lists is the same as on main and is parallax at the picture's edge, or a slight bark shading change on one apple. 1950 has no main film to compare. The way back was not filmed: Godot picks a level by size alone. Cost, main against branch on one card: Full +0.6 to +3.7 percent triangles, one Mirkwood view +6.3; GPU up to +0.8 of 12 ms (Shire), +2.2 of 35 ms (Mirkwood). Laptop tree and detail settings: at most +1.1 percent, no steady GPU rise, measured on the desktop, not on the ThinkPad. Ticket-2's remaining models are FIX.2225.
+
+## Independent review 2026-12-29 · 9cc1b8a23189 · independent indemma-reviewer
+
+- reviewer: independent indemma-reviewer
+- day: 2026-12-29
+- sha: 9cc1b8a23189
+- verdict: land
+- check: test_wood_levels.py
+- source: storage/trees794/eight/review.md, Final look at 9cc1b8a231
+- recorded_by: 7853f2d2-9086-5c16-a7d8-40d25d6479d2
