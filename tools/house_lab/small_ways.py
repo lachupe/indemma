@@ -32,14 +32,14 @@ def curved(line: list[tuple], step: float, rounds: int = 2) -> list[np.ndarray]:
     return [np.array([np.interp(mark, far, [p[k] for p in points]) for k in range(len(points[0]))]) for mark in marks]
 
 
-def cart_road(builder, line: list[tuple], floor, tone, step: float = 0.3, far: bool = False, paved=lambda x, z: None, takes_over: bool = False) -> None:
+def cart_road(builder, line: list[tuple], floor, tone, step: float = 0.3, far: bool = False, paved=lambda x, z: None) -> None:
     half = CART_FAR if far else CART
     across = [(-u, up, look) for u, up, look in half] + ([] if far else [(0.0, 1.0, MIDDLE)]) + [(u, up, look) for u, up, look in reversed(half)]
     spots = curved(line, step)
     start = np.asarray(line[0], float)[:2]
     rows = []
     for i, spot in enumerate(spots):
-        shown = 1.0 if takes_over else min(1.0, math.hypot(*(spot[:2] - start)) / MELTS)
+        shown = min(1.0, math.hypot(*(spot[:2] - start)) / MELTS)
         way = (spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)])[:2]
         side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
         row = []

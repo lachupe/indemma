@@ -1170,11 +1170,32 @@ def panel(builder: MeshBuilder, frame: GateFrame, across: tuple, out: float, tal
     havens_halls.face(builder, [frame.at(a, out, y) for a, y in ((across[0], tall[0]), (across[1], tall[0]), (across[1], tall[1]), (across[0], tall[1]))], frame.facing(way), colour)
 
 
+def add_cart_track(builder: MeshBuilder, line: list[tuple], floor, tone, step: float) -> None:
+    across = [(-u, up, look) for u, up, look in small_ways.CART] + [(0.0, 1.0, small_ways.MIDDLE)] + [(u, up, look) for u, up, look in reversed(small_ways.CART)]
+    spots = small_ways.curved(line, step)
+    rows = []
+    for i, spot in enumerate(spots):
+        way = (spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)])[:2]
+        side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+        row = []
+        for u, up, look in across:
+            x, z = spot[:2] + side * u * spot[2]
+            row.append((np.array([x, floor(x, z) - small_ways.SUNK + (small_ways.SUNK + small_ways.LIFT) * up, z]), np.clip(tone(x, z) * look, 0.0, 1.0)))
+        rows.append(row)
+    up = np.array([0.0, 1.0, 0.0])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(len(across) - 1):
+            for one, two, three in ((a[k], a[k + 1], b[k + 1]), (a[k], b[k + 1], b[k])):
+                if np.cross(two[0] - one[0], three[0] - one[0])[1] < 0:
+                    two, three = three, two
+                builder.add_tri(one[0], two[0], three[0], one[1], two[1], three[1], up, up, up)
+
+
 def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
     if data["approach"] is None:
         return
     land, patch, line = data["approach"]
-    small_ways.cart_road(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod], takes_over=True)
+    add_cart_track(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod])
 
 
 def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:
