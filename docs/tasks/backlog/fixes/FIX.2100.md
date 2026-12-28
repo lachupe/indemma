@@ -16,7 +16,7 @@ worktree: "fix-2100-1227"
 stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2100-1227", "branch": "fix/2100-lamp-follows-host-1227", "started": "2026-12-27T22:58:44Z"}
 implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2100", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "63b8df868c49", "verdict": "land", "check": ["wall_piece_rock_smoke"], "remaining": "the smoke has not run yet; a guest's floor circles still block its host's own place (hung_seat.gd:72, separate ticket)", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6aa5af2f2b91", "verdict": "land", "check": ["wall_piece_rock_smoke"], "source": "storage/bugfixing-ten-1227/review.md, Round 3", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2100 — A lamp or candle on a moved host stays at the host's old place in cave rooms
@@ -70,4 +70,15 @@ From the review of FIX.1927. Things set on a host are placed before HungOnRock.h
 - check: wall_piece_rock_smoke
 - remaining: the smoke has not run yet; a guest's floor circles still block its host's own place (hung_seat.gd:72, separate ticket)
 - source: storage/bugfixing-ten-1227/review.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Independent review 2026-12-28 · 6aa5af2f2b91 · Opus reviewer ae327460290f42766 (independent, read only)
+
+- reviewer: Opus reviewer ae327460290f42766 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6aa5af2f2b91
+- verdict: land
+- check: wall_piece_rock_smoke
+- source: storage/bugfixing-ten-1227/review.md, Round 3
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
