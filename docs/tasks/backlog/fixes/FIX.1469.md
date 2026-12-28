@@ -63,3 +63,7 @@ Cause: the mannish wall, wall-half and wall-buttress models held plinth and copi
 ## Decisions and evidence
 
 28 Dec, Bugfixing: seen in 0.5.1 inside the Mayor's Office 2217 and 110143 too (2208-sheet.png). The repair of 24 Dec (0234602299) was never handed over and its worktree is gone; House kit asked whether it touches these models, else Bugfixing takes it over.
+
+## Decisions and evidence
+
+28 Dec: look accepted by Bugfixing on storage/topics/bugfixing-1224b/1469-before-after.png (software render, not the game): bands whole, joints read as cut stone, slits through the panels closed. Branch fix/1469-wall-bands-1228 @ 453bedc10c holds the tool only. Prepared as one set with FIX.1681 and FIX.1922 (eight files). The store push waits for the user's word on replacing the three models there; game pictures still owed.
