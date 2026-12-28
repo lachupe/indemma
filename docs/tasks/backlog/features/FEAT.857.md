@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Store local per-character summaries and events. Support saving, rating, bookmarks and deletion. Evaluate WebCockpit’s one-hour reconnect and 14-day unsaved retention before setting policy. Preserve saved sessions. Deferred under FEAT.852. User “Write this down as track and tickets, this is not our main profile at the moment.”
