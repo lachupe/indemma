@@ -10,11 +10,12 @@ verification: {"scenario": "before and after pictures of 115023"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2000-tall-grass-1228"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2000-tall-grass-1228", "started": "2026-12-28T11:00:57Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "20d5ad4de6a9", "verdict": "land", "check": ["cover_plan_smoke"], "remaining": "landing gate; Fixes trailer; the look of the user", "source": "storage/topics/bugfixing-1224b/review-independent-109.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2000 — Tall grass ground draws fewer and shorter blades than meadow, so overgrown rooms read short
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 From MAPEDIT.662 (115023): cover_plan.gd gives tall_grass half the short blades of meadow (GRASS 0.5 against 1.0) plus 80 tall clumps; all of it stands under 0.9 high. Changing it changes every tall_grass room.
+
+## Independent review 2026-12-28 · 20d5ad4de6a9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 20d5ad4de6a9
+- verdict: land
+- check: cover_plan_smoke
+- remaining: landing gate; Fixes trailer; the look of the user
+- source: storage/topics/bugfixing-1224b/review-independent-109.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
