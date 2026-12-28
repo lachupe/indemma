@@ -193,3 +193,7 @@ bugfix-1226/exit-pics, 13:00 clear: 34357 w, 13671 w, 2976 s, 18381 s, 66718 n, 
 ## The user: fix all seven (2026-12-28)
 
 Asked how to go on with the exits the shell's rock closes (100838 e, 112397 e, up of 111353 123219 111942 123225 60850), the user chose 'Fix all seven': open the rock in the bake; it waits for a later bake.
+
+## Cave exits still closed: cause and cure (2026-12-28)
+
+Branch fix/1909-cave-ends-1228. Two causes. 1) frame_ways_out() missed one-way exits and exits to land its own frame holds elsewhere: 27 ways out more, none lost (112397 east, 100838 east, 17874 west, 98609 west, 119788 south and others). 2) every way up's lining ended in a dark lid: about 150 lead under the open sky and now end open (111353, 123219, 111942, 60850 and others). 123225 up is a hidden way and stays closed rock (FIX.1938). 60850: the rock is open, but the game holds the sky back there while the place shows the drop below it. Waits for a bake after the second one of 12-28.
