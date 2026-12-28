@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "hud_palette_smoke: an unticked menu entry shows a light box or ring"}
+topic_plan: "self"
+fast_check: "hud_palette_smoke"
+deep_check: "picture of the eye menu"
 ---
 
 # FIX.2180 — An unticked box or ring in a dropdown menu cannot be seen
