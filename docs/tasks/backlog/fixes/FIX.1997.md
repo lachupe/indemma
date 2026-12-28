@@ -5,17 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 review: {"reviewer": "fresh Opus subagent (join review)", "model": "opus", "day": "2026-12-28", "sha": "3f25bb513667", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "Part: 37498 east, 111354 west", "source": "storage/bugfix-1226/1909-join-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679", "started": "2026-12-28T07:13:35Z"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
