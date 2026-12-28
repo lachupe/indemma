@@ -593,6 +593,7 @@ func check_window_link() -> void:
 		"reconnect sends once, with no text carried over")
 	reader.close()
 	await check_toolbox_placement(app, dialogs, link)
+	await check_unread_notice(app, dialogs)
 	app.queue_free()
 	await settle(3)
 
@@ -639,8 +640,9 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 	whois.pressed.emit()
 	check(not dialogs.is_intel_open() and not prompt.visible and link.sent.is_empty(), "the second Whois press closes the prompt and window")
 	whois.pressed.emit()
+	check(not prompt.field.visible, "Whois asks for a name and nothing else")
 	prompt.choose("Alder")
-	prompt.submit("")
+	check(not prompt.visible and link.sent == ["whois Alder"], "choosing the name asks at once")
 	link.terminal_output.emit("Alder the Wanderer is an Elf.\no HP:Fine>", "mud", true)
 	check(link.sent == ["whois Alder"] and dialogs.skill_intel.text_views["whois"].text.contains("Wanderer"), "Whois sends just the chosen name and displays its reply")
 	whois.pressed.emit()
@@ -717,6 +719,18 @@ func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: Offli
 	link.terminal_output.emit("Quests:\n\n  Return the key.\no HP:Fine>", "mud", true)
 	await settle(2)
 	check(not dialogs.is_intel_open() and link.sent == ["who", "where", "quests"], "a question taken back while it waits is never sent: %s" % [link.sent])
+
+func check_unread_notice(app: MapExplorer, dialogs: TextDialogs) -> void:
+	var notice: UnreadBanner = dialogs.unread_banner
+	notice.show_unread("News of Arda (2)", "news")
+	app.hud.queue_layout()
+	await settle(3)
+	check(notice.visible and notice.position.y >= app.hud.window_top(), "the unread notice stands below the group frames: %s" % notice.position)
+	dialogs.open_news_section("viewed")
+	check(notice.visible, "opening Maps leaves the unread notice")
+	dialogs.open_news_section("news")
+	check(not notice.visible, "opening News takes the unread notice away")
+	dialogs.global_reader.close()
 
 func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	var maps: Button = app.hud.toolbox.button_of(&"toolbox.maps")

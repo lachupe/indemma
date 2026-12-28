@@ -4,7 +4,7 @@ extends Node
 const DIALOGS: StringName = &"one_dialog"
 const TELL_PROMPT: String = "#prompt -pick=tellers -value=%s tell: tell $0"
 const WHOIS_COMMAND: String = "whois $0"
-const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: " + WHOIS_COMMAND
+const WHOIS_PROMPT: String = "#prompt -pick=tellers -only whois: " + WHOIS_COMMAND
 const TOOLBOX_PATH: String = "HUD/Toolbox"
 const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
 	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
@@ -25,6 +25,7 @@ var _hunting_info: Dictionary = {}
 var _viewed_by: StringName = &""
 var _waiting_ask: String = ""
 var _waited: float = 0.0
+var _inputs := HudInputs.new(&"hud.text_dialogs")
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -33,10 +34,9 @@ func _init() -> void:
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
 
-func _process(delta: float) -> void:
+func _wait_step(delta: float) -> bool:
 	if _waiting_ask.is_empty():
-		set_process(false)
-		return
+		return false
 	_waited += delta
 	if _waited > WAIT_SECONDS:
 		ctx.ui.flash("Not sent: %s. MUME has not answered the last question yet." % _waiting_ask)
@@ -46,15 +46,16 @@ func _process(delta: float) -> void:
 		_forget_waiting()
 		if command != "weather" or is_viewed_on(&"toolbox.weather"):
 			_send(command)
+	return not _waiting_ask.is_empty()
 
 func _forget_waiting() -> void:
 	_waiting_ask = ""
 	_waited = 0.0
 
 func _ready() -> void:
-	set_process(false)
 	if ctx == null:
 		return
+	add_child(_inputs, false, Node.INTERNAL_MODE_FRONT)
 	var readers: SessionReaders = ctx.session.readers
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed
@@ -97,7 +98,9 @@ func _ready() -> void:
 			elif answer.zone != Reactions.NONE:
 				hud.reaction_places.show(answer.zone, summary, answer.colour))
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
-			hud.toolbox.set_badge("News", text_reader.total_global_unread()))
+			hud.toolbox.set_badge("News", text_reader.total_global_unread())
+			if text_reader.total_global_unread() == 0:
+				unread_banner.dismiss())
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
 			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
@@ -349,7 +352,10 @@ func is_intel_open() -> bool:
 func open_news_section(section: String = "") -> void:
 	if room_reader != null and room_reader.visible:
 		room_reader.close()
-	ensure_global_reader().open_section(section)
+	var reader: GlobalReaderWindow = ensure_global_reader()
+	reader.open_section(section)
+	if reader.active_section in TextReaderState.GLOBAL_BOARDS:
+		unread_banner.dismiss()
 
 func open_reader() -> void:
 	if global_reader != null and global_reader.visible:
@@ -458,7 +464,7 @@ func _try_send(cmd: String) -> bool:
 		if cmd.get_slice(" ", 0) in WAITS:
 			_waiting_ask = cmd
 			_waited = 0.0
-			set_process(true)
+			_inputs.animate(_wait_step)
 		else:
 			ctx.ui.flash("Wait for the current reply before sending another command.")
 		return false

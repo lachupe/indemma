@@ -8,7 +8,7 @@ signal open_disc_requested(title: String, disc_text: String)
 signal whois_requested
 signal tab_pressed(tab: String)
 
-const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout", "custom"]
+const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout custom"]
 const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
 	"track": "Track",
@@ -34,8 +34,8 @@ const TITLES: Dictionary[String, String] = {
 }
 const TEXT_PAGES: Dictionary[String, Dictionary] = {
 	"whois": {"button": "Whois…", "tip": "Ask MUME about a player", "empty": "Press Whois… and pick a name"},
-	"quests": {"button": "Quests", "tip": "Ask MUME for your quests", "empty": "Press Quests to read your quest log", "command": "quests"},
-	"achievements": {"button": "Achievements", "tip": "Ask MUME for your achievements", "empty": "Press Achievements to read what you have achieved", "command": "achievements"},
+	"quests": {"button": "Refresh", "tip": "Ask MUME for your quests", "empty": "Press Refresh to read your quest log", "command": "quests"},
+	"achievements": {"button": "Refresh", "tip": "Ask MUME for your achievements", "empty": "Press Refresh to read what you have achieved", "command": "achievements"},
 }
 const BODY_HEIGHT: float = 170.0
 const LOG_SHARE: float = 0.75
@@ -55,7 +55,7 @@ var pursue_button := Button.new()
 
 var locate_page := VBoxContainer.new()
 var locate_rows_box := VBoxContainer.new()
-var locate_empty := HudStyle.text("Run Locate life or Locate object to inspect targets", HudStyle.SMALL_SIZE, &"text_dim")
+var locate_empty := HudStyle.text("Cast Locate life with or without a name, Locate object with one", HudStyle.SMALL_SIZE, &"text_dim")
 var locate_name := LineEdit.new()
 var locate_object_button := Button.new()
 var locate_life_button := Button.new()
@@ -117,10 +117,6 @@ func _init() -> void:
 	tabs_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	frame.add_child(tabs_row)
 	for group: String in TAB_GROUPS:
-		if tabs_row.get_child_count() > 0:
-			var divider := HudStyle.rule(true)
-			divider.name = "TabDivider%d" % tabs_row.get_child_count()
-			tabs_row.add_child(divider)
 		for tab: String in group.split(" "):
 			var btn := Button.new()
 			HudStyle.window_button(btn, str(TAB_LABELS.get(tab, tab.capitalize())))
@@ -207,9 +203,8 @@ func _build_locate_page() -> void:
 	locate_object_button.pressed.connect(_locate.bind(false))
 	tools.add_child(locate_object_button)
 
-	HudStyle.window_button(open_disc_button, "Open disc in Reader")
+	HudStyle.window_button(open_disc_button, "Open the map")
 	open_disc_button.disabled = true
-	open_disc_button.tooltip_text = "Cast locate on an object to inspect its vision map"
 	open_disc_button.pressed.connect(func() -> void:
 		if state != null and not state.locate_disc.is_empty():
 			open_disc_requested.emit("Locate Vision", state.locate_disc))
@@ -423,6 +418,13 @@ func _sync_asking() -> void:
 	HudStyle.pending(track_room_button, state.asking("track"))
 	_rebuild_scout()
 
+static func group_of(tab: String) -> PackedStringArray:
+	for group: String in TAB_GROUPS:
+		var tabs: PackedStringArray = group.split(" ")
+		if tab in tabs:
+			return tabs
+	return PackedStringArray()
+
 func show_tab(tab: String) -> void:
 	if not tab in TABS:
 		return
@@ -432,6 +434,7 @@ func show_tab(tab: String) -> void:
 		var btn: Button = tab_buttons.get(key)
 		if btn != null:
 			btn.set_pressed_no_signal(key == tab)
+			btn.visible = key in group_of(tab)
 	track_page.visible = tab == "track"
 	locate_page.visible = tab == "locate"
 	for source: String in people_pages:
@@ -516,7 +519,7 @@ func _rebuild_tracks() -> void:
 				parts.append("(%s)" % age)
 			var lbl := HudStyle.text(" ".join(parts), HudStyle.SMALL_SIZE, &"danger" if bloody else &"title")
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			lbl.clip_text = true
+			HudStyle.cut_with_dots(lbl)
 			line.add_child(lbl)
 			var kw: String = _track_keyword_for(who)
 			var btn := Button.new()
@@ -541,7 +544,7 @@ func _rebuild_tracks() -> void:
 			summary_parts.append("(%s)" % fresh)
 		var lbl := HudStyle.text(" ".join(summary_parts), HudStyle.SMALL_SIZE, &"title")
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.clip_text = true
+		HudStyle.cut_with_dots(lbl)
 		line.add_child(lbl)
 		var kw: String = str(row.get("keyword", ""))
 		var btn := Button.new()
@@ -573,8 +576,10 @@ func _rebuild_locate() -> void:
 	var rows: Array[Dictionary] = state.locate_rows if state != null else []
 	var has_disc: bool = state != null and not state.locate_disc.is_empty()
 	open_disc_button.disabled = not has_disc
-	open_disc_button.tooltip_text = "Open captured locate disc in Reader" if has_disc else "Cast locate on an object to inspect its vision map"
+	open_disc_button.visible = has_disc
+	open_disc_button.tooltip_text = "Show the map the last Locate object gave" if has_disc else "Locate object gives a map"
 	copy_locate_button.disabled = rows.is_empty() and not has_disc
+	copy_locate_button.visible = not copy_locate_button.disabled
 	copy_locate_button.tooltip_text = "Copy all locate rows to clipboard" if not copy_locate_button.disabled else "No locate results yet"
 	locate_empty.visible = rows.is_empty() and not has_disc
 	for row: Dictionary in rows:
@@ -585,7 +590,7 @@ func _rebuild_locate() -> void:
 		var kw: String = str(row.get("keyword", ""))
 		var lbl := HudStyle.text("%s — %s" % [name_text, loc_text], HudStyle.SMALL_SIZE, &"title")
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.clip_text = true
+		HudStyle.cut_with_dots(lbl)
 		line.add_child(lbl)
 		for spec: Array in [
 			["Scry", "cast 'scry' " + kw, "Scry " + kw],
