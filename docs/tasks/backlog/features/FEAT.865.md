@@ -12,17 +12,20 @@ verification: {}
 # FEAT.865 — Data consent: one page that says what is collected, how, where it goes and who can read it, with examples; no consent, no capture and no auto-examine; both icons open a menu
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-28 (session Improvement): "We need a full review of what we collect, how we collect it and where do we send it. Explain it properly, properly in consent with examples" and "review both capture icon and automatic actions the look and examine mobs. Review both drop down buttons. No consent given, no capture. If consent given, the icons offer a drop down on a click: On/off, -------, detailed selection".
+Outcome: The consent text matches what the code and the project do, with an example of each kind; the record dot and the auto-examine eye are off and ask for consent until it is given, then a left click opens On/Off, a line, and the detailed selection.
+Depends on: FEAT.281 (data program), FEAT.417, FEAT.421, FEAT.462
+Constraints: ADR 0175, ADR 0183, ADR 0250, ADR 0438; the collector never looks at players nor along hidden exits; a pass phrase is never written.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: data program and its words: data_program_dialog.gd, finds_share.gd; new: capture consent
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The consent page names every kind sent (requests, pictures, bug tickets, learned items, exits and mobs, run reports), what stays on the machine, where it goes, how long it is kept and that tickets are published, each with a short example.
+- Without consent nothing is captured to disk and no automatic look or examine is sent; existing players are asked once.
+- With consent a click on either icon opens a menu: On/Off, a separator, then the detailed selection. The capture menu has its own selection, which does not exist today.
+- Auto-examine also stops while an enemy player is in the room, not only once a fight has begun.
+- Opting out also drops what waits in the outbox, and says how to have sent data deleted.
 
 ## Validation
 
