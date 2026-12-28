@@ -1,24 +1,23 @@
 ---
 id: "FIX.2199"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "UX & UI"
+owner: "unassigned"
 requests: ["53fe5bb58e2701269098b7d98a02f278"]
 track: "UX & UI track"
 verification: {"scenario": "see acceptance"}
 topic_plan: "self"
 fast_check: "wave4_text_core_smoke, wave4_dialogs_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["wave4_text_core_smoke", "wave4_dialogs_smoke"], "remaining": "Not tried live; a typed news next followed by another post leaves the count one high until the list reloads.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
-stage: "baking"
-branch: "feat/ui-reports-1228@45d88ad5db"
-worktree: "mume3d-uxui"
-stage_note: "package nb7"
-assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/ui-reports-1228@45d88ad5db", "started": "2026-12-28T19:16:00Z"}
+landed: "9d96f1721bf2 2026-12-28"
+landed_work: "45d88ad5db21"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["wave4_text_core_smoke", "wave4_dialogs_smoke"], "remaining": "Not tried live; a typed news next followed by another post leaves the count one high until the list reloads.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d", "landed": "9d96f1721bf2 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Not tried live; a typed news next followed by another post leaves the count one high until the list reloads.; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 see acceptance"
 ---
 
 # FIX.2199 — Check the Global Reader unread count after displaying News posts

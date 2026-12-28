@@ -1,22 +1,21 @@
 ---
 id: "FEAT.871"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Cockpit tickets"
+owner: "unassigned"
 verification: {"scenario": "Only the intended occurrence triggers a rule, including on legacy input"}
 topic_plan: "docs/plan/dialog-reads.md"
 fast_check: "TestXmlElements and TestLineEngine with repeated text"
 deep_check: "TestMumeCore replay with missing and present XML ranges"
-review: {"reviewer": "speech-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "9b124ef845d7", "verdict": "land", "check": ["client_actions_smoke", "indemma-libs:TestLineEngine"], "remaining": "speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule", "source": "<storage>/readings/feat-871/review.md", "topic": {}, "recorded_by": "8c932278-6290-5937-8caa-55442753f239"}
 implementers: ["8c932278-6290-5937-8caa-55442753f239", "Cockpit tickets"]
-stage: "baking"
-branch: "feat/actions-ignore-speech-1228@9b124ef845"
-worktree: "mume3d-speech"
-stage_note: "package nb7"
-assignment: {"session": "8c932278-6290-5937-8caa-55442753f239", "name": "Cockpit tickets", "machine": "archalpha", "worktree": "mume3d-speech", "branch": "feat/actions-ignore-speech-1228@9b124ef845", "started": "2026-12-28T16:42:29Z"}
+landed: "9b124ef845d7 2026-12-28"
+landed_work: "9b124ef845d7"
+review: {"reviewer": "speech-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "9b124ef845d7", "verdict": "land", "check": ["client_actions_smoke", "indemma-libs:TestLineEngine"], "remaining": "speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule", "source": "<storage>/readings/feat-871/review.md", "topic": {}, "recorded_by": "8c932278-6290-5937-8caa-55442753f239", "landed": "9b124ef845d7 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule \u00b7 planned: scenario \u00b7 Only the intended occurrence triggers a rule, including on legacy input"
 ---
 
 # FEAT.871 — Use exact XML context in line rules where identical text has different meanings

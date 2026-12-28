@@ -1,23 +1,22 @@
 ---
 id: "FEAT.797"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "UX & UI"
+owner: "unassigned"
 verification: {"scenario": "Left click examines and opens the actions with a blue marker, right click sets the red target, double click labels with a new random word, and the fight line has Label ff"}
 topic_plan: "self"
 fast_check: "thing_card_smoke, exact_target_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "test_export_filters.py"], "remaining": "Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "UX & UI", "indemma-fixer-s56"]
-stage: "baking"
-branch: "feat/ui-reports-1228@45d88ad5db"
-worktree: "mume3d-uxui"
-stage_note: "package nb7"
-assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/ui-reports-1228@45d88ad5db", "started": "2026-12-28T19:15:39Z"}
+landed: "ae905d2e84ba 2026-12-28"
+landed_work: "45d88ad5db21"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "test_export_filters.py"], "remaining": "Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d", "landed": "ae905d2e84ba 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried. \u00b7 planned: scenario \u00b7 Left click examines and opens the actions with a blue marker, right click sets the red target, double click labels with a new random word, and the fight line has Label ff"
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
