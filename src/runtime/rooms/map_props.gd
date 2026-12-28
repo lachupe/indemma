@@ -317,7 +317,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			var why: String = stand.moved_from(asked_at, spec, slot, toward, item.has("flank")) if not fixed else ""
 			if not why.is_empty():
 				moved[str(item["id"])] = why
-			spec = stand.fitted(spec, slot, size, not item.has("facing") and not fixed)
+			spec = stand.fitted(spec, slot, size, not item.has("facing") and not fixed, taken)
 		if bool(spec.get("holds", false)) and not measured:
 			slot["hang_top"] = PropSlots.held_top(room, catalogue, overlay, slot)
 			var web_width: float = RoomObjectView.cobweb_height(float(slot["hang_top"]), float(slot.get("hang_clear", 0.0))) * RoomObjectView.COBWEB_ASPECT
