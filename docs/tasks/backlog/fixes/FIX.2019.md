@@ -120,3 +120,7 @@ Walls merged into fix/bugfixing-joint-1227t @ 4107db20d0a7e13cbda424d542186c5959
 - remaining: pictures of 17933, 2705 and the outer faces of 2175 4646 11229 12077
 - source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds at 17933 and 2705 (gaps in the ceiling); the outsides of 2175, 4646, 11229 and 12077 show nothing at their hidden ways (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2019_*.png).
