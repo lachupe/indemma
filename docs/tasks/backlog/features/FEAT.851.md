@@ -76,3 +76,7 @@ User: ‘Lets add props as next step. Land what you have sofar. Just check for c
 ## Note 2026-12-28
 
 User: Approve up to 180 Meshy credits, zero paid Tripo credits. 12 props, reuse approved fish counter. Show models before placement.
+
+## Note 2026-12-28
+
+User: Looks good. Fix the clothing rail, place the props in both towns and show me street level screenshots after the bake. Make decisions yourself and push this topic. Supersedes placement hold.
