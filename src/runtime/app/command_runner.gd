@@ -1132,9 +1132,13 @@ func label_figure(args: String, context: Dictionary) -> void:
 		engine.said.emit("#label: no such figure here.", true)
 		return
 	var targets: TargetState = ports.ui.combat.targets
+	if targets.label_waiting():
+		return
 	var line: String = targets.label_line(id, targets.fresh_word())
 	if line.is_empty():
 		engine.said.emit("#label: nothing to label it by.", true)
+		return
+	if targets.aim_held(id):
 		return
 	session_controller.sink.send(line)
 	targets.label_asked(line, id)
@@ -1289,6 +1293,10 @@ func figure_press(id: int, press: InputEventMouseButton) -> bool:
 	var kind: String = "player" if RoomChars.is_player(ports.session.room_chars.occupants[id]) else "mob"
 	var context: Dictionary = {"point": ports.ui.viewport().get_mouse_position(), "figure": id}
 	context[kind] = ports.session.room_chars.exact_for(id)
+	if press.button_index == MOUSE_BUTTON_LEFT:
+		if press.double_click:
+			return true
+		_first_click = {"on": kind, "context": context}
 	for input: String in [InputBindings.of_mouse(press, kind), InputBindings.of_mouse(press)]:
 		if input.is_empty():
 			continue

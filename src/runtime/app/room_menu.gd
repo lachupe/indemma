@@ -47,9 +47,6 @@ var _minimap_actions: Array = []
 var _submenu_actions: Array = []
 var _view_submenu: PopupMenu = null
 
-## Since FEAT.58 a right-click on a figure examines it and opens the details
-## dialog (ExaminePopup) instead of the room menu; the figure's verbs are that dialog's buttons.
-
 ## The figure under the pointer, or -1 (Room.Chars' id).
 func figure_at(point: Vector2) -> int:
 	if ports.session.occupants == null or ports.ui.hud == null:

@@ -198,7 +198,7 @@
       "footer": "Tab takes the next target, in MUME's order.",
       "body": [
         "Left click examines someone and opens what you can do; right click makes them your target",
-        "Double click gives them a new label; no click ever attacks",
+        "Double click gives them a new label; no click on a figure ever attacks",
         "Loot lies on the ground to be clicked; a clicked door becomes your current door",
         "Cards and dialogs carry the actions you know: trade, practise, rent, follow"
       ],

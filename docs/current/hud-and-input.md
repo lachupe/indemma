@@ -447,10 +447,11 @@ Two states (`TargetState`): the selection (`shown`, set by `#select`: what the c
 and the target (`selected`, set by `#target`, Tab, the frames and the opponent taken: whom fight commands hit, the
 marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double Left on mob=#label $mob`,
 `Right on mob=#target $mob` (same for players), `Left on item=#select $item`, `Double Left on item=#take $item`,
-`Tab=#target next`. No click attacks. On a figure `#select` examines it and opens the details dialog; the second press
+`Tab=#target next`. No click on a figure, in the world or on its room card row, attacks. On a figure `#select` examines it and opens the details dialog; the second press
 of a double click keeps the first press's figure and is not taken by the dialog it opened. `#label` sends
 `label <target> <word>`, the word drawn from `data/combat/label_words.json`, never the last one drawn, one a figure in
-the room answers to, or a label there or pending. The ground shows the selection as a thin dashed blue ring and the target
+the room answers to, or a label there or pending; it sends nothing while a label is pending or while the figure's words have just changed.
+A double click on a room card row labels the figure of its first press, as in the world. The ground shows the selection as a thin dashed blue ring and the target
 as a thick solid red one, both when one figure is both; the blue ring stays after the dialog closes, until another figure is
 selected or it leaves. The fight line's Label ff sends `label <target> ff` and reads as done while the target carries it.
 `Double Left on room=#travel $room` (FEAT.596: the body walks there one step at a time, each sent
