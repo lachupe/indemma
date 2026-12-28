@@ -5,15 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 request_id: "2f0c6816da3f50d31f73d7c448dd3855"
 requested_at: "2026-12-27T00:24:49Z"
 verification: {"visual": "Show the entrance and main house, clear sky and both guild doors. Capture rooms: 7994 8035 8007 8006 8047 8048"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare all courtyard and upper floor rectangles and preserve all directed exits"
 deep_check: "Inspect approach, overhead cover and stair return on the combined build"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
 track: "House kit"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
+stage: "in-progress"
+branch: "integration/rivendell-valley-1228"
+worktree: "mume3d-rivendell-relief-1227"
+stage_note: "User assigned to Codex House kit; verify 8047 south from 8006 and preserve the interior exit."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228", "started": "2026-12-28T01:15:59Z"}
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
