@@ -108,6 +108,9 @@ class Colours(unittest.TestCase):
         for kind in drawn_kinds():
             row = cc.BASE_ROWS[cc.B[kind]]
             variants = [cc.VARIANT_PLAIN] + ([cc.VARIANT_CRACKED] if row["layer_a"] == cc.L["packed_earth"] else [])
+            if kind in ("tall_grass", "heath", "moss"):
+                variants.append(cc.VARIANT_WILD)
+                self.assertLessEqual(np.abs(np.asarray(row["tint"]) * cc.LUSH_TINT - 1.0).max(), cc.TINT_CAP_MOST)
             for variant in variants:
                 layer = cc.L["cracked_earth"] if variant == cc.VARIANT_CRACKED else row["layer_a"]
                 plain = to_srgb(cc.layer_colour(layer))

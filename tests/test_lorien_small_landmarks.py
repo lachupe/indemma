@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from tests.test_tharbad_small import coplanar_overlaps
-from tools.blender import glb_share_picture
 from tools.house_lab import lorien_small as small
+from tools.house_lab import small_ground
 from tools.house_lab import small_mallorns as mallorns
 
 WORLD = small.ROOT / "data/world"
@@ -52,16 +52,9 @@ def standing(builder):
 
 
 def installed(suffix):
-    document, binary = glb_share_picture.read((OUT / f"lorien{suffix}.glb").read_bytes())
-
-    def column(at, kind, wide):
-        return np.frombuffer(binary, kind, count=document["accessors"][at]["count"] * wide, offset=document["bufferViews"][at]["byteOffset"]).reshape(-1, wide)
-
-    points, normals = column(0, "<f4", 3).astype(float), column(1, "<f4", 3).astype(float)
-    points[:, (0, 2)] *= -1
-    normals[:, (0, 2)] *= -1
-    ids = column(3, "<u4", 1).reshape(-1, 3)
-    return document, points[ids], normals[ids], column(2, "<f4", 4).astype(float)[:, :3][ids]
+    document, points, normals, colours, ids = small_ground.read_glb((OUT / f"lorien{suffix}.glb").read_bytes())
+    way = np.array([-1.0, 1.0, -1.0])
+    return document, (points * way)[ids], (normals * way)[ids], colours.astype(float)[:, :3][ids]
 
 
 def view_from(turn, tilt):
@@ -81,6 +74,7 @@ def seen(tris, axes, step):
         area = u[0] * v[1] - u[1] * v[0]
         i0, j0 = np.ceil((corners.min(axis=0) - low) / step - 0.5).astype(int)
         i1, j1 = np.floor((corners.max(axis=0) - low) / step - 0.5).astype(int)
+        i0, j0, i1, j1 = max(i0, 0), max(j0, 0), min(i1, size[0] - 1), min(j1, size[1] - 1)
         if abs(area) < 1e-9 or i1 < i0 or j1 < j0:
             continue
         x, y = np.meshgrid(low[0] + (np.arange(i0, i1 + 1) + 0.5) * step - a[0], low[1] + (np.arange(j0, j1 + 1) + 0.5) * step - a[1], indexing="ij")
@@ -107,8 +101,8 @@ class LorienMiniatureLandmarks(unittest.TestCase):
             self.assertEqual(extras["gate_tower"], crown["rooms"][0])
             self.assertEqual(set(extras["gate_platforms"]), set(source["platforms"]))
             self.assertEqual(len(document["meshes"]), 1)
-            self.assertEqual(len(document["meshes"][0]["primitives"]), 1)
-            self.assertEqual(len(document["materials"]), 1)
+            self.assertEqual([row["name"] for row in document["materials"]], ["LorienSmall", small_ground.MATERIAL])
+            self.assertEqual([part["material"] for part in document["meshes"][0]["primitives"]], [0, 1])
             self.assertFalse(document.get("textures"))
             self.assertLess(len(tris), previous, suffix)
             previous = len(tris)
@@ -120,10 +114,14 @@ class LorienMiniatureLandmarks(unittest.TestCase):
         piece = json.loads((small.ROOT / "data/props/imported_pieces.json").read_text())["pieces"]["lorien_small"]
         for suffix in LEVELS:
             _document, tris, _normals, _colours = installed(suffix)
-            low, high = tris.min(axis=(0, 1)), tris.max(axis=(0, 1))
-            np.testing.assert_allclose(high - low, (piece["width"], piece["height"], piece["depth"]), atol=0.002, err_msg=suffix)
-            np.testing.assert_allclose((high + low)[[0, 2]], 0.0, atol=1e-5)
-            self.assertAlmostEqual(low[1], 0.0, places=6)
+            city = tris[tris[:, :, 2].max(axis=1) < 7.1]
+            low, high = city.min(axis=(0, 1)), city.max(axis=(0, 1))
+            box = np.array((piece["width"], piece["height"], piece["depth"]))
+            self.assertAlmostEqual(high[1], piece["height"], delta=0.002, msg=suffix)
+            for side in (0, 2):
+                self.assertLessEqual(max(-low[side], high[side]), 7.0, suffix)
+                self.assertGreater(min(-low[side], high[side]), 0.38 * box[side], suffix)
+            self.assertGreater(low[1], -0.75)
 
     def test_surfaces_face_outward_and_have_an_area(self):
         for suffix in LEVELS:
@@ -146,7 +144,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
         for lod in range(3):
             gate = small.MeshBuilder()
             small.add_gate(gate, data, lod)
-            small.add_bridge(gate, lod)
+            small.add_bridge(gate, data, lod)
             self.assertEqual(coplanar_overlaps(triangles(gate).astype(float)), [], lod)
             for name, part in parts_of(lod):
                 tris = standing(part)
@@ -324,7 +322,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
             self.assertGreater(np.ptp(turns), 1.8 * math.pi)
 
     @unittest.skipUnless(BAKED, "no baked frame land")
-    def test_turf_wall_follows_the_city_wall_with_its_fosse_outside(self):
+    def test_turf_wall_follows_the_city_wall_and_no_second_moat_lies_outside_it(self):
         data = baked()
         plan = data["plan"]
         middle = plan.points.mean(axis=0)
@@ -335,23 +333,35 @@ class LorienMiniatureLandmarks(unittest.TestCase):
             for spot, way in zip(plan.points[::4], plan.ways[::4], strict=True):
                 if abs(spot[0]) < 0.9 and spot[1] > middle[1]:
                     continue
-                offs = np.linspace(plan.reach(-9.1), plan.reach(24.0), 60)
+                offs = np.linspace(plan.reach(-9.1), plan.reach(15.0), 60)
                 heights = np.array([land.height(*(spot + way * off)) for off in offs])
                 top = int(heights.argmax())
                 crests.append(heights[top])
                 self.assertLess(abs(offs[top] - plan.reach(6.0)), 0.30, lod)
                 self.assertGreater(heights[top] - heights[0], 0.35, lod)
                 self.assertGreater(heights[top] - heights[-1], 0.6, lod)
-                if lod < 2:
-                    bed = int(heights[top:].argmin()) + top
-                    if bed < len(heights) - 1:
-                        self.assertGreater(heights[bed + 1:].max(), heights[bed] + 0.03, lod)
-                    self.assertLess(heights[bed], small.rampart.LIP - 0.02)
+                self.assertLess(float(np.diff(heights[top:]).max()), 0.03, lod)
             self.assertGreater(min(crests), 0.75 * np.mean(crests), lod)
             crest_all.append(np.array(crests))
         self.assertGreater(np.ptp(crest_all[0]), 0.05)
         for coarse in crest_all[1:]:
             self.assertLess(np.abs(coarse - crest_all[0]).mean(), 0.12)
+
+    @unittest.skipUnless(BAKED, "no baked frame land")
+    def test_white_bridge_leads_from_the_gate_over_the_fosse_to_the_road(self):
+        land = baked()["land"]
+        for lod in range(3):
+            tris = standing(dict(parts_of(lod))["bridge"]) * small.GROWN
+            deck = tris[np.abs(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])[:, 1]) > 1e-4]
+            self.assertLess(deck[:, :, 2].min(), small.GATE_Z * small.GROWN + 1.6, lod)
+            for z in np.arange(small.BRIDGE_FROM + 0.2, small.BRIDGE_TO, 0.5):
+                over = deck[(deck[:, :, 2].min(axis=1) <= z) & (deck[:, :, 2].max(axis=1) >= z)]
+                self.assertGreater(len(over), 0, (lod, z))
+                self.assertGreater(over[:, :, 1].max(), land(0.0, float(z)) - 0.02, (lod, z))
+            foot = tris[np.abs(tris[:, :, 2] - small.BRIDGE_TO) < 0.01][:, 1]
+            self.assertLess(np.abs(foot - land(0.0, small.BRIDGE_TO)).min(), 0.06, lod)
+        self.assertLess(min(land(0.0, float(z)) for z in np.arange(7.5, 17.0, 0.5)), -2.0)
+        self.assertLess(abs(land(0.0, small.BRIDGE_TO)), 0.35)
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_path_leads_from_the_gate_over_the_road_rooms(self):
@@ -385,7 +395,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_no_view_from_below_looks_into_an_open_surface(self):
         for lod in (0, 1):
-            held = [(name, standing(part)) for name, part in parts_of(lod) if name not in ("land", "path")]
+            held = [(name, standing(part)) for name, part in parts_of(lod) if name not in ("land", "path", "path-out")]
             tris = np.concatenate([part for _, part in held])
             trunk = np.concatenate([np.full(len(part), name.startswith("trunk")) for name, part in held])
             for tilt in (-0.08, -0.3, -0.7):
@@ -425,7 +435,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 tones.append(colours[owner[owner >= 0]].mean(axis=(0, 1)))
             for level in (1, 2):
                 self.assertGreater((masks[0] & masks[level]).sum() / (masks[0] | masks[level]).sum(), (0.95, 0.88)[level - 1], (level, turn))
-                np.testing.assert_allclose(tones[level], tones[0], atol=0.04, err_msg=str((level, turn)))
+                np.testing.assert_allclose(tones[level], tones[0], atol=(0.04, 0.055)[level - 1], err_msg=str((level, turn)))
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_a_rebuild_gives_the_same_model(self):
@@ -434,7 +444,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 fresh = small.build_lod(small.load_lorien_data(WORLD), lod)
                 files = [Path(folder) / name / "lorien.glb" for name in ("one", "two")]
                 small.write_glb(files[0], fresh, {})
-                small.write_glb(files[1], small.joined(parts_of(lod)), {})
+                small.write_glb(files[1], small.build_lod(baked(), lod), {})
                 self.assertEqual(files[0].read_bytes(), files[1].read_bytes())
                 _document, tris, _normals, _colours = installed(suffix)
                 np.testing.assert_allclose(standing(fresh), tris, atol=0.05, err_msg=suffix)

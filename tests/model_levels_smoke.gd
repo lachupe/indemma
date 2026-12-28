@@ -5,6 +5,7 @@ var failed: bool = false
 
 func run() -> void:
 	check_memo_entries()
+	check_shadow_levels()
 	check_once()
 	check_no_read_back()
 	check_mirrored()
@@ -49,6 +50,15 @@ func bare(triangles: int) -> ArrayMesh:
 
 func levelled(mesh: Mesh) -> bool:
 	return mesh is ArrayMesh and FarLevels.has_own(mesh, 0) and not FarLevels.heavy(mesh as ArrayMesh)
+
+func check_shadow_levels() -> void:
+	var source := sheet()
+	var shadow := sheet()
+	source.shadow_mesh = shadow
+	var rebuilt := ModelMeshes.leveled(source) as ArrayMesh
+	check(levelled(rebuilt) and not FarLevels.has_own(shadow, 0), "The generated surface has levels its original shadow proxy lacks")
+	check(rebuilt != null and rebuilt.shadow_mesh == null, "Shadows use the new surface and its matching index buffers")
+	check(is_same(source.shadow_mesh, shadow), "Generating levels keeps the original mesh and its shadow intact")
 
 func check_memo_entries() -> void:
 	var source: ArrayMesh = sheet()

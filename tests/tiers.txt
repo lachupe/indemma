@@ -916,6 +916,7 @@ knob_seat_smoke map
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
+scrub_levels_smoke fast
 heap_return_smoke fast
 profile_knowledge_invalid_smoke fast
 profile_pending_smoke fast
@@ -966,8 +967,10 @@ wood_crowns_smoke fast
 https_dialer_smoke fast
 built_room_readers_smoke fast
 wall_piece_rock_smoke fast
+town_ground_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+dwarven_hall_smoke fast
 way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast

@@ -155,6 +155,7 @@ const EDGE_OUT: float = 0.12
 const EDGE_GRAIN_SCALE: float = 7.0
 const EDGE_GRAIN_AMP: float = 0.35
 const CRACKED_TINT: Array[float] = [0.97, 0.96, 0.97]
+const LUSH_TINT: Array[float] = [0.76, 1.18, 0.8]
 const ACCENT_COUNTS: Dictionary = {"burned_house": [1, 1, 1], "burned_trees": [2, 3, 5], "charred_beams": [1, 2, 3], "debris": [1, 2, 3], "fallen_trees": [1, 3, 6], "ruined_barn": [1, 1, 1], "stumps": [1, 3, 6]}
 
 const BASE_TABLE: Array = [

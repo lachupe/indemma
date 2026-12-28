@@ -210,7 +210,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		_grouped = groups[1]
 		_ground_end = _offsets[count]
 	stage = READING
-	_task = FanOut.start(_read_at, count, "RoomFill.read")
+	_task = Workers.start_fan_out(_read_at, count, "RoomFill.read")
 	if PropPrefabs.on():
 		props_ahead = PropsAhead.new()
 		props_ahead.plan(catalogue, overlay)
@@ -252,7 +252,7 @@ func start_shells(store_of_shells: TileStore) -> void:
 				_shell_rows.append(cells[cell])
 	_shell_batches.resize(_shell_keys.size())
 	if not _shell_keys.is_empty():
-		_shell_task = FanOut.start(_read_shell, _shell_keys.size(), "RoomFill.shells")
+		_shell_task = Workers.start_fan_out(_read_shell, _shell_keys.size(), "RoomFill.shells")
 
 func _read_shell(index: int) -> void:
 	_shell_batches[index] = CaveShellMeshes.batches_of(shells, _shell_rows[index])
@@ -384,7 +384,7 @@ func _start_faces(catalogue: MapCatalogue) -> void:
 	var overlay: MapOverlay = _batch_overlay()
 	var floors: Dictionary[String, ArrayMesh] = _face_floors
 	var batch := Batch.new(ids, func(id: String) -> Dictionary: return faces_of(catalogue, overlay, id, floors[id]))
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
+	batch.group = Workers.start_fan_out(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
 	face_batch = batch
 
 func _floor_of(id: String) -> ArrayMesh:
@@ -509,7 +509,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	batch.group = Workers.start_fan_out(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
 	return batch
 
 func _facts_left() -> int:
@@ -909,7 +909,7 @@ func dressing_counts() -> Dictionary:
 	return {"made": dressings_made, "looks": looks_made, "shells": shells_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
 
 func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, first: int, end: int, key: Array, catalogue: MapCatalogue, for_fill: bool = false) -> void:
-	if first == end or catalogue == null:
+	if first == end or not is_instance_valid(catalogue):
 		return
 	var kit: String = key[0]
 	var dial: Dictionary = key[2]
@@ -930,7 +930,7 @@ func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt
 		var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
 		var dialled: bool = DressingSite.dialled(catalogue, id, dial, catalogue.layout.realised(id), BakedRooms.word(catalogue, id, "floor_terrain"))
 		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled)
-		if ready != null:
+		if is_instance_valid(ready):
 			made[row] = ready
 			instances += ready.prepare_rows(kit, DressingStore.appearance_at(geometry, index) if for_fill else [])
 	_lock.lock()

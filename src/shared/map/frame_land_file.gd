@@ -112,6 +112,19 @@ func cover_plane(frame: StringName) -> PackedByteArray:
 	var start := int(e.get("cover_offset", -1))
 	return body.slice(start, start + point_count(frame)) if start >= 0 else PackedByteArray()
 
+func slope_on(frame: StringName, shown: int) -> PackedByteArray:
+	var e := entry(frame)
+	var start := int(e.get("slope_offset", -1))
+	if start < 0:
+		return PackedByteArray()
+	var count := point_count(frame)
+	var slope := body.slice(start, start + count)
+	var levels := int(e["offset"]) + 5 * count
+	for k: int in slope.size():
+		if body.decode_s8(levels + k) > shown:
+			slope[k] = 0
+	return slope
+
 func height_at_index(frame: StringName, index: int) -> float:
 	var e: Dictionary = entry(frame)
 	return float(body.decode_s16(int(e["offset"]) + 2 * index)) / 100.0

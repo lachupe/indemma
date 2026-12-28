@@ -6,6 +6,7 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
+const TREE_SHELVES: StringName = &"tree_shelves"
 const GROUND_COVER: float = 0.4
 const GROUND_COVER_KINDS: Array[String] = ["grass", "grass_large", "reed", "stones", "scree", "slab_grass"]
 const ACCENT_INSET: float = 0.45
@@ -281,6 +282,10 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 		var point := Vector3(circle.x, 0.0, circle.y)
 		if not fits_floor(point, circle.z) or CaveRoomField.in_rock(room, point, circle.z):
 			return false
+		if spec.has(TREE_SHELVES):
+			for shelf: Rect2 in spec[TREE_SHELVES]:
+				if shelf.grow(circle.z).has_point(Vector2(point.x, point.z)):
+					return false
 		if off_stand and Vector2(point.x - area.stand.x, point.z - area.stand.z).length() < circle.z + NamedTrees.STAND_CLEAR:
 			return false
 		if not clear_lane(area, point, circle.z, lane_ok):

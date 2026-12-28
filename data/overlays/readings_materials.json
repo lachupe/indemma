@@ -15551,11 +15551,12 @@
   "mume:10880479": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Felak-Azan, 1 step away, pick-scarred rock: \"the wall still scarred by\"; built by dwarven (implied) \"picks striking stone\"",
+    "evidence": "reading (Y.21): walls hewn_rock (building) as Felak-Azan, 1 step away, pick-scarred rock: \"the wall still scarred by\"; floor rock (implied) a dwarven work room (data/vocab/dwarven_floor_words.json); built by dwarven (implied) \"picks striking stone\"",
     "family": "worked",
-    "floor_look": "common",
+    "floor": "rock",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "hewn_rock"
@@ -18732,7 +18733,7 @@
     "evidence": "reading (Y.21): walls marble (stated) marble: \"A marble hall, though its\"; floor marble (stated) ground marble: \"A marble hall, though its\"; built by dwarven (implied) \"many dwarves have already chosen\"; roof stone (desc, its own words)",
     "family": "worked",
     "floor": "marble",
-    "floor_look": "grand",
+    "floor_look": "homes",
     "how": {
      "culture": "implied",
      "floor": "stated",
@@ -19189,7 +19190,7 @@
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Dum Khazdul, 1 step away, grey stone: \"The grey stone walls continue\"; built by dwarven (implied) \"The people of Mahal are\"; worn (implied) \"as the long years pass\"; roof stone (building, the rooms of its building)",
     "family": "worked",
-    "floor_look": "common",
+    "floor_look": "homes",
     "how": {
      "culture": "implied",
      "roof": "building",
@@ -24614,7 +24615,7 @@
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Dum Khazdul, 1 step away, grey stone: \"The grey stone walls continue\"; built by dwarven (stated) \"entrances into simple homes\"; roof stone (building, the rooms of its building)",
     "family": "worked",
-    "floor_look": "common",
+    "floor_look": "homes",
     "how": {
      "culture": "stated",
      "roof": "building",
@@ -39730,7 +39731,7 @@
     "evidence": "reading (Y.21): walls hewn_rock (stated) living rock, marble pillars: \"built into the living\"; floor flagstones (building) as Gabil Felak, 3 steps away, ground flagstones: \"the floor is perfectly smooth\"; built by dwarven (stated) \"hundreds of Dwarven apartments\"; roof stone (desc, its own words)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "stated",
      "floor": "building",
@@ -45879,7 +45880,7 @@
     "evidence": "reading (Y.21): walls marble (stated) marble stone: \"mixed corridors of marble and stone\"; floor flagstones (building) as An Excavated Landing, 1 step away, ground stone: \"a smooth stony floor\"; built by dwarven (implied) \"digging the large halls\"; roof stone (desc, its own words)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "grand",
+    "floor_look": "homes",
     "how": {
      "culture": "implied",
      "floor": "building",
@@ -47937,7 +47938,7 @@
     "evidence": "reading (Y.21): walls hewn_rock (stated) living rock, marble pillars: \"built into the living\"; floor flagstones (building) as Gabil Felak, 3 steps away, ground flagstones: \"the floor is perfectly smooth\"; built by dwarven (stated) \"hundreds of Dwarven apartments\"; roof stone (desc, its own words)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "stated",
      "floor": "building",
@@ -59418,7 +59419,7 @@
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"remarkable workmanship\"; abandoned (implied) \"not used for the purpose\"; roof stone (stated, its reading)",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "implied",
      "roof": "stated",
@@ -65264,7 +65265,7 @@
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"its hallowed stone walls\"; built by dwarven (lore) \"src:MUME\"; roof stone (implied, its own words)",
     "family": "worked",
-    "floor_look": "ruby",
+    "floor_look": "common",
     "how": {
      "culture": "lore",
      "roof": "implied",
@@ -70424,7 +70425,7 @@
     "evidence": "reading (Y.21): walls dressed_stone (desc) \"from the stone walls\"; floor flagstones (building) as Felak Barazinkheled, 3 steps away, ground flagstones: \"The floor is smooth, polished\"; built by dwarven (lore) \"src:MUME\"; roof stone (implied, its own words)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "lore",
      "floor": "building",
@@ -74611,7 +74612,7 @@
     "evidence": "reading (Y.21): walls dressed_stone (building) as Felak Baruk, 2 steps away, \"from the stone walls\"; floor flagstones (building) as Felak Barazinkheled, 2 steps away, ground flagstones: \"The floor is smooth, polished\"; built by dwarven (stated) \"Dwarven lords and heros, their\"; roof stone (building, the rooms of its building)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "stated",
      "floor": "building",
@@ -75636,7 +75637,7 @@
     "evidence": "reading (Y.21): walls marble (building) as A Marble Hall, 2 steps away, marble: \"A marble hall, though its\"; floor marble (stated) ground marble: \"The polished marble glitters in\"; built by dwarven (stated) \"stone-laid dwarven tunnels\"; roof stone (desc, its own words)",
     "family": "worked",
     "floor": "marble",
-    "floor_look": "grand",
+    "floor_look": "homes",
     "how": {
      "culture": "stated",
      "floor": "stated",
@@ -90713,7 +90714,7 @@
     "evidence": "reading (Y.21): walls hewn_rock (stated) living rock, marble pillars: \"built into the living\"; floor flagstones (building) as Gabil Felak, 2 steps away, ground flagstones: \"the floor is perfectly smooth\"; built by dwarven (stated) \"hundreds of Dwarven apartments\"; roof stone (desc, its own words)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "stated",
      "floor": "building",
@@ -91323,7 +91324,7 @@
     "evidence": "reading (Y.21): walls hewn_rock (building) as Khazad-dum Barazinkheled, 1 step away, \"its hallowed stone walls\"; floor flagstones (building) as Felak Barazinkheled, 2 steps away, ground flagstones: \"The floor is smooth, polished\"; built by dwarven (lore) \"src:MUME\"; roof stone (building, the rooms of its building)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "lore",
      "floor": "building",
@@ -98493,7 +98494,7 @@
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Dum Khazdul, 2 steps away, grey stone: \"The grey stone walls continue\"; built by dwarven (implied) \"A small line of houses\"; roof stone (building, the rooms of its building)",
     "family": "worked",
-    "floor_look": "common",
+    "floor_look": "homes",
     "how": {
      "culture": "implied",
      "roof": "building",
@@ -100984,7 +100985,7 @@
     "evidence": "reading (Y.21): walls hewn_rock (building) as Khazad-dum Barazinkheled, 3 steps away, \"its hallowed stone walls\"; floor flagstones (building) as Felak Barazinkheled, 2 steps away, ground flagstones: \"The floor is smooth, polished\"; built by dwarven (stated) \"Dwarven lords and heros, their\"; roof stone (building, the rooms of its building)",
     "family": "worked",
     "floor": "flagstones",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "stated",
      "floor": "building",
@@ -105900,7 +105901,7 @@
     "evidence": "reading (Y.21): walls dressed_stone (building) as Dum Khazdul, 2 steps away, grey stone: \"The grey stone walls continue\"; floor marble (building) as Base of a Spiral Staircase, 3 steps away, marble risers, black onyx sconces: \"risers are paved with marble\"; built by dwarven (stated) \"Dwarven-homes dug into the walls\"",
     "family": "worked",
     "floor": "marble",
-    "floor_look": "common",
+    "floor_look": "homes",
     "how": {
      "culture": "stated",
      "floor": "building",
@@ -128443,7 +128444,6 @@
     "evidence": "reading (Y.21): walls hewn_rock (stated) pick-scarred rock: \"the wall still scarred by\"; floor rock (implied) ground rock: \"unfinished and unadorned\"; built by dwarven (stated) \"picks of Dwarven miners\"; worn (implied) \"unfinished and unadorned\"",
     "family": "worked",
     "floor": "rock",
-    "floor_look": "common",
     "how": {
      "culture": "stated",
      "floor": "implied",
@@ -130974,7 +130974,7 @@
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Dum Khazdul, 1 step away, living rock, marble pillars: \"built into the living\"; built by dwarven (stated) \"hundreds of Dwarven apartments\"; roof stone (desc, its own words)",
     "family": "worked",
-    "floor_look": "common",
+    "floor_look": "grand",
     "how": {
      "culture": "stated",
      "roof": "desc",

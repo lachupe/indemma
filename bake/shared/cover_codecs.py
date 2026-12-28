@@ -163,6 +163,7 @@ TINT_CAP_MOST = 0.32
 TINT_CAPS = {"dry_grass": 0.18, "clay": 0.15, "salt": 0.2, "chalk": 0.25, "ash": 0.25, "peat": 0.28, "loam": 0.2}
 # The cracked variant of bare earth draws the cracked earth picture a little greyed (its own ochre muted further, LAYER_CHROMA).
 CRACKED_TINT = (0.97, 0.96, 0.97)
+LUSH_TINT = (0.76, 1.18, 0.80)
 
 
 def _base_rows():
@@ -654,6 +655,8 @@ def kind_colour(kind, state="growing", variant=VARIANT_PLAIN, layer=None):
     if variant == VARIANT_CRACKED and la == L["packed_earth"]:
         la = L["cracked_earth"]
         tint = tint * np.asarray(CRACKED_TINT)
+    if variant == VARIANT_WILD and la in (L["grass_wild"], L["heath_moss"]):
+        tint = tint * np.asarray(LUSH_TINT)
     return layer_colour(la) * state_tint(tint, state)
 
 

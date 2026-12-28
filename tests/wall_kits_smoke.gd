@@ -59,6 +59,8 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"finish_blue_board": Vector3(4.2, 4.15, 1.28),
 	"finish_yellow_board": Vector3(4.2, 4.15, 1.28),
 	"finish_green_board": Vector3(4.2, 4.15, 1.28),
+	"finish_pale_wood": Vector3(4.2, 4.15, 1.28),
+	"finish_pale_wood_blind": Vector3(4.2, 4.15, 1.28),
 	"finish_hedge_board": Vector3(4.2, 4.15, 1.28),
 	"finish_ochre_board": Vector3(4.2, 4.15, 1.28),
 	"finish_grimy_board": Vector3(4.2, 4.15, 1.28),
@@ -458,6 +460,9 @@ func check_even_fronts() -> void:
 	for kit: String in ["rivendell_house", "rivendell_panel", "havens_house"]:
 		for piece: String in ["wall", "wall_half", "wall_detail", "gate", "corner"]:
 			var facts: Dictionary = {"path": WallKits.path_of(kit, piece), "own": [1.0, 1.0, 1.0]}
+			var material := drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], 0, facts)
+			var ashlar: bool = material.get_shader_parameter("detail_kind") == Palette.DETAIL_ASHLAR
+			check(ashlar == (kit == "rivendell_house" and piece.begins_with("wall")), "%s %s has the right stone finish" % [kit, piece])
 			var tints: Array = range(Palette.WALL_SHADES.size()).map(func(shade: int) -> Variant:
 				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
 			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
