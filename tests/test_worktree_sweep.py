@@ -1,12 +1,12 @@
 # guards: tools/worktree_sweep.py
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("tools/worktree_sweep.py", "tools/worktree_remove.py", "tools/records.py", "bake/__init__.py",

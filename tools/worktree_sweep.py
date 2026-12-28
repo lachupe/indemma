@@ -14,11 +14,11 @@ Each removal is a line "BRANCH SHA PATH" in .git/swept-worktrees.log: `git branc
 long as git still holds the commit (always when it is on main)."""
 import argparse
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools import records, worktree_remove  # noqa: E402
