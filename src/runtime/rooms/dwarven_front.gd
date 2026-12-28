@@ -7,6 +7,9 @@ const PIER := 2.4
 const COURSE := 0.8
 const BLOCK := Grid.SIZE / 6.0
 const OVER_ROOF := 0.08
+const BED := 0.02
+const PROUD := 0.05
+const JOINT := 0.03
 
 static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> void:
 	if not bool(plan.get("painted", false)):
@@ -45,7 +48,6 @@ static func height(plan: Dictionary, x: float, z: float) -> float:
 static func wall(tool: SurfaceTool, plan: Dictionary, side: int) -> void:
 	var half := Grid.SIZE * 0.5
 	var normal: Vector3 = RoomCeiling.NORMALS[side]
-	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
 	var edge := float(plan["edge"])
 	var skirts: Array = plan.get("skirts", [])
 	var skirt := float(skirts[posmod(side - int(plan["turn"]), 4)]) if not skirts.is_empty() else -1.0
@@ -56,10 +58,9 @@ static func wall(tool: SurfaceTool, plan: Dictionary, side: int) -> void:
 	if side % 2 == 0 and plan.get("hall", Rect2()).has_area():
 		top = edge + float(plan["rise"])
 	top += RoomCeiling.FACE_OVER
-	var bed := normal * (half + 0.02)
-	RoomCeiling.quad(tool, bed - along * half + Vector3.UP * bottom, bed + along * half + Vector3.UP * bottom,
-		bed + along * half + Vector3.UP * top, bed - along * half + Vector3.UP * top, normal, Color(0.55, 0.55, 0.55),
-		RoomCeiling.swatch(str(plan["family"])))
+	var reach := half + PROUD
+	var uv := RoomCeiling.swatch(str(plan["family"]))
+	flat(tool, normal, BED + half, Vector2(-reach, reach), Vector2(bottom, top), 0.55, uv)
 	var courses := maxi(1, roundi((top - bottom) / COURSE))
 	var tall := (top - bottom) / courses
 	for course: int in courses:
@@ -73,8 +74,15 @@ static func wall(tool: SurfaceTool, plan: Dictionary, side: int) -> void:
 			if high - low < 0.1:
 				continue
 			var shade := 0.84 + 0.18 * (RoomCeiling.lattice(side + 1, course, index) * 0.5 + 0.5)
-			var centre := normal * (half + 0.09) + along * (low + high) * 0.5 + Vector3.UP * (bottom + tall * (course + 0.5))
-			DwarvenHall.block(tool, centre, along * (high - low - 0.06) + normal.abs() * 0.12 + Vector3.UP * (tall - 0.06), shade)
+			var across := Vector2(-reach if low < -half + 0.1 else low + JOINT, reach if high > half - 0.1 else high - JOINT)
+			var rise := Vector2(bottom + tall * course + JOINT, bottom + tall * (course + 1) - JOINT)
+			flat(tool, normal, reach, across, rise, shade, uv)
+
+static func flat(tool: SurfaceTool, normal: Vector3, out: float, across: Vector2, rise: Vector2, shade: float, uv: Vector2) -> void:
+	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
+	var bed := normal * out
+	RoomCeiling.quad(tool, bed + along * across.x + Vector3.UP * rise.x, bed + along * across.y + Vector3.UP * rise.x,
+		bed + along * across.y + Vector3.UP * rise.y, bed + along * across.x + Vector3.UP * rise.y, normal, Color(shade, shade, shade), uv)
 
 static func roof(tool: SurfaceTool, plan: Dictionary) -> void:
 	var half := Grid.SIZE * 0.5
