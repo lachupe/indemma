@@ -62,14 +62,16 @@ class Geometry:
 		return result
 
 static func levels(basename: String, source: Mesh, entry: Dictionary) -> Dictionary:
-	if not is_field_source(basename):
-		return {}
 	if source == null:
 		return {}
-	var frame: AABB = source.get_aabb()
+	return levels_in(basename, source.get_aabb(), entry)
+
+static func levels_in(basename: String, frame: AABB, entry: Dictionary, seed_name: String = "") -> Dictionary:
+	if not is_field_source(basename):
+		return {}
 	if frame.size.x <= 0.00001 or frame.size.y <= 0.00001 or frame.size.z <= 0.00001:
 		return {}
-	var seed: int = _seed_of(basename)
+	var seed: int = _seed_of(basename if seed_name.is_empty() else seed_name)
 	var material: StandardMaterial3D = entry[MATERIAL] as StandardMaterial3D if entry.has(MATERIAL) else material_of(entry)
 	var dry: bool = _dry(entry)
 	var leaf: Color = leaf_colour(entry)
