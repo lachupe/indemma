@@ -185,3 +185,7 @@ Bake: the cave shell's rock closes 100838 east, 112397 east and the ways up of 1
 ## Landed (2026-12-28)
 
 fix/1909-rest-1228 @ 3f25bb5136 is on main since 6a2070b584 (package nb4d). Superseded branches and probes are kept in bugfix-1226/1909-all-branches.bundle. Left: see the review's remaining list.
+
+## Pictures on main 6a2070b584 (2026-12-28)
+
+bugfix-1226/exit-pics, 13:00 clear: 34357 w, 13671 w, 2976 s, 18381 s, 66718 n, 37370 n, 112397 s show the day's sky; 13671 w at 23:00 in rain shows night and rain. 34357 east (the reviewer's doubt) shows no sky: the stair's vault closes it. 66718 n climbs, so sky without the plain, by the rule. 18381 s: a hairline of sky between the way's frame and the shell on the right.
