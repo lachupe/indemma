@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "the torch of 2300 hangs beside the east way, not in it"}
 topic_plan: "self"
 fast_check: "hung_ways_smoke"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2206-torch-in-way-1228"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2206-torch-in-way-1228", "started": "2026-12-28T18:31:17Z"}
 ---
 
 # FIX.2206 — Room 2300: a wall torch stands in the mouth of the east way
