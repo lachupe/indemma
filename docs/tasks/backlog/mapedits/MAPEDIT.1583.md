@@ -101,7 +101,8 @@ _Read at intake on 2026-12-28 from the player's picture of the view (Codex); the
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Seen from 84 looking west, the painted hall ends in a finished outside face with its opening; no bare vault slab, no sky painting outside. The park stays open to the sky.
+- The pond at 84 shows water under the carp.
 
 ## Processing and acceptance
 

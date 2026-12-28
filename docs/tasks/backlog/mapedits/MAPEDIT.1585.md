@@ -101,7 +101,8 @@ _Read at intake on 2026-12-28 from the player's picture of the view (Codex); the
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The west doorway of 69 has an angular dwarven surround that fills the cut, without black corners, from 69 and from 68.
+- Other dwarven doorways with the same round arch are counted; a fault of the rule is cured in the rule.
 
 ## Processing and acceptance
 

@@ -101,7 +101,8 @@ _Read at intake on 2026-12-28 from the player's picture of the view (Codex); the
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The thin rack with green cones is gone from 76; leaves hang from a better rack, and the floor stays clear.
+- The hover label names the thing pointed at, not "Bunk".
 
 ## Processing and acceptance
 
