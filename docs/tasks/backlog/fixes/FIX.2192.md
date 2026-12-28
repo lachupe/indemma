@@ -6,11 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "The ground runs up to the palisade"}
-topic_plan: "self"
-fast_check: "Count of paved strips beside palisades"
-deep_check: "View of 112256"
 track: "Hardening"
+verification: {"scenario": "no paved strip along the palisade of the Orkish Outpost"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2192 — Orkish Outpost 112256: a pale paved strip lies along the inside of the palisade on forest ground
