@@ -29,6 +29,7 @@ uniform vec3 half_size = vec3(0.5);
 uniform vec3 facing = vec3(0.0, 0.0, -1.0);
 uniform float half_width = 1.3;
 uniform float spring = 2.0;
+uniform float lift = 0.0;
 
 varying vec3 at;
 
@@ -48,6 +49,13 @@ float opening_path(float up, float side, float vanish, vec2 p) {
 
 void vertex() {
 	at = VERTEX;
+	if (lift > 0.0) {
+		vec3 eye = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		float off = dot(NORMAL, VERTEX - eye);
+		if (off < -lift) {
+			VERTEX = eye + (VERTEX - eye) * (1.0 + lift / off);
+		}
+	}
 }
 
 void fragment() {

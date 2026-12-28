@@ -20,7 +20,7 @@ static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	for opening: Vector3 in step.get("blind", [] as Array[Vector3]):
 		if view.piece_span == Vector2.ZERO or absf(opening.x) <= Grid.SIZE * 0.5:
 			var held: Node3D = RoomGroundFrame.ground_side(view, surface, side)
-			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step))
+			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step), blind_lift(step))
 			if blind_rise(step) > 0.0:
 				hang_on_room(view, held, dark)
 			else:
@@ -40,6 +40,9 @@ static func blind_rise(step: Dictionary) -> float:
 static func blind_back(step: Dictionary) -> float:
 	return maxf(BLIND_BACK, float(step.get("blind_back", 0.0)))
 
+static func blind_lift(step: Dictionary) -> float:
+	return blind_back(step) + BLIND_OVER if bool(step.get("blind_over", false)) else 0.0
+
 static func blind_into(normal: Vector3, rise: float) -> Vector3:
 	return -normal if rise < 0.0 else normal
 
@@ -53,7 +56,7 @@ static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: f
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
-static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK) -> MeshInstance3D:
+static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0) -> MeshInstance3D:
 	var box: AABB = blind_box(normal, plane, opening, rise, back)
 	var mesh := BoxMesh.new()
 	mesh.size = box.size
@@ -63,7 +66,9 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	node.set_meta(BLIND, into)
 	node.mesh = mesh
 	node.position = box.get_center()
-	node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint)
+	node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint, lift)
+	if lift > 0.0:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	SightLand.mark(node)
 	DrawReach.none(node)
 	return node
@@ -854,6 +859,8 @@ const BLIND: StringName = &"blind_dark"
 const BLIND_BACK: float = 0.35
 
 const BLIND_THICK: float = 0.2
+
+const BLIND_OVER: float = 0.02
 
 const BLIND_MARGIN: float = 0.6
 

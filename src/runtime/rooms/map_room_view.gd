@@ -841,6 +841,7 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	var bare := func(opening: Vector3) -> bool: return not room_beside(catalogue, id, side, opening.z)
 	step["openings"] = openings.filter(bare)
 	step["blind"] = blind.filter(bare)
+	step["blind_over"] = true
 	return step
 
 static func shell_ends_open(catalogue: MapCatalogue, id: String, side: int, far: String) -> bool:

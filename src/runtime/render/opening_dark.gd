@@ -21,10 +21,10 @@ const SHAFT: int = 4
 
 ## The dark of a volume set behind its opening (a box, a half sphere, a cylinder): its rim fits the mesh's own bounds across `facing`,
 ## the axis of the mesh the opening looks along (the mesh's own, before the piece's transform turns or scales it).
-static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK) -> ShaderMaterial:
+static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK, lift: float = 0.0) -> ShaderMaterial:
 	var bounds: AABB = mesh.get_aabb()
 	return made({"tint": Color(tint, 1.0), "shape": VOLUME,
-		"centre": snapped_vector(bounds.get_center()), "half_size": snapped_vector(bounds.size * 0.5), "facing": facing.abs()})
+		"centre": snapped_vector(bounds.get_center()), "half_size": snapped_vector(bounds.size * 0.5), "facing": facing.abs(), "lift": lift})
 
 ## The dark of an arch-shaped panel (MouthFrame.dark()): straight sides to `spring`, a round crown of half width `half_width`.
 static func arch(half_width: float, spring: float, tint: Color = ROCK) -> ShaderMaterial:
