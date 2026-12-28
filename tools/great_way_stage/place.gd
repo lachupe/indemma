@@ -10,6 +10,8 @@ class Built extends RefCounted:
 	var data: Dictionary
 	var ways: Dictionary[String, GreatWay.Way] = {}
 	var stone := GreatWay.Sheet.new()
+	var paving := GreatWay.Sheet.new()
+	var dressed := GreatWay.Sheet.new()
 	var props := SurfaceTool.new()
 	var prop_count := 0
 	var own_count := 0
@@ -31,7 +33,7 @@ class Built extends RefCounted:
 		return Vector3(values[0], 0.0, -values[1])
 
 	func triangles() -> int:
-		var total := stone.count() + prop_count + own_count
+		var total := stone.count() + paving.count() + dressed.count() + prop_count + own_count
 		for way: GreatWay.Way in ways.values():
 			total += way.triangles()
 		return total
@@ -43,6 +45,9 @@ class Built extends RefCounted:
 		var made := GpuReadback.made(tool)
 		prop_count += GreatWay.Way.triangles_of(made)
 		props.append_from(made, 0, Transform3D.IDENTITY)
+
+	func look() -> GreatWay.Style:
+		return GreatWay.Style.from_data(TypedRead.dict(data, "stone"))
 
 	func add_instance(mesh: Mesh, material: Material = null) -> void:
 		var instance := MeshInstance3D.new()
@@ -74,10 +79,16 @@ static func build(data: Dictionary, versions: Dictionary) -> Built:
 			built.add_instance(mesh)
 		if way.style.stepped and way.style.trim == "grand":
 			_cut_steps(built, way)
+	var look := built.look()
 	if built.stone.count() > 0:
-		built.add_instance(built.stone.mesh())
+		built.add_instance(built.stone.mesh(look.wall_material()))
+	if built.paving.count() > 0:
+		built.add_instance(built.paving.mesh(look.floor_material()))
+	if built.dressed.count() > 0:
+		var dressing := look.colour
+		built.add_instance(built.dressed.mesh(Palette.shade(null, dressing, 0.0, 0.0, Palette.DETAIL_MASONRY)))
 	if built.prop_count > 0:
-		built.add_instance(GpuReadback.made(built.props), DwarvenHall.stone())
+		built.add_instance(GpuReadback.made(built.props), look.wall_material())
 	return built
 
 
@@ -154,10 +165,9 @@ static func _floors(built: Built) -> void:
 					var n := lerpf(rect[2], rect[3], float(seat.y) / long)
 					var worked := _worn(worn, x, n)
 					corners.append(Vector3(x, rect[4] - depth * worked, -n))
-					tones.append(0.94 + 0.3 * worked)
-				var slab := 0.04 * fposmod(sin(float(i / 2) * 12.9 + float(j / 2) * 78.2) * 437.5, 1.0)
-				built.stone.triangle(corners[0], corners[1], corners[2], Vector3.UP, Vector3(tones[0] - slab, tones[1] - slab, tones[2] - slab))
-				built.stone.triangle(corners[0], corners[2], corners[3], Vector3.UP, Vector3(tones[0] - slab, tones[2] - slab, tones[3] - slab))
+					tones.append(1.0 + 0.3 * worked)
+				built.paving.triangle(corners[0], corners[1], corners[2], Vector3.UP, Vector3(tones[0], tones[1], tones[2]))
+				built.paving.triangle(corners[0], corners[2], corners[3], Vector3.UP, Vector3(tones[0], tones[2], tones[3]))
 
 
 static func _block(built: Built, centre: Vector3, size: Vector3, shade: float) -> void:
@@ -216,7 +226,7 @@ static func _blocks(built: Built) -> void:
 		for i: int in range(0, order.size(), 3):
 			coloured.triangle(points[order[i]], points[order[i + 1]], points[order[i + 2]], normals[order[i]], Vector3.ONE, GreatWay.GILT)
 		built.own_count += coloured.count()
-		built.add_instance(coloured.mesh())
+		built.add_instance(coloured.mesh(DwarvenHall.stone()))
 	for entry: Variant in TypedRead.arr(built.data, "ornaments"):
 		var ornament := TypedRead.dict_of(entry)
 		var tool := SurfaceTool.new()
@@ -296,7 +306,7 @@ static func _cut_steps(built: Built, way: GreatWay.Way) -> void:
 			laid += GreatWay.Way.triangles_of(made)
 	if laid > 0:
 		built.own_count += laid
-		built.add_instance(GpuReadback.made(treads), DwarvenHall.stone())
+		built.add_instance(GpuReadback.made(treads), way.style.floor_material())
 
 
 static func _helix(built: Built) -> void:
@@ -340,6 +350,27 @@ static func _shaft(built: Built, sections: Array[GreatWay.Section]) -> void:
 	for i: int in cracks:
 		var section := sections[floori(fposmod(sin(i * 31.7) * 917.3, 1.0) * sections.size())]
 		var angle := atan2(-section.centre.z, section.centre.x) + i * 0.013
-		var tall := 1.6 + 3.5 * fposmod(sin(i * 7.9) * 331.1, 1.0)
+		var tall := 0.8 + 3.7 * fposmod(sin(i * 7.9) * 331.1, 1.0)
 		var foot := section.centre.y - 1.5 + 4.0 * fposmod(sin(i * 3.3) * 129.7, 1.0)
-		GreatWay.crack(built.stone, Vector3.ZERO, radius, angle, foot, tall, 0.04 + 0.08 * fposmod(sin(i * 5.1) * 71.3, 1.0))
+		GreatWay.crack(built.stone, Vector3.ZERO, radius, angle, foot, tall, 0.012 + 0.038 * fposmod(sin(i * 5.1) * 71.3, 1.0))
+	_dado(built, sections, radius - 0.015, TypedRead.num(shaft, "dado", 0.0), low, high, TypedRead.num(shaft, "fade", 24.0))
+
+
+static func _dado(built: Built, sections: Array[GreatWay.Section], radius: float, height: float, low: float, high: float, fade: float) -> void:
+	if height <= 0.0:
+		return
+	for i: int in sections.size() - 1:
+		if fposmod(sin(float(i / 9) * 23.7) * 611.9, 1.0) < 0.4:
+			continue
+		var corners: Array[Vector3] = []
+		for section: GreatWay.Section in [sections[i], sections[i + 1]]:
+			var spot := Vector3(section.centre.x, 0.0, section.centre.z).normalized() * radius + Vector3.UP * section.centre.y
+			corners.append(spot + Vector3.DOWN * 0.3)
+			corners.append(spot + Vector3.UP * height)
+		var y := sections[i].centre.y
+		var tone := 0.85 * minf(smoothstep(0.0, fade, y - low), smoothstep(0.0, fade, high - y))
+		built.dressed.quad(corners[0], corners[1], corners[3], corners[2], -Vector3(corners[0].x, 0.0, corners[0].z), tone)
+		var back0 := Vector3(corners[1].x, 0.0, corners[1].z).normalized() * (radius + 0.4)
+		var back1 := Vector3(corners[3].x, 0.0, corners[3].z).normalized() * (radius + 0.4)
+		built.dressed.quad(corners[1], Vector3(back0.x, corners[1].y, back0.z), Vector3(back1.x, corners[3].y, back1.z), corners[3],
+			Vector3.UP, tone)

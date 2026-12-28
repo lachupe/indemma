@@ -7,6 +7,8 @@ const SKIRT := 0.4
 const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
 const WEAR_OUT := 1.5
+const TONE_STEP := 2.0
+const GRAINS: Dictionary[String, int] = {"rock": Palette.DETAIL_ROCK, "masonry": Palette.DETAIL_MASONRY, "paving": Palette.DETAIL_PAVING}
 
 
 class Section extends RefCounted:
@@ -71,23 +73,26 @@ class Sheet extends RefCounted:
 	func _init() -> void:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 
-	func triangle(a: Vector3, b: Vector3, c: Vector3, toward: Vector3, tones: Vector3, colour: Color = Color.WHITE) -> void:
+	func triangle(a: Vector3, b: Vector3, c: Vector3, toward: Vector3, tones: Vector3, colour: Color = Color.WHITE,
+			leans: PackedVector3Array = PackedVector3Array()) -> void:
 		var normal := (c - a).cross(b - a)
 		if normal.length_squared() < 1e-10:
 			return
 		var second := b
 		var third := c
 		var shades := tones
+		var order := Vector3i(0, 1, 2)
 		if normal.dot(toward) < 0.0:
 			second = c
 			third = b
 			shades = Vector3(tones.x, tones.z, tones.y)
+			order = Vector3i(0, 2, 1)
 			normal = -normal
 		normal = normal.normalized()
 		var corners: Array[Vector3] = [a, second, third]
 		for i: int in 3:
 			tool.set_color(Color(colour.r * shades[i], colour.g * shades[i], colour.b * shades[i]))
-			tool.set_normal(normal)
+			tool.set_normal(normal if leans.is_empty() else normal.lerp(leans[order[i]], 0.65).normalized())
 			tool.set_uv(Vector2.ZERO)
 			tool.add_vertex(corners[i])
 			points.append(corners[i])
@@ -104,9 +109,9 @@ class Sheet extends RefCounted:
 	func count() -> int:
 		return normals.size()
 
-	func mesh() -> ArrayMesh:
+	func mesh(material: Material) -> ArrayMesh:
 		var made := GpuReadback.made(tool)
-		made.surface_set_material(0, DwarvenHall.stone())
+		made.surface_set_material(0, material)
 		return made
 
 
@@ -133,6 +138,15 @@ class Style extends RefCounted:
 	var floored := true
 	var tone := 1.0
 	var least_clear := 2.6
+	var wall_grain := "masonry"
+	var floor_grain := "paving"
+	var colour := Color(0.42, 0.43, 0.46)
+	var dim_from := 0.0
+	var dim_to := 0.0
+	var dim := 1.0
+	var courses := 0.0
+	var lip := 0.0
+	var grips := 0.0
 
 	static func from_data(data: Dictionary) -> Style:
 		var made := Style.new()
@@ -159,7 +173,28 @@ class Style extends RefCounted:
 		made.floored = TypedRead.flag(data, "floored", true)
 		made.tone = TypedRead.num(data, "tone", 1.0)
 		made.least_clear = TypedRead.num(data, "least_clear", 2.6)
+		var mean := made.trim == "mean"
+		made.wall_grain = TypedRead.text(data, "wall_grain", "rock" if mean else "masonry")
+		made.floor_grain = TypedRead.text(data, "floor_grain", "rock" if mean else "paving")
+		if mean:
+			made.colour = Color(0.3, 0.31, 0.34)
+		if data.has("colour"):
+			var parts: Array[float] = []
+			parts.assign(TypedRead.arr(data, "colour"))
+			made.colour = Color(parts[0], parts[1], parts[2])
+		made.dim_from = TypedRead.num(data, "dim_from", 0.0)
+		made.dim_to = TypedRead.num(data, "dim_to", 0.0)
+		made.dim = TypedRead.num(data, "dim", 1.0)
+		made.courses = TypedRead.num(data, "courses", 0.0)
+		made.lip = TypedRead.num(data, "lip", 0.0)
+		made.grips = TypedRead.num(data, "grips", 0.0)
 		return made
+
+	func wall_material() -> ShaderMaterial:
+		return Palette.shade(null, colour, 0.0, 0.0, GRAINS[wall_grain])
+
+	func floor_material() -> ShaderMaterial:
+		return Palette.shade(null, colour, 0.0, 0.0, GRAINS[floor_grain])
 
 	func closed() -> bool:
 		return minus == "wall" and plus == "wall"
@@ -222,6 +257,8 @@ class Way extends RefCounted:
 
 	func shade_at(s: float) -> float:
 		var shade := style.tone
+		if style.dim_to > style.dim_from:
+			shade *= lerpf(1.0, style.dim, smoothstep(style.dim_from, style.dim_to, s))
 		if style.fade_start > 0.0:
 			shade *= smoothstep(0.0, style.fade_start, s)
 		if style.fade_end > 0.0:
@@ -252,6 +289,12 @@ class Way extends RefCounted:
 		if style.trim == "grand":
 			_lay_kerbs()
 			_lay_newels()
+		if style.courses > 0.0:
+			_lay_courses()
+		if style.lip > 0.0:
+			_lay_lip()
+		if style.grips > 0.0:
+			_lay_grips()
 		if style.ribs > 0.0:
 			var station := style.rib_from
 			while station < length - 1.0:
@@ -334,9 +377,11 @@ class Way extends RefCounted:
 			var u := lerpf(-1.0, 1.0, float(g) / WEAR_STRIPS)
 			var v := lerpf(-1.0, 1.0, float(g + 1) / WEAR_STRIPS)
 			var mid := (u + v) * 0.5
-			var path := tone * (1.0 + 0.2 * exp(-mid * mid * 4.0))
+			var worn := 0.2 * exp(-mid * mid * 4.0)
+			var path0 := tone * (1.0 + worn * clampf(minf(s0, length - s0) / 6.0, 0.0, 1.0))
+			var path1 := tone * (1.0 + worn * clampf(minf(s1, length - s1) / 6.0, 0.0, 1.0))
 			floor_sheet.strip(floor_point(first, s0, u, y0), floor_point(first, s0, v, y0), floor_point(second, s1, v, y1),
-				floor_point(second, s1, u, y1), toward, path * shade_at(s0), path * shade_at(s1))
+				floor_point(second, s1, u, y1), toward, path0 * shade_at(s0), path1 * shade_at(s1))
 		if style.slab > 0.0 and s1 - s0 > 1e-4:
 			for hand: float in [-1.0, 1.0]:
 				if (style.minus if hand < 0.0 else style.plus) == "wall":
@@ -382,6 +427,8 @@ class Way extends RefCounted:
 				found.append(along[i])
 		var extra := knots.duplicate()
 		extra.append(cut)
+		for j: int in floori(length / TONE_STEP):
+			extra.append(TONE_STEP * (j + 1))
 		for s: float in extra:
 			if s < cut - 1e-4:
 				continue
@@ -468,25 +515,34 @@ class Way extends RefCounted:
 			var s1 := knots[k + 1]
 			if s0 < style.apron:
 				continue
-			var first := at(s0)
-			var second := at(s1, false) if s1 - s0 > 1e-4 else first
-			for hand: float in [-1.0, 1.0]:
-				if (style.minus if hand < 0.0 else style.plus) != "wall":
-					continue
-				var outer0 := Vector3(first.centre.x, levels[k], first.centre.z) + first.side * hand * first.hw
-				var outer1 := Vector3(second.centre.x, levels[k + 1], second.centre.z) + second.side * hand * second.hw
-				var inner0 := outer0 - first.side * hand * 0.45
-				var inner1 := outer1 - second.side * hand * 0.45
-				var up := Vector3.UP * 0.2
-				var shade := shade_at(s0)
-				if s1 - s0 < 1e-4:
-					trim.quad(inner0 + up, outer0 + up, outer1 + up, inner1 + up, -first.ahead() * signf(levels[k + 1] - levels[k]), shade)
-					continue
-				trim.quad(inner0 + up, outer0 + up, outer1 + up, inner1 + up, Vector3.UP, 1.15 * shade)
-				trim.quad(inner0, inner0 + up, inner1 + up, inner1, -first.side * hand, 0.95 * shade)
-				var lift := up + Vector3.UP * 0.006
-				trim.quad(inner0 + lift, inner0 + lift + first.side * hand * 0.07, inner1 + lift + second.side * hand * 0.07, inner1 + lift,
-					Vector3.UP, shade, GILT)
+			if s1 - s0 < 1e-4:
+				_kerb(s0, s1, levels[k], levels[k + 1])
+				continue
+			var parts := maxi(1, ceili((s1 - s0) / TONE_STEP))
+			for j: int in parts:
+				_kerb(lerpf(s0, s1, float(j) / parts), lerpf(s0, s1, float(j + 1) / parts),
+					lerpf(levels[k], levels[k + 1], float(j) / parts), lerpf(levels[k], levels[k + 1], float(j + 1) / parts))
+
+	func _kerb(s0: float, s1: float, y0: float, y1: float) -> void:
+		var first := at(s0)
+		var second := at(s1, false) if s1 - s0 > 1e-4 else first
+		for hand: float in [-1.0, 1.0]:
+			if (style.minus if hand < 0.0 else style.plus) != "wall":
+				continue
+			var outer0 := Vector3(first.centre.x, y0, first.centre.z) + first.side * hand * first.hw
+			var outer1 := Vector3(second.centre.x, y1, second.centre.z) + second.side * hand * second.hw
+			var inner0 := outer0 - first.side * hand * 0.45
+			var inner1 := outer1 - second.side * hand * 0.45
+			var up := Vector3.UP * 0.2
+			var shade := shade_at(s0)
+			if s1 - s0 < 1e-4:
+				trim.quad(inner0 + up, outer0 + up, outer1 + up, inner1 + up, -first.ahead() * signf(y1 - y0), shade)
+				continue
+			trim.quad(inner0 + up, outer0 + up, outer1 + up, inner1 + up, Vector3.UP, 1.15 * shade)
+			trim.quad(inner0, inner0 + up, inner1 + up, inner1, -first.side * hand, 0.95 * shade)
+			var lift := up + Vector3.UP * 0.006
+			trim.quad(inner0 + lift, inner0 + lift + first.side * hand * 0.07, inner1 + lift + second.side * hand * 0.07, inner1 + lift,
+				Vector3.UP, shade, GILT)
 
 	func _lay_newels() -> void:
 		for flight: Flight in flights:
@@ -494,14 +550,85 @@ class Way extends RefCounted:
 				if end.x < 0.0 or end.x > length:
 					continue
 				var section := at(end.x)
+				var ahead := section.ahead()
 				for hand: float in [-1.0, 1.0]:
 					if (style.minus if hand < 0.0 else style.plus) != "wall":
 						continue
-					var foot := Vector3(section.centre.x, end.y, section.centre.z) + section.side * hand * (section.hw - 0.24)
+					var seat := end.y + (0.2 if end.x >= style.apron else 0.0)
+					var foot := Vector3(section.centre.x, seat, section.centre.z) + section.side * hand * (section.hw - 0.24)
 					var tool := SurfaceTool.new()
 					tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-					DwarvenHall.support(tool, foot, 1.25, 0.42, 0.42, false)
-					_prop(tool)
+					DwarvenHall.support(tool, Vector3.ZERO, 1.25, 0.42, 0.42, false)
+					_prop(tool, shade_at(end.x), Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
+
+	func _lay_courses() -> void:
+		var top := sections[0].centre.y + 1.2
+		var parts := ceili(length - style.apron)
+		for j: int in parts:
+			var a := lerpf(style.apron, length, float(j) / parts)
+			var b := lerpf(style.apron, length, float(j + 1) / parts)
+			var first := at(a)
+			var second := at(b, false)
+			var floor0 := floor_at(a)
+			var floor1 := floor_at(b)
+			var y := top
+			while y >= minf(floor0, floor1) + 0.3:
+				if y >= maxf(floor0, floor1) + 0.3 and y < minf(floor0 + first.s, floor1 + second.s) - 0.2:
+					for hand: float in [-1.0, 1.0]:
+						if (style.minus if hand < 0.0 else style.plus) == "wall":
+							_course(first, second, hand, y, Vector2(shade_at(a), shade_at(b)))
+				y -= style.courses
+
+	func _course(first: Section, second: Section, hand: float, y: float, shade: Vector2) -> void:
+		var wall0 := Vector3(first.centre.x, y, first.centre.z) + first.side * hand * first.hw
+		var wall1 := Vector3(second.centre.x, y, second.centre.z) + second.side * hand * second.hw
+		var front0 := wall0 - first.side * hand * 0.12
+		var front1 := wall1 - second.side * hand * 0.12
+		var up := Vector3.UP * 0.09
+		trim.strip(front0 - up, front0 + up, front1 + up, front1 - up, -first.side * hand, 1.3 * shade.x, 1.3 * shade.y)
+		trim.strip(front0 + up, wall0 + up, wall1 + up, front1 + up, Vector3.UP, 1.45 * shade.x, 1.45 * shade.y)
+		trim.strip(front0 - up, wall0 - up, wall1 - up, front1 - up, Vector3.DOWN, 0.5 * shade.x, 0.5 * shade.y)
+
+	func _lay_lip() -> void:
+		var a := style.lip - 0.45
+		var b := style.lip
+		var first := at(a)
+		var second := at(b, false)
+		var lift := Vector3.UP * 0.012
+		for g: int in WEAR_STRIPS:
+			var u := lerpf(-1.0, 1.0, float(g) / WEAR_STRIPS)
+			var v := lerpf(-1.0, 1.0, float(g + 1) / WEAR_STRIPS)
+			trim.quad(floor_point(first, a, u, floor_at(a)) + lift, floor_point(first, a, v, floor_at(a)) + lift,
+				floor_point(second, b, v, floor_at(b)) + lift, floor_point(second, b, u, floor_at(b)) + lift, Vector3.UP, 1.5 * shade_at(b))
+
+	func _lay_grips() -> void:
+		var s := style.grips
+		while s < length - 1.0:
+			if floor_at(s + 0.2) - floor_at(s - 0.2) > 0.01:
+				_grip(s - 0.11, s + 0.11)
+			s += style.grips
+
+	func _grip(a: float, b: float) -> void:
+		var first := at(a)
+		var second := at(b, false)
+		var reach := maxf(0.2, (first.hw - 0.55) / first.hw)
+		var up := Vector3.UP * 0.07
+		var down := Vector3.UP * -0.03
+		var shade := shade_at(a)
+		for g: int in WEAR_STRIPS:
+			var u := lerpf(-reach, reach, float(g) / WEAR_STRIPS)
+			var v := lerpf(-reach, reach, float(g + 1) / WEAR_STRIPS)
+			var p := floor_point(first, a, u, floor_at(a))
+			var q := floor_point(first, a, v, floor_at(a))
+			var r := floor_point(second, b, v, floor_at(b))
+			var t := floor_point(second, b, u, floor_at(b))
+			trim.quad(p + up, q + up, r + up, t + up, Vector3.UP, 1.25 * shade)
+			trim.quad(p + down, q + down, q + up, p + up, -first.ahead(), 0.7 * shade)
+			trim.quad(t + down, r + down, r + up, t + up, first.ahead(), 0.7 * shade)
+			if g == 0:
+				trim.quad(p + down, t + down, t + up, p + up, -first.side, 0.8 * shade)
+			if g == WEAR_STRIPS - 1:
+				trim.quad(q + down, r + down, r + up, q + up, first.side, 0.8 * shade)
 
 	func rib(s: float) -> void:
 		var section := at(s)
@@ -534,12 +661,17 @@ class Way extends RefCounted:
 					tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 					var spot := section.point(hand * (section.hw - 0.22), section.s - 0.35) + forward * face * 0.31
 					DwarvenHall.lozenge(tool, spot, forward * face, 0.5)
-					_prop(tool)
+					_prop(tool, shade_at(s), Transform3D.IDENTITY)
 
-	func _prop(tool: SurfaceTool) -> void:
+	func _prop(tool: SurfaceTool, shade: float, pose: Transform3D) -> void:
 		var made := GpuReadback.made(tool)
 		prop_count += triangles_of(made)
-		GpuReadback.append(props, made, 0, Transform3D.IDENTITY)
+		var faces := made.surface_get_arrays(0)
+		var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
+		for i: int in colours.size():
+			colours[i] = Color(colours[i].r * shade, colours[i].g * shade, colours[i].b * shade, colours[i].a)
+		faces[Mesh.ARRAY_COLOR] = colours
+		GpuReadback.append_arrays(props, faces, pose)
 
 	static func triangles_of(mesh: ArrayMesh) -> int:
 		var indices := mesh.surface_get_array_index_len(0)
@@ -549,10 +681,10 @@ class Way extends RefCounted:
 		var found: Array[ArrayMesh] = []
 		for sheet: Sheet in sheets():
 			if sheet.count() > 0:
-				found.append(sheet.mesh())
+				found.append(sheet.mesh(style.floor_material() if sheet == floor_sheet else style.wall_material()))
 		if prop_count > 0:
 			var made := GpuReadback.made(props)
-			made.surface_set_material(0, DwarvenHall.stone())
+			made.surface_set_material(0, style.wall_material())
 			found.append(made)
 		return found
 
@@ -671,37 +803,59 @@ static func wall_radius(radius: float, rough: float, turn: int, level: int) -> f
 	return radius + rough * fposmod(sin(turn * 12.9898 + level * 78.233) * 43758.5453, 1.0)
 
 
+static func _mottle(around: float, height: float) -> float:
+	var turn := floori(around)
+	var level := floori(height)
+	var u := smoothstep(0.0, 1.0, around - turn)
+	var v := smoothstep(0.0, 1.0, height - level)
+	var held: Array[float] = []
+	for seat: Vector2i in [Vector2i(turn, level), Vector2i(turn + 1, level), Vector2i(turn, level + 1), Vector2i(turn + 1, level + 1)]:
+		held.append(fposmod(sin(posmod(seat.x, 14) * 12.9898 + seat.y * 78.233) * 43758.5453, 1.0))
+	return lerpf(lerpf(held[0], held[1], u), lerpf(held[2], held[3], u), v)
+
+
 static func shaft(sheet: Sheet, centre: Vector3, radius: float, low: float, high: float, rough: float, fade: float) -> void:
 	var turns := 96
 	var levels := ceili((high - low) / 1.6)
+	var tall := (high - low) / levels
 	for level: int in levels:
-		var y0 := low + (high - low) * level / levels
-		var y1 := low + (high - low) * (level + 1) / levels
-		var s0 := minf(smoothstep(0.0, fade, y0 - low), smoothstep(0.0, fade, high - y0))
-		var s1 := minf(smoothstep(0.0, fade, y1 - low), smoothstep(0.0, fade, high - y1))
-		var course := 0.78 + 0.14 * fposmod(sin(level * 5.7) * 317.1, 1.0)
 		for turn: int in turns:
-			var next := (turn + 1) % turns
 			var corners: Array[Vector3] = []
-			for seat: Vector2i in [Vector2i(turn, level), Vector2i(next, level), Vector2i(next, level + 1), Vector2i(turn, level + 1)]:
-				var angle := TAU * seat.x / turns
-				var reach := wall_radius(radius, rough, seat.x, seat.y)
-				corners.append(centre + Vector3(cos(angle) * reach, y0 if seat.y == level else y1, -sin(angle) * reach))
-			var inward := centre + Vector3.UP * (y0 + y1) * 0.5 - (corners[0] + corners[2]) * 0.5
-			sheet.strip(corners[0], corners[1], corners[2], corners[3], inward, s0 * course, s1 * course)
+			var tones: Array[float] = []
+			var leans: Array[Vector3] = []
+			for seat: Vector2i in [Vector2i(turn, level), Vector2i(turn + 1, level), Vector2i(turn + 1, level + 1), Vector2i(turn, level + 1)]:
+				var around := posmod(seat.x, turns)
+				var angle := TAU * around / turns
+				var reach := wall_radius(radius, rough, around, seat.y)
+				var y := low + tall * seat.y
+				if seat.y > 0 and seat.y < levels:
+					y += tall * 0.8 * (fposmod(sin(around * 37.11 + seat.y * 11.73) * 9631.7, 1.0) - 0.5)
+				var out := Vector3(cos(angle), 0.0, -sin(angle))
+				corners.append(centre + out * reach + Vector3.UP * y)
+				leans.append(-out)
+				var faded := minf(smoothstep(0.0, fade, y - low), smoothstep(0.0, fade, high - y))
+				tones.append(faded * (0.66 + 0.36 * _mottle(seat.x * 14.0 / turns, y / 3.7)))
+			var split: Array[Vector3i] = [Vector3i(0, 1, 2), Vector3i(0, 2, 3)]
+			if (turn + level) % 2 == 1:
+				split = [Vector3i(0, 1, 3), Vector3i(1, 2, 3)]
+			for t: Vector3i in split:
+				sheet.triangle(corners[t.x], corners[t.y], corners[t.z], (leans[t.x] + leans[t.y] + leans[t.z]),
+					Vector3(tones[t.x], tones[t.y], tones[t.z]), Color.WHITE, PackedVector3Array([leans[t.x], leans[t.y], leans[t.z]]))
 
 
 static func crack(sheet: Sheet, centre: Vector3, radius: float, angle: float, foot: float, height: float, width: float) -> void:
-	var joints := maxi(3, ceili(height / 0.45))
+	var joints := maxi(3, ceili(height / 0.3))
 	var spots: Array[Vector3] = []
 	var widths: Array[float] = []
 	var out := Vector3(cos(angle), 0.0, -sin(angle))
 	var tangent := Vector3.UP.cross(out)
+	var sway := 0.12 + 0.3 * fposmod(sin(angle * 41.3 + foot) * 215.7, 1.0)
+	var slant := (fposmod(sin(angle * 17.9 + height) * 533.1, 1.0) - 0.5) * 0.8
 	for i: int in joints + 1:
 		var share := float(i) / joints
-		var wander := (fposmod(sin(i * 19.19 + angle * 7.7) * 4375.85, 1.0) - 0.5) * 0.5
-		spots.append(centre + out * (radius - 0.04) + Vector3.UP * (foot + height * share) + tangent * wander)
-		widths.append(width * sin(PI * clampf(share, 0.08, 0.92)))
+		var wander := (fposmod(sin(i * 19.19 + angle * 7.7) * 4375.85, 1.0) - 0.5) * sway + slant * height * (share - 0.5)
+		spots.append(centre + out * (radius - 0.02) + Vector3.UP * (foot + height * share) + tangent * wander)
+		widths.append(width * sin(PI * clampf(share, 0.04, 0.96)))
 	for i: int in joints:
 		sheet.quad(spots[i] - tangent * widths[i], spots[i] + tangent * widths[i], spots[i + 1] + tangent * widths[i + 1],
 			spots[i + 1] - tangent * widths[i + 1], -out, 1.0, CRACK)

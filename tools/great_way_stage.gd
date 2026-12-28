@@ -61,6 +61,8 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 	app.actor.rotation.y = atan2(toward.x, toward.z)
 	var kind := TypedRead.text(picture, "kind", "eye")
 	var before := root.get_camera_3d()
+	for label: Node in root.find_children("*", "Label3D", true, false):
+		(label as Label3D).layers = 0
 	var camera: Camera3D = null
 	if kind == "game":
 		await console.run(GAME_ORBIT % rad_to_deg(atan2(toward.x, -toward.z)))
@@ -74,6 +76,9 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 		camera.position = shift + built.point(TypedRead.arr(picture, "eye"))
 		camera.look_at(look, Vector3.UP)
 		camera.make_current()
+	var whole: Dictionary[MeshInstance3D, Material] = {}
+	if kind == "game" and built.data.has("cut"):
+		whole = _cut(built, stand.y + TypedRead.num(built.data, "cut", 0.0))
 	for i: int in 24:
 		await process_frame
 	await RenderingServer.frame_post_draw
@@ -81,3 +86,19 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 	if camera != null:
 		before.make_current()
 		camera.queue_free()
+	for instance: MeshInstance3D in whole:
+		instance.material_override = whole[instance]
+
+
+func _cut(built: _Place.Built, height: float) -> Dictionary[MeshInstance3D, Material]:
+	var whole: Dictionary[MeshInstance3D, Material] = {}
+	for node: Node in built.root.find_children("*", "MeshInstance3D", true, false):
+		var instance := node as MeshInstance3D
+		var material := instance.material_override
+		if material == null:
+			material = instance.mesh.surface_get_material(0)
+		var shaded := material as ShaderMaterial
+		if Palette.cuts(shaded):
+			whole[instance] = instance.material_override
+			instance.material_override = Palette.cut(shaded, height)
+	return whole

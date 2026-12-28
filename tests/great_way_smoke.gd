@@ -77,7 +77,8 @@ func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> v
 		if way.style.closed() and way.style.floored:
 			_check_closed(tag, way)
 		_check_facing(tag, way, eyes)
-	_check_stone(label, built.stone, eyes)
+	for stone: _GreatWay.Sheet in [built.stone, built.paving, built.dressed]:
+		_check_stone(label, stone, eyes)
 	print("great_way_smoke: %s: %d triangles" % [label, built.triangles()])
 	built.root.free()
 

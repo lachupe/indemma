@@ -4,8 +4,10 @@
   "origin": [9.4,0,0],
   "helix": {"radius":9.4,"half":0.9,"turns_below":2,"turns_above":2,"rise":0.24,"going":0.26,"landing":2.4,"segments":96,"height":6.0},
   "helix_style": {"trim":"mean","plus":"open","floor":"steps","rise":0.24,"going":0.26,"flight":1000,"broken":0.2,"slab":0.6,"skip_edges":[0,1],"wear":0.06,"tone":0.95},
-  "shaft": {"radius":10.0,"rough":0.25,"beyond":30.0,"fade":26.0},
-  "cracks": 70,
+  "shaft": {"radius":10.0,"rough":0.38,"beyond":30.0,"fade":26.0,"dado":1.2},
+  "stone": {"wall_grain":"rock","floor_grain":"rock","colour":[0.3,0.31,0.34]},
+  "cut": 3.0,
+  "cracks": 30,
   "pictures": [
     {"name":"look-up","kind":"eye","stand":[9.4,0,0],"eye":[9.2,-1.6,0.2],"look":[0,6,22]},
     {"name":"look-down","kind":"eye","stand":[9.4,0,0],"eye":[8.6,1.2,2.6],"look":[5.5,-3,-9]},
