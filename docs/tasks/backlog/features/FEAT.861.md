@@ -15,7 +15,7 @@ branch: "feat/elven-sites-1228"
 worktree: "mume3d-elven-sites-1228"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-elven-sites-1228", "branch": "feat/elven-sites-1228", "started": "2026-12-28T10:38:15Z"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit"]
-review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "00fa4749e601", "verdict": "land", "check": ["test_outlying_elven.py", "test_homes.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_outlying_elven.py", "test_homes.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FEAT.861 — Remaining outlying elven places fit the current elven house kit
@@ -50,4 +50,16 @@ Elven places census and checks in storage/topics/elven-1228/outlying.md. Rural e
 - check: test_outlying_elven.py, test_homes.py
 - remaining: Visual verification on the next baked world remains pending.
 - source: Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Independent review 2026-12-28 · 273aa8e3b6dc · elvenfresh
+
+- reviewer: elvenfresh
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: 273aa8e3b6dc
+- verdict: land
+- check: test_outlying_elven.py, test_homes.py
+- remaining: Visual verification on the next baked world remains pending.
+- source: Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
