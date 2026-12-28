@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "A one-step cave shell run refuses finished records"}
 topic_plan: "self"
 fast_check: "tests of the cave shell step"
 deep_check: "landing gate"
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
-branch: "fix/bugfixing-ten-all-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:04:08Z"}
 ---
 
 # FIX.2125 — A one-step cave preview shows caves the bake never makes
