@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"test": "Unchanged BBCode, links, emotes and echoes on plain, long, tagged and linked lines."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "wave5_ux_smoke, emote_picker_smoke and tell_echo_smoke"
 deep_check: "Compare the same long lines and repeated message bursts with and without automatic links on the same client."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/alpha-296-1228"
+worktree: "mume3d-alpha-296-1228"
+stage_note: "User approved three independent alpha optimizations. Console link detection, no tests or bakes on Arch."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-alpha-296-1228", "branch": "perf/alpha-296-1228", "started": "2026-12-28T01:42:47Z"}
 ---
 
 # PERF.296 — Avoid copying the remaining transcript at each character during link detection
