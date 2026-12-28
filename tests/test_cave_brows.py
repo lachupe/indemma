@@ -267,7 +267,7 @@ class Brows(unittest.TestCase):
                 return np.minimum(neck - deep, np.maximum(along - reach - wider, -3.0 - along - wider))
 
             f = SimpleNamespace(members=[high, low], distance=distance, grid=lambda: (np.array([side]), np.array([middle])),
-                                place=SimpleNamespace(way_spots={}, rooms={}), storey=0)
+                                place=SimpleNamespace(way_spots={}, rooms={}, hidden_passages={}), storey=0, kept=lambda _name, make: make())
             cut = brows.Cut(room=0, other=1, step=(1, 0), x=side, y=middle, deep=5.0, lo=0.0, hi=0.0, crown=framed)
             mouth = brows.open_between(f, cut, high.half[1])
             said = "a neck from %.1f, %.1f to one side, %.1f wider a unit, %s" % (neck, reach, flare, "framed" if framed else "bare")
