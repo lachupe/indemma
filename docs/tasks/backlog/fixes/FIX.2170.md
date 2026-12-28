@@ -12,36 +12,24 @@ verification: {}
 # FIX.2170 — Cave kit walls and gates in the cave's rock are darker than the cave around them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen by the lead and the worker in the pictures of FIX.1911 (flat half wall beside a gate) on 28 Dec 2026, not reported by a player.
+Outcome: a cave kit piece that wears the cave's rock is about as bright as the cave shell beside it.
+Constraints: the pieces take the colour formula of the hewn kits (the piece's own mean colour times the rock colour), which darkens twice; the hewn kits themselves must not change without a look.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 34382 south (strip right of the door) and 8137 west (panel round the arch) the piece and the shell beside it match in brightness, by numbers from the same picture and by eye.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Checks: side_one_drawer_smoke stays green; pictures of 34382 south and 8137 west before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Pictures: storage/bugfixing-ten-1228/1911-pics (laptop), files s34382-after.png and w8137-after.png.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28 (CET)
+Implemented: nothing
+Next action: measure both colours at 34382 south
