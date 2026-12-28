@@ -10,12 +10,13 @@ fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
 verification: {"scenario": "A confirmed increase shows +X xp once and fades without shifting or covering controls. Login, reconnect, character changes, repeated snapshots, TP alone and losses produce no gain."}
 topic_plan: "docs/plan/player-statistics.md"
-implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Standalone XP gain"]
 stage: "in-progress"
 branch: "feat/xp-flash-1228"
 worktree: "mume3d-xpflash"
 stage_note: "User approved only the XP gain indicator and mode row move."
 assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "Standalone XP gain", "machine": "archalpha", "worktree": "mume3d-xpflash", "branch": "feat/xp-flash-1228", "started": "2026-12-28T10:30:45Z"}
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Standalone XP gain", "flash"]
+review: {"reviewer": "flashhigh", "model": "Codex high", "day": "2026-12-28", "sha": "c617fd77e4", "verdict": "land", "check": ["status_line_smoke", "hud_lower_right_smoke", "char_moments_smoke", "session_readers_smoke", "session_lifecycle_smoke"], "source": "storage/readings/indemma-info/flash/high.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.853 — Show the latest XP gain below the XP and TP bars
@@ -51,3 +52,14 @@ User “Place mood (and i gues salertness) and spell casting on top of the panel
 ## Alertness decision 2026-12-28
 
 User “Show alertness, when it is not normal”. Supersedes October temporary removal. Hide unknown or normal values and show the reported non-normal word beside mood and casting.
+
+## Independent review 2026-12-28 · c617fd77e4 · flashhigh
+
+- reviewer: flashhigh
+- model: Codex high
+- day: 2026-12-28
+- sha: c617fd77e4
+- verdict: land
+- check: status_line_smoke, hud_lower_right_smoke, char_moments_smoke, session_readers_smoke, session_lifecycle_smoke
+- source: storage/readings/indemma-info/flash/high.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
