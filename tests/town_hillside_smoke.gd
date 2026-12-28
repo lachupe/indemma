@@ -468,6 +468,7 @@ func check_descent() -> void:
 		"origin": "hand", "display": "instance", "name": "hall"}}), null, positions)
 	map.layout.ground = GroundHeight.new(map.layout)
 	BakedFixture.room_rows(map, {HIGH: {"indoor": true, "bridge": false}, LOW: {"indoor": true, "bridge": false}})
+	map.set_meta(FrameLandFile.HELD, FrameLandFile.new())
 	map.layout.grounds[HIGH] = {"f": -RISE, "rl": flat_relief(), "ed": slope_edge(-RISE), "hb": [[LOW], [], [], []]}
 	map.layout.grounds[LOW] = {"f": 0.0, "hb": [[], [], [HIGH], []]}
 	var window := MapWindow.new()
