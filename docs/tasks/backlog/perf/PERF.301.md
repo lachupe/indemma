@@ -12,9 +12,9 @@ fast_check: "shader_warmup_smoke"
 deep_check: "GPU Mobile fixture, unchanged inputs and zero DRAW requests"
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
-branch: "perf/replay-pace-1228"
-worktree: "mume3d-replay-pace-1228"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-pace-1228", "branch": "perf/replay-pace-1228", "started": "2026-12-28T10:23:49Z"}
+branch: "perf/replay-depth-1228"
+worktree: "mume3d-replay-depth-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-depth-1228", "branch": "perf/replay-depth-1228", "started": "2026-12-28T10:56:30Z"}
 ---
 
 # PERF.301 — Attribute the fourteen Mobile specialization requests after replay
