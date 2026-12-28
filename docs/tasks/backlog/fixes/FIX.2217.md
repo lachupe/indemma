@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Compare both ends of Marble Staircase 18058 and Fortune\u2019s Delving 44 with the ordinary utility stair 51 to 52"}
+topic_plan: "self"
+fast_check: "kit_stair_smoke"
+deep_check: "Inspect both landings"
 ---
 
 # FIX.2217 — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing
