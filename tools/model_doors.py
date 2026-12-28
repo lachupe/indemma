@@ -46,7 +46,6 @@ import argparse
 import glob
 import gzip
 import json
-import math
 import os
 import re
 import sys

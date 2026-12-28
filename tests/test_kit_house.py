@@ -303,10 +303,11 @@ class AFallenSlope(unittest.TestCase):
         self.assertGreater(slope_rows(fallen, 1, 1), 0)
 
     def test_a_ruins_roof_loses_the_slope_the_room_under_it_names(self):
-        step = world({"1": {"east": way(["3"]), "west": way(["2"])}, "2": {"east": way(["1"])}, "3": {"west": way(["1"])}}, terrain="INDOORS",
+        door = ("EXIT", "DOOR")
+        step = world({"1": {"east": way(["3"], door), "west": way(["2"])}, "2": {"east": way(["1"])}, "3": {"west": way(["1"], door)}}, terrain="INDOORS",
                      hand={"2": {"roof_state": "half", "roof_open_side": "north"}})
         with mock.patch.object(kit_house, "kind_of", return_value="ruin"), mock.patch.object(kit_house, "wall_of", return_value="stone"):
-            design = kit_house.design_of(step, ["1", "2"], [], {"room": "1", "dir": "east", "door": True}, [("1", "east", "3")])
+            design = kit_house.design_of(step, ["1", "2"], [], {"room": "1", "dir": "east"}, [("1", "east", "3")])
         self.assertEqual(design.name, "ruin-stone-roofed-0.0.front-0.1.no_right")
 
 

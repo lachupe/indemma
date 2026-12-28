@@ -23,6 +23,7 @@ FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
+RUIN_UNDER_A_ROOF = STATES[3]
 GAP, AIRY, BLIND, FALLEN = "_open", "airy", "blind", "no_"
 FACE_SIDES = {"front": "south", "back": "north", "right": "east", "left": "west"}
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
@@ -149,7 +150,7 @@ def roof_open_side(w, room):
 
 
 def fallen_slopes(w, design, cell_of, front_side):
-    if design.kind != house_type.RUIN or design.state != "roofed":
+    if design.kind != house_type.RUIN or design.state != RUIN_UNDER_A_ROOF:
         return design
     slopes = ("right", "left") if design.ridge() == "z" else ("front", "back")
     open_sides = ((room, roof_open_side(w, room)) for room in cell_of)
