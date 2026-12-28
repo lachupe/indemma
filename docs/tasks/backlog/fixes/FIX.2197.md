@@ -55,3 +55,7 @@ The westward 97325 picture also shows cut pillars. The eastward fixture on FIX.2
 - check: place_envelope_smoke, ceiling_halls_smoke
 - source: storage/ered1228/canopy-review2.md and canopy-review1.md. Shared ceiling and tower clearances.
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Godot results 2026-12-28
+
+The camera ray hit Gabil Felak's canopy 5.65 m from the eye in 97325. Seven captures on 5cdca07722 with the one-room 97313 grade trial, under <storage>/ered1228/headroom/checked. East and west clear of the wedge, 61 shows the silver peak, 69 shows its vault. Red peak too dark in the wide shot. The east wall gap above the masonry and the upper ramp sightline need checking on the full bake. Gate passed 9 of 9 in 133 seconds.
