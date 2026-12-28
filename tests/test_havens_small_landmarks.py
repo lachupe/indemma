@@ -6,12 +6,14 @@ import zlib
 from unittest import mock
 
 import numpy as np
+from PIL import Image
 
 from bake.shared import world_io
 from tools import gem_fit
 from tools.blender import glb_share_picture
 from tools.house_lab import havens_halls as halls
 from tools.house_lab import havens_small as small
+from tools.house_lab import small_ruts
 from tools.house_lab import rivendell_landmarks
 
 WORLD = small.ROOT / "data/world"
@@ -22,6 +24,19 @@ CELL = small.CELL
 PAINTED_RUT = 0.42
 GATE_ROOMS = {"forlond": ("146", (50, -75), "S"), "harlond": ("1122", (62, -76), "W")}
 FACING = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}
+
+
+def ground_part(doc):
+    return next(part for part in doc["meshes"][0]["primitives"] if doc["materials"][part["material"]]["name"] == small.small_ground.MATERIAL)
+
+
+def accessor(doc, binary, number):
+    held = doc["accessors"][number]
+    view = doc["bufferViews"][held["bufferView"]]
+    wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[held["type"]]
+    kind = {5126: "<f4", 5125: "<u4", 5123: "<u2"}[held["componentType"]]
+    start = view.get("byteOffset", 0) + held.get("byteOffset", 0)
+    return np.frombuffer(binary, kind, held["count"] * wide, start).reshape(held["count"], wide)
 
 
 def gem_row(half):
@@ -231,16 +246,15 @@ class HavensMiniatureHalls(unittest.TestCase):
         start, wide = spots[0][:2], spots[0][2]
         way = spots[1][:2] - start
         side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
-        rut = sum(u for u, _, look in small.small_ways.CART if look is small.small_ways.RUT) / 2
         for turn in (-1.0, 1.0):
-            x, z = start + side * turn * rut * wide
+            x, z = start + side * turn * small_ruts.GAUGE * wide
             off, half = painted_way(bed_centre(gem_row("forlond")) + np.array([x, -z]) / CELL)
             self.assertAlmostEqual(off / half, PAINTED_RUT, delta=0.1, msg=turn)
         track = small.MeshBuilder()
         small.add_approach(track, town, 0)
         points = np.asarray(track.verts) * np.array([-1.0, 1.0, -1.0])
         for turn in (-1.0, 1.0):
-            x, z = start + side * turn * 0.54 * wide
+            x, z = start + side * turn * small_ruts.GAUGE * wide
             near = points[np.hypot(points[:, 0] - x, points[:, 2] - z) < 1e-4]
             self.assertTrue(len(near), turn)
             self.assertAlmostEqual(near[0, 1] - land(float(x), float(z)), small.small_ways.LIFT, places=5, msg=turn)
@@ -298,6 +312,52 @@ class HavensMiniatureSurfaces(unittest.TestCase):
                         backs += turned[hit] @ way > 1e-6
                 self.assertGreater(seen, 250)
                 self.assertLessEqual(backs, seen * 0.01, (half, suffix, "a wall foot or quay wall is open"))
+
+
+class ForlondTrackIsTwoRuts(unittest.TestCase):
+    def test_nothing_lies_between_the_ruts(self):
+        line = small.APPROACHES["forlond"][1]
+        spine = np.array([p[:2] for p in small.small_ways.curved(line, 0.05)])
+        for suffix in ("", "_LOD1"):
+            doc, binary = glb_share_picture.read((OUT / f"havens_forlond{suffix}.glb").read_bytes())
+            part = ground_part(doc)
+            places = accessor(doc, binary, part["attributes"]["POSITION"]).astype(float) * [-1.0, 1.0, -1.0]
+            corners = places[accessor(doc, binary, part["indices"]).ravel()].reshape(-1, 3, 3)[:, :, [0, 2]]
+            sides = []
+            for triangle in corners:
+                signed = []
+                for spot in [*triangle, triangle.mean(axis=0)]:
+                    away = np.linalg.norm(spine - spot, axis=1)
+                    near = min(max(int(np.argmin(away)), 1), len(spine) - 2)
+                    way = spine[near + 1] - spine[near - 1]
+                    signed.append(float(np.sign((spot - spine[near]) @ [-way[1], way[0]]) * away.min()))
+                self.assertGreater(min(abs(value) for value in signed), 0.5 * small_ruts.INNER * line[0][2], suffix)
+                self.assertEqual(len({value > 0 for value in signed}), 1, suffix)
+                sides.append(signed[0] > 0)
+            self.assertEqual(set(sides), {False, True})
+
+    def test_the_ruts_carry_the_earth_picture_with_ragged_edges(self):
+        for suffix in ("", "_LOD1"):
+            path = OUT / f"havens_forlond{suffix}.glb"
+            doc, binary = glb_share_picture.read(path.read_bytes())
+            part = ground_part(doc)
+            material = doc["materials"][part["material"]]
+            self.assertEqual(material["alphaMode"], "MASK")
+            picture = material["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+            held = path.parent / doc["images"][doc["textures"][picture]["source"]]["uri"]
+            self.assertTrue(held.is_file())
+            places = accessor(doc, binary, part["attributes"]["TEXCOORD_0"])
+            self.assertEqual(len(places), doc["accessors"][part["attributes"]["POSITION"]]["count"])
+            with Image.open(held) as image:
+                alpha = np.asarray(image.convert("RGBA"))[:, :, 3] >= 255 * material["alphaCutoff"]
+            columns = np.split(alpha, small_ruts.COLUMNS, axis=1)
+            for column in columns:
+                self.assertFalse(column[:, 0].any() or column[:, -1].any())
+            widths = columns[0].sum(axis=1)
+            self.assertGreater(widths.min(), 0)
+            self.assertGreater(widths.std(), 0.05 * widths.mean())
+            for lead in columns[1:]:
+                self.assertFalse(lead[0].any(), "the first rows leave the road's own ruts showing")
 
 
 class HavensMiniatureLandmarks(unittest.TestCase):

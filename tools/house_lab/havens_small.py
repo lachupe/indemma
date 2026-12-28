@@ -18,7 +18,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid, map_seed
-from tools.house_lab import havens_beacons, havens_halls, small_ground, small_ways
+from tools.house_lab import havens_beacons, havens_halls, small_ground, small_ruts, small_ways
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -67,7 +67,7 @@ LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
 
-APPROACHES = {"forlond": ("gem.grey-havens-forlond", ((-0.38, -20.8, 1.45), (-0.3, -19.6, 1.45), (-0.9, -17.5, 1.45), (-1.1, -16.2, 1.45), (-0.5, -14.5, 1.35), (0.7, -12.7, 1.2), (1.2, -11.2, 1.1), (1.2, -9.6, 1.0)))}
+APPROACHES = {"forlond": ("gem.grey-havens-forlond", tuple((x, z, 1.97) for x, z in ((-0.38, -20.8), (-0.3, -19.6), (-0.9, -17.5), (-1.1, -16.2), (-0.5, -14.5), (0.7, -12.7), (1.2, -11.2), (1.2, -9.6))))}
 
 LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
 
@@ -139,6 +139,7 @@ def input_fingerprint(half: str) -> str:
         h.update((ROOT / rel).read_bytes())
     for source in (Path(__file__), Path(havens_halls.__file__), Path(small_ways.__file__), Path(small_ground.__file__)):
         h.update(source.read_bytes().replace(b"\r\n", b"\n"))
+    h.update(small_ruts.fingerprint_parts())
     h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
     h.update(json.dumps(glass_colour(), sort_keys=True).encode())
     h.update(json.dumps((havens_beacons.BRONZE, havens_beacons.MARBLE, havens_beacons.CRYSTAL)).encode())
@@ -1170,32 +1171,11 @@ def panel(builder: MeshBuilder, frame: GateFrame, across: tuple, out: float, tal
     havens_halls.face(builder, [frame.at(a, out, y) for a, y in ((across[0], tall[0]), (across[1], tall[0]), (across[1], tall[1]), (across[0], tall[1]))], frame.facing(way), colour)
 
 
-def add_cart_track(builder: MeshBuilder, line: list[tuple], floor, tone, step: float) -> None:
-    across = [(-u, up, look) for u, up, look in small_ways.CART] + [(0.0, 1.0, small_ways.MIDDLE)] + [(u, up, look) for u, up, look in reversed(small_ways.CART)]
-    spots = small_ways.curved(line, step)
-    rows = []
-    for i, spot in enumerate(spots):
-        way = (spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)])[:2]
-        side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
-        row = []
-        for u, up, look in across:
-            x, z = spot[:2] + side * u * spot[2]
-            row.append((np.array([x, floor(x, z) - small_ways.SUNK + (small_ways.SUNK + small_ways.LIFT) * up, z]), np.clip(tone(x, z) * look, 0.0, 1.0)))
-        rows.append(row)
-    up = np.array([0.0, 1.0, 0.0])
-    for a, b in zip(rows, rows[1:]):
-        for k in range(len(across) - 1):
-            for one, two, three in ((a[k], a[k + 1], b[k + 1]), (a[k], b[k + 1], b[k])):
-                if np.cross(two[0] - one[0], three[0] - one[0])[1] < 0:
-                    two, three = three, two
-                builder.add_tri(one[0], two[0], three[0], one[1], two[1], three[1], up, up, up)
-
-
-def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
+def add_approach(builder: MeshBuilder, data: dict, lod: int) -> list[tuple[float, float]]:
     if data["approach"] is None:
-        return
+        return []
     land, patch, line = data["approach"]
-    add_cart_track(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod])
+    return small_ruts.draw(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod])
 
 
 def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:
@@ -1368,11 +1348,11 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
 
 def write_town(path: Path, data: dict, lod: int, builder: MeshBuilder, extras: dict) -> dict:
     track = MeshBuilder()
-    if lod < 2:
-        add_approach(track, data, lod)
+    uvs = add_approach(track, data, lod) if lod < 2 else []
     if not track.indices:
         return write_glb(path, builder, extras)
     raw, made = small_ground.glb_bytes(path.stem, "HavensSmall", "indemma-havens-small", builder, (len(track.verts), len(track.indices)), extras)
+    raw = small_ruts.with_picture(raw, small_ground.MATERIAL, uvs)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(raw)
     return made
