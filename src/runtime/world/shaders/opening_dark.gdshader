@@ -1,20 +1,3 @@
-// The dark of every opening (FIX.715): one shader for every way in drawn dark (OpeningDark), its colour from opening_dark.gdshaderinc.
-// The opening's shape comes from the piece it is drawn on, never a fixed oval or square, by `shape`:
-//   0 a volume set behind its opening (a box, a half sphere, a cylinder): its rim from the mesh's own bounds (`centre`, `half_size`, in
-//     the mesh's units) across the axis it recedes along (`facing`, the axis only: what shows through the opening is the face toward
-//     it): lighter at the opening's rim, darker toward its middle;
-//   1 an arch panel (a cave mouth's inset, MouthFrame.dark(); a rock's veil, RockMass.veil()): its UV in the opening's units, x across
-//     from the middle, y up from the floor; straight sides to `spring`, a round crown of half width `half_width`;
-//   2 a flat opening (a hole on the land, a shaft's or a pit's floor, a mouth's quad): its UV 0..1 across the opening, deeper toward
-//     its middle;
-//   4 a shaft's wall (the ways' wells, RoomWaysBuilder lining()): its UV.y 0 at the lip, 1 at the bottom: the stone round it at the
-//     lip, going down into the dark;
-//   3 a fan of its own outline (a recess's ragged back, PlaceEnvelope.back_of()): the vertex colour's red is the rim, 0 at the fan's
-//     foot, 1 on its outline.
-//   5 the panel behind an open way between built spaces (OpeningDark.passage()): a short stone passage traced along the view ray
-//     through the opening, flagged floor, coursed walls and a vault fading into the dark; `gate` = half width, height, floor, setback,
-//     `facing` the way in, `floor_tint` the floor's stone.
-// Lit, diffuse only: no shine, no glow; it darkens with the night as the rock round it does.
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
