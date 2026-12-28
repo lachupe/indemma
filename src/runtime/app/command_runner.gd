@@ -193,6 +193,8 @@ func _init(explorer_ports: Contexts) -> void:
 		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
+	add("coinloot", "#coinloot on|off|status: collect coins from confirmed mob kills this session", func(args: String, _context: Dictionary) -> void:
+		ports.ui.console.write_notice(ground_loot.coins.configure(args)), "Things", "Coin looting")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")

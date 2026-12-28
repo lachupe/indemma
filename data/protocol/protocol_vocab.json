@@ -710,6 +710,10 @@
     "wire": "condition"
    },
    {
+    "name": "EXPERIENCE",
+    "wire": "experience"
+   },
+   {
     "name": "DEATH",
     "wire": "death"
    },
