@@ -1078,7 +1078,7 @@ func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: boo
 func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if tile.x == 0 or layout == null or not run.has_volume() or (ring.is_empty() and SidePieces.is_ring(edge)):
+	if tile.x == 0 or layout == null or not run.has_volume() or pieces.stands_in_earth(edge) or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
 	var boundary := edge if ring.is_empty() else str(ring[0])
 	for face: String in boundary.trim_prefix(SidePieces.REST).split("|", false):

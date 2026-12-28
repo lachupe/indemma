@@ -123,6 +123,7 @@ func run() -> void:
 	foundation_rule()
 	ground_frame_rule()
 	ring_side_one_inner_face()
+	paving_under_stone_only()
 	house_row_rule()
 	lent_corner_rule()
 	known_corner_rule()
@@ -516,6 +517,20 @@ func ring_side_one_inner_face() -> void:
 	check_eq(faces.size(), 2, "A ring side of city-wall-a and city-wall-b has its inner face in one set of two layers, not one set for each wall")
 	check_eq(laid, roundi(Grid.SIZE / SideKitDraw.FACE_LONG), "Its inner face is laid once along the room, %d stones" % roundi(Grid.SIZE / SideKitDraw.FACE_LONG))
 	tile.free()
+
+func paving_under_stone_only() -> void:
+	var town := hillside_town()
+	var pieces := RingSide.new()
+	var normal := RectIndex.side_normal(1)
+	var centre := RectIndex.room_transform(town.layout, "lane", town.layout.frame_of("lane")).origin
+	var size := normal.abs() * 0.8 + Vector3.UP.cross(normal).abs() * 16.0 + Vector3.UP * 5.0
+	var run := AABB(centre + normal * (Grid.SIZE * 0.5 + 2.2) + Vector3.UP * 1.5 - size * 0.5, size)
+	var holder := Node3D.new()
+	for kind: String in ["", "stone", "palisade", "fence", "low_wall"]:
+		pieces.set(&"ring_rows", {} if kind.is_empty() else {RingSide.EDGE: [kind, "", false, true, "", ""]})
+		var apron := SideKitDraw.new().pave_wall(town, RingSide.EDGE, Vector4i(1, 0, 0, 0), run, holder, "", [], pieces)
+		check_eq(apron.has_volume(), kind in ["", "stone"], "Only masonry standing out of a room is paved up to, not a ring side of kind '%s'" % kind)
+	holder.free()
 
 func board_rule() -> void:
 	var tool := SurfaceTool.new()
