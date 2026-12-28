@@ -135,3 +135,16 @@ Checked with a stand-in piece, nothing changed: the gem_fit KeyError 22617 does 
 
 Asked "should the Carrock stand at full size out into the river, or be squeezed into its one room?" (recommended: full size): "I guess stand out?"
 So: the great-rock model at full size (27 x 28 m, 24 m high), standing out into the Anduin, the river flowing round it.
+
+## Full size measured, 2026-12-28
+
+At 27 x 28 m no position keeps both river rooms beside the rock: the best one puts 30 % of 8930 and 88 % of 8931 under it, with gaps of
+2.5 to 3.5 m; the others cut the river in two. At a footprint of 14 x 14 m both rooms stay about three quarters open. The climb from 9601
+faces the right way at every size. Table: <storage>/mapedits-1227/ten/work-1019-full.md. Nothing is built.
+
+Proposed: the same model at its full 24 m height and about 14 m wide (stretched, no credits), standing in the river. Mock from the
+picture: <storage>/mapedits-1227/ten/carrock-wide-slim.png.
+
+## Question for the user
+
+- The Carrock at full width would cover nearly all of one of the two river rooms beside it. Keep it 24 m high but make it about half as wide, still standing in the river (recommended), or full width with that river room left as a narrow channel under the cliff?
