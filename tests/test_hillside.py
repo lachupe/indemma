@@ -76,6 +76,7 @@ class Statement(unittest.TestCase):
     def test_groves_are_spaced_on_open_dry_slopes(self):
         for bad in (None, [[]], [[0, 0, 1, 0, "pine"]], [[0, 0, 1, 1, "unknown"]]):
             self.assertTrue(hillside_spec.fault(statement(groves=bad)))
+        self.assertFalse(hillside_spec.fault(statement(groves=[[2, 3, 3, 3, "beech"]])))
         grove = [[2, 3, 3, 3, "pine"]]
         hill = hillside_spec.Hillside(statement(groves=grove))
         self.assertEqual(hill.stated()["groves"], grove)

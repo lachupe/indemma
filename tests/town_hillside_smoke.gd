@@ -59,6 +59,7 @@ func statement(more: Dictionary = {}) -> Dictionary:
 func check_statement() -> void:
 	check(OverlaySchema.valid_hillside(statement()), "a whole statement is read")
 	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "pine"]]})), "pine grove on a hillside")
+	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "beech"]]})) and InstanceSurround.GROVE_MODELS.has("beech"), "Beech groves have a hillside model")
 	var wrong: Array[Dictionary] = [{"groves": [[0, 1, 0, 1, "pine"]]}, {"groves": [[0, 1, 1, 1, "unknown"]]},
 		{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
 		{"slope": 1.0}, {"lines": [{"x": 0.0, "points": [[1.0, 0.0], [0.0, 1.0]]}]}, {"ramps": {"mume:2": [[0.0, 1.0]]}},

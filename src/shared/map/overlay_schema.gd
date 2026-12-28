@@ -1334,7 +1334,7 @@ static func valid_grove(value: Variant) -> bool:
 	if not value is Array:
 		return false
 	var row: Array = value
-	return row.size() == 5 and row.slice(0, 4).all(finite_number) and minf(float(row[2]), float(row[3])) > 0.0 and row[4] in ["pine", "oak"]
+	return row.size() == 5 and row.slice(0, 4).all(finite_number) and minf(float(row[2]), float(row[3])) > 0.0 and row[4] in ["pine", "oak", "beech"]
 
 static func valid_hill_rooms(hill: Dictionary) -> bool:
 	if not hill.get("ramps", {}) is Dictionary or not hill.get("rooms") is Array or not hill.get("over", []) is Array:

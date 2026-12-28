@@ -64,7 +64,7 @@ def fault(value):
         return "lines that do not run from west to east"
     groves = value.get("groves", [])
     if not isinstance(groves, list) or not all(isinstance(row, list) and len(row) == 5 and all(number(v) for v in row[:4])
-                                               and min(row[2:4]) > 0 and row[4] in ("oak", "pine") for row in groves):
+                                               and min(row[2:4]) > 0 and row[4] in ("oak", "pine", "beech") for row in groves):
         return "invalid hillside grove"
     named = [value.get("rooms"), list(value.get("ramps") or {}), value.get("over", [])]
     if not isinstance(value.get("ramps", {}), dict) or not named[0] or not all(isinstance(group, list) for group in named):

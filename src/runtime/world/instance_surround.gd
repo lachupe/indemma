@@ -3,7 +3,7 @@ extends Node3D
 
 
 const Filler = preload("res://src/runtime/world/map_filler.gd")
-const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak"}
+const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak", "beech": "trees_1119_beech"}
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const TILE: float = 16.0
