@@ -12,36 +12,27 @@ verification: {}
 # FIX.2154 — Cave 13415: once the way up is found its steps stand outside the rock and the cave ceiling stays closed over it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while proving FIX.2148, 2026-12-28.
+Outcome: a found way up in a cave room drawn by the cave shell is seen from inside: its steps or ladder stand in the room and lead into a dark
+opening in the ceiling.
+Constraints: ADR 0504 (nothing shows before the find); the user, 2026-11-30: ways up in caves get a dark opening in the ceiling rock.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 13415, found: steps inside the shell, a dark opening above them. Not found: nothing (FIX.2148).
+- All found and open ways up in shell rooms are counted: steps outside the shell 0, ceiling closed over the way 0.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke over the count; pictures of 13415 from the eyes toward the way, found and unfound.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-28: storage/topics/bugfixing-1224b/2148-sheet.png, rows 3 and 4: the blocks stand past the shell's edge. Not FIX.2022, which is about
+  a wall opening cut too early.
+- To check first: is it so for ways that were never hidden, and since when.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: count, then name the cause.
+Blockers / unverified: whether it is older than FIX.2148
