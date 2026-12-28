@@ -5,11 +5,11 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, specul
 
 const float LIFE = 8.0;
 const float RISE = 9.0;
-const float SMALL = 0.35;
+const float SMALL = 0.5;
 const float WIDE = 2.6;
 const vec2 WIND = vec2(3.6, 1.5);
 
-instance uniform vec3 smoke_look = vec3(0.24, 0.5, 0.0);
+instance uniform vec3 smoke_look = vec3(0.52, 0.74, 0.0);
 varying float thick;
 
 void vertex() {
@@ -28,7 +28,7 @@ void vertex() {
 	seen.xy += corner * across * scale;
 	VERTEX = seen.xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	thick = smoke_look.x * smoothstep(0.0, 0.08, age) * pow(1.0 - age, 1.3);
+	thick = smoke_look.x * smoothstep(0.0, 0.08, age) * pow(1.0 - age, 1.15);
 }
 
 void fragment() {

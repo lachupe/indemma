@@ -6,7 +6,7 @@ enum Hearth { COLD, HOME, SMITHY }
 const SHADER: Shader = preload("res://src/runtime/houses/shaders/chimney_smoke.gdshader")
 const MOUTHS_PATH: String = "res://data/props/chimney_mouths.json"
 const LABEL: StringName = &"ChimneySmoke"
-const PUFFS: int = 14
+const PUFFS: int = 20
 const RISE: float = 9.0
 const DRIFT: float = 4.5
 const PUFF_MOST: float = 2.6
@@ -20,7 +20,7 @@ const SMITH_WORDS: Array[String] = ["forge", "smithy", "blacksmith", "weaponsmit
 const EMPTY_WORDS: Array[String] = ["ruin", "ruins", "ruined", "abandoned", "deserted", "burned", "burnt", "haunted", "collapsed", "wreck", "wrecked", "desolate", "charred"]
 const UNHEATED_NAMES: Array[String] = ["crypt", "crypts", "tomb", "tombs", "barrow", "catacomb", "catacombs", "mausoleum", "grave", "shed", "outhouse", "barn", "cellar", "dungeon", "prison", "sewer", "sewers"]
 const CLOTH_WORDS: Array[String] = ["tailor", "tailors", "clothes"]
-const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.24, 0.5), Hearth.SMITHY: Vector2(0.46, 0.2)}
+const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.52, 0.74), Hearth.SMITHY: Vector2(0.78, 0.2)}
 
 static var _plume: ArrayMesh = null
 
