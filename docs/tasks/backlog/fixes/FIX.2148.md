@@ -66,3 +66,7 @@ Blockers / unverified: none
 - remaining: the bake (8t and after); a move sent through the navigator is not tested; pictures after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-104.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Proposal, not built (review 104, worker's note of 28 Dec): DiscoveryController.note_live_visit learns a way only if it was walked or is not KnownWays.hidden_way, so a teleport or flee between two rooms joined by one hidden way no longer marks it found. Cost: a real step the matcher misses no longer finds it either.
