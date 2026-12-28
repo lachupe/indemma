@@ -21,6 +21,7 @@ func room(id: String, terrain: String, name: String, description: String, positi
 func run() -> void:
 	WayRules.use_rules(true)
 	synthetic_checks()
+	root_step_checks()
 	well_checks()
 	plate_checks()
 	WayRules.use_rules(false)
@@ -47,6 +48,40 @@ static func same_column(layout: MapLayout, id: String, anchor: Dictionary, far: 
 
 static func same_turn(a: float, b: float) -> bool:
 	return is_zero_approx(wrapf(a - b, -PI, PI))
+
+func root_step_checks() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room(room("1", "ROAD", "Trail", "Scramble up using the roots and branches as steps.", [0, 0, 0]))
+	catalogue.index_room(room("2", "ROAD", "Track", "A stairway of tree roots and branches.", [1, 0, 1]))
+	catalogue.index_room(room("3", "ROAD", "Path", "Roots lie beside the stone steps.", [2, 0, 0]))
+	catalogue.index_room(room("4", "ROAD", "Path", "An ordinary trail.", [3, 0, 0]))
+	var way: Dictionary[String, String] = {"lo": "1", "hi": "4", "piece": "arrow", "chosen_by": "hillside"}
+	check(WayBuilder.root_steps(catalogue, way), "Roots used as steps dress a hillside arrow")
+	way["lo"] = "3"
+	check(not WayBuilder.root_steps(catalogue, way), "Incidental roots do not dress an ordinary trail")
+	way["hi"] = "2"
+	check(WayBuilder.root_steps(catalogue, way), "The other end can describe the stairway")
+	way["chosen_by"] = "side"
+	check(not WayBuilder.root_steps(catalogue, way), "A side arrow remains bare")
+	var view := MapRoomView.new()
+	var slope := func(at: Vector3) -> float: return 0.32 * at.x + 0.16 * at.z
+	view.set_meta(DrawnGround.WALKED_FLOOR, slope)
+	for side: float in [-1.0, 1.0]:
+		var start := Vector3(side * 1.5, 6.0, 0.0)
+		var basis := Basis.from_scale(Vector3(2.0, 1.0, 0.33) if side > 0 else Vector3(1.0, 1.0, 0.5))
+		var mesh: ArrayMesh = WayBuilder.root_mesh(view, basis, PackedVector3Array([start, -start]))
+		var vertices: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+		var inside: bool = true
+		var highest: float = -INF
+		var lowest: float = INF
+		for point: Vector3 in vertices:
+			inside = inside and point.x * side > 0.0 and point.x * side < 1.5
+			var floor_y: float = slope.call(basis * point)
+			highest = maxf(highest, point.y - floor_y)
+			lowest = minf(lowest, point.y - floor_y)
+		check(inside and highest > 0.05 and highest < 0.2 and lowest < 0.0 and lowest > -0.25,
+			"Root treads straddle the drawn floor in their own half of the crossing")
+	view.free()
 
 func synthetic_checks() -> void:
 	var catalogue := MapCatalogue.new()
