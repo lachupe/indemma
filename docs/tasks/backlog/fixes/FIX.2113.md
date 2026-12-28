@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "The ivy stands on the white structure on the baked map"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2113-pavilion-ivy-1228"
+worktree: "bugfix-lead-1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2113-pavilion-ivy-1228", "started": "2026-12-28T10:05:28Z"}
 ---
 
 # FIX.2113 — Rivendell pavilion ivy does not mount on the white structure after the nb3 bake (test_rivendell_interiors, red on main)
