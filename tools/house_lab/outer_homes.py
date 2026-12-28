@@ -68,7 +68,7 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:roadside-alehouse", "farmhouse", {}),
     ("space:house-113693", "cottage", {"window_sides": ("front",), "note": "one window, as its words say; its side is our choice"}),
     ("space:house-11289", "barn", {"paint": "red barn", "note": "red by its name"}),
-    ("space:house-11935", "barn", {}),
+    ("space:house-11935", "barn", {"wear": homes.WORN_BARN, "note": "its way in says it stands in a state of disrepair; which parts show it is our choice"}),
     ("space:flimsy-hut", "hut", {"wall": "board"}),
     ("space:rundown-entryway", "cabin", {"wall": "board", "sag": True, "note": "walls not stated: boards are our choice"}),
 )
@@ -209,6 +209,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                     look = replace(look, window_sides=overrides["window_sides"], dormer=False)
                 if overrides.get("sag"):
                     look = replace(look, wear=look.wear + ("sag",))
+                look = replace(look, wear=tuple(dict.fromkeys(look.wear + overrides.get("wear", ()))))
             old = state != "kept"
             if operable:
                 spaces[space] = operable_home_plan(look, space, old, members, key, face, row)

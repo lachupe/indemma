@@ -97,6 +97,9 @@ def spec_of(kind: str, text: str) -> dict:
     return spec | grand if any(word in text for word in grand.get("words", ())) else spec
 
 
+WORN_BARN = ("chinks", "rot", "roof_patch", "hanging_hatch", "worn")
+
+
 def _wear_of(low: str) -> tuple[str, ...]:
     tags = []
     if "broken door" in low or ("hinges rusted and broken" in low and "doorway stands empty" not in low):
@@ -122,7 +125,7 @@ def _wear_of(low: str) -> tuple[str, ...]:
     if any(w in low for w in ("abandoned", "dilapidated", "decrepit", "decayed", "rotting", "rotted", "last much longer", "crickety", "primitive", "broken door", "cracks between the wooden panels")):
         tags.append("worn")
     if "small barn" in low and "for many years" in low:
-        for t in ("chinks", "rot", "roof_patch", "hanging_hatch", "worn"):
+        for t in WORN_BARN:
             if t not in tags:
                 tags.append(t)
     return tuple(tags)
