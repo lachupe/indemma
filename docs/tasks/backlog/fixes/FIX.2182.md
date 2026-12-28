@@ -20,6 +20,8 @@ In room 31 torches clear both the dwarf relief and the piers. Keep the seven she
 
 ## Validation
 
+Capture rooms: 31, 70
+
 Run dwarven_hall_smoke for both sides, review the engine placements for the 50 rooms in the house kit comparison, and inspect the same eye-level views again.
 
 ## Decisions and evidence
