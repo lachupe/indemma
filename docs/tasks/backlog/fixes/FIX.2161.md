@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "inside pictures of 111188 and 111186 hold after the bake"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2161 — What a room of the storey above lays shows inside the room below it (111188 east and north, 111186 north)
