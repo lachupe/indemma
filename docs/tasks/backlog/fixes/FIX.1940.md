@@ -1,7 +1,7 @@
 ---
 id: "FIX.1940"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"measurement": "8197 south has no side fact down"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "70cbfd784cc6 2026-12-28"
 landed_work: "70cbfd784cc6"
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "dcee646f1d78", "verdict": "land", "check": ["test_side_way.py"], "remaining": "heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)", "source": "bugfix-1226/1940-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "70cbfd784cc6 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own); a review of what landed (16 commit(s) with changes after the judged dcee646f1d78) \u00b7 planned: measurement \u00b7 8197 south has no side fact down"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_side_way.py"], "source": "bugfix-1226/landed-five-review.md", "landed": "70cbfd784cc6 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+closed: "2026-12-28"
 ---
 
 # FIX.1940 — 8197's reading turns a wall going up (cutting off passage south) into a cliff down
@@ -87,3 +86,14 @@ Cause (2026-12-27): not the stored reading (rr-6 says only 'blocked south cliff'
 ## Checked after bake nb4 (2026-12-28)
 
 heights.json on main 6bd69ee953: 8197 side_facts s = up 16, no fact down. Picture bugfix-1226/after-nb4-pics/s8197.png: the cliff goes up. 8085 south, 98748 north, 117843 north show no wrong rise or drop.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_side_way.py
+- source: bugfix-1226/landed-five-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
