@@ -720,9 +720,12 @@ static func passes_under(layout: MapLayout, room: String, side: int, far: String
 	if not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(room):
 		return false
 	var frame: StringName = layout.frame_of(room)
-	return layout.edge_cells(room, side).any(func(cell: Vector3i) -> bool:
-		return layout.rooms_at(frame, cell).any(func(over: String) -> bool:
-			return over != far and stands_above(layout, over, room) and stands_above(layout, over, far) and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))))
+	for cell: Vector3i in layout.edge_cells(room, side):
+		for up: int in range(MapLayout.ABOVE_STOREYS + 1):
+			if layout.rooms_at(frame, cell + Vector3i(0, 0, up)).any(func(over: String) -> bool:
+					return over != far and stands_above(layout, over, room) and stands_above(layout, over, far) and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))):
+				return true
+	return false
 
 static func stands_above(layout: MapLayout, upper: String, lower: String) -> bool:
 	return layout.ground.floor_gap(upper, lower) + float(layout.storey_of(upper) - layout.storey_of(lower)) * Grid.LEVEL_HEIGHT > ElevationRead.SAME
@@ -731,9 +734,9 @@ static func gap_at_line(layout: MapLayout, room: String, side: int, far: String)
 	var step: Dictionary = layout.ground.across(room, side)
 	return 0.0 if bool(step.get("joined", false)) and str(step.get("room", "")) == far else layout.ground.floor_gap(far, room)
 
-static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
+static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float, flight: bool = false) -> bool:
 	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (ChimneyLevels.drop_shown(catalogue, room) or not OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side])) \
-		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
+		and (flight or leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
 		or absf(gap_at_line(catalogue.layout, room, side, far)) >= high)
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
@@ -790,7 +793,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high):
+		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not TypedRead.text(face, "stands").is_empty()):
 			blind.append(opening)
 	return found
 

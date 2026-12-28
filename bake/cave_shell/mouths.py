@@ -30,6 +30,7 @@ LIP_RINGS, LIP_TURN = 3, 0.8
 WELD, SAME, STEP_LEAST = 4, 1e-6, 1e-3
 HOLLOW = ("walls", "walls_high", "ceiling", "dark", "end", "end_high")
 GROUND, COVERS = ("floor", "bed"), ("rim", "cap")
+SEAMED = (*GROUND, "lid", *HOLLOW)
 
 
 class Window(NamedTuple):
@@ -151,6 +152,20 @@ def cut_box(part, planes):
         if on:
             cuts.append((on[0], a, b))
     return (v, keep), cuts
+
+
+def seamed(parts, planes):
+    """`parts` with every part of the closed hollow (SEAMED) cut along each of `planes`, its triangles all kept: a cut through one part splits
+    the edges it shares with the others at the same points, so the seams stay closed far from the mouth too."""
+    out = dict(parts)
+    for name in SEAMED:
+        if name in out and len(out[name][1]):
+            v, tri = out[name]
+            for plane in planes:
+                v, over, under, _value = split(v, tri, plane(v))
+                tri = np.concatenate([over, under])
+            out[name] = (v, tri)
+    return out
 
 
 def place_of(line, v):
@@ -519,6 +534,7 @@ def opened(f, parts, seed, ground_at, hill_at, bed_of):
     is an error: flat() has already left out its flat face. A hidden way's patch is built round its own window alone (StoreyField), and a mouth past that has none."""
     for mouth in mouths_of(f) if "hill" in parts else []:
         line, over = mouth.line, mouth.over
+        parts = seamed(parts, [lambda v, line=line: place_of(line, v)[1] - CUT, *before(line, 0.0)])
         parts, chains = shortened(parts, line, mouth.ways)
         if not chains:
             if f.window is not None:
