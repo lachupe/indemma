@@ -10,11 +10,12 @@ verification: {"scenario": "the button beside the smileys opens stand, rest and 
 topic_plan: "self"
 fast_check: "unit frame and console smokes"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "feat/875-posture-button-1228"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "feat/875-posture-button-1228", "started": "2026-12-28T16:57:31Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e3b6f25e697c", "verdict": "land", "check": ["posture_controls_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-124.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FEAT.875 — Posture menu (stand, rest, sleep) moves from the avatar to a button beside the smileys on the command line
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: built and tested (red then green, worker's rented runs), pictures accepted by Bugfixing (874-sheet-1.png, 875-876-sheet-1.png). It is what the user ordered, so it lands without a further look (the user, 28 Dec: "No time for screenshots and complete proof"). With the reviewer (124).
+
+## Independent review 2026-12-28 · e3b6f25e697c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: e3b6f25e697c
+- verdict: land
+- check: posture_controls_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-124.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
