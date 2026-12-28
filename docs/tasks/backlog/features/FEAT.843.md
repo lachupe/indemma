@@ -47,3 +47,7 @@ House kit asked on the board in f5ffa1840999. Local references include the marbl
 ## Handoff / resume
 
 Implementation in progress. Test machine reserved for nb4.
+
+## Note 2026-12-28
+
+User, 28 December: I am off to sleep, make decisions yourself. Push this topic. Proceed through verification and handoff autonomously. No live play.
