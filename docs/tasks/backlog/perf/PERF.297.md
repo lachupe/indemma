@@ -72,3 +72,7 @@ Withhold perf/plant-scale-1228 at 98197c0461 despite gate 7/7 plus 12 Python. 10
 - source: <storage>/trees794/zoom/scale2.md
 - holders: motionreview
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Note 2026-12-28
+
+HOLD remains. Probe adc7253a77 isolated trees_1119_elm only among 11 model groups at 57.15. 1077 dark pixels candidate, 948 original, 948 with just elm restored, 1077 after reset. Elm accounts for 46623 of 89727 saved primitives at this view. A scratch distant elm at 299 triangles improved offline masks but the 3060 Ti repeat gave 1105 versus 949 at step 078 and 960 both at 079. Do not ship that mesh. 101 pairs, step 045 unmatched object excluded. Keep existing scale and logarithmic zoom. Reconsider smoother crown transitions with measured frame benefit before changing the global policy. Evidence storage/trees794/zoom/elm.html, motion.html and pop.md.
