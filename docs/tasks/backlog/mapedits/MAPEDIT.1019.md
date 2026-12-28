@@ -149,3 +149,15 @@ picture: <storage>/mapedits-1227/ten/carrock-wide-slim.png.
 
 Asked full height but half as wide, or full width with one river room as a narrow channel: "I cannot tell without looking at it. Do as recommended, i
 will say if it fits". So: 24 m high, about 14 m wide, standing in the river. The look is not accepted yet: a picture goes to the user.
+
+## Pictures of both widths, 2026-12-28
+
+The real model stood in today's world without a bake (branch probe/1019-carrock-look-1228, never lands), left 14 m wide, right 27 m, both 24 m over
+the foot: <storage>/mapedits-1227/ten/carrock-look.png. Seen: the narrow one reads as a thin needle, the full one as the Carrock; at full width the
+river still runs past on the west, but the arm from the north-east is pinched between the rock and the bank.
+The climb is not built: 9601 and 9606 are squeezed into one cell by the perch rule (S-9), so standing on the top needs a larger bake change; it waits
+for the user's word on the look.
+
+## Question for the user
+
+- On the pictures: the Carrock at full width (recommended now that it can be seen), or half as wide?
