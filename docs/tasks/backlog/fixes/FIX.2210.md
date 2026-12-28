@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec: fix/2210-framed-paving-1228 @ 554d2c991b NOT accepted (2210-sheet.png): at 1616 west a dark stain with hard edges lies across the street after the change. Both sides of 1699-1616 and 1685-1686 agree now; 1685 is fine. Three doorways whose far side has no wall stay as they are. Back to the worker for the stain.
