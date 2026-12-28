@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+Found with FIX.1627: side_kit_draw.gd bay_glass draws a window only where one edge's wall span covers its whole frame; a window across the split of two edges is dropped by both, while the crown's outer casing and shutters still stand there. A rule on the plot rows flags 18 of 197 ground windows in 117079 117641 117652 117657 117658 117693 117699 117705 119463; not checked against the baked wall spans or a picture. First step: check them with the condition in test_bree_crowns' four-window test, then one picture. Details: storage/topics/fix-1627/build.md.
