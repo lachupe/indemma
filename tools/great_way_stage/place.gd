@@ -44,7 +44,7 @@ class Built extends RefCounted:
 		tool.append_from(mesh, 0, xform)
 		var made := GpuReadback.made(tool)
 		prop_count += GreatWay.Way.triangles_of(made)
-		props.append_from(made, 0, Transform3D.IDENTITY)
+		GpuReadback.append_arrays(props, GreatWay.Sheet.seated(made), Transform3D.IDENTITY)
 
 	func look() -> GreatWay.Style:
 		return GreatWay.Style.from_data(TypedRead.dict(data, "stone"))
@@ -316,7 +316,7 @@ static func _cut_steps(built: Built, way: GreatWay.Way) -> void:
 			if made.get_surface_count() == 0:
 				continue
 			var ahead := middle.ahead()
-			var foot := Vector3(middle.centre.x, flight.low + rise * i + 0.012, middle.centre.z)
+			var foot := Vector3(middle.centre.x, flight.low + rise * i + 0.012, middle.centre.z) - ahead * 0.03
 			GpuReadback.append(treads, made, 0, Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), foot))
 			laid += GreatWay.Way.triangles_of(made)
 	if laid > 0:

@@ -140,6 +140,9 @@ void vertex() {
 	if (detail_kind == 9) {
 		detail_point = VERTEX;
 	}
+	if (detail_kind == 10) {
+		detail_point = vec3(UV, 0.0);
+	}
 #ifdef PALETTE_CROWN
 	crown_vertex(VERTEX, NORMAL);
 #endif
@@ -384,15 +387,11 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 	}
 	if (detail_kind == 10) {
 		float near = (1.0 - smoothstep(20.0, 70.0, length(world - eye))) * (1.0 - smoothstep(0.1, 0.4, pixel));
-		vec3 level_b = cross(vec3(0.0, 1.0, 0.0), face);
-		float run_b = length(level_b);
-		if (near <= 0.0 || run_b < 0.05) {
+		if (near <= 0.0) {
 			return albedo;
 		}
-		vec3 along_b = level_b / run_b;
-		vec2 seat = vec2(dot(p, along_b), dot(p, cross(face, along_b)));
-		float row = seat.y / 0.69;
-		vec2 cell = vec2(seat.x * 0.75 + 0.5 * mod(floor(row), 2.0), row);
+		float row = p.y / 0.69;
+		vec2 cell = vec2(p.x * 0.75 + 0.5 * mod(floor(row), 2.0), row);
 		vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.33333, 0.69);
 		float width = max(0.026, pixel * 0.6);
 		float joint = (1.0 - smoothstep(0.0, width, min(edge.x, edge.y))) * 0.026 / width;

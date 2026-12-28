@@ -15,6 +15,7 @@ const CROSS_SPACING := 0.77
 const CROSS_RAYS := 36
 const STAND_LIMIT := 0.1
 const LINE_GAP := 0.15
+const STRETCH := Vector2(0.6, 1.6)
 
 var failed: bool = false
 
@@ -81,6 +82,7 @@ func _check_place(label: String, built: _Place.Built, versions: Dictionary) -> v
 		var tag := "%s %s" % [label, name]
 		_check_floor(tag, way, soup)
 		if way.style.closed() and way.style.floored:
+			_check_courses(tag, way)
 			_check_closed(tag, way)
 		_check_facing(tag, way, eyes)
 	for stone: _GreatWay.Sheet in [built.stone, built.paving, built.dressed]:
@@ -183,6 +185,19 @@ func _check_floor(tag: String, way: _GreatWay.Way, soup: Soup) -> void:
 	_none(jumps, tag + ": no step over %.2f" % STEP_LIMIT)
 	_none(low_places, tag + ": clear height at least %.2f" % way.style.least_clear)
 	print("great_way_smoke: %s: length %.1f m, least clear %s" % [tag, way.length, "open above" if least == INF else "%.2f m" % least])
+
+
+func _check_courses(tag: String, way: _GreatWay.Way) -> void:
+	var faces := GpuReadback.arrays(way.shell.mesh(null), 0)
+	var spots: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+	var seats: PackedVector2Array = faces[Mesh.ARRAY_TEX_UV]
+	var stretched := PackedStringArray()
+	for i: int in range(0, spots.size() - 2, 3):
+		var drawn := (spots[i + 1] - spots[i]).cross(spots[i + 2] - spots[i]).length()
+		var laid := absf((seats[i + 1] - seats[i]).cross(seats[i + 2] - seats[i]))
+		if drawn > 0.01 and (laid < drawn * STRETCH.x or laid > drawn * STRETCH.y):
+			stretched.append("%v %.2f" % [spots[i], laid / drawn])
+	_none(stretched, "%s: wall blocks stretched" % tag)
 
 
 func _check_closed(tag: String, way: _GreatWay.Way) -> void:

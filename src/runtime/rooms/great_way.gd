@@ -75,7 +75,7 @@ class Sheet extends RefCounted:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	func triangle(a: Vector3, b: Vector3, c: Vector3, toward: Vector3, tones: Vector3, colour: Color = Color.WHITE,
-			leans: PackedVector3Array = PackedVector3Array()) -> void:
+			leans: PackedVector3Array = PackedVector3Array(), seats: PackedVector2Array = PackedVector2Array()) -> void:
 		var normal := (c - a).cross(b - a)
 		if normal.length_squared() < 1e-10:
 			return
@@ -94,7 +94,7 @@ class Sheet extends RefCounted:
 		for i: int in 3:
 			tool.set_color(Color(colour.r * shades[i], colour.g * shades[i], colour.b * shades[i]))
 			tool.set_normal(normal if leans.is_empty() else normal.lerp(leans[order[i]], 0.65).normalized())
-			tool.set_uv(Vector2.ZERO)
+			tool.set_uv(seat_of(corners[i], normal) if seats.is_empty() else seats[order[i]])
 			tool.add_vertex(corners[i])
 			points.append(corners[i])
 		normals.append(normal)
@@ -103,9 +103,28 @@ class Sheet extends RefCounted:
 		triangle(a, b, c, toward, Vector3.ONE * tone, colour)
 		triangle(a, c, d, toward, Vector3.ONE * tone, colour)
 
-	func strip(a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3, from: float, to: float, colour: Color = Color.WHITE) -> void:
-		triangle(a, b, c, toward, Vector3(from, from, to), colour)
-		triangle(a, c, d, toward, Vector3(from, to, to), colour)
+	func strip(a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3, from: float, to: float, colour: Color = Color.WHITE,
+			seats: PackedVector2Array = PackedVector2Array()) -> void:
+		var none := PackedVector3Array()
+		var first := seats if seats.is_empty() else PackedVector2Array([seats[0], seats[1], seats[2]])
+		var second := seats if seats.is_empty() else PackedVector2Array([seats[0], seats[2], seats[3]])
+		triangle(a, b, c, toward, Vector3(from, from, to), colour, none, first)
+		triangle(a, c, d, toward, Vector3(from, to, to), colour, none, second)
+
+	static func seat_of(point: Vector3, normal: Vector3) -> Vector2:
+		var along := Vector3.UP.cross(normal)
+		along = Vector3.RIGHT if along.length_squared() < 0.0025 else along.normalized()
+		return Vector2(point.dot(along), point.dot(normal.cross(along)))
+
+	static func seated(mesh: ArrayMesh) -> Array:
+		var faces := mesh.surface_get_arrays(0)
+		var spots: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+		var facings: PackedVector3Array = faces[Mesh.ARRAY_NORMAL]
+		var seats := PackedVector2Array()
+		for i: int in spots.size():
+			seats.append(seat_of(spots[i], facings[i]))
+		faces[Mesh.ARRAY_TEX_UV] = seats
+		return faces
 
 	func count() -> int:
 		return normals.size()
@@ -489,6 +508,7 @@ class Way extends RefCounted:
 		var before_ring := PackedVector3Array()
 		var before_s := 0.0
 		var repeat := 0
+		var walked := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
 		for s: float in stations:
 			repeat = repeat + 1 if before != null and s - before_s <= 1e-4 else 0
 			var section := _station_section(s, repeat)
@@ -500,7 +520,10 @@ class Way extends RefCounted:
 					var sheet := ends if jump else shell
 					var facing := toward if jump else _inward(before, edge)
 					var tone := (0.85 if edge != 2 else 0.75)
-					sheet.strip(before_ring[edge], before_ring[edge + 1], ring[edge + 1], ring[edge], facing, tone * shade_at(before_s), tone * shade_at(s))
+					var run := 0.0 if jump else _run(before_ring, ring, edge)
+					sheet.strip(before_ring[edge], before_ring[edge + 1], ring[edge + 1], ring[edge], facing, tone * shade_at(before_s), tone * shade_at(s),
+						Color.WHITE, PackedVector2Array() if jump else _shell_seats(before_ring, ring, edge, walked[edge], walked[edge] + run))
+					walked[edge] += run
 			before = section
 			before_ring = ring
 			before_s = s
@@ -509,6 +532,17 @@ class Way extends RefCounted:
 			for edge: int in [1, 2, 3]:
 				ends.triangle(before_ring[0], before_ring[edge], before_ring[edge + 1], back, Vector3.ONE * 0.7 * shade_at(length))
 			ends.triangle(before_ring[0], before_ring[4], before_ring[5], back, Vector3.ONE * 0.7 * shade_at(length))
+
+	static func _run(before: PackedVector3Array, after: PackedVector3Array, edge: int) -> float:
+		var first := after[edge] - before[edge]
+		var second := after[edge + 1] - before[edge + 1]
+		return (Vector2(first.x, first.z).length() + Vector2(second.x, second.z).length()) * 0.5
+
+	static func _shell_seats(before: PackedVector3Array, after: PackedVector3Array, edge: int, s0: float, s1: float) -> PackedVector2Array:
+		if edge == 0 or edge == 4:
+			return PackedVector2Array([Vector2(s0, before[edge].y), Vector2(s0, before[edge + 1].y), Vector2(s1, after[edge + 1].y), Vector2(s1, after[edge].y)])
+		return PackedVector2Array([Vector2(s0, 0.0), Vector2(s0, before[edge].distance_to(before[edge + 1])),
+			Vector2(s1, after[edge].distance_to(after[edge + 1])), Vector2(s1, 0.0)])
 
 	func _lay_kerbs() -> void:
 		for k: int in knots.size() - 1:
@@ -667,7 +701,7 @@ class Way extends RefCounted:
 	func _prop(tool: SurfaceTool, shade: float, pose: Transform3D) -> void:
 		var made := GpuReadback.made(tool)
 		prop_count += triangles_of(made)
-		var faces := made.surface_get_arrays(0)
+		var faces := Sheet.seated(made)
 		var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
 		for i: int in colours.size():
 			colours[i] = Color(colours[i].r * shade, colours[i].g * shade, colours[i].b * shade, colours[i].a)
