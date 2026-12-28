@@ -248,7 +248,7 @@
 				"Large arched windows surround the lower level of the tower, while similarly styled windows dot the upper floors."
 			],
 			"shapes": [
-				{"file": "elven-mindon", "kind": "mindon", "base": 4.4, "across": 10.8, "high": 39.65, "light": {"sill": 32.4, "wide": 1.7, "tall": 2.2, "across": 2.3}, "lights": [0.0], "plinth": [{"at": [0, 0], "across": 11.6, "colour": "e4e2da"}]}
+				{"file": "elven-mindon", "kind": "mindon", "base": 4.4, "across": 10.8, "high": 39.65, "light": {"sill": 32.4, "wide": 1.7, "tall": 2.2, "across": 2.3}, "lights": [0.0], "plinth": [{"at": [0, 0], "across": 14.2, "sides": 32, "top": 0.2, "low": -0.35, "colour": "e4e2da"}, {"box": [-3.5, 3.5, -8.2, -3.0], "top": 0.18, "low": -0.35, "colour": "e4e2da"}, {"at": [0, 0], "across": 13.6, "sides": 32, "top": -0.35, "low": -12, "colour": "d8d6ce"}, {"box": [-3.25, 3.25, -7.95, -3.0], "top": -0.35, "low": -12, "colour": "d8d6ce"}, {"at": [0, 0], "across": 14.2, "sides": 32, "top": -2.0, "low": -2.35, "colour": "e4e2da"}, {"at": [0, 0], "across": 14.8, "sides": 32, "top": -4.6, "low": -12, "colour": "cfcdc5"}]}
 			]
 		},
 		"space:elostirion": {

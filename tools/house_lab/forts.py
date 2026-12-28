@@ -53,12 +53,12 @@ def plinth(shape: dict) -> list[dict]:
         elif "half" in spec:
             ring = isle_ring(spec["at"], spec["half"])
         else:
-            (x, z), reach = spec["at"], spec["across"] / 2
-            ring = [(x + reach * math.cos(math.tau * i / ROUND), z + reach * math.sin(math.tau * i / ROUND)) for i in range(ROUND)]
+            (x, z), reach, sides = spec["at"], spec["across"] / 2, spec.get("sides", ROUND)
+            ring = [(x + reach * math.cos(math.tau * i / sides), z + reach * math.sin(math.tau * i / sides)) for i in range(sides)]
         mat = spec.get("material", FOOT["material"])
         col = spec.get("colour", FOOT["colour"])
         top = spec.get("top", 0.0)
-        site.prism("plinth", "plinth", *([(round(x * share, 4), y, round(z * share, 4)) for x, z in ring] for y in (-DEEP, top)), mat, col)
+        site.prism("plinth", "plinth", *([(round(x * share, 4), y, round(z * share, 4)) for x, z in ring] for y in (spec.get("low", -DEEP), top)), mat, col)
     return site.rows
 
 
