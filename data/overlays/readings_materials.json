@@ -22540,14 +22540,11 @@
   },
   "mume:11668488": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Quiet Resting Place, 2 steps away, stone-laid recesses with remains: \"stone-laid recesses set into the walls\"; roof stone (building, the rooms of its building)",
-    "family": "worked",
+    "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
-     "roof": "building",
-     "walls": "building"
+     "roof": "building"
     },
-    "roof": "stone",
-    "walls": "hewn_rock"
+    "roof": "stone"
    }
   },
   "mume:11673690": {
@@ -26257,8 +26254,8 @@
   },
   "mume:12116158": {
    "materials": {
-    "evidence": "reading (Y.21): walls living_rock (building) as Fusty Passage, 1 step away, rough-cut stone: \"cut from the surrounding stone\"; floor carpet (desc) \"rug\"; ruined (stated) \"many of these vessels have\"",
-    "family": "natural",
+    "evidence": "reading (Y.21): walls rough_stone (building) as Dusty Passage, 2 steps away, rough stone: \"long, dusty hall built of\"; floor carpet (desc) \"rug\"; ruined (stated) \"many of these vessels have\"",
+    "family": "worked",
     "floor": "carpet",
     "how": {
      "floor": "desc",
@@ -26266,7 +26263,7 @@
      "walls": "building"
     },
     "state": "ruined",
-    "walls": "living_rock"
+    "walls": "rough_stone"
    }
   },
   "mume:12116193": {
@@ -35945,14 +35942,11 @@
   },
   "mume:13285196": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Flooded Underground Tunnel, 2 steps away, smooth walls, floor and ceiling: \"walls, floor, and ceiling are quite smooth.\"; ruined (stated) \"the roof and walls are shattered\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): ruined (stated) \"the roof and walls are shattered\"",
     "how": {
-     "state": "stated",
-     "walls": "building"
+     "state": "stated"
     },
-    "state": "ruined",
-    "walls": "hewn_rock"
+    "state": "ruined"
    }
   },
   "mume:13286128": {
@@ -48194,16 +48188,11 @@
   },
   "mume:14783884": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Abandoned Hut, 3 steps away, stone: \"walls of solid but bare\"; floor flagstones (building) as Stairs, 2 steps away, ground stone: \"stairs are made out of stone\"; roof timber (implied, its own words)",
-    "family": "worked",
-    "floor": "flagstones",
+    "evidence": "reading (Y.21): roof timber (implied, its own words)",
     "how": {
-     "floor": "building",
-     "roof": "implied",
-     "walls": "building"
+     "roof": "implied"
     },
-    "roof": "timber",
-    "walls": "dressed_stone"
+    "roof": "timber"
    }
   },
   "mume:14784285": {
@@ -55183,17 +55172,14 @@
   "mume:15576431": {
    "materials": {
     "culture": "numenorean",
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Crude Root Cellar, 3 steps away, roughly carved: \"roughly-carved walls.\"; built by numenorean (lore) \"src:LotR App. A\"; ruined (stated) \"walls of the home have lost significant\"; roof timber (desc, its own words)",
-    "family": "worked",
+    "evidence": "reading (Y.21): built by numenorean (lore) \"src:LotR App. A\"; ruined (stated) \"walls of the home have lost significant\"; roof timber (desc, its own words)",
     "how": {
      "culture": "lore",
      "roof": "desc",
-     "state": "stated",
-     "walls": "building"
+     "state": "stated"
     },
     "roof": "timber",
-    "state": "ruined",
-    "walls": "hewn_rock"
+    "state": "ruined"
    }
   },
   "mume:15577975": {
@@ -71051,14 +71037,11 @@
   },
   "mume:2456056": {
    "materials": {
-    "evidence": "reading (Y.21): walls brick (building) as Bottom of a Deep Shaft, 2 steps away, brick: \"walls are made of old bricks,\"; worn (stated) \"smooth by years of feet climbing\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): worn (stated) \"smooth by years of feet climbing\"",
     "how": {
-     "state": "stated",
-     "walls": "building"
+     "state": "stated"
     },
-    "state": "worn",
-    "walls": "brick"
+    "state": "worn"
    }
   },
   "mume:2456347": {
@@ -80933,7 +80916,7 @@
   "mume:3694677": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls hewn_rock (building) as The Cavern Crossroads, 2 steps away, \"into the stone walls\"; floor flagstones (building) as Dark Passage, 1 step away, ground flagstones: \"Massive flag-stones comprise the floor\"; built by dwarven (stated) \"important intersection in the dwarven\"; abandoned (stated) \"ceaseless passage of feet\"; roof stone (region, its area: 66 rooms say stone, 7 wood)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Dark Passage, 3 steps away, smooth stone: \"smooth stone wall\"; floor flagstones (building) as Dark Passage, 1 step away, ground flagstones: \"Massive flag-stones comprise the floor\"; built by dwarven (stated) \"important intersection in the dwarven\"; abandoned (stated) \"ceaseless passage of feet\"; roof stone (region, its area: 66 rooms say stone, 7 wood)",
     "family": "worked",
     "floor": "flagstones",
     "floor_look": "common",
@@ -80946,7 +80929,7 @@
     },
     "roof": "stone",
     "state": "abandoned",
-    "walls": "hewn_rock"
+    "walls": "dressed_stone"
    }
   },
   "mume:3695638": {
@@ -95809,15 +95792,11 @@
   },
   "mume:5449599": {
    "materials": {
-    "evidence": "reading (Y.21): walls earth (building) as Underground Tunnel, 3 steps away, grey clay with rotted wood: \"thick, stale grey clay with embedded\"; floor earth (stated) ground dirt: \"brown to a sickly grey\"; defiled (implied) \"brown to a sickly grey\"",
+    "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"brown to a sickly grey\"",
     "floor": "earth",
     "how": {
-     "floor": "stated",
-     "state": "implied",
-     "walls": "building"
-    },
-    "state": "defiled",
-    "walls": "earth"
+     "floor": "stated"
+    }
    }
   },
   "mume:5451221": {
@@ -97592,10 +97571,8 @@
   },
   "mume:5691754": {
    "materials": {
-    "evidence": "reading (Y.21): floor flagstones (building) as Stairs, 3 steps away, ground stone: \"stairs are made out of stone\"; roof timber (implied, its own words)",
-    "floor": "flagstones",
+    "evidence": "reading (Y.21): roof timber (implied, its own words)",
     "how": {
-     "floor": "building",
      "roof": "implied"
     },
     "roof": "timber"
@@ -111555,20 +111532,17 @@
   "mume:7400983": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls hewn_rock (building) as The Cavern Crossroads, 1 step away, \"into the stone walls\"; floor flagstones (building) as Dark Passage, 2 steps away, ground flagstones: \"Massive flag-stones comprise the floor\"; built by dwarven (implied) \"Tall, gilded pillars support slender arches\"; neglected (implied) \"orkish warrior of the Durghash\"; roof stone (building, the rooms of its building)",
-    "family": "worked",
+    "evidence": "reading (Y.21): floor flagstones (building) as Dark Passage, 2 steps away, ground flagstones: \"Massive flag-stones comprise the floor\"; built by dwarven (implied) \"Tall, gilded pillars support slender arches\"; neglected (implied) \"orkish warrior of the Durghash\"; roof stone (building, the rooms of its building)",
     "floor": "flagstones",
     "floor_look": "grand",
     "how": {
      "culture": "implied",
      "floor": "building",
      "roof": "building",
-     "state": "implied",
-     "walls": "building"
+     "state": "implied"
     },
     "roof": "stone",
-    "state": "neglected",
-    "walls": "hewn_rock"
+    "state": "neglected"
    }
   },
   "mume:7403562": {
