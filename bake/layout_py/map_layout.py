@@ -60,10 +60,18 @@ def deathtrap(layout, rid):
     return "DEATHTRAP" in layout.rooms[rid]["fields"].get("loadflag", [])
 
 
-def death_words(layout, rid):
+def _name_and_description(layout, rid):
     room = layout.rooms[rid]
     said = room.get("fields", {}).get("description", [])
-    return death_kind.death_words(str(room.get("name", "")), str(said[0]) if said else "")
+    return str(room.get("name", "")), str(said[0]) if said else ""
+
+
+def death_words(layout, rid):
+    return death_kind.death_words(*_name_and_description(layout, rid))
+
+
+def undrawn(layout, rid):
+    return deathtrap(layout, rid) and death_kind.undrawn(True, *_name_and_description(layout, rid))
 
 
 def build_incoming(layout):

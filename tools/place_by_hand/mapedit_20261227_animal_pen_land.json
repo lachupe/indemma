@@ -1,0 +1,41 @@
+{
+	"name": "mapedit-20261227-animal-pen-land",
+	"who": "the user, 2026-12-27 (MAPEDIT.941)",
+	"rooms": [
+		{
+			"room": "map:8343",
+			"frame": "",
+			"at": [
+				461.75,
+				-57.5,
+				0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.941 (the user, 2026-12-27, at Animal Pen 8343: \"Let it have a proper piece of land? or at least let it have some proper FLAT piece of land? LEt its properties stand where they belong, not hand half falling into the abyss. Add some proper fences, they keep their animals here\"): the pen takes a whole cell, not the half squeezed in with End of the Path 8344 (MAPEDIT.91): it grows half a cell south, over the slope to Narrow Gap 8289. Its north side with the gate, its middle line and its east edge (462.25, MAPEDIT.1366) stay. Undo: drop this line and the In a Valley 8288 line of this spec, and take back the size [1.0, 0.5] at (461.75, -57.25)."
+		},
+		{
+			"room": "map:8288",
+			"frame": "",
+			"at": [
+				461.0,
+				-58.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.941 (the user, 2026-12-27, at Animal Pen 8343: \"Let it have a proper piece of land? or at least let it have some proper FLAT piece of land? LEt its properties stand where they belong, not hand half falling into the abyss. Add some proper fences, they keep their animals here\"): In a Valley takes the south half of its cell, as Narrow Gap 8289 east of it does, so the pen has its land. East 8289, south 8307 and west 8287 still meet it. Undo: with the 8343 line of this spec, back to the whole cell at (461, -58) (MAPEDIT.35, MAPEDIT.75)."
+		}
+	],
+	"watch": [
+		8344,
+		8289,
+		8287,
+		8307,
+		8298
+	]
+}

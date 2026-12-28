@@ -18,7 +18,7 @@ static func opens_onto(catalogue: MapCatalogue, id: String, direction: String, f
 		return catalogue.drawn(other) and not open_land(catalogue, other))
 
 static func open_land(catalogue: MapCatalogue, far: String) -> bool:
-	return catalogue.room_table.has(far) and not BakedRooms.deathtrap(catalogue, far) \
+	return catalogue.room_table.has(far) and not catalogue.layout.undrawn(far) \
 			and BakedRooms.look_sky(catalogue, far) == BakedRooms.OPEN and catalogue.field(far, "terrain", "") != "UNDERWATER"
 
 static func shows_land_beside(catalogue: MapCatalogue, id: String, direction: String) -> bool:
@@ -51,7 +51,7 @@ static func drop_in_sight(catalogue: MapCatalogue, id: String) -> bool:
 
 static func stands_beside(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
 	var layout: MapLayout = catalogue.layout
-	if layout.frame_of(far) != layout.frame_of(id) or not catalogue.drawn(far) or BakedRooms.deathtrap(catalogue, far):
+	if layout.frame_of(far) != layout.frame_of(id) or not catalogue.drawn(far):
 		return false
 	var side: int = Grid.SIDES.find(direction)
 	return side < 0 or (layout.beside(id, side).has(far) and absf(layout.ground.floor_gap(far, id)) < Grid.LEVEL_HEIGHT)
