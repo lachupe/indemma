@@ -10,11 +10,12 @@ verification: {"scenario": "A holed or half gone roof shows the sky inside"}
 topic_plan: "self"
 fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "9af70f2a067b 2026-12-28"
 landed_work: "e4b5771269a6"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9af70f2a067b", "verdict": "land", "check": ["roofless_ceiling_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "landed": "9af70f2a067b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A holed or half gone roof shows the sky inside"
+stage_note: "Missing to close: a review of what landed (6 commit(s) with changes after the judged 9af70f2a067b) \u00b7 planned: scenario \u00b7 A holed or half gone roof shows the sky inside"
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
@@ -126,3 +127,14 @@ The question: Do the holed and half-gone roofs look right in seen-1956-sheet.png
 The user's words (tools/accept.py, chat):
 
 > The plans look right. The stone covered plans do not (27 Dec). On the redone stone vaults, 28 Dec: Looks ok now. Even though it is now quite clear how this ceiling bricks hold in the first place, but ok
+
+## Independent review 2026-12-28 · 9af70f2a067b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 9af70f2a067b
+- verdict: land
+- check: roofless_ceiling_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-106.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
