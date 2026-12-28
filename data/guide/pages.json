@@ -372,7 +372,7 @@
       "id": "help_the_map_grow",
       "chapter": "setup",
       "headline": "The map is built from what players find",
-      "footer": "Asked once. Both answers start the game the same way.",
+      "footer": "Asked once. Every answer starts the game the same way.",
       "picture": "res://assets/guide/help_the_map_grow.webp",
       "question": "data_program"
     }

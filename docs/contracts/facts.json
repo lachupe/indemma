@@ -21646,7 +21646,8 @@
    "readers": [
     "src/runtime/session/item_database.gd:record_object",
     "src/runtime/session/json_store.gd:drop_mistaken",
-    "src/runtime/features/finds_share.gd:may_go"
+    "src/runtime/features/finds_share.gd:may_go",
+    "src/runtime/features/collector.gd:object_targets"
    ],
    "mirrors": [
     {

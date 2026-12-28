@@ -85,7 +85,8 @@ func _init() -> void:
 			tick.toggled.connect(func(on: bool) -> void: contact.editable = on)
 	column.add_child(HudStyle.rule())
 	for fact: String in FACTS:
-		_say(column, fact)
+		column.add_child(HudStyle.text(fact.get_slice("\n", 0), HudStyle.BODY_SIZE, &"accent"))
+		_say(column, fact.substr(fact.find("\n") + 1))
 	ok_button_text = CHOSEN
 	nothing_button = add_button(NOTHING)
 	everything_button = add_button(EVERYTHING)
