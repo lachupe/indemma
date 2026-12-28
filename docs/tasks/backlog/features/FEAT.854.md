@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Starting totals plus gains minus losses equal current XP and TP through death, level change and reconnect."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "Starting totals plus gains minus losses equal current XP and TP through death, level change and reconnect."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.854 — Record per-character sessions and XP and TP rates
