@@ -16,6 +16,7 @@ LOOK_NONE = "none"
 LOOK_MODEL = "model"
 INSTANCE = "instance"
 LEGEND_HOME = "legendhome"
+HOUSE_ICONS = ("house", "hut")
 
 
 def hand_picks_rooms(entry):

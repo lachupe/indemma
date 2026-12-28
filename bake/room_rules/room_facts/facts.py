@@ -86,6 +86,7 @@ def room_of(w, rid):
         "sky": w.sky.sky(rid),
         "look_sky": look_sky,
         "deathtrap": c.deathtrap(rid),
+        "undrawn": c.undrawn(rid),
         "built": p.built_room(w, rid),
         "house_inside": p.house_inside(w, [rid]),
         "exits": exits,

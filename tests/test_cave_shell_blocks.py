@@ -328,10 +328,12 @@ class Recorded(unittest.TestCase):
             inputs = cave_shell_table.Table(folder).inputs(cave_shell_table.HOLLOW)
         prep = step.frame_prep(inputs)
         at, spots = next((at, spots) for at, spots in prep["spots"] if prep["secrets"][at])
-        plans, aprons = step.joined_plan(prep["place"], spots, at, [step.plan_part(prep["place"], spots, at, 0, prep["members"][at])])
-        tasks = [(step.frame_prep, (inputs,)), (step.plan_part, (prep["place"], spots, at, 0, 1)), (step.tiles_task, (prep["place"], spots, at, aprons)),
-                 (step.openings_task, (prep["place"], spots, at, aprons)), (step.rooms_part, (prep["place"], spots, at, plans, aprons, 0, 1)),
-                 (step.secret_task, (prep["place"], spots, at, prep["secrets"][at][0], aprons))]
+        cuts = step.brows_task(prep["place"], spots, at)
+        plans, aprons = step.joined_plan(prep["place"], spots, at, [step.plan_part(prep["place"], spots, at, cuts, 0, prep["members"][at])])
+        tasks = [(step.frame_prep, (inputs,)), (step.brows_task, (prep["place"], spots, at)),
+                 (step.plan_part, (prep["place"], spots, at, cuts, 0, 1)), (step.tiles_task, (prep["place"], spots, at, cuts, aprons)),
+                 (step.openings_task, (prep["place"], spots, at, cuts, aprons)), (step.rooms_part, (prep["place"], spots, at, cuts, plans, aprons, 0, 1)),
+                 (step.secret_task, (prep["place"], spots, at, prep["secrets"][at][0], cuts, aprons))]
         for fn, args in tasks:
             _value, files, code = call_cache.recorded(functools.partial(fn, *args))
             self.assertLessEqual({"bake/cave_shell/rooms.py", "bake/cave_shell/field.py", "bake/inputs/folk.py"}, set(code), fn.__name__)

@@ -231,7 +231,7 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var doorless: String = ""
 	var sea_across: bool = false
 	for neighbor: String in neighbours:
-		if not catalogue.drawn(neighbor) or (laid.deathtrap(neighbor) and not laid.deathtrap(id)):
+		if not catalogue.drawn(neighbor):
 			continue
 		if small_building_across(catalogue, overlay, id, neighbor, laid):
 			continue
@@ -434,7 +434,7 @@ static func watch_platform(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var text: String = room_text(catalogue, id).to_lower()
 	if not names_word(text, WATCH_WORDS) or not names_word(text, WATCH_TIMBER) or names_word(text, WATCH_CLOSED):
 		return false
-	return SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN and not is_deathtrap(catalogue, id)
+	return SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN and not catalogue.layout.undrawn(id)
 
 static func names_word(text: String, words: Array[String]) -> bool:
 	for word: String in words:

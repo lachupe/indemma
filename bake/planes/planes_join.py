@@ -95,8 +95,123 @@ def lower_lone_tops(h, band, relief=2.0):
     return np.where(band & np.isfinite(way), np.minimum(h, way + relief), h)
 
 
+PATCH_REACH = 8
+PATCH_APRON = 4
+PATCH_SLACK = 1.0
+PATCH_MOUND = 4.0
+PATCH_SPREAD = 0.5
+PATCH_SIDE_SLOPE = 1.0
+
+
+def patch_spaces(spaces, rooms):
+    out = []
+    for sid, sp in sorted(spaces.items()):
+        if sp.get("family") != "patch" or sp.get("display") != "miniature" or len(sp.get("footprint") or ()) != 1:
+            continue
+        rows = [rooms.get(str(r)) for r in sp.get("rooms") or ()]
+        if not rows or any(not r or not r.get("land") or r.get("storey") or not r.get("core") for r in rows):
+            continue
+        floors = [r["floor"] for r in rows]
+        if max(floors) - min(floors) <= PATCH_SPREAD:
+            out.append((sid, [r["core"] for r in rows], max(floors)))
+    return out
+
+
+def _box_distance(core, x, y):
+    import numpy as np
+    dx = np.maximum(np.maximum(core[0] - x, x - (core[1] - 1)), 0)
+    dy = np.maximum(np.maximum(core[2] - y, y - (core[3] - 1)), 0)
+    return np.hypot(dx, dy)
+
+
+def _free_distance(shape, cores, blocked, reach, x0, y0):
+    import heapq
+
+    import numpy as np
+
+    rows, cols = shape
+    dist = np.full(shape, np.inf)
+    heap = []
+    for core in cores:
+        for yy in range(max(core[2] - y0, 0), min(core[3] - y0, rows)):
+            for xx in range(max(core[0] - x0, 0), min(core[1] - x0, cols)):
+                dist[yy, xx] = 0.0
+                heapq.heappush(heap, (0.0, yy, xx))
+    diag = 2.0 ** 0.5
+    while heap:
+        dv, yy, xx = heapq.heappop(heap)
+        if dv > dist[yy, xx] or dv >= reach:
+            continue
+        for dy in (-1, 0, 1):
+            ny = yy + dy
+            if ny < 0 or ny >= rows:
+                continue
+            for dx in (-1, 0, 1):
+                if not dy and not dx:
+                    continue
+                nx = xx + dx
+                if nx < 0 or nx >= cols:
+                    continue
+                if blocked[ny, nx] and dist[ny, nx] > 0.0:
+                    continue
+                if dy and dx and (blocked[ny, xx] or blocked[yy, nx]):
+                    continue
+                nd = dv + (diag if dy and dx else 1.0)
+                if nd < dist[ny, nx] and nd < reach:
+                    dist[ny, nx] = nd
+                    heapq.heappush(heap, (nd, ny, nx))
+    return dist
+
+
+def ease_patch_land(fine, rooms, found, blocked=None):
+    import numpy as np
+
+    from bake.shared import land_mask
+
+    if not found:
+        return {}, None
+    stand = [(r["core"], r["floor"]) for r in rooms.values() if r.get("core") and not r.get("storey")]
+    keep = np.zeros(fine.shape, bool)
+    got = {}
+    for sid, cores, level in found:
+        x0 = max(min(c[0] for c in cores) - PATCH_REACH, 0)
+        x1 = min(max(c[1] for c in cores) + PATCH_REACH, fine.shape[1])
+        y0 = max(min(c[2] for c in cores) - PATCH_REACH, 0)
+        y1 = min(max(c[3] for c in cores) + PATCH_REACH, fine.shape[0])
+        if x1 <= x0 or y1 <= y0:
+            continue
+        y, x = np.mgrid[y0:y1, x0:x1]
+        window = fine[y0:y1, x0:x1]
+        held = np.zeros(window.shape, bool)
+        under = np.full(window.shape, -np.inf)
+        for c, floor in stand:
+            held[max(c[2] - y0, 0):max(c[3] - y0, 0), max(c[0] - x0, 0):max(c[1] - x0, 0)] = True
+            if c[1] > x0 - 2 * PATCH_REACH and c[0] < x1 + 2 * PATCH_REACH and c[3] > y0 - 2 * PATCH_REACH and c[2] < y1 + 2 * PATCH_REACH:
+                under = np.maximum(under, floor - PATCH_SIDE_SLOPE * _box_distance(c, x, y))
+        skip = held if blocked is None else (held | blocked[y0:y1, x0:x1])
+        d = _free_distance(window.shape, cores, skip, PATCH_REACH, x0, y0)
+        free = ~skip & (d < PATCH_REACH)
+        keep[y0:y1, x0:x1] |= free
+        if not (free & (window > level + PATCH_MOUND)).any():
+            continue
+        before = window.copy()
+        t = np.clip((d - PATCH_APRON) / (PATCH_REACH - PATCH_APRON), 0.0, 1.0)
+        eased = level + PATCH_SLACK + (before - level - PATCH_SLACK) * t * t * (3.0 - 2.0 * t)
+        low_bound = np.minimum(before, np.maximum(level + PATCH_SLACK, np.minimum(before, under)))
+        new = np.maximum(eased, np.minimum(before, under))
+        target = np.minimum(before, new)
+        move = free & (before > level + PATCH_SLACK) & (target < before)
+        if not move.any():
+            continue
+        land_mask.write(fine, target, move, win=(y0, y1, x0, x1), keep=skip, floor=low_bound, ceiling=before)
+        moved = int((window < before).sum())
+        if moved:
+            got[sid] = moved
+    return got, keep
+
+
 def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=(),
-               people=None, store=None, levels=None):
+               people=None, store=None, levels=None, spaces=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
     at their rooms' floors (bake/edges/door_sites.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
@@ -187,17 +302,20 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         added[kind] += 1
     added["join"] = water_model.join_level(final, doc)      # reaches the tiles brought side by side at one level: one water (FIX.372)
     lap("steps, join_level")
-    # the closed sides' banks (water_bake.closed_side_banks(), MAPEDIT.111/113/117): the water taken back off a closed side and the land raised to a storey
-    # over it, on the final grid before the beds are let down under the sheet (the planes' water is the whole plate of a room to the cell's line); water.bin and the paint follow
+    heights_rooms = world.load("heights.json")["rooms"]
+    found_patches = patch_spaces(spaces or {}, heights_rooms)
+    patch_report, patch_keep = ease_patch_land(fine, heights_rooms, found_patches, (final > 0) | channels.mask | faces.mask)
+    if patch_report:
+        print("planes and faces: patch land eased: %s" % ", ".join("%s %d" % kv for kv in sorted(patch_report.items())), flush=True)
     banks = None
     from bake.water import bank_backs
     if inputs is not None:
         meta_box = world.load("world.json")["box"]
         plates_doc = world.load("surface.json")["plates"]
-        cores = [r["core"] for rid, r in world.load("heights.json")["rooms"].items()
+        cores = [r["core"] for rid, r in heights_rooms.items()
                  if r.get("core") and rid not in doc["rooms"]]
         before = final.copy()
-        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask, cuts=bank_backs.land_cuts(world))
+        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask, cuts=bank_backs.land_cuts(world), keep=patch_keep)
         doc["checks"]["closed_sides"] = banks["sides"]
         doc["checks"]["closed_sides_banked"] = len(banks["banked"])
         doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"], open_ways=banks["open_ways"])
@@ -443,9 +561,12 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)
     channels.hold(fine)
     # FIX.1773: the closed sides' banks' backs again on the final land (bank_backs.py): the steps since the banks may have lowered the land behind one
+    back_keep = firm | faces.mask | guard.mask | channels.mask
+    if patch_keep is not None:
+        back_keep = back_keep | patch_keep
     backs = bank_backs.raise_backs(fine, meta["box"], surface_doc["plates"], doc, level_of,
                                    [r["core"] for rid, r in world.load("heights.json")["rooms"].items() if r.get("core") and rid not in doc["rooms"]],
-                                   bank_backs.exit_sides((inputs or {}).get("map")), final > 0, firm | faces.mask | guard.mask | channels.mask, bank_backs.land_cuts(world))
+                                   bank_backs.exit_sides((inputs or {}).get("map")), final > 0, back_keep, bank_backs.land_cuts(world))
     print("planes and faces: closed sides' banks backed: %d points, %d sides lacked it, %d steeper than the bank's fall for a middle or an exit's line%s" % (
         backs["points"], backs["sides"], len(backs["steeper"]), "".join(" %s %s %.1f" % tuple(b) for b in backs["steeper"])), flush=True)
     if held_beds:

@@ -105,6 +105,18 @@ class Owner(unittest.TestCase):
                 "data/overlays/place_culture.json": {"rooms": {"mume:1": words, "mume:2": words}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "beorning", "2": "mannish"})
 
+    def test_a_house_read_as_the_broader_people_inside_a_village_takes_the_villages_word(self):
+        mm = {1: room("", "1")}
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:house": reading("house", "mannish", ["mume:1"]),
+                                                                    "space:village": reading("village", "beorning", ["mume:1", "mume:2"])}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "beorning"})
+
+    def test_a_rooms_reading_of_the_broader_people_takes_the_sites_closer_word(self):
+        mm = {1: room("", "1"), 2: room("", "2")}
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "beorning", ["mume:1"]), "space:y": reading("house", "elven", ["mume:2"])}},
+                "data/overlays/readings_materials.json": {"rooms": {"mume:1": {"materials": {"culture": "mannish"}}, "mume:2": {"materials": {"culture": "mannish"}}}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "beorning", "2": "mannish"})
+
     def test_a_site_of_a_people_with_sizes_of_its_own_never_silences_the_rooms_word(self):
         words = {"materials": {"culture": "mannish", "how": {"culture": "desc"}}}
         for site in ("elven", "dunedain", "dunland", "nobody-knows", ""):

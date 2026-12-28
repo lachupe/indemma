@@ -73,7 +73,7 @@ class Laid(unittest.TestCase):
             for middle, way, long, bends in run:
                 (dx, dy), length = hedge_ring.stretch(way, long, bends, width)
                 self.assertGreaterEqual(length, long)
-                laid.append(mock.Mock(role="kit_wall", x=float(middle[0]) * CELL + dx, y=float(middle[1]) * CELL + dy, yaw=way, ar=length / 2.0, z=0.0, h=4.0))
+                laid.append(mock.Mock(role="kit_wall", x=float(middle[0]) * CELL + dx, y=float(middle[1]) * CELL + dy, yaw=way, ar=length / 2.0, z=0.0, h=4.0, mesh="hedge"))
         self.assertTrue(any(max(bends) > 1.0 for run in hedge_ring.spots(town_hedge.curve(corner), [], MODULE) for *_, bends in run))
         self.assertEqual(stretches.slot_doubles({}, {"ring:town/x#hedge.0": laid}), {})
 

@@ -160,15 +160,15 @@ func mmapper_vectors() -> void:
 	check(read.room_fingerprint("5") == "cdd8f56ca945", "Read from the seed, only real exits counted, it is the same: " + read.room_fingerprint("5"))
 	check(MapCatalogue.fingerprint_text(read.room_table, "6") == "A & B\n\nFIELD\nE,U\nSeven\n",
 		"An exit without a <to> counts, and one to several rooms names the lowest: %s" % MapCatalogue.fingerprint_text(read.room_table, "6").c_escape())
-	check(read.room_fingerprint("9") == "abcdef012345" and read.fingerprints_carried == 1, "MMapper's attribute is taken, in lower case")
+	check(read.room_fingerprint("9") == "abcdef012345" and read.fingerprints_carried() == 1, "MMapper's attribute is taken, in lower case")
 
 func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	mmapper_vectors()
 	var text: String = "Old Oak\nAn old oak stands here.\n\nROAD\nE,W\nEast End\nWest End"
 	check(MapCatalogue.fingerprint_text(first.room_table, "2") == text, "The fingerprint's text is the definition's: %s" % MapCatalogue.fingerprint_text(first.room_table, "2").c_escape())
 	check(first.room_fingerprint("2") == text.sha256_text().left(12), "A fingerprint is the first twelve hex of its text's SHA-256: %s" % first.room_fingerprint("2"))
-	check(first.room_fingerprint("14") == "0123456789ab" and first.fingerprints_carried == 1,
-		"MMapper's own fingerprint is taken where the export carries it, and counted: %s, %d" % [first.room_fingerprint("14"), first.fingerprints_carried])
+	check(first.room_fingerprint("14") == "0123456789ab" and first.fingerprints_carried() == 1,
+		"MMapper's own fingerprint is taken where the export carries it, and counted: %s, %d" % [first.room_fingerprint("14"), first.fingerprints_carried()])
 	for name: String in FIRST:
 		var here: String = str(FIRST[name])
 		var there: String = str(int(FIRST[name]) + 100)

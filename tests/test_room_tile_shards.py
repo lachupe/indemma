@@ -92,6 +92,7 @@ class Shards(unittest.TestCase):
 
     def test_success_commits_and_closes_logs(self):
         def complete():
+            (self.folder / produce.ORDER).write_bytes(game_file.encode(game_file.Strings(["11", "12"]), native=True))
             (self.folder / "shard_0.dial").write_text("dial")
             (self.folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (self.folder / "parts" / (keyed_table.PARTS_FILE + "1.txt")).touch()

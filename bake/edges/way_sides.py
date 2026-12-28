@@ -8,6 +8,7 @@ from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.room_facts import words
 from bake.room_rules.side_records import door_models, geometry
 from bake.water import mouth_water
 
@@ -23,6 +24,7 @@ SEATED = ("kit", "slab", "inlay", "rockdoor")
 PICTURED = ("inlay", "rockdoor")
 GROWN = ("thicket", "branches", "growth")
 CARVED = ("slab", "furniture", "cloth")
+COVERINGS = (("moss", door_look.SURFACE_GROWTH), ("vines", r"\b(?:vines?|ivy|ivied|creepers?|overgrown)"))
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
@@ -75,7 +77,7 @@ def kind_of(e, by):
 
 
 def far_of(e, f):
-    if not bool(e.get("exit_" + f, False)):
+    if not (bool(e.get("exit_" + f, False)) or e.get("flight_" + f)):
         return ""
     return str(e.get("b" if f == "a" else "a", "")) or str(e.get("far", ""))
 
@@ -159,10 +161,12 @@ def face_of(step, e, f, rid, door, size, scale):
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
-    made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
+    made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False) or e.get("flight_" + f)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
             "covered": covered_on(e, f)}
+    if e.get("flight_" + f):
+        made["stands"] = str(e["flight_" + f])
     if door and doors.leafless(step, e, f):
         made["leafless"] = True
     if behind_falls(step, rid, direction):
@@ -207,7 +211,7 @@ def gate_of(e):
 
 
 def finish_of(step, e, leaf):
-    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
+    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("flight_" + f) or e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
     return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
 
 
@@ -356,6 +360,13 @@ def seat_details(step, kind, named, door, e, f, by, fallback=None):
     return got
 
 
+def covering_of(step, door, e):
+    said = [str(door.get("called", "")), str(door.get("named", ""))]
+    said += [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("look", "")) for f in FACES]
+    text = " ".join(said).lower()
+    return [name for name, pattern in COVERINGS if words.compiled(pattern).search(text)]
+
+
 def leaf_details(step, leaf, door, e, by, fallback=None):
     kind = str(leaf.get("kind", "none"))
     named = named_of(door)
@@ -374,6 +385,11 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
     if kind in CARVED and str(door.get("model", "")):
         leaf["carved"] = {"file": str(door["model"]), "named": named}
         by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"
+    if kind in door_look.BANK_LEAVES:
+        covering = covering_of(step, door, e)
+        if covering:
+            leaf["covering"] = covering
+            by["leaf_covering"] = "the door's name and read words name a covering of the boulder (COVERINGS), drawn on it by WayLooks.hang_boulder_leaf()"
     if kind != "none":
         leaf["scale"] = float(door["size"]) if door.get("size") is not None else 1.0
     return leaf
@@ -472,7 +488,7 @@ def window_by(e, door, kind, opening, shared, placed):
 
 
 def row(step, e):
-    if not (bool(e.get("exit_a", False)) or bool(e.get("exit_b", False))):
+    if not any(e.get(field) for field in ("exit_a", "exit_b", "flight_a", "flight_b")):
         return {}
     if str(e.get("dir_a", "")) not in SIDES:
         return {}
