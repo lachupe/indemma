@@ -31,7 +31,7 @@ var _walking: EntityView = null
 var _doors: Dictionary[String, Vector3] = {}
 var _first_off: Dictionary[String, float] = {}
 var _sign: Node3D = null
-var _around: Array[AABB] = []
+var _amid_things: bool = false
 var _pushed_way: String = ""
 var _pushed_at: Vector3 = Vector3.ZERO
 
@@ -89,7 +89,7 @@ func start() -> void:
 	_room = ports.body_view.body_room
 	_strayed = _room
 	_walking = RoomOccupants.mover(ports.body.actor)
-	_around = StandClear.solids(ports.map.window().view_of(_room)).filter(func(box: AABB) -> bool: return not StandClear.is_free([box], feet()))
+	_amid_things = not StandClear.is_free(StandClear.solids(ports.map.window().view_of(_room)), feet())
 	_pushed_way = ""
 	_doors = doors_to_leave_by(_room)
 	_first_off.clear()
@@ -197,10 +197,7 @@ func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	return on_floor(view, ahead) and absf(ahead.y - from.y) > LEDGE * view.scale.y + reach * LEDGE_SLOPE
 
 func on_floor(view: MapRoomView, at: Vector3) -> bool:
-	return in_room(view, view.to_local(at)) and (view.bridge or clear_of_solids(view, at))
-
-func clear_of_solids(view: MapRoomView, at: Vector3) -> bool:
-	return StandClear.is_free(StandClear.solids(view).filter(func(box: AABB) -> bool: return not _around.has(box)), at)
+	return in_room(view, view.to_local(at)) and (view.bridge or _amid_things or StandClear.is_free(StandClear.solids(view), at))
 
 func push(view: MapRoomView, wanted: Vector3) -> void:
 	var ahead: Vector3 = feet() + wanted * BODY_ROOM * PlayScale.figure(ports.map.window(), _room)

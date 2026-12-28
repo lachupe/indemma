@@ -208,13 +208,17 @@ func out_of_what_one_stands_in(steps: RoomSteps) -> void:
 	bush.mesh = shape
 	view.add_child(bush)
 	bush.global_position = from + Vector3.UP * 0.7
+	var next := bush.duplicate() as MeshInstance3D
+	view.add_child(next)
+	next.global_position = bush.global_position + Vector3.RIGHT * 3.0
 	view.remove_meta(StandClear.META)
 	check(not StandClear.is_free(StandClear.solids(view), from), "one stands in a bush")
 	await hold(KEY_D, 40)
-	check(RoomOccupants.flat_distance(app.actor.global_position, from) > 0.5, "and walks out of it")
+	check(RoomOccupants.flat_distance(app.actor.global_position, from) > 0.5, "and walks out of it through the next")
 	app.input_controller.cancel_holds()
 	await settle(2)
 	bush.free()
+	next.free()
 	view.remove_meta(StandClear.META)
 
 func the_mount_walks(steps: RoomSteps) -> void:
