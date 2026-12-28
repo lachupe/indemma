@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "a dialog dragged by its title stops beside the right button column"}
+topic_plan: "self"
+fast_check: "window_move_resize_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2183 — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open
