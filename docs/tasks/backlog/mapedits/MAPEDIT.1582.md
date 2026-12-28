@@ -33,3 +33,10 @@ between the water and the piers on both sides of the ramp.
 ## Validation
 
 Capture rooms: 12132
+
+## Cause and choice, 2026-12-28
+
+The rooms under the arches (95760, 95761, 95762, 99350) lie at -2.26, 5.0 under the decks at 2.74 (HS.161 to HS.164); the river beside them stands at
+0.36 and ends at their cells' edges. Chosen by the session, not asked: the decks go up to about 5.2 and the ground under them to just below
+the river, so the headroom stays 5.0 and shallow water stands under the arches. Why: 95760 "Water stands about six inches deep", 12139 "Sixty
+feet above the mud flats", "columns ... fifty feet or more". Not chosen: arches half as high. Notes: <storage>/mapedits-1227/ten/work-1582.md.
