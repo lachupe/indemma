@@ -240,8 +240,8 @@ func _load_sync() -> void:
 	if _sync_path.is_empty() or _core == null:
 		return
 	var why: String = str(_core.call(&"load_sync_map", ProjectSettings.globalize_path(_sync_path)))
+	_tell([Told.SYNC, -1, "loaded" if why.is_empty() else why, _sync_path])
 	_sync_path = ""
-	_tell([Told.SYNC, -1, "loaded" if why.is_empty() else why])
 
 func _discard() -> void:
 	if _core == null:
