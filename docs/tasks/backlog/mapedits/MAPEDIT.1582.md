@@ -14,9 +14,9 @@ worker_size: "medium"
 review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "2bd164dc39e6", "verdict": "land", "check": ["test_bridges_under.py"], "source": "<storage>/mapedits-1227/ten/review-1582.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "handed-over"
-branch: "mapedit/1582-causeway-shore-1228@7567ef58c7f3e73236ade62e64bf2f23a94ff4b1"
+branch: "mapedit/1582-causeway-shore-1228@35ec1203521b6f44428fc37d2c29381be3de9b33"
 worktree: "mume3d-mapedit-1582-causeway-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228@7567ef58c7f3e73236ade62e64bf2f23a94ff4b1", "started": "2026-12-28T16:59:29Z"}
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228@35ec1203521b6f44428fc37d2c29381be3de9b33", "started": "2026-12-28T17:12:53Z"}
 ---
 
 # MAPEDIT.1582 — The waterline at the Great Causeway is a ruled straight line
