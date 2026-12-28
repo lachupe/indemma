@@ -296,3 +296,7 @@ Filed from the 27 December reports. No runtime verification yet.
 ## Audit against git 2026-12-27
 
 Checked against git: af5d8bb0da (integration/rivendell-finish-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with 01a2b484-7cd8-7d62-942e-dcd483625d8a, who can pick it up again for what is left. Its last stage note was: Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md.
+
+## Note 2026-12-28
+
+NB5 main a3dc2e22ee. Packed study has no exterior footprint, no roof plan and both ways exist. See storage/topics/rivendell-final-1228/shells-nb5.log and checks/06-pines.png, 07-arch.png, 08-support.png, 12-study.png and 13-west.png. Both faces of open study entrance visible. No floating study box in these views. Saved elevated cameras remain to check.
