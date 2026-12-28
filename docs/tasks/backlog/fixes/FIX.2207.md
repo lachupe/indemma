@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "warm_held_smoke finds every shader kind in the list"}
+topic_plan: "self"
+fast_check: "warm_held_smoke"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2207 — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)
