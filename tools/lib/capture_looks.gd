@@ -353,7 +353,22 @@ func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 
 func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
 	if frames >= 41 and frames <= 44:
-		reply["probe"] = scale_probe(tree, frames)
+		var reading: Dictionary = scale_probe(tree, frames)
+		if frames == 41:
+			var stable: int = 0
+			var waited: int = 0
+			while stable < 3 and waited < 400:
+				for tick: int in range(20):
+					await RenderingServer.frame_post_draw
+				waited += 20
+				var sample: Dictionary = scale_probe(tree, frames)
+				var unchanged: bool = sample["loaded_batches"] == reading["loaded_batches"] and sample["loaded_ranks"] == reading["loaded_ranks"] \
+					and sample["batches"] == reading["batches"] and sample["active_ranks"] == reading["active_ranks"]
+				stable = stable + 1 if unchanged else 0
+				reading = sample
+			reading["stable"] = stable >= 3
+			reading["waited_frames"] = waited
+		reply["probe"] = reading
 		frames = 36
 		for settle_frame: int in range(8):
 			await RenderingServer.frame_post_draw
