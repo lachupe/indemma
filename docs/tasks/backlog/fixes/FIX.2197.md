@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
 requests: ["0e6f48e96803042646f82c7808a8ca6e", "49979c07402739c6f64b1da9ab6f440d", "f906e676f24ae959f016b79aa4054b1e"]
 verification: {"visual": "The columns, peak and ceiling remain visible."}
 topic_plan: "self"
 fast_check: "instance_surround_smoke"
 deep_check: "Inspect 97325 both ways, 61 north and 69 up in first person"
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+stage: "in-progress"
+branch: "fix/bm-headroom-1228"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/bm-headroom-1228", "started": "2026-12-28T17:15:39Z"}
 ---
 
 # FIX.2197 — Black geometry obscures Dum Khazdul, the mountain in Gabil Felak and the ceiling in Kizdin Crafts
