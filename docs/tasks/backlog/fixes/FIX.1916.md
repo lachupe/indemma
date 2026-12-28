@@ -10,12 +10,12 @@ verification: {"measurement": "wall pieces short of their edge counted per kit o
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "a51690ca1f99 2026-12-28"
 landed_work: "70cbfd784cc6"
-review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "2986aaab7310", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake", "source": "<storage>/bugfix-1226/review-1916-2034.md", "topic": {}, "recorded_by": "de52c945-873b-42b2-9429-6602102e5a67", "landed": "a51690ca1f99 2026-12-28"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "4641 and 101109 south, after FIX.1922", "source": "bugfix-1226/landed-five-review.md", "landed": "a51690ca1f99 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: 4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake; a review of what landed (53 commit(s) with changes after the judged 2986aaab7310) \u00b7 planned: measurement \u00b7 wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"
+stage_note: "Missing to close: the rest of the work: 4641 and 101109 south, after FIX.1922 \u00b7 planned: measurement \u00b7 wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"
 ---
 
 # FIX.1916 — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)
@@ -92,3 +92,15 @@ Main e741f3eda2 shows a thin bright upright slit in the rock wall just above the
 ## Checked after bake nb4 (2026-12-28)
 
 Picture n113256 beside the one before (1909-pics6): the strip of sky beside the door is gone. 4641 and 101109 south wait for FIX.1922.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_side_kits.py
+- remaining: 4641 and 101109 south, after FIX.1922
+- source: bugfix-1226/landed-five-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
