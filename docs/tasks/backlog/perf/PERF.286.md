@@ -47,3 +47,7 @@ Arch handover requested by the user on 27 December. Start with PERF.282 sync JSO
 ## Note 2026-12-27
 
 Measured 2026-12-27, no code changed: load on the main thread 1.8 ms on the one real file on arch (456 rooms, offline steps only), 32 ms at 3,000, 88 ms at 8,000 and 502 ms at 30,000 made-up rooms, once per profile opening. A repeated visit, secret or exit costs 3 to 10 us: not worth changing. A background load adds a half-loaded state that puts saved progress at risk. Next: measure a knowledge file from long live play before deciding. Evidence: <storage>/topics/room-data-1227/286.md, probe-286.gd
+
+## Parked by the user 2026-12-28
+
+The user, 2026-12-28, asked whether PERF.286 and PERF.287 may come off the 0.5.0 list: "Ok, take them off, park and discuss later". Measured, no change made; off the release list.
