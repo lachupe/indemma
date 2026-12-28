@@ -13,38 +13,21 @@ deep_check: "Compare startup and post-Play late reads on matched packs across te
 ---
 
 # PERF.293 — Share model preload requests and track their completion through the global resource manifest
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The player requested on 28 December “Go on, investigate what else we can move into the global resource manifest. Parallel workers, align with the bake and laptop performance sessions. Still no tests or bakes on arch for now.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+“And implement and land the changes. Dont hesitate, we can measure later. I want to release the alpha tomorrow”
+
+Build one ordered list of preload paths per session. Track completion for each resolved model in KitLoad.keep, the owner of model.kept. Reuse held resources in BarrierPreload, and share preparation for repeated prop appearances in PropsAhead under PERF.238. Preserve the active texture profile, first request order and late callback handling. No world format or release packaging change.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Discovery retains all priority sources, removes duplicates and honours profiles. Deferred and failed files must still follow their original delivery rules.
+- Progress equals the number of unique kept paths held or failed. Reopening clears unresolved failures. Closing resets progress.
+- Repeated prop appearances preserve instance counts and contextual choices. Keep all preparation required before Play by ADR 0469.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Review and gate the integrated branch on the rented machine. Cover model discovery, progress and reader restart with kit_load_smoke, barrier reuse with barrier_preload_smoke and prop ordering with prop_prefabs_smoke. Include the separate PERF.280 mid-fill regression in room_tiles_smoke. Compare time and memory after the release candidate is available.
