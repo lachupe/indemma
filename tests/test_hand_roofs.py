@@ -18,11 +18,11 @@ EDGES = os.path.join(paths.ROOT, "data", "world", "edges.json.gz")
 LAYERS = ("layout_hand.json", "readings.json")
 
 
-def asked():
+def asked(field="roof_state"):
     said = {}
     for name in LAYERS:
         with open(os.path.join(paths.ROOT, "data", "overlays", name), encoding="utf-8") as handle:
-            said.update({key: row["roof_state"] for key, row in json.load(handle)["rooms"].items() if isinstance(row, dict) and row.get("roof_state")})
+            said.update({key: row[field] for key, row in json.load(handle)["rooms"].items() if isinstance(row, dict) and row.get(field)})
     of_map = keys.overlay_keys(pandora_survey.load_mmapper(mapxml.default_map()))
     return {str(room): said[key] for room, key in of_map.items() if key in said}
 
@@ -73,6 +73,9 @@ class HandRoofs(unittest.TestCase):
         said = asked()
         for room in ("101442", "119744", "105229", "7593", "5630", "110002", "98948", "8058", "120684", "22317", "113334"):
             self.assertEqual(said.get(room), "unknown", room)
+
+    def test_the_farmhouse_whose_words_name_what_stands_is_open_to_the_west_by_hand(self):
+        self.assertEqual(asked("roof_open_side").get("106417"), "west")
 
     def test_every_drawn_house_has_the_roof_its_hand_line_says(self):
         if not os.path.exists(EDGES):

@@ -249,6 +249,67 @@ def swung(leaf, turn):
     return out
 
 
+class AnOpenSide(unittest.TestCase):
+    TOLD: ClassVar[dict] = {
+        "north": "The building was formerly supported by walls in poor shape, the northern part of the roof has fallen down, ruined by the years and a termite colony.",
+        "east": "A section of roof attached to the tavern still covers part of the interior. The ceiling nearest to the east edge of the building is completely missing.",
+    }
+    UNTOLD = (
+        "The roof has partly collapsed due to damage from a fire. The walls to the east and north carry what is left of the ceiling.",
+        "The broken walls barely provide enough support for the collapsing roof, and the beds are in no better condition than the walls they stand next to.",
+        "The roof has partly collapsed. The northern part of the roof has fallen. The southern part of the roof has fallen.",
+    )
+
+    def said(self, text, hand=None):
+        step = world({"1": {}}, said={"1": text}, terrain="INDOORS", hand={"1": hand} if hand else None)
+        step.catalogue.rooms["1"]["name"] = "Old House"
+        step.catalogue.rooms["1"]["fields"]["name"] = ["Old House"]
+        return kit_house.roof_open_side(step, "1")
+
+    def test_the_words_that_say_which_part_of_a_half_roof_is_gone_name_the_open_side(self):
+        for side, text in self.TOLD.items():
+            with self.subTest(side=side):
+                self.assertEqual(self.said(text), side)
+
+    def test_words_that_name_what_stands_no_side_or_two_sides_leave_the_side_empty(self):
+        for text in self.UNTOLD:
+            with self.subTest(text=text):
+                self.assertEqual(self.said(text), "")
+
+    def test_a_hand_row_says_the_side_before_the_words_do(self):
+        self.assertEqual(self.said(self.UNTOLD[0], {"roof_open_side": "west"}), "west")
+        self.assertEqual(self.said(self.TOLD["north"], {"roof_open_side": "south"}), "south")
+
+
+def slope_rows(rows, x, z):
+    middles = [[sum(axis) / len(axis) for axis in zip(*plain_houses.corners_of(row), strict=True)] for row in rows if row.get("layer") == "roof"]
+    return sum(1 for at in middles if at[0] * x > 1.0 and at[2] * z > 2.0)
+
+
+class AFallenSlope(unittest.TestCase):
+    WHOLE = "ruin-stone-roofed-0.0.front-0.1.back"
+    FALLEN = "ruin-stone-roofed-0.0.front-0.1.no_right.back"
+
+    def test_a_design_holds_its_fallen_slope_in_its_name(self):
+        design = kit_house.Design.read(self.FALLEN)
+        self.assertEqual((design.name, design.cells[(0, 1)], design.fallen), (self.FALLEN, ("back",), frozenset({((0, 1), "right")})))
+
+    def test_the_north_slope_is_gone_over_the_western_room_and_no_other_slope(self):
+        whole, fallen = (plain_houses.built(name)["placements"] for name in (self.WHOLE, self.FALLEN))
+        self.assertGreater(slope_rows(whole, 1, -1), 0)
+        self.assertEqual(slope_rows(fallen, 1, -1), 0)
+        self.assertGreater(slope_rows(fallen, -1, -1), 0)
+        self.assertGreater(slope_rows(fallen, -1, 1), 0)
+        self.assertGreater(slope_rows(fallen, 1, 1), 0)
+
+    def test_a_ruins_roof_loses_the_slope_the_room_under_it_names(self):
+        step = world({"1": {"east": way(["3"]), "west": way(["2"])}, "2": {"east": way(["1"])}, "3": {"west": way(["1"])}}, terrain="INDOORS",
+                     hand={"2": {"roof_state": "half", "roof_open_side": "north"}})
+        with mock.patch.object(kit_house, "kind_of", return_value="ruin"), mock.patch.object(kit_house, "wall_of", return_value="stone"):
+            design = kit_house.design_of(step, ["1", "2"], [], {"room": "1", "dir": "east"}, [("1", "east", "3")])
+        self.assertEqual(design.name, "ruin-stone-roofed-0.0.front-0.1.no_right")
+
+
 class Words(unittest.TestCase):
     FRONT: ClassVar[dict] = {"room": "2", "dir": "west", "to": "1", "door": True}
 
