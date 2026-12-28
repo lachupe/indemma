@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the three smokes end at or under the limit"}
+topic_plan: "self"
+fast_check: "the three named smokes"
+deep_check: "landing gate"
 ---
 
 # FIX.2175 — Three tests leave more objects behind than allowed on main: containers_smoke 77, placement_contract_smoke 63, portal_icons_smoke 130 (limit 50)
