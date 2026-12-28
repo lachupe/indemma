@@ -6,9 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 fast_check: "texture_stream_smoke"
 deep_check: "Mobile Minimum and Laptop route with a shared RAM budget and visible character"
+verification: {"measurement": "Minimum and Laptop route has no model reads after Play and visible Medium character"}
+topic_plan: "self"
 ---
 
 # PERF.302 — Reduce startup reads and preparation on shared-memory machines while preserving nearby models
