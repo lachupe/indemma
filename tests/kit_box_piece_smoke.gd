@@ -27,6 +27,7 @@ func run() -> void:
 	box_piece_keeps_the_wall_module()
 	neighbouring_pieces_of_a_box_leave_no_gap()
 	box_cut_ahead_is_what_is_drawn()
+	box_a_little_taller_than_the_module_is_stretched()
 	wall_run_of_a_box_spans_the_box()
 	print("Kit box piece smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -107,6 +108,18 @@ func box_cut_ahead_is_what_is_drawn() -> void:
 				"A box of %s cut ahead is kept and drawn" % path.get_file())
 			check(drawn != null and absf(drawn.get_aabb().size.x - size.x) < 0.05 and absf(drawn.get_aabb().size.y - size.y) < 0.05,
 				"A box of %s cut ahead has its length and height %s" % [path.get_file(), size])
+
+func box_a_little_taller_than_the_module_is_stretched() -> void:
+	for path: String in RAGGED_ENDS:
+		var facts := {"box": true, "path": path, "width": 1.0, "height": 1.0, "depth": 0.6}
+		var named := "kit:%s:box" % path.get_file().get_basename()
+		var high := SideKitDraw.make_mesh(named, facts).get_aabb().size.y
+		var whole := SideKitDraw.cut_box(named, facts, Vector3(10.0, high, 0.6))
+		var taller := SideKitDraw.cut_box(named, facts, Vector3(10.0, high * 1.06, 0.6))
+		check(absf(taller.get_aabb().size.y - high * 1.06) < 0.05,
+			"A box of %s a little taller than its module has the box's height, drawn %s" % [path.get_file(), taller.get_aabb().size])
+		check_eq(taller.get_faces().size(), whole.get_faces().size(),
+			"A box of %s a little taller than its module is one stretched course, not a second course stacked on it" % path.get_file())
 
 func wall_run_of_a_box_spans_the_box() -> void:
 	var size := SIZES[0]

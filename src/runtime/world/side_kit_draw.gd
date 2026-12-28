@@ -172,7 +172,9 @@ static func cut_module(whole: Mesh, built: bool, size: Vector3) -> Mesh:
 	if module == null:
 		return null
 	var depth: float = minf(size.z, module.get_aabb().size.z)
-	var made: ArrayMesh = WayObject.cut_to_window(module, Vector2(size.x, size.y), Vector2(-depth * 0.5, depth * 0.5), 0.0, 1, true)
+	var high: float = module.get_aabb().size.y
+	var stretch: float = size.y / (roundi(size.y / high) * high) if size.y > high else 1.0
+	var made: ArrayMesh = WayObject.cut_to_window(module, Vector2(size.x, size.y), Vector2(-depth * 0.5, depth * 0.5), 0.0, 1, true, stretch)
 	return ModelMeshes.named_as(module, made) if made != null else null
 
 static func ended_square(module: Mesh) -> Mesh:
