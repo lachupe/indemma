@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Inspect the roof visibility path on entering Observatory from Stairway and verify no GPU readback"}
+topic_plan: "self"
+fast_check: "elven_lids_map_smoke"
+deep_check: "Inspect capture log on 8050 to 8058"
 ---
 
 # FIX.2218 — Rivendell observatory capture triggers a mesh readback during roof visibility checks
