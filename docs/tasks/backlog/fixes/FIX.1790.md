@@ -112,3 +112,7 @@ Blockers / unverified: <explicit, or none>
 ## Pictures on main 27 Dec
 
 118520 south: the light falls on the rock, but no torch and no flame can be seen. Look again after the second bake; if still so, not cured. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-doubt.png; seen by the session Bugfixing.)
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. 118520: the torch's flame stands free before the rock (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1790_118520.png).
