@@ -110,3 +110,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 ## Decisions and evidence
 
 - 2026-12-28, the Bugfixing main session: a hidden face that cuts a gap in a ring always gets something that closes it; 12862 north, the far face of 12855 south, follows the same rule: the miniature's ring stands closed until the way is found (ADR 0504).
+
+## Decisions and evidence
+
+28 Dec, pictures of 12862 judged by the bug fixing session (fix/1983-miniature-1228 @ 68193a15ea): unfound, the palisade ring round the miniature is closed at eye level and from above; found, the gate stands as before. Accepted; to review 110. Baked half: fix/1983-gap-cover-1228 @ 75598f1f24.
