@@ -119,11 +119,14 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: 
 		lay_newels(tool, parts[2], size)
 	if up and with_core:
 		lay_faces(tool, core_faces(kit, reach, size))
-	if with_core and not ledge and has_tracery(kit, size, up):
+	var clear := size.x - 2.0 * number("cheek", "wide")
+	var engraved := kit == OWN and clear >= 2.0 * number("in_rooms", "least_clear")
+	if with_core and not ledge and (engraved or has_tracery(kit, size, up)):
 		if not up:
 			tool.deindex()
-		lay_tracery(tool, reach, size, up, up)
-		tread_inlays(tool, parts[0], reach, size, up)
+		if not engraved:
+			lay_tracery(tool, reach, size, up, up)
+		tread_inlays(tool, parts[0], reach, size, up, engraved)
 	return GpuReadback.made(tool)
 
 static func has_tracery(kit: String, size: Vector2, up: bool) -> bool:
@@ -210,7 +213,19 @@ static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool
 		leaf_post(tool, end - Vector3.UP * (0.16 * along.y), points[-1])
 		moulding(tool, [start + shoe, end + shoe], [minf(0.095, 0.16 * along.y + shoe.y), 0.095], LIGHT_STONE)
 
-static func tread_inlays(tool: SurfaceTool, step: Mesh, reach: float, size: Vector2, up: bool) -> void:
+const GRANITE := Vector2(72.0, 72.0) / 1024.0
+
+static func cut_lozenge(tool: SurfaceTool, centre: Vector3, across: Vector3, lift: Vector3, front: Vector3) -> void:
+	var corners: Array[Vector3] = [-across, -lift, across, lift]
+	for i: int in corners.size():
+		var a := corners[i]
+		var b := corners[(i + 1) % corners.size()]
+		var root := centre - front * 0.002
+		facet(tool, centre + a, centre + b, root + b * 0.84, root + a * 0.84, GRANITE)
+		facet(tool, root + a * 0.84, root + b * 0.84, centre + b * 0.68, centre + a * 0.68, GRANITE)
+	facet(tool, centre - across * 0.34, centre - lift * 0.34, centre + across * 0.34, centre + lift * 0.34, GRANITE)
+
+static func tread_inlays(tool: SurfaceTool, step: Mesh, reach: float, size: Vector2, up: bool, engraved: bool) -> void:
 	var run := run_of(size, up)
 	var count := steps(reach, run)
 	var tread := run / count
@@ -224,6 +239,14 @@ static func tread_inlays(tool: SurfaceTool, step: Mesh, reach: float, size: Vect
 		var at := Vector3(0.0, rise * (i + 1) * (1.0 if up else -1.0), edge)
 		var face := at + front * (nose + 0.003) - Vector3.UP * (rise * 0.59)
 		var across := Vector3.RIGHT if up else Vector3.LEFT
+		if engraved:
+			for side: float in [-1.0, 1.0]:
+				var mark := at + across * (side * (shoulder - 0.15)) + Vector3.UP * 0.003 - front * (tread * 0.44)
+				var point := Vector3.BACK * (tread * 0.24)
+				facet(tool, mark - Vector3.RIGHT * 0.045, mark - point, mark + Vector3.RIGHT * 0.045, mark + point, Vector2(80.0, 80.0) / 1024.0)
+				for offset: float in [0.075, 0.225]:
+					cut_lozenge(tool, face + across * (side * (shoulder - offset)), across * 0.075, Vector3.UP * (rise * 0.28), front)
+			continue
 		var leaf := Vector3.UP * (rise * 0.21)
 		facet(tool, face - across * 0.075, face - leaf, face + across * 0.075, face + leaf, JOINT)
 		for side: float in [-1.0, 1.0]:

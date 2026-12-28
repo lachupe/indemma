@@ -15,12 +15,40 @@ func run() -> void:
 	worded_checks()
 	ledge_checks()
 	tracery_checks()
+	engraving_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func engraving_checks() -> void:
+	for up: bool in [true, false]:
+		for width: float in [1.8, 3.6]:
+			var size := Vector2(width, 6.9 if up else 7.2)
+			laid_checks(DWARVEN, size, 4.6, up)
+			var mesh := KitStair.laid(DWARVEN, up, 4.6, size)
+			if mesh == null:
+				continue
+			var arrays := GpuReadback.arrays(mesh, 0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var left: Dictionary[int, bool] = {}
+			var right: Dictionary[int, bool] = {}
+			var clear := true
+			for i: int in points.size():
+				if not uvs[i].is_equal_approx(KitStair.GRANITE):
+					continue
+				var point := points[i]
+				var row := floori(absf(point.y) / 0.2)
+				clear = clear and absf(point.x) > width * 0.5 - 0.7 and absf(point.x) < width * 0.5 - KitStair.number("cheek", "wide")
+				if point.x < 0.0:
+					left[row] = true
+				else:
+					right[row] = true
+			var expected := (23 if up else 22) if width > 3.0 else 0
+			check(clear and left.size() == expected and right.size() == expected, "Only the broad flight has engraving on both edges of each riser")
 
 func tracery_checks() -> void:
 	var size := Vector2(1.8, 4.15)
