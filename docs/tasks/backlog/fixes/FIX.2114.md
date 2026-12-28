@@ -10,11 +10,12 @@ verification: {"scenario": "The menu entry hides and shows the toolbox column"}
 topic_plan: "self"
 fast_check: "menu_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/bugfixing-ten-all-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:04:07Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1cacf5220829", "verdict": "land", "check": ["menu_smoke"], "source": "storage/bugfixing-ten-1227/review-2114.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2114 — The Toolbox column switch in Settings does nothing
@@ -48,3 +49,14 @@ Implemented: nothing
 Validation: none
 Next action: pass `toolbox_hidden` instead, with the smoke, on the toolbox branch or right after it lands
 Blockers / unverified: none
+
+## Independent review 2026-12-28 · 1cacf5220829 · Opus reviewer (independent, read only)
+
+- reviewer: Opus reviewer (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1cacf5220829
+- verdict: land
+- check: menu_smoke
+- source: storage/bugfixing-ten-1227/review-2114.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
