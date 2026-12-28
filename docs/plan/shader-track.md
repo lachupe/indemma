@@ -13,7 +13,11 @@ This sounds like very important improvement.”
 
 PERF.301 Mobile attribution handed over as docs/mobile-specializations-1228 b9af4e796c (a0f325bcf475). Keep 448. The extra 14 were neighbours of the plain river. Isolating it eliminates the dry residual but raises wet first use from 412 to 442 and combined specializations from 871 to 885. Do not land perf/replay-depth-1228. Prior PERF.299 queued after Bake.
 
-PERF.230 pacing candidate perf/replay-pace-1228 6cd430b908 passed the landing gate and both review corrections, pending paired laptop measurements. Performance owns tonight's ABBA (5cbedc52e2e1) against meter-only ef36c52485. Same cache, same room tour. Hold landing until replay, room readiness and terrain timings checked. Local evidence and scripts in storage/perf/replay-pace-1228/.
+PERF.230 rejected overlap 6cd430b908. Laptop ABBA mean 140.700 to 152.954 s and later tiles, with competing GPU work in both B runs. Do not land perf/replay-pace-1228.
+
+PERF.230 handed over perf/replay-note-1228 ebfeca0450 to coordinator 728ca15f3e13 after PERF.299. A redundant recovery note had disabled layout grouping. Only group when the note adds no proof. The test tour now supports --save-warmup after its end marker. Six gate tests and 12 Python modules passed. One controlled laptop pair in storage/topics/laptop-1228/replay-1403, review and analysis in storage/perf/replay-pace-1228/{review230.md,result-note.log}. Same five held IDs, 571 to 446 tail draws, zero misses and DRAW, same 1,589 requests. First frame 26.47 to 21.05 s, view 51.79 to 37.53 s, rooms 85.53 to 68.40 s, tile duration 258.88 to 250.43 s. Graphics minus tiles −53.04 to −50.77 s. Settled 311.10 to 288.48 s. Peak 8,351 to 8,109 MB. Worst startup frame 4.54 to 3.21 s but count >100 ms 852 to 881. Replay 143.83 to 138.24 s. The next launch matched the stamp and replayed 449 in 170.14 s (112.81 s between frames, 48.09 s deliberate pause, 2.06 s marker). No general speed claim.
+
+Next compare matching starts against plain main on the same laptop seed before attributing the difference vs older runs. The measured 19 s exit frame on B, 8.3 on A, belongs with PERF.225's existing open save issue. Both wrote 493.8 MiB with a new stamp. The repeat confirmed nothing new. Leave the user's no saves during play decision intact.
 
 2026-12-28 · User: “Keep going. Do we really need to replay all 1726 pipelines if we have zero shader cache misses? See how much of that background replay we can eliminate. And measure cache retention across releases. Build, test, land.
 
