@@ -88,9 +88,6 @@ areas/valinor.jpg
 areas/valinor.mp3
 areas/weathertop.jpg
 areas/weathertop.mp3
-places/rooms/bm-kings-hall.webp
-places/rooms/white-tower-exterior.webp
-places/rooms/white-tower-main-hall.webp
 places/towns/bree.webp
 places/towns/fornost.webp
 places/towns/grey-havens.webp

@@ -9,39 +9,12 @@
       "rooms": [
         "mume:15923562"
       ],
-      "image": "res://assets/zones/places/rooms/bm-kings-hall.webp",
+      "image": "res://assets/places/rooms/bm-kings-hall.webp",
       "text": [
         "Gold runs in narrow veins through the black stone of the hall. Along the walls, light catches on the armour and glimmers from one suit to the next.",
         "Rich carpets cover the floor before a throne of black rock. Courtiers come and go about their business, but the King Under the Mountain sits deep in thought."
       ],
-      "credit": "Indemma (Tripo Studio)"
-    },
-    {
-      "slug": "white-tower",
-      "name": "The White Tower",
-      "space": "space:stone-walled-corridor-2",
-      "rooms": [
-        "mume:5857329",
-        "mume:14959297",
-        "mume:12306144",
-        "mume:11882001",
-        "mume:15683152",
-        "mume:4496009",
-        "mume:9342749"
-      ],
-      "image": "res://assets/zones/places/rooms/white-tower-exterior.webp",
-      "text": [
-        "Grass grows thick between the cobbles of the old hill road. Above it, the smooth white and grey stones of the tower catch the light. On a clear day the whole tower seems to glitter.",
-        "A stout oak door faces south. High above it, a parapet of grey rock overlooks the hills. To the east a creek winds like a silver thread through the grass."
-      ],
-      "credit": "Indemma (generated art)",
-      "approaches": [
-        {
-          "room": "mume:3948216",
-          "dir": "north",
-          "to": "mume:5857329"
-        }
-      ]
+      "credit": "Dwarven Halls"
     },
     {
       "slug": "bree",
