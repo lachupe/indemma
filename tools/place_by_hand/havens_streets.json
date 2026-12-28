@@ -140,26 +140,6 @@
 			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Extend Pelargir Quay inland behind the stable, leaving the western water edge and north–south quay route in place. Undo: drop this line."
 		},
 		{
-			"room": "map:1674",
-			"frame": "space:the-grey-havens",
-			"at": [
-				38.5,
-				-88.0,
-				0
-			],
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move Harlond’s Stable east with the Pet Shop so that they keep one ridge and their connecting door. Undo: drop this line."
-		},
-		{
-			"room": "map:1671",
-			"frame": "space:the-grey-havens",
-			"at": [
-				39.5,
-				-88.0,
-				0
-			],
-			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Pet Shop east with the stable to narrow Well Passage. Leave eight metres of frontage on Valinor Street for the south entrance. Undo: drop this line."
-		},
-		{
 			"room": "map:1670",
 			"frame": "space:the-grey-havens",
 			"at": [
@@ -396,6 +376,24 @@
 			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Give the garden a strip on the east side of Salmon Run Road, preserving all four ways between the market and library. Undo: drop this line."
 		}
 	],
+	"spaces": {
+		"space:pet-shop": {
+			"front": "map:1643 north",
+			"portals": {
+				"map:1643 north": {
+					"at": [
+						39.0,
+						-88.0
+					],
+					"size": [
+						2.0,
+						1.0
+					]
+				}
+			},
+			"evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Shift the Pet Shop and Harlond’s Stable together half a cell east to meet Well Passage. Keep the paired roof and Valinor Street entrance. Undo: drop this footprint."
+		}
+	},
 	"watch": [
 		1616,
 		1617,
@@ -416,7 +414,9 @@
 		1661,
 		1663,
 		1669,
+		1671,
 		1672,
+		1674,
 		1676,
 		1680,
 		1682,
