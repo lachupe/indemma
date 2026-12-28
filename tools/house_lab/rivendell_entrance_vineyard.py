@@ -187,7 +187,7 @@ def build_entrance_archway_pier(side: float) -> WatertightMesh:
         for direction, colour in ((1, GOLD_LIT), (-1, JADE)):
             vine = [np.array([centre + side * direction * 0.112 * math.sin(i * math.pi / 4),
                               0.62 + 0.083 * i, sign * (0.352 + 0.012 * direction * math.cos(i * math.pi / 4))]) for i in range(17)]
-            mesh.add_tube(vine, [0.018] * len(vine), 4, lambda _s, _i: colour, up_hint=np.array([0, 0, 1]))
+            mesh.add_tube(vine, [0.018] * len(vine), 4, lambda _s, _i, tint=colour: tint, up_hint=np.array([0, 0, 1]))
         for i in range(4):
             y = 0.62 + i * 0.332
             _leaf(mesh, sign * 0.355, (centre, y + 0.05), (centre, y + 0.29), 0.058, IVORY if i % 2 else GOLD_LIT)
