@@ -165,6 +165,84 @@ func check_step_seam() -> void:
 					var triangle := verts.slice(start, start + 3)
 					check(triangle.has(foot) and triangle.has(foot + Vector3.UP * 2.0) and triangle.has(tip), "The step closes exactly at the shared corner")
 
+const STOOD_BACK: float = 0.3
+const WALL_PLANE: float = 0.12
+
+func beside_doorway(plot: Dictionary) -> PackedVector3Array:
+	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2}
+	var lines := FrameLand.doorway_lines([plot.merged({"doorways": [way]})], Vector2.ZERO, 2.0)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	FrameLand.open_face(verts, norms, cols, Vector3(-2.0, 0.0, 0.0), Vector3(6.0, 0.0, 0.0), 3.0, NAN, NAN, Vector3.BACK, Color.WHITE,
+		lines.get(Vector2i(1, 0), []))
+	return verts
+
+func upright_at(verts: PackedVector3Array, plane: float, from: float, to: float) -> int:
+	var found: int = 0
+	for k: int in range(0, verts.size(), 3):
+		var flat: bool = absf(verts[k].z - plane) < 0.001 and absf(verts[k + 1].z - plane) < 0.001 and absf(verts[k + 2].z - plane) < 0.001
+		var middle: float = (verts[k].x + verts[k + 1].x + verts[k + 2].x) / 3.0
+		if flat and middle > from and middle < to:
+			found += 1
+	return found
+
+func before_the_wall(verts: PackedVector3Array) -> int:
+	var found: int = 0
+	for k: int in range(0, verts.size(), 3):
+		if absf(verts[k].y - verts[k + 1].y) < 0.001 and absf(verts[k].y - verts[k + 2].y) < 0.001:
+			continue
+		for point: Vector3 in verts.slice(k, k + 3):
+			if point.x > -0.001 and point.x < 4.001 and point.y < 2.199 and point.z > -WALL_PLANE + 0.001:
+				found += 1
+	return found
+
+func returns_reach(verts: PackedVector3Array) -> float:
+	var reach: float = -INF
+	for k: int in range(0, verts.size(), 3):
+		for x: float in [-0.15, 4.15]:
+			if absf(verts[k].x - x) < 0.001 and absf(verts[k + 1].x - x) < 0.001 and absf(verts[k + 2].x - x) < 0.001:
+				reach = maxf(reach, maxf(verts[k].z, maxf(verts[k + 1].z, verts[k + 2].z)))
+	return reach
+
+func across_reach(x: float, line: int) -> float:
+	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2}
+	var lines := FrameLand.doorway_lines([{"behind": true, "rect": Rect2(0.0, 0.0, 4.0, 4.0), "doorways": [way]}], Vector2.ZERO, 2.0)
+	var reach: float = -INF
+	for ends: Array in [[-2.0, 0.0], [0.0, -2.0]]:
+		var verts := PackedVector3Array()
+		FrameLand.open_face(verts, PackedVector3Array(), PackedColorArray(), Vector3(x, 0.0, ends[0]), Vector3(x, 0.0, ends[1]), 3.0, NAN, NAN,
+			Vector3.RIGHT, Color.WHITE, lines.get(Vector2i(2, line), []))
+		for point: Vector3 in verts:
+			reach = maxf(reach, point.z)
+	return reach
+
+func check_step_beside_doorway() -> void:
+	var walled := beside_doorway({"behind": true, "rect": Rect2(0.0, 0.0, 4.0, 4.0)})
+	check_eq(upright_at(walled, 0.0, 0.0, 1.2) + upright_at(walled, 0.0, 2.8, 4.0), 0, "No step stands on the side of an underground room beside its doorway")
+	check(upright_at(walled, 0.0, 1.2, 2.8) > 0, "Above the doorway the step stays on the side")
+	check(upright_at(walled, -STOOD_BACK, 0.0, 1.2) > 0 and upright_at(walled, -STOOD_BACK, 2.8, 4.0) > 0,
+		"The step beside the doorway stands behind what closes the side")
+	check(upright_at(walled, 0.0, -2.0, 0.0) > 0 and upright_at(walled, 0.0, 4.0, 6.0) > 0, "The step beyond the room's side stays where it was")
+	check_eq(upright_at(walled, -STOOD_BACK, 1.2, 2.8), 0, "The doorway stays open")
+	var floored: int = 0
+	var jambs: int = 0
+	for k: int in range(0, walled.size(), 3):
+		var points := walled.slice(k, k + 3)
+		if absf(points[0].y) < 0.001 and absf(points[1].y) < 0.001 and absf(points[2].y) < 0.001:
+			floored += 1
+		for x: float in [1.2, 2.8]:
+			if absf(points[0].x - x) < 0.001 and absf(points[1].x - x) < 0.001 and absf(points[2].x - x) < 0.001:
+				jambs += 1
+	check(floored > 0, "The floor reaches the step that stands behind the side")
+	check(jambs > 0, "The doorway's jambs close the depth behind the side")
+	check_eq(before_the_wall(walled), 0, "Nothing beside the doorway stands in front of the wall that closes the side")
+	check(not walled.is_empty() and returns_reach(walled) <= -WALL_PLANE + 0.001, "The returns beside the step start behind the wall")
+	check(absf(across_reach(2.0, 1) - (-STOOD_BACK)) < 0.001, "A face across the side ends behind the wall, at the step beside the doorway")
+	check(absf(across_reach(0.0, 0) - (-STOOD_BACK)) < 0.001, "So does one on the room's corner")
+	check(absf(across_reach(6.0, 3) - (0.0)) < 0.001, "A face across the side beyond the room stays where it was")
+	check(upright_at(beside_doorway({}), 0.0, 0.0, 1.2) > 0, "Under the sky the step beside a doorway is the room's side")
+
 func check_plot_datum() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "Read a room and adjacent open land")
@@ -660,6 +738,7 @@ func run() -> void:
 	check_plot_datum()
 	check_dry_shore()
 	check_step_seam()
+	check_step_beside_doorway()
 	check_dry_dike()
 	check_over_dike()
 	check_cut_into_hill()

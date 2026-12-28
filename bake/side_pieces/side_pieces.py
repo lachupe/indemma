@@ -2220,7 +2220,8 @@ def shell_take(shell_rooms, told):
 
 def room_mark(fact):
     said = (fact.get("look") or {}).get("stands_on") or {}
-    mark = (("built", bool(fact.get("built"))), ("stands_on", said.get("on")), ("stands_on_quote", said.get("evidence")))
+    mark = (("built", bool(fact.get("built"))), ("stands_on", said.get("on")), ("stands_on_quote", said.get("evidence")),
+            ("wall_look", str(fact.get("wall_look") or "")), ("watch_platform", bool(fact.get("watch_platform"))))
     return {key: value for key, value in mark if value}
 
 

@@ -2,7 +2,7 @@ class_name SideColumn
 extends VBoxContainer
 
 const GROUPS: Array[Array] = [
-	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"]],
+	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"], ["Group", &"toolbox.group"]],
 	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"], ["Maps", &"toolbox.maps"], ["Weather", &"toolbox.weather"]],
 	[["Track", &"toolbox.track"], ["Locate", &"toolbox.locate"], ["Scout", &"toolbox.scout"]],
 ]

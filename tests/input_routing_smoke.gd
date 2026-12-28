@@ -875,6 +875,7 @@ func away_checks(link: OfflineLink) -> void:
 	check(not app.room_chars.occupants.is_empty() and not app.vitals.vitals.is_empty(), "with a wolf beside it and its pools known")
 	# FIX.14: coming into the game asks MUME quietly for the level, experience and travel points.
 	check(level_asks(link) == 1, "entering the game sends the level request once, as a quiet command: %s" % str(link.packages))
+	app.console.auto_filter.set_transcript_shown(true)
 	check(level_notes() == 1, "and the transcript notes it once as automatic, never as typed: %d" % level_notes())
 	link.feed([["MMapper.Session.State", state.merged({"game": "playing"})]])
 	check(level_asks(link) == 1 and not link.sent.has(LevelRequest.REQUEST), "a second session state while playing asks nothing more, and nothing is typed")

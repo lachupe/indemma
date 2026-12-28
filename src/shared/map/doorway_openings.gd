@@ -24,6 +24,7 @@ const SQUARE: String = "square"
 
 const OPEN: String = "open"
 
+
 static func of(file: String) -> Dictionary:
 	file = file.simplify_path()
 	if file.is_empty():

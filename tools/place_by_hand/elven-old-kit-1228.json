@@ -1,0 +1,226 @@
+{
+	"name": "elven-old-kit-1228",
+	"who": "House kit, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:1494",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_wall"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Inside Elostirion, \"smooth granite walls stand some marble statues\", \"as there are no windows\": solid bays. The white Havens stone is our choice for the inside of the tower; its outside is not touched. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114531",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_guard"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): The room of the pillars and lanterns, \"small archery slits and large quivers\" in \"the thick, granite wall\": guard slit bays. The white Havens stone is our choice for the inside of the tower; its outside is not touched. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114532",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_wall",
+				"wall_kits_by_side": {
+					"west": "havens_house"
+				}
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Dining hall, \"smooth white walls\" and \"in the west wall a large, arched window\": window bays on the west side only (bays of windows, not one window, are our choice). The white Havens stone is our choice for the inside of the tower; its outside is not touched. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114534",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_wall",
+				"wall_kits_by_side": {
+					"south": "havens_house"
+				}
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Top chamber, \"snow-white, arched roof\" and \"a large window, facing south\": window bays on the south side only (several bays are our choice). The white Havens stone is our choice for the inside of the tower; its outside is not touched. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114535",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_wall"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): The pillared room, \"white granite walls covered by all kinds of paintings\", \"without windows\": solid bays for the paintings. The white Havens stone is our choice for the inside of the tower; its outside is not touched. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114536",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_wall",
+				"wall_kits_by_side": {
+					"west": "havens_house"
+				}
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of the Palantir, \"in the western wall a large window\" toward the Tower Hills: window bays on the west side only (several bays are our choice). The white Havens stone is our choice for the inside of the tower; its outside is not touched. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:108323",
+			"frame": "",
+			"fields": {
+				"wall_kit": "elven_edhil_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): \"an apple-tree within an old ruin. this was once a great elven building\", \"decorations on the walls fading\": the scan ruin with its surviving carved bays; the Eregion ruin set for a Lindon ruin is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:1357",
+			"frame": "",
+			"fields": {
+				"wall_kit": "havens_wall",
+				"wall_kits_by_side": {
+					"west": "havens_house"
+				}
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): \"a high wall prevents passage to the south while a building stands directly to the west\": plain Havens wall, window bays on the building's side; not called a ruin, so not ruined; the windows are our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:1365",
+			"frame": "",
+			"fields": {
+				"wall_kit": "havens_wall"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): \"beside massive walls. high walls rise up in the north\": plain solid Havens wall; not called a ruin, so not ruined; the stone is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13398",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Ruined kitchen, \"the western wall, above the fireplace, is darkened by the huge fire\", \"as if a storm passed through it\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13399",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"this huge stone table, nearly 100 feet long, broken in its middle\"; no wall words. The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13400",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"an seemingly infinite range of white pillars. bas-reliefs were sculpted on them, but most have been scrupulously destroyed\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13401",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"dozens of carved pillars\", \"many of the statues have been hammered, they still stand\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13402",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"an enormous pillar\", stone tables \"most of which have been destroyed\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13403",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Throne room, \"a beautifully painted hall, with arched pillars\", \"a wall of white stone streaked with silver\": the carved pale bays carry it; the streaks have no part. The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13404",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Living quarters, \"empty, except for some garbage\", \"wooden panels which once split this hall\"; no word of a broken wall: whole carved bays, our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13405",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Burned workshop, \"now blackened from the fire which destroyed everything\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13408",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Worn stairs, \"made of white marble, polished by many years of use\": whole carved pale bays, our choice; no wall words. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13410",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Entrance of the friendship hall, \"the crushed portal leading in a white hall\", copper doors \"smashed by a outstanding force\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13411",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Friendship hall, \"panels of white marble\", \"carved pillars\": the carved pale bays stand for the panels; the obsidian tablets have no part. The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13412",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_edhil_blind_ruined"
+			},
+			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): The white friendship hall, \"devastated by sauron's armies\", \"carved pillars extend along the central alley\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:13413",
+			"frame": "space:hall-of-celebration",
+			"fields": {
+				"wall_kit": "elven_house_ruined"
+			},
+			"evidence": "Pin: the obsidian room, \"all inlaid with the same black rock\", has no obsidian part and keeps the walls it has today; without this line the finishes of the hall beside it spread here. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:113542",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_house"
+			},
+			"evidence": "Pin: the sleeping alcoves \"built into the white granite walls\" keep their window bays. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114533",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "havens_house"
+			},
+			"evidence": "Pin: the kitchen with its \"northern wall\" of shelves keeps its window bays. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:113791",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "elven_house"
+			},
+			"evidence": "Pin: the cellar of \"rock walls\" is not the white stone of the rooms above. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		},
+		{
+			"room": "map:114537",
+			"frame": "space:elostirion",
+			"fields": {
+				"wall_kit": "elven"
+			},
+			"evidence": "Pin: the flat roof, \"around the sides there is a low wall\", names no white stone. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
+		}
+	]
+}
