@@ -9056,7 +9056,7 @@
 			"hand": [
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 265.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": mining tools. Undo: drop this line"},
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [3.2, -1.6], "facing": 355.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": mining tools. Undo: drop this line"},
-				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [-5.6, -4.4], "facing": 64.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": a pick by the wall. Undo: drop this line"}
+				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [-4.7, -3.7], "facing": 64.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Roughly Hewn Chamber (115904): \"mining tools litter the ground\": a pick by the wall. Undo: drop this line"}
 			]
 		},
 		"mume:5392114": {
