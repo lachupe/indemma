@@ -8,13 +8,13 @@ from pathlib import Path
 
 import numpy as np
 
+from tools import house_waves
 from tools.house_lab import hobbit_parts
 from tools.house_lab.hobbit_parts import turned
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENE = ROOT / "tools" / "house_lab" / "hobbit_ring_view.json"
 PARTS = "house_parts/hobbit/"
-CENSUS = ROOT / "data" / "overlays" / "house_census.json"
 SEVEN = {"2424": "mume:3476445", "2425": "mume:10825691", "2464": "mume:1456144", "3177": "mume:9010334", "3174": "mume:1690896", "2371": "mume:2606476", "2372": "mume:2839009"}
 EXTENT, SPACING, ROAD = 70.0, 0.5, 2.3
 PLACES = {"great-house": ((-10.0, -20.4), 0.0), "stone-hall": ((8.0, -9.4), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "white-cottage": ((29.0, 9.2), math.pi), "wing-cottage": ((43.0, 9.2), math.pi + 0.1), "burrow": ((24.5, -6.4), -0.14)}
@@ -125,7 +125,7 @@ def scene():
 def village_of_seven():
     """The seven cottages of the census side by side on one lab street, with two views of each front and two of the row."""
     table = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
-    named = json.loads(CENSUS.read_text(encoding="utf-8"))["rooms"]
+    named = house_waves.read_census()["rooms"]
     places, views = [], []
     for number, (room, key) in enumerate(SEVEN.items()):
         name, x = Path(named[key]["house_model"]).stem, -45.0 + 15.0 * number
