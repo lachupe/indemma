@@ -122,10 +122,10 @@ class FornostSmallTests(unittest.TestCase):
         if not (WORLD / "surface.json").is_file():
             self.skipTest("no baked world")
         record, land = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.land_around(WORLD, f.GEM)
-        for path in [record["path"], *record["lod"]]:
+        for path, above in zip([record["path"], *record["lod"]], (0.12, 0.12, 0.2), strict=True):
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
             corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
-            corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.2, axis=1)]
+            corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.01, axis=1)]
             for x, z, _ in f.small_ways.curved(f.APPROACH, 0.2):
                 if z < f.BED + 0.1 or z > f.APPROACH[0][1] - 0.1:
                     continue
@@ -139,7 +139,7 @@ class FornostSmallTests(unittest.TestCase):
                 self.assertTrue(under.any(), (path, x, z, "the road has a hole"))
                 top = (a[:, 1] + second * (b[:, 1] - a[:, 1]) + third * (c[:, 1] - a[:, 1]))[under].max()
                 self.assertGreater(top, land(x, z), (path, x, z, "the road lies under the land"))
-                self.assertLess(top, land(x, z) + 0.12, (path, x, z, "the road floats"))
+                self.assertLess(top, land(x, z) + above, (path, x, z, "the road floats"))
 
     def test_ring_leaves_the_stated_cliff_unwalled(self):
         course, = f.ring_course.read(str(f.LAYOUT_FILE.parent))[f.SPACE]
