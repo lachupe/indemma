@@ -112,7 +112,7 @@ class RivendellInteriors(unittest.TestCase):
     def test_artwork_is_reproducible_closed_and_catalogued(self):
         names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree",
                  "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east", "rivendell_crystal_inlay_single",
-                 "rivendell_last_pavilion_ivy", "rivendell_last_pavilion_rail_ivy", "rivendell_white_balcony_bench")
+                 "rivendell_last_pavilion_ivy", "rivendell_last_pavilion_rail_ivy", "rivendell_white_balcony_bench", "rivendell_river_post")
         stand_ins = data("data/render/model_stand_ins.json")["models"]
         with tempfile.TemporaryDirectory() as folder:
             art.generate(Path(folder))
@@ -354,6 +354,29 @@ class RivendellInteriors(unittest.TestCase):
                     coords = (points - origin) @ np.linalg.inv(transform).T
                     low, high = plane_depths(triangles, coords)
                     self.assertFalse(((coords[:, 2] >= low) & (coords[:, 2] <= high)).any())
+
+    def test_carved_posts_meet_the_low_rail_without_crossing_a_walk(self):
+        requests = data("data/overlays/readings.json")["rooms"]
+        from bake.shared import map_seed, paths
+        world = WORLD / "edges.json.gz"
+        if not world.is_file():
+            self.skipTest("no baked rail geometry")
+        keys = {room.key: str(room.id) for room in map_seed.read_cached(paths.seed_dir()).rooms}
+        edges = json.loads(gzip.decompress(world.read_bytes()))
+        rooms = edges["frames"]["space:rivendell-2"]["rooms"]
+        rails = {(e["a"], e["dir_a"]) for e in edges["edges"] if (e.get("kit_a") or {}).get("crest") == "rivendell_rail"}
+        posts = [(key, item) for key, room in requests.items() for item in room.get("hand", [])
+                 if "rivendell_river_post" in item.get("pieces", [])]
+        self.assertTrue(posts)
+        for key, post in posts:
+            self.assertEqual(overlay_check.exact_hand_error(post), "")
+            x, north = post["at"]
+            side = "south" if -north > abs(x) else "east"
+            self.assertIn((keys[key], side), rails)
+            width, depth = rooms[keys[key]][2:4]
+            gap = (8 + north) * depth if side == "south" else (8 - x) * width
+            self.assertTrue(0 < gap < .25)
+            self.assertAlmostEqual(post["height"] * min(1., (width * depth) ** .5), 1.45, delta=.01)
 
     def test_balcony_retains_rail_and_lid_and_seats_bench_away_from_stair(self):
         room_reading = data("data/overlays/readings.json")["rooms"]["mume:16182123"]

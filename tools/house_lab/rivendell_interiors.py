@@ -244,6 +244,42 @@ def rail_ivy() -> WatertightMesh:
     return mesh
 
 
+def river_post() -> WatertightMesh:
+    """Vines follow the twist of the carved posts on the river and sunrise balconies."""
+    mesh = WatertightMesh()
+    stone = srgb_hex("e1dbca")
+    trim = srgb_hex("f3ebd8")
+    # Octagonal foot, tapered shaft and a collar at handrail height.
+    profile = [(0., .198), (.095, .198), (.15, .151), (.18, .16), (.205, .118),
+               (.79, .098), (.915, .155), (.963, .187), (1.016, .187), (1.063, .117)]
+    rings = [[np.array([x, y, z]) for x, z in regular_ring(0., 0., radius, 8)] for y, radius in profile]
+    mesh.add_loft(rings, lambda level, side: (trim if level in (2, 7) else stone) * (.93 + .07 * (side % 2)))
+    # Paired stone ribs meet at the tip, leaving a pierced bud above the rail.
+    for angle in (0., math.pi / 2, math.pi, 3 * math.pi / 2):
+        rib = [np.array([r * math.cos(angle), y, r * math.sin(angle)]) for y, r in
+               [(1.025, .065), (1.12, .13), (1.206, .146), (1.282, .117), (1.375, .044), (1.447, .009)]]
+        mesh.add_tube(rib, [.041, .033, .027, .025, .022, .015], 6, lambda _s, _i: trim)
+    for offset in range(3):
+        points = []
+        for i in range(21):
+            t = i / 20
+            angle = 2 * math.pi * (offset / 3 + t * .82)
+            radius = .123 - .019 * t + .052 * abs(2 * t - 1) ** 4
+            points.append(np.array([radius * math.cos(angle), .134 + t * .836, radius * math.sin(angle)]))
+        if offset == 0:
+            mesh.add_tube(points, [.018] * len(points), 5, lambda _s, _i: STEM)
+            for i in range(2, 20, 2):
+                start = points[i]
+                outward = start * np.array([1., 0., 1.])
+                along = np.array([outward[2], 0., -outward[0]]) * (-1 if i % 4 else 1)
+                tip = start + .77 * outward + .85 * along + np.array([0., .095 if i < 13 else -.09, 0.])
+                centre = (start + tip) / 2 + outward * .18
+                mesh.add_tube([start, centre, tip], [.009, .052, .003], 5, lambda _s, _i, tone=i: IVY[(tone // 2) % 4])
+        else:
+            mesh.add_tube(points, [.023] * len(points), 6, lambda _s, _i: trim)
+    return mesh
+
+
 def white_bench() -> WatertightMesh:
     mesh = WatertightMesh()
     for sign in (-1, 1):
@@ -278,6 +314,7 @@ def generate(out: Path = OUT) -> None:
     write(out / "carved-alcoves-east.glb", carved_alcoves(6), "Six carved statues in east cliff alcoves")
     write(out / "pavilion-ivy.glb", pavilion_ivy(), "Dense climbing ivy on the white pavilion")
     write(out / "pavilion-rail-ivy.glb", rail_ivy(), "Trailing ivy on the pavilion marble rail")
+    write(out / "river-post.glb", river_post(), "Carved white stone and live vine at the Bruinen rail")
     write(out / "white-balcony-bench.glb", white_bench(), "White-painted balcony bench")
 
 
