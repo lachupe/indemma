@@ -1,21 +1,20 @@
 ---
 id: "FIX.2158"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit worker"
+owner: "unassigned"
 verification: {"visual": "The canvas and leather rooms wear cloth roofs, log rooms without a stated roof wear thatch, stated and planned roofs stay"}
 topic_plan: "self"
 fast_check: "wall_look_roof_smoke, elven_lids_map_smoke"
 deep_check: "Landing gate and pictures of 1585 1587 1590 581 582 and other peoples' tents"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "baking"
-branch: "fix/2158-tent-roofs-1228"
-worktree: "mume3d-fix2158"
-stage_note: "package nb6d-1228"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix2158", "branch": "fix/2158-tent-roofs-1228", "started": "2026-12-28T10:53:59Z"}
+landed: "b597d039ab34 2026-12-28"
+landed_work: "20b655e03af1"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2158 names FEAT.842; say whose request it is with task_index.py set FIX.2158 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2158 — Elven tents (1585-1588, 1590) and the shepherdess' log cabin (581, 582) get grey slate roofs: cloth and thatch instead
