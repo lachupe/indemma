@@ -18,7 +18,7 @@ User request from the WebCockpit comparison, 2026-12-27
 
 ## Acceptance
 
-Preserve completeness across both room and personal caches. Suppress misleading counts and unsafe actions. Retire indistinguishable snapshots on refresh.
+- Preserve completeness across both room and personal caches. Suppress misleading counts and unsafe actions. Retire indistinguishable snapshots on refresh.
 
 ## Validation
 

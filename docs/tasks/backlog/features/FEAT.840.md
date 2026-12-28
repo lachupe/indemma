@@ -18,7 +18,7 @@ User request from the WebCockpit comparison, 2026-12-27
 
 ## Acceptance
 
-Keep off by default. Require kill and XP evidence, distinguish disappearing undead, suppress duplicates and avoid blind actions during combat.
+- Keep off by default. Require kill and XP evidence, distinguish disappearing undead, suppress duplicates and avoid blind actions during combat.
 
 ## Validation
 

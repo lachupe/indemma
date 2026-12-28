@@ -18,7 +18,7 @@ User request from the WebCockpit comparison, 2026-12-27
 
 ## Acceptance
 
-Recheck affected endpoints in visible-first order after refreshing carried state. Never replay a mutation or claim success after a cut listing.
+- Recheck affected endpoints in visible-first order after refreshing carried state. Never replay a mutation or claim success after a cut listing.
 
 ## Validation
 

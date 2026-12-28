@@ -18,7 +18,7 @@ User request from the WebCockpit comparison, 2026-12-27
 
 ## Acceptance
 
-Use opt-in quiet version 4 boundaries for important inventory and equipment reads. Respect the shared burst budget. A processed command may still have an unreadable reply. Retain the five second core timeout.
+- Use opt-in quiet version 4 boundaries for important inventory and equipment reads. Respect the shared burst budget. A processed command may still have an unreadable reply. Retain the five second core timeout.
 
 ## Validation
 

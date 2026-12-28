@@ -18,7 +18,7 @@ User request from the WebCockpit comparison, 2026-12-27
 
 ## Acceptance
 
-Recognise awkward wield, cover and put over or around equipment messages. Exclude campfires and non-equipment actions.
+- Recognise awkward wield, cover and put over or around equipment messages. Exclude campfires and non-equipment actions.
 
 ## Validation
 
