@@ -67,3 +67,7 @@ Cause: the mannish wall, wall-half and wall-buttress models held plinth and copi
 ## Decisions and evidence
 
 28 Dec: look accepted by Bugfixing on storage/topics/bugfixing-1224b/1469-before-after.png (software render, not the game): bands whole, joints read as cut stone, slits through the panels closed. Branch fix/1469-wall-bands-1228 @ 453bedc10c holds the tool only. Prepared as one set with FIX.1681 and FIX.1922 (eight files). The store push waits for the user's word on replacing the three models there; game pictures still owed.
+
+## Decisions and evidence
+
+28 Dec, the user, asked whether our finished set may replace the three unfinished wall models of 24 Dec in the shared store: "Yes, please, replace". One set of eight files for FIX.1469, 1681 and 1922, branch fix/1469-wall-bands-1228.
