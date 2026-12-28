@@ -61,3 +61,7 @@ Room 119239 (Hall of Ice), looking north (view 119239:eyes:0): above the door a 
 ## Also seen (2026-12-27)
 
 Pinkish patches with hard edges on the floor at 8608 (south) and 60219 (north), also clearer against the blue-grey ice. Cause not examined; possibly the same.
+
+## Decisions and evidence
+
+28 Dec: the rust-brown patch on 14962's north wall was a mineral stain: 'encrusted ... by a thin layer of ice' was read as a mineral crust. Cured at fcaf2457bd (14962, 60220, 60814). Before and after pictures accepted. Branch fix/2042-ice-patch-1227 @ d0231fa5c2, for the next bake. Landing gate at 119642c915 red: ruff (fixed in d0231fa5c2, whole gate not rerun) and small_town_smoke 117690, red the same way on the base until the bake. Review 93 asked.
