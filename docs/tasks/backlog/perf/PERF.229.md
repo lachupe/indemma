@@ -77,3 +77,7 @@ Trial built, off by default (INDEMMA_COLD_ROUNDS=1): perf/cold-waits-229 @ 7b0d3
 ## Note 2026-12-28
 
 Laptop 2026-12-28, main ed06893ce5, one cold pair: set 388.2 to 214.9 s, loading 432.6 to 257.3 s with INDEMMA_COLD_ROUNDS=1; same peak memory, 12 play_compile in both, no DRAW request, error or hang; warm restart matched its stamp. Caveat: the quiet arm began with less free memory. Still open: the second-round hang test and the ADR before the default changes. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-28
+
+2026-12-28: the shader lead (01a2b4c5) owns the follow-up: second-round hang test, ADR, then the default. Performance started no code.
