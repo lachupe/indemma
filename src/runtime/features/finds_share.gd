@@ -254,8 +254,6 @@ func shares_words() -> String:
 	return "you share %s. Thank you!" % ", ".join(given)
 
 func drop_unshared() -> void:
-	if shares[WORLD] and shares[TICKETS]:
-		return
 	IoQueue.flush_shared()
 	var dropped: PackedStringArray = []
 	for path: String in outbox():
@@ -266,12 +264,18 @@ func drop_unshared() -> void:
 		leave(PackedStringArray(pictures()), {})
 
 func may_go(record: Variant) -> bool:
-	return shares[TICKETS if TypedRead.text(TypedRead.dict_of(record), "kind") == "request" else WORLD]
+	var fields: Dictionary = TypedRead.dict_of(record)
+	if TypedRead.text(fields, "kind") == "request":
+		return shares[TICKETS]
+	var payload: Dictionary = TypedRead.dict(fields, "payload")
+	return shares[WORLD] and not (TypedRead.text(payload, "store") == "items"
+		and ThingWords.private(TypedRead.text(payload, "key"), TypedRead.dict(payload, "entry")))
 
 func settle_offer() -> void:
 	if not asked:
 		asked = true
 		save_config()
+	drop_unshared()
 	drop_held()
 
 func drop_held() -> void:

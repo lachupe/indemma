@@ -2,7 +2,7 @@ class_name ThingWords
 extends RefCounted
 
 static var _somebody: RegEx = RegEx.create_from_string("(?i)\\(linkless\\)|\\bcorpse of\\b")
-static var _no_thing: RegEx = RegEx.create_from_string("(?m)\\bis in (an? )?\\w+ condition\\b|^OB: +-?\\d+%|^(- )?\\d+#: |messages? \\(out of")
+static var _no_thing: RegEx = RegEx.create_from_string("(?m)^.+ (is in (an excellent|awful) condition|is in very bad shape|looks pretty hurt|has (a few|several|some)( \\w+)* (scratches|bruises|wounds))\\.|\\bis using:|^OB: +-?\\d+%|^(- )?\\d+#: |messages? \\(out of")
 static var _inside: RegEx = RegEx.create_from_string("(?m)^In .*\\((here|carried|used|worn)\\) ?:")
 
 static func of_somebody(line: String) -> bool:
@@ -13,6 +13,10 @@ static func of(line: String, reply: String) -> String:
 		return ""
 	var inside: RegExMatch = _inside.search(reply)
 	return reply if inside == null else reply.left(inside.get_start()).strip_edges()
+
+static func private(key: String, entry: Dictionary) -> bool:
+	var reply: String = TypedRead.text(entry, "description")
+	return of_somebody(key) or (not reply.is_empty() and of(key, reply) != reply)
 
 static func clean(stored: Dictionary) -> int:
 	var changed: int = 0

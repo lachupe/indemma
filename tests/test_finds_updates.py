@@ -78,7 +78,9 @@ class Updates(unittest.TestCase):
             update(3, "items", "line:a board is here", {"description": "General board - 2 messages (out of 3)\n7#: News (Somebody)"}),
             update(4, "items", "line:a guard is here", {"description": "Tall.\nA guard is in an excellent condition."}),
             update(5, "items", "line:a chest is here", {"description": "Oak.\nIn a chest (here):\na ring"}),
-            update(6, "items", "line:a well is here", {"description": "Deep."}))
+            update(6, "items", "line:a well is here", {"description": "Deep."}),
+            update(7, "items", "line:an elf stands here", {"description": "Fair.\nAn elf has a few scratches.\nAn elf is using:\n<wielded> a longsword"}),
+            update(8, "items", "line:an orc stands here", {"description": "Foul.\nAn orc is in very bad shape."}))
         self.assertEqual(([r["key"] for r in rows], same, older), (["line:a well is here"], [], []))
 
     def test_the_shipped_items_hold_no_other_players_words(self):

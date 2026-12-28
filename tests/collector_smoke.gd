@@ -438,13 +438,16 @@ func private_words_checks() -> void:
 	store.record_object("A large board is mounted here.", "mume:1", "board", "examine board",
 		"General board - 2 messages (out of 38)\n20097#: News (Somebody)\n- 21842#: More (Another)")
 	store.record_object("A guard is here.", "mume:1", "guard", "examine guard", "A tall man.\nThe guard is in an excellent condition.")
+	for state: String in ["An elf has a few scratches.", "An elf has some big nasty scratches.", "An elf looks pretty hurt.", "An elf is in very bad shape.", "An elf is using:"]:
+		store.record_object("An elf stands here.", "mume:1", "elf", "examine elf", "Fair and tall.\n%s\n<wielded> a longsword" % state)
 	store.record_object("Somebody is here.", "mume:1", "me", "examine me", "OB: 20%, DB: 26%, PB: 22%, Armour: 19%.")
 	store.record_item("a leather pouch", "", "pouch", "examine pouch", "In a leather pouch (carried):\na ring")
 	check(store.entries.is_empty(), "corpses, boards, the living, a score and mere contents are not kept: %s" % str(store.entries.keys()))
 	store.record_object("A wooden chest stands here.", "mume:1", "chest", "examine chest", "A chest of oak.\nIn a wooden chest (here):\na golden ring")
 	check_eq(str(store.entries["line:a wooden chest stands here"]["description"]), "A chest of oak.", "of a chest its looks are kept, not what lies in it")
 	store.record_item("a green cloak", "about body", "cloak", "examine cloak", "It is in good shape, sewn with care.")
-	check(store.known("green cloak"), "an item's own words are kept")
+	store.record_item("a long blade", "", "blade", "examine blade", "The blade is in good condition and has some fine scratches near the hilt.")
+	check(store.known("green cloak") and store.known("long blade"), "an item's own words are kept")
 	store.free()
 	var older: Dictionary = {"line:somebody is here (linkless)": {"description": "Tall."}, "line:a chest is here": {"description": "Oak.\nIn a chest (here):\na ring"},
 		"line:a well is here": {"description": "Deep."}}

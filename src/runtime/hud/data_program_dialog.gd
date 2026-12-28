@@ -4,24 +4,26 @@ extends AcceptDialog
 const TITLE: String = "Data collection program"
 const MENU_WORDS: String = "Data collection program…"
 const INTRO: String = ("Indemma grows with what its players find. You decide what you share: tick what you like, or nothing. " +
-	"You can change it here at any time.")
+	"You can change it at any time under Settings, Profiles & Data, Data collection program.")
 const WORLD_WORDS: String = ("Collected while you play: what MUME writes about creatures, objects, exits and the items you carry or wear, and rooms " +
 	"that differ from our map or are missing on it.\n" +
 	"Sent: that text, the item's name and where it is worn, the room's number, the time and Indemma's version. Never your character's name.\n" +
 	"Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
 	"To find more, Indemma also examines new things by itself, but never players, and not during fights. The eye at the top right turns that off.")
-const TICKETS_WORDS: String = ("Sent only when you write one with #createticket: your words, the rooms, your character's name, Indemma's version and the contact you give below.\n" +
+const TICKETS_WORDS: String = ("Sent only when you write one with #createticket: your words, the rooms, your character's name, Indemma's version and a contact, if you give one on the settings page.\n" +
 	"A bug report also carries the game's recent errors and your system, for example \"Linux, 32 GB, Radeon 780M\".\n" +
 	"A picture of your whole screen goes along only if you allow it. Your chat can be read in it.\n" +
-	"An AI service reads the ticket and the picture. Accepted tickets are public at github.com/lachupe/indemma: your words, the rooms and a " +
-	"description of the picture, but not the picture, your character's name or your contact, unless you write or show them.")
+	"An AI service reads the ticket and the picture. Accepted tickets are public at github.com/lachupe/indemma: your words, the rooms, a " +
+	"description of the picture, the first 8 signs of your installation's random number and, in a bug report, the errors and your system. " +
+	"Not public: the picture, your character's name and your contact, unless you write or show them.")
 const LOOK_WORDS: String = ("Sent: the avatar of the character you play and a scrambled form of its name, no place and no time.\n" +
+	"Example: \"dwarf with a red beard\" and \"9f3c07…\" in place of the name.\n" +
 	"Players who share theirs see you with your avatar, and you see them with theirs. Someone who knows or guesses your character's name can check it against the list.")
 const WHERE: String = ("Where it goes\n" +
 	"To the Indemma project's server at Cloudflare, under a random number for this installation. The server keeps a scrambled form of your " +
 	"internet address for about two days, against abuse. The project keeps the rest with no time limit. What you discover can become part of the game for everyone.")
 const STOP: String = ("If you change your mind\n" +
-	"Untick it here. What still waits to be sent is deleted, and your avatar is taken off the server. " +
+	"Untick it under Settings, Profiles & Data, Data collection program. What still waits to be sent is deleted, and your avatar is taken off the server. " +
 	"What was already sent stays until you ask us in a ticket to delete it. A public ticket may stay in the history of our pages.")
 const PRIVATE: String = ("What stays on your computer\n" +
 	"Your password, the players you meet and what you say or hear are never sent, unless they show in a picture you allow.\n" +

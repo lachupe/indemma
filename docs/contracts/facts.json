@@ -21645,12 +21645,20 @@
    "record": "",
    "readers": [
     "src/runtime/session/item_database.gd:record_object",
-    "src/runtime/session/json_store.gd:drop_mistaken"
+    "src/runtime/session/json_store.gd:drop_mistaken",
+    "src/runtime/features/finds_share.gd:may_go"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "tools/finds_updates.py",
+     "of": "src/runtime/session/thing_words.gd",
+     "parity": "tests/test_finds_updates.py"
+    }
+   ],
    "forbid": [],
    "guards": [
-    "tests/collector_smoke.gd"
+    "tests/collector_smoke.gd",
+    "tests/test_finds_updates.py"
    ],
    "drawn_check": "tests/collector_smoke.gd",
    "ticket": "FIX.2224",

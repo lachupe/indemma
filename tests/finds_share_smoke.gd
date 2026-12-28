@@ -96,6 +96,14 @@ func run() -> void:
 	check(share.outbox().is_empty(), "Share nothing deletes what waited to be sent: %s" % str(share.outbox()))
 	share.set_shares(DataProgramDialog.all_of(true))
 	check(consents == ([false, true] as Array[bool]), "each choice says so to the capture and the auto-examine: %s" % str(consents))
+	share.queue_update("items", "line:somebody is here (linkless)", {"description": "Tall."}, "")
+	share.queue_update("items", "line:a well is here", {"description": "Deep."}, "")
+	share.set_shares(DataProgramDialog.all_of(true))
+	var left: PackedStringArray = []
+	for path: String in share.outbox():
+		left.append(FileAccess.get_file_as_string(path))
+	check(left.size() == 1 and left[0].contains("a well is here"), "an older client's record of another player is deleted, not sent: %s" % str(left))
+	share.leave(PackedStringArray(share.outbox()), {})
 	part_taken_back(share, request("3".repeat(32)))
 	var agreed := FileAccess.get_file_as_string(root.path_join("install.cfg"))
 	var older := FindsShare.new()

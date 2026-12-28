@@ -39,7 +39,7 @@ ROOM_FIELDS = ("name", "description", "area", "terrain")
 DECIDED = ("taken", "dropped")
 MISSING = object()
 SOMEBODY = re.compile(r"(?i)\(linkless\)|\bcorpse of\b")
-NO_THING = re.compile(r"(?m)\bis in (an? )?\w+ condition\b|^OB: +-?\d+%|^(- )?\d+#: |messages? \(out of")
+NO_THING = re.compile(r"(?m)^.+ (is in (an excellent|awful) condition|is in very bad shape|looks pretty hurt|has (a few|several|some)( \w+)* (scratches|bruises|wounds))\.|\bis using:|^OB: +-?\d+%|^(- )?\d+#: |messages? \(out of")
 INSIDE = re.compile(r"(?m)^In .*\((here|carried|used|worn)\) ?:")
 
 
@@ -76,8 +76,7 @@ def valid(record: dict) -> bool:
     payload = record.get("payload") or {}
     if not isinstance(payload.get("entry"), dict) or private(payload):
         return False
-    return (payload.get("store") in STORES and isinstance(payload.get("key"), str) and payload["key"] != ""
-            and isinstance(payload.get("entry"), dict))
+    return payload.get("store") in STORES and isinstance(payload.get("key"), str) and payload["key"] != ""
 
 
 def newest(records: list[dict]) -> tuple[list[dict], list[dict]]:
