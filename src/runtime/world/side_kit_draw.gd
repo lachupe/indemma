@@ -12,6 +12,7 @@ const POST_SHORT: float = 0.05
 const WALL_DEEP: float = 1.0
 const CLOSED_META: StringName = &"side_kit_closed"
 const MASKED_META: StringName = &"side_kit_masked"
+const NATURAL_STONE: String = "natural"
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
 var _built: Dictionary = {}
@@ -191,6 +192,8 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			tint = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 			saturation = 1.0
 		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
+		if look.size() > 4:
+			stone = str(look[4])
 		if not stone.is_empty():
 			return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
@@ -205,6 +208,9 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
 	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
 		return look
+	return worn_look(look, rock)
+
+static func worn_look(look: Array, rock: String) -> Array:
 	var worn: Array = look.duplicate()
 	worn.resize(4)
 	worn[0] = rock
@@ -212,6 +218,42 @@ static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
 	worn[2] = look[2] if look.size() > 2 else ""
 	worn[3] = [1.0, 1.0, 1.0]
 	return worn
+
+static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String, line: Vector3) -> Dictionary:
+	var outward := Vector3.ZERO
+	for face: Array in SidePieces.sides_of(edge):
+		if shells.owns(str(face[0])):
+			outward = RectIndex.side_normal(int(face[1]))
+	if rock.is_empty() or outward == Vector3.ZERO:
+		return groups
+	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
+	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
+	var ways: Array = WallKits.way_files().values()
+	var out: Dictionary = {}
+	for group: String in groups:
+		var row: Array = groups[group]
+		var path: String = TypedRead.text(row_facts(row, meshes), "path")
+		if path.get_base_dir() != cave_folder:
+			out[group] = row
+			continue
+		var way: bool = ways.has(path.get_file().get_basename())
+		var towards: Array = []
+		var away: Array = []
+		for pose: Transform3D in poses_of(row[4]):
+			var into: float = (line - pose.origin).dot(outward) if path == spur else pose.basis.z.dot(outward)
+			(towards if way or into > 0.0 else away).append(pose)
+		if not away.is_empty():
+			out[group] = ClosedBays.laid(row, str(row[0]), away)
+		if not towards.is_empty():
+			var made: Array = ClosedBays.laid(row, str(row[0]), towards)
+			var worn: Array = worn_look(made[1], rock)
+			worn.append(NATURAL_STONE)
+			made[1] = worn
+			out[group + "|cave"] = made
+	return out
+
+static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
+	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:
 	return TypedRead.dict(finish, "faces").get(side, finish)
@@ -1294,9 +1336,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var apron := pave_wall(catalogue, edge, tile, run, holder, TypedRead.text(pieces.ring_houses, edge), ring, pieces)
 				if apron.has_volume():
 					bases.append(apron)
+		if not cave_rock.is_empty():
+			var shells := TileStore.of(catalogue)
+			var run := wall_line(pieces, edge, shells.owned, catalogue.layout, tile)
+			groups = cave_faces(groups, pieces.kit_meshes, edge, shells, cave_rock, Vector3(run.x, run.y, run.z))
 		for group: String in groups:
 			var row: Array = groups[group]
-			var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
+			var facts: Dictionary = row_facts(row, pieces.kit_meshes)
 			if not spans.is_empty():
 				continue
 			if paired and str(row[0]).ends_with(":lining"):
