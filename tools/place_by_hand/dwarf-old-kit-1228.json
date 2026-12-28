@@ -1,0 +1,367 @@
+{
+	"name": "dwarf-old-kit-1228",
+	"who": "House kit, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:118957",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Dark Tunnel, \"heavy timbers support the ceiling\": a shored tunnel; no wall words, rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119141",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Stone Staircase, \"the floor of a natural opening in the rock\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119142",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Stone Staircase, \"the natural contours of a vast cavern\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119183",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Bottom of a Chute, \"The alcove itself is unadorned\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119191",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Natural Cavern, \"A huge natural cavern\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119254",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Low-ceilinged Tunnel, \"a straight, rough tunnel through the hard granite\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119256",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Low-ceilinged Tunnel, \"carved through dirt and rocks\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:116116",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Natural Crack, \"Rough, rocky stone formations form the walls, roof and floor of this cavern\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:116121",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Water Supply, \"A small tunnel\", \"roots have grown in the wet tunnel\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:17683",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Inner Supplies Room, \"this big tunnel\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:17682",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Supplies Corner, \"The eastern wall is cut almost vertically\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:767",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Watery Tunnel, \"roots have grown in the wet tunnel\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:769",
+			"frame": "space:hidden-path",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Inside a Large Silo, \"This large wooden crate\": plank walls, the gapped one is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:770",
+			"frame": "space:hidden-path",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Storage Tunnel, \"The wooden planks of the silo fronts line up by the walls, covering them totally\": the gapped plank is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:771",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Back Tunnel, \"The walls are crude\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:772",
+			"frame": "space:hidden-path",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Storage Tunnel, \"through the black rock\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:120175",
+			"frame": "space:entrance-hall",
+			"fields": {
+				"wall_kit": "finish_oak_panel"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): The Kitchen, a private room of a house, no wall words: oak panelling as the home finish is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:120176",
+			"frame": "space:entrance-hall",
+			"fields": {
+				"wall_kit": "finish_oak_panel"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Chazan's Sleeping Quarters, a private room of a house, no wall words: oak panelling as the home finish is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119726",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"wall_kit": "finish_oak_panel"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Brogan's Quarters, \"Its walls are made of carved panels of grey wood\": the oak panel is the panelled part we have, its colour brown. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119729",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"wall_kit": "finish_oak_panel"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Melchor's Bedroom, \"small but cosy\", no wall words: oak panelling as the home finish is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119730",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"wall_kit": "finish_drape"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): House of Ill fame, \"Concealed behind silky curtains\": drapes on the walls are our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119386",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"masonry": "worked",
+				"wall_kit": "dwarven",
+				"materials": {
+					"family": "worked",
+					"walls": "marble",
+					"tone": "pale",
+					"floor": "marble",
+					"how": {
+						"walls": "stated",
+						"floor": "stated"
+					},
+					"evidence": "Arched Tunnel: a great white tunnel, stairs made of marble and onyx; pale marble walls are our choice"
+				}
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Arched Tunnel, \"a great white tunnel. Its walls are covered in tapestries and paintings\": worked pale stone in the fitted dwarven wall is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:747",
+			"frame": "space:abandoned-dwarven-mine-deep",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Forgotten Tunnel, \"The tunnel here branches\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:748",
+			"frame": "space:abandoned-dwarven-mine-deep",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Forgotten Tunnel, \"The walls here are even more blackened and scorched\", \"The cavern steeply slopes down\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:751",
+			"frame": "space:abandoned-dwarven-mine-deep",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Dark Chamber, \"through a narrow crack in the tunnel\", \"a dark, cold, damp room\": bare rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:102622",
+			"frame": "space:a-dwarven-hall-2",
+			"fields": {
+				"masonry": "hewn"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Meeting Room, \"A stalactite hangs down from the roof\", \"a giant stalagmite masterfully carved\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:95151",
+			"frame": "space:a-stone-hall",
+			"fields": {
+				"wall_kit": "finish_oak_panel"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Astroc's Bedroom, \"made of oak instead of stone. The rich wood\": said of the ceiling; oak walls are our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:109552",
+			"frame": "space:mine-entrance",
+			"fields": {
+				"masonry": "natural",
+				"materials": {
+					"family": "natural",
+					"walls": "living_rock",
+					"tone": "grey",
+					"roof": "stone",
+					"state": "neglected",
+					"how": {
+						"walls": "stated",
+						"roof": "implied",
+						"state": "stated"
+					},
+					"evidence": "Hollow in the Mountain: A vast cave opens up inside the mountain; grey is the grey rock of the mine beside it, our choice"
+				}
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Hollow in the Mountain, \"A vast cave opens up inside the mountain\": grey rock as beside it is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:11142",
+			"frame": "space:mineshaft",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): In a Dark, Damp Hole, \"a large cavernous area\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:13756",
+			"frame": "space:deep-corridor-within-the-mine",
+			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Inside a Wooden Lift, \"the planks are made of oak\", \"the six foot fence\": the gapped plank is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119834",
+			"frame": "space:sloping-corridor",
+			"fields": {
+				"masonry": "natural"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Entrance to a Cave, \"a stately cavern\". Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:878",
+			"frame": "space:house-878",
+			"fields": {
+				"wall_kit": "finish_pale_wood_blind"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): A Dwarven Home, \"The interior of the cabin is large\": plain wood walls are our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:973",
+			"frame": "space:house-973",
+			"fields": {
+				"wall_kit": "finish_pale_wood_blind"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): A Small Hut, \"neat and clean\": plain wood walls for a hut are our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:108504",
+			"frame": "space:logazor-s-private-chamber",
+			"fields": {
+				"wall_kit": "finish_oak_panel"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Logazor's Private Chamber, \"here in the home of Logazor the Dwarf\", no wall words: oak panelling as the home finish is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119134",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:766",
+			"frame": "space:hidden-path",
+			"fields": {
+				"wall_kit": "dwarven_ruined"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:95150",
+			"frame": "space:a-stone-hall",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:13752",
+			"frame": "space:deep-corridor-within-the-mine",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:120172",
+			"frame": "space:entrance-hall",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119725",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119727",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		},
+		{
+			"room": "map:119728",
+			"frame": "space:arched-tunnel",
+			"fields": {
+				"wall_kit": "dwarven"
+			},
+			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): keeps the wall it wears today, so that a new finish or cave in the same space or house does not move it. Undo: drop this line (spec dwarf-old-kit-1228)."
+		}
+	]
+}
