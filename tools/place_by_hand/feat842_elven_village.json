@@ -6,196 +6,176 @@
    "room": "map:1592",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "planks",
      "roof": "timber",
      "how": {
-      "walls": "stated",
       "culture": "implied",
       "floor": "implied",
       "roof": "implied"
      },
-     "evidence": "walls timber (stated) tree wood: \"cut out of trees, parts of which still form the walls\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls; \"the natural wooden colour\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood: tree wood, \"cut out of trees, parts of which still form the walls\", \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (stated) tree wood: \"cut out of trees, parts of which still form the walls\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls; \"the natural wooden colour\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood: tree wood, \"cut out of trees, parts of which still form the walls\", \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1593",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "planks",
      "how": {
-      "walls": "building",
       "culture": "implied",
       "floor": "implied"
      },
-     "evidence": "walls timber (building) one house with the bar 1592, \"parts of which still form the walls\"; 1592 \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood: one house with the bar 1592 and its \"natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (building) one house with the bar 1592, \"parts of which still form the walls\"; 1592 \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood: one house with the bar 1592 and its \"natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1598",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "flagstones",
      "how": {
-      "walls": "implied",
       "culture": "implied",
       "floor": "stated"
      },
-     "evidence": "walls timber (implied) the village's houses, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; its \"hard-wood furniture\"; culture elven (implied) the Elven Village; floor flagstones (stated) \"The floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood: the village's houses, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (stated) \"The floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (implied) the village's houses, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; its \"hard-wood furniture\"; culture elven (implied) the Elven Village; floor flagstones (stated) \"The floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood: the village's houses, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (stated) \"The floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1599",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "flagstones",
      "how": {
-      "walls": "implied",
       "culture": "implied",
       "floor": "building"
      },
-     "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"Long oaken tables\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"Long oaken tables\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1600",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "flagstones",
      "how": {
-      "walls": "implied",
       "culture": "implied",
       "floor": "building"
      },
-     "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"A window opens to the north\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"A window opens to the north\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1601",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "flagstones",
      "how": {
-      "walls": "implied",
       "culture": "implied",
       "floor": "building"
      },
-     "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1602",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood_blind",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "how": {
-      "walls": "implied",
       "culture": "implied"
      },
-     "evidence": "walls timber (implied) a house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood_blind: a house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; no window in its words, and it is made \"to keep the outside noises from bothering people inside\"; culture elven (implied) the Elven Village. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (implied) a house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood_blind: a house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; no window in its words, and it is made \"to keep the outside noises from bothering people inside\"; culture elven (implied) the Elven Village. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1603",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood_blind",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "planks",
      "roof": "timber",
      "how": {
-      "walls": "named",
       "culture": "implied",
       "floor": "implied",
       "roof": "implied"
      },
-     "evidence": "walls timber (named) its name, \"A Wooden House\"; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood_blind: \"A Wooden House\", no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (named) its name, \"A Wooden House\"; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood_blind: \"A Wooden House\", no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1604",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood_blind",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "planks",
      "roof": "timber",
      "how": {
-      "walls": "building",
       "culture": "implied",
       "floor": "building",
       "roof": "building"
      },
-     "evidence": "walls timber (building) the inner room of 1603, \"A Wooden House\"; culture elven (implied) the Elven Village; floor planks and roof timber (building) as that house. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood_blind: the inner room of 1603, no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (building) as that house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (building) the inner room of 1603, \"A Wooden House\"; culture elven (implied) the Elven Village; floor planks and roof timber (building) as that house. Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood_blind: the inner room of 1603, no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (building) as that house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1956",
    "frame": "space:elven-village-2",
    "fields": {
+    "wall_kit": "finish_pale_wood_blind",
     "materials": {
-     "walls": "timber",
-     "tone": "pale",
      "culture": "elven",
      "floor": "carpet",
      "rug": "covered with a thin carpet",
      "how": {
-      "walls": "implied",
       "culture": "implied",
       "floor": "stated"
      },
-     "evidence": "walls timber (implied) a small house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"this simple structure\" is barely furnished; culture elven (implied) the Elven Village; floor carpet (stated) \"covered with a thin carpet\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+     "evidence": "wall_kit finish_pale_wood_blind: a small house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; no window: \"A small lamp in a niche in the west wall is the only light source\"; culture elven (implied) the Elven Village; floor carpet (stated) \"covered with a thin carpet\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
     }
    },
-   "evidence": "walls timber (implied) a small house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"this simple structure\" is barely furnished; culture elven (implied) the Elven Village; floor carpet (stated) \"covered with a thin carpet\". Undo: drop this field (FEAT.842, spec feat842-elven-village)"
+   "evidence": "wall_kit finish_pale_wood_blind: a small house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; no window: \"A small lamp in a niche in the west wall is the only light source\"; culture elven (implied) the Elven Village; floor carpet (stated) \"covered with a thin carpet\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)"
   },
   {
    "room": "map:1958",

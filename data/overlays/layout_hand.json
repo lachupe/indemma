@@ -1664,7 +1664,8 @@
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60837: \"Looping around in the darkness\": nothing of built stone"
 		},
 		"mume:10837836": {
-			"materials": {"culture": "elven", "evidence": "walls timber (building) the inner room of 1603, \"A Wooden House\"; culture elven (implied) the Elven Village; floor planks and roof timber (building) as that house. Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "building", "walls": "building"}, "roof": "timber", "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: the inner room of 1603, no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (building) as that house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "building"}, "roof": "timber"},
+			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:10839831": {
 			"position": {"at": [208.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -119.0, 0.0]},
@@ -2233,8 +2234,9 @@
 		},
 		"mume:11475129": {
 			"local": {"at": [101.0, -82.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Council Room (1602), behind the hidden door north of the Elven Village's west end (1591), stood two cells north of 1591 with the Warrior Barracks (1601) between, so the way 1591 north ran across 1601's south wall, which has no exit (over_ways 1601:south over 1591:north|1602:south). Both rooms need the one cell north of 1591 and west of the Guards' Room (1598): the Council Room takes its south half (y -82.5..-82), its south side on 1591's north side with no room between; its only way, south into 1591, kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -81.0, 0.0]},
-			"materials": {"culture": "elven", "evidence": "walls timber (implied) a house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village. Undo: drop this field (FEAT.842, spec feat842-elven-village)", "how": {"culture": "implied", "walls": "implied"}, "tone": "pale", "walls": "timber"},
-			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: a house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; no window in its words, and it is made \"to keep the outside noises from bothering people inside\"; culture elven (implied) the Elven Village. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "how": {"culture": "implied"}},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"},
+			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:11476303": {
 			"wall_kit": "rivendell_house"
@@ -2824,7 +2826,8 @@
 			"position": {"at": [594.0, -66.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Shadowy Forest 111487 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [612.0, -70.0, 0.0]}
 		},
 		"mume:12093608": {
-			"materials": {"culture": "elven", "evidence": "walls timber (building) one house with the bar 1592, \"parts of which still form the walls\"; 1592 \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "walls": "building"}, "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: one house with the bar 1592 and its \"natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied"}},
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:1209451": {
 			"position": {"at": [375.0, -144.0, 0.0], "evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): A Mountain Ridge north of 119154 (its south exit). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [381.0, -139.0, 0.0]}
@@ -4179,7 +4182,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:13562046": {
-			"materials": {"culture": "elven", "evidence": "walls timber (implied) a small house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"this simple structure\" is barely furnished; culture elven (implied) the Elven Village; floor carpet (stated) \"covered with a thin carpet\". Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "carpet", "how": {"culture": "implied", "floor": "stated", "walls": "implied"}, "rug": "covered with a thin carpet", "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: a small house of the village, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; no window: \"A small lamp in a niche in the west wall is the only light source\"; culture elven (implied) the Elven Village; floor carpet (stated) \"covered with a thin carpet\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "carpet", "how": {"culture": "implied", "floor": "stated"}, "rug": "covered with a thin carpet"},
+			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:1356467": {
 			"wall_kit": "havens_wall"
@@ -4802,7 +4806,8 @@
 			"position": {"at": [600.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Ascent of Trees 111820 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -82.0, 0.0]}
 		},
 		"mume:14387887": {
-			"materials": {"culture": "elven", "evidence": "walls timber (named) its name, \"A Wooden House\"; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "walls": "named"}, "roof": "timber", "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: \"A Wooden House\", no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
+			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:14392795": {
 			"local": {"at": [390.0, -29.0, -1.0], "evidence": "104122 A Graceful Terrace 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -1.0]},
@@ -5266,7 +5271,8 @@
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14832254": {
-			"materials": {"culture": "elven", "evidence": "walls timber (implied) the village's houses, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; its \"hard-wood furniture\"; culture elven (implied) the Elven Village; floor flagstones (stated) \"The floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "stated", "walls": "implied"}, "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: the village's houses, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (stated) \"The floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "stated"}},
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:14834": {
 			"local": {"at": [398.5, -4.0, 0.0], "evidence": "105225 Northern Entrance of the Last Homely Home: 393.5, -21.5, 1x1 -> 393.5, -21.5, 2x1 (cells x, y south-west corner, width x depth). A cell longer to the east, so that the way east to the Bees' Garden 105226 (the anchor) crosses no gap. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, -4.0, 0.0]},
@@ -7329,7 +7335,8 @@
 			"position": {"at": [400.0, -61.0, 0.0], "evidence": "Crossing in the Trail (7528) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -61.0, 0.0]}
 		},
 		"mume:2117307": {
-			"materials": {"culture": "elven", "evidence": "walls timber (stated) tree wood: \"cut out of trees, parts of which still form the walls\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls; \"the natural wooden colour\". Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "walls": "stated"}, "roof": "timber", "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: tree wood, \"cut out of trees, parts of which still form the walls\", \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:2137388": {
 			"local": {"space": "space:a-mill-yard"},
@@ -8268,8 +8275,9 @@
 		},
 		"mume:3369052": {
 			"local": {"at": [101.0, -81.75, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Warrior Barracks (1601) in the north half of the cell north of the Elven Village's west end (y -82..-81.5), over the Council Room (1602, the line above): its only way, east into the Guards' Room (1598), meets 1598's west side (y -82..-81.5); its south wall now stands between it and 1602, on no way. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -82.0, 0.0]},
-			"materials": {"culture": "elven", "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building", "walls": "implied"}, "tone": "pale", "walls": "timber"},
-			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building"}},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"},
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:3370452": {
 			"wall_kit": "tharbad_town",
@@ -11471,7 +11479,8 @@
 			"local": {"at": [355.0, -22.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -10.0, -2.0]}
 		},
 		"mume:7093754": {
-			"materials": {"culture": "elven", "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building", "walls": "implied"}, "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"A window opens to the north\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building"}},
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:70944": {
 			"local": {"at": [351.0, -36.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -25.0, 1.0]}
@@ -13899,7 +13908,8 @@
 			"position": {"at": [243.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4603 one north (243,-82) to (243,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -82.0, 0.0]}
 		},
 		"mume:9896072": {
-			"materials": {"culture": "elven", "evidence": "walls timber (implied) the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"Long oaken tables\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building", "walls": "implied"}, "tone": "pale", "walls": "timber"}
+			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building"}},
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:9896707": {
 			"elevation": 2.2,
