@@ -115,3 +115,7 @@ On 3f25bb5136 (main 6bd69ee953 + cave exits) small_town_smoke: plot houses 123, 
 - check: small_town_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-103.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28 on baked main 6bd69ee953: small_town_smoke, every_plot_stands ran: 123 plot houses, 0 refused (storage/rented/results/probe-look-nb4-1228-1228-094326-490157). The run counts as skipped only for its settlement half (FIX.2149).
