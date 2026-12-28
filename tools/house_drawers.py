@@ -293,7 +293,8 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if display == "legendhome":
         if not facts.get("lh"):
             return ""
-        return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
+        planned = space in world.outer or str((record.get("front") or {}).get("to", "")) in world.homes
+        return "kit_portal" if planned else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
     if space in world.town_fronts:

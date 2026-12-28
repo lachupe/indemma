@@ -10,7 +10,7 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json", "res://data/house_kit/outer/homes.json",
-	"res://data/house_kit/outer/hobbit.json"]
+	"res://data/house_kit/outer/hobbit.json", "res://data/house_kit/outer/rock_homes.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
 const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
@@ -162,7 +162,8 @@ static func outer_row(key: String) -> Dictionary:
 
 static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return outer_row(space_id) if whole and of_way.is_empty() else of_way
+	var row := outer_row(space_id) if whole and of_way.is_empty() else of_way
+	return {} if TypedRead.flag(row, "legend") else row
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -189,7 +190,7 @@ static func way_ids() -> Array[String]:
 
 
 static func has_space(space_id: String) -> bool:
-	return not outer_row(space_id).is_empty()
+	return not portal_plan(space_id).is_empty()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:

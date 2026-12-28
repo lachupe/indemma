@@ -20452,13 +20452,13 @@
 		},
 		"space:large-smooth-cavern-2": {
 			"display": "instance",
-			"evidence": "Large Smooth Cavern (103420) a legend home: 103421 Descending Staircase, 103422 Jerle's Chamber, entered from Bottom of a Waterfall in the Bruinen (8030) by its east way, drawn only as a door there; the user, 2026-10-18: \"103420 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Large Smooth Cavern (103420) a legend home: 103421 Descending Staircase, 103422 Jerle's Chamber, entered from Bottom of a Waterfall in the Bruinen (8030) by its east way, drawn only as a door there; the user, 2026-10-18: \"103420 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 103420 Large Smooth Cavern, entered from 8030 Bottom of a Waterfall in the Bruinen by its east way: \"As you pass through the mist a large cavern is revealed\", a cave behind the water, so no house stands there; the home is a door in the rock. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (House kit worker, 2026-12-28 (FIX.1545), by the homes' own words) (tools/place_by_hand.py, fix1545-door-only-homes)",
 			"family": "legend",
 			"front": "mume:8229673 east",
 			"name": "Large Smooth Cavern",
 			"number": 994,
 			"origin": "hand",
-			"portals": {"mume:8229673 east": {"look": "door"}},
+			"portals": {"mume:8229673 east": {"facing": 270.0, "look": "door"}},
 			"rooms": ["mm:103420", "mm:103421", "mm:103422"]
 		},
 		"space:left-wing-of-a-dunadan-mansion": {
@@ -22223,13 +22223,13 @@
 		},
 		"space:oropher-s-study-2": {
 			"display": "instance",
-			"evidence": "Oropher's Study (109998) a legend home: one room, entered from Graceful Archway (105212) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Oropher's Study (109998) a legend home: one room, entered from Graceful Archway (105212) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 109998 Oropher's Study, entered from 105212 Graceful Archway by its north way: \"High above the ground, a graceful archway leads to the northern part of the Last Homely Home\", a room of the great house, so no house of its own stands there; the home is a door in its wall. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (House kit worker, 2026-12-28 (FIX.1545), by the homes' own words) (tools/place_by_hand.py, fix1545-door-only-homes)",
 			"family": "legend",
 			"front": "mume:5247016 north",
 			"name": "Oropher's Study",
 			"number": 1008,
 			"origin": "hand",
-			"portals": {"mume:5247016 north": {"look": "door"}},
+			"portals": {"mume:5247016 north": {"facing": 180.0, "look": "door"}},
 			"rooms": ["mume:9571014"]
 		},
 		"space:osse-s-temple": {
