@@ -2457,7 +2457,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
-    result["places"] = world["places"]
+    result["places"] = side_variants.with_edge_styles(world["places"], edges)
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)

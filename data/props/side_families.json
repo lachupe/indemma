@@ -1,5 +1,5 @@
 {
- "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the variant a closing piece draws (`closed`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
+ "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the default variant a closing piece draws (`closed`), its per-kind and hedge-style edge choices (`closed_profiles`), the models eligible for ordinary placement when some are reserved (`place_models`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
  "families": {
   "rock": {
    "models": [
@@ -126,11 +126,25 @@
   "thicket": {
    "models": [
     "m1121_thicket_dense",
-    "m1121_thicket_open"
+    "m1121_thicket_open",
+    "wood_edge_fir",
+    "wood_edge_mixed",
+    "wood_edge_dark",
+    "wood_edge_thorn"
    ],
    "linear": false,
    "rule": "place",
-   "closed": 0
+   "place_models": ["m1121_thicket_dense", "m1121_thicket_open"],
+   "closed": 0,
+   "closed_profiles": {
+    "forest_edge": {
+     "thorns": ["wood_edge_thorn"],
+     "default": ["wood_edge_fir", "wood_edge_mixed", "wood_edge_dark"]
+    },
+    "bramble": {
+     "thorns": ["wood_edge_thorn"]
+    }
+   }
   },
   "lip_crag": {
    "models": [
