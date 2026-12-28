@@ -94,3 +94,7 @@ The review (bugfix-1226/2034-hillside-review.md) found the garden path 105227 is
 - remaining: after the bake: pictures of 101335 south and 105227
 - source: bugfix-1226/2034-hillside-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Note 2026-12-28
+
+After package nb5-1228 lands: pictures of 101335 south and 105227, then close and delete branch fix/doorway-hillside-1228. Bugfixing laptop ends 2026-12-28; notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
