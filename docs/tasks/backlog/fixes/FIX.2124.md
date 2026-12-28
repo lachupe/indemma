@@ -1,14 +1,16 @@
 ---
 id: "FIX.2124"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["Live session bugs"]
-review: {"reviewer": "hardening-review-libs", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "indemma-libs:2c52108e6fa8", "verdict": "land", "check": ["indemma-libs:TestSpeech"], "source": "<storage>/readings/hardening-five-1227/review-libs-1228.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+landed: "indemma-libs:9601f3444526 2026-12-28"
+review: {"reviewer": "hardening-review-libs", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "indemma-libs:2c52108e6fa8", "verdict": "land", "check": ["indemma-libs:TestSpeech"], "source": "<storage>/readings/hardening-five-1227/review-libs-1228.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "indemma-libs:9601f3444526 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2124 — A tell whose closing tag comes on the next line loses its mark or goes missing in the Log
