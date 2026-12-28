@@ -108,3 +108,7 @@ Trial bake passed; exactly 16 rooms change. Pictures in <storage>/topics/feat-84
 ## Small flaw for later
 
 Thin dark posts (roof finials) stand alone in the middle of the ridges of the two half-deep roofs 1601 and 1602 beside 1598 (1598-play.png, 1602-play.png): probably a joint's end finial kept where the two roofs run on. Seen by the laptop's House Kit session; no reason to hold the village.
+
+## Released, 2026-12-28 10:52
+
+The user, 2026-12-28 10:47, passed on by the coordinator (board 6733de0d7275): 'No need to wait for my approval for something moving from the old wall kit to some new version. It is always desired.' Released for the 13:00 bake @ 2261e46e59. Tent and cabin roofs follow in FIX.2158.
