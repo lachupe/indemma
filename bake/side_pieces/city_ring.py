@@ -80,7 +80,6 @@ from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9, LOW_WALL: 7.0}
 MODULE = {STONE: ("house_parts/tharbad/city-wall-a", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49), LOW_WALL: (sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0]), 4.0, 1.0, 0.5)}
-sk.PROPS[MODULE[PALISADE][0]] = 1.0
 IN_TURN = {MODULE[STONE][0]: (MODULE[STONE][0], "house_parts/tharbad/city-wall-b")}
 WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "house_parts/tharbad/city-wall-a": 5.315}
 TOWER = ("house_parts/tharbad/corner-tower", 9.0)

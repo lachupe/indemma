@@ -193,13 +193,14 @@
 #bind Middle=#camera pan
 #bind Wheel Up=#camera zoom-in
 #bind Wheel Down=#camera zoom-out
-# Clicks on things of the room: one click selects (what the cards show), a double click acts, Right examines.
+# Clicks on the room: Left on a figure examines it and opens its details, Right targets it, Double Left labels it
+# with a new word; an item's Left selects it, a double click acts, Right examines.
 #bind Left on mob=#select $mob
-#bind Double Left on mob=#target $mob
+#bind Double Left on mob=#label $mob
 #bind Left on player=#select $player
-#bind Double Left on player=#target $player
-#bind Right on mob=#examine $mob
-#bind Right on player=#examine $player
+#bind Double Left on player=#label $player
+#bind Right on mob=#target $mob
+#bind Right on player=#target $player
 #bind Left on item=#select $item
 #bind Right on item=#examine $item
 #bind Double Left on item=#take $item

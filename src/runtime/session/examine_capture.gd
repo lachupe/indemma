@@ -202,6 +202,13 @@ func _start_block() -> void:
 	_block_has_text = false
 	_asides = {}
 
+func answer(target: Dictionary, command: String, text: String) -> void:
+	var body: String = tidy(clean(text), {})
+	if body.is_empty():
+		given_up.emit(target, command, "empty")
+	else:
+		replied.emit(target, command, body)
+
 ## Whether a look is waiting for its reply.
 func examining() -> bool:
 	expire()

@@ -425,8 +425,8 @@ func _floor_of(id: String) -> ArrayMesh:
 			found = sink_of_row.floors[k]
 	return found
 
-static func face_key(side: int, frame: Transform3D, piece: Dictionary, step: Dictionary) -> String:
-	return "%d|%s|%s|%d" % [side, frame, piece, step.hash()]
+static func face_key(side: int, size: Vector2, frame: Transform3D, piece: Dictionary, step: Dictionary) -> String:
+	return "%d|%s|%s|%s|%d" % [side, size, frame, piece, step.hash()]
 
 static func faces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, floor: ArrayMesh) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
@@ -443,6 +443,7 @@ static func faces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, f
 		return kept
 	var input: FaceInput = FaceInput.of_room(catalogue, overlay, id, steps, floor)
 	var bridge: bool = BakedRooms.flag(catalogue, id, "bridge")
+	var size: Vector2 = layout.dims_of(id)
 	for side: int in range(4):
 		var step: Dictionary = steps[side]
 		var plane: Vector3 = FaceInput.NORMALS[side] * Grid.SIZE / 2
@@ -455,15 +456,16 @@ static func faces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, f
 			calls.append(step)
 		for call: Dictionary in calls:
 			var rows: FaceRows = RoomFaces.face_rows(input, side, plane, call)
-			kept[face_key(side, Transform3D.IDENTITY, {}, call)] = rows
+			kept[face_key(side, size, Transform3D.IDENTITY, {}, call)] = rows
 			var held: Dictionary = RoomSides.held_by_wall(call)
-			kept[face_key(side, Transform3D.IDENTITY, {}, held)] = RoomFaces.face_rows(input, side, plane, held) if rows.looked else rows
+			kept[face_key(side, size, Transform3D.IDENTITY, {}, held)] = RoomFaces.face_rows(input, side, plane, held) if rows.looked else rows
 	return kept
 
 func face_rows(id: String, side: int, frame: Transform3D, piece: Dictionary, step: Dictionary) -> FaceRows:
 	if not prepare_faces or stage != READY:
 		return null
-	var rows: FaceRows = (kept_faces.get(id, {}) as Dictionary).get(face_key(side, frame, piece, step))
+	var size: Vector2 = (_catalogue.get_ref() as MapCatalogue).layout.dims_of(id)
+	var rows: FaceRows = (kept_faces.get(id, {}) as Dictionary).get(face_key(side, size, frame, piece, step))
 	if rows == null:
 		face_misses += 1
 	else:
