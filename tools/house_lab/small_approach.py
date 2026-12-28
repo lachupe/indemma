@@ -15,7 +15,7 @@ COBBLES = tuple(shade(code) for code in ("7d705c", "72664f", "867a65", "6a5f4c",
 COBBLE_SHARES = (5, 4, 4, 3, 3, 2)
 JOINT = shade("453d31")
 MEAN = shade("665b49")
-BASE, STONE = 0.035, 0.055
+BASE, STONE = (0.05, 0.07, 0.1), 0.07
 ROW, LONG, GAP = 0.33, 0.55, 0.045
 UP = np.array([0.0, 1.0, 0.0])
 
@@ -50,7 +50,7 @@ def cobbled(builder, line: tuple, floor, lod: int, name: str) -> None:
         for k in range(strips):
             low, high = inset * (2.0 * k / strips - 1.0), inset * (2.0 * (k + 1) / strips - 1.0)
             tone = JOINT if lod == 0 else MEAN * rng.uniform(0.88, 1.12)
-            flat(builder, [at(row, 0.0, low, BASE), at(row, 0.0, high, BASE), at(row, 1.0, high, BASE), at(row, 1.0, low, BASE)], tone)
+            flat(builder, [at(row, 0.0, low, BASE[lod]), at(row, 0.0, high, BASE[lod]), at(row, 1.0, high, BASE[lod]), at(row, 1.0, low, BASE[lod])], tone)
         if lod:
             continue
         half = spots[row][2]

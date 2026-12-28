@@ -143,11 +143,11 @@ def read_town(world: Path) -> dict:
     return {"buildings": buildings, "bridges": bridges, "river_buildings": river_buildings(rooms)}
 
 
-def fingerprint(town: dict, gem: dict) -> str:
+def fingerprint(town: dict, gem: dict, patch: np.ndarray) -> str:
     source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
     payload = json.dumps({"town": town, "waterway": gem["waterway"], "exits": gem["exits"], "size": gem["size"]}, sort_keys=True).encode()
     parts = b"".join(Path(module.__file__).read_bytes().replace(b"\r\n", b"\n") for module in (river, small_ground, small_streets))
-    return hashlib.sha256(source + parts + payload).hexdigest()
+    return hashlib.sha256(source + parts + payload + patch.tobytes()).hexdigest()
 
 
 def gap(a, b) -> bool:
@@ -893,7 +893,7 @@ def targets(out: Path):
 
 
 def check_existing(out: Path = OUT, world: Path = WORLD) -> bool:
-    expected = fingerprint(read_town(world), gem_row())
+    expected = fingerprint(read_town(world), gem_row(), small_ground.painted_patch(world, PATCH_CELL))
     for path in targets(out):
         if not path.exists():
             return False
@@ -912,9 +912,9 @@ def main() -> int:
     if args.check:
         return 0 if check_existing(args.out, args.world) else 1
     town, gem = read_town(args.world), gem_row()
-    extra = {"fingerprint": fingerprint(town, gem), "building_rooms": [b["rooms"] for b in town["buildings"]], "bridge_rooms": list(town["bridges"]),
-             "street_plots": {b["street_plot"]: b["design"] for b in town["buildings"] if "street_plot" in b}}
     patch = small_ground.painted_patch(args.world, PATCH_CELL)
+    extra = {"fingerprint": fingerprint(town, gem, patch), "building_rooms": [b["rooms"] for b in town["buildings"]], "bridge_rooms": list(town["bridges"]),
+             "street_plots": {b["street_plot"]: b["design"] for b in town["buildings"] if "street_plot" in b}}
     for lod, path in enumerate(targets(args.out)):
         mesh, ground = build_lod(town, gem, patch, lod)
         raw, stats = small_ground.glb_bytes(path.stem, "TharbadStone", "indemma-tharbad-small", mesh, ground,

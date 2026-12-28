@@ -122,12 +122,14 @@ class FornostSmallTests(unittest.TestCase):
         if not (WORLD / "surface.json").is_file():
             self.skipTest("no baked world")
         record, land = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.land_around(WORLD, f.GEM)
-        for path, above in zip([record["path"], *record["lod"]], (0.12, 0.12, 0.2), strict=True):
+        for path, above in zip([record["path"], *record["lod"]], (0.13, 0.15, 0.27), strict=True):
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
             corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
             corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.01, axis=1)]
-            for x, z, _ in f.small_ways.curved(f.APPROACH, 0.2):
-                if z < f.BED + 0.1 or z > f.APPROACH[0][1] - 0.1:
+            spots = f.small_ways.curved(f.APPROACH, 0.2)
+            for i, share in ((i, share) for i in range(len(spots)) for share in (-0.8, -0.45, 0.0, 0.45, 0.8)):
+                x, z = spots[i][:2] + f.small_approach.side_of(spots, i) * spots[i][2] * share
+                if z < f.BED + 0.1 or z > f.APPROACH[0][1] - 0.4:
                     continue
                 a, b, c = (corners[:, k, :] for k in range(3))
                 whole = (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2]) - (b[:, 2] - a[:, 2]) * (c[:, 0] - a[:, 0])
