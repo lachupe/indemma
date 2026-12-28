@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "the Shepherdess' cabin shows its kit cabin with the door at the way"}
 topic_plan: "self"
 fast_check: "entrance_models_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2209-cabin-kit-1228"
+worktree: "mume3d-bf-2208"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/2209-cabin-kit-1228", "started": "2026-12-28T18:33:32Z"}
 ---
 
 # FIX.2209 — Shepherdess' cabin 580 keeps its old model although its kit cabin exists
