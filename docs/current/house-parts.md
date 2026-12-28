@@ -292,6 +292,9 @@ winding stairs, slopes, wood and iron, and a model a hand names keep theirs. So 
 has a tag at the start of one of the room's words ("carved", "ancient", "cracks"), it stays; a model picked with no word for it gives way. Treads are shorter than the part's 0.30 where the footprint is (`least_tread`), cheeks and newels stand inside
 the footprint, and only on a stair that goes up.
 
+A stair that room words call broken (worn is not enough) has a hand row in the table's `broken`, one per drawn end, with the words quoted. Its flight lays the broken step on every
+`every`-th tread and, on the drawing that goes up, a few pieces of step on the floor at its foot. The solid under the treads, the levels and the way are those of a sound stair.
+
 The four elven kits (`elven`, `elven_house`, `elven_ruined`, `elven_house_ruined`) lay the same flight from their own parts, `assets/house_parts/elven/stair-step|cheek|newel.glb`
 (`tools/blender/elven_stairs.py`, the stone cut from the elven kit's wall picture), with the same sizes, so the table's numbers hold for both; the table's `elven` row names them.
 A room of an elven kit keeps no modelled look its words ask for (`words_keep_model`): "ancient" there is the people, not moss.
