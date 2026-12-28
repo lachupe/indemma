@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
 verification: {"test": "look_exchange_smoke: the portrait and body of a player on the server's list are drawn without a tell"}
 topic_plan: "self"
 fast_check: "look_exchange_smoke"
 deep_check: "two clients against a local Worker"
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "feat/looks-server-1228"
+worktree: "mume3d-looks-server"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-looks-server", "branch": "feat/looks-server-1228", "started": "2026-12-28T14:08:34Z"}
 ---
 
 # FEAT.872 — Players who use Indemma see each other's chosen avatar without a tell
