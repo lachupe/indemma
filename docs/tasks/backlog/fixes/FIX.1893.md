@@ -84,3 +84,7 @@ Built at 5987b4fac7, no bake. Hidden faces showing a doorway before being found:
 ## Audit against git 2026-12-27
 
 Checked against git: 8d8984495c (fix/bugfixing-joint-1225k) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack).
+
+## Decisions and evidence
+
+28 Dec: 5987b4fac7 and 46255f4431 are in origin/main (landed with joint 1225k, 27 Dec), review LAND of 26 Dec names way_object_rows_smoke. Left over is FIX.1915 only (three houses with a painted shut door). Nothing more to do here.
