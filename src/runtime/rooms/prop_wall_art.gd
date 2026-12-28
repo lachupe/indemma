@@ -581,28 +581,22 @@ static func art_sides(room: MapRoomView, sides: Array[Dictionary], taken: Array[
 			result.append(int(slot["side"]))
 	return result
 
-static func hand_murals(group: Node3D, room: MapRoomView) -> Array[Dictionary]:
-	var hung: Array[Dictionary] = []
+static func record_hand_mural(hung: Array[Dictionary], room: MapRoomView, holder: Node3D, item: Dictionary) -> void:
 	var to_metres := Vector2(room.scale.x, room.scale.z)
-	for child: Node in group.get_children():
-		var holder := child as Node3D
-		if holder == null or holder.get_meta("kind", "") != MURAL or not holder.has_meta("exact"):
-			continue
-		var box: AABB = holder.transform * MapProps.extent_of(holder)
-		var ends: Array[Vector2] = [Vector2(box.position.x, box.position.z) * to_metres, Vector2(box.end.x, box.end.z) * to_metres]
-		var side := PropSlots.nearest_side(room, holder.position)
-		for piece: String in holder.get_meta("pieces", []):
-			hung.append({"ends": ends, "side": side, "picture": piece.trim_prefix("mural_"), "once": true})
-	return hung
+	var box: AABB = holder.transform * MapProps.extent_of(holder)
+	var ends: Array[Vector2] = [Vector2(box.position.x, box.position.z) * to_metres, Vector2(box.end.x, box.end.z) * to_metres]
+	var side := PropSlots.nearest_side(room, holder.position)
+	for piece: String in TypedRead.arr(item, "pieces"):
+		hung.append({"ends": ends, "side": side, "picture": piece.trim_prefix("mural_"), "once": true})
 
 static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictionary], items: Array[Dictionary],
-		taken: Array[Vector3], records: Array[Dictionary], unplaced: Array[String] = [], catalogue: MapCatalogue = null,
-		overlay: MapOverlay = null, key: String = "") -> Array[Dictionary]:
+		taken: Array[Vector3], records: Array[Dictionary], hung: Array[Dictionary] = [], unplaced: Array[String] = [],
+		catalogue: MapCatalogue = null, overlay: MapOverlay = null) -> Array[Dictionary]:
 	var covered: Array[Dictionary] = []
 	if not items.any(func(item: Dictionary) -> bool: return item.has("art")):
 		return covered
 	var walls: Array[Array] = walls_of(room)
-	var hung := hand_murals(group, room)
+	var key := OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else ""
 	var spec: Dictionary = PropNames.kind_row(MURAL)
 	var numbers: Dictionary = (LAYOUT.data as Dictionary)["numbers"]
 	var standing: Array[Vector3] = taken.duplicate()

@@ -206,12 +206,15 @@ func check_hand_art() -> void:
 	var mural := {"prop": "mural", "pieces": ["mural_dunland-cave-painting"], "anchor": "wall", "side": "north",
 		"along": 0.5, "off": 0.6, "up": 1.0, "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "test", "id": "hand:mural#0", "origin": "hand", "authored": true}
 	var hand := MapProps.lay_exact(group, view, null, null, mural)
+	var murals: Array[Dictionary] = []
+	if hand != null:
+		PropWallArt.record_hand_mural(murals, view, hand, mural)
 	var reading := {"pieces": [{"medium": "fresco", "cover": "panel", "picture": "dunland-cave-painting", "sides": ["north", "south"]}]}
 	var sides: Array[Dictionary] = []
 	for _index: int in range(4):
 		sides.append({"kind": "wall", "opening": false})
 	var records: Array[Dictionary] = []
-	PropWallArt.place_wall_art(group, view, sides, PropWallArt.read_wall_art(reading, []), [], records)
+	PropWallArt.place_wall_art(group, view, sides, PropWallArt.read_wall_art(reading, []), [], records, murals)
 	var placed: Vector3 = records[0]["position"] if records.size() == 1 else Vector3.ZERO
 	check(hand != null and group.get_child_count() == 2 and placed.z > 0.0,
 		"The north wall keeps its hand mural once and the distant south wall still gets its own copy")
