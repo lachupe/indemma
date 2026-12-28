@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Root treads sit in the drawn slope from either side. Keep the route and exits intact."}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches on the installed hillside"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-root-stairs-29"
+worktree: "mume3d-rv-root-stairs-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-root-stairs-29", "branch": "fix/rv-root-stairs-29", "started": "2026-12-28T23:36:15Z"}
 ---
 
 # FIX.2239 — Rivendell pine trail lacks the root steps between 8044 and 8003
