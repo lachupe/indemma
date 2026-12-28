@@ -10,11 +10,12 @@ verification: {"scenario": "Room-specific elven architecture follows the reading
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare kit assignments against room texts and audit coverage"
 deep_check: "Inspect generated exteriors and interiors on the next baked world"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit"]
 stage: "in-progress"
 branch: "feat/elven-sites-1228"
 worktree: "mume3d-elven-sites-1228"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-elven-sites-1228", "branch": "feat/elven-sites-1228", "started": "2026-12-28T10:38:15Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit"]
+review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "00fa4749e601", "verdict": "land", "check": ["test_outlying_elven.py", "test_homes.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FEAT.861 — Remaining outlying elven places fit the current elven house kit
@@ -38,3 +39,15 @@ Compare room assignments and kit plans, then inspect representative rooms in the
 ## Note 2026-12-28
 
 Elven places census and checks in storage/topics/elven-1228/outlying.md. Rural exteriors, 7 fitted rooms, 23 additional roofs, 13 weathered village covers and 6 Havens joined ridge variants. All 4,747 profiles fit after review. Preserve Lórien's specialist talans, carved pavilion 119481 and thatched workshop 21932. Check their custom artwork in future. Specialist exteriors delegated separately under FEAT.863. The cellar at 110628 and pasture fence portal stay. Earlier village trial rooms reproduce 13/13 original covers before the change. Regenerate on next combined baked world.
+
+## Independent review 2026-12-28 · 00fa4749e601 · elvenfresh
+
+- reviewer: elvenfresh
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: 00fa4749e601
+- verdict: land
+- check: test_outlying_elven.py, test_homes.py
+- remaining: Visual verification on the next baked world remains pending.
+- source: Independent final comparison by elvenfresh at 00fa4749e6, 25 fields across 16 rooms. See storage/topics/elven-1228/review2.md and review1.md.
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
