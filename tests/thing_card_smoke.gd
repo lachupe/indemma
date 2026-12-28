@@ -102,6 +102,20 @@ func figure_point(id: int) -> Vector2:
 	var view: EntityView = app.occupants.view_of(id)
 	return app.get_viewport().get_camera_3d().unproject_position(view.global_position + Vector3(0.0, 1.0, 0.0))
 
+func own_point() -> Vector2:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var found: PackedStringArray = []
+	for tenth: int in range(1, 19):
+		for aside: float in [0.0, -12.0, 12.0]:
+			var at: Vector2 = camera.unproject_position(app.actor.global_position + Vector3(0.0, tenth * 0.1, 0.0)) + Vector2(aside, 0.0)
+			var context: Dictionary = {}
+			var kind: String = app.commands.object_at(at, false, context)
+			if kind == CommandRunner.OWN_FIGURE:
+				return at
+			found.append("%s %s %s" % [at.round(), kind, context.get("figure", "")])
+	check(false, "some point of the player's own figure is free to click (shown %s): %s" % [app.actor.is_visible_in_tree(), found])
+	return Vector2(-1.0, -1.0)
+
 ## Waits, by the clock (10 s at the most, then the test fails), until none of `ids` has moved for ten frames.
 func figures_still(ids: Array[int], what: String) -> void:
 	var state: Dictionary = {"at": [], "still": 0}
@@ -257,6 +271,12 @@ func verb_of(verbs: Array[Dictionary], id: StringName) -> Dictionary:
 			return one
 	return {}
 
+func read_buttons(own: OwnCard) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for button: Button in own.buttons:
+		words.append(button.text)
+	return words
+
 func run() -> void:
 	lists_alone()
 	await in_the_game()
@@ -311,6 +331,20 @@ func lists_alone() -> void:
 		"Do not anger", "Not a friend"]), "a member of the group has Protect, Group and Track too: %s" % [read(member)])
 	check(verb_of(member, &"protect")["command"] == "protect gandalf" and verb_of(member, &"protect")["action"] == &"protect",
 		"Protect sends `protect gandalf`, asked of the model as a protect")
+	check(verb_of(member, &"abandon").is_empty(), "a player who does not follow has no Abandon")
+	var bonds := FollowersState.new()
+	bonds.take_bonds({"players": ["Gandalf"]})
+	var trailing: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", bonds.bond_offers("Gandalf", true), "", "")
+	var drop: Dictionary = verb_of(trailing, &"abandon")
+	check(drop.get("text", "") == "Abandon Gandalf" and drop.get("command", "") == "drop gandalf" and drop.get("action", &"") == &"abandon"
+		and drop.has("offer") and verb_of(SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", bonds.bond_offers("Boromir", true), "", ""), &"abandon").is_empty(),
+		"a player who follows has Abandon, `drop gandalf`, never asked as an item drop; Boromir does not: %s" % [drop])
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf") == false, "no wait before it is asked")
+	bonds.asked(FollowersState.ABANDON, "Gandalf")
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "asked, it waits")
+	bonds.take_bonds({"players": []})
+	check(not bonds.waiting(FollowersState.ABANDON, "Gandalf") and bonds.bond_offers("Gandalf", true).size() == 2,
+		"its wait ends when the name leaves the players: %s" % [bonds.bond_offers("Gandalf", true).size()])
 	var marked: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "orc", none, FriendRules.FRIEND, "")
 	check(read(marked).slice(-MARKS.size()) == PackedStringArray(["(Mark as friend)", "Do not anger", "Clear mark"]),
 		"the mark in force is off, and Clear mark takes it away: %s" % [read(marked)])
@@ -784,6 +818,8 @@ func in_the_game() -> void:
 	app.input_controller._aiming = true
 	await click_at(row_point(people, ORC))
 	check(not card.up() and app.combat.targets.shown == ORC, "with Space held, none either")
+	await click_at(own_point())
+	check(not app.own_card.up(), "nor the player's own card at a click on the own figure")
 	app.input_controller._aiming = false
 	await click_at(row_point(people, ORC2))
 	check(card.up(), "let go, a click opens one")
@@ -804,6 +840,46 @@ func in_the_game() -> void:
 	app.camera_controller.look.set_looking(false)
 	app.camera_controller.set_first_person(false)
 	await settle(90)
+
+	var own_card: OwnCard = app.own_card
+	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
+	await settle(3)
+	var own_at: Vector2 = own_point()
+	link.sent.clear()
+	app.commands.own_card.press(own_at)
+	own_card.release(own_at + Vector2(40.0, 0.0))
+	check(not own_card.up(), "a drag that begins on the own figure opens no card")
+	await click_at(own_at)
+	check(own_card.up() and not card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Rest"]) and link.sent.is_empty(),
+		"a left click on the own figure opens the own card, standing: Sleep and Rest, nothing sent: %s" % [read_buttons(own_card)])
+	check(own_card.card.get_global_rect().intersects(card.player_rect()) == false, "the own card stands beside the player's figure")
+	link.feed([ProtocolFrames.char_vitals({"position": "resting"})])
+	await settle(30)
+	check(own_card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Stand"]), "resting, the buttons change while it is up: %s" % [read_buttons(own_card)])
+	link.feed([ProtocolFrames.char_vitals({"position": "sleeping"})])
+	await settle(30)
+	check(own_card.up() and read_buttons(own_card) == PackedStringArray(["Wake", "Stand"]), "asleep: Wake and Stand: %s" % [read_buttons(own_card)])
+	link.sent.clear()
+	own_card.button_of("Stand").pressed.emit()
+	await settle(3)
+	check(link.sent == ["wake", "stand"], "Stand from sleep sends wake, then stand: %s" % [link.sent])
+	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
+	await settle(30)
+	link.sent.clear()
+	own_card.button_of("Rest").pressed.emit()
+	await settle(3)
+	check(link.sent == ["rest"], "Rest sends rest: %s" % [link.sent])
+	await click_at(own_at)
+	check(not own_card.up(), "a second click on the own figure puts it away")
+	await click_at(own_at)
+	check(own_card.up(), "and another opens it")
+	await key(KEY_ESCAPE, true)
+	await key(KEY_ESCAPE, false)
+	check(not own_card.up(), "Escape puts it away")
+	await click_at(own_at)
+	await click_at(figure_point(ORC2))
+	check(not own_card.up() and card.up() and card.key == ORC2, "a click on another figure closes it and opens that one's card")
+	card.close()
 
 	# -- A fight --
 	await click_at(row_point(people, ORC2))
