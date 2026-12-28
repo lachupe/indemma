@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request 2026-12-27 and 2026-12-28
+
+The user, 2026-12-27: "Check one totally crazy idea - free walking in the room. Let the char walk in the actual room, normally. May be while holding shift? So you walk in the room and cannot leave it, until you let shift go. You shall not fall and leave the playable area or so. When you enter close enough to the border and let shift go, you leave into the desired next room." The user, 2026-12-28: "Others should not depend on you that much, they should only depend on you in interactions. Talking, fighting. i.e. if you talk to them and they to you, they may turn. Well, build it in experimental way, Do not mention it anywhere much". Built on feat/room-steps-1228: src/runtime/app/room_steps.gd, off by default, switch on the developer page. No Changelog trailer on purpose.
