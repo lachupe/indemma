@@ -4,13 +4,16 @@ import argparse
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 
 from bake.room_rules import model_doors
 from tools import doorway_openings
 from tools.house_lab import hobbit_view
-
-ROOT = Path(__file__).resolve().parents[2]
 STAND_INS = "data/render/model_stand_ins.json"
 PARTS = "assets/house_parts/hobbit"
 NEW = ("white-cottage", "wing-cottage")
