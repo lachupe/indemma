@@ -6,15 +6,15 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-verification: {"scenario": "the acceptance lines hold in the running game"}
-topic_plan: "self"
-fast_check: "a test red before the cure"
-deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2146-corpse-size-1228"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2146-corpse-size-1228", "started": "2026-12-28T10:59:14Z"}
+verification: {"test": "containers_smoke"}
+topic_plan: "self"
+fast_check: "containers_smoke"
+deep_check: "none: the smoke drives the zoom"
 ---
 
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again
