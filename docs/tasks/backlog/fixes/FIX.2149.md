@@ -12,17 +12,18 @@ verification: {}
 # FIX.2149 — Delete the small town drawing (SmallTown): no place uses it since Bree has its own miniature model
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the laptop's bugfix session, 2026-12-28: "the second half of that test always skips with 'the bake at hand draws no settlement'".
+Outcome: the drawing of a town from outside out of its own houses (src/runtime/houses/small_town.gd) is removed. No socket row on the map
+carries `settlement` any more: commit 89a6985636 (2026-12-26) gave gem.bree the model building:bree-small, and it was the only one.
+Constraints: Bree's miniature itself stays as it is.
+Fact and owner: town.outside (src/runtime/houses/small_town.gd), to be removed or given today's owner
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No GDScript, bake or test code is left that only a `settlement` socket row reaches: SmallTown, its branches in gem_stand.gd, the
+  `settlement` key of hand_layers.py, socket_bed.py and socket_fit.py, `town` in site_roads.py (first look what else sets it), fixtures.
+- small_town_smoke keeps its checks that run (clay crown, shaded stone windows, every plot stands) under a name that says so.
+- Bree from 117097 east and 117063 west looks the same as before.
 
 ## Validation
 
