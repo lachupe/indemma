@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "From the cave side at a seam, the wall beside the doorway reads as the cave's rock, not a flat smooth strip"}
 topic_plan: "self"
 fast_check: "a rule test over the seams with a baked wall"
 deep_check: "picture at 34382 south"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/1911-half-wall-rock-1228"
+worktree: "bugfix-lead-1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/1911-half-wall-rock-1228", "started": "2026-12-28T10:00:54Z"}
 ---
 
 # FIX.1911 — A cave-kit half wall beside a gate stays flat-coloured towards the cave
