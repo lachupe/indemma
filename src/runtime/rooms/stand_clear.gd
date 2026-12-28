@@ -23,6 +23,8 @@ const IN_ROOM: float = Grid.SIZE * 0.5 - 1.0
 const TOO_WIDE: float = 14.0
 const WALKABLE := &"walkable_surface"
 const META: StringName = &"stand_solids"
+const MODELS: StringName = &"stand_models"
+const COLUMN: float = 100000.0
 
 ## `point` (the world) where it is clear, else the nearest clear point round it on the room's floor plane; as it is where the room is
 ## not built (a room the body walks into before it streams in), and on a bridge, whose floor is its deck alone: a point moved off the
@@ -46,7 +48,7 @@ static func clear(view: MapRoomView, point: Vector3, stands_at: Callable = Calla
 ## Whether a body standing at `point` crosses none of `boxes`.
 static func is_free(boxes: Array[AABB], point: Vector3) -> bool:
 	for box: AABB in boxes:
-		if box.position.y > point.y + HIGH or box.end.y < point.y + LOW or box.position.y < point.y - UNDER:
+		if box.position.y > -COLUMN and (box.position.y > point.y + HIGH or box.end.y < point.y + LOW or box.position.y < point.y - UNDER):
 			continue
 		if point.x > box.position.x - BODY and point.x < box.end.x + BODY and point.z > box.position.z - BODY and point.z < box.end.z + BODY:
 			return false
@@ -75,8 +77,45 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 					keep(boxes, batch.global_transform * (pose as Transform3D) * size)
 		elif shape is MeshInstance3D and (shape as MeshInstance3D).mesh != null:
 			keep(boxes, TreeStand.solid_of(shape, shape.global_transform * (shape as MeshInstance3D).get_aabb()))
+	boxes.append_array(models(view))
 	view.set_meta(META, [view.id, boxes])
 	return boxes
+
+static func models(view: MapRoomView) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	if view == null or not view.is_inside_tree():
+		return boxes
+	for part: AABB in view.get_meta(MODELS, []):
+		var box: AABB = view.global_transform * part
+		box.position.y = -COLUMN
+		box.size.y = COLUMN * 2.0
+		boxes.append(box)
+	return boxes
+
+static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> void:
+	if layout.ground == null or layout.ground.land.surface == null:
+		return
+	var rows: Array = layout.ground.land.surface.floor_solids_of(id)
+	if rows.is_empty():
+		return
+	var frame: StringName = layout.frame_of(id)
+	var into: Transform3D = RectIndex.room_transform(layout, id, frame).affine_inverse()
+	var parts: Array[AABB] = []
+	for row: Dictionary in rows:
+		var owner: String = str((row["rooms"] as Dictionary).keys()[0])
+		if layout.frame_of(owner) != frame:
+			continue
+		var middle := Transform3D(Basis.IDENTITY, RectIndex.room_transform(layout, owner, frame).origin - RectIndex.size_offset(layout, owner))
+		var stands: Transform3D = into * middle * GemStand.floor_spot(row)
+		for part: Array in footprint(row):
+			parts.append(stands * AABB(Vector3(part[0], 0.0, part[1]), Vector3(float(part[2]) - float(part[0]), 1.0, float(part[3]) - float(part[1]))))
+	view.set_meta(MODELS, parts)
+
+static func footprint(row: Dictionary) -> Array:
+	var size: Array = row.get("size", [0.0, 0.0])
+	var half := Vector2(float(size[0]), float(size[1])) * 0.5
+	var gem: Dictionary = NatureKit.entry_of(str(row.get("piece", ""))).get("gem", {})
+	return gem.get("solid", [[-half.x, -half.y, half.x, half.y]])
 
 static func keep(boxes: Array[AABB], box: AABB) -> void:
 	if box.size.x < TOO_WIDE or box.size.z < TOO_WIDE:

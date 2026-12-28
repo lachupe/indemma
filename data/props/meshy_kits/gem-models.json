@@ -29,7 +29,7 @@
 			"target": {"hand": "a floor socket in data/overlays/gems_hand.json (MAPEDIT.1019)", "rooms": ["mume:6390640"]},
 			"height": 16.004,
 			"tall": 1.061809,
-			"gem": {"size": [18.24, 18.98], "floor": 0.0, "sink": 3.03, "doors": [90], "measured": "2026-12-28: the source mesh at 19.9 wide and 21.13 high; door 90 is the face of its steps and cave (glTF +z)"}
+			"gem": {"size": [18.24, 18.98], "floor": 0.0, "sink": 3.03, "doors": [90], "solid": [[-8.94, -1.52, -6.71, 8.58], [-6.71, -4.6, -4.47, 8.76], [-4.47, -6.03, -2.23, 8.55], [-2.23, -7.32, 0.01, 8.82], [0.01, -8.49, 2.25, 7.84], [2.25, -9.39, 4.49, 5.71], [4.49, -8.84, 6.73, 4.66], [6.73, -6.16, 8.97, 1.15]], "measured": "2026-12-28: the source mesh at 19.9 wide and 21.13 high; door 90 is the face of its steps and cave (glTF +z)"}
 		}
 	}
 }

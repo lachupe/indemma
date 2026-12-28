@@ -554,6 +554,7 @@ def floor_row(row, id_of, pieces, map_rooms):
                sink=float((gem or {}).get("sink", 0.0)) if row.get("base") == "sunk" else 0.0)
     if row.get("over"):
         named = {id_of[key] for key in row["over"] if key in id_of and id_of[key] in map_rooms}
+        out["over"] = sorted(named)
         for key in row["over"]:
             if key not in id_of or id_of[key] not in map_rooms:
                 fails.append(socket_fit.fault("R7", key, "not a room of the map"))

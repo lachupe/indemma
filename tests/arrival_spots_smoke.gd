@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 var failed: bool = false
 
@@ -75,4 +76,20 @@ func run() -> void:
 	alley.remove_meta(StandClear.META)
 	check(not StandClear.solids(alley).is_empty(), "An actual solid of the same size still blocks standing")
 	alley.free()
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.read_sockets({"list": [], "floor": [{"id": "gem.over", "drawn": true, "rooms": {"31": "on"}, "over": ["32"]},
+		{"id": "gem.plain", "drawn": true, "rooms": {"33": "on"}}]})
+	check(surface.floor_solids_of("31").size() == 1 and surface.floor_solids_of("32").size() == 1, "a model over other rooms is solid in its own and in them")
+	check(surface.floor_solids_of("33").is_empty() and surface.floor_gems_of("32").is_empty(), "a row without `over` adds no solid, and a room stood over draws no model")
+	check(StandClear.footprint({"piece": "", "size": [4.0, 2.0]}) == [[-2.0, -1.0, 2.0, 1.0]], "with no solid boxes of its own the model's size is its footprint")
+	var river := MapRoomView.new()
+	root.add_child(river)
+	river.position = Vector3(-16.0, -1.5, 0.0)
+	river.set_meta(StandClear.MODELS, [AABB(Vector3(-2.0, 3.0, -10.0), Vector3(19.0, 1.0, 19.0))] as Array[AABB])
+	var moved: Vector3 = StandClear.clear(river, river.position)
+	check(not moved.is_equal_approx(river.position) and StandClear.is_free(StandClear.solids(river), moved),
+		"A body in the footprint of a model from the next room is moved out, however wide the model and high its box: %s" % moved)
+	for height: float in [-8.0, 0.0, 30.0]:
+		check(not StandClear.is_free(StandClear.models(river), Vector3(-16.0, height, 0.0)), "The footprint is solid at height %s" % height)
+	river.free()
 	end_test(1 if failed else 0)
