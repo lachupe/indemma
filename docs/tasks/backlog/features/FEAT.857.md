@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Reconnect the same character and reopen history after restart without mixing characters or counting offline time."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "Reconnect the same character and reopen history after restart without mixing characters or counting offline time."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.857 — Save and revisit adventures across reconnects
