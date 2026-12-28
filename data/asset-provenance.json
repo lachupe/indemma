@@ -33865,6 +33865,57 @@
 			]
 		},
 		{
+			"id": "house-parts-fort-white-tower",
+			"name": "White Tower of the Tower Hills (113019-113022, 113030, 113031, 113760)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/white-tower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_white_tower). Remake: python3 -m tools.house_lab.watchtowers"
+			]
+		},
+		{
+			"id": "house-parts-fort-isengard-guardtower",
+			"name": "Isengard's guard tower along the wall (18534, 18547, 18548)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/isengard-guardtower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isengard_guardtower). Remake: python3 -m tools.house_lab.watchtowers"
+			]
+		},
+		{
+			"id": "house-parts-fort-dark-tower",
+			"name": "Dark Tower of the Ettenmoors (7870-7876)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/dark-tower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_dark_tower). Remake: python3 -m tools.house_lab.watchtowers"
+			]
+		},
+		{
 			"id": "house-parts-fort-crude-camp",
 			"name": "Misty Mountains crude camp lean-to shelter (8236)",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
