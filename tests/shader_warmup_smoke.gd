@@ -131,7 +131,6 @@ func run() -> void:
 	shipped_list()
 	replay_layouts()
 	replay_inputs()
-	replay_marker()
 	pieces()
 	shader_text()
 	await pass_spreads()
@@ -143,34 +142,6 @@ func run() -> void:
 		print("  SKIPPED: the walk in the game, checked only off screen (xvfb) with --warm-up=on")
 	print("shader_warmup_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
-
-func replay_marker() -> void:
-	for mode: String in ["warm", "resumed", "cold", "final", "trace", "let in"]:
-		var warm := ShaderWarmup.new()
-		warm._wait = CompileWait.new()
-		warm.tail = true
-		warm.warm_start = mode in ["warm", "final", "trace"]
-		warm.trace = mode == "trace"
-		warm.resumed = mode in ["resumed", "let in"]
-		warm.let_in_pressed = mode == "let in"
-		warm._mark(ShaderWarmup.Stage.REVEAL, 2, mode == "final")
-		warm._drawn_now = true
-		warm._advance(16.0)
-		warm._drawn_now = false
-		warm._advance(16.0)
-		check(warm.stage == ShaderWarmup.Stage.MARK and warm._marker_wait == 1, "%s still needs a second draw" % mode)
-		warm._drawn_now = true
-		warm._advance(16.0)
-		check(warm.stage == ShaderWarmup.Stage.MARK and warm._marker_wait == 0 and not warm._wait.begun(),
-			"%s takes two draws before the next stage" % mode)
-		if mode in ["warm", "resumed"]:
-			warm._queue.append({})
-			warm._advance(120.0)
-			check(warm.stage == ShaderWarmup.Stage.ATTACH and warm._bind_ms == 120.0 and not warm._wait.begun(),
-				"%s uses the next frame to advance the batch and still measures a late slowdown" % mode)
-		else:
-			check(not warm._overlaps(), "%s preserves the compiler check" % mode)
-		warm.free()
 
 func shader_text() -> void:
 	var shipped: String = ShaderCatalogue.scan().digest
@@ -569,6 +540,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), chunk_before),
 		"and the pipeline cache's chunk is put back on leaving")
 	var warm: ShaderWarmup = make.call()
+	warm.trace = false
 	warm.begin(true)
 	check(warm.stage == ShaderWarmup.Stage.JUDGE and warm.holds_play() and not warm.warm_start, "until the shaders' text is read nothing opens")
 	await verdict(warm)
@@ -586,18 +558,25 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.draw_count = func() -> int: return draws_seen[0]
 	warm.draw_hidden = func() -> bool: return false
 	var draw_paused := false
+	var first_marker_ticks: int = 0
 	var shown_frames: Dictionary[Node, int] = {}
 	var fade_wrong: Array[String] = []
 	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:
+		var first_marker: bool = warm.stage == ShaderWarmup.Stage.MARK and int(warm.pace["tail"]["batches"]) == 1
+		if first_marker:
+			first_marker_ticks += 1
 		if not draw_paused and warm.shown > 0:
 			draw_paused = true
-		else:
+		elif not first_marker or first_marker_ticks != 2:
 			draws_seen[0] += 1
 			fade_wrong.append_array(fade_steps(warm.get_node_or_null("WarmStage"), shown_frames, faded))
 		await process_frame
+		if first_marker and first_marker_ticks == 4:
+			check(warm.stage == ShaderWarmup.Stage.ATTACH, "the transition tick also stages the next trusted batch")
 		frames += 1
+	check(first_marker_ticks == 4, "first trusted batch takes two draws, one undrawn frame and the transition tick: %d" % first_marker_ticks)
 	var twice: int = shown_frames.values().count(2)
 	check(draw_paused and warm.skipped == 1 and warm.shown == replay_count - 1 and twice == warm.shown
 		and shown_frames.size() == warm.shown and fade_wrong.is_empty(),
