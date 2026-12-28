@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "wall_look_roof_smoke, elven_lids_map_smoke"
 deep_check: "Landing gate and pictures of 1585 1587 1590 581 582 and other peoples' tents"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "in-progress"
+stage: "baking"
 branch: "fix/2158-tent-roofs-1228"
 worktree: "mume3d-fix2158"
+stage_note: "package nb6d-1228"
 assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix2158", "branch": "fix/2158-tent-roofs-1228", "started": "2026-12-28T10:53:59Z"}
 ---
 
