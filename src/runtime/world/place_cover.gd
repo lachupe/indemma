@@ -367,7 +367,7 @@ static func bit_mesh(shape: String) -> Mesh:
 	return mesh_of(points, normals, colours, PackedInt32Array([0, 1, 2, 0, 2, 3]))
 
 static func fleck_mesh() -> ArrayMesh:
-	const FLECKS: int = 150
+	const FLECKS: int = 600
 	var points := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for k: int in range(FLECKS):
@@ -376,7 +376,7 @@ static func fleck_mesh() -> ArrayMesh:
 		var middle := Vector3(cos(round_to), 0.0, sin(round_to)) * out
 		var turn: float = hashed("fleck", k, 2) * TAU
 		var along := Vector3(cos(turn), 0.0, sin(turn)) * lerpf(0.004, 0.009, hashed("fleck", k, 3))
-		var aside := Vector3(along.z, 0.0, -along.x) * 0.55
+		var aside := Vector3(along.z, 0.0, -along.x) * 0.75
 		var first: int = points.size()
 		points.append_array([middle - along, middle + aside, middle + along])
 		indices.append_array([first, first + 1, first + 2])
