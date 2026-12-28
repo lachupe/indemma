@@ -365,6 +365,9 @@ func check_vine_cover() -> void:
 			faces[face] += 1
 			var gap: float = distance_to_surface(shape, top)
 			check(gap <= box.size.z * 0.1, "a vine clump's top lies on the boulder's surface (%s, %.3f off)" % [top, gap])
+			var low: Vector3 = clump.transform * Vector3(own.get_center().x, own.end.y - own.size.y * 0.6, own.get_center().z)
+			check(distance_to_surface(shape, low) <= box.size.z * 0.15, "a vine clump follows the stone below its top (%s, %.3f off)" % [low, distance_to_surface(shape, low)])
+			check(top.y >= box.position.y + box.size.y * 0.6, "a vine clump hangs from the boulder's brow (%s in %s)" % [top, box])
 			check(clump.has_meta("opaque_material") and clump.material_override != null, "a vine clump carries the room's material and fades with the wall")
 		check(faces[-1.0] >= 2 and faces[-1.0] <= 3 and faces[1.0] >= 2 and faces[1.0] <= 3, "two or three vine clumps on each face (%s)" % [faces])
 		var door_plain: Door = Door.of(plain)
