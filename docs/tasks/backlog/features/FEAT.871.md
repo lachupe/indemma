@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Cockpit tickets"
 verification: {"scenario": "Only the intended occurrence triggers a rule, including on legacy input"}
 topic_plan: "docs/plan/dialog-reads.md"
 fast_check: "TestXmlElements and TestLineEngine with repeated text"
 deep_check: "TestMumeCore replay with missing and present XML ranges"
+implementers: ["8c932278-6290-5937-8caa-55442753f239", "Cockpit tickets"]
+stage: "in-progress"
+branch: "feat/actions-ignore-speech-1228"
+worktree: "mume3d-speech"
+stage_note: "User 2026-12-28 on actions ignoring speech by default, with rules written for speech, like $1 tells you, still working: 'Yes, would be fine'. Found case: ^&3 unlocks the $1. matches Bob tells you 'Orc unlocks the gate.' in the built matcher; hear() passes no tags or ranges."
+assignment: {"session": "8c932278-6290-5937-8caa-55442753f239", "name": "Cockpit tickets", "machine": "archalpha", "worktree": "mume3d-speech", "branch": "feat/actions-ignore-speech-1228", "started": "2026-12-28T15:53:11Z"}
 ---
 
 # FEAT.871 — Use exact XML context in line rules where identical text has different meanings
