@@ -1638,6 +1638,8 @@ func leaf_node(found: bool = false) -> Node3D:
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
+	if knob != null:
+		CaveMouth.knob_seat_leaves(node, Vector2(board.x, board.y))
 	return node
 
 func hang_own_gate(node: Node3D, hung: Dictionary) -> void:

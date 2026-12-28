@@ -84,7 +84,7 @@ func run() -> void:
 							not_filled.append("%s: %s" % [named, why])
 						WayObject.hold_open(view, true)
 						await process_frame
-						var blocked := uncleared(icon, hung)
+						var blocked := uncleared(icon, hung, view)
 						if not blocked.is_empty():
 							not_clear.append("%s: %s" % [named, blocked])
 				view.free()
@@ -124,12 +124,19 @@ func unfilled(icon: PortalIcon, hung: WayObject) -> String:
 		return "leaf foot at %.2f, the sill at %.2f" % [box.position.y, sill]
 	return ""
 
-func uncleared(icon: PortalIcon, hung: WayObject) -> String:
+func uncleared(icon: PortalIcon, hung: WayObject, view: MapRoomView) -> String:
 	var half: float = Vector2(icon.get_meta(MouthFrame.FRAME_OPENING, Vector2(2.0, 1.8))).x * 0.5 - CLEAR_EDGE
 	for leaf: MeshInstance3D in WayObject.hung_leaves(hung):
 		var door: Door = Door.of(leaf)
 		var parent := leaf.get_parent() as Node3D
-		var open_box: AABB = icon.global_transform.affine_inverse() * parent.global_transform * door.transform_at(door.open_angle) * leaf.mesh.get_aabb()
+		var stands: Transform3D = parent.global_transform * door.transform_at(door.open_angle)
+		var open_box: AABB = WayLid.leaf_bounds(leaf, icon.global_transform.affine_inverse() * stands)
+		var in_room: AABB = WayLid.leaf_bounds(leaf, view.global_transform.affine_inverse() * stands)
+		if open_box.position.z >= MouthFrame.FRAME_FRONT:
+			return "open it stands behind the mouth's front, inside the rock, from %.2f" % open_box.position.z
+		var far: Vector3 = in_room.get_center().abs()
+		if maxf(far.x, far.z) > OverlaySchema.ROOM_HALF:
+			return "open its middle stands outside the room, %.2f %.2f" % [far.x, far.z]
 		if open_box.position.x < half and open_box.end.x > -half:
 			return "open it stands from %.2f to %.2f across, the opening to %.2f either side" % [open_box.position.x, open_box.end.x, half + CLEAR_EDGE]
 	for shape: Node in hung.find_children("*", "CollisionShape3D", true, false):
