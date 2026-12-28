@@ -189,7 +189,7 @@ func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	return on_floor(view, ahead) and absf(ahead.y - from.y) > LEDGE * view.scale.y + reach * LEDGE_SLOPE
 
 func on_floor(view: MapRoomView, at: Vector3) -> bool:
-	return in_room(view, view.to_local(at)) and StandClear.is_free(StandClear.solids(view), at)
+	return in_room(view, view.to_local(at)) and (view.bridge or StandClear.is_free(StandClear.solids(view), at))
 
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
