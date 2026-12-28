@@ -11,12 +11,12 @@ verification: {"scenario": "Each way shows what it leads to: land and sky for a 
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-stage: "handed-over"
-branch: "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b", "started": "2026-12-28T04:14:18Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 review: {"reviewer": "fresh Opus subagent (join review)", "model": "opus", "day": "2026-12-28", "sha": "3f25bb513667", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "Part: 100838 e, 112397 e and the ways up of 111353 123219 111942 123225 60850 (baked rock), 17395 e, 37442 n, deathtrap ways, a picture per group", "source": "storage/bugfix-1226/1909-join-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+stage: "handed-over"
+branch: "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@3f25bb5136678d50b63a4b4129a52f79778d7679", "started": "2026-12-28T07:13:28Z"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
