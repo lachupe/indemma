@@ -14,8 +14,9 @@ const COUNTS: int = 5
 const HEADER: int = 8 + COUNTS * 4
 const TEXT_COLUMNS: int = 4
 const STALE_S: int = 7 * 24 * 60 * 60
-const OWN_JSON: String = "^map-v1-([0-9a-f]{16}|unhashed)\\.json$"
-const OWN_PACKED: String = "^map-v[0-9]+-([0-9a-f]{16}|" + UNSTAMPED + "(-[0-9]+)?)\\.sync(\\.-?[0-9]+\\.-?[0-9]+\\.tmp)?$"
+const USED: String = ".used"
+const HEX: String = "0123456789abcdef"
+const DIGITS: String = "0123456789"
 
 
 class Texts:
@@ -141,19 +142,17 @@ static func store(path: String, bytes: PackedByteArray) -> Error:
 
 static func ensure(map: MapCatalogue, path: String, maze: Callable = Callable()) -> String:
 	if not is_unstamped(path) and is_whole(path):
-		touch(path)
+		mark_used(path)
 		return ""
 	return write(map, path, maze)
 
 
-static func touch(path: String) -> void:
-	var file := FileAccess.open(path, FileAccess.READ_WRITE)
-	if file == null:
-		return
-	var first: int = file.get_8()
-	file.seek(0)
-	file.store_8(first)
-	file.close()
+static func used_mark(path: String) -> String:
+	return path + USED
+
+
+static func mark_used(path: String) -> void:
+	IoQueue.write_replace(used_mark(path), "used\n", false)
 
 
 static func loaded(path: String, now: int) -> void:
@@ -164,14 +163,57 @@ static func loaded(path: String, now: int) -> void:
 
 static func prune(current: String, now: int) -> void:
 	var folder: String = current.get_base_dir()
-	var json: RegEx = RegEx.create_from_string(OWN_JSON)
-	var packed: RegEx = RegEx.create_from_string(OWN_PACKED)
 	var oldest: int = now - STALE_S
+	var kept: PackedStringArray = [current.get_file(), used_mark(current).get_file()]
 	for name: String in DirAccess.get_files_at(folder):
 		var path: String = folder.path_join(name)
-		var stale: bool = name != current.get_file() and packed.search(name) != null and FileAccess.get_modified_time(path) < oldest
-		if stale or json.search(name) != null:
+		if is_own_json(name) or (is_own_packed(name) and not kept.has(name) and last_used(path) < oldest):
 			DirAccess.remove_absolute(path)
+
+
+static func last_used(path: String) -> int:
+	var file: String = path.trim_suffix(USED)
+	var times: int = 0
+	for part: String in [path, file, used_mark(file)] as Array[String]:
+		if FileAccess.file_exists(part):
+			times = maxi(times, FileAccess.get_modified_time(part))
+	return times
+
+
+static func is_own_json(name: String) -> bool:
+	if not name.begins_with("map-v1-") or not name.ends_with(".json"):
+		return false
+	var stamp: String = name.trim_prefix("map-v1-").trim_suffix(".json")
+	return stamp == "unhashed" or is_hash(stamp)
+
+
+static func is_own_packed(name: String) -> bool:
+	var parts: PackedStringArray = name.split(".")
+	if parts.size() < 2 or parts[1] != "sync":
+		return false
+	var head: PackedStringArray = parts[0].split("-")
+	if head.size() < 3 or head[0] != "map" or not head[1].begins_with("v") or not is_made_of(head[1].substr(1), DIGITS):
+		return false
+	var stamped_file: bool = head.size() == 3 and is_hash(head[2])
+	var unstamped_file: bool = head[2] == UNSTAMPED and (head.size() == 3 or (head.size() == 4 and is_made_of(head[3], DIGITS)))
+	if not stamped_file and not unstamped_file:
+		return false
+	var rest: PackedStringArray = parts.slice(2)
+	if not rest.is_empty() and rest[0] == USED.trim_prefix("."):
+		rest = rest.slice(1)
+	return rest.is_empty() or (rest.size() == 3 and rest[2] == "tmp"
+		and is_made_of(rest[0].trim_prefix("-"), DIGITS) and is_made_of(rest[1].trim_prefix("-"), DIGITS))
+
+
+static func is_hash(text: String) -> bool:
+	return text.length() == 16 and is_made_of(text, HEX)
+
+
+static func is_made_of(text: String, letters: String) -> bool:
+	for letter: String in text:
+		if not letters.contains(letter):
+			return false
+	return not text.is_empty()
 
 
 class Job:

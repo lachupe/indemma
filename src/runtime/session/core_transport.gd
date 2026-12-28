@@ -94,6 +94,9 @@ func _write_sync() -> void:
 	_sync_number += 1
 	sync_state = "writing" if _sync_map != null else ""
 
+func load_sync(path: String) -> void:
+	_sync_path = path
+
 func _sync_answered(state: String, number: int) -> void:
 	if number != _sync_number or _sync_asked.is_empty():
 		return
@@ -101,7 +104,7 @@ func _sync_answered(state: String, number: int) -> void:
 	_sync_asked = ""
 	sync_state = state
 	if state == "loaded":
-		SyncMap.loaded(path, int(Time.get_unix_time_from_system()))
+		SyncMap.loaded(path, int(clock.wall()))
 	elif not _sync_rewritten:
 		_sync_rewritten = true
 		DirAccess.remove_absolute(path)
@@ -173,7 +176,7 @@ func _poll_sync() -> void:
 			sync_state = _sync_job.error
 			_sync_job = null
 			return
-		_sync_path = _sync_job.path
+		load_sync(_sync_job.path)
 		_sync_job = null
 	if _sync_path.is_empty() or _link_thread == null:
 		return

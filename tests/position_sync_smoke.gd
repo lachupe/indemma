@@ -96,6 +96,7 @@ func kept_only_whole(map: MapCatalogue, path: String) -> void:
 	check(SyncMap.store(path, whole.slice(0, whole.size() - 1)) != OK and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map)
 		and not FileAccess.file_exists(AtomicFile.staging_path(path)), "a file that is not whole never replaces the old one and leaves nothing behind")
 	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(SyncMap.used_mark(path))
 	unchangeable_time(map, whole)
 	named_and_pruned(map, whole)
 
@@ -108,6 +109,7 @@ func unchangeable_time(map: MapCatalogue, whole: PackedByteArray) -> void:
 		"a whole file whose time cannot be changed is used as it is")
 	FileAccess.set_unix_permissions(path, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
 	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(SyncMap.used_mark(path))
 
 
 func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
@@ -124,12 +126,22 @@ func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
 	OS.delay_msec(1100)
 	check(SyncMap.ensure(map, current).is_empty() and FileAccess.get_file_as_bytes(current) == whole,
 		"a stamped file is kept, whatever its folder is called")
-	check(FileAccess.get_modified_time(current) > written_at, "and counts as used now, so no other game takes it for old")
+	var mark: String = SyncMap.used_mark(current)
+	check(FileAccess.file_exists(mark) and FileAccess.get_modified_time(mark) > written_at,
+		"and counts as used now, so no other game takes it for old")
 	var other: String = folder.path_join(SyncMap.name_of("fedcba9876543210"))
 	var json: Array[String] = [folder.path_join("map-v1-0123456789abcdef.json"), folder.path_join("map-v1-unhashed.json")]
-	var foreign: Array[String] = [folder.path_join("notes.sync"), folder.path_join("map-v1-mine.json")]
+	var foreign: Array[String] = []
+	for name: String in ["notes.sync", "map-v1-mine.json", "map-v1-mine.sync", "map-v1--123456789abcde.sync",
+			"map-v1-0123456789abcdef.sync.bak", "map-vx-0123456789abcdef.sync"] as Array[String]:
+		foreign.append(folder.path_join(name))
 	for path: String in [other] + json + foreign:
 		check(_put(path, whole), "%s is there" % path.get_file())
+	var other_written: int = FileAccess.get_modified_time(other)
+	OS.delay_msec(1100)
+	SyncMap.mark_used(other)
+	SyncMap.prune(current, other_written + SyncMap.STALE_S + 1)
+	check(FileAccess.file_exists(other), "an old file another game has just used is kept")
 	var left: String = AtomicFile.staging_path(other)
 	check(_put(left, whole), "a killed write left its file")
 	var now: int = int(Time.get_unix_time_from_system())
@@ -140,6 +152,7 @@ func named_and_pruned(map: MapCatalogue, whole: PackedByteArray) -> void:
 	SyncMap.prune(current, now + SyncMap.STALE_S + 60)
 	check(not FileAccess.file_exists(other) and not FileAccess.file_exists(unstamped), "old packed files are deleted")
 	check(not FileAccess.file_exists(left), "and what a killed write left")
+	check(not FileAccess.file_exists(SyncMap.used_mark(other)), "and the mark of a deleted file")
 	check(FileAccess.file_exists(current), "the current file stays, however old")
 	check(foreign.all(func(path: String) -> bool: return FileAccess.file_exists(path)), "a file the game does not name is left alone")
 	for name: String in DirAccess.get_files_at(folder):
@@ -154,12 +167,12 @@ func refused_once(map: MapCatalogue, transport: CoreTransport) -> void:
 	var second: String = test_path("position_sync_refused_again.sync")
 	for path: String in [first, second]:
 		check(_put(path, damaged) and SyncMap.is_whole(path), "a damaged file of the right length passes for whole")
-	transport._sync_path = first
+	transport.load_sync(first)
 	if not await await_until(func() -> bool:
 			transport.flush()
 			return not FileAccess.file_exists(first) and transport.sync_state == "loaded", 10.0, "the refused file written again"):
 		return
-	transport._sync_path = second
+	transport.load_sync(second)
 	if not await await_until(func() -> bool:
 			transport.flush()
 			return transport.sync_state != "loaded", 10.0, "the second refusal"):
