@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2211 — Exit lines: an engine error when every line of a set is hidden, and one late rebuild in the test
