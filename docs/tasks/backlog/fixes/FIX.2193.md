@@ -6,11 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Both rose rows are visible"}
-topic_plan: "self"
-fast_check: "Count of planted pieces inside side growth"
-deep_check: "View of 116170"
 track: "Hardening"
+verification: {"scenario": "both rose rows of the garden stand free of the thicket"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2193 — Rose Garden 116170: the south row of roses is buried in the thicket on the garden's side
