@@ -11,12 +11,12 @@ verification: {"scenario": "Each way shows what it leads to: land and sky for a 
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-stage: "in-progress"
-branch: "fix/1909-rest-1228"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228", "started": "2026-12-27T23:10:48Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 review: {"reviewer": "indemma-reviewer-medium (fresh agent)", "model": "opus", "day": "2026-12-28", "sha": "e307059c8771", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "A part, the ticket stays open: 100838 east, 112397 east and the ways up of 111353, 123219, 111942, 123225, 60850 are closed by the baked shell; 17395 east dark band (looks like FIX.2003); 37442 north; deathtrap ways of FIX.1756 and a picture per group", "source": "<storage>/bugfix-1226/1909-rest-review.md", "topic": {}, "recorded_by": "10f7a42d-e84c-480f-badb-09d29d66b32d"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+stage: "handed-over"
+branch: "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/1909-rest-1228@e307059c8771b1f2cde25213b03fba5ed3a5629b", "started": "2026-12-28T04:14:18Z"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
