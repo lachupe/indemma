@@ -70,3 +70,7 @@ Blockers / unverified: none
 - remaining: Measure 774, 480 and 728 on the main thread before it lands and after the bake (limit 15 ms); the walker's stairwell box and doors, tree and hedge gaps go with FIX.2148.
 - source: storage/topics/bugfixing-1224b/review-independent-99.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, measured (rented machine, headless, whole room view, fastest of 30, two runs): 774 11.4 to 12.4 and 14.7 ms, 480 16.6 to 16.3 and 17.4, 728 68 to 71: no cost to speak of today. After the 8t bake 480 would take about 8 ms more, because its props and dressing are then made live; FIX.2148 lets the bake hold the unfound form. So it lands in the next bake with FIX.2148.
