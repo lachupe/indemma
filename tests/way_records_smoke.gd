@@ -37,6 +37,7 @@ func run() -> void:
 	check(not WayRules.records_apply(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
 	front_stairs_read_checks()
 	deck_ladder_checks()
+	stood_flight_checks()
 	end_test(1 if failed else 0)
 
 
@@ -68,6 +69,54 @@ func front_stairs_read_checks() -> void:
 	var both: Dictionary = RoomLayout.placed_ways(below, overlay, "1")
 	check((both.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and both.has("down"),
 		"A held room's front way is the file's and its other way the rules': %s" % [both])
+
+class UpDoorOpen extends Node:
+	func key_of(_catalogue: MapCatalogue, id: String) -> String:
+		return id
+	func is_open(key: String, direction: String) -> bool:
+		return key == "1" and direction == "up"
+
+func stood_flight_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}},
+		"2": {"cell": Vector3i(-1, 0, 1), "exits": {"down": "1"}}})
+	var row := {"states": ["open", "closed"], "faces": {
+		"a": {"room": "1", "dir": "west", "stands": "up", "secret": true, "covered": true},
+		"b": {"room": "2", "dir": "east", "stands": "down", "secret": true, "covered": true}}}
+	var held := WayRecords.new()
+	held.side_rows = {"1:west|2:east": row}
+	map.set_meta(WayRecords.HELD, held)
+	check(WayRecords.stood(map, "1", "up") and WayRecords.stood(map, "2", "down") and not WayRecords.stood(map, "1", "west"),
+		"A side face that stands for an exit up or down is that exit's")
+	check(RoomExits.leaf_replaces_hatch(map, "1", "up") and not RoomExits.leaf_replaces_hatch(map, "2", "down"),
+		"The leaf replaces the hatch of the room below; the room above keeps its own look")
+	check(WayRecords.side_row(map, "1", "west") == row and WayRecords.side_row(map, "1", "up") == row, "The row is read by its side and by its exit")
+	var policy := DiscoveryPolicy.of(map)
+	policy.enabled = true
+	var way := WayObject.new()
+	way.row = row
+	way.face = "a"
+	way.follow(map, null, policy)
+	check(not way.is_found() and not policy.way_found(map, "1", "west") and not policy.way_found(map, "2", "down"),
+		"A secret flight's leaf is hidden until its exit is found")
+	check(KnownWays.secret_of(map, "1", "up") and KnownWays.secret_of(map, "2", "down")
+		and policy.way_unknown(map, "1", "up") and policy.way_unknown(map, "2", "down"),
+		"The exits up and down behind the leaf stay secret until found")
+	var west: int = BakedEdges.SIDE_DIRS.find("west")
+	var east: int = BakedEdges.SIDE_DIRS.find("east")
+	check(policy.side_unknown(map, "1", west, []) and policy.side_unknown(map, "2", east, []),
+		"The wall the leaf stands in is whole from both rooms until found")
+	policy.learn("1", "up")
+	check(way.is_found() and policy.way_found(map, "1", "west") and policy.way_found(map, "2", "down"),
+		"Finding the exit up shows the leaf from both rooms")
+	check(KnownWays.secret_of(map, "1", "up") and not policy.way_unknown(map, "1", "up") and way.exit_direction() == "up",
+		"Found, the exit up is still a secret one, and the leaf answers for it")
+	check(not policy.side_unknown(map, "1", west, []) and not policy.side_unknown(map, "2", east, []),
+		"Found, the wall shows its door from both rooms")
+	var doors := UpDoorOpen.new()
+	way.follow(map, doors, policy)
+	check(way.is_open(), "The leaf opens with the exit's door, not the side's")
+	doors.free()
+	way.free()
 
 func mouth_checks(anchor: Dictionary) -> void:
 	for direction: String in ["up", "down"]:

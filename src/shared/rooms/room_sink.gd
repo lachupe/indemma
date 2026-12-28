@@ -49,7 +49,27 @@ func to_emit() -> Dictionary:
 	var record: Dictionary = {"batches": records}
 	return {"frame": frame, "storey": storey, "cell": [cell.x, cell.y], "batches": rows, "record": var_to_bytes(record)}
 
-static func from_tile(tile: Dictionary, index: int, store: TileStore, room: String) -> RoomSink:
+static func batch_ranges(tile: Dictionary) -> Dictionary[int, Vector2i]:
+	var geometry: Dictionary = tile.get(TileStore.GEOMETRY, {})
+	var batches: Array = geometry.get("batches", [])
+	var ranges: Dictionary[int, Vector2i] = {}
+	if batches.is_empty():
+		return ranges
+	var first: int = 0
+	var slot: int = (batches[0] as Array)[0]
+	for i: int in range(1, batches.size()):
+		var next: int = (batches[i] as Array)[0]
+		if next == slot:
+			continue
+		if ranges.has(next):
+			return {}
+		ranges[slot] = Vector2i(first, i)
+		slot = next
+		first = i
+	ranges[slot] = Vector2i(first, batches.size())
+	return ranges
+
+static func from_tile(tile: Dictionary, index: int, store: TileStore, room: String, ranges: Dictionary[int, Vector2i] = {}) -> RoomSink:
 	var sink := RoomSink.new(room)
 	var geometry: Dictionary = tile.get(TileStore.GEOMETRY, {})
 	var materials: Array = (tile.get(TileStore.KEYS, [[], []]) as Array)[0]
@@ -57,7 +77,10 @@ static func from_tile(tile: Dictionary, index: int, store: TileStore, room: Stri
 	sink.prop_plan = TileStore.room_record(geometry, index, RoomTileKeys.PROPS_SLOT)
 	var rows: Array = record.get("batches", [])
 	var k: int = 0
-	for batch: Array in geometry.get("batches", []):
+	var entries: Array = geometry.get("batches", [])
+	var span: Vector2i = Vector2i(0, entries.size()) if ranges.is_empty() else ranges.get(index, Vector2i.ZERO)
+	for i: int in range(span.x, span.y):
+		var batch: Array = entries[i]
 		if int(batch[0]) != index:
 			continue
 		if k >= rows.size() or int(batch[1]) >= materials.size():

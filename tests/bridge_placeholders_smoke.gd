@@ -24,10 +24,12 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	for variant: String in ObjectBridges.PLACEHOLDERS:
 		check_variant(variant)
+	check_variant("log")
+	check_stands("log")
 	check_picks()
 	check_corner_model()
 	check_model_walks()
-	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web"]:
+	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web", "log"]:
 		for turn: int in [1, -1]:
 			check_turn(look, turn)
 	for look: String in ARM_LOOKS + ObjectBridges.PLACEHOLDERS:
@@ -71,6 +73,19 @@ func check_variant(variant: String) -> void:
 	check(hanging.is_empty(), "%s: nothing hangs under the middle of the deck: %s" % [variant, hanging])
 	check(outside.is_empty(), "%s: it keeps to its cell across and to the banks' edge along: %s" % [variant, outside])
 	check(over.is_empty(), "%s: nothing stands over the walk: %s" % [variant, over])
+	deck.queue_free()
+
+func check_stands(variant: String) -> void:
+	var deck := RoomObjectView.new()
+	deck.build("bridge", variant)
+	root.add_child(deck)
+	var feet: Dictionary[float, bool] = {}
+	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		var box: AABB = NatureMeshes.relative_transform(piece, deck) * piece.get_aabb()
+		if box.position.y <= -ObjectBridges.SUPPORT_DEPTH:
+			feet[signf(box.get_center().x)] = true
+	check(feet.has(-1.0) and feet.has(1.0), "%s: it stands on feet at both ends, none of it hangs (%s)" % [variant, feet])
 	deck.queue_free()
 
 ## A deck that turns a corner (RoomObjectView.turn, ObjectBridges.build_turn(); MAPEDIT.146): walked at the floor's level
@@ -136,7 +151,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a shallow to the west", {"west_terrain": "SHALLOW"}, [2]],
 	["rapids to the west", {"west_terrain": "RAPIDS"}, [2]],
 	["deep water to the west", {"west_terrain": "UNDERWATER"}, [2]],
-	["a deathtrap to the west", {"west_facts": {"deathtrap": true}}, [2]],
+	["a fall to the west", {"west_fall": true}, [2]],
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
@@ -157,6 +172,9 @@ func armed_sides(given: Dictionary) -> Array:
 		"3": {"cell": Vector3i(0, 1, 0)}, "4": {"cell": Vector3i(1, 0, 0)}, "5": {"cell": Vector3i(0, -1, 0)}})
 	map.layout = MapLayout.new(map)
 	map.layout.take_grounds({"1": {"s": 1.0}})
+	if given.has("west_fall"):
+		map.room_table.set_field("2", "loadflag", ["DEATHTRAP"])
+		map.layout.falls["2"] = true
 	if given.has("catalogued"):
 		var key: String = catalogued_key(given["catalogued"])
 		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])

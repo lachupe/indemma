@@ -25,8 +25,12 @@ holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census
   shell         the room is a cave shell's: its rock closes every side;
   city          the city's own rooms draw the side (the header's `city`); `interface` (the city's icon beside it) likewise;
   land          the header's `land`: the raised land closes the side;
-  face          a room of the same frame and storey across the line stands FACE_STEP or more higher: its face closes the side;
-  flush         a room of the same frame and storey across the line with its floor within FACE_STEP: the floor goes on (no void);
+  face          a room of the same frame and storey across the line stands FACE_STEP or more higher and a rock face reaches its floor
+                (face_reaches(): the step the bake recorded for the client, layout.var's grounds, is a face whose `ground` is that height, or
+                the room draws its ground from the land, whose bank is the face); never under a house or where the wall stage knows no
+                bank (side_kits.bankless()); a floor standing higher alone closes nothing;
+  flush         a room of the same frame and storey across the line with its floor within FACE_STEP: the floor goes on (no void), unless
+                the recorded step is a face there, between floors that do not agree;
   open_floor    the edge table's kind is `open` (a passage the bake keeps open, drawer "open"): nothing should stand there;
   stated_open   a side the bake holds `unstated` WITH a reason the edge table states (a face's closure `open_by`: a waterfront's quay, a ferry's
                 or a ship's deck, a bridge, a hand's none): open on purpose, answered once (bake/side_pieces/side_open.py stated_open(), the stage's own rule);
@@ -74,14 +78,16 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.side_pieces import closer_band
+from bake.side_pieces import side_kits
 from bake.shared import found_layer, side_key  # noqa: E402
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
 from bake.side_pieces import side_open  # noqa: E402
 from bake.side_pieces import side_miniature  # noqa: E402
 from bake.side_pieces import side_small  # noqa: E402
-from bake.side_plan.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
+from bake.side_plan.side_stand import FACE_STEP, FLOOR_AGREE  # noqa: E402
 from bake.shared.paths import ROOT  # noqa: E402
+from bake.shared import game_file  # noqa: E402
 
 CLASSES = ("closed_no_closer", "partly_closed", "flush_only", "open_air", "fall_open", "rect_mismatch", "stacked", "no_record")
 FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air (bake/side_pieces/side_compose.py): a fall room is left undrawn on purpose
@@ -139,6 +145,15 @@ def shell_rooms(path):
     from bake.tiles import pack
     header = pack.read_store(path)[0]
     return {str(r) for f in header.get("frames", {}).values() for r in f.get("rooms", [])}
+
+
+def read_grounds(path, rooms):
+    """{room: ground record} of `rooms` from layout.var, the layout the client draws from."""
+    if not os.path.exists(path):
+        raise SystemExit("side_closers_census: no layout.var beside edges.json.gz: the steps the client draws are not known")
+    table = game_file.read_file(path)["tables"]["grounds"]
+    starts, data = table["starts"], table["bytes"]
+    return {rid: game_file.decode(data[starts[i]:starts[i + 1]]) for rid, i in table["index"].items() if rid in rooms}
 
 
 class Pieces:
@@ -351,6 +366,34 @@ def under_mouth(ctx, room, side, e):
     return side_small.under_mouth(e, ctx["mouth_laid"], ends, ctx["box"][0], ctx["box"][1])
 
 
+def recorded_step(ctx, room, side):
+    """The step the bake recorded on `room`'s side `side` (MapElevation.across()), {} for none."""
+    steps = ctx["grounds"].get(room.id, {}).get("ac")
+    return steps[SIDES.index(side)] if steps else {}
+
+
+def no_bank(ctx, edge, k):
+    """Whether the wall stage knows no bank to show a step on face `k` of `edge` (side_kits.bankless(): a house over an open room)."""
+    faces = {}
+    for f in ("a", "b"):
+        kit = edge.get("kit_" + f)
+        if kit and edge.get(f):
+            across = ctx["rooms"].get(edge[f])
+            faces[f] = {"roofed": bool(kit.get("roofed")), "under_rock": bool(across) and across.sky == "underground"}
+    return any(both[("a", "b").index(k)] for both in side_kits.bankless(faces))
+
+
+def face_reaches(ctx, room, side, up):
+    """Whether a rock face is drawn from `room`'s floor on side `side` up to `up` above it: a room that draws its ground from the land
+    has the land's bank; any other draws the face of its recorded step, as high as the step's `ground` (RoomFaces.face_rows())."""
+    if no_bank(ctx, *ctx["faces"]["%s:%s" % (room.id, side)]):
+        return False
+    if ctx["grounds"].get(room.id, {}).get("S"):
+        return True
+    step = recorded_step(ctx, room, side)
+    return bool(step.get("face")) and not step.get("plinth") and step.get("ground", 0.0) >= up - FLOOR_AGREE
+
+
 def closers(ctx, room, side):
     """(verdict, closers, notes) of `room`'s side `side`: verdict "exit" (a way), "no_record", "closed" (COVER_MOST covered or a whole closer), "flush_only" (only a flush floor across, in a built room),
     "partly", "open" (nothing); closers {name: what}; notes the header's listing and what was found off the line."""
@@ -406,10 +449,10 @@ def closers(ctx, room, side):
             spans += own_spans
         elif p.cols["closes"][own].any():
             off = own[p.cols["closes"][own]]
-            above = []      # B5 step 4: a wall shared by rooms FACE_STEP or more apart stands on the HIGHER room's floor (side_stand.py): the lower room's side is that wall
-            faced = [ctx["rooms"][r] for r in (e.get("b" if k == "a" else "a"),) if r and r in ctx["rooms"]]      # the edge's other face, as a room drawn smaller shares no line with this one
+            above = []
+            faced = [ctx["rooms"][r] for r in (e.get("b" if k == "a" else "a"),) if r and r in ctx["rooms"]]
             for o in faced + [o for o, _ in across_rooms(ctx["grid"], room, side)]:
-                if o.floor - room.floor >= FACE_STEP:
+                if o.floor - room.floor >= FACE_STEP and face_reaches(ctx, room, side, o.floor - room.floor):
                     higher = copy.copy(room)
                     higher.floor = o.floor
                     on_above, above_spans = on_line(p, higher, side, here)
@@ -457,10 +500,16 @@ def closers(ctx, room, side):
         found["model"] = "the model is shown in the room (%s)" % (ctx["over"].get(room.id) or "the model across")      # hold_proofs.holder_stands()
     flush_share = 0.0
     for o, share in across_rooms(ctx["grid"], room, side):
-        if o.floor - room.floor >= FACE_STEP:
-            found["face"] = "%s stands %.1f higher" % (o.id, o.floor - room.floor)
-            spans.append((span_lo, span_hi))
-        elif abs(o.floor - room.floor) < FACE_STEP:
+        up = o.floor - room.floor
+        if up >= FACE_STEP:
+            if face_reaches(ctx, room, side, up):
+                found["face"] = "%s stands %.1f higher" % (o.id, up)
+                spans.append((span_lo, span_hi))
+            else:
+                notes["face_undrawn"] = "%s stands %.1f higher, no rock face drawn up to it" % (o.id, up)
+        elif up > FLOOR_AGREE and recorded_step(ctx, room, side).get("face"):
+            notes["face_undrawn"] = "%s stands %.1f higher across a face, no wall covers it" % (o.id, up)
+        elif abs(up) < FACE_STEP:
             found.setdefault("flush", "%s's floor (%.1f) goes on" % (o.id, o.floor - room.floor))
             flush_share += share
         else:
@@ -501,7 +550,7 @@ def plate_off(ctx, room):
 # --- the census ---------------------------------------------------------------------------------------------------------------------------
 
 def context(world, map_path=""):
-    """What the census reads: the edge table, side_pieces.bin, the shell's rooms, heights.json floors, surface.json plates, found.json's levels
+    """What the census reads: the edge table, side_pieces.bin, layout.var's ground records, the shell's rooms, heights.json floors, surface.json plates, found.json's levels
     (the place of a room realised into the world) and, where the map is at hand, names, terrain and the world's other rooms as neighbours."""
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
@@ -538,6 +587,7 @@ def context(world, map_path=""):
     box = read("world.json", {}).get("box")
     return {"lands": lands, "box": (box["west"], box["north"]) if box else None,
             "mouth_laid": side_small.mouth_laid_of(world) if os.path.exists(os.path.join(world, "mouth_seats.json")) else {}, "table": table, "faces": faces_of(table), "pieces": pieces, "rooms": rooms, "grid": Grid(rooms),
+            "grounds": read_grounds(os.path.join(world, "layout.var"), rooms),
             "shell": shell_rooms(os.path.join(world, "cave_shell.bin")), "city": set(head.get("city") or ()),
             "interface": set(head.get("interface") or ()), "land": set(head.get("land") or ()), "plates": plates,
             "inside_only": head.get("inside_only") or {}, "over": side_small.table_over(table), "storeys": side_miniature.recorded_storeys(found)}

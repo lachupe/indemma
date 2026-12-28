@@ -274,26 +274,29 @@ func sundeath(i: int) -> String:
 func deathtrap(i: int) -> bool:
 	return "DEATHTRAP" in _rooms.values(_ids[i], "loadflag")
 
-## The kinds of death a deathtrap's words tell (death_kind()), in the order they are tried: a plunge into flames is fire, a
-## waterfall's or a maelstrom's pool is water, only then a fall; "other" has no such words, or none at all.
-const DEATH_KINDS: Array[String] = ["fire", "water", "fall", "other"]
-# (the lists: data/vocab/room_words.json, "space_rules_map.DEATH_FIRE", "DEATH_WATER", "DEATH_FALL", in the order of DEATH_KINDS)
+## The kinds of death a deathtrap's words tell (death_kind()), in the order they are tried: words that say you fall are a fall,
+## whatever waits below, then fire, then water; "other" has no such words, or none at all.
+const DEATH_KINDS: Array[String] = ["fall", "fire", "water", "other"]
+# (the lists: data/vocab/room_words.json, "space_rules_map.DEATH_FALL", "DEATH_FIRE", "DEATH_WATER", in the order of DEATH_KINDS)
 
 ## What a deathtrap's words say kills there, one of DEATH_KINDS (FEAT.91 packages 5 and 20, the user: "deathtraps ... usually are
 ## also falls"). The one rule of the falls: fall_cell() here, MapLayout.fall_cell() and the bake's `falls` (bake/inputs/bake_facts_step.py,
 ## which the bake's drops (bake/side_plan/side_facts.py death_facts()) and the story's fall edges read) all ask it.
 static func death_kind(words: String) -> String:
-	var rules: Array[RegEx] = [WordLists.rx("space_rules_map.DEATH_FIRE"), WordLists.rx("space_rules_map.DEATH_WATER"), WordLists.rx("space_rules_map.DEATH_FALL")]
+	var rules: Array[RegEx] = [WordLists.rx("space_rules_map.DEATH_FALL"), WordLists.rx("space_rules_map.DEATH_FIRE"), WordLists.rx("space_rules_map.DEATH_WATER")]
 	for k: int in rules.size():
 		if rules[k].search(words) != null:
 			return DEATH_KINDS[k]
 	return DEATH_KINDS[-1]
 
 ## Whether a room is a fall: a deathtrap whose words say the way in is a step off an edge (death_kind() "fall"). The step into it
-## is no walk; the land falls away right past the edge of the room stepping in (bake/side_plan/side_facts.py death_facts(), FIX.493); the room is not drawn,
-## as every deathtrap.
+## is no walk; the land falls away right past the edge of the room stepping in (bake/side_plan/side_facts.py death_facts(), FIX.493); the room is not drawn
+## (MapLayout.undrawn()).
 func fall_cell(i: int) -> bool:
 	return deathtrap(i) and death_kind(text_of(i)) == "fall"
+
+func undrawn(i: int) -> bool:
+	return deathtrap(i) and (fall_cell(i) or (_name[i] + _rooms.field(_ids[i], "description")).strip_edges().is_empty())
 
 ## Whether a room is the inside of a building (MapBuildings.encloses): what the overlay says, else
 ## whether it is roofed.
