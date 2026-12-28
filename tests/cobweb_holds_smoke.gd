@@ -40,6 +40,35 @@ func extent(node: Node, box: AABB, first: bool) -> Array:
 		first = got[1]
 	return [box, first]
 
+func web_past_stone(kind: String, ahead: float, height: float) -> bool:
+	var view := MapRoomView.new()
+	var field := CaveRoomField.new()
+	field.pieces.resize(CaveRoomField.PIECE)
+	field.pieces.encode_s16(4, roundi((ahead - 5.0) * CaveRoomField.FLOOR_STEPS))
+	field.pieces[8] = int(CaveFormations.SCALE_STEPS)
+	field.pieces[9] = int(CaveFormations.SCALE_STEPS)
+	CaveRoomField.attach(view, field)
+	view.built_facts.formation_kinds = [kind]
+	var job := CaveWebSeats.new()
+	job.seats.append({"position": Vector3(0.0, 0.0, -5.0), "out": Vector3.BACK, "height": height, "raised": false, "behind": 0.0,
+		"span": PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0]), "hung": PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0]),
+		"crossed": 0, "top": CaveWebSeats.EYE, "sill": 0.0})
+	view.set_meta(CaveWebSeats.META, job)
+	var spec: Dictionary = PropNames.kind_row("cobweb")
+	var stones: Array[Vector3] = CaveFormations.footprints(view)
+	check(stones.size() == 1, "The made-up room has its stone: %s" % [stones])
+	var hung: bool = not CaveWebSeats.take(view, spec, stones, -1, "").is_empty()
+	check(CaveWebSeats.take(view, spec, [Vector3(0.0, -5.0, 0.4)] as Array[Vector3], -1, "").is_empty(), "A thing in the web's own place still keeps it out")
+	view.free()
+	return hung
+
+func check_stones() -> void:
+	check(not web_past_stone("stalagmite_stout", 0.6, 1.6), "A web does not hang through a stalagmite")
+	check(web_past_stone("stalagmite_stout", 0.9, 1.0), "A small web hangs behind the thin tip of a stalagmite")
+	check(not web_past_stone("stalagmite_stout", 0.1, 1.0), "but not through the tip")
+	check(web_past_stone("stalagmite_nubs", 0.3, 1.6), "A web hangs above stones lower than itself")
+	check(not web_past_stone("column_slender", 0.6, 1.0), "A column bars a web at every height")
+
 func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[Dictionary]:
 	var view := MapRoomView.new()
 	root.add_child(view)
@@ -556,6 +585,7 @@ func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	check(bool(PropNames.kind_row("cobweb").get("holds", false)) and bool(PropNames.kind_row("cocoon").get("holds", false)),
 		"The web and the cocoon are props that need a hold")
+	check_stones()
 	var map := MapCatalogue.new()
 	var beams: String = "The ceiling beams are covered with spider webs."
 	add_room(map, "1", Vector3i(0, 0, 0), "INDOORS")
