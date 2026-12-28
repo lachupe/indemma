@@ -296,7 +296,23 @@ The four elven kits (`elven`, `elven_house`, `elven_ruined`, `elven_house_ruined
 A room of an elven kit keeps no modelled look its words ask for (`words_keep_model`): "ancient" there is the people, not moss.
 The flight's width is still the way's record (1.8 m unless the bake states more): a wider flight needs the bake's way size rule.
 
+## Alkarambar and the outlying elven homes
+
+The northern exit from 12343 meets the south face of Alkarambar. The hall and the sanctuary share one instance.
+`tools/house_lab/alkarambar.py` supplies its exterior to `outer_crowns.py`. The two marble leaves each span 1.4 m
+of the 2.8 m opening. Keep the portico clear of that opening and the pillars on either side of the way.
+`python3 -m tools.house_lab.alkarambar_parts` builds the two leaves, column, pedestal, inscription and glazed panel.
+The west lancet is a relief. Check both door positions and the passage to the sanctuary after a world bake.
+
+Rural exteriors in `outer_homes.py` keep their site measurements, thatch and local timber. The elven finish adds
+carved ridge pieces clear of the chimney. A hall can specify its depth before the terrain and obstacle checks.
+The store of outer homes is rebuilt with `python3 -m tools.house_lab.outer_homes` and the selected space keys.
+
 ## Elven roofs
+
+The ridge span limit includes the overlap between pieces. A shape can supply `dress_fit` values for the eave root
+and verge seat. Check the dimensions of each ornament against `parts.json`, including joined roofs and the variants
+for undiscovered neighbours. Out-of-range parts lose the carved mesh and fall back to their simple shape.
 
 Outlying buildings use the same roof planner. A place can borrow only the metalwork and tracery with `ornament_of`, naming a place with its own `ornament`. Its tiles, shape and special ceilings remain local. The stable room keys under `keep` leave a whole cluster to its existing cover. This keeps house gables off the earthen tunnels on the coastal path and the stronghold parapet.
 
