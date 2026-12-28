@@ -56,3 +56,7 @@ One general remark, last screenshot - we should align the columns and this ceili
 ## View
 
 Capture rooms: 97325, 97326
+
+## Acceptance
+
+- The same upward shot shows each fitted free column centred on a transverse rib, with broad shafts and stepped stone capitals in bearing contact. Test the shared rule across both orientations without changing Moria or obstructing passages.
