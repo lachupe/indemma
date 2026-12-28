@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 - check: containers_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-114.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: plans_late_smoke too leaves 0 objects on fix/bugfixing-nobake-1228h @ 025a286bff, 82 on main.
