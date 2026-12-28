@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The street narrows while doors and paths remain clear"}
+topic_plan: "self"
+fast_check: "Compare room rectangles and connected exits, check profiles"
+deep_check: "Inspect streets and harbour models on the shared bake"
 ---
 
 # MAPEDIT.1579 — Grey Havens street widths, building layout and special place study
