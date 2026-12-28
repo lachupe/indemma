@@ -72,3 +72,7 @@ HANDED TO BUGFIXING (arch) on the user's word. This note corrects the Handoff se
 ## Decisions and evidence
 
 28 Dec, agreed with House kit (owner of vale_ingrove): we rebuild the far model ourselves, but only after bake/nb5-1228 is on main, which changes vale_small.py and all three vale_ingrove files. Order: merge main; _log_runs() in small_log_house.py also skips /inside/; compute the stamps again; rebuild vale_ingrove.glb, LOD1, LOD2; its digests in data/render/model_stand_ins.json in the same commit (fix/1627-dainty-home-1228 changes only the three bree rows there); compare the shape with nb5's model, not the older one; gate with tests.test_gem_fronts.
+
+## Decisions and evidence
+
+28 Dec, 12 pictures of f433243486 judged by the bug fixing session (storage/rented/results/claude-log-houses-inside-1228-1228-142230-528062/pics): NOT cured. 9549 n and s, 9553 e and w show flat boards on every wall, no log anywhere; the doorways seen from 9548 n and 9569 e show boards too. The rows are in the 11 designs, so either the game does not draw them or something stands before them; cause not known. Next: name by a probe what draws the inside wall and what becomes of the /inside/ rows at 9549, a test on the DRAWN room red first, then the far model in the agreed order. Look also at 9569 n and w: bare board end with a ragged orange edge at the corner of the log house on the near side; and at the small black squares on the paving in 9548 n s w and 9569 e.
