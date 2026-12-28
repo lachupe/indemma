@@ -12,23 +12,22 @@ verification: {}
 # FIX.2158 — Elven tents (1585-1588, 1590) and the shepherdess' log cabin (581, 582) get grey slate roofs: cloth and thatch instead
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-28 by the House kit worker in the trial pictures of FEAT.842 and FEAT.848.
+Outcome: rooms whose walls are read as canvas or leather wear a cloth roof, and log rooms whose words state no roof wear thatch. 36 cloth or leather rooms wear house roofs today, five of them elven (1585-1588, 1590).
+Depends on: none; branches from bake/nb5-1228.
+Constraints: a roof the room's words state wins; planned elven roofs, house models and kit crowns win before this rule. FEAT.861 owns the interiors of 15005 and 15006.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 36 canvas and leather rooms wear a cloth roof in the game.
+- Log rooms with no stated roof wear thatch, not the elven slate.
+- A stated roof (113409 and 113486 shingle) and every planned elven roof stay as they are.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smokes: wall_look_roof_smoke, elven_lids_map_smoke.
+
+Capture rooms: 1585, 1587, 1590, 581, 582
 
 ## Decisions and evidence
 
