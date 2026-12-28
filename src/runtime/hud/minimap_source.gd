@@ -88,13 +88,11 @@ func space_shown(space: StringName, everything: bool = false) -> bool:
 func exit_shown(id: String, side: String) -> bool:
 	return has(id) and KnownWays.shown(_seed, id, side, DiscoveryPolicy.of(_seed))
 
-func outgoing(id: String, side: String) -> Array[String]:
-	return _seed.known_outgoing(id, side) if has(id) else ([] as Array[String])
+func shown_outgoing(id: String, side: String) -> Array[String]:
+	return _seed.room_table.outgoing(id, side)
 
-func exits_of(id: String) -> Dictionary:
-	if not has(id):
-		return {}
-	return _seed.exits_of(id)
+func shown_exit(id: String, side: String) -> Dictionary:
+	return _seed.room_table.exit_of(id, side)
 
 func step_target(id: String, side: String) -> String:
 	if not has(id):
@@ -142,30 +140,51 @@ func entrances() -> Array[Dictionary]:
 		return none
 	return PlaceLabels.entrances(_seed)
 
-## Where a step through each way lands when it is a plain step: the cell beside, or the one above or below.
-const STEPS: Dictionary[String, Vector3i] = {"west": Vector3i(-1, 0, 0), "north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0),
-	"south": Vector3i(0, -1, 0), "up": Vector3i(0, 0, 1), "down": Vector3i(0, 0, -1)}
+class ShownWays:
+	var shown_sides: int = 0
+	var unknown_sides: int = 0
+	var one_way: Array[bool] = [false, false, false, false]
+	var links: Array[Dictionary] = []
+	var up: bool = false
+	var down: bool = false
 
-func links(id: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
+func room_ways(id: String) -> ShownWays:
+	var ways := ShownWays.new()
 	if not has(id):
-		return result
+		return ways
 	var here: Vector3i = cell(id)
-	var exits: Dictionary = exits_of(id)
-	for side: String in STEPS:
-		if not exit_shown(id, side):
+	for index: int in BakedRooms.SIDES.size():
+		var side: String = BakedRooms.SIDES[index]
+		var visible: bool = exit_shown(id, side)
+		if not visible and way_unknown(id, side):
+			ways.unknown_sides |= 1 << index
 			continue
 		var target: String = step_target(id, side)
-		if target.is_empty() or not has(target):
-			continue
-		var there: Vector3i = cell(target)
-		if there == here + STEPS[side]:
-			continue
-		var back: String = BakedRooms.opposite(side)
-		result.append({"side": side, "to": target, "back": back,
-			"two_way": exit_shown(target, back) and id in outgoing(target, back),
-			"one_way": one_way(id, side, target), "level": there.z != here.z})
-	return result
+		ways.one_way[index] = not target.is_empty() and one_way(id, side, target)
+		if visible:
+			ways.shown_sides |= 1 << index
+			_append_link(ways, id, here, side, BakedRooms.OFFSETS[index], target, index)
+	ways.up = exit_shown(id, "up")
+	ways.down = exit_shown(id, "down")
+	if ways.up:
+		_append_link(ways, id, here, "up", Vector3i(0, 0, 1), step_target(id, "up"))
+	if ways.down:
+		_append_link(ways, id, here, "down", Vector3i(0, 0, -1), step_target(id, "down"))
+	return ways
+
+func _append_link(ways: ShownWays, id: String, here: Vector3i, side: String, offset: Vector3i, target: String, horizontal: int = -1) -> void:
+	if not has(target):
+		return
+	var there: Vector3i = cell(target)
+	if there == here + offset:
+		return
+	var back: String = BakedRooms.opposite(side)
+	ways.links.append({"side": side, "to": target, "back": back,
+		"two_way": exit_shown(target, back) and id in shown_outgoing(target, back),
+		"one_way": ways.one_way[horizontal] if horizontal >= 0 else one_way(id, side, target), "level": there.z != here.z})
+
+func links(id: String) -> Array[Dictionary]:
+	return room_ways(id).links
 
 func prepare_marks() -> void:
 	if _marks_ready or _seed == null:

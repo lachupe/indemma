@@ -4,6 +4,8 @@ extends RefCounted
 const META: StringName = &"hung_seat"
 
 var record: Dictionary = {}
+var piece: Node3D
+var pinned: bool = false
 var side: int = -1
 var radius: float = 0.0
 var spec: Dictionary = {}
@@ -13,9 +15,9 @@ var circles: Array[Vector3] = []
 var taken: Array[Vector3] = []
 
 static func keep(holder: Node3D, own: Dictionary, laid: Dictionary, at: Dictionary, around: Array[Dictionary], held: Array[Vector3]) -> void:
-	if bool(own["pinned"]):
-		return
 	var seat := HungSeat.new()
+	seat.piece = holder
+	seat.pinned = bool(own["pinned"])
 	seat.record = own
 	seat.side = Grid.SIDES.find(PropNames.side_of(str(own["name"])))
 	seat.radius = float(laid.get("footprint", 0.5))
@@ -27,6 +29,10 @@ static func keep(holder: Node3D, own: Dictionary, laid: Dictionary, at: Dictiona
 	holder.set_meta(META, seat)
 
 static func of(holder: Node3D) -> HungSeat:
+	var held: HungSeat = kept(holder)
+	return null if held == null or held.pinned else held
+
+static func kept(holder: Node3D) -> HungSeat:
 	if not holder.has_meta(META):
 		return null
 	var held: Object = holder.get_meta(META)
@@ -58,4 +64,9 @@ func _slot_of(holder: Node3D) -> Dictionary:
 	return slot.merged({"position": holder.position, "yaw": holder.rotation.y}, true)
 
 func _others() -> Array[Vector3]:
-	return taken.filter(func(circle: Vector3) -> bool: return not circle in circles)
+	var mine: Array[Vector3] = circles.duplicate()
+	for thing: Node3D in HungOnRock.riding(piece):
+		var held: HungSeat = kept(thing)
+		if held != null:
+			mine.append_array(held.circles)
+	return taken.filter(func(circle: Vector3) -> bool: return not circle in mine)

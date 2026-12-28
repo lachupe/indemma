@@ -268,7 +268,14 @@ func one_ticket_handed() -> bool:
 	return handed.size() == 1 and str(handed[0].get("description")) == "the bridge is wrong" and last_info().contains("queued")
 
 func play_rows() -> Dictionary[String, Array]:
+	var explorer := app as MapExplorer
 	return {
+		"place": [{"line": "#place", "before": func() -> void:
+			explorer.zones.places = PlaceBook.new()
+			check(explorer.zones.places.register({"slug": "road", "name": "Road", "rooms": ["mume:701"], "text": ["Cobbles and a lamp post."]}), "the test road has lore")
+			explorer.show_mume_room({"id": 701, "name": "Old East Road"}),
+			"holds": func() -> bool: return explorer.zones.place_card.zone == "road" and explorer.zones.place_card.dismiss()},
+			{"line": "#place road", "bad": true}],
 		"window": [{"line": "#window line", "holds": func() -> bool: return app.console.is_typing()},
 			{"line": "#window map", "holds": func() -> bool: return app.hud.map_large}, {"line": "#window nope", "bad": true}],
 		"back": [{"line": "#back", "holds": func() -> bool: return not app.hud.map_large}],

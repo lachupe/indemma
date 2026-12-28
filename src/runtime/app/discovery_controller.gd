@@ -1,6 +1,8 @@
 class_name DiscoveryController
 extends RefCounted
 
+signal knowledge_reset
+
 # The explorer's (src/runtime/app/map_explorer.gd) Discovery mode and the evidence it is fed: the rooms the profile's
 # character has stood in by MUME's word (a GMCP Room.Info paired with MMapper's position), the secret doors found
 # open or walked through, the mode switched in the Map menu, and the views brought up to what has been discovered,
@@ -296,6 +298,7 @@ func refresh_discovery(full: bool = false, visited: Array[String] = [], learned:
 func refresh_discovery_now(full: bool = false, visited: Array[String] = [], learned: Array[String] = []) -> void:
 	_discovery_refresh_queued = false
 	if full:
+		knowledge_reset.emit()
 		apply_options()
 	if ports.map.catalogue() == null or ports.session.knowledge() == null:
 		return
@@ -313,7 +316,6 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		mob_panel.discovery_mode = policy.enabled
 		if mob_panel.visible:
 			mob_panel.show_selected()
-		ports.ui.room_context.hide()
 		if ports.ui.results.item_count > 0:
 			main_menu.find_rooms()
 	var sight_changed: bool = policy.look(ports.map.catalogue(), ports.body_view.body_room, ports.body.first_person() and not ports.body_view.peeking and ports.body_view.body_confirmed, discovery_door_open)

@@ -19,6 +19,7 @@ creatures_smoke fast
 meshy_looks_smoke fast
 door_leaf_kits_smoke fast
 way_kit_smoke fast
+crest_ground_smoke map
 crowd_smoke fast
 figure_pool_smoke fast
 zone_models_smoke fast
@@ -970,3 +971,4 @@ ways_up_down_smoke map
 way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast
+place_card_smoke fast

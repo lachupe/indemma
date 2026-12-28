@@ -510,6 +510,44 @@
    "state": "settled"
   },
   {
+   "id": "room.daylight",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
+   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
+   "readers": [
+    "tools/readings_light.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/test_readings_light.py"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
+   "ticket": "FIX.1929",
+   "state": "settled"
+  },
+  {
+   "id": "room.visible_window",
+   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's glazing or a kit wall's window piece (a RoomWindows window, drawn on the outer face alone, is none, and none is drawn on a wall whose kit pieces hold windows of their own); never a window into another room, never read from the ways a player has found",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_glazing.gd:seen",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:own_daylight"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/room_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd: a house-part bay window counts and an outer-face window lights nothing",
+   "ticket": "FIX.1949",
+   "state": "settled"
+  },
+  {
    "id": "room.under_rock",
    "sees": "whether a room or space is under rock (a cap, not a lid)",
    "stage": "2 found layer",
@@ -1885,6 +1923,25 @@
    "state": "settled"
   },
   {
+   "id": "kit.stands_on",
+   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:stands_on",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:modules",
+    "bake/side_pieces/side_kits.py:lay_posts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
+   "ticket": "FIX.1920",
+   "state": "settled"
+  },
+  {
    "id": "kit.course_height",
    "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room has one that lies under the rock, whose neighbour has no wall of its own, or beside a house over an open room, and not where the record carries a doorway, FIX.1754, FIX.1920, FIX.1907; a tall one is stacked of several, FIX.1977) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",
@@ -2339,6 +2396,24 @@
    ],
    "drawn_check": "tests/door_leaf_kits_smoke.gd (a leaf hung with a finish wears it, secret or not; without one a secret leaf is greyed; a covering leaf carries none)",
    "ticket": "FEAT.730",
+   "state": "settled"
+  },
+  {
+   "id": "door.covering",
+   "sees": "what grows on a boulder that closes a way: moss (the stone turns green) and hanging vines (ivy clumps from its brow, on every face and rolling aside with it), where the door's name or its rooms' read words name them; none named, bare stone. Before a hidden door is found nothing of it shows (MAPEDIT.1132, FIX.1351)",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:covering_of",
+   "record": "data/world/ways.json.gz#sides rows[].leaf.covering",
+   "readers": [
+    "src/runtime/rooms/way_looks/way_looks.gd:hang_boulder_leaf"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py"
+   ],
+   "drawn_check": "tests/door_leaf_fit_smoke.gd (check_vine_cover)",
+   "ticket": "MAPEDIT.1132",
    "state": "settled"
   },
   {
@@ -8828,7 +8903,13 @@
     "src/runtime/hud/minimap.gd",
     "src/runtime/app/room_menu.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/minimap_edges.cpp",
+     "of": "src/runtime/hud/minimap.gd:room_edges",
+     "parity": "tests/minimap_source_smoke.gd"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bcatalogue\\.(room_table\\b|coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
@@ -10078,11 +10159,33 @@
    "state": "settled"
   },
   {
+   "id": "place.illustrated_lore",
+   "sees": "the illustration and lore that belong to a place by stable room key, space or directed entrance",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/place_book.gd:register",
+   "record": "data/places/places.json places[]",
+   "readers": [
+    "src/runtime/app/zone_controller.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/zone_card.gd",
+    "src/runtime/render/model_preload.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_place_book.py",
+    "tests/place_card_smoke.gd"
+   ],
+   "drawn_check": "tests/place_card_smoke.gd opens the place card from the current room and checks entrance selection",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "model.preload_list",
-   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room and place pictures (data/places/room_art.json and data/places/places.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_preload.gd:listed",
-   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/places/places.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
    "readers": [
     "src/runtime/app/startup_watch.gd"
    ],
@@ -20908,7 +21011,7 @@
   },
   {
    "id": "props.hung_on_rock",
-   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way",
+   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way; what stands on a piece it moves goes with it",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/hung_on_rock.gd:HungOnRock",
    "record": "",
@@ -20928,13 +21031,13 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and stands in another frame or beside this one, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not beside it keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and stands in another frame, or in this one with no room under rock or roof drawn across the opening (up: over this one), and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way keeps its own sky, unless a room stands beside that way or MapRoomView.closed_behind() says rock, dark or a higher room closes it (the dark stands behind every other opening with nobody drawn across, kit wall or cave shell); so does a room from which the open shaft of a drop is in sight (drop_in_sight()); at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, a door on it shows that only while MUME says it is open, and a door in the rock (WayInlayLook) stands no dark behind its leaves",
    "stage": "game runtime",
    "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
    "record": "",
    "readers": [
     "src/runtime/render/map_lighting.gd:ways_outdoors",
-    "src/runtime/rooms/map_room_view.gd:dark_behind"
+    "src/runtime/rooms/map_room_view.gd:looks_out"
    ],
    "mirrors": [],
    "forbid": [],
@@ -20944,44 +21047,6 @@
    ],
    "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
    "ticket": "FIX.1909",
-   "state": "settled"
-  },
-  {
-   "id": "room.daylight",
-   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), never in a DARK room",
-   "stage": "game runtime",
-   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
-   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
-   "readers": [
-    "tools/readings_light.py"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/lighting_smoke.gd",
-    "tests/test_readings_light.py"
-   ],
-   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
-   "ticket": "FIX.1929",
-   "state": "settled"
-  },
-  {
-   "id": "kit.stands_on",
-   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
-   "stage": "3 bake Python",
-   "owner": "bake/side_pieces/side_kits.py:stands_on",
-   "record": "data/world/side_pieces.bin",
-   "readers": [
-    "bake/side_pieces/side_kits.py:modules",
-    "bake/side_pieces/side_kits.py:lay_posts"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_side_kits.py"
-   ],
-   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
-   "ticket": "FIX.1920",
    "state": "settled"
   },
   {
@@ -21077,6 +21142,26 @@
    ],
    "drawn_check": "tests/containers_smoke.gd spawned_checks()",
    "ticket": "FIX.1967",
+   "state": "settled"
+  },
+  {
+   "id": "players.whois_card",
+   "sees": "what a whois says of a player as a card: name and title, level and race, last seen, age, build, fellowship, resets, and every other line as written; the plain reply where MMapper sends no fields (FEAT.801)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/whois_card.gd:read",
+   "record": "",
+   "readers": [
+    "src/runtime/session/skill_intel_state.gd",
+    "src/runtime/hud/people_page.gd",
+    "src/runtime/hud/skill_intel_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/info_window_smoke.gd"
+   ],
+   "drawn_check": "tests/info_window_smoke.gd (the card's drawn text under the list and on the Whois tab, before and after the plain lines)",
+   "ticket": "FEAT.801",
    "state": "settled"
   },
   {
@@ -21228,6 +21313,57 @@
    "drawn_check": "tests/test_city_fillers.py (the laid house stands inside its cell, is shown with its anchor room, and no side piece reaches into the cell)",
    "ticket": "FEAT.278",
    "state": "open"
+  },
+  {
+   "id": "cave.field_stretch",
+   "sees": "a resized cave room's rock faces and hung things follow its shell's floor and walls at the room's own size",
+   "stage": "runtime props",
+   "owner": "src/runtime/ground/cave_room_field.gd:of_room",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/face_input.gd:of_room",
+    "src/runtime/rooms/room_build.gd:begin"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CaveRoomField\\.in_shell\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "sample": [
+      "made.field = CaveRoomField.in_shell(shells, room)"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.2007"
+    }
+   ],
+   "guards": [
+    "tests/tile_store_smoke.gd",
+    "tests/face_rows_smoke.gd"
+   ],
+   "drawn_check": "tests/face_rows_smoke.gd (the prepared faces of a resized shell room are those worked out as it is built)",
+   "ticket": "FIX.2007",
+   "state": "settled"
+  },
+  {
+   "id": "street.side_ground",
+   "sees": "what ground the top of a drop wears on a city or road room's side: the side's pavement where it has one, else the room's floor",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/street_dressing.gd:side_ground",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_faces.gd:attach"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/crest_ground_smoke.gd"
+   ],
+   "drawn_check": "tests/crest_ground_smoke.gd",
+   "ticket": "FIX.2018",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
