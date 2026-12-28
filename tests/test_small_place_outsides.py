@@ -187,6 +187,11 @@ class NamedOuterHomes(unittest.TestCase):
         with mock.patch.object(outer_homes, "OPEN_HOMES", ()), self.assertRaises(ValueError):
             outer_homes.build_outer_homes(None, frozenset({outer_homes.OPERABLE_HOMES[0][0], "space:nowhere"}))
 
+    def test_a_wear_a_table_gives_a_place_is_in_its_stored_plan(self) -> None:
+        stored = json.loads(outer_homes.OUT_PATH.read_text(encoding="utf-8"))["spaces"]
+        for space, _, overrides in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES:
+            self.assertLessEqual(set(overrides.get("wear", ())), set(stored[space]["look"]["wear"]), space)
+
     def test_every_listed_place_has_a_stored_plan_and_stands_in_one_table(self) -> None:
         listed = [space for space, _, _ in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES]
         self.assertEqual(len(listed), len(set(listed)))
