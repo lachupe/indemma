@@ -49,3 +49,7 @@ Performance confirmed no overlapping zoom sweep on 2026-12-28. Existing PERF.178
 ## Note 2026-12-28
 
 Laptop 2026-12-28, probe 1ff575cbe5: no primitive change at sizes 90 and 165, no time difference beyond spread; size 40 was still loading batches, scale_mismatch not zero, for the author to judge. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, second check 98086a5de4, valid: size 40 689,014 primitives (694,069 at stats 42), size 90 no change, no time difference beyond spread. storage/topics/laptop-1228/RESULTS.md
