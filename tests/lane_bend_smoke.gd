@@ -26,7 +26,23 @@ func run() -> void:
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
 		view.free()
 	bay_clearance()
+	verge_clearance()
 	end_test()
+
+func verge_clearance() -> void:
+	for side: int in range(4):
+		var axis := side % 2
+		var units := Vector2.ONE
+		units[axis] = 0.5
+		var lane := Vector4(3.3, 3.5, 0.0, float(axis))
+		var radius := 2.0
+		var points := TreeStand.verge_points(lane, Vector2.ZERO, units, side, radius)
+		check(not points.is_empty(), "A half-width street has room for a tree on its open edge")
+		for at: Vector3 in points:
+			check(at.dot(RectIndex.side_normal(side)) > 0.0, "A verge tree stays on its specified side")
+			check(PropSlots.fits_floor(at, radius), "The trunk stays inside its room")
+			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
+		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
 
 func bay_clearance() -> void:
 	for axis: int in [0, 1]:

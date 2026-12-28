@@ -14,12 +14,28 @@ func run() -> void:
 	chosen_checks()
 	worded_checks()
 	ledge_checks()
+	landing_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func landing_checks() -> void:
+	for size: Array in [[3.2, 3.2], [2.4, 3.0]]:
+		var anchor := {"way": "winding", "size": size}
+		var hole := WayShape.hole(anchor).grow(WayShape.opening_margin())
+		var outer := hole.grow(1.2)
+		outer.size.y += 0.5
+		var area := 0.0
+		for block: AABB in WayBuilder.landing_course(outer, hole, 4.5, 0.25):
+			var slab := Rect2(block.position.x, block.position.z, block.size.x, block.size.z)
+			check(not slab.intersects(hole.grow(-0.001)), "No masonry fills the stair aperture")
+			check(is_equal_approx(block.end.y, 4.5), "All sides meet the upper tread level")
+			area += slab.get_area()
+		check(is_equal_approx(area, outer.get_area() - hole.get_area()), "The deck spans the rim all the way to the wall")
+		check(WayBuilder.landing_course(hole, outer, 4.5, 0.25).is_empty(), "An oversized aperture cannot be bridged")
 
 func ledge_checks() -> void:
 	var size := Vector2(1.8, 3.4)
