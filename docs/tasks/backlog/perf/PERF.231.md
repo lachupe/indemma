@@ -36,3 +36,7 @@ Deep check · Two launches per condition, identical build, device, route, settin
 ## Decisions and evidence
 
 [Shader implementation order](../../../plan/shader-track.md#implementation-order--2026-12-26). Performance board 36b7e34ddc42 and 95b681834b07. These are implementation instructions and baselines, not a result.
+
+## Note 2026-12-28
+
+Shader lead 2026-12-28. Additional isolated Godot 4.7.2 Mobile control at 2c4d3ebbb9. Same 82 shaders, each fresh process copies the same 116 shader files, driver disk cache off, 3 no PSO vs 3 restored 45.9 MiB. All 6 zero shader misses. Median process elapsed 66.048 vs 22.059 s, CPU 92.852 vs 19.020 s. Existing savings, not comparable to the complete laptop or old-cache-growth experiment. storage/perf/cache-cave-1228/results.md
