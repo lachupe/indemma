@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "Compare both ends of Marble Staircase 18058 and Fortune\u2019s Delving 44 with the ordinary utility stair 51 to 52"}
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect both landings"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/blue-marble-28"
+worktree: "mume3d-blue-marble-28"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-blue-marble-28", "branch": "fix/blue-marble-28", "started": "2026-12-28T19:50:31Z"}
 ---
 
 # FIX.2217 — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing
