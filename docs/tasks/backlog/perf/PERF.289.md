@@ -43,3 +43,7 @@ Local branch perf/web-drain-1227 at 4008e00323. Static inspection only. Executio
 - remaining: The timings the acceptance asks for
 - source: <storage>/topics/performance-split-1227/review-small-four.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Rented machine comparison, 28 December
+
+Joining the final unused cave web group took 0.117 ms median across eleven jobs, 2.655 ms worst. All joined. No allocator warning in the rented measurements or combined gate props_smoke. Reproduce the original startup shutdown separately. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
