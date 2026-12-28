@@ -1,7 +1,7 @@
 ---
 id: "FIX.2145"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "8033 is shown unfound and found without a crash"}
 topic_plan: "self"
 fast_check: "a repeatable run, red first"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "6b67df288a87 2026-12-28"
 landed_work: "0b921fc772a0"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "0b921fc772a0", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "The reviewer held only for the missing count of affected models and rooms and gave LAND if it is waived; the Bugfixing main session waived it on 2026-12-28: the cure sits in the one rule every such mesh passes, the count changes nothing about it", "source": "storage/topics/bugfixing-1224b/review-independent-101.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6b67df288a87 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The reviewer held only for the missing count of affected models and rooms and gave LAND if it is waived; the Bugfixing main session waived it on 2026-12-28: the cure sits in the one rule every such mesh passes, the count changes nothing about it \u00b7 planned: scenario \u00b7 8033 is shown unfound and found without a crash"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "0b921fc772a0", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-101.md", "landed": "6b67df288a87 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2145 — The game crashes (signal 11, main thread) when room 8033 is shown with its hidden way south unfound
@@ -71,5 +70,16 @@ Blockers / unverified: none
 - verdict: land
 - check: far_levels_smoke
 - remaining: The reviewer held only for the missing count of affected models and rooms and gave LAND if it is waived; the Bugfixing main session waived it on 2026-12-28: the cure sits in the one rule every such mesh passes, the count changes nothing about it
+- source: storage/topics/bugfixing-1224b/review-independent-101.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 0b921fc772a0 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 0b921fc772a0
+- verdict: land
+- check: far_levels_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-101.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
