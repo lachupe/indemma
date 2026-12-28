@@ -28,6 +28,8 @@ HILL = (-0.4, 0.0)
 HILL_REACH = (7.0, 2.6, 3.5, 2.2)
 HILL_TALL = 2.3
 TERRACE = 0.42
+FLARE = 0.45
+LEAN = 0.6
 BANK = 0.13
 FIRST_CELL = (159.0, -56.0)
 PER_CELL = 2.0
@@ -67,22 +69,23 @@ def bed(cx: float, cy: float) -> tuple[float, float]:
 
 ENTRANCE, FOOT, FORGE, ROW_NEAR, ROW_MIDDLE, ROW_FAR = bed(159, -59), bed(159, -58), bed(160, -58), bed(158, -58), bed(157, -58), bed(156, -58)
 GRANGE, GAMGEE_GARDEN, TWOFOOT_GARDEN = bed(158, -59), bed(156, -57), bed(157, -57)
-BEND, EAST_BEND, EAST_ROAD, OVERHILL_EAST, OVERHILL = bed(159, -57), bed(160, -57), bed(160, -56), bed(160, -55), bed(159, -55)
+EAST_ROAD, OVERHILL_EAST, OVERHILL = bed(160, -56), bed(160, -55), bed(159, -55)
 PURPLE, PEN, GREEN_HOME, DESERTED, SOCIETY, SUMMIT = bed(161, -57), bed(161, -56), bed(161, -55), bed(158, -55), bed(160.5, -54), bed(159, -56)
+CREST_TURN = (0.5, -2.4)
 
 SOUTH_EDGE, NORTH_EDGE = (ENTRANCE[0], HALF), (OVERHILL[0], -HALF)
 LANES = {
-    "road": ([SOUTH_EDGE, ENTRANCE, FOOT, (0.05, 3.0), BEND, (1.3, 1.85), EAST_BEND, (2.15, 1.0), EAST_ROAD, (2.1, -1.1), OVERHILL_EAST,
-              (1.0, -2.1), OVERHILL, (-0.1, -4.6), NORTH_EDGE], 0.62),
+    "road": ([SOUTH_EDGE, ENTRANCE, FOOT, (0.02, 3.1), (0.35, 2.4), (0.95, 2.02), (1.6, 1.72), (2.0, 1.1), EAST_ROAD, (2.1, -1.1),
+              (1.8, -1.8), (1.15, -2.1), CREST_TURN, (0.08, -3.0), (-0.1, -3.9), (-0.1, -4.6), NORTH_EDGE], 0.62),
     "bagshot": ([FOOT, ROW_NEAR, (-3.1, 4.12), ROW_MIDDLE, (-5.0, 3.9), ROW_FAR], 0.42),
     "forge": ([FOOT, (1.3, 4.05), (FORGE[0] - 0.2, FORGE[1])], 0.36),
     "grange": ([(0.0, 5.6), (-0.6, 5.95), (GRANGE[0] + 0.75, GRANGE[1])], 0.3),
     "twofoot": ([ROW_MIDDLE, (-3.95, 3.0), (TWOFOOT_GARDEN[0], 2.35)], 0.22),
     "gamgee": ([ROW_FAR, (-5.95, 3.0), (GAMGEE_GARDEN[0], 2.35)], 0.22),
-    "west": ([OVERHILL, (-0.8, -2.15), (DESERTED[0] + 0.55, DESERTED[1])], 0.3),
+    "west": ([CREST_TURN, (-0.8, -2.15), (DESERTED[0] + 0.55, DESERTED[1])], 0.3),
     "east": ([OVERHILL_EAST, (2.8, -2.05), (GREEN_HOME[0] - 0.55, GREEN_HOME[1])], 0.3),
     "society": ([OVERHILL_EAST, (2.3, -2.8), (SOCIETY[0], SOCIETY[1] + 0.3)], 0.3),
-    "summit": ([OVERHILL, (0.35, -1.35), (-0.25, -0.75), SUMMIT], 0.26),
+    "summit": ([CREST_TURN, (0.35, -1.35), (-0.25, -0.75), SUMMIT], 0.26),
 }
 
 HOMES = (
@@ -227,10 +230,12 @@ class Front:
     def __init__(self, at: tuple, facing: tuple) -> None:
         self.out = np.array([facing[0], 0.0, facing[1]])
         self.side = np.array([facing[1], 0.0, -facing[0]])
-        self.foot = np.array([at[0], height(at[0] + facing[0] * 0.12, at[1] + facing[1] * 0.12), at[1]])
+        sill = max(height(at[0] + facing[1] * across, at[1] - facing[0] * across) for across in (-0.27, 0.0, 0.27))
+        self.foot = np.array([at[0], sill, at[1]])
+        self.lean = LEAN * abs(facing[0])
 
     def at(self, across: float, up: float, ahead: float) -> np.ndarray:
-        return self.foot + self.side * across + np.array([0.0, up, 0.0]) + self.out * ahead
+        return self.foot + self.side * across + np.array([0.0, up, 0.0]) + self.out * (ahead - self.lean * max(up, 0.0))
 
     def disc(self, builder, across: float, up: float, radius: float, ahead: float, colour: np.ndarray, sides: int) -> None:
         ring = [self.at(across + radius * math.cos(math.tau * k / sides), up + radius * math.sin(math.tau * k / sides), ahead) for k in range(sides)]
@@ -243,30 +248,42 @@ class Front:
         face(builder, [self.at(across + c[0], up + c[1], ahead) for c in corners], colour, self.out)
 
 
+def inside(point: np.ndarray) -> np.ndarray:
+    point[0], point[2] = (min(HALF - 0.15, max(0.15 - HALF, float(point[axis]))) for axis in (0, 2))
+    return point
+
+
 def mound(builder, front: Front, wide: float, high: float, deep: float, tone: np.ndarray, level: int, rng: random.Random, patches: bool = False) -> None:
     sides = (10, 6, 3)[level]
-    rings = (((0.0, 1.12, 1.12), (0.22, 1.34, 1.14), (0.65, 1.55, 0.92), (1.05, 1.6, 0.56), (1.45, 1.45, 0.14)),
-             ((0.0, 1.12, 1.12), (0.45, 1.5, 1.05), (1.45, 1.45, 0.14)),
-             ((0.0, 1.12, 1.12), (1.2, 1.4, 0.2)))[level]
+    rings = (((0.0, 1.12, 1.12), (0.22, 1.32, 1.12), (0.65, 1.5, 0.9), (1.05, 1.52, 0.56), (1.45, 1.4, 0.24), (1.85, 1.15, 0.0)),
+             ((0.0, 1.12, 1.12), (0.65, 1.5, 0.9), (1.85, 1.15, 0.0)),
+             ((0.0, 1.12, 1.12), (1.75, 1.2, 0.0)))[level]
     held = []
     for back, broad, tall in rings:
         ring = []
         for k in range(sides + 1):
             turn = math.pi * k / sides
-            point = front.at(math.cos(turn) * wide / 2 * broad, math.sin(turn) * high * tall, -back * deep)
-            if k in (0, sides):
-                point[1] = min(point[1], height(float(point[0]), float(point[2]))) - 0.08
+            flare = 1.0 + FLARE * (1.0 - math.sin(turn)) ** 2 * smooth(back / 0.25)
+            point = inside(front.at(math.cos(turn) * wide / 2 * broad * flare, math.sin(turn) * high * tall, -back * deep))
+            foot = height(float(point[0]), float(point[2]))
+            if tall == 0.0:
+                point[1] = foot - 0.05
+            elif k in (0, sides):
+                point[1] = min(point[1], foot) - 0.08
             ring.append(point)
         held.append(ring)
     heart = front.at(0.0, 0.0, -deep * 0.6)
+
+    def turf() -> np.ndarray:
+        if patches and rng.random() < 0.3:
+            return EARTH * rng.uniform(0.9, 1.1)
+        return tone * rng.uniform(0.95, 1.05)
+
     for a, b in pairwise(held):
         for k in range(sides):
-            shade = tone * rng.uniform(0.95, 1.05)
-            if patches and rng.random() < 0.3:
-                shade = EARTH * rng.uniform(0.9, 1.1)
+            shade = turf()
             for tri in ((a[k], a[k + 1], b[k + 1]), (a[k], b[k + 1], b[k])):
                 face(builder, list(tri), shade, sum(tri) / 3 - heart)
-    face(builder, held[-1], tone * 0.94, -front.out)
 
 
 def smial(builder, row: tuple, level: int) -> None:
@@ -276,10 +293,12 @@ def smial(builder, row: tuple, level: int) -> None:
     worn = kind == "worn"
     mound(builder, front, wide, high, deep, TURF_LIGHT if worn else TURF, level, rng, worn)
     sides = (12, 6, 3)[level]
-    wall = [front.at(math.cos(math.pi * k / sides) * wide / 2, math.sin(math.pi * k / sides) * high - (0.12 if k in (0, sides) else 0.0), 0.012) for k in range(sides + 1)]
+    wall = [front.at(math.cos(math.pi * k / sides) * wide / 2, math.sin(math.pi * k / sides) * high, 0.012) for k in range(sides + 1)]
     plaster = PLASTER * (0.78 if worn else 1.0)
     face(builder, wall, plaster, front.out)
-    rim = [front.at(math.cos(math.pi * k / sides) * wide / 2 * 1.12, math.sin(math.pi * k / sides) * high * 1.12 - (0.25 if k in (0, sides) else 0.0), 0.07) for k in range(sides + 1)]
+    rim = [front.at(math.cos(math.pi * k / sides) * wide / 2 * 1.12, math.sin(math.pi * k / sides) * high * 1.12, 0.07) for k in range(sides + 1)]
+    for point in (wall[0], wall[-1], rim[0], rim[-1]):
+        point[1] = min(point[1], height(float(point[0]), float(point[2]))) - 0.08
     for k in range(sides):
         face(builder, [wall[k], rim[k], rim[k + 1], wall[k + 1]], TURF_LIGHT * 0.92, front.out)
     radius = min(high * 0.34, 0.27)
@@ -316,6 +335,21 @@ def smial(builder, row: tuple, level: int) -> None:
                         plaster * 0.72, rng.uniform(-0.6, 0.6))
 
 
+def south_window(builder, x: float, z: float, up: float, wide: float, tall: float, pane: np.ndarray, level: int) -> None:
+    def sheet(across: float, high: float, ahead: float, tone: np.ndarray, side: float = 0.0, lift: float = 0.0) -> None:
+        corners = [(x + side + u * across / 2, up + lift + v * high / 2, z + ahead) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        face(builder, corners, tone, (0, 0, 1))
+
+    if level:
+        sheet(wide, tall, 0.012, pane)
+        return
+    sheet(wide + 0.07, tall + 0.07, 0.01, ROOF_WOOD * 0.8)
+    sheet(wide, tall, 0.018, pane)
+    sheet(0.025, tall, 0.026, ROOF_WOOD * 0.8)
+    sheet(wide, 0.025, 0.028, ROOF_WOOD * 0.8)
+    sheet(wide + 0.11, 0.045, 0.03, PLASTER * 0.85, lift=-tall / 2 - 0.045)
+
+
 def forge(builder, level: int) -> None:
     x0, z0, x1, z1 = FORGE_HOUSE
     eave, ridge, mid = 0.85, 1.35, (z0 + z1) / 2
@@ -326,6 +360,8 @@ def forge(builder, level: int) -> None:
         face(builder, [(x, eave, z0), (x, eave, z1), (x, ridge, mid)], STONE * 0.94, (way, 0, 0))
     if level == 2:
         return
+    for across in (0.28, 0.72):
+        south_window(builder, x0 + (x1 - x0) * across, z1, 0.45, 0.3, 0.3, FIRE * 0.72, level)
     box(builder, x1 - 0.42, 0.8, mid - 0.2, x1 - 0.1, 1.85, mid + 0.14, STONE * 0.82, DARK)
     face(builder, [(x0 - 0.012, 0.0, mid - 0.25), (x0 - 0.012, 0.0, mid + 0.25), (x0 - 0.012, 0.6, mid + 0.25), (x0 - 0.012, 0.6, mid - 0.25)], DARK, (-1, 0, 0))
     face(builder, [(x0 - 0.02, 0.06, mid - 0.16), (x0 - 0.02, 0.06, mid + 0.06), (x0 - 0.02, 0.28, mid - 0.04)], FIRE, (-1, 0, 0))
@@ -347,6 +383,10 @@ def grange(builder, level: int) -> None:
     corners = [(x0 - 0.07, eave, z0 - 0.07), (x1 + 0.07, eave, z0 - 0.07), (x1 + 0.07, eave, z1 + 0.07), (x0 - 0.07, eave, z1 + 0.07)]
     for k, (a, b) in enumerate(pairwise([*corners, corners[0]])):
         face(builder, [a, b, apex], ROOF_WOOD * (0.9 + 0.06 * k), (np.add(a, b) / 2 - np.array(apex)) + np.array([0, 1.0, 0]))
+    if level == 2:
+        return
+    for across in (0.28, 0.72):
+        south_window(builder, x0 + (x1 - x0) * across, z1, 0.56, 0.24, 0.32, GLASS, level)
     if level:
         return
     for k in range(7):
