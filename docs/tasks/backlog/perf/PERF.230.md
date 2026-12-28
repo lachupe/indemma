@@ -42,3 +42,7 @@ Deep check · Match initial caches, room and tile settings on repeated Mobile st
 ## Note 2026-12-28
 
 Current Intel Mobile matched repeat on ed06893ce5 in storage/topics/laptop-1228/run-0306/warm_rounds/godot.log: 487.4 MiB read, 0 shader cache misses, 448 cases after 127 shared, 1726 device-wide pipeline requests. 125.9 s after the view, 26.2 s paused, marker 0.5 s, quiet 3.4 s. PERF.295 saves one intermediate tick at matched grouping, 105 to 110 ticks in these three traces. Full timed paired startup after this patch remains open.
+
+## Note 2026-12-28
+
+PERF.299 on f3fd6bb4b2 has controller handoff 8f8fc72e7e34. On a copied cache with zero shader misses, skipping warm replay moved 1,140 surface plus 443 specialization requests to first use on Mobile, 1,224 plus 970 on Forward+. Matched 575-case synthetic route on RTX 5070 Ti. Keep unique draws. Device-wide tail delta 1,726 in all three Intel Mobile runs includes 133–141 requests before the first mesh bind. 14 Mobile specializations after the controlled first replay in both continuous and on-demand arms remain to attribute. Still needs the full room, frame and tile timeline. See storage/perf/replay-1228/results.md.
