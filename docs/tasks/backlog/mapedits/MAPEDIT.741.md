@@ -153,3 +153,7 @@ The floor opening above the stair is MAPEDIT.1578. West (5424|5425): 2f210c9942,
 ## Pictures after the bake, 2026-12-28
 
 West: stair 5425 to 5424 goes through an open wall, good. East (secret, 5424 up): a tall boulder stands right before the door frame and hides the leaf, another sits over the lintel into the ceiling. Not met. stairW, stair5424, stair5424e. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
+
+## Note 2026-12-28
+
+The boulder in front of the secret door was its leaf: the name stonestair was read as rock. Fixed on fix/slab-and-stairdoor-1228 @ b9995f74a5: a stone leaf like stonedoor. gate PASSED b9995f74a5 (fix-slab-and-stairdoor-1228-1228-114653-2602470); handed over for the 13:00 bake 12-28. NOT seen yet: after the bake take 5424 east unfound and found. The same leaf at 5426 west leaves two black corners beside its round top in a square opening; check 5424 for it.
