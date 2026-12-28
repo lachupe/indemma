@@ -266,3 +266,9 @@ func check_capacity() -> void:
 	var manual: String = text()
 	StartPick.refine_preview(fast, mark, path, rules)
 	check(text() == manual, "a manual change survives an updated heap reading")
+
+	fresh()
+	StartPick.settle("auto", launch, path, rules, verdicts)
+	var integrated: Dictionary = StartPick.machine("Intel UHD", "integrated", 16 * GB, "Linux", 0, 8)
+	StartPick.refine_preview(integrated, mark, path, rules)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "laptop", "a different integrated GPU in the game can lower the launcher's untouched pick")

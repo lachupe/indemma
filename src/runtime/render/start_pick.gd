@@ -160,16 +160,21 @@ static func player_made(method_picked: String, path: String = RendererChoice.CFG
 
 
 static func refine_preview(seen: Dictionary, preview: String, path: String, rules: Dictionary) -> void:
-	if preview.is_empty() or TypedRead.int_of(seen, "vram_mb") <= 0 or str(GraphicsSettings.stored(KEY, "", path)) != preview:
+	if preview.is_empty() or str(seen.get("kind", "")).is_empty() or str(GraphicsSettings.stored(KEY, "", path)) != preview:
 		return
-	var before: Dictionary = seen.duplicate()
-	before["kind"] = ""
-	before["vram_mb"] = 0
-	var old: Dictionary = pick(before, rules)
+	var old: Dictionary = rules.get("otherwise", {})
+	var listed: Array = rules.get("rules", [])
+	for candidate: Variant in listed:
+		if candidate is Dictionary and (candidate as Dictionary).get("id", "") == preview:
+			old = candidate
+			break
 	var found: Dictionary = pick(seen, rules)
-	if old["row"] != preview or found["row"] == preview or found["preset"] == "":
+	if not names_settings(old) or old["id"] != preview or found["row"] == preview or found["preset"] == "":
 		return
-	if GraphicsSettings.PRESETS.keys().find(found["preset"]) > GraphicsSettings.PRESETS.keys().find(old["preset"]):
+	var presets: Array = GraphicsSettings.PRESETS.keys()
+	if presets.find(found["preset"]) > presets.find(old["preset"]):
+		return
+	if found["preset"] == old["preset"] and old["renderer"] == "mobile" and found["renderer"] != "mobile":
 		return
 	if RendererChoice.configured_in(path) != old["renderer"] or GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) != old["preset"]:
 		return
