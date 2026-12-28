@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the login window at the name and password step shows whole letters"}
+topic_plan: "self"
+fast_check: "login_dialog_smoke"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2194 — Login window: the words 'Account or character name' are cut off at the top
