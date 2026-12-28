@@ -7,22 +7,20 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2178 — Cream pillars and thin slabs stand on the street before a house (3895 south)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-28 in the pictures of FIX.2083; no words of the user.
+Outcome: nothing of a room's own inside dressing stands outside its house.
+Lead (inferred, not proven): TerrainDressing.colonnade() of room 3917 drawn outside its house. Pictures: storage/rented/results/probe-2083-look-1228-1228-131215-3815264.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 3895 south shows no pillars or slabs on the street before the house, in a picture before and after.
+- The node that draws them is named by a probe, and the same case is counted over the map and cured by a rule, not by rooms.
 
 ## Validation
 
