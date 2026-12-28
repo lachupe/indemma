@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "no daylight along the wall tops of 2482 east"}
+topic_plan: "self"
+fast_check: "room_skirt_runs_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2184 — Slivers of daylight show along the top of the wall once the hidden way is found (2482 east)
