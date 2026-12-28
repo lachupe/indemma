@@ -10,12 +10,13 @@ verification: {"measurement": "Same-camera before and after counts and GPU times
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "distance_dial_smoke"
 deep_check: "Compare Shire scene primitives and pictures at fixed zooms"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
 stage: "in-progress"
 branch: "probe/zoom-1228"
 worktree: "mume3d-zoom-1228"
 stage_note: "Probe only. User requested nonlinear zoom study, 2026-12-28."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-zoom-1228", "branch": "probe/zoom-1228", "started": "2026-12-28T01:47:38Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
+review: {"reviewer": "motionreview", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "98197c0461c6", "verdict": "hold", "check": ["dressing_rows_smoke", "distance_dial_smoke"], "measured": "Shire 1882 Full at size 40, 3009762 to 2894677 primitives. Laptop 694069 to 689014. No reliable frame-time win.", "remaining": "Lower crown pops early 078 to 079. Need closer match of silhouette during transitions.", "source": "<storage>/trees794/zoom/scale2.md", "holders": ["motionreview"], "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # PERF.297 — Shire zoom sweep and scale-aware detail for small plant batches
@@ -57,3 +58,17 @@ Laptop 2026-12-28, second check 98086a5de4, valid: size 40 689,014 primitives (6
 ## Note 2026-12-28
 
 Withhold perf/plant-scale-1228 at 98197c0461 despite gate 7/7 plus 12 Python. 101/101 measured Shire pairs gave 1.10–3.95% fewer primitives but a crown near the wheat switches early on 078 to 079. Isolate responsible batch. Prior global curve already logarithmic, additional smoothstep did not earn its cost. See storage/trees794/zoom/motion.html.
+
+## Independent review 2026-12-28 · 98197c0461c6 · motionreview
+
+- reviewer: motionreview
+- model: gpt-6-luna
+- day: 2026-12-28
+- sha: 98197c0461c6
+- verdict: hold
+- check: dressing_rows_smoke, distance_dial_smoke
+- measured: Shire 1882 Full at size 40, 3009762 to 2894677 primitives. Laptop 694069 to 689014. No reliable frame-time win.
+- remaining: Lower crown pops early 078 to 079. Need closer match of silhouette during transitions.
+- source: <storage>/trees794/zoom/scale2.md
+- holders: motionreview
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
