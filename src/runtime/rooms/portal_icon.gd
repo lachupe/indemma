@@ -213,12 +213,19 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
 	var door: Array[Vector3] = front_door(self, extent)
-	glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
+	var lit: bool = lit_at_way(record)
+	if lit:
+		glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
 	if not model_path.is_empty():
-		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
+		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record, lit)
 		if panes != null:
 			glows.append(panes)
 	show_glows()
+
+func lit_at_way(record: Dictionary) -> bool:
+	var catalogue: MapCatalogue = catalogue_of()
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, way_in())
+	return catalogue == null or way.is_empty() or not KnownWays.secret_of(catalogue, str(way.get("room", "")), str(way.get("dir", "")))
 
 func build_model(path: String, across: float, deep: float, tallest: float = INF) -> bool:
 	return place_model(path, across, deep, tallest, 0.0, false, "Model")
