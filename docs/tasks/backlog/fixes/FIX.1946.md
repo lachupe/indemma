@@ -3,7 +3,6 @@ id: "FIX.1946"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -13,6 +12,7 @@ review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-2
 stage: "live"
 stage_note: "Missing to close: the rest of the work: update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses); the builder's name, to know the review is independent (ticket_review.py attribute FIX.1946 --session=NAME)"
 implementers: ["Online game performance"]
+track: "Bugfixing"
 ---
 
 # FIX.1946 — Position sync: wrong terrain or an id the map lacks loses the player
