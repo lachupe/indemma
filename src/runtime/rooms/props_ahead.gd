@@ -15,7 +15,7 @@ var house_usec: int = 0
 var _wanted: Dictionary[String, Array] = {}
 var _to_make: Array = []
 var instances: int = 0
-var _kinds_seen: Dictionary[String, bool] = {}
+var _counts_by_kind: Dictionary[String, LookCounts] = {}
 var _models: Dictionary[String, bool] = {}
 var _arched: Dictionary[String, bool] = {}
 var _to_model: PackedStringArray = []
@@ -175,6 +175,7 @@ func wanted() -> int:
 	return _wanted.size()
 
 func gather() -> void:
+	_counts_by_kind.clear()
 	for look: String in SignKit.warning_looks():
 		_wanted["warning|" + look] = ["warning", look, 0, ""]
 	for key: String in _wanted:
@@ -183,22 +184,33 @@ func gather() -> void:
 	_to_model = PackedStringArray(_models.keys())
 	_to_house = _houses.values()
 
+class LookCounts:
+	var pieces: Dictionary[String, int] = {}
+
 func want(kind: String, spec: Dictionary, looks: Array[String]) -> void:
-	if not _kinds_seen.has(kind):
-		_kinds_seen[kind] = true
+	var by_look: LookCounts = _counts_by_kind.get(kind)
+	if by_look == null:
+		by_look = LookCounts.new()
+		_counts_by_kind[kind] = by_look
 		_name_models(spec)
 		if kind == TreeWords.KIND:
 			_name_models(NamedTrees.pieces_wanted())
-	for look: String in TypedRead.dict_of(spec.get("appearances", {})):
-		if not look in looks:
-			looks.append(look)
+		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
+			if not look in looks:
+				looks.append(look)
 	for look: String in looks:
-		var models: Dictionary[String, String] = procedural_models(spec, look)
-		for made: String in models:
-			instances += int(look == looks[0])
-			var key: String = "%s|%s" % [made, look]
-			if not _wanted.has(key):
-				_wanted[key] = [made, look, 0, models[made]]
+		if not by_look.pieces.has(look):
+			by_look.pieces[look] = _queue_look(spec, look)
+		if look == looks[0]:
+			instances += by_look.pieces[look]
+
+func _queue_look(spec: Dictionary, look: String) -> int:
+	var models: Dictionary[String, String] = procedural_models(spec, look)
+	for made: String in models:
+		var key: String = "%s|%s" % [made, look]
+		if not _wanted.has(key):
+			_wanted[key] = [made, look, 0, models[made]]
+	return models.size()
 
 func _want_name(catalogue: MapCatalogue, id: String, name: String) -> void:
 	if _instances_by_name.has(name):

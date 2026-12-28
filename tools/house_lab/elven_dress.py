@@ -204,7 +204,8 @@ class Dress:
             if fall in self.cover.over and (fall, side) not in self.cover.short:
                 along = self.half - 0.75
                 hand = 1.0 if sum(B.SIDES[fall]) > 0 else -1.0
-                self.strut(f"strut/{side}-{fall}", side, hand * along, self.under(along + 0.1), self.cover.cell.reach(side) + self.profile.gable / 2, self.profile.verge - self.profile.gable / 2 - 0.1)
+                seat = self.said.get("verge_seat", self.profile.gable / 2)
+                self.strut(f"strut/{side}-{fall}", side, hand * along, self.under(along + 0.1), self.cover.cell.reach(side) + seat, self.profile.verge - seat - 0.1)
 
     def open_gable(self, side: str) -> None:
         said, reach, top = self.said["gable"], self.cover.cell.reach(side), self.profile.wall_top
@@ -301,6 +302,8 @@ def seen(size: tuple[float, float, float], at: tuple[float, float, float] = (0.0
 def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str, str]] = frozenset(), wearer: Wearer = Wearer()) -> list[dict]:
     if "dress" not in look:
         return B.rows_of(cover, profile, look, inner)
+    dress = look["dress"]
+    look = {**look, **{key: dress[key] for key in ("root", "stop") if key in dress}}
     deep = round(profile.eave + look["root"] - LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}

@@ -2342,6 +2342,24 @@
    "state": "settled"
   },
   {
+   "id": "door.covering",
+   "sees": "what grows on a boulder that closes a way: moss (the stone turns green) and hanging vines (ivy clumps from its brow, on every face and rolling aside with it), where the door's name or its rooms' read words name them; none named, bare stone. Before a hidden door is found nothing of it shows (MAPEDIT.1132, FIX.1351)",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:covering_of",
+   "record": "data/world/ways.json.gz#sides rows[].leaf.covering",
+   "readers": [
+    "src/runtime/rooms/way_looks/way_looks.gd:hang_boulder_leaf"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py"
+   ],
+   "drawn_check": "tests/door_leaf_fit_smoke.gd (check_vine_cover)",
+   "ticket": "MAPEDIT.1132",
+   "state": "settled"
+  },
+  {
    "id": "door.plain_leaf",
    "sees": "the real leaf model chosen for an arched kit doorway that has no fitting wall-kit leaf on every face (otherwise left plain): first a walled face's fitting kit leaf matching the door's material, else the first fitting row of data/props/wall_kits.json `plain_leaves` by cave, people and material, always gated by WayOpening.model_fits() (outline form and ASPECT_TOLERANCE); rows with no fitting model stay plain: true and rock plain leaves tint stony, not timber; hidden doors keep their cover until found (ADR 0504, FEAT.776)",
    "stage": "4 edges",
@@ -7072,6 +7090,24 @@
    "state": "settled"
   },
   {
+   "id": "corpse.body",
+   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_corpses.gd:figure",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd",
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/world/room_occupants_crowd.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/containers_smoke.gd (the corpse's node, model, place and roll after a kill, after a return and for names nobody saw die)",
+   "ticket": "FEAT.513",
+   "state": "settled"
+  },
+  {
    "id": "lying_thing.height",
    "sees": "how high a thing lying on a room's floor stands (the heap, herb patch and observed containers MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
    "stage": "game runtime",
@@ -8535,7 +8571,8 @@
     "src/runtime/hud/peeks.gd",
     "src/runtime/app/camera_controller.gd",
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/room_steps.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -8792,7 +8829,13 @@
     "src/runtime/hud/minimap.gd",
     "src/runtime/app/room_menu.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/minimap_edges.cpp",
+     "of": "src/runtime/hud/minimap.gd:room_edges",
+     "parity": "tests/minimap_source_smoke.gd"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bcatalogue\\.(room_table\\b|coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
@@ -9414,11 +9457,12 @@
    "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
    "owner": "src/runtime/bodies/entity_view.gd:move_path",
-   "record": "EntityView.motion, _gait, gait_scale; ended only by EntityView.stop_moving()",
+   "record": "EntityView.motion, strolling, _gait, gait_scale; set by move_path() and stroll(), ended only by EntityView.stop_moving()",
    "readers": [
     "src/runtime/bodies/body_actions.gd",
     "src/runtime/app/walker.gd",
-    "src/runtime/world/room_occupants.gd"
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/room_steps.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -9893,7 +9937,7 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, a wait of rounds is over (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, a wait of rounds is over (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), two rounds with fresh markers between light cold batches on hidden background Intel Mobile with readable worker clocks (ADR 0576), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
@@ -10041,11 +10085,33 @@
    "state": "settled"
   },
   {
+   "id": "place.illustrated_lore",
+   "sees": "the illustration and lore that belong to a place by stable room key, space or directed entrance",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/place_book.gd:register",
+   "record": "data/places/places.json places[]",
+   "readers": [
+    "src/runtime/app/zone_controller.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/zone_card.gd",
+    "src/runtime/render/model_preload.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_place_book.py",
+    "tests/place_card_smoke.gd"
+   ],
+   "drawn_check": "tests/place_card_smoke.gd opens the place card from the current room and checks entrance selection",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "model.preload_list",
-   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room and place pictures (data/places/room_art.json and data/places/places.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_preload.gd:listed",
-   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/places/places.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
    "readers": [
     "src/runtime/app/startup_watch.gd"
    ],
@@ -17479,6 +17545,24 @@
    "state": "settled"
   },
   {
+   "id": "hud.corner_width",
+   "sees": "how wide the lower right's rows may be: a share of the window, given up to the log and to a full-size centred row of action cells before it narrows either, never under the narrow share; it steps back to that share while the fight line and the quick buttons need the room, until both are gone",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud.gd:corner_room",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/status_corner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bottom_bars_smoke.gd"
+   ],
+   "drawn_check": "tests/bottom_bars_smoke.gd: in a 1280x720 and a 1920x1080 window the action row keeps its full-size cells on one row clear of the lower right, and the corner is wider than the narrow share; with the fight line and quick buttons filled it steps back once, no button is hidden that the narrow share would show, and it widens again when they are gone",
+   "ticket": "FEAT.812",
+   "state": "settled"
+  },
+  {
    "id": "hud.dialog_area",
    "sees": "the window area keeps the visible Avatar, Room Info, Log, bottom action controls and Stats clear; group frames stay to the right of Room Info",
    "stage": "game runtime",
@@ -20892,7 +20976,7 @@
   },
   {
    "id": "props.hung_on_rock",
-   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way",
+   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way; what stands on a piece it moves goes with it",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/hung_on_rock.gd:HungOnRock",
    "record": "",
@@ -20912,13 +20996,13 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and stands in another frame or beside this one, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not beside it keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and stands in another frame, or in this one with no room under rock or roof drawn across the opening (up: over this one), and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way keeps its own sky, unless a room stands beside that way or MapRoomView.closed_behind() says rock, dark or a higher room closes it (the dark stands behind every other opening with nobody drawn across, kit wall or cave shell); so does a room from which the open shaft of a drop is in sight (drop_in_sight()); at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, a door on it shows that only while MUME says it is open, and a door in the rock (WayInlayLook) stands no dark behind its leaves",
    "stage": "game runtime",
    "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
    "record": "",
    "readers": [
     "src/runtime/render/map_lighting.gd:ways_outdoors",
-    "src/runtime/rooms/map_room_view.gd:dark_behind"
+    "src/runtime/rooms/map_room_view.gd:looks_out"
    ],
    "mirrors": [],
    "forbid": [],
@@ -20932,7 +21016,7 @@
   },
   {
    "id": "room.daylight",
-   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), never in a DARK room",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room",
    "stage": "game runtime",
    "owner": "src/runtime/render/map_lighting.gd:own_daylight",
    "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
@@ -20947,6 +21031,25 @@
    ],
    "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
    "ticket": "FIX.1929",
+   "state": "settled"
+  },
+  {
+   "id": "room.visible_window",
+   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's glazing or a kit wall's window piece (a RoomWindows window, drawn on the outer face alone, is none, and none is drawn on a wall whose kit pieces hold windows of their own); never a window into another room, never read from the ways a player has found",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_glazing.gd:seen",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:own_daylight"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/room_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd: a house-part bay window counts and an outer-face window lights nothing",
+   "ticket": "FIX.1949",
    "state": "settled"
   },
   {
@@ -21061,6 +21164,26 @@
    ],
    "drawn_check": "tests/containers_smoke.gd spawned_checks()",
    "ticket": "FIX.1967",
+   "state": "settled"
+  },
+  {
+   "id": "players.whois_card",
+   "sees": "what a whois says of a player as a card: name and title, level and race, last seen, age, build, fellowship, resets, and every other line as written; the plain reply where MMapper sends no fields (FEAT.801)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/whois_card.gd:read",
+   "record": "",
+   "readers": [
+    "src/runtime/session/skill_intel_state.gd",
+    "src/runtime/hud/people_page.gd",
+    "src/runtime/hud/skill_intel_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/info_window_smoke.gd"
+   ],
+   "drawn_check": "tests/info_window_smoke.gd (the card's drawn text under the list and on the Whois tab, before and after the plain lines)",
+   "ticket": "FEAT.801",
    "state": "settled"
   },
   {
@@ -21212,6 +21335,57 @@
    "drawn_check": "tests/test_city_fillers.py (the laid house stands inside its cell, is shown with its anchor room, and no side piece reaches into the cell)",
    "ticket": "FEAT.278",
    "state": "open"
+  },
+  {
+   "id": "cave.field_stretch",
+   "sees": "a resized cave room's rock faces and hung things follow its shell's floor and walls at the room's own size",
+   "stage": "runtime props",
+   "owner": "src/runtime/ground/cave_room_field.gd:of_room",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/face_input.gd:of_room",
+    "src/runtime/rooms/room_build.gd:begin"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CaveRoomField\\.in_shell\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "sample": [
+      "made.field = CaveRoomField.in_shell(shells, room)"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.2007"
+    }
+   ],
+   "guards": [
+    "tests/tile_store_smoke.gd",
+    "tests/face_rows_smoke.gd"
+   ],
+   "drawn_check": "tests/face_rows_smoke.gd (the prepared faces of a resized shell room are those worked out as it is built)",
+   "ticket": "FIX.2007",
+   "state": "settled"
+  },
+  {
+   "id": "street.side_ground",
+   "sees": "what ground the top of a drop wears on a city or road room's side: the side's pavement where it has one, else the room's floor",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/street_dressing.gd:side_ground",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_faces.gd:attach"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/crest_ground_smoke.gd"
+   ],
+   "drawn_check": "tests/crest_ground_smoke.gd",
+   "ticket": "FIX.2018",
+   "state": "settled"
   },
   {
    "id": "way.leaf_surround",

@@ -9,6 +9,7 @@ var toned: bool = false
 var looked: bool = false
 var key: String = ""
 var arrays: Array = []
+var crest: Array = []
 var metas: Dictionary = {}
 var hips: Dictionary = {}
 var rocks: Array = []
@@ -19,7 +20,7 @@ func drawn() -> bool:
 
 func bytes() -> int:
 	var total: int = 0
-	for each: Variant in arrays:
+	for each: Variant in arrays + crest:
 		if each is PackedVector3Array:
 			total += (each as PackedVector3Array).size() * 12
 		elif each is PackedColorArray:
