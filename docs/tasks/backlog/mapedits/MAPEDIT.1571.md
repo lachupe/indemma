@@ -194,3 +194,7 @@ User asked for explanation of outer face above fountain. Illustrated courtyard v
 ## Note 2026-12-28
 
 User decision, 2026-12-28: “Legendhome doors should be visible only on the side where they have the exit. This door is in the cleric guild. It should not be visible from the outside. The same applies to all legendhome doors.” Apply globally by room-facing exit, keep both directions of travel.
+
+## Note 2026-12-28
+
+Verified on 887adcc7a7 retained world, rooms 8007, 8006 and 8047. Scaled bays now close over the guild threshold outside and keep its pointed timber door inside. Pictures storage/rented/results/integration-rivendell-valley-1228-1228-040536-273653/views/. New world verification outstanding.
