@@ -235,6 +235,7 @@ func out_of_what_one_stands_in() -> void:
 		through = through or not StandClear.is_free(StandClear.solids(view), app.actor.global_position)
 	check(not through and RoomOccupants.flat_distance(from_there, app.actor.global_position) > 3.0, "once out, the next one is not walked through")
 	app.input_controller.cancel_holds()
+	await let_go(KEY_D)
 	await settle(2)
 	bush.free()
 	next.free()
@@ -249,8 +250,8 @@ func the_mount_walks(steps: RoomSteps) -> void:
 	if horse == null:
 		return
 	var from: Vector3 = horse.global_position
-	await hold(KEY_W, 20)
-	check(horse.strolling and RoomOccupants.flat_distance(horse.global_position, from) > 0.2, "the horse walks")
+	await hold(KEY_W, 1)
+	check(await await_frames_until(func() -> bool: return horse.strolling and RoomOccupants.flat_distance(horse.global_position, from) > 0.2, 2.0), "the horse walks")
 	check(steps.feet().is_equal_approx(horse.global_position), "the place is the horse's")
 	press(KEY_W, false, true)
 	await settle(3)
