@@ -297,6 +297,16 @@
 			"display": "miniature",
 			"evidence": "FIX.52: A Large Foyer (1649, 37,-90) with A Cluttered Observatory (MMapper: 38,-90) straight over it and A Vaulted Chamber of Stone (MMapper: 36,-90) straight under it, a house in place as the Fishnet Inn with its Reception",
 			"front": "map:1645 south"
+		},
+		"space:musical-garden": {
+			"name": "Musical Garden",
+			"rooms": [
+				"map:101437",
+				"map:101439"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Tree Balcony (MMapper: 41,-92) straight over the Musical Garden (101437, 41,-91) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the garden is drawn unchanged",
+			"front": "map:119419 east"
 		}
 	},
 	"watch": [
