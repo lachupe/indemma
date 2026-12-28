@@ -86,3 +86,7 @@ Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass i
 ## Decisions and evidence
 
 28 Dec, judged on sheet 2000-eye-115023: more clumps (density 180) cannot be told from 80, because the view is capped at 16000 instances. Taller blades (fine_tall 0.675 to 1.215) read at once at the same clump count. Decision (Bugfixing): density stays 80, blades taller.
+
+## Decisions and evidence
+
+28 Dec: taller blades built, fix/2000-tall-grass-1228 @ 4cc0cfd533, look accepted (third column of the 2000-eye sheets), with the reviewer (122).
