@@ -1,5 +1,5 @@
 class_name Palette
-extends RefCounted
+extends RoomPalette
 
 # One place that decides what colour the world is.
 #
@@ -29,6 +29,8 @@ const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_sh
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const CANOPY_CUTOUT: StringName = &"canopy_cutout"
+const BUSH_CARDS: StringName = &"bush_cards"
+const BUSH_CARDS_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_bush_cards.gdshader")
 const LEAF_CARDS_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_leaf_cards.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
@@ -42,16 +44,6 @@ const WALL_SHADES: Array[Color] = [
 	Color(0.9, 0.9, 0.91), Color(0.955, 0.95, 0.93), Color.WHITE,
 	Color(1.04, 1.035, 1.01), Color(1.02, 1.035, 1.07),
 ]
-
-## How much of a pack's own colour survives by default. Middle-earth is not a bright place,
-## and the packs are pitched at a much sunnier kind of game.
-const SATURATION: float = 0.2
-
-## The palette ordinary country is drawn in: the Shire, Bree-land, Eriador, Dunland, the plains
-## of Rohan and the rest share it, and differ from one another in what grows there rather than
-## in what colour the world is. Only a place genuinely unlike its surroundings -- Moria,
-## Mirkwood, Lorien -- has a palette of its own (data/overlays/regions.json).
-const COUNTRY := Color("b0ac98")
 
 ## What colour natural things are, by the names the Nature Kit gives its flat materials.
 ##
@@ -152,9 +144,10 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 	if detail < 0:
 		detail = detail_of(source)
 	var base: Color = source.albedo_color if source != null else Color.WHITE
+	var bush: bool = texture != null and source.has_meta(BUSH_CARDS)
 	if texture == null and source != null and TONES.has(source.resource_name):
 		base = toned(Color(str(TONES[source.resource_name])), saturation, base.a, PlantColours.flat_kept(source.resource_name))
-	elif texture == null and source != null:
+	elif bush or (texture == null and source != null):
 		var brightness: float = base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722
 		base = Color(brightness, brightness, brightness, base.a).lerp(base, saturation)
 	var combined := Color(tint.r * base.r, tint.g * base.g, tint.b * base.b, tint.a * base.a)
@@ -167,12 +160,20 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 		normal.resource_path if normal != null else "", source.normal_scale if normal != null else 0.0,
 		rough, metal, str(source.alpha_scissor_threshold) if cut else ""]
 	var cards := cut and source.has_meta(CANOPY_CUTOUT)
-	if cards:
+	var dry: bool = bush and TypedRead.flag_of(source.get_meta(BUSH_CARDS))
+	if bush:
+		key += "|bush|%s|%s|%d" % [str(tint), dry, texture.get_instance_id()]
+	elif cards:
 		key += "|leaf_cards"
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
-	material.shader = LEAF_CARDS_SHADER if cards else CUTOUT_SHADER if cut else SHADER
+	if bush:
+		material.shader = BUSH_CARDS_SHADER
+		material.set_shader_parameter("dry_leaves", dry)
+		material.set_shader_parameter("leaf_tint", tint)
+	else:
+		material.shader = LEAF_CARDS_SHADER if cards else CUTOUT_SHADER if cut else SHADER
 	if cards:
 		material.set_shader_parameter("from_above", false)
 		material.set_shader_parameter("in_the_way", 0.0)
@@ -320,18 +321,6 @@ static func toned(tone: Color, saturation: float, alpha: float = 1.0, share: flo
 	var muted: Color = Color(brightness, brightness, brightness).lerp(tone, kept)
 	return relative(Color(muted.r, muted.g, muted.b, alpha))
 
-## The tint and saturation a room's overlay asks for.
-##
-## A room no region reaches -- a good many have no area in the map -- is drawn as ordinary
-## country: COUNTRY at the default saturation. It used to get white, which drew its rock and
-## hedges half as bright again as the same rock one room over.
-static func for_room(patch: Dictionary) -> Array:
-	var tint := COUNTRY
-	if patch.has("palette"):
-		tint = Color(str(patch["palette"]))
-	var saturation: float = clampf(TypedRead.num(patch, "saturation", SATURATION), 0.0, 1.0)
-	return [tint, saturation]
-
 ## The see-through twin of a palette material, for a wall between the camera and the room, at
 ## `opacity`: a wall's FADE_OPACITY, or less for the deck of a bridge over the character
 ## (WallFade.update_bridge()). One per material and opacity, shared.
@@ -389,7 +378,7 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
-	var whole: bool = material.shader in [HOUSE_WALL, SCAN_SHADER, LEAF_CARDS_SHADER]
+	var whole: bool = material.shader in [HOUSE_WALL, SCAN_SHADER] or _cards(material.shader)
 	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if whole else twin(material, CUT_SHADER)
 	if material.shader == SCAN_SHADER:
 		copy.shader = SCAN_CUT_SHADER
@@ -407,13 +396,13 @@ static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderM
 	return leaf_twin(material, from_above, 0.0)
 
 static func foliage(material: ShaderMaterial, closes: bool = false) -> ShaderMaterial:
-	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader in [SHADER, LEAF_CARDS_SHADER] else material
+	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader == SHADER or _cards(material.shader) else material
 
 static func leaf_twin(material: ShaderMaterial, from_above: bool, in_the_way: float) -> ShaderMaterial:
 	var key: String = "%d|%s|%.3f" % [material.get_instance_id(), from_above, in_the_way]
 	if _canopies.has(key):
 		return _canopies[key]
-	var copy: ShaderMaterial = material.duplicate() as ShaderMaterial if material.shader == LEAF_CARDS_SHADER else twin(material, CANOPY_SHADER)
+	var copy: ShaderMaterial = material.duplicate() as ShaderMaterial if _cards(material.shader) else twin(material, CANOPY_SHADER)
 	copy.set_shader_parameter("from_above", from_above)
 	copy.set_shader_parameter("in_the_way", in_the_way)
 	_canopies[key] = copy
@@ -483,14 +472,17 @@ static func opened(material: ShaderMaterial, plate_top: float) -> ShaderMaterial
 	_faded[key] = copy
 	return copy
 
+static func _cards(shader: Shader) -> bool:
+	return shader == LEAF_CARDS_SHADER or shader == BUSH_CARDS_SHADER
+
 static func is_canopy(shader: Shader) -> bool:
-	return shader in [CANOPY_SHADER, LEAF_CARDS_SHADER]
+	return shader == CANOPY_SHADER or _cards(shader)
 
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
+	return is_canopy(shader) or shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
 
 static func fade_sources() -> Array[String]:
-	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BOTH_SHADER,
+	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BUSH_CARDS_SHADER, BOTH_SHADER,
 		CUTOUT_SHADER]
 	var paths: Array[String] = []
 	for shader: Shader in shaders:

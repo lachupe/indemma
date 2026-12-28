@@ -226,6 +226,18 @@ def laid_width(file, along, mirror=False):
     return width * scale, -shift if mirror else shift
 
 
+def stone_of(p):
+    file, mirrored = p.mesh.removeprefix("kit:").removesuffix(":m"), p.mesh.endswith(":m")
+    if not p.mesh.startswith("kit:") or ":" in file:
+        return p.x, p.y, p.ar
+    left, right = stone_short(file)
+    if not left and not right:
+        return p.x, p.y, p.ar
+    scale = 2.0 * p.ar / bounds(file)[0]
+    shift = (left - right) / 2.0 * scale if mirrored else (right - left) / 2.0 * scale
+    return p.x - shift * math.cos(p.yaw), p.y - shift * math.sin(p.yaw), p.ar - (left + right) / 2.0 * scale
+
+
 def step_apart(g, courses):
     for at, laid in enumerate(courses):
         for p in laid if at % 2 else ():
@@ -977,6 +989,14 @@ def pack_height(family):
     return MODULES["%s/%s" % (wall_kits.packs()[family], WALL)][1]
 
 
+def bankless(faces):
+    """(fronted, housed) of faces {"a", "b"}, tiers()' two: whether the bank beside (a's, b's) room is no face to show the step."""
+    fronted = [bool(faces.get(k, {}).get("under_rock") or faces.get(o, {}).get("outer")) for k, o in (("a", "b"), ("b", "a"))]
+    housed = [bool(faces.get(o, {}).get("roofed") and not faces[o].get("under_rock") and not faces.get(k, {}).get("roofed"))
+              for k, o in (("a", "b"), ("b", "a"))]
+    return fronted, housed
+
+
 def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
     middles of the whole walls laid as two half walls instead (split_near()); `ceded` [(centre, half width)]: the spans of the side other keys own
@@ -993,9 +1013,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     rock = {k: f.get("family") == "natural" for k, f in faces.items()}
     built = stands_on(g.key, faces)
     two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
-    fronted = [bool(faces.get(k, {}).get("under_rock") or faces.get(o, {}).get("outer")) for k, o in (("a", "b"), ("b", "a"))]
-    housed = [bool(faces.get(o, {}).get("roofed") and not faces[o].get("under_rock") and not faces.get(k, {}).get("roofed"))
-              for k, o in (("a", "b"), ("b", "a"))]
+    fronted, housed = bankless(faces)
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)
     ahead = along_of(g, face_yaw)
@@ -1069,16 +1087,16 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             courses.append(out[slot_from:])
             solid = file_of(WALL, faces[own[1]], g.key, own[1], i, True)
             spans.append((u - along / 2.0, u + along / 2.0, out[slot_from:], solid))
-    for p in above:
-        p.held_up, p.lift = STACKED, 0.01
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         door = way_piece(P, g, rec, ground, looks, face_yaw, way, out)
         out.append(door)
-        out += closed_round(g, door, out, closing)
+        out += closed_round(g, door, out, closing, above)
     if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, out, True))
     out += returns(P, g, spans)
     step_apart(g, courses)
+    for p in above:
+        p.held_up, p.lift = STACKED, 0.01
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
@@ -1230,7 +1248,7 @@ def flanks(g, ps):
     return [[p for p in course if p.u == u] for u in nearest if u is not None]
 
 
-def closed_round(g, door, ps, closing):
+def closed_round(g, door, ps, closing, above=()):
     if not closing:
         return []
     top = max(p.z + p.h for p in closing)
@@ -1244,9 +1262,9 @@ def closed_round(g, door, ps, closing):
             part = copy.copy(p)
             part.role, part.z, part.h, part.v = door.role, round(lo, 3), hi - lo, p.v - SEAM_STEP
             part.x, part.y = g.xy(part.u, part.v)
-            if over:
+            if over or any(p is q for q in above):
                 part.lift, part.held_up = 0.01, True
-            else:
+            if not over:
                 door.held_up = True
             out.append(part)
     return out

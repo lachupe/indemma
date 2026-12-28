@@ -14,13 +14,12 @@ static func of_view(view: MapRoomView) -> RoomTone:
 	tone.saturation = view.kit_saturation
 	return tone
 
-static func of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> RoomTone:
+static func of_appearance(id: String, appearance: Array) -> RoomTone:
 	var tone := RoomTone.new()
-	var colours: Array = Palette.for_room(patch)
 	tone.id = id
-	tone.region = overlay.region_of(catalogue, id) if overlay != null else ""
-	tone.tint = colours[0]
-	tone.saturation = float(colours[1])
+	tone.region = appearance[DressingStore.Look.REGION]
+	tone.tint = appearance[DressingStore.Look.TINT]
+	tone.saturation = appearance[DressingStore.Look.SATURATION]
 	return tone
 
 static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float, region: String = "", room_id: String = "") -> ShaderMaterial:

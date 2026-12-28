@@ -101,7 +101,7 @@ func run() -> void:
 		strip = hud.top_strip.get_rect()
 		hud.layout(screen)
 		await settle(2)
-		check(is_equal_approx(hud.under_map(), map.end.y), "%s: with nothing under the minimap no room is kept for its row" % said)
+		check(is_equal_approx(hud.under_map(), hud.map_clock.get_global_rect().end.y), "%s: with only the clock under the minimap no room is kept for more" % said)
 		hud.info.art_thumb.visible = true
 		hud.layout(screen)
 		await settle(2)
@@ -110,9 +110,9 @@ func run() -> void:
 		var grid: Rect2 = hud.menu.grid_button.get_global_rect()
 		map = hud.map_corner
 		var row: Rect2 = hud.map_row.get_global_rect()
-		check(absf(picture.end.x - map.end.x) < 0.5 and absf(row.position.y - (map.end.y + Hud.MARGIN)) < 0.5 and absf(picture.position.y - row.position.y) < 0.5,
-			"%s: the place picture under the minimap's right corner: %s %s" % [said, picture, map])
-		check(map.encloses(find) and map.encloses(grid) and absf(find.get_center().x - hud.menu.menu_button.get_global_rect().get_center().x) < 0.5
+		check(absf(picture.end.x - map.end.x) < 0.5 and absf(row.position.y - (hud.map_clock.get_global_rect().end.y + Hud.MARGIN)) < 0.5 and absf(picture.position.y - row.position.y) < 0.5,
+			"%s: the place picture under the clock at the minimap's right edge: %s %s" % [said, picture, map])
+		check(map.encloses(find) and map.encloses(grid) and absf(find.get_center().x - hud.menu.menu_button.get_global_rect().get_center().x + hud.strip_reserve()) < 0.5
 			and absf(find.position.y - map.position.y) < 0.5 and grid.end.x <= find.position.x + 0.5 and not hud.map_tools.get_global_rect().intersects(hud.compass.get_global_rect()),
 			"%s: Find right below the gear with the room grid beside it, in the minimap's upper right corner, clear of the compass: %s %s %s" % [said, grid, find, map])
 		check(not row.intersects(map) and not row.intersects(hud.status_corner.words_rect()) and not row.intersects(strip),
@@ -122,8 +122,8 @@ func run() -> void:
 		check(hud.grounds.alpha_at(beside) == 0.0 and hud.grounds.alpha_at(map.get_center()) > 0.0,
 			"%s: beside the minimap there is no dark ground, over it there is" % said)
 		var time: Rect2 = hud.map_clock.get_global_rect()
-		check(hud.map_clock.is_visible_in_tree() and map.encloses(time) and (map.end - time.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
-			"%s: the clock in the minimap's lower right corner: %s in %s" % [said, time, map])
+		check(hud.map_clock.is_visible_in_tree() and not map.intersects(time) and absf(time.position.y - map.end.y - HudStyle.GAP_ROW) < 0.5,
+			"%s: the clock right under the minimap, clear of the map: %s, %s" % [said, time, map])
 		hud.info.art_thumb.visible = false
 		hud.minimap.visible = false
 		hud.layout(screen)
@@ -146,13 +146,13 @@ func run() -> void:
 	await real_strip()
 	if not failed:
 		print("PASS: one strip along the top right edge with two steady explained fields" \
-			+ ", the clock in the minimap, the room grid and Find in the minimap's upper right corner, a link mark that never drops the link by itself")
+			+ ", the clock under the minimap, the room grid and Find in the minimap's upper right corner, a link mark that never drops the link by itself")
 	end_test(1 if failed else 0)
 
 func clock_under_strip(hud: Hud) -> bool:
 	var time: Rect2 = hud.map_clock.get_global_rect()
 	return hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y \
-		and absf(time.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5
+		and absf(time.end.x - (hud.right_edge(hud.screen))) < 0.5
 
 func press_at(point: Vector2) -> void:
 	for down: bool in [true, false]:

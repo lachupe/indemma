@@ -13,13 +13,14 @@ class NativeNoise extends Logger:
 
 func run() -> void:
 	var names: PackedStringArray = [FastRooms.ENV, BandBodies.NATIVE_ENV, BandBodies.WORKERS_ENV, "INDEMMA_ROOM_DATA_CACHE",
-		BandBodies.LIBRARY_ENV]
+		BandBodies.LIBRARY_ENV, RoomOccupantsFloor.NATIVE_ENV]
 	var before: Dictionary[String, String] = {}
 	for name: String in names:
 		before[name] = OS.get_environment(name)
 		OS.unset_environment(name)
 	switches()
 	hidden()
+	clearance_fallback()
 	let_go_at_quit()
 	for name: String in names:
 		if before[name].is_empty():
@@ -58,6 +59,35 @@ func hidden() -> void:
 	check(_noise.said == 0, "no warning or error about it: %d" % _noise.said)
 	check(Engine.has_meta(FastRooms.SAID_META), "the start line was printed")
 	check(BandBodies.native() == null, "asked again, it does not try again")
+
+func clearance_fallback() -> void:
+	OS.set_environment(BandBodies.LIBRARY_ENV, "res://native/not_built_here.gdextension")
+	BandBodies.forget_native()
+	var occ := RoomOccupants.new()
+	occ.obstacles.append(Vector3(0, 0, 1))
+	occ.doors = {"west": Vector3(6, 0, 0)}
+	var points: Array[Vector3] = [Vector3.ZERO, Vector3(6, 0, 0), Vector3(3, 0, 0)]
+	var unavailable := RoomOccupantsFloor.FloorPass.new(occ, points)
+	check(not unavailable.filtered and unavailable.points == points, "unavailable library keeps script candidates")
+	BandBodies.forget_native()
+	Engine.set_meta(BandBodies.NATIVE_META, RefCounted.new())
+	var older := RoomOccupantsFloor.FloorPass.new(occ, points)
+	check(not older.filtered and older.points == points, "library without crowd filtering keeps script candidates")
+	BandBodies.forget_native()
+	OS.unset_environment(BandBodies.LIBRARY_ENV)
+	OS.set_environment(RoomOccupantsFloor.NATIVE_ENV, "0")
+	var disabled := RoomOccupantsFloor.FloorPass.new(occ, points)
+	check(not disabled.filtered and disabled.points == points, "crowd filtering can be disabled independently")
+	OS.unset_environment(RoomOccupantsFloor.NATIVE_ENV)
+	var body: Object = BandBodies.native_if_wanted()
+	if body != null and body.has_method(&"crowd_clearance"):
+		var active := RoomOccupantsFloor.FloorPass.new(occ, points)
+		check(active.filtered and active.points == [points[2]], "enabled by default on a capable library")
+	for pass_here: RoomOccupantsFloor.FloorPass in [unavailable, older, disabled]:
+		check(not RoomOccupantsFloor.clear_floor(occ, points[0], pass_here)
+			and not RoomOccupantsFloor.clear_floor(occ, points[1], pass_here)
+			and RoomOccupantsFloor.clear_floor(occ, points[2], pass_here), "fallback checks props and doors")
+	occ.free()
 
 func let_go_at_quit() -> void:
 	OS.unset_environment(BandBodies.LIBRARY_ENV)

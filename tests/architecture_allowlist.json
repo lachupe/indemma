@@ -527,7 +527,6 @@
 			"res://src/runtime/data/item_classifier.gd": 2,
 			"res://src/runtime/hud/alias_buttons.gd": 1,
 			"res://src/runtime/hud/avatar_portrait.gd": 1,
-			"res://src/runtime/hud/character_effects.gd": 1,
 			"res://src/runtime/hud/hud_icons.gd": 1,
 			"res://src/runtime/hud/info_bar.gd": 3,
 			"res://src/runtime/hud/item_tooltip.gd": 2,
@@ -572,8 +571,7 @@
 			"res://src/runtime/profile/profile_knowledge.gd": 1,
 			"res://src/runtime/profile/profile_store.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 2,
-			"res://src/runtime/session/json_store.gd": 1,
-			"res://src/runtime/session/sync_map.gd": 1
+			"res://src/runtime/session/json_store.gd": 1
 		}
 	},
 	"reasons": {
@@ -844,7 +842,6 @@
 			"res://src/runtime/data/item_classifier.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/alias_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/avatar_portrait.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/hud/character_effects.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/hud_icons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/info_bar.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/item_tooltip.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
@@ -889,8 +886,7 @@
 			"res://src/runtime/profile/profile_knowledge.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/profile/profile_store.gd": "write_json(): only where no IoQueue is installed (tests, tools); the game's go through IoQueue.replace.",
 			"res://src/runtime/render/shader_warmup.gd": "write_stamp(): the warm-up's stamps at its end and at the seal, on the loading screen; PERF.66 moves them.",
-			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
-			"res://src/runtime/session/sync_map.gd": "On a worker (SyncMap.Job runs through Workers.start), never the main thread."
+			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread."
 		}
 	},
 	"typing": {

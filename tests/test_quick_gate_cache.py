@@ -196,6 +196,47 @@ class Cache(Scratch):
         self.assertEqual(self.engine_ran(), [])
         self.assertEqual((out / "results.txt").read_text().count("CACHED"), 2)
 
+    def settings_keys(self, **settings):
+        script = """
+import os
+from pathlib import Path
+from tools.test_cache import Keys
+current = Keys(Path.cwd(), os.environ["MUME_MAP"])
+print(current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", []))
+"""
+        done = self.run_in(sys.executable, "-c", script, **settings)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        coarse, fine = done.stdout.split()
+        return coarse, fine
+
+    def test_direct_and_runner_default_room_budgets_share_both_keys(self):
+        self.env.pop("TEST_ROOM_BUDGET_GB", None)
+        direct = self.settings_keys()
+        for value in ("", "2"):
+            self.assertEqual(self.settings_keys(TEST_ROOM_BUDGET_GB=value), direct)
+        for left, right in zip(direct, self.settings_keys(TEST_ROOM_BUDGET_GB="3"), strict=True):
+            self.assertNotEqual(left, right)
+
+    def test_room_and_water_settings_change_both_keys(self):
+        before = self.settings_keys()
+        for name in ("TEST_ROOM_BUDGET_GB", "INDEMMA_ROOM_BUDGET_GB", "MUME_WATER"):
+            for left, right in zip(before, self.settings_keys(**{name: "variant"}), strict=True):
+                self.assertNotEqual(left, right, name)
+
+    def test_parallel_settings_leave_the_parent_keys_unchanged(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        def parent_key():
+            return test_cache.Keys(self.repo, str(self.tmp / "map.xml")).key("alpha_smoke")
+
+        first = parent_key()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            probes = [pool.submit(self.settings_keys, TEST_ROOM_BUDGET_GB=value) for value in ("3", "4")]
+            self.assertEqual(parent_key(), first)
+            for left, right in zip(*(probe.result() for probe in probes), strict=True):
+                self.assertNotEqual(left, right)
+        self.assertEqual(parent_key(), first)
+
     def test_keys(self):
         keys = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
         self.assertEqual(keys.key("timed_smoke"), "-")

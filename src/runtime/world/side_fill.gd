@@ -31,6 +31,7 @@ var _facts_gen: int = 0
 var _left: Array[int] = []
 var _wave: Array[int] = []
 var _wave_size: int = FIRST_WAVE
+var _distances := PackedFloat64Array()
 var _aim_frame: int = 0
 var _aim_near := Vector2.ZERO
 var _finished: Array[Vector4i] = []
@@ -48,10 +49,15 @@ var _to_make: Array[Callable] = []
 func filling() -> bool:
 	return stage == NAMING or stage == LEARNING or stage == POSING or stage == MAKING
 
+func distance_bytes() -> int:
+	return _distances.size() * 8
+
 func ready() -> bool:
 	return stage == READY
 
 func aim(frame: int, near: Vector2) -> void:
+	if near != _aim_near:
+		_distances.clear()
 	_aim_frame = frame
 	_aim_near = near
 
@@ -79,44 +85,55 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dic
 	_dial = dial
 	_looks = looks
 	_leans = leans
+	_queue_tiles()
+	aim(frame, near)
+	started_ms = Time.get_ticks_msec()
+	begin_wave()
+
+func _queue_tiles() -> void:
+	var first: Dictionary[String, int] = {}
+	var frames := PackedInt32Array()
+	frames.resize(chunks.frames.size())
+	if pieces.frames == chunks.frames:
+		for i: int in pieces.frames.size():
+			frames[i] = first.get_or_add(pieces.frames[i], i)
+	else:
+		for i: int in pieces.frames.size():
+			first.get_or_add(pieces.frames[i], i)
+		for i: int in chunks.frames.size():
+			frames[i] = first.get(chunks.frames[i], -1)
 	for key: Vector4i in chunks.where.keys():
-		var game: int = table.frames.find(chunks.frames[key.x]) if key.x < chunks.frames.size() else -1
+		if key.x < 0 or key.x >= frames.size():
+			continue
+		var game: int = frames[key.x]
 		if game < 0:
 			continue
 		_left.append(_keys.size())
 		_at[Vector4i(game, key.y, key.z, key.w)] = _keys.size()
 		_keys.append(key)
 		_games.append(Vector4i(game, key.y, key.z, key.w))
-	aim(frame, near)
-	started_ms = Time.get_ticks_msec()
-	begin_wave()
+
+func _requeue(at: int) -> void:
+	if not _distances.is_empty():
+		_distances[at] = SideDraw.centre_of(_games[at]).distance_squared_to(_aim_near)
+	_left.append(at)
 
 func again(tile: Vector4i) -> void:
 	var at: int = _at.get(tile, -1)
 	if at < 0 or stage == IDLE or stage == MISSING or at in _wave or at in _left:
 		return
-	_left.append(at)
+	_requeue(at)
 	if stage == READY:
 		begin_wave()
 
 func begin_wave() -> void:
 	if _left.is_empty():
+		_distances.clear()
 		stage = READY
 		if took_ms < 0:
 			took_ms = Time.get_ticks_msec() - started_ms
 		return
-	var frame: int = _aim_frame
-	var near: Vector2 = _aim_near
-	_left.sort_custom(func(a: int, b: int) -> bool:
-		var first: Vector4i = _games[a]
-		var second: Vector4i = _games[b]
-		if (first.x == frame) != (second.x == frame):
-			return first.x == frame
-		return SideDraw.centre_of(first).distance_squared_to(near) < SideDraw.centre_of(second).distance_squared_to(near))
-	var size: int = mini(_wave_size, _left.size())
-	_wave = _left.slice(0, size)
-	_left = _left.slice(size)
-	_wave_size = mini(_wave_size * 2, WAVE_MOST)
+	_take_wave()
 	_decoded.clear()
 	_made.clear()
 	_stale.clear()
@@ -124,6 +141,27 @@ func begin_wave() -> void:
 	_made.resize(_wave.size())
 	stage = NAMING
 	_task = FanOut.start(_name_one, _wave.size(), "SideFill.name")
+
+func _sort_tiles() -> void:
+	var frame: int = _aim_frame
+	if _distances.is_empty():
+		_distances.resize(_games.size())
+		for at: int in _left:
+			_distances[at] = SideDraw.centre_of(_games[at]).distance_squared_to(_aim_near)
+	_left.sort_custom(func(a: int, b: int) -> bool:
+		var first: Vector4i = _games[a]
+		var second: Vector4i = _games[b]
+		if (first.x == frame) != (second.x == frame):
+			return first.x == frame
+		return _distances[a] < _distances[b])
+
+func _take_wave() -> void:
+	if _left.size() > 1:
+		_sort_tiles()
+	var size: int = mini(_wave_size, _left.size())
+	_wave = _left.slice(0, size)
+	_left = _left.slice(size)
+	_wave_size = mini(_wave_size * 2, WAVE_MOST)
 
 func step(draw: SideDraw, block: bool = false) -> bool:
 	if stage == LEARNING:
@@ -172,7 +210,7 @@ func finish_wave(draw: SideDraw) -> void:
 		if _stale[at]:
 			if tries < AGAIN_MOST:
 				_posed_again[_wave[at]] = tries + 1
-				_left.append(_wave[at])
+				_requeue(_wave[at])
 				continue
 			if draw.built.has(tile):
 				continue
@@ -222,6 +260,7 @@ func reset(keep_posed: bool = false) -> void:
 		_finished.clear()
 	_keys.clear()
 	_games.clear()
+	_distances.clear()
 	_at.clear()
 	_posed_again.clear()
 	_left.clear()

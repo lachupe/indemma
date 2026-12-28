@@ -58,7 +58,7 @@ func open() -> void:
 	_settled = false
 	remember.button_pressed = false
 	if is_inside_tree():
-		WindowPlace.popup(self, Vector2i(460, 0))
+		WindowPlace.popup(self, Vector2i(460, 0), "RequestPictureDialog")
 
 func settle(choice: String) -> void:
 	if _settled:

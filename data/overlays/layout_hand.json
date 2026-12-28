@@ -976,7 +976,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:1002193": {
-			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 24, "origin": "hand", "prop": "bones"}]
+			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 9, "origin": "hand", "prop": "bones:heap"}]
 		},
 		"mume:10026491": {
 			"region": "goblin_caves"
@@ -2800,6 +2800,9 @@
 		},
 		"mume:12067283": {
 			"position": {"at": [244.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4606 one north (244,-83) to (244,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [244.0, -83.0, 0.0]}
+		},
+		"mume:12075672": {
+			"wall_kit": "bree_stone_blind"
 		},
 		"mume:12080617": {
 			"local": {"at": [31.0, -47.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -47.0, 0.0]}
@@ -5881,6 +5884,7 @@
 			"way_models": {"up": "stair_flight_weathered"}
 		},
 		"mume:15502255": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:15515798": {
@@ -6820,7 +6824,8 @@
 			"position": {"at": [403.0, -53.0, 0.0], "evidence": "Path to Angmar (7554) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -53.0, 0.0]}
 		},
 		"mume:16608327": {
-			"position": {"at": [461.0, -58.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [461.0, -62.0, 0.0]}
+			"position": {"at": [461.0, -58.25, 0.0], "evidence": "MAPEDIT.941 (the user, 2026-12-27, at Animal Pen 8343: \"Let it have a proper piece of land? or at least let it have some proper FLAT piece of land? LEt its properties stand where they belong, not hand half falling into the abyss. Add some proper fences, they keep their animals here\"): In a Valley takes the south half of its cell, as Narrow Gap 8289 east of it does, so the pen has its land. East 8289, south 8307 and west 8287 still meet it. Undo: with the 8343 line of this spec, back to the whole cell at (461, -58) (MAPEDIT.35, MAPEDIT.75). (the user, 2026-12-27 (MAPEDIT.941)) (tools/place_by_hand.py, mapedit-20261227-animal-pen-land)", "origin": "hand", "was": [461.0, -62.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.941 (the user, 2026-12-27, at Animal Pen 8343; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261227-animal-pen-land)", "origin": "hand"}
 		},
 		"mume:16611453": {
 			"position": {"at": [544.0, -74.75, 0.0], "evidence": "MAPEDIT.1065 (the user, 2026-11-18, at In a Narrow Ravine 107791: \"this and southern room, move 1n together, squeezed\"): Top of a Narrow Ravine 107790 north of it, in the strip Windswept Hills 107788 left (MAPEDIT.1066). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [544.0, -71.0, 0.0]},
@@ -7423,8 +7428,8 @@
 			"local": {"at": [27.0, -88.0, 2.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [27.0, -91.0, 1.0]}
 		},
 		"mume:2297987": {
-			"position": {"at": [461.75, -57.25, 0.0], "evidence": "MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343: \"this small room should be placed a bit more to the west or left. It is almost on the brink of falling down otherwise\"): the Animal Pen a quarter cell west (middle 462 to 461.75), its size and storey kept, so its east edge stands at 462.25, a quarter cell off the drop to Sharp Bend 8298 (463,-57), whose cell begins at 462.5. End of the Path 8344 and the hut's way in go west with it by the same quarter: the hut stands in the way of the pen alone. The gate north still opens into 8344 (MAPEDIT.91). Undo: drop this line, the 8344 line and the hut's portal line of this spec together. (the user, 2026-12-06 (MAPEDIT.1366) and 2026-12-02 (MAPEDIT.1349)) (tools/place_by_hand.py, mapedit-20261221-animal-pen)", "origin": "hand", "was": [462.0, -60.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-animal-pen)", "origin": "hand"}
+			"position": {"at": [461.75, -57.5, 0.0], "evidence": "MAPEDIT.941 (the user, 2026-12-27, at Animal Pen 8343: \"Let it have a proper piece of land? or at least let it have some proper FLAT piece of land? LEt its properties stand where they belong, not hand half falling into the abyss. Add some proper fences, they keep their animals here\"): the pen takes a whole cell, not the half squeezed in with End of the Path 8344 (MAPEDIT.91): it grows half a cell south, over the slope to Narrow Gap 8289. Its north side with the gate, its middle line and its east edge (462.25, MAPEDIT.1366) stay. Undo: drop this line and the In a Valley 8288 line of this spec, and take back the size [1.0, 0.5] at (461.75, -57.25). (the user, 2026-12-27 (MAPEDIT.941)) (tools/place_by_hand.py, mapedit-20261227-animal-pen-land)", "origin": "hand", "was": [462.0, -60.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.941 (the user, 2026-12-27, at Animal Pen 8343; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261227-animal-pen-land)", "origin": "hand"}
 		},
 		"mume:2303562": {
 			"elevation": 1.001,
@@ -7544,6 +7549,9 @@
 			"elevation": 9.2,
 			"local": {"at": [449.0, -93.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9311), its words: \"The hall continues unabated in every direction but south.\". today x 448.5 y -93.5 1x1 storey 0 floor 0; after x 448.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [449.0, -93.0, 0.0]}
 		},
+		"mume:2441006": {
+			"ways": {"down": "slope"}
+		},
 		"mume:2450212": {
 			"position": {"at": [501.0, -66.75, 0.0], "evidence": "MAPEDIT.1035 (the user, 2026-11-18, at Animal Paddock 9574: \"i think also this and souther rooms shall be squeezed togehter and placed in the room south of 9580\") and MAPEDIT.1031 (the user, 2026-11-18, at Inside Honey Village 9575: \"this room should be placed in the world, where it belongs. watch out with the diagonal way up to the west south. The west south room should be raised, probably\"): Animal Paddock 9574 in the north half of the empty cell east of Worn Path 9514 (501,-67; the cell south of Grazed Field 9581, which the user called south of 9580), over Inside Honey Village 9575 (its way south), its way east to Pasture 9583 across the side. MMapper drew the village three cells east of its ways. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [504.0, -66.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1035 (the user, 2026-11-18, at Animal Paddock 9574; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand"}
@@ -7573,7 +7581,9 @@
 			"local": {"at": [446.0, -89.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9323), its words: \"The tunnel begins a slight decline to the north.\". today x 445.5 y -89.5 1x1 storey 0 floor 0; after x 445.5 y -89.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [446.0, -89.0, 0.0]}
 		},
 		"mume:2496138": {
-			"elevation": 2.3
+			"elevation": 2.3,
+			"wall_kit": "bree_board",
+			"wall_kits_by_side": {"north": "mannish"}
 		},
 		"mume:2499087": {
 			"local": {"at": [388.0, -32.0, -2.0], "evidence": "20660 Small Rapids in the River Bruinen: 390.5, -32.5, 1x1 -> 387.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The Small Rapids west of the bridge water. \"To the east the river is calmer, and is crossed in a single span by a slender bridge\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -32.0, -2.0]},
@@ -8295,6 +8305,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:3441889": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:3442357": {
@@ -8589,6 +8600,9 @@
 		"mume:3759037": {
 			"position": {"at": [251.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): On a Plateau 4621 one north (251,-81) to (251,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [251.0, -81.0, 0.0]}
 		},
+		"mume:3760165": {
+			"ways": {"down": "slope"}
+		},
 		"mume:3760966": {
 			"position": {"at": [347.0, -168.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1276 (the user, 2026-11-28, at In the Tree 14631: \"this room should be 1w, exactly above parent room\"): In the Tree 14631 one cell west, from (348,-168) to (347,-168), a storey over A Mountain Ridge 14702 (\"You notice a tall tree on the southern edge of the ridge\"; its way up); south it meets the ledge A Very Deep Crevice 14676 (west half of (347,-169), MAPEDIT.1281). Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [348.0, -168.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
@@ -8617,8 +8631,8 @@
 		"mume:3787268": {
 			"boundaries": {"west": "none"},
 			"hand": [
-				{"evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop", "n": 12, "origin": "hand", "prop": "bones"},
-				{"evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop", "n": 12, "origin": "hand", "prop": "bones"},
+				{"amount": "many", "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. MAPEDIT.1243 (the user, 2026-11-26: \"the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?\"): many, not a count. Undo: drop this line", "origin": "hand", "prop": "bones"},
+				{"amount": "many", "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. MAPEDIT.1243 (the user, 2026-11-26: \"the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?\"): many, not a count. Undo: drop this line", "origin": "hand", "prop": "bones"},
 				{"evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop", "origin": "hand", "prop": "bones:heap"},
 				{"evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop", "n": 2, "origin": "hand", "prop": "corpse:skeleton"},
 				{"evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): armour scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop", "origin": "hand", "prop": "chest:orcish"}
@@ -12373,7 +12387,8 @@
 		},
 		"mume:8193533": {
 			"materials": {"culture": "elven", "evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): the reading's culture silvan has no wall kit, so the room wore the default timber hall; white stone walls, pale timber, plank floor over the water as its words say (direct hand edit, branch mapedit/refix-d-1224). Undo: drop this entry", "family": "worked", "floor": "planks", "how": {"culture": "stated", "floor": "stated", "roof": "desc", "walls": "stated"}, "roof": "timber", "tone": "pale", "walls": "dressed_stone"},
-			"suppress": ["column"]
+			"suppress": ["column"],
+			"hand": [{"prop": "lamp", "pieces": ["rivendell_yavanna_crystal_lamp"], "anchor": "wall", "side": "north", "along": 0.1, "off": 0.6, "up": 0.0, "facing": 0.0, "height": 1.95, "tint": "none", "evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): elven lamps and wall paintings inside; written exact (ADR 0210) on the north wall the words build (\"interlocked stones ... on the north and eastern sides\"), clear of the ways east (the white door) and west. Undo: drop this line"}, {"prop": "mural", "pieces": ["mural_sea-fresco"], "anchor": "wall", "side": "north", "along": 0.32, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): elven lamps and wall paintings inside; written exact (ADR 0210) on the north wall the words build (\"interlocked stones ... on the north and eastern sides\"), clear of the ways east (the white door) and west. Undo: drop this line"}, {"prop": "mural", "pieces": ["mural_noldor-frieze"], "anchor": "wall", "side": "north", "along": 0.68, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): elven lamps and wall paintings inside; written exact (ADR 0210) on the north wall the words build (\"interlocked stones ... on the north and eastern sides\"), clear of the ways east (the white door) and west. Undo: drop this line"}, {"prop": "lamp", "pieces": ["rivendell_yavanna_crystal_lamp"], "anchor": "wall", "side": "north", "along": 0.9, "off": 0.6, "up": 0.0, "facing": 0.0, "height": 1.95, "tint": "none", "evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): elven lamps and wall paintings inside; written exact (ADR 0210) on the north wall the words build (\"interlocked stones ... on the north and eastern sides\"), clear of the ways east (the white door) and west. Undo: drop this line"}]
 		},
 		"mume:8203996": {
 			"elevation": 2.5,
@@ -12608,7 +12623,9 @@
 		"mume:8483210": {
 			"elevation": 1.7,
 			"local": {"at": [245.0625, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 6 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -111.0, 0.0]},
-			"size": {"cells": [1.625, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.625, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"},
+			"wall_kit": "bree_house",
+			"wall_kits_by_side": {"south": "bree_stone_blind"}
 		},
 		"mume:8484482": {
 			"position": {"at": [389.0, -74.25, 0.0], "evidence": "MAPEDIT.154 (the user, 2026-10-26, of Steep-walled Shelf 7505: \"squeeze this room 1n\"): one cell north into the south half of Edge of the Moors 7032's cell (389,-74), on the cliff under 7032's edge (\"Southwards a sheer fall of many hundreds of feet\") and over the river 7065 south of it (\"halfway up a high cliff ... jumping off into the river below\"); its hidden way west to Dried-up Bend of the Bruinen 7045 now meets (was a jump of 3 cells). MMapper's storey 1 (over 7065) dropped: it is no longer over the river's cell; HS.48 keeps it under 7032. Undo: drop this line and 7032's (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [389.0, -75.0, 1.0]},
@@ -13007,7 +13024,9 @@
 		},
 		"mume:8944781": {
 			"doorway_kits": {"south": "mannish"},
-			"elevation": 0.0
+			"elevation": 0.0,
+			"wall_kit": "bree_board_blind",
+			"wall_kits_by_side": {"south": "mannish"}
 		},
 		"mume:8945618": {
 			"local": {"at": [512.75, -166.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Hidden Cache, 115605): its words: \"This is a small room, more like a closet.\". today x 512.5 y -166.5 1x1 storey 0; after x 512.5 y -166.25 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:stone-guard-house", "was": [513.0, -166.0, 0.0]},
@@ -13320,6 +13339,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:9247510": {
+			"wall_kit": "finish_drape",
 			"elevation": 0.0
 		},
 		"mume:9253225": {
@@ -13540,6 +13560,9 @@
 		"mume:9499292": {
 			"local": {"at": [324.25, -224.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"tells of great force being used in the construction\". today x 323.5 y -225.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -225.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
+		},
+		"mume:9504238": {
+			"wall_kit": "bree_stone_blind"
 		},
 		"mume:9506489": {
 			"local": {"at": [165.5, -66.5, 0.0], "space": "space:the-green-dragon", "was": [164.0, -77.0, 0.0]},
@@ -14336,6 +14359,12 @@
 			"parent": "space:the-grey-havens",
 			"portals": {"mume:8517471 south": {"own": true}},
 			"rooms": ["mm:1649", "mm:1704", "mm:17870"]
+		},
+		"space:a-large-foyer-3": {
+			"evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): a timber barn under thatch, its long axis running east from its door. Undo: drop this line (the user's words of MAPEDIT.1273) (tools/place_by_hand.py, mapedit-20261227-1273)",
+			"model": "res://assets/props/meshy-houses/Barn.glb",
+			"origin": "hand",
+			"portals": {"front": {"at": [344.5, -157.0], "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): 8 units across, 14 deep, gable and doors to 14881. Undo: drop this line", "size": [0.875, 0.5]}}
 		},
 		"space:a-large-hall": {
 			"evidence": "FEAT.92 hand fix: its rooms are space:end-of-a-corridor-halls, one instance (the user, 2026-10-23) (tools/place_by_hand.py, feat92-hand-round)",
@@ -16002,7 +16031,7 @@
 		"space:crude-shelter": {
 			"display": "instance",
 			"evidence": "MAPEDIT.639 (the user, 2026-11-13: \"should be an instance, probably. does not look like a shelter at the moment, more like a platform\"): the Crude Shelter 118148 is an instance entered east from Dense Forest 118143, not a miniature. Redo (MAPEDIT.639/640, the user, 2026-11-14: \"You placed a 2 storey building where a \\\"shelter of leaning trunks\\\" was expected\"; \"From the outside it's a usual timber house\"): its way in is the forest's way-in look (icon thicket), which a place named a shelter draws as the lean-to (LayoutPlacement.forest_variant() lean_to, PortalIcon.build_lean_to()): \"dozens of slim, downed trunks are organised in a wide circle with their tops leaning against each other and forming a primitive shelter\" (118143), no house. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)",
-			"icon": "thicket",
+			"model": "res://assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb", "icon": "thicket",
 			"origin": "hand"
 		},
 		"space:crumbling-chamber": {
@@ -20911,19 +20940,6 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
-		"space:musical-garden": {
-			"display": "miniature",
-			"evidence": "FIX.52: the Tree Balcony (MMapper: 41,-92) straight over the Musical Garden (101437, 41,-91) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the garden is drawn unchanged (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens) Drawn in its own cell at full size (footprint own), not shrunk into its anchor: the user saw the study shrunk onto the bridge north of it (2026-10-04).",
-			"family": "stack",
-			"frame": {"base": [41, -91, 0]},
-			"front": "mm:119419 east",
-			"name": "Musical Garden",
-			"number": 1374,
-			"origin": "hand",
-			"parent": "space:the-grey-havens",
-			"portals": {"mm:119419 east": {"own": true}},
-			"rooms": ["mm:101437", "mm:101439"]
-		},
 		"space:musty-tunnel": {
 			"display": "instance",
 			"evidence": "MAPEDIT.370 (the user, 2026-11-07: \"should be an instance\"): Musty Tunnel 121488 and its second room are one instance below the Rim of a Plateau. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
@@ -23366,6 +23382,17 @@
 			"origin": "hand",
 			"portals": {"mume:1621070 south": {"look": "door"}},
 			"rooms": ["mume:14542810", "mume:16513986", "mume:5116942"]
+		},
+		"space:the-vineyard-home": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1563 (the user, 2026-12-27, at Vineyard 1695: \"This room, rooms west, room south are all legendhome\"): the Vineyard, Sihir's Winery 101438 and Musical Garden 101437 west of it with the Tree Balcony 101439 up and Limp's Serene Garden 119419 further west, and Doyok's Sanctuary 101436 south of it, a legend home entered from A Dense Grove 1694 by its west way (\"there is a gate to the west\"), the only way in, drawn only as a door there, taking no cell; the rooms deeper are legendhome too (the user, 2026-10-18). Takes the Musical Garden's stack of FIX.52 with it. Undo: drop this spec and put space:musical-garden back into grey_havens.json (the user, 2026-12-27 (MAPEDIT.1563)) (tools/place_by_hand.py, havens-vineyard-home)",
+			"family": "legend",
+			"front": "mume:10514579 west",
+			"name": "Vineyard",
+			"number": 1873,
+			"origin": "hand",
+			"portals": {"mume:10514579 west": {"look": "door"}},
+			"rooms": ["mm:1695", "mm:101438", "mm:101437", "mm:101439", "mm:119419", "mm:101436"]
 		},
 		"space:the-waiting-room": {
 			"evidence": "FIX.52: the thieves' rooms off the Inner Yard are the yard's one miniature group:map:11567 on Master Road: the rules' house of them rejected (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",

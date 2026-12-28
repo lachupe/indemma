@@ -762,9 +762,12 @@ class KitWalls(unittest.TestCase):
         way.update(kind="opening", doorway={"piece": "gate", "file": "dungeonkit/gate"})
         framed = laid(table, facts)
         pieces = kit_pieces(framed)[way["key"]]
-        arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth") and p.mesh == sk.mesh_name("dungeonkit/gate")]
-        self.assertEqual(len(arch), 1, sorted({(p.role, p.mesh) for p in pieces}))
-        self.assertAlmostEqual(arch[0].z, 4.6, delta=0.1)
+        arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth")]
+        gates = [p for p in arch if p.mesh == "kit:dungeonkit/gate"]
+        self.assertEqual(len(gates), 1, sorted({(p.role, p.mesh) for p in pieces}))
+        gate = gates[0]
+        self.assertAlmostEqual(gate.z, 4.6, delta=0.1)
+        self.assertTrue(all(p is gate or p.z + p.h <= gate.z + 1e-3 or p.z >= gate.z + gate.h - sk.TIER_SINK - 1e-3 for p in arch), "the wall stands in the doorway")
         self.assertTrue([p for p in pieces if p.role == "kit_wall" and p.z <= 0.5])
 
     def test_a_higher_room_over_a_hall_reads_no_drop_to_the_hall_beside_a_room_on_its_own_floor(self):

@@ -7,8 +7,8 @@ const ROW_GAP: float = HudStyle.GAP_ROW
 const GROUP_GAP: float = HudStyle.GAP_GROUP
 const LEAST_WIDTH: float = 240.0
 const PROGRESS_HEIGHT: float = 4.0
-const PROGRESS_GAP: float = 4.0
-const XP_SHARE: float = 0.68
+const PROGRESS_GAP: float = 2.0
+const PROGRESS_ROW: float = PROGRESS_HEIGHT * 2.0 + PROGRESS_GAP
 const PURSE_COIN_PX: int = 10
 const PURSE_DOT_PAD: float = 4.0
 
@@ -34,6 +34,7 @@ var _rest_top: float = INF
 var _window_top: float = INF
 var _left: float = 0.0
 var _area := Rect2()
+var _system_right: float = INF
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -44,7 +45,6 @@ func _init() -> void:
 	xp_bar.name = "XpBar"
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	tp_bar.name = "TpBar"
-	tp_bar.ticks = 5
 	tp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	progress_row.add_child(xp_bar)
 	progress_row.add_child(tp_bar)
@@ -136,7 +136,7 @@ func refresh_purse() -> void:
 	else:
 		purse_money.set_coins(null, null, null)
 	if _area.has_area() and modes != null and figures != null and system != null and selection != null:
-		place_rows(_area)
+		place_rows(_area, _system_right)
 
 func place_selection() -> void:
 	if selection == null or not selection.visible or not _area.has_area():
@@ -144,8 +144,9 @@ func place_selection() -> void:
 	var width: float = clampf(_area.size.x, minf(LEAST_WIDTH, _area.size.x), _area.size.x)
 	set_row(selection, _area.end.x, selection.position.y, selection.wanted_width(width), selection.size.y)
 
-func place_rows(area: Rect2) -> void:
+func place_rows(area: Rect2, system_right: float = INF) -> void:
 	_area = area
+	_system_right = system_right
 	rows.size = size
 	var right: float = area.end.x
 	var width: float = clampf(area.size.x, minf(LEAST_WIDTH, area.size.x), area.size.x)
@@ -153,10 +154,11 @@ func place_rows(area: Rect2) -> void:
 	var widest: float = width
 	var system_size: Vector2 = system.get_combined_minimum_size()
 	var system_height: float = maxf(ROW, system_size.y)
-	set_row(system, right, foot - system_height, system_size.x, system_height)
+	var row_right: float = right if is_inf(system_right) else system_right
+	set_row(system, row_right, foot - system_height, system_size.x, system_height)
 	if system.visible:
 		foot = system.position.y - GROUP_GAP
-		widest = maxf(widest, system_size.x)
+		widest = maxf(widest, system_size.x - (row_right - right))
 	var modes_width: float = modes.get_combined_minimum_size().x
 	var purse_width: float = purse_money.get_combined_minimum_size().x
 	var dot_width: float = purse_dot.get_combined_minimum_size().x + PURSE_DOT_PAD * 2.0
@@ -174,14 +176,11 @@ func place_rows(area: Rect2) -> void:
 	progress_row.visible = modes.visible and figures.visible
 	if progress_row.visible:
 		var progress_width: float = maxf(bottom_width, figures_width)
-		set_row(progress_row, right, foot - ROW_GAP - PROGRESS_HEIGHT, progress_width, PROGRESS_HEIGHT)
-		var usable: float = maxf(progress_width - PROGRESS_GAP, 0.0)
-		var xp_width: float = roundf(usable * XP_SHARE)
-		var tp_width: float = maxf(usable - xp_width, 0.0)
+		set_row(progress_row, right, foot - ROW_GAP - PROGRESS_ROW, progress_width, PROGRESS_ROW)
 		xp_bar.position = Vector2.ZERO
-		xp_bar.size = Vector2(xp_width, PROGRESS_HEIGHT)
-		tp_bar.position = Vector2(xp_width + PROGRESS_GAP, 0.0)
-		tp_bar.size = Vector2(tp_width, PROGRESS_HEIGHT)
+		xp_bar.size = Vector2(progress_width, PROGRESS_HEIGHT)
+		tp_bar.position = Vector2(0.0, PROGRESS_HEIGHT + PROGRESS_GAP)
+		tp_bar.size = Vector2(progress_width, PROGRESS_HEIGHT)
 		foot = progress_row.position.y - ROW_GAP
 	elif modes.visible:
 		foot -= ROW_GAP

@@ -18,6 +18,7 @@ import landing_kind  # noqa: E402
 import records  # noqa: E402
 import status_landings
 import status_messages  # noqa: E402
+import status_packages
 import status_store  # noqa: E402
 import status_reconcile
 import status_run_records
@@ -211,8 +212,10 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
         row["assigned_track"] = board["track_map"].get(row["id"], "")
     board["unlanded"] = unlanded_at(root)
     board["landed"] = landed_of(root, status_landings.commits_to_check(board))
+    now = status_store.now()
+    compare_contents(root, board, now)
     try:
-        board["landing_kinds"] = landing_kinds(root, board)
+        board["landing_kinds"] = landing_kinds(root, board, now)
     except Exception:
         board["landing_kinds"] = {}
     try:
@@ -223,8 +226,14 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
     return board
 
 
-def handed_over(board: dict) -> set[str]:
-    names = {name for name, one in where(board, status_store.now())["places"].items() if one["state"] in TAKEN}
+def compare_contents(root, board: dict, now: datetime.datetime) -> None:
+    waiting, carriers = status_landings.commits_to_compare(board, where(board, now), now)
+    landed, contents = status_packages.read(root, waiting, carriers, status_landings.Unlanded(board).holds)
+    board.update(landed=[*board["landed"], *landed], contents=contents)
+
+
+def handed_over(board: dict, now: datetime.datetime | None = None) -> set[str]:
+    names = {name for name, one in where(board, now or status_store.now())["places"].items() if one["state"] in TAKEN}
     queued = {e["package"]: e for e in board["events"] if e["kind"] == "queue" and e.get("package")}
     for machine in board["machines"]:
         for line in machine.get("queue", []):
@@ -233,7 +242,7 @@ def handed_over(board: dict) -> set[str]:
     return names
 
 
-WHERE = ("events", "branches", "machines", "local_branches", "unlanded", "landed")
+WHERE = ("events", "branches", "machines", "local_branches", "unlanded", "landed", "contents")
 
 
 def where(board: dict, now: datetime.datetime) -> dict:
@@ -246,11 +255,13 @@ def places_of(*read) -> dict:
     return status_landings.where(board, slices(board["events"]), read[-1])
 
 
-def landing_kinds(root, board: dict) -> dict[str, dict]:
+def landing_kinds(root, board: dict, now: datetime.datetime | None = None) -> dict[str, dict]:
+    now = now or status_store.now()
     shas = {branch["name"]: branch["sha"] for branch in board["branches"]}
-    shas.update({name: one["sha"] for name, one in where(board, status_store.now())["places"].items() if one["state"] in TAKEN})
-    return {name: {**landing_kind.of_branch(Path(root), shas[name]), "sha": shas[name]}
-            for name in sorted(handed_over(board)) if name in shas}
+    places = where(board, now)["places"]
+    shas.update({name: one["sha"] for name, one in places.items() if one["state"] in TAKEN})
+    names = handed_over(board, now) | {name for name, one in places.items() if one["state"] == "assembling"}
+    return {name: {**landing_kind.of_branch(Path(root), shas[name]), "sha": shas[name]} for name in sorted(names) if name in shas}
 
 
 def named_merge(subject: str) -> tuple[str, str] | None:
@@ -1000,15 +1011,21 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                                 age_hours(now, status_store.moment(said["at"]).timestamp()) if said else late, f"queued package {line}",
                                 machine["machine"]))
             jobs[-1]["landing"] = landing_of(board, branches, now)
-    for place in where(board, now)["handed over"]:
-        ready, name = place["request"], place["branch"]
+    places = named_places(board, now)
+    for place in [*places["handed over"], *places["assembling"]]:
+        name, members, taken = place["branch"], place["members"], place["state"] == "handed over"
+        ready = place["request"] if taken else place["owner"]["event"]
+        since = [one["request"]["at"] for one in ([place] if taken else members)]
         waiting.append(item("landing", who(ready, names).splitlines()[0],
-                            list(dict.fromkeys([*branch_tickets(board, found, [name]), *tickets_of(found, [], ready.get("about", ""))])),
-                            age_hours(now, status_store.moment(ready["at"]).timestamp()),
-                            f"handed over {name} @ {place['sha'][:10]}", ready.get("machine", "")))
-        waiting[-1].update(session_id=ready.get("session", ""), activity="Waiting", detail="for the coordinator to take it",
-                           branches=[name], sha=place["sha"], landing=landing_of(board, [name], now, place["sha"]),
-                           moved=" · ".join(filter(None, [status_landings.moved(place), *place["marks"]])))
+                            [*place["tickets"], *(ticket for one in members for ticket in one["tickets"])],
+                            age_hours(now, status_store.moment(min(since)).timestamp()),
+                            f"{'handed over' if taken else 'being joined, not handed over'} {name} @ {place['sha'][:10]}", ready.get("machine", "")))
+        waiting[-1].update(session_id=ready.get("session", ""), activity="Waiting",
+                           detail="for the coordinator to take it" if taken else "for its hand-over, the package is being joined",
+                           branches=[name], sha=place["sha"], landing=landing_of(board, [name], now, place["sha"]), members=members,
+                           moved=" · ".join(filter(None, [status_landings.moved(place), *place.get("marks", [])])))
+        if members:
+            waiting[-1]["ticket_facts"] = ticket_facts(records.all_current(place["tickets"]), records, tracked)
     baking = [one for one in waiting if one["landing"].get("bake")]
     waiting = [one for one in waiting if not one["landing"].get("bake")]
     landed = []
@@ -1040,7 +1057,9 @@ def named_places(board: dict, now: datetime.datetime) -> dict:
     places = where(board, now)
     names = {event["session"]: event["name"] for event in board["events"] if event.get("session") and event.get("name")}
     for place in places["places"].values():
-        place.update(by=landing_owner(place, names), tickets=branch_tickets(board, found, [place["branch"]]),
+        about = (place.get("request") or {}).get("about", "") if place["state"] == "handed over" else ""
+        place.update(by=landing_owner(place, names),
+                     tickets=list(dict.fromkeys([*branch_tickets(board, found, [place["branch"]]), *tickets_of(found, [], about)])),
                      landing=landing_of(board, [place["branch"]], now, place["sha"]))
     for place in places["named"]:
         place["by"] = landing_owner(place, names)
@@ -1049,7 +1068,18 @@ def named_places(board: dict, now: datetime.datetime) -> dict:
 
 def plan_head(package: dict) -> str:
     return " · ".join(filter(None, (package["package"], "bake" if package.get("bake") else "no bake", package.get("window", ""),
-                                    plural(len(package["rows"]), "branch"), package.get("note", ""))))
+                                    plural(len(package["rows"]) + len(package["members"]), "branch"), package.get("note", ""))))
+
+
+def landing_now_head(package: dict, now: datetime.datetime) -> str:
+    return " · ".join(filter(None, (package["package"], "bake" if package["bake"] else "", plural(len(package["branches"]), "branch"),
+                                    f"running {span(age_hours(now, status_store.moment(package['at']).timestamp()))}",
+                                    brief(package["step"], TITLE_SHOWN))))
+
+
+def member_bits(one: dict) -> list[str]:
+    return list(filter(None, [one["landing"].get("label", ""), one["by"] if one["by"] != "unknown" else "no owner recorded",
+                              few(one["tickets"]), status_landings.moved(one), *one["marks"]]))
 
 
 def plural(count: int, word: str) -> str:
@@ -1078,7 +1108,13 @@ def inside_lines(places: dict) -> list[str]:
     for one in places["places"].values():
         if one["state"] in ("inside", "in a package"):
             found.setdefault(f"inside {one['inside']}" if one["state"] == "inside" else f"in package {one['package']}", []).append(one["branch"])
+    if places["on main"]:
+        found["already on main, a merge changes nothing"] = places["on main"]
     return [f"{carrier}: {', '.join(names)}" for carrier, names in found.items()]
+
+
+def member_line(one: dict) -> str:
+    return f"      with {one['branch']} @ {one['sha'][:10]} · {' · '.join(member_bits(one))}"
 
 
 def plan_lines(places: dict, now: datetime.datetime) -> list[str]:
@@ -1086,6 +1122,7 @@ def plan_lines(places: dict, now: datetime.datetime) -> list[str]:
     for package in places["plan"]:
         out.append(f"    {plan_head(package)}")
         out += [f"      {one['branch']} @ {one['sha'][:10]} · {' · '.join(place_bits(one, now))}" for one in package["rows"]]
+        out += map(member_line, package["members"])
     return out
 
 
@@ -1093,7 +1130,10 @@ def landing_lines(board: dict, now: datetime.datetime, rows: int) -> list[str]:
     places = named_places(board, now)
     left = places["not handed over"]
     named = [f"    {one['branch']} @ {one['sha'][:10]} · {one['by']} · {one['request'].get('id', '')} · {one['excerpt']}" for one in places["named"]]
-    out = [f"  {status_landings.gate_line(board, now)}", *plan_lines(places, now),
+    running = [line for package in places["landing now"]
+               for line in (f"    {landing_now_head(package, now)}", f"      {', '.join(package['branches'])}")]
+    out = [f"  {status_landings.gate_line(board, now)}", f"  landing now: {plural(len(places['landing now']), 'package')}", *running,
+           *plan_lines(places, now),
            f"  named in a request, read it: {len(named)}", *named]
     out.append(f"  not handed over (commits in the last {status_landings.RECENT_HOURS} h): {len(left)}")
     out += [f"    {one['branch']} · {' · '.join(place_bits(one, now))}" for one in left[:rows]]
@@ -1104,17 +1144,22 @@ def landing_lines(board: dict, now: datetime.datetime, rows: int) -> list[str]:
     return out + [f"    {line}" for line in inside_lines(places)]
 
 
+def package_mark(one: dict) -> str:
+    return f"package with {plural(len(one['members']), 'hand-over')} inside"
+
+
 def queue_line(one: dict) -> str:
     context = [one["kind"]]
     if one["session"] != "unknown":
         context.append(one["session"])
     if one["tickets"]:
-        context.append(" ".join(one["tickets"]))
+        context.append(few(one["tickets"]) if one.get("members") else " ".join(one["tickets"]))
     if one["track"] not in ("unknown", "none"):
         context.append(one["track"])
     about = f" — {one['about']}" if one["about"] else ""
     mark = f" [{landing_mark(one['landing'])}]" if one.get("landing") else ""
     mark += f" · {one['moved']}" if one.get("moved") else ""
+    mark += f" · {package_mark(one)}" if one.get("members") else ""
     return f"{span(one['hours'])} · {one['what']}{mark} ({' · '.join(context)}){about}"
 
 
@@ -1284,7 +1329,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
     for part, found in queue(board, now).items():
         window = f" (the next bake window: {landing_kind.window(now)['label']})" if part == BAKE_PART else ""
         out.append(f"  {part}{f' (the last {LANDED_SHOWN})' if part == 'landed' else ''}{window}: {len(found)}")
-        out += [f"    {queue_line(one)}" for one in found]
+        for one in found:
+            out += [f"    {queue_line(one)}", *map(member_line, one.get("members", []))]
     out.append("\n== sessions")
     sessions = current_sessions(sessions_of(board, now))
     for one in sorted(sessions, key=lambda s: (s.get("status") != "working", s.get("name") or "")):

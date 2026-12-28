@@ -37,6 +37,15 @@ func ctrl_held(keycode: Key, taps: int) -> void:
 	Input.parse_input_event(key_event(KEY_CTRL, false, false))
 	await settle(3)
 
+func get_root_focus() -> Control:
+	return root.gui_get_focus_owner()
+
+func tap(keycode: Key) -> void:
+	Input.parse_input_event(key_event(keycode, true, false))
+	await settle(2)
+	Input.parse_input_event(key_event(keycode, false, false))
+	await settle(3)
+
 func typed(line: String) -> void:
 	app.console.submit(line)
 
@@ -153,6 +162,73 @@ func run() -> void:
 	check(hud.view_mode == "transcript", "and Ctrl+L switches the view: %s" % hud.view_mode)
 	await ctrl_tap(KEY_L)
 	check(hud.view_mode == "log", "and back: %s" % hud.view_mode)
+	hud.set_full_transcript(true)
+	hud.set_view_mode("transcript")
+	await settle()
+	app.console.input.grab_focus()
+	var answers: Array[String] = []
+	for closing: String in ["submit", "cancel", "handler", "pick", "search", "enter", "escape"]:
+		app.console.input.grab_focus()
+		match closing:
+			"handler":
+				prompt.ask("report", "", "", func(text: String) -> void: answers.append(text))
+			"pick":
+				prompt.ask("tell", "tell $0", "", Callable(), PackedStringArray(["gandalf"]), true)
+			"search":
+				prompt.ask_search()
+			_:
+				prompt.ask("report", "")
+		await settle()
+		check(prompt.visible and get_root_focus() != app.console.input, "%s: the prompt has the focus while open" % closing)
+		if closing == "enter":
+			prompt.field.text = "hello"
+			await tap(KEY_ENTER)
+		elif closing == "escape":
+			await tap(KEY_ESCAPE)
+		elif closing == "cancel" or closing == "search":
+			prompt.cancel()
+		elif closing == "pick":
+			prompt.pick.text = "gandalf"
+			prompt.submit("hello")
+		else:
+			prompt.submit("text")
+		await settle()
+		check(not prompt.visible and get_root_focus() == app.console.input and app.console.is_typing(), "%s: the command line has the focus and the caret again in the full transcript" % closing)
+	app.console.input.grab_focus()
+	prompt.ask("report", "")
+	await settle()
+	root.gui_release_focus()
+	await settle()
+	prompt.cancel()
+	await settle(3)
+	check(not prompt.visible and get_root_focus() != app.console.input, "after a click on the world the closed prompt does not pull the keys back: %s" % get_root_focus())
+	var dialog := RequestPictureDialog.new()
+	hud.add_child(dialog)
+	var picture_answers: Array[String] = []
+	dialog.answered = func(choice: String) -> void: picture_answers.append(choice)
+	for closing: String in ["attach", "without", "escape"]:
+		app.console.input.grab_focus()
+		await settle()
+		dialog.open()
+		await settle(3)
+		check(dialog.visible, "%s: the picture question is open" % closing)
+		match closing:
+			"attach":
+				dialog.get_ok_button().pressed.emit()
+			"without":
+				for button: Node in dialog.get_ok_button().get_parent().get_children():
+					if button is Button and (button as Button).text == "Send without picture":
+						(button as Button).pressed.emit()
+			_:
+				await tap(KEY_ESCAPE)
+		await settle(3)
+		check(not dialog.visible, "%s: the picture question is closed" % closing)
+		check(get_root_focus() == app.console.input and app.console.is_typing(), "%s: the command line has the focus and the caret after the picture question: %s" % [closing, get_root_focus()])
+	check(picture_answers == ["yes", "no", "no"], "the three ways close with their answers: %s" % [picture_answers])
+	dialog.queue_free()
+	hud.set_full_transcript(false)
+	hud.set_view_mode("log")
+	await settle()
 	if failed:
 		print("transcript key smoke FAILED")
 		end_test(1)

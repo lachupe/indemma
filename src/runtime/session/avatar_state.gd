@@ -72,6 +72,33 @@ const WORDS: Dictionary[String, String] = {
 	"dead": DEAD,
 }
 
+const DISMOUNT: String = "dismount"
+const POSTURE_COMMANDS: Dictionary[String, PackedStringArray] = {
+	"Stand": ["stand"], "Rest": ["rest"], "Sit": ["sit"], "Sleep": ["sleep"], "Wake": ["wake"], "Dismount": [DISMOUNT]}
+const WAKE_THEN_STAND: PackedStringArray = ["wake", "stand"]
+
+static func frame_choices(at: String) -> PackedStringArray:
+	if at == SLEEPING:
+		return ["Wake", "Stand"]
+	return ["Stand", "Rest", "Sit", "Sleep"]
+
+static func card_choices(at: String) -> PackedStringArray:
+	match at:
+		STANDING, FIGHTING:
+			return ["Sleep", "Rest"]
+		RESTING:
+			return ["Sleep", "Stand"]
+		SLEEPING:
+			return ["Wake", "Stand"]
+		RIDING:
+			return ["Dismount"]
+	return []
+
+static func posture_commands(label: String, at: String) -> PackedStringArray:
+	if label == "Stand" and at == SLEEPING:
+		return WAKE_THEN_STAND
+	return POSTURE_COMMANDS.get(label, PackedStringArray())
+
 var vitals: CharVitals
 var group: GroupState
 var chars: RoomChars

@@ -128,7 +128,7 @@ static func faces(map: MapCatalogue, id: String, direction: String) -> Array[Arr
 	for f: String in rows:
 		var face: Dictionary = TypedRead.dict_of(rows[f])
 		var room: String = str(face.get("room", ""))
-		var dir: String = str(face.get("dir", ""))
+		var dir: String = WayRecords.exit_of(face)
 		if not room.is_empty() and not dir.is_empty():
 			out.append([room, dir])
 	if not out.any(func(face: Array) -> bool: return face[0] == id and face[1] == direction):
@@ -177,6 +177,22 @@ func changes_since(revision: int) -> Array[Array]:
 	while first > 0 and TypedRead.int_val(changes[first - 1][0]) > revision:
 		first -= 1
 	return changes.slice(first)
+
+static func revealed_since(map: MapCatalogue, last: HouseApproaches.Reveals) -> HouseApproaches.Reveals:
+	var policy := map.discovery as DiscoveryPolicy
+	var reveals := HouseApproaches.Reveals.new()
+	reveals.source = policy
+	reveals.revision = policy.map_revision if policy != null else 0
+	reveals.whole = last == null or not is_same(last.source, policy) or (policy != null and policy.configured_at > last.revision)
+	if policy != null and not reveals.whole:
+		reveals.rooms = policy.rooms_changed_since(last.revision)
+	return reveals
+
+func rooms_changed_since(revision: int) -> Array[String]:
+	var rooms: Array[String] = []
+	for change: Array in changes_since(revision):
+		rooms.append(str(change[2]))
+	return rooms
 
 func mapped(id: String) -> bool:
 	return not enabled or visited.has(id)
@@ -279,9 +295,7 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	_standing = next
 
 func _changed_rooms() -> Array[String]:
-	var rooms: Array[String] = []
-	for change: Array in changes_since(_standing_map):
-		rooms.append(str(change[2]))
+	var rooms := rooms_changed_since(_standing_map)
 	if sight_revision != _standing_sight:
 		for room: String in _standing_seen:
 			if not seen.has(room):
@@ -348,7 +362,7 @@ func row_found(row: Dictionary) -> bool:
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face: Dictionary = TypedRead.dict_of(faces[f])
-		if _found(str(face.get("room", "")), str(face.get("dir", ""))):
+		if _found(str(face.get("room", "")), WayRecords.exit_of(face)):
 			return true
 	return false
 

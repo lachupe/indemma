@@ -71,16 +71,15 @@ static func radius_of(kind: String) -> float:
 		most = maxf(most, Vector2(part[0], part[1]).length() + float(part[2]))
 	return most
 
-## What a room's formations take of its floor, as PropSlots.occupied() lists it: (x, z, radius). Small stones are no obstacle.
 static func footprints(room: MapRoomView) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var field: CaveRoomField = CaveRoomField.of(room)
-	if field == null or field.pieces.is_empty() or room.room_build == null:
+	if field == null or field.pieces.is_empty() or room.built_facts.formation_kinds.is_empty():
 		return out
-	var kinds: Array = TileStore.of(room.room_build.catalogue).formation_kinds
+	var kinds: Array = room.built_facts.formation_kinds
 	for at: int in range(0, field.pieces.size(), CaveRoomField.PIECE):
 		if field.pieces[at] >= kinds.size():
-			continue   # a kind the header does not name
+			continue
 		var kind: String = str(kinds[field.pieces[at]])
 		if not kind in LOOSE and not kind.begins_with("stalactite"):
 			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS / field.stretch.x, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS / field.stretch.y,

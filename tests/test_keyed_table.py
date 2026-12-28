@@ -571,7 +571,7 @@ LAYER_EDITS = (
     ("readings.json", ("rooms", "k1", "sky"), set()), ("readings_sides.json", (*SIDE, "kind"), {"sea cliffs"}), ("readings_sides.json", (*SIDE, "cliff"), {"sea cliffs"}),
     ("layout_hand.json", (*SIDE[:-1], "east", "kind"), {"sea cliffs"}), ("layout_hand.json", ("spaces", "chasm", "below"), {"shafts"}),
     ("layout_hand.json", ("spaces", "cellar", "below"), {"shafts"}), ("layout_hand.json", ("spaces", "chasm", "note"), set()),
-    ("regions.json", ("areas", "A", "town_edge"), {"town edges"}), ("regions.json", ("areas", "A", "region"), {"coarse plan", "regions"}),
+    ("regions.json", ("areas", "A", "town_edge"), {"town edges", "coarse plan"}), ("regions.json", ("areas", "A", "region"), {"coarse plan", "regions"}),
     ("regions.json", ("areas", "B", "region"), {"coarse plan", "regions"}), ("regions.json", ("areas", "A", "land"), {"regions"}),
     ("regions.json", ("regions", "r", "filler"), {"coarse plan"}), ("regions.json", ("regions", "r", "biome"), {"coarse plan"}),
     ("regions.json", ("regions", "r", "land"), {"regions"}), ("regions.json", ("rooms", "k1", "region"), {"regions"}), ("regions.json", ("rooms", "k1", "land"), {"regions"}),

@@ -173,6 +173,7 @@ var chars: RoomChars
 var catalogue: CreatureCatalogue = CreatureCatalogue.load_default()
 ## The built bodies of figures gone, kept for the next of their model, and the models made ready ahead (RigPool).
 var rigs := RigPool.new()
+var races := PlayerRaces.new()
 ## The models of the zones the body is in or near, made ready ahead, and each figure drawn filed under its zone
 ## (ZonePreload). It does nothing until the game opens it (MapExplorer: zones.open()).
 var zones := ZonePreload.new()
@@ -180,6 +181,9 @@ var zones := ZonePreload.new()
 func _init() -> void:
 	rigs.holder = self
 	zones.rigs = rigs
+	races.catalogue = catalogue
+	add_child(races)
+	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:
@@ -380,12 +384,14 @@ const STANDING_WORDS: PackedStringArray = ["standing", "fighting"]
 
 func bind(source: RoomChars) -> void:
 	chars = source
-	chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void:
+	chars.occupant_added.connect(func(id: int, mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
+		races.hear_mob(mob)
 		RoomOccupantsDrawn.settle(self, id)
 		FrameBudget.end(&"crowd"))
 	chars.occupant_updated.connect(func(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 		FrameBudget.begin(&"crowd")
+		races.hear_mob(mob)
 		RoomOccupantsBodies.update_occupant(self, id, mob, changed)
 		mark_one(id)
 		RoomOccupantsDrawn.settle(self)
@@ -401,6 +407,8 @@ func bind(source: RoomChars) -> void:
 		FrameBudget.end(&"crowd"))
 	chars.occupants_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
+		for mob: Dictionary in chars.occupants.values():
+			races.hear_mob(mob)
 		rebuild()
 		mark_all()
 		FrameBudget.end(&"crowd"))
@@ -510,12 +518,12 @@ func take_spots() -> void:
 	_grid_known = false
 	_deck_known = false
 	_legal.clear()
-	var lattice: Array[Vector3] = RoomOccupantsFloor.floor_lattice(self)
-	_spots = RoomOccupantsFloor.seen_spots(self, lattice)
+	var floor_pass := RoomOccupantsFloor.FloorPass.new(self, RoomOccupantsFloor.floor_lattice(self))
+	_spots = RoomOccupantsFloor.seen_spots(self, floor_pass)
 	_spot_known.clear()
 	for spot: Vector3 in _spots:
 		_spot_known[Vector2(spot.x, spot.z)] = true
-	_spare = RoomOccupantsFloor.spare_spots(self, lattice)
+	_spare = RoomOccupantsFloor.spare_spots(self, floor_pass)
 	_spare_known.clear()
 	for spot: Vector3 in _spare:
 		_spare_known[Vector2(spot.x, spot.z)] = true
@@ -726,7 +734,11 @@ func nearest_place(near: Vector3) -> Vector3:
 
 func legal_places() -> Array[Vector3]:
 	if not _grid_known:
-		_grid.assign(RoomOccupantsFloor.floor_grid(self).filter(func(at: Vector3) -> bool: return RoomOccupantsFloor.clear_floor(self, at)))
+		var floor_pass := RoomOccupantsFloor.FloorPass.new(self, RoomOccupantsFloor.floor_grid(self))
+		_grid.clear()
+		for point: Vector3 in floor_pass.points:
+			if RoomOccupantsFloor.clear_floor(self, point, floor_pass):
+				_grid.append(point)
 		_grid_known = true
 	return _grid
 
@@ -1079,9 +1091,10 @@ func mark_dead(id: int) -> void:
 		for other: int in _hint_foe.keys():
 			if _hint_foe[other] == id:
 				_hint_foe.erase(other)
-		if views[id] == own_mount_view():
+		var own: bool = views[id] == own_mount_view()
+		if own:
 			seat_player(null)
-		else:
+		if carried or not own:
 			relayout(true)
 
 ## The text has just knocked this figure down: see BASH_HOLD_SECONDS.
@@ -1116,26 +1129,26 @@ func sync_pairs(arriving: int = -1) -> void:
 		return
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
 	var own: int = int(pairs.get(RoomChars.PLAYER, -1))
+	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 	for id: int in views.keys():
 		var view: EntityView = views[id]
-		if id == own or view == own_mount_view():
+		if id == own or view == own_mount_view() or is_instance_valid(view.saddle.steed):
 			continue
 		var mount: EntityView = null
 		var mount_id: int = int(pairs.get(id, -1))
-		if mount_id >= 0 and mount_id != own and views.has(mount_id) and not _dead.has(id) \
-				and not _dead.has(mount_id):
+		if mount_id >= 0 and views.has(mount_id) and not _dead.has(id) and not _dead.has(mount_id):
 			mount = views[mount_id]
+		view.saddle.take_seat(chars.seat_of(id) if mount != null else 0)
 		if view.saddle.mount == mount:
 			continue
 		if mount == null:
 			if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
 				view.saddle.set_mounted(null)
 			continue
-		if mount_id == arriving:
+		if mount_id == arriving and mount_id != own:
 			mount.snap(view.position)
 			mount.rotation.y = view.rotation.y
 		view.saddle.set_mounted(mount)
-	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 
 ## Seats the player's figure on the mount Room.Chars pairs them with (sync_pairs()), when MUME's word has them riding
 ## and the figure sits nothing (EntityView.saddle_wanted): up again after a throw, or remounted. One owner for "the
@@ -1150,11 +1163,12 @@ func seat_own() -> void:
 ## Puts the player's own figure on `mount`, or with null back on its feet where the mount stood: the
 ## mount is then one of the crowd, and it is the mount that goes to a place, not the player.
 func seat_player(mount: EntityView) -> void:
-	if player == null or not is_instance_valid(player):
+	if player == null or not is_instance_valid(player) or (mount != null and is_instance_valid(player.saddle.steed)):
 		return
 	var was: EntityView = own_mount_view()
 	if was == mount:
 		if mount != null:
+			player.saddle.take_seat(chars.seat_of(RoomChars.PLAYER))
 			_own_mount_name = who(mob_of(id_of(mount)))
 		return
 	if mount == null:
@@ -1174,6 +1188,7 @@ func seat_player(mount: EntityView) -> void:
 	var standing: Vector3 = player.global_position if player.is_inside_tree() else player.position
 	mount.snap(to_local(standing) if is_inside_tree() and player.is_inside_tree() else standing)
 	mount.rotation.y = player.global_rotation.y if player.is_inside_tree() else player.rotation.y
+	player.saddle.seat = chars.seat_of(RoomChars.PLAYER)
 	player.saddle.set_mounted(mount)
 	_own_mount_name = who(mob_of(id_of(mount)))
 	if walking:
@@ -1341,7 +1356,7 @@ func add_occupant(id: int, mob: Dictionary) -> void:
 	var view: EntityView = make_figure(id, mob)
 	sync_pairs(id)
 	relayout(true, id)
-	if view == own_mount_view():
+	if view == own_mount_view() or (view.saddle.mount != null and view.saddle.mount == own_mount_view()):
 		return
 	var partner: int = partner_of(id)
 	if partner < 0:

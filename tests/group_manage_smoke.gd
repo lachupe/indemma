@@ -82,7 +82,7 @@ func run() -> void:
 	check(group.you_lead() and group.leader_id() == 1, "MMapper's leader.you: the player leads")
 	check(leads_tagged().is_empty(), "the player leads: no other member's card carries the leads tag: %s" % [leads_tagged()])
 	check(column.open_menu(2, Vector2(40, 40)), "a member's menu opens")
-	check(labels() == ["Follow Gandalf", "Protect Gandalf", "Remove from group", "Make leader"],
+	check(labels() == ["Follow Gandalf", "Protect Gandalf", "Abandon Gandalf", "Remove from group", "Make leader"],
 		"the leader is offered Remove and Make leader under the bond entries: %s" % [labels()])
 	column.menu.hide()
 	check(sent.is_empty(), "opening it sends nothing")

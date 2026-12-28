@@ -11,8 +11,9 @@ const BUBBLE := Color(1.0, 0.96, 0.88)
 const PART_GAP: float = 16.0
 const ROW_GAP: float = 4.0
 const SLIDE_SECONDS: float = 0.18
+const WOUNDS: String = "wounds"
 const RANK: Dictionary = {"hungry": 0, "thirsty": 1, "No quit": 100, "Panic": 101, "snared": 110, "slept": 111,
-	"blind": 112, "poison": 113, "wound": 114, "wounds": 115}
+	"blind": 112, "poison": 113, "wound": 114, WOUNDS: 115}
 const AFTER: int = 90
 const FLAG_EFFECTS: Dictionary[String, String] = {"poison": "poison", "blind": "blindness", "slept": "sleep",
 	"hungry": "hunger", "thirsty": "thirst", "wound": "bleeding", "snared": "entangled"}
@@ -419,19 +420,14 @@ func find_troubles() -> Array[Dictionary]:
 		found[key] = {"key": key, "word": flags.word_of(key), "hint": "", "rank": int(RANK.get(key, AFTER)),
 			"tooltip": str(told_now[key]) if not str(told_now[key]).is_empty() else flags.word_of(key),
 			"picture": key, "effect": FLAG_EFFECTS.get(key, key)}
-		if key == EffectBubbles.WOUNDS:
-			found[key]["effect"] = "wound"
-			found[key]["count"] = flags.wound_list().size()
-			for listed: Variant in flags.wound_list():
-				var said: String = str((listed as Dictionary).get("severity", "")) if listed is Dictionary else str(listed).get_slice(" ", 1)
-				found[key]["severity"] = worse(str(found[key].get("severity", "")), said.to_lower())
 	if affects != null:
 		for entry: Dictionary in affects.list():
 			var effect: String = entry["name"]
 			var look: Dictionary = affects.look_of(effect)
 			if not str(entry["kind"]) in ["bad", "lock"] or not bool(look.get("strip", true)):
 				continue
-			if effect == "wound" and found.has(EffectBubbles.WOUNDS):
+			if effect == "wound":
+				add_wound(found, entry)
 				continue
 			var flag: String = str(look.get("flag", ""))
 			if EffectBubbles.EFFECTS.has(flag):
@@ -443,21 +439,26 @@ func find_troubles() -> Array[Dictionary]:
 			var told: String = affects.tooltip_of(effect, entry)
 			if found.has(word):
 				found[word]["hint"] = "%s · %s" % [found[word]["hint"], effect]
-				found[word]["tooltip"] = "%s\n%s" % [found[word].get("tooltip", ""), told.get_slice("\n", 0)] if effect == "wound" \
-					else str(found[word].get("tooltip", told))
-				if effect == "wound":
-					found[word]["count"] = int(found[word].get("count", 1)) + 1
-					found[word]["word"] = "Wounds %d" % int(found[word]["count"])
-					found[word]["severity"] = worse(str(found[word].get("severity", "")), str(entry.get("severity", "")))
+				found[word]["tooltip"] = str(found[word].get("tooltip", told))
 			else:
 				found[word] = {"key": word, "word": word, "hint": effect if effect != word.to_lower() else "",
-					"rank": int(RANK.get(word, AFTER - order_of(effect))), "tooltip": told, "picture": "wounds" if effect == "wound" else effect,
-					"effect": effect, "severity": str(entry.get("severity", ""))}
+					"rank": int(RANK.get(word, AFTER - order_of(effect))), "tooltip": told, "picture": effect, "effect": effect}
 	var list: Array[Dictionary] = []
 	list.assign(found.values())
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["rank"]) < int(b["rank"]) if a["rank"] != b["rank"] else str(a["word"]) < str(b["word"]))
 	return list
+
+func add_wound(found: Dictionary, entry: Dictionary) -> void:
+	var row: Dictionary = found.get(WOUNDS, {"key": WOUNDS, "hint": "", "rank": int(RANK[WOUNDS]), "picture": WOUNDS, "effect": "wound",
+		"count": 0, "severity": "", "tooltip": str(affects.look_of("wound").get("about", ""))})
+	var before: PackedStringArray = str(row["tooltip"]).split("\n")
+	before.insert(before.size() - 1, CharAffects.wound_label(entry))
+	row["count"] = int(row["count"]) + 1
+	row["word"] = "Wounds %d" % int(row["count"])
+	row["severity"] = worse(str(row["severity"]), str(entry.get("severity", "")))
+	row["tooltip"] = "\n".join(before)
+	found[WOUNDS] = row
 
 static func worse(a: String, b: String) -> String:
 	var order: PackedStringArray = ["", "light", "deep", "serious", "critical", "grievous"]
@@ -481,7 +482,7 @@ func icon_cell(effect: String) -> Button:
 	return button
 
 func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, wait: bool, ringed: bool, count: int) -> void:
-	var picture: Texture2D = icons.texture(effect, "effect") if icons != null else null
+	var picture: Texture2D = icons.effect_picture(effect) if icons != null else null
 	var letters: String = Mark.letters_of(word_of(effect) if affects != null else effect)
 	if mark.picture == picture and mark.letters == letters and mark.word == word and mark.dim == dim and mark.struck == struck \
 			and mark.waiting == wait and mark.ringed == ringed and mark.count == count:

@@ -213,6 +213,15 @@ func on_visibility() -> void:
 		name_field.release_focus()
 		password_field.release_focus()
 
+func block_reason(asks_password: bool) -> String:
+	if not _wait_shown.is_empty():
+		return "Waiting for the world and its shaders"
+	if waiting:
+		return "MUME has not answered yet"
+	if not active():
+		return "MUME asks for no login now"
+	return "MUME has not hidden what is typed" if asks_password and echo else ""
+
 func refresh() -> void:
 	var show: bool = active() and not dismissed and not held
 	var asks_name: bool = kind == KIND_NAME
@@ -234,10 +243,9 @@ func refresh() -> void:
 		notice.text = ""
 	notice.visible = not notice.text.is_empty()
 	_wait_shown = world_wait_words() if asks_password else ""
-	login_button.disabled = waiting or not active() or (asks_password and echo) or not _wait_shown.is_empty()
+	HudStyle.block(login_button, block_reason(asks_password))
 	login_button.text = "Waiting for MUME…" if waiting else (_wait_shown if not _wait_shown.is_empty() \
 		else (LOG_IN_WORD if asks_password else CONTINUE_WORD))
-	login_button.tooltip_text = "Waiting for the world and its shaders" if not _wait_shown.is_empty() else ""
 	if visible != show:
 		visible = show
 
