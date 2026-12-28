@@ -64,3 +64,7 @@ User rejected procedural style: ‘This is not our style at all.’ Hold 597971b
 ## Note 2026-12-28
 
 WITHDRAWN per style review. Verified all 13 GLBs absent on nb5 e8382d4ca2, streets remain. Do not reapply original furnishings. Two pilots at feat/havens-pilots-1228 40239b5e10, TripoAI 20 and Meshy 30 credits spent. Fish counter candidate, cabinet rejected due crown gap and fused stems. Neither installed. Private study 6681ab5. Further spending requires approval.
+
+## Note 2026-12-28
+
+User review: “First is ok, second looks twisted and smeared.” Fish counter accepted visually. Cabinet rejected. Raw Meshy outputs 2769 and 2326 triangles, both textures 2048 square, no local remesh or resize.
