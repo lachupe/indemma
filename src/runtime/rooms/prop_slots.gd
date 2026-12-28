@@ -82,7 +82,6 @@ static func spaced_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 		slot = find_slot(room, sides, spec, taken, rng, side, toward)
 	return slot
 
-# The neighbouring room predicts the same pavement sites without building its view.
 static func street_lamp_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay, room: MapRoomView, spec: Dictionary,
 		taken: Array[Vector3], preferred: Dictionary, memo: Dictionary) -> Dictionary:
 	var apart := spaced_from(id, catalogue, overlay, "lamp", spec, memo)
@@ -170,10 +169,22 @@ static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
 static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
-	var result: Array[Vector3] = CaveFormations.footprints(room) if scatter else ([] as Array[Vector3])
+	var result: Array[Vector3] = _scatter_taken(room) if scatter else ([] as Array[Vector3])
+	_append_firm(room, result)
+	return result
+
+static func placement_taken(room: MapRoomView, firm: Array[Vector3]) -> Array[Vector3]:
+	var taken := _scatter_taken(room)
+	firm.clear()
+	_append_firm(room, firm)
+	taken.append_array(firm)
+	return taken
+
+static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
+	var result := CaveFormations.footprints(room)
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
-		if not scatter or batch == null or not bool(batch.get_meta("decorative", false)):
+		if batch == null or not bool(batch.get_meta("decorative", false)):
 			continue
 		if bool(batch.get_meta("overhead", false)):
 			continue
@@ -191,6 +202,9 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 			if radius < GROUND_COVER:
 				continue
 			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	return result
+
+static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
 	for plot: Rect2 in RoomTown.alley_plots(room):
 		result.append_array(rect_footprints(plot))
 	for group_name: String in ["Frontage", "TownProps"]:
@@ -208,7 +222,6 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	result.append_array(RoomCliffs.cliff_taken(room))
 	result.append_array(RoomTrees.trunk_taken(room))
 	result.append_array(MallornFlet.taken(room))
-	return result
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var direction: Vector3 = toward_direction(toward)

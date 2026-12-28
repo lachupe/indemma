@@ -187,6 +187,22 @@ func world_hover_and_door_checks(app: MapExplorer, link: OfflineLink) -> void:
 	if dm != null:
 		dm.hide()
 
+func console_link_checks() -> void:
+	var plain: String = "Gandalf crosses the Brandywine. Éowyn waits. ".repeat(128)
+	var tagged: String = "[b]" + plain + "[/b][lb]quiet[rb]"
+	for unchanged: String in [plain, tagged, "[url=board]Justice[/url] Justice", "FAQ2 pre-FAQ FAQ's", "[b]FA[/b]Q", "[unclosed FAQ", "*an Elf* *smile* *123* *abcdefghijklmnopqrstu*"]:
+		check(ConsolePanel.linkify_bbcode(unchanged) == unchanged, "non-links, tags and existing URLs remain intact")
+	var faq: String = "[url=reader:faq]FAQ[/url]"
+	check(ConsolePanel.linkify_bbcode(plain + "FAQ " + plain) == plain + faq + " " + plain, "long text before and after a link survives")
+	check(ConsolePanel.linkify_bbcode("News of Arda") == "[url=reader:news]News of Arda[/url]", "news title by itself")
+	check(ConsolePanel.linkify_bbcode("· viewed: A tale") == "[url=reader:viewed]· viewed: A tale[/url]", "viewed line by itself")
+	var longest: String = "Abcdefghijklmnopqrst"
+	check(ConsolePanel.linkify_bbcode("*%s*" % longest) == "[url=tell:%s]*%s*[/url]" % [longest, longest], "a 20-letter speaker is linkable")
+	check(ConsolePanel.linkify_bbcode("[URL=old]FAQ[/URL] [b]FAQ[/b]") == "[URL=old]FAQ[/URL] [b]" + faq + "[/b]", "only link outside URLs")
+	check(ConsolePanel.linkify_bbcode("Unread [b]Justice[/b] Justice's") == "Unread [b][url=reader:justice]Justice[/url][/b] Justice's", "Justice needs board context and word boundaries")
+	check(ConsolePanel.linkify_bbcode("· viewed: FAQ\nFAQ") == "[url=reader:viewed]· viewed: FAQ[/url]\n" + faq, "viewed links stop at the next newline")
+	check(ConsolePanel.linkify_bbcode("*smile* *Kili**smile* FAQ *") == "*smile* [url=tell:Kili]*Kili*[/url]*smile* " + faq + " *", "emotes retain their marks beside speakers and links")
+
 func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	var info: InfoBar = app.hud.info
 	check(not info.modern_mode and info.exits.visible and not info.modern_exits.visible,
@@ -228,6 +244,7 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	info.set_modern_mode(false)
 
 	var console: ConsolePanel = app.console
+	console_link_checks()
 	var linked_hits: Array = []
 	console.link_clicked.connect(func(k: String, p: String) -> void: linked_hits.append([k, p]))
 	var linked_line: String = ConsolePanel.linkify_bbcode("*Kili* whispers: check News of Arda and FAQ today")
