@@ -53,12 +53,12 @@ def plinth(shape: dict) -> list[dict]:
         elif "half" in spec:
             ring = isle_ring(spec["at"], spec["half"])
         else:
-            (x, z), reach = spec["at"], spec["across"] / 2
-            ring = [(x + reach * math.cos(math.tau * i / ROUND), z + reach * math.sin(math.tau * i / ROUND)) for i in range(ROUND)]
+            (x, z), reach, sides = spec["at"], spec["across"] / 2, spec.get("sides", ROUND)
+            ring = [(x + reach * math.cos(math.tau * i / sides), z + reach * math.sin(math.tau * i / sides)) for i in range(sides)]
         mat = spec.get("material", FOOT["material"])
         col = spec.get("colour", FOOT["colour"])
         top = spec.get("top", 0.0)
-        site.prism("plinth", "plinth", *([(round(x * share, 4), y, round(z * share, 4)) for x, z in ring] for y in (-DEEP, top)), mat, col)
+        site.prism("plinth", "plinth", *([(round(x * share, 4), y, round(z * share, 4)) for x, z in ring] for y in (spec.get("low", -DEEP), top)), mat, col)
     return site.rows
 
 
@@ -68,7 +68,7 @@ def panes(shape: dict) -> list[dict]:
     for side, yaw in TURNS.items() if light else ():
         turn = math.radians(yaw)
         for i, along in enumerate(shape["lights"]):
-            back = shape["across"] / 2 - PANE_BACK
+            back = light.get("across", shape["across"]) / 2 - PANE_BACK
             spot = along * math.cos(turn) + back * math.sin(turn), back * math.cos(turn) - along * math.sin(turn)
             rows.append({"key": f"light/{side}-{i}", "part": "window_pane", "shape": "box", "role": "detail", "layer": "wall",
                          "origin": [round(spot[0], 4), round(light["sill"] + light["tall"] / 2, 4), round(spot[1], 4)], "size": [light["wide"], light["tall"], PANE_DEEP],
@@ -92,20 +92,28 @@ def build(space: str, spec: dict) -> dict:
             rows.append(leaf(shape))
     out = {"key": space.removeprefix("space:"), "family": "castle", "old": spec.get("old", False), "rooms": spec["rooms"],
            "leaf_kind": "plank" if any(row["part"] == "door_leaf" for row in rows) else "none", "door_side": "north", "placements": rows}
-    low, high = box_of(rows)
+    props = [prop for shape in spec["shapes"] for prop in shape.get("props", [])]
+    if props:
+        out["props"] = props
+    low, high = box_of(rows, props)
     out["low"], out["size"] = low, [round(b - a, 3) for a, b in zip(low, high, strict=True)]
     if spec.get("gem"):
         out["gem"] = True
     if spec.get("door_foot"):
         out["door_foot"] = spec["door_foot"]
+    if spec.get("lamp") is False:
+        out["lamp"] = False
     return out
 
 
-def box_of(rows: list[dict]) -> tuple[list[float], list[float]]:
+def box_of(rows: list[dict], props: list[dict] = ()) -> tuple[list[float], list[float]]:
     boxes = [tuple(side.tolist() for side in part_mesh.bounds(mesh_of(Path(row["key"]).name))) for row in rows if row["shape"] == "anchor"]
     plain = [row for row in rows if row["shape"] != "anchor"]
     if plain:
         boxes.append(gate_tower.box_of(plain))
+    for prop in props:
+        x, z = prop["at"]
+        boxes.append(([x - prop["across"] / 2, 0.0, z - prop["deep"] / 2], [x + prop["across"] / 2, prop["tall"], z + prop["deep"] / 2]))
     return [round(min(low[axis] for low, _ in boxes), 3) for axis in range(3)], [round(max(high[axis] for _, high in boxes), 3) for axis in range(3)]
 
 

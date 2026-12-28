@@ -9,6 +9,17 @@
   "elven": {"words_keep_model": false, "core": {"side": 1024, "metre": 256, "patches": [[8, 77, 376, 120]]}, "kits": ["elven", "elven_house", "elven_ruined", "elven_house_ruined", "rivendell_wall", "rivendell_house"], "folder": "elven", "parts": {"step": "stair-step", "cheek": "stair-cheek", "newel": "stair-newel"}},
   "ledge": {"kits": ["elven", "rivendell_house", "rivendell_wall"], "parts": "elven", "balustrade": 0.9, "body": 0.24},
   "in_rooms": {"least_tread": 0.15, "most_rise": 0.37, "least_clear": 1.1, "nose": 0.02},
+  "broken": {
+    "rows": {"14194 up": {"words": "14194", "quote": "A small, broken staircase runs along the western wall."}, "14193 down": {"words": "14194", "quote": "A small, broken staircase runs along the western wall."}},
+    "every": 4,
+    "from": 1,
+    "stones": [[-0.5, -0.22, 0.26, 0.15, 0.19, 25], [-0.24, -0.36, 0.14, 0.08, 0.12, -50], [-0.62, -0.43, 0.09, 0.05, 0.08, 65], [0.44, -0.19, 0.17, 0.11, 0.14, -15]],
+    "gaps": [3.0, 0.0, 2.2],
+    "lean": 0.35,
+    "fallen": [[-0.36, -0.48, 0.42, 18], [0.5, -0.4, 0.3, -62]],
+    "chip": {"deep": 0.11, "every": 5, "from": 1},
+    "kerb": [[[0.0, 0.3, 1.0], [0.3, 0.42, 0.45], [0.66, 1.0, 1.0]], [[0.0, 0.46, 1.0], [0.46, 0.58, 0.55], [0.58, 0.78, 1.0]], [[0.0, 0.2, 0.5], [0.44, 1.0, 1.0]]]
+  },
   "widths": {"narrow": 1.6, "ordinary": 4.0, "whole": 0.0},
   "words": {"narrow": "narrow", "steep": "narrow", "small": "narrow", "broad": "whole", "wide": "whole", "grand": "whole", "great": "whole"},
   "parts": {"step": "stair-step", "broken": "stair-step-broken", "cheek": "stair-cheek", "newel": "stair-newel", "landing": "stair-landing"}

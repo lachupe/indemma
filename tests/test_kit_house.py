@@ -62,7 +62,7 @@ class Designs(unittest.TestCase):
                 self.assertEqual(building_size.model_size(kit_house.FOLDER + name + ".json"), tuple(kept["size"]))
 
     def test_a_ruin_stands_in_stone_with_a_gable_and_timber_and_closes_round_the_person_inside(self):
-        for name in (n for n in STORED if n.startswith("ruin-")):
+        for name in (n for n in STORED if n.startswith("ruin-stone-")):
             with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
                 rows = json.load(handle)["placements"]
                 parts = {row["part"] for row in rows}

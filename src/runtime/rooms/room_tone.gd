@@ -32,7 +32,10 @@ static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturatio
 		return WallSurfaces.dressed(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
 	var source := mesh.surface_get_material(surface) as StandardMaterial3D
 	if source != null and source.resource_name == TOWN_GROUND:
-		return Palette.shade(source, Color.WHITE, 1.0)
+		var ground: ShaderMaterial = Palette.shade(source, Color.WHITE, 1.0)
+		if ground.shader == Palette.CUTOUT_SHADER:
+			ground.set_shader_parameter(&"backlight", Color.BLACK)
+		return ground
 	return Palette.shade(source, PlantColours.lean(source, kit_tint, RegionTint.of(region, room_id)), kit_saturation)
 
 static func warm_drawn() -> Array[Dictionary]:
