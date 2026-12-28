@@ -16,6 +16,8 @@ landed_work: "3adf3481da88"
 review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "3adf3481da88 2026-12-28"}
 stage: "live"
 stage_note: "Missing to close: camera unclear: the text of FIX.2146 names FEAT.513; say whose request it is with task_index.py set FIX.2146 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+requests: []
+dropped_requests: ["FEAT.513"]
 ---
 
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again
@@ -62,3 +64,7 @@ Blockers / unverified: <explicit, or none>
 - check: containers_smoke
 - source: <storage>/readings/hardening-five-1227/review-2115-2146.md
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Request link 2026-12-28
+
+FEAT.513 is only quoted: its review found this fault by reading; no player camera belongs to it (requests none. dropped FEAT.513, which held camera in room 3930 at 3043:17.46:-383.72:0:45.8)
