@@ -16,7 +16,7 @@ worktree: "mume3d-check-2156-1228"
 stage_note: "User approved 28 December. Rented checks only."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228", "started": "2026-12-28T09:58:37Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "311f866ea155", "verdict": "land", "check": ["murals_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "c2ec65a2b830", "verdict": "land", "check": ["murals_smoke", "architecture_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # FIX.2156 — Wall art missing in 1773 and rock paint reaching foreground objects in 12916 and 5608
@@ -65,5 +65,16 @@ Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/
 - sha: 311f866ea155
 - verdict: land
 - check: murals_smoke
+- source: storage/topics/alpha-checks-1228/review2156.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Independent review 2026-12-28 · c2ec65a2b830 · reviewart
+
+- reviewer: reviewart
+- model: gpt-6.3-astra
+- day: 2026-12-28
+- sha: c2ec65a2b830
+- verdict: land
+- check: murals_smoke, architecture_smoke
 - source: storage/topics/alpha-checks-1228/review2156.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
