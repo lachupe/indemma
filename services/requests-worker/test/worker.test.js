@@ -88,14 +88,14 @@ test("an update needs a known store, a key of 1-512 characters and an object ent
   const env = freshEnv();
   const token = await register(env);
   const bad = (payload) => ({ ...update("x"), payload });
-  const good = update("fine");
-  const records = [bad({ store: "rooms", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
+  const good = { ...update("fine"), payload: { store: "rooms", key: "mume:1", entry: { name: "A Burnt Yard" } } };
+  const records = [bad({ store: "places", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
     bad({ store: "items", key: "k".repeat(513), entry: {} }), bad({ store: "exits", key: "mume:1", entry: [] }),
     bad({ store: "exits", key: "mume:1" }), { ...update("x"), kind: "examine" }, good];
   const result = await call(env, "POST", "/v1/records", { body: { records }, token });
   assert.deepEqual(result.body.accepted, [good.id]);
   assert.deepEqual(result.body.rejected.map((r) => r.reason), [
-    "an update's store must be items, exits or mobs", "an update's key must be a string of 1-512 characters",
+    "an update's store must be items, exits, mobs or rooms", "an update's key must be a string of 1-512 characters",
     "an update's key must be a string of 1-512 characters", "an update's entry must be an object",
     "an update's entry must be an object", "unknown kind"]);
 });
