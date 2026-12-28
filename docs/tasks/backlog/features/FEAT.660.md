@@ -105,3 +105,7 @@ User, 28 Dec: Yes, let's do all 7. Start with the oak, gates and beams and tree 
 - remaining: FEAT.660 is a programme. This slice is gate posts and beams. Verify joins after bake. Remaining platform branches and palisades tracked separately.
 - source: <storage>/trees794/seven/gatefinal.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Note 2026-12-28
+
+Stockade slice 172f1e2b5c reviewed LAND by stockfinal independent reviewer after first review fix. test_side_variants.py FenceRule, side_draw_smoke. 112256 E and 114113 S for shared 7s.
