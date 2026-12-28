@@ -12,23 +12,17 @@ verification: {}
 # PERF.303 — The choice of grounds takes about 60 s on every load that lays the map out anew (bake and layout tests)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Measured for FIX.2111 (storage/topics/bugfixing-1224b/2111-findings.md): GroundChoice, called from LayoutPipeline.commit(), takes about 60 s a load on the rented machine; layout_pipeline_smoke took 450 s. The bake pays it too, a player's start does not (it reads the baked records; to be confirmed). It touches bake input, so it goes with a planned bake. Also split commit() into seating and filling, so that found_equivalence_smoke calls the first part instead of its own copy (review 118).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Where the 60 s go is measured before anything is changed.
+- The chosen grounds are the same for every room, compared over the whole map.
+- found_equivalence_smoke uses the pipeline's own seating step; its 56 checks stay.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+layout_pipeline_smoke and found_equivalence_smoke with their times before and after; a comparison of all grounds.
 
 ## Decisions and evidence
 
