@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "warm_held_smoke finds every shader kind in the list"}
 topic_plan: "self"
 fast_check: "warm_held_smoke"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2207-warm-list-1228"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2207-warm-list-1228", "started": "2026-12-28T18:31:23Z"}
 ---
 
 # FIX.2207 — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)
