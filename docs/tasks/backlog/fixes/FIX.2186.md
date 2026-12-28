@@ -72,3 +72,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-121.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: review 121 HOLD on 2078675274: after a visit inside, a covered unfound door gets its lamp back. Back to the worker: ask the street face's own rule, turn the smoke case round.
