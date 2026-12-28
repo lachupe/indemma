@@ -15,7 +15,7 @@ branch: "fix/1956-part-roofs-1227b"
 worktree: "mume3d-bf-1997"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/1956-part-roofs-1227b", "started": "2026-12-27T14:40:38Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "aff6caefe67c", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "the stone vault (116457) breaks like masonry and the user accepts its picture; its daylight under a whole vault", "source": "storage/topics/bugfixing-1224b/review-independent-81.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "911f53ae062a", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "The user's look at the stone vault picture; the landing after fix/bugfixing-laptop-1227m.", "source": "storage/topics/bugfixing-1224b/review-independent-95.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
@@ -95,3 +95,15 @@ The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone c
 ## Decisions and evidence
 
 28 Dec: the lone stones on the wall tops came from a minimum rib length forced in held_runs; removed at b354c4be47 with a red test. Pictures accepted by the Bugfixing session, the user has not seen them yet. Branch fix/1956-broken-vault-1227 @ 911f53ae06, gate passed (954 s). Lands as a squash after fix/bugfixing-laptop-1227m; review 95 asked.
+
+## Independent review 2026-12-28 · 911f53ae062a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 911f53ae062a
+- verdict: land
+- check: roofless_ceiling_smoke
+- remaining: The user's look at the stone vault picture; the landing after fix/bugfixing-laptop-1227m.
+- source: storage/topics/bugfixing-1224b/review-independent-95.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
