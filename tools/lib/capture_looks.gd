@@ -303,6 +303,8 @@ static func resident_mb() -> int:
 func dump(args: PackedStringArray) -> Variant:
 	if args.size() == 3 and args[0] == "at":
 		return probe_at(args[1], float(args[2]))
+	if args.size() == 3 and args[0] == "pick":
+		return probe_pick(float(args[1]), float(args[2]))
 	if args.size() == 3 and args[0] == "rays":
 		return probe_rays(args[1], args[2])
 	if args.size() >= 2 and args[0] == "sides":
@@ -635,4 +637,42 @@ func probe_rays(id: String, side: String) -> PackedStringArray:
 		row += 1
 	for i: int in range(names.size()):
 		lines.append("  %s %.2f..%.2f %s" % ["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[mini(i, 61)], far[names[i]][0], far[names[i]][1], names[i]])
+	return lines
+
+func probe_pick(x: float, y: float) -> PackedStringArray:
+	var camera: Camera3D = app.window.get_viewport().get_camera_3d()
+	var port: Vector2 = app.window.get_viewport().get_visible_rect().size
+	var at: Vector2 = Vector2(x * port.x, y * port.y)
+	var from: Vector3 = camera.project_ray_origin(at)
+	var ahead: Vector3 = camera.project_ray_normal(at)
+	var hits: Array = []
+	var others: PackedStringArray = []
+	for node: Node in app.window.get_tree().root.find_children("*", "VisualInstance3D", true, false):
+		var seen: VisualInstance3D = node as VisualInstance3D
+		if seen is Light3D or not seen.is_visible_in_tree():
+			continue
+		if not (seen is MeshInstance3D or seen is MultiMeshInstance3D):
+			if (seen.global_transform * seen.get_aabb()).intersects_ray(from, ahead) != null:
+				others.append("  other %s %s" % [seen.get_class(), str(seen.get_path()).right(150)])
+			continue
+		for placed: Array in probe_places(seen as GeometryInstance3D):
+			var mesh: Mesh = placed[0]
+			var box: AABB = (placed[1] as Transform3D) * mesh.get_aabb()
+			if box.grow(0.05).intersects_ray(from, ahead) == null:
+				continue
+			var triangles: TriangleMesh = mesh.generate_triangle_mesh()
+			if triangles == null:
+				others.append("  no triangles %s" % str(seen.get_path()).right(150))
+				continue
+			var back: Transform3D = (placed[1] as Transform3D).affine_inverse()
+			var found: Dictionary = triangles.intersect_ray(back * from, (back.basis * ahead).normalized())
+			if found.is_empty():
+				continue
+			var there: Vector3 = (placed[1] as Transform3D) * (found["position"] as Vector3)
+			hits.append([(there - from).length(), "%s #%d at %s %s" % [str(seen.get_path()).right(150), placed[2], there.snappedf(0.01), probe_paint(seen as GeometryInstance3D, mesh)]])
+	hits.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var lines: PackedStringArray = ["pick %.3f %.3f from %s along %s port %s" % [x, y, from.snappedf(0.01), ahead.snappedf(0.001), port]]
+	for hit: Array in hits.slice(0, 8):
+		lines.append("  %.2f %s" % [hit[0], hit[1]])
+	lines.append_array(others.slice(0, 12))
 	return lines
