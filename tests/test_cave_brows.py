@@ -394,10 +394,10 @@ class Brows(unittest.TestCase):
     def test_a_hidden_way_up_beside_the_mouth_has_one_roof_in_the_tiles_and_in_its_patch(self):
         found = 0
         for owner in OWNERS:
-            for off in (5.0, 6.6, 7.4):
+            for off in ((1.0, 5.0), (1.0, 7.4), (4.5, 6.0), (4.5, 7.0), (1.0, -6.0)):
                 high, low = room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=LOW)
                 p = place([high, low], [("1", "2")])
-                rooms.spot_ways(p, {"schema": 1, "ends": {"1": {"up": way_end("up", 1.0, at=[1.0, off])}}}, {("1", "up")})
+                rooms.spot_ways(p, {"schema": 1, "ends": {"1": {"up": way_end("up", 1.0, at=list(off))}}}, {("1", "up")})
                 p.way_spots[("1", "up")]["stays"] = True
                 p.vertical.append(("1", "up", "98", "stairs"))
                 ways.seat({0: StoreyField(p, 0)}, p)
@@ -405,9 +405,10 @@ class Brows(unittest.TestCase):
                 main = StoreyField(p, 0)
                 f = secrets.field_with(p, (("1", "up"),), main)[0]
                 key = lambda cut: (cut.step, *(round(float(v), 3) for v in (cut.x, cut.y, cut.deep, cut.lo, cut.hi)))
-                self.assertEqual({key(cut) for cut in mesh.brow_cuts(f)}, {key(cut) for cut in mesh.brow_cuts(main)}, (owner, off))
+                self.assertEqual({key(cut) for cut in mesh.brow_cuts(f)}, {key(cut) for cut in mesh.brow_cuts(main) if brows.on_grid(f, cut)}, (owner, off))
+                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, f.place, 0))], [0, 0], (owner, off))
                 found += len(mesh.brow_cuts(main))
-        self.assertGreater(found, 0, "no case has a brow")
+        self.assertGreater(found, 0, "no way stands clear of the brow")
 
     def test_a_hollow_wider_than_the_room_is_no_mouth_of_it(self):
         high, low = room(1, 10, 10, ceiling=HIGH), room(2, 11, 10, ceiling=LOW)

@@ -306,7 +306,7 @@ class Found(unittest.TestCase):
         self.assertFalse(any(self.over(parts, b, e, -n) for b in parts if b not in (0, 5)), "nothing hangs under the sky")
 
     def test_ways_whose_patches_overlap_have_a_joint_one(self):
-        p = self.passage("up", (5.5, 0.0), chamber=True)
+        p = self.passage("up", (4.0, 0.0), chamber=True)
         p.links = []
         p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
         main = StoreyField(p, 0)
@@ -329,12 +329,25 @@ class Found(unittest.TestCase):
         return any(C.segment_hits(a, b, v, t).any() for batch, (v, t) in parts.items() if batch not in (0, 5))
 
     def test_a_patch_ends_where_another_rooms_begins(self):
-        p = self.passage("up", (5.5, 0.0), chamber=True)
+        p = self.passage("up", (4.0, 0.0), chamber=True)
         p.links = []
         p.secrets = [("2", R.STEP["west"], "west", "1")]
         boxes = secrets.boxes_of(p, 0)
         self.assertLess(boxes[("1", "up")][2], boxes[("2", "west")][0])
         self.assertEqual(secrets.wanted(p, 0), [(("2", "west"),), (("1", "up"),)], "no joint patch of two rooms' ways")
+
+    def test_a_way_at_the_side_of_its_room_has_a_joint_patch_with_the_one_across(self):
+        p = self.passage("up", (5.5, 0.0), chamber=True)
+        p.links = []
+        p.secrets = [("2", R.STEP["west"], "west", "1")]
+        boxes, r = secrets.boxes_of(p, 0), p.rooms["1"]
+        self.assertGreater(boxes[("1", "up")][2], ways.hole_box(p.way_spots[("1", "up")], r)[2] + secrets.CLEAR_IN - 1e-6, "its opening stands clear")
+        self.assertIn((("2", "west"), ("1", "up")), secrets.wanted(p, 0))
+        got = patches_of(p, StoreyField(p, 0))
+        e, n = middle(ways.hole_box(p.way_spots[("1", "up")], r))
+        self.assertFalse(self.over(got["2:west+1:up"][1], 3, e, -n), "the way up is open in it")
+        rows = {key: row for key, (row, _parts) in got.items()}
+        self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
 
 
 class Cut(unittest.TestCase):
