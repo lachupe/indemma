@@ -87,7 +87,7 @@ const OUT_OF_SIGHT_MS: Vector2 = Vector2(900.0, 1150.0)
 ## A frame this short lets the next step take twice as many; one this long halves it.
 const QUICK_MS: float = 40.0
 const SLOW_MS: float = 100.0
-const REPLAY_BIND_USEC := 2000
+const REPLAY_BIND_USEC := 5000
 const STEP_MOST: int = 16
 ## The kinds bound in one batch, at first, at the least and at the most: the frame after binds their materials and
 ## builds their surfaces (15-20 ms each with a cold cache on a discrete card, next to nothing with a warm one), so
@@ -290,6 +290,7 @@ var _batch_size: int = BATCH_FIRST
 var _bind_ms: float = SLOW_MS
 var _show: int = 1
 var _showed: bool = false
+var _showed_waiting := false
 var _pause_until_ms: int = 0
 var _since_ms: int = 0
 var _asked_since: int = 0
@@ -1602,6 +1603,9 @@ func _advance(frame_ms: float) -> void:
 	var again: bool = _drawn_now and _count_drawn()
 	if not _drawing and stage in UNDRAWN_HELD:
 		return
+	if _showed_waiting:
+		_pace_show(frame_ms, now)
+		_showed_waiting = false
 	if stage == Stage.MARK and _after_mark == Stage.REVEAL:
 		if _drawn_now:
 			_bind_ms = maxf(_bind_ms, frame_ms)
@@ -1640,6 +1644,7 @@ func _advance(frame_ms: float) -> void:
 					if _can_show_waiting():
 						replay_time.split(Time.get_ticks_usec(), "show")
 						_show_step(frame_ms, now)
+						_showed_waiting = _showed
 			elif not _wait.begun():
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
@@ -1787,10 +1792,10 @@ func _advance(frame_ms: float) -> void:
 				_close()
 
 func _can_show_waiting() -> bool:
-	return tail and _on_demand and _overlaps() and _drawing and not _heavy_batch and not _showing.is_empty() \
+	return tail and not stamp_stale and _on_demand and _overlaps() and _drawing and not _heavy_batch and not _showing.is_empty() \
 		and _unfade.is_empty() and _bind_ms < SLOW_MS and _bind_usec <= REPLAY_BIND_USEC
 
-func _show_step(frame_ms: float, now: int) -> void:
+func _pace_show(frame_ms: float, now: int) -> void:
 	if _showed and frame_ms > SLOW_MS:
 		_show = 1
 		_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
@@ -1798,6 +1803,9 @@ func _show_step(frame_ms: float, now: int) -> void:
 	elif _showed and frame_ms < QUICK_MS:
 		_show = mini(_show * 2, STEP_MOST)
 	_showed = false
+
+func _show_step(frame_ms: float, now: int) -> void:
+	_pace_show(frame_ms, now)
 	if now < _pause_until_ms:
 		return
 	for index: int in range(mini(_show, _showing.size())):

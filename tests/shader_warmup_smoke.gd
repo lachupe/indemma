@@ -69,13 +69,16 @@ class ReplayWatch extends ShaderWarmup:
 
 	func budget_checks() -> bool:
 		_warm_fixture()
-		_bind_usec = 2001
+		_bind_usec = REPLAY_BIND_USEC + 1
 		var expensive := _can_show_waiting()
-		_bind_usec = 2000
+		_bind_usec = REPLAY_BIND_USEC
 		_bind_ms = SLOW_MS
 		var busy := _can_show_waiting()
 		_bind_ms = QUICK_MS
 		var ready := _can_show_waiting()
+		stamp_stale = true
+		var stale := _can_show_waiting()
+		stamp_stale = false
 		trace = true
 		var traced := _can_show_waiting()
 		trace = false
@@ -85,7 +88,7 @@ class ReplayWatch extends ShaderWarmup:
 		_settle = false
 		var cold_wait := _can_show_waiting()
 		_showing.clear()
-		return ready and not (expensive or busy or traced or settling or cold_wait)
+		return ready and not (expensive or busy or stale or traced or settling or cold_wait)
 
 	func _warm_fixture() -> void:
 		tail = true
@@ -115,7 +118,7 @@ class ReplayWatch extends ShaderWarmup:
 	func _reveal(piece: Node3D) -> void:
 		if watching and stage == Stage.MARK:
 			overlapped += 1
-			too_early = too_early or piece in _batch or not _drawn_now
+			too_early = too_early or stamp_stale or piece in _batch or not _drawn_now
 		if watching and _on_demand and _unfade.is_empty():
 			_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		super(piece)
@@ -129,6 +132,35 @@ class ReplayWatch extends ShaderWarmup:
 		if watching and restored and _view.render_target_update_mode == SubViewport.UPDATE_ONCE:
 			restored_draws += _retire_after_draw.size()
 		return restored
+
+
+class ReplayContention extends ReplayWatch:
+	var tick := 0
+	var reveals := 0
+
+	func run_trace() -> bool:
+		_warm_fixture()
+		clock_ms = func() -> int: return tick
+		stage = Stage.MARK
+		_marker_wait = 2
+		_drawn_now = true
+		_showing.append(self)
+		_showing.append(self)
+		_show = 1
+		tick = 30
+		_advance(30.0)
+		tick = 190
+		_advance(160.0)
+		tick = 220
+		_advance(30.0)
+		var waited := reveals == 1 and _pause_until_ms == 510 and stage == Stage.REVEAL
+		tick = 510
+		_advance(30.0)
+		_showing.clear()
+		return waited and reveals == 2 and _show == 1
+
+	func _reveal(_piece: Node3D) -> void:
+		reveals += 1
 
 
 class PlantedClock extends WorkerClock:
@@ -506,6 +538,9 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var sample := ReplayWatch.new()
 	check(sample.budget_checks(), "overlap needs a cheap bind, spare frame time and a trusted intermediate batch")
 	sample.free()
+	var contention := ReplayContention.new()
+	check(contention.run_trace(), "a slow frame after overlapping pauses replay and resumes with one sample")
+	contention.free()
 	var meter := ShaderWarmup.ReplayTime.new()
 	meter.split(10, "show")
 	meter.split(12, "frame", 32)
@@ -638,7 +673,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.view_opening(root)
 	check(not warm.holding_view(), "and the view is not held")
 	check(not warm.done() and not warm.holds_play(), "a warm start's pass, still running, keeps Play shut no longer (ADR 0242 item 9)")
-	files[0] = 51
+	var may_overlap := shares_layouts or DisplayServer.get_name() == "headless"
 	var draws_seen: Array[int] = [0]
 	warm.draw_count = func() -> int: return draws_seen[0]
 	warm.draw_hidden = func() -> bool: return false
@@ -649,6 +684,8 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:
+		if not may_overlap or warm.overlapped > 0:
+			files[0] = 51
 		var first_marker: bool = warm.stage == ShaderWarmup.Stage.MARK and int(warm.pace["tail"]["batches"]) == 1
 		if first_marker:
 			first_marker_ticks += 1
@@ -665,7 +702,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var twice: int = shown_frames.values().count(2)
 	check(warm.initial == (SubViewport.UPDATE_ONCE if shares_layouts else SubViewport.UPDATE_ALWAYS),
 		"only trusted Vulkan replay draws on demand")
-	if shares_layouts or DisplayServer.get_name() == "headless":
+	if may_overlap:
 		check(warm.overlapped > 0 and not warm.too_early, "only show earlier samples on drawn bind waits")
 		check(warm.scheduled == warm.shown and warm.restored_draws == (warm.shown if faded > 0 else 0),
 			"every reveal and restored opacity schedules a viewport update, including the last")
