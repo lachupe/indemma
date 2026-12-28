@@ -12,17 +12,15 @@ verification: {}
 # FEAT.876 — The Group button moves from the group cards into the people group of the lower right button column
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28: "group button also takes a bunch of place. May be it belongs LEFT UP of the avatar", corrected at once: "No, place it with the other tools and buttons in the right lower corner, in the group it most belongs to".
+Outcome: Group stands in the lower right column (side_column.gd) in the group of Who, Where, Whois and Comms; the room kept for it beside the group cards is given back.
+Changes the place FEAT.812 gave it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The button opens and closes the Group window from its new place, with picture, key hint and pressed state like its neighbours.
+- No button and no empty room beside the group cards or in the top row, with a group and without one.
+- The column fits at 1280x720 and at a large interface scale; pictures go to the user.
 
 ## Validation
 
