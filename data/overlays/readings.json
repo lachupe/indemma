@@ -1960,10 +1960,11 @@
 				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the pipeweed shop"},
 				{"prop": "barrel", "at": [-4.6, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
 				{"prop": "barrel", "at": [-2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
-				{"prop": "barrel", "at": [2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."}
+				{"prop": "barrel", "at": [2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
+				{"prop": "drying_herbs:strings", "n": 3, "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: pipeweed leaves and plants are hanging from strings and racks all over the shop; replaces the baked rack with its pots, undo by removing this line and drying_herbs from suppress"}
 			],
 			"curated": true,
-			"suppress": ["barrel"]
+			"suppress": ["barrel", "drying_herbs"]
 		},
 		"mume:5880434": {
 			"hand": [
