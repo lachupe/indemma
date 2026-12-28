@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Live session bugs"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d"
+assignment: {"session": "Live session bugs", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "main", "started": "2026-12-28T01:18:50Z"}
 ---
 
 # FEAT.513 — Corpse models: most creatures have no corpse model
