@@ -16,6 +16,7 @@ const DECK: Rect2 = Rect2(-10.0, -1.0, 20.0, 2.0)
 var failed: bool = false
 var app: Node3D
 var least_inside: bool = true
+var held_keys: Array[Key] = []
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -57,6 +58,12 @@ func run() -> void:
 	await only_from_a_known_place(steps)
 	only_those_spoken_with()
 	steps.set_on(false)
+	var remaining: Array[Key] = held_keys.duplicate()
+	for code: Key in remaining:
+		press(code, false, false)
+	await settle(2)
+	for code: Key in remaining:
+		check(not Input.is_key_pressed(code), "released simulated key %s" % OS.get_keycode_string(code))
 	print("Room steps smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -321,6 +328,11 @@ func let_go(code: Key) -> void:
 	await settle(3)
 
 func press(code: Key, down: bool, shift: bool) -> void:
+	if down:
+		if code not in held_keys:
+			held_keys.append(code)
+	else:
+		held_keys.erase(code)
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code

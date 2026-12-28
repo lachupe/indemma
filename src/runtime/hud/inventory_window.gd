@@ -1312,17 +1312,14 @@ func update_bulk_preview() -> void:
 	var command: String = SubjectVerbs.get_all_from(model.container_target(_bulk_tab), word)
 	bulk_preview.text = "%s\nTakes every matching item in this container, including different stacks. Search filters do not limit this command." % command
 
-func select_item(cell: Control) -> void:
-	# Give mode: a click on a carried thing gives it; nothing else is picked. While a gift waits for MUME nothing more is
-	# given (FEAT.433).
+func select_item(cell: Control, shift: bool = false) -> void:
 	if give_mode():
 		if give_receipt.is_pending():
 			return
 		if cell.role == "inventory":
 			var source: Dictionary = cell.source()
 			source.kind = "mume_item"
-			# A stack is given whole; Shift+click asks how many (FEAT.25 decision 30).
-			if int(source.get("count", 1)) > 1 and Input.is_key_pressed(KEY_SHIFT):
+			if int(source.get("count", 1)) > 1 and shift:
 				ask_amount(source, {"role": "give"})
 			else:
 				move_copies(source, {"role": "give"}, int(source.get("count", 1)))
