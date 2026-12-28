@@ -1,7 +1,7 @@
 ---
 id: "FIX.1957"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "every found way is drawn in its room, counted over a
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "7641b08e185b 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "536359ad8b25", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "the third batch's gate and landing", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "7641b08e185b 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the third batch's gate and landing; a review of what landed (33 commit(s) with changes after the judged 536359ad8b25) \u00b7 planned: scenario \u00b7 every found way is drawn in its room, counted over all concealing faces"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "7641b08e185b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1957 — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south
@@ -82,3 +81,14 @@ The three named ways (11312 east, 11319 north, 2237 south) are drawn by the hous
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds. Found: 11312 east and 11319 north show the tree house their way leads to, 2237 south the barn (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/1957_*.png).
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: hidden_way_other_room_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
