@@ -56,3 +56,7 @@ At f06e58b422 MapProps.build calls PropSlots.occupied twice successively. Take c
 ## Alpha parity on rented host
 
 PERF.103 at 1f35f035ea, independent review LAND. Two uncached props_placed_smoke runs on the same host at ef819911a0 and b1c3687f0b had byte-identical ordered digest lines for 276 builds, 275 distinct rooms, 1148 placement records and holder transforms, fates, moves and 1427 recorded RNG states. Both logged the WorkerThreadPool group exit warning. No timings claimed. Diagnostic branches excluded. See storage/topics/crowd-native-1227/prod/alpha-runtime-1228.md.
+
+## Alpha handoff, 28 December
+
+Sent perf/alpha-post-nb4-1228 @ d28f36fa37 for landing after nb4, board 889a625c45df. Independent static review LAND. Rented 12 Python modules passed, 15/18 Godot passed including props_smoke (70506), startup_monitor_smoke (2800) and wave5_ux_smoke (60). Three extra failures in hut_frontage, murals and feature_dressing have byte-identical diagnostics on unmodified 4f55149a15. See storage/topics/crowd-native-1227/prod/alpha-runtime-1228.md. Timings remain open.
