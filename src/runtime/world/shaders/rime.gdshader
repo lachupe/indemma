@@ -39,7 +39,7 @@ void fragment() {
 	float noise = mix(rime_grains(at.xz, low), rime_grains(at.xz, low + 1.0), blend);
 	noise = 0.5 + (noise - 0.5) / length(vec2(1.0 - blend, blend));
 	float rank = smoothstep(0.08, 0.92, noise);
-	float wander = (rime_noise(at.xz * 1.7) - 0.5) * 0.8 + (rime_noise(at.xz * 5.5 + 31.0) - 0.5) * 0.5;
+	float wander = (rime_noise(at.xz * 1.7) - 0.5) * 1.1 + (rime_noise(at.xz * 5.5 + 31.0) - 0.5) * 0.6;
 	float density = smoothstep(0.05, 0.75, COLOR.a + wander) * smoothstep(0.0, 0.15, COLOR.a);
 	float clump = rime_noise(at.xz / 0.09 + 7.0);
 	if (rank >= density * thickest * (0.35 + 1.3 * clump)) {

@@ -15,7 +15,7 @@ const PlaceRime = preload("res://src/runtime/world/place_rime.gd")
 
 const FAMILIES: Dictionary = {
 	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.33},
-	"frost": {"look": "rime", "colours": [Color(0.74, 0.81, 0.89), Color(0.66, 0.75, 0.85), Color(0.82, 0.87, 0.93)], "size": [2.2, 4.2], "count": 7},
+	"frost": {"look": "rime", "colours": [Color(0.70, 0.82, 0.95), Color(0.62, 0.76, 0.92), Color(0.79, 0.89, 0.99)], "size": [2.2, 4.2], "count": 7},
 	"puddle": {"look": "patch", "colours": [Color(0.24, 0.27, 0.29), Color(0.28, 0.30, 0.31)], "size": [0.9, 2.0], "count": 5, "rough": 0.12, "alpha": 0.75},
 	"mud": {"look": "patch", "colours": [Color(0.27, 0.22, 0.17), Color(0.31, 0.25, 0.19)], "size": [1.2, 2.6], "count": 7, "rough": 0.6, "alpha": 0.85},
 	"slime": {"look": "patch", "colours": [Color(0.29, 0.31, 0.24), Color(0.25, 0.27, 0.22)], "size": [0.7, 1.6], "count": 5, "rough": 0.3, "alpha": 0.7},
@@ -46,6 +46,7 @@ const DETAIL: Dictionary = {
 }
 ## The most pieces of a family in the window, whatever the rooms (the iGPU's cap).
 const MOST_PER_FAMILY: int = 1500
+const RIME_USEC: int = 4000
 
 var shown: bool = true
 ## A detail word of DETAIL's to use in place of the Graphics dialog's (tests); "" reads the dialog's.
@@ -65,6 +66,7 @@ var _cover_rooms: Array[String] = []
 var _built: int = -1
 var _rime: Dictionary[String, Array] = {}
 var _rime_patches: int = 0
+var _rime_pending: bool = false
 ## Every room's drawable cover, read once for the map and overlay: {"family", "amount", "kind"} by id.
 var _entries: Dictionary[String, Dictionary] = {}
 ## A room's pieces as measured while the layout stands: by id, an Array of [family, Transform3D, Color].
@@ -110,7 +112,7 @@ func detail_now() -> Dictionary:
 	return DETAIL.get(word, DETAIL["normal"])
 
 func stale(window: MapWindow) -> bool:
-	if _seen.differs(window):
+	if _rime_pending or _seen.differs(window):
 		return true
 	if var_to_str(detail_now()) != _detail_seen:
 		return true
@@ -173,6 +175,9 @@ func rebuild() -> void:
 	var by_family: Dictionary[String, Array] = {}
 	var rimed: Array[Array] = []
 	_rime_patches = 0
+	_rime_pending = false
+	var until: int = Time.get_ticks_usec() + mini(RIME_USEC, FrameBudget.left_now(&"place_cover"))
+	var rime_built: int = 0
 	for k: int in range(near.size()):
 		var id: String = near[k]
 		if k >= int(wanted["rooms"]):
@@ -189,7 +194,11 @@ func rebuild() -> void:
 				by_family[family].append(piece)
 		if str(FAMILIES[_entries[id]["family"]]["look"]) == "rime":
 			if not _rime.has(id):
+				if rime_built > 0 and Time.get_ticks_usec() >= until:
+					_rime_pending = true
+					continue
 				_rime[id] = rime_of(window, field, id, _pieces[id])
+				rime_built += 1
 			rimed.append(_rime[id])
 			_rime_patches += _pieces[id].size()
 	draw(by_family)

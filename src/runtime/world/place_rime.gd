@@ -56,7 +56,18 @@ static func arrays_of(patches: Array, lift: float, ground: Callable) -> Array:
 					tint.a = alphas.get(key, 0.0)
 					colours.append(tint)
 				indices.append(vertex[key])
-	return [points, colours, indices]
+	return [points, colours, indices, _normals(points, indices)]
+
+static func _normals(points: PackedVector3Array, indices: PackedInt32Array) -> PackedVector3Array:
+	var normals := PackedVector3Array()
+	normals.resize(points.size())
+	for k: int in range(0, indices.size(), 3):
+		var face: Vector3 = (points[indices[k + 2]] - points[indices[k]]).cross(points[indices[k + 1]] - points[indices[k]])
+		for side: int in range(3):
+			normals[indices[k + side]] += face
+	for k: int in range(normals.size()):
+		normals[k] = normals[k].normalized()
+	return normals
 
 static func _short(three: Array[Vector3]) -> bool:
 	for side: int in range(3):
@@ -68,23 +79,17 @@ static func mesh_of(rooms: Array[Array]) -> ArrayMesh:
 	var points := PackedVector3Array()
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
+	var normals := PackedVector3Array()
 	for room: Array in rooms:
 		var first: int = points.size()
 		points.append_array(room[0])
 		colours.append_array(room[1])
+		normals.append_array(room[3])
 		for index: int in room[2]:
 			indices.append(first + index)
 	var mesh := ArrayMesh.new()
 	if indices.is_empty():
 		return mesh
-	var normals := PackedVector3Array()
-	normals.resize(points.size())
-	for k: int in range(0, indices.size(), 3):
-		var face: Vector3 = (points[indices[k + 2]] - points[indices[k]]).cross(points[indices[k + 1]] - points[indices[k]])
-		for side: int in range(3):
-			normals[indices[k + side]] += face
-	for k: int in range(normals.size()):
-		normals[k] = normals[k].normalized()
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points

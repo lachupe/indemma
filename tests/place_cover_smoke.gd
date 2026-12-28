@@ -30,6 +30,7 @@ func run() -> void:
 	patches_face_up()
 	coats_are_light()
 	rime_follows_the_ground()
+	await rime_reaches_every_room()
 	shipped()
 	await window_rooms()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
@@ -100,6 +101,38 @@ func rime_follows_the_ground() -> void:
 			away += 1
 	check(longest <= PlaceCover.PlaceRime.MAX_EDGE, "No edge of the rime bridges a drop: the longest %.2f" % longest)
 	check(away == 0, "The rime faces the sky: %d of %d face down" % [away, indices.size() / 3])
+
+func rime_reaches_every_room() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	for y: int in range(3):
+		for x: int in range(3):
+			var exits: Dictionary = {}
+			if x > 0: exits["west"] = room_id(x - 1, y)
+			if x < 2: exits["east"] = room_id(x + 1, y)
+			if y > 0: exits["south"] = room_id(x, y - 1)
+			if y < 2: exits["north"] = room_id(x, y + 1)
+			add_room(map, room_id(x, y), Vector3i(x, y, 0), "FIELD", exits)
+			overlay.set_room_entry(room_id(x, y), {"ground_cover": {"kind": "frost", "family": "frost"}})
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var cover: Node = window.place_cover
+	cover.detail = "normal"
+	await frames(30)
+	var drawn: int = 0
+	for id: String in cover.covered:
+		var room: Array = cover.rime_of(window, FigureWalk.over_rooms(window), id, cover.pieces_for(id))
+		drawn += (room[2] as PackedInt32Array).size()
+	check(cover.covered.size() == 9 and drawn > 0 and cover.rime.mesh.get_surface_count() == 1,
+		"Frost rooms are rimed: %d covered" % cover.covered.size())
+	if cover.rime.mesh.get_surface_count() == 1:
+		var shown: int = cover.rime.mesh.surface_get_array_index_len(0)
+		check(shown == drawn, "Every covered room's rime is drawn within a few frames: %d of %d" % [shown, drawn])
+	window.queue_free()
+	await frames(2)
 
 func turning(points: PackedVector3Array, indices: PackedInt32Array, k: int) -> float:
 	return (points[indices[k + 1]] - points[indices[k]]).cross(points[indices[k + 2]] - points[indices[k]]).y
