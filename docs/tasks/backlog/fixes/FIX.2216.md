@@ -10,11 +10,12 @@ verification: {"scenario": "Inspect stairs in Rivendell from both ends and compa
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "elven_lids_map_smoke and game views"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "integration/elven-stairs-28"
 worktree: "mume3d-elven-stairs-28"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-elven-stairs-28", "branch": "integration/elven-stairs-28", "started": "2026-12-28T18:50:11Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "railcheck and railfresh", "model": "Codex", "day": "2026-12-28", "sha": "7e06bd631ff4", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback.", "source": "storage/topics/elven-stairs-28/first.md and fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2216 — Give important Elven stairs continuous ornament and readable landings from both directions
@@ -39,3 +40,15 @@ ADR 0330 materials, 0548 elven look. Room 8060 explicitly names ornate stairs.
 
 ## Handoff / resume
 In progress, evidence in storage/topics/elven-stairs-28.
+
+## Independent review 2026-12-28 · 7e06bd631ff4 · railcheck and railfresh
+
+- reviewer: railcheck and railfresh
+- model: Codex
+- day: 2026-12-28
+- sha: 7e06bd631ff4
+- verdict: land
+- check: kit_stair_smoke
+- remaining: Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback.
+- source: storage/topics/elven-stairs-28/first.md and fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
