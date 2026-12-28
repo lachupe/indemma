@@ -15,6 +15,7 @@ uniform bool from_above = true;
 #endif
 uniform vec3 through = vec3(0.0);
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
+uniform float cone_share = 1.0;
 
 global uniform float canopy_open;
 global uniform float water_light;
@@ -60,7 +61,7 @@ void fragment() {
 #endif
 	if (in_storey_room(world)
 			|| leaves_out(open_amount(world), opening, opening_pixel)
-			|| leaves_out(max(sight_amount(world), foliage_amount(world) * (1.0 - in_the_way)), lens, lens_pixel)) {
+			|| leaves_out(max(sight_amount(world), foliage_share_amount(world, cone_share) * (1.0 - in_the_way)), lens, lens_pixel)) {
 		discard;
 	}
 #ifdef PALETTE_BUSH_CARDS

@@ -147,6 +147,21 @@ mumeproto::LineInput input_of(const Dictionary &fields) {
 			}
 		}
 	}
+	if (fields.has("xml")) {
+		const Array places = fields["xml"];
+		for (int64_t i = 0; i < places.size(); ++i) {
+			const Dictionary place = places[i];
+			XmlSpan span;
+			span.element = i + 1;
+			span.name = text_of(place, "tag").utf8().get_data();
+			span.start = number_of(place, "start", 0);
+			span.end = number_of(place, "end", 0);
+			span.continued = flag_of(place, "continued", false);
+			if (span.start >= 0 && span.start < span.end && span.end <= input.plain.size()) {
+				input.xml.push_back(span);
+			}
+		}
+	}
 	if (fields.has("given")) {
 		const Dictionary given = fields["given"];
 		mumeproto::LineGiven pre;
