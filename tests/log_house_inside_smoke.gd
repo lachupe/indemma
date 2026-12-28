@@ -176,13 +176,13 @@ func check_upstairs(file: String, design: Dictionary) -> void:
 			var along: float = absf(Vector3(rect.size.x, 0.0, rect.size.y).dot(across)) * Grid.SIZE * 0.5
 			var above := panels.filter(func(row: Dictionary) -> bool: return str(row["key"]).begins_with("s1/%s/" % Grid.SIDES[side]))
 			var own := above.filter(func(row: Dictionary) -> bool:
-				return absf((HouseKitCrown._as_vec3(row["origin"]) - middle).dot(across)) < along)
+				return absf((vector(row["origin"]) - middle).dot(across)) < along)
 			if own.is_empty():
 				continue
 			var foot: float = own.map(func(row: Dictionary) -> float:
-				return HouseKitCrown._as_vec3(row["origin"]).y - HouseKitCrown._as_vec3(row["size"]).y * 0.5).min()
+				return vector(row["origin"]).y - vector(row["size"]).y * 0.5).min()
 			var high: float = own.map(func(row: Dictionary) -> float:
-				return HouseKitCrown._as_vec3(row["origin"]).y + HouseKitCrown._as_vec3(row["size"]).y * 0.5).max()
+				return vector(row["origin"]).y + vector(row["size"]).y * 0.5).max()
 			var up_logs := Node3D.new()
 			var up_board := Node3D.new()
 			HouseKitCrown.stand_rows(up_logs, finish, upper_logs, BASE + middle, "Upper")
@@ -196,6 +196,10 @@ func check_upstairs(file: String, design: Dictionary) -> void:
 				Vector2(foot + 0.3, high - 0.3), [])
 			for holder: Node3D in [up_logs, up_board]:
 				holder.free()
+
+static func vector(value: Variant) -> Vector3:
+	var parts := TypedRead.arr_of(value)
+	return Vector3(TypedRead.num_of(parts[0]), TypedRead.num_of(parts[1]), TypedRead.num_of(parts[2]))
 
 func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, along: float, half: float, heights: Vector2, holes: Array) -> void:
 	var columns := int((along - 1.0) * 2.0 / ACROSS) + 1
@@ -235,7 +239,7 @@ func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, a
 func openings(finish: Dictionary, rows: Array, centre: Vector3, middle: Vector3, normal: Vector3) -> Array:
 	var found: Dictionary = {}
 	for row: Dictionary in rows:
-		if not str(row["part"]) in OPENINGS or HouseKitCrown._as_vec3(row["size"]).y <= 0.0:
+		if not str(row["part"]) in OPENINGS or vector(row["size"]).y <= 0.0:
 			continue
 		var holder := Node3D.new()
 		HouseKitCrown.stand_frame(holder, finish, [row], centre)
