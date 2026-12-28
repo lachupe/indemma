@@ -46,6 +46,9 @@ Fact and owner: whether a worktree may go: `tools/worktree_sweep.py` (`verdict`)
 
 - Four idle hours: the limit the user accepted for the clean-up by hand on 2026-12-28.
 
+- Exception (review, 2026-12-28): a branch whose commits cancel out (a commit and its revert) adds nothing to main and goes too; its SHA is in the log while git keeps the commit.
+- Known and left (review, minor): a locked `.records` copy leaves its registration behind; the sweep holds the landing queue for up to about two minutes.
+
 ## Handoff / resume
 
 Updated: 2026-12-28
