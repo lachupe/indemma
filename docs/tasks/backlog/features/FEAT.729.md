@@ -77,3 +77,7 @@ The user, 2026-12-24: all Moria tickets belong to the House kit session.
 ## Parked 2026-12-24
 
 Parked (status unchanged: the code, 800382f315, is on main; verification missing). Text saying not on main is out of date. Stage 1a: look at 18058 up, 36309 up, 37590 up and one two-storey climb. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Note 2026-12-28
+
+Pictures of the straight stair on the nb5 world, rooms 18058 36309 37590 37461 (storage/topics/house-kit-1228/pictures-stairs-729.jpg): stands and passes the ceiling cleanly in all four. Open: 37590 says 'Huge, broken stone steps climb the south wall', the stair drawn there is whole and carved; it needs a broken variant. 37590 lies in Moria, so it belongs to the Moria round.
