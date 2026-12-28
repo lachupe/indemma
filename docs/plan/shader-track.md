@@ -3,6 +3,12 @@ status: current
 checked: 2026-12-28
 ---
 # Shaders: looks, cost, compiling and old hardware
+
+2026-12-28 · User: “Keep going. Find out why we lose cache reuse on startup and how much we can save there. And investigate that 13.6% cave rock regression. Build, test, land. Are all the other improvement landed or ready to land?” Then “I am off to sleep, make decisions yourself. Push this topic”.
+
+PERF.294 cave hash sharing and PERF.295 trusted replay transitions at 2c4d3ebbb9. Coordinator accepted 38419b2fb4df for the next non-bake package after nb4. Gate 6/6 and 12 Python modules. All three renderer draws passed. Two GPUs matched all active crystal comparisons exactly. Paired GL cave regression reproduced +15.18% across multiple changes. The palette updates had already cut 13.86% from the slower version. New crystal code −1.47% paired, 8/10 faster. Keep the gradient correction, irregular crystal faces and single-pass selector. See storage/perf/cache-cave-1228/results.md.
+
+PERF.230 evidence. Prior Intel Mobile repeats read 585.6 and 596.3 MiB and accepted the stamps. One logged shader miss each during inactive land_lit.tres loading, path since removed by PERF.263. No current laptop repeat yet. Performance will include verbose logs in its planned PERF.228/229 run. A trusted intermediate batch now saves one transition tick without losing the slow-frame sample. At fixed historical groupings 111 and 116 ticks, no extrapolated player timing. Preserve ADR 0539. PERF.231 still needs isolated startup tests with equivalent content and a fixed driver cache.
 PERF.288 (2026-12-28) landed in 98484c730e. The 65 static land texture instructions remain. Fully covered far terrain now takes 3 samples instead of 10, or 4 with the atlas. Mobile GPU comparisons 86/86 within 0.000002608. Godot draws passed on all three renderers. Twelve Forward+ views were within repeat noise. Compatibility pictures stalled on both revisions. Gate 2/2 and 6 Python modules. Intel 5806 of 6000. Palette 166db69165 also reached main.
 
 Terrain compiler CPU showed no reliable gain. Paired changes on RTX 3060 Ti Vulkan were +0.54% for four terrain variants and -3.38% for two palette variants. An isolated saved pipeline hit 18/18 times in new processes, land 307.85 to 1.02 ms. See storage/perf/land-reads-1227/results.md for scope and driver comparisons. Next measure actual startup misses and replay cost. Isolate the older cave top compile regression on NVIDIA GL (+13.6% paired) before attributing it to a particular change.
