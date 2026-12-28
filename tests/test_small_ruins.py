@@ -4,7 +4,6 @@ import os
 import subprocess
 import unittest
 
-from bake.inputs import hand_layers
 from bake.inputs import room_reading as rr
 from bake.layout_py import overlay_check
 from bake.shared import paths
