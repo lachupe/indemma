@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Ruby seams rise on the piers and the upper stone face has depth"}
+topic_plan: "self"
+fast_check: "dwarven_hall_smoke"
+deep_check: "ceilings_smoke"
 ---
 
 # FEAT.873 — Inlay the Hall of Rubies and facet tall natural walls in the Blue Mountains
