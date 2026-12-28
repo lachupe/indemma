@@ -180,12 +180,30 @@ class HavensMiniatureHalls(unittest.TestCase):
         for half, town in self.towns.items():
             for lod in range(3):
                 mesh = small.build_lod(town, lod)
-                points = np.asarray(mesh.verts)
-                world = world_places(half, points).reshape(-1, 3, 2)
+                points, town_only = np.asarray(mesh.verts), small.MeshBuilder()
+                for name, draw in small.lod_parts(town, lod):
+                    if name != "approach":
+                        draw(town_only)
+                world = world_places(half, np.asarray(town_only.verts)).reshape(-1, 3, 2)
                 self.assertEqual(rooms_under(self.rooms, world.min(1), world.max(1)), [], (half, lod, "the town stands on a mapped room"))
                 self.assertGreaterEqual(points[:, 1].min(), town["spec"]["sea_bed"] - 1e-6)
                 _, _, _, base, height = small.lighthouse_geometry(town)
                 self.assertAlmostEqual(points[:, 1].max(), base + height, places=5, msg=(half, lod))
+
+    def test_the_cart_track_runs_from_the_real_one_to_the_gate(self):
+        town = self.towns["forlond"]
+        land, _, line = town["approach"]
+        self.assertIsNone(self.towns["harlond"]["approach"])
+        self.assertLess(abs(line[-1][1]) - town["spec"]["front"], 0.15)
+        for lod in (0, 1):
+            track = small.MeshBuilder()
+            small.add_approach(track, town, lod)
+            points = np.asarray(track.verts) * np.array([-1.0, 1.0, -1.0])
+            above = points[:, 1] - np.array([land(float(x), float(z)) for x, _, z in points])
+            self.assertGreaterEqual(above.min(), -small.small_ways.SUNK - 1e-6)
+            self.assertLessEqual(above.max(), small.small_ways.LIFT + 1e-6)
+            world = world_places("forlond", np.asarray(track.verts)).reshape(-1, 3, 2)
+            self.assertEqual(rooms_under(self.rooms, world.min(1), world.max(1)), ["146"], "the track lies in the room before the gate only")
 
     def test_a_rebuild_gives_the_same_mesh(self):
         for half in small.HALVES:
@@ -385,7 +403,7 @@ class HavensMiniatureSites(unittest.TestCase):
             corners, _ = glb_triangles(OUT / f"havens_{half}.glb")
             size = np.ptp(corners.reshape(-1, 3), axis=0)
             for name, value in zip(("width", "height", "depth"), size, strict=True):
-                self.assertAlmostEqual(piece[name], value, places=2, msg=(half, name))
+                self.assertAlmostEqual(piece.get("whole", piece)[name], value, places=2, msg=(half, name))
 
     def test_the_gate_faces_its_room_and_stands_at_the_shared_side(self):
         for half, (room, cell, way_in) in GATE_ROOMS.items():

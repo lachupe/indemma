@@ -18,7 +18,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid, map_seed
-from tools.house_lab import havens_beacons, havens_halls
+from tools.house_lab import havens_beacons, havens_halls, small_ground, small_ways
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -66,6 +66,8 @@ STAIR_WIDE = 0.075
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+
+APPROACHES = {"forlond": ("gem.grey-havens-forlond", ((-1.0, -18.8, 1.75), (-1.25, -17.3, 1.75), (-1.5, -16.0, 1.75), (-0.7, -14.3, 1.55), (0.7, -12.6, 1.3), (1.2, -11.2, 1.1), (1.2, -9.6, 1.0)))}
 
 LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
 
@@ -135,7 +137,7 @@ def input_fingerprint(half: str) -> str:
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
-    for source in (Path(__file__), Path(havens_halls.__file__)):
+    for source in (Path(__file__), Path(havens_halls.__file__), Path(small_ways.__file__), Path(small_ground.__file__)):
         h.update(source.read_bytes().replace(b"\r\n", b"\n"))
     h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
     h.update(json.dumps(glass_colour(), sort_keys=True).encode())
@@ -375,6 +377,13 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
     return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
 
 
+def approach_of(world_dir: Path, half: str) -> tuple | None:
+    if half not in APPROACHES:
+        return None
+    gem, line = APPROACHES[half]
+    return small_ground.land_around(world_dir, gem), small_ground.painted_patch(world_dir, small_ground.socket_centre(world_dir, gem)), line
+
+
 def load_havens_data(world_dir: Path, half: str) -> dict:
     spec = HALVES[half]
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
@@ -437,6 +446,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
         "grow": spec["unit"] / spec["vessel_unit"],
     }
     data["paved"] = paved_rects(data)
+    data["approach"] = approach_of(world_dir, half)
     for group in havens_halls.group_of(buildings):
         raised = any(on_paving(data, *middle_of(hall_parts(b, data))) for b in group)
         for b in group:
@@ -1160,6 +1170,13 @@ def panel(builder: MeshBuilder, frame: GateFrame, across: tuple, out: float, tal
     havens_halls.face(builder, [frame.at(a, out, y) for a, y in ((across[0], tall[0]), (across[1], tall[0]), (across[1], tall[1]), (across[0], tall[1]))], frame.facing(way), colour)
 
 
+def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
+    if data["approach"] is None:
+        return
+    land, patch, line = data["approach"]
+    small_ways.cart_road(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod])
+
+
 def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:
     gate, frame = data["spec"]["gate"], GateFrame(data)
     wide, high, radius, low = gate["half"], gate["height"], gate["tower"], data["spec"]["sea_bed"]
@@ -1317,6 +1334,8 @@ def lod_parts(data: dict, lod: int) -> list[tuple[str, object]]:
     if lod == 0:
         parts += [("lamps", lambda b: add_lamps(b, data))]
     parts += [("vessels", lambda b: add_harbour_vessels(b, data, lod))]
+    if lod < 2:
+        parts += [("approach", lambda b: add_approach(b, data, lod))]
     return [*parts, ("wall", lambda b: add_town_wall(b, data, lod)), ("gate", lambda b: add_gatehouse(b, data, lod)), ("halls", lambda b: add_buildings(b, data, lod)), ("lighthouse", lambda b: add_lighthouse(b, data, lod))]
 
 
@@ -1385,6 +1404,8 @@ def main() -> int:
                   "lighthouse": data["lighthouse"]["space"],
                   "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]],
                   "vessels": harbour_vessels_meta(h)}
+        if data["approach"] is not None:
+            extras["road_land"] = small_ground.land_marks(data["approach"][0], [spot[:2] for spot in small_ways.curved(data["approach"][2], 0.5)])
         built = [build_lod(data, lod) for lod in range(3)]
         counts = [b.tri_count() for b in built]
         if any(count > limit for count, limit in zip(counts, (LOD0_LIMIT, LOD1_LIMIT, LOD2_LIMIT), strict=True)):
