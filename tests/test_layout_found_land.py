@@ -77,9 +77,10 @@ class TheStep(unittest.TestCase):
                                 ("overlay", ("the layers", "the map", "out", solve.PROPS_LAYER))])
 
     def test_step_8_refuses_side_pieces_without_the_wall_table(self):
-        with mock.patch.object(way_records, "game_ends", return_value={}), mock.patch.object(side_pieces_file, "read_header", return_value={"schema": 4}):
-            with self.assertRaisesRegex(transform_layout.NoLandHere, "wall_cover.*rebake"):
-                transform_layout.produce("unused.mm2", "in", "out", {}, {}, {}, (), framed={})
+        with mock.patch.object(way_records, "game_ends", return_value={}), \
+                mock.patch.object(side_pieces_file, "read_header", return_value={"schema": 4}), \
+                self.assertRaisesRegex(transform_layout.NoLandHere, "wall_cover.*rebake"):
+            transform_layout.produce("unused.mm2", "in", "out", {}, {}, {}, (), framed={})
 
     def test_step_8_refuses_missing_way_records(self):
         with tempfile.TemporaryDirectory() as folder:
