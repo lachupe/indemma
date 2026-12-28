@@ -84,7 +84,7 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func look(window: MapWindow, view: MapRoomView, side: int, row: Dictionary, loud: bool) -> Dictionary:
 	var normal: Vector3 = view.normals[side]
 	var along: Vector3 = Vector3(-normal.z, 0.0, normal.x).abs()
-	var catalogue: MapCatalogue = window.catalogue
+	var catalogue: MapCatalogue = view.catalogue_of()
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var centre: float = MapRoomView.opening_centre(catalogue.layout, SidePieces.of(ways), ways, view.id, view.id, side, row)
 	var half: float = float(row["width"]) * 0.5
