@@ -28,3 +28,7 @@ tests/test_hand_lines_legacy.py; tools/props_placed_dump.gd then tools/props_fre
 
 Updated: 2026-12-28
 Next action: after nb5 is on main, dump, freeze, dump, lower the ceiling.
+
+## Note 2026-12-28
+
+2026-12-28: tried on the engine's record: 177 lines convert, 358 legacy lines left (limit 402). Undone on purpose: freezing now would fix torches across piers. Waits for the final pier clearance of FEAT.844/849 (session 01a2ba4d); then dump, storage/topics/house-kit-1228/bake237.py apply, dump, compare on fix/hand-lines-237-1228.
