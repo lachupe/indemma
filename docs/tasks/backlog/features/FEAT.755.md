@@ -82,3 +82,7 @@ Parked. Branch feat/moria-broken-stair-1224 @ 923f625ec2 holds the model script 
 ## Parked, final state 2026-12-24
 
 Newer than the note above: feat/moria-broken-stair-1224 @ a19f243606 (pushed). The stair is no longer a sample only: placed in 37489 with hand rows, a general rule for a room that stands on its own piece (floor, places, walks), the shaft drawn on storey 3, three soft lights, tests/piece_floor_smoke.gd for crowds, fights, patrols and fleeing. NEVER RUN in the game: the one run stopped on a compile fault, cured since. When Moria's turn comes: new worktree from the branch, merge main, moria-stair-run4.sh 4 (in the knowledge repository beside the plan), mend, look at the pictures, gate, review; the bake must cover steps 6e, 7s, 7k. The user on it: 'yes, thought very curious, how it will work in the game with fights and patrols of mobs :)'.
+
+## Design proposal, 28 December 2026
+
+[Moria: layout, chasms, stairs, light and air](../../../plan/moria-design.md) collects the proposals: stairs in its section "Stairs", missing pieces in "Pieces". Not accepted yet; it waits for the user.
