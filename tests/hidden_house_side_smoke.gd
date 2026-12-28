@@ -313,7 +313,7 @@ func seen_from(map: MapCatalogue, room: String) -> Array:
 func framed(look: Array) -> bool:
 	return look.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame")
 
-func door_framed(row: Dictionary, way: Array = [0.0, 8.0, 1.4, 2.4]) -> MapCatalogue:
+func door_framed(row: Dictionary, way := [0.0, 8.0, 1.4, 2.4]) -> MapCatalogue:
 	var map := town(row)
 	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(map, "finishes"), "home"), "plan")
 	TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), "home"), "north")["way"] = way
