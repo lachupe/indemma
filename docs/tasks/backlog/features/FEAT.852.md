@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Replay a solo hunt and a reconnecting group hunt and reconcile both with MUME totals"}
-topic_plan: "self"
 fast_check: "Review the session event ledger"
 deep_check: "Compare the live and saved views after reconnect and character switch"
+verification: {"scenario": "Replay a solo hunt and a reconnecting group hunt and reconcile both with MUME totals"}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.852 — Player statistics track — review an adventure and compare sessions
