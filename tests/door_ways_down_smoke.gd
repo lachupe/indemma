@@ -127,7 +127,10 @@ func hidden_floor_stays_whole(catalogue: MapCatalogue, overlay: MapOverlay) -> v
 	check(not floor_drawn_at(view, middle), "%s: found while the character stands there, the floor opens" % ROOM)
 	check(RoomExits.stair_hole(view).has_area() and RoomExits.in_stairwell(view, Vector3(middle.x, 0.0, middle.y), 0.1),
 		"%s, found: figures and props keep off the opening" % ROOM)
-	check(player_spot(view) != Vector2.ZERO, "%s, found: the marker stands beside the opening" % ROOM)
+	var spot := Vector3(player_spot(view).x, 0.0, player_spot(view).y)
+	check(not RoomExits.in_stairwell(view, spot, 0.0)
+		and not RoomArea.walked_in(catalogue.layout, app.window.places(ROOM), ROOM, Vector3(middle.x, 0.0, middle.y)).is_equal_approx(Vector3(middle.x, 0.0, middle.y)),
+		"%s, found: the marker and the walk keep off the opening" % ROOM)
 	check(view.stair_frames.has("down") and view.stair_frames["down"].is_visible_in_tree(), "%s, found: the way shows" % ROOM)
 	policy.enabled = fog
 
