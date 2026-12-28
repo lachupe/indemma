@@ -2,6 +2,7 @@ extends RefCounted
 
 const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 const FIGURE: String = ShaderWarmup.ON_FIGURES
 const CATALOGUE: String = ShaderWarmup.ON_KITS
 const WALK: String = ShaderWarmup.ON_WALKED
@@ -186,6 +187,9 @@ func figure(path: String, preview: bool) -> void:
 
 func catalogues() -> void:
 	for piece: String in sorted(NatureKit.PIECES.keys() + ImportedPieces.rows().keys()):
+		if ThornMeshes.supports(piece):
+			kit_mesh(NatureMeshes.mesh(piece))
+			continue
 		var path: String = NatureMeshes.model_path(piece)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			kit_mesh(NatureMeshes.from_scene(KitLoad.scene(path), NatureMeshes.making_entry(piece)))

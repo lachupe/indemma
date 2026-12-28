@@ -64,7 +64,7 @@ const ITEM: Dictionary = {"count": WHOLE, "index": WHOLE, "twoHanded": FLAG, "na
 const ITEMS: Array = [LIST, {}, ITEM, 0]
 ## A thing on the ground of a room (MMapper.Room.Contents).
 const ROOM_OBJECT: Dictionary = {"index": WHOLE, "count": WHOLE, "container": FLAG, "name": TEXT, "line": TEXT,
-	"keyword": TEXT, "items": ITEMS, "holds": ITEMS}
+	"keyword": TEXT, "target": TEXT, "items": ITEMS, "holds": ITEMS}
 const TRACK_ENTRY: Dictionary = {"who": TEXT, "enemy": FLAG, "count": WHOLE, "quality": SHORT, "bloody": FLAG,
 	"dir": SHORT, "from": FLAG, "age": TEXT}
 
@@ -119,7 +119,7 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_TRADE_OPERATION: OBJECT,
 	Protocol.MMAPPER_CHAR_AFFECTS: {"affects": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_CHAR_CONSIDER: {"grade": NUMBER, "target": TEXT, "text": TEXT, "verdict": TEXT},
-	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
+	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "complete": BOOL, "contentsKnown": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_CHAR_EQUIPMENT: {"complete": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_CHAR_FOLLOWERS: {"followers": [LIST, {}, OBJECT, LinkLimits.PEOPLE_MOST]},
 	Protocol.MMAPPER_CHAR_ITEM: {"replies": [LIST, {}, OBJECT, 0], "items": ITEMS},
@@ -140,21 +140,21 @@ const SHAPES: Dictionary = {
 		"height": TEXT, "weight": TEXT, "fellowship": TEXT, "resets": [LIST, {}, {"what": TEXT, "when": TEXT}, 0],
 		"text": [LIST, {}, TEXT, 0], "complete": FLAG},
 	Protocol.MMAPPER_CHAR_WIMPY: {"wimpy": NUMBER},
-	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
+	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "detail": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
 		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT},
 	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT | COLOURLESS, "speaker": TEXT | COLOURLESS, "text": TEXT | COLOURLESS},
 	Protocol.MMAPPER_GUILD_PRACTISED: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_GUILD_TEACHER: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_INPUT_ECHO: {"source": TEXT, "text": TEXT},
-	Protocol.MMAPPER_INPUT_REPLY: {"lines": LIST, "ids": [LIST, {}, WHOLE, 0],
+	Protocol.MMAPPER_INPUT_REPLY: {"complete": BOOL, "processed": BOOL, "text": TEXT, "status": TEXT, "lines": LIST, "ids": [LIST, {}, WHOLE, 0],
 		"sheet": {"citizen": TEXT, "warFame": TEXT, "playedHours": NUMBER, "ob": NUMBER, "db": NUMBER, "pb": NUMBER, "armour": NUMBER,
 			"wimpy": NUMBER, "hp": NUMBER, "maxhp": NUMBER, "mana": NUMBER, "maxmana": NUMBER, "mp": NUMBER, "maxmp": NUMBER}},
 	Protocol.MMAPPER_LOG_RULE_SAVED: {"ok": FLAG},
 	Protocol.MMAPPER_LOG_RULES: {"user": LIST, "disabled": LIST},
 	Protocol.MMAPPER_MAP_POSITION: {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
 		"serverId": NUMBER | TEXT},
-	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "complete": BOOL, "items": ITEMS},
-	Protocol.MMAPPER_ROOM_CONTENTS: {"entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
+	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "complete": BOOL, "contentsKnown": BOOL, "items": ITEMS},
+	Protocol.MMAPPER_ROOM_CONTENTS: {"complete": BOOL, "entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
 		"serverId": NUMBER | TEXT},
 	Protocol.MMAPPER_ROOM_DOOR: {"doors": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_ROOM_EVENT: {"actor": TEXT, "detail": TEXT, "kind": TEXT, "phase": TEXT, "target": TEXT,

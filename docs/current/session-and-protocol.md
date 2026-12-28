@@ -195,6 +195,24 @@ changes, in a fight only as one of the short reads below. `TeleportLook` sends o
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
 
+**Inventory boundaries (FEAT.841).** With `quiet` 4 the client can request `auto: true, bracket: true` for
+`inventory` or `equipment`. Two distinct marked `info` replies delimit one listing. Both markers share the
+three-in-five-seconds instant read allowance. Inventory takes priority when both lists are due. Ordinary polls,
+older connections and reads without two free slots use the ordinary request. The core allows five seconds for
+the whole sequence. Only a verified closing marker after the opening marker and command gives `processed: true`.
+That ends the wait immediately. A missing or incomplete listing still leaves the items unconfirmed. Chat,
+combat output and other intervening lines do not count as a listing.
+
+**Container checks (FIX.2135, FIX.2136).** A cut listing cannot establish a count or authorize transfers.
+Identical containers can trade positions across snapshots, so their previous rows lose their association.
+After an uncertain move, refresh the carried state and examine the affected endpoints one at a time, starting
+with the visible endpoint. A failed look leaves a warning. The client never repeats the transfer.
+
+**Coin looting (FEAT.840).** `#coinloot on` enables this for the session. Use `#coinloot status` or
+`#coinloot off` to check or disable it. The client waits for XP, a matching NPC disappearance from the room
+and a death event. Once the automatic command gate opens, it asks for a fresh room view before attempting a
+single pickup. Disappearing undead leave loose coins. An ambiguous target cancels the attempt.
+
 **No automatic command in a fight but three short reads (FIX.714, FEAT.838).** The user, 2026-11-29: "In fight, even with mobs, every command in the
 queue matters. You should not interfere." One gate, `SessionGate.auto_wait()`, decides every command the client sends
 by itself; the two ways out ask it: `CommandSink.send_auto()` / `send_auto_by()` and `QuietRead.ask()`

@@ -67,7 +67,7 @@ LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
 
-APPROACHES = {"forlond": ("gem.grey-havens-forlond", ((-0.55, -18.8, 1.45), (-0.9, -17.5, 1.45), (-1.1, -16.2, 1.45), (-0.5, -14.5, 1.35), (0.7, -12.7, 1.2), (1.2, -11.2, 1.1), (1.2, -9.6, 1.0)))}
+APPROACHES = {"forlond": ("gem.grey-havens-forlond", ((-0.38, -20.8, 1.45), (-0.3, -19.6, 1.45), (-0.9, -17.5, 1.45), (-1.1, -16.2, 1.45), (-0.5, -14.5, 1.35), (0.7, -12.7, 1.2), (1.2, -11.2, 1.1), (1.2, -9.6, 1.0)))}
 
 LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
 
@@ -1174,7 +1174,7 @@ def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
     if data["approach"] is None:
         return
     land, patch, line = data["approach"]
-    small_ways.cart_road(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod])
+    small_ways.cart_road(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod], takes_over=True)
 
 
 def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:

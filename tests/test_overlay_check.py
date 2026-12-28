@@ -203,6 +203,18 @@ class PatchChecks(unittest.TestCase):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
         self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
 
+    def test_wall_drop_is_a_single_height_above_the_foot(self):
+        wall = {"side": "east", "partner": "wall", "behind": "opening", "drop": 6.1}
+        self.assertTrue(oc.valid_waterfall(wall))
+        for wrong in ({"drop": 0.0}, {"drop": 100.0}, {"hole": 2.0}, {"partner": "across"}):
+            self.assertFalse(oc.valid_waterfall({**wall, **wrong}))
+
+    def test_a_recessed_basin_is_beyond_a_wall_and_away_from_exits(self):
+        wall = {"side": "east", "partner": "wall", "drop": 12.0, "basin": 8.0}
+        self.assertTrue(oc.valid_waterfall(wall))
+        for wrong in ({"basin": -1.0}, {"basin": 100.0}, {"behind": "opening"}, {"partner": "across"}):
+            self.assertFalse(oc.valid_waterfall({**wall, **wrong}))
+
     def test_only_a_fall_down_a_wall_comes_out_of_a_hole(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
         for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):

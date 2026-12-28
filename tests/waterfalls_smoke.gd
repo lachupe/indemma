@@ -69,6 +69,7 @@ func made_up() -> Array:
 
 func run() -> void:
 	await synthetic()
+	await secret_arch()
 	var map_path: String = ""
 	var census: bool = false
 	for argument: String in OS.get_cmdline_user_args():
@@ -101,6 +102,45 @@ func rock_past_a_side() -> void:
 	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.RIGHT, 6.1)), "nor on the open side")
 	check(is_nan(Waterfalls.rock_beyond(land, &"g", side, Vector2.LEFT, 6.1)), "nor in a frame with no land")
 
+	var basin := {"side": "east", "partner": "wall", "basin": 10.0, "drop": 12.2}
+	check(OverlaySchema.valid_value("waterfall", basin) and not OverlaySchema.valid_value("waterfall", basin.merged({"behind": "opening"})), "Only a closed side can overlook a basin")
+	var edge := Vector3(8.0, 6.0, 0.0)
+	var foot := Waterfalls.basin_foot(land, &"f", edge, Vector3.LEFT, 10.0, Vector3i.ZERO)
+	check(foot.x > edge.x and foot.y < edge.y and is_equal_approx(foot.y, Waterfalls.BASIN_DEPTH), "Pool lies below and beyond the path, measured from its own bed")
+	var pool := Waterfalls.pool_mesh({"profile": PackedVector3Array([foot]), "width": 9.6, "scale": 1.0, "basin": 10.0, "out": Vector3.LEFT, "tint": Color.WHITE})
+	var extent := pool.get_aabb()
+	check(extent.position.x >= edge.x - 0.001 and extent.end.y < edge.y, "Even the near shore is clear of the dry path")
+
+func secret_arch() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, "FIELD", {})
+	add_room(map, "2", Vector3i.RIGHT, "CAVERN", {"west": "1"})
+	map.room_table.set_exit("1", "east", {"flags": ["EXIT", "DOOR"], "door_name": "cliffside", "door_flags": ["HIDDEN"], "outgoing": ["2"]})
+	var overlay := MapOverlay.new()
+	var entry := fall_entry("east", "wall")
+	entry["waterfall"]["behind"] = "opening"
+	overlay.set_room_entry("1", entry)
+	BakedFixture.land(map.layout, func(_x: int, _y: int) -> float: return 3.0)
+	bake_made_up(map, overlay)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("1")
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var falls := window.waterfalls as Waterfalls
+	check(policy.way_unknown(map, "1", "east"), "The cliffside is still undiscovered")
+	var hidden := falls.falls_of("1")
+	check(hidden.size() == 1 and not (hidden[0]["node"] as Node3D).has_node("Opening"), "The water falls without disclosing the secret arch")
+	policy.learn("1", "east")
+	await frames(3)
+	var learned := falls.falls_of("1")
+	check(learned.size() == 1 and (learned[0]["node"] as Node3D).has_node("Opening"), "Discovering the way reveals its arch without moving")
+	window.queue_free()
+	await frames(2)
+
 func synthetic() -> void:
 	check(OverlaySchema.valid_value("waterfall", {"side": "", "partner": "across", "role": "", "basis": "drop", "origin": "reading", "evidence": "x"}),
 		"The schema takes a waterfall on no side")
@@ -128,6 +168,13 @@ func synthetic() -> void:
 		and (walled[0]["node"] as Node3D).has_node("Pool") and (walled[0]["node"] as Node3D).has_node("Face"),
 		"Room 14 has a fall down its closed west wall, with rock behind and a pool at its foot")
 	check(not (walled[0]["node"] as Node3D).has_node("Opening"), "a fall whose hole is not stated shows none")
+	var cliff := {"side": "west", "partner": "wall", "behind": "opening", "drop": 6.1, "width": 8.0}
+	check(OverlaySchema.valid_value("waterfall", cliff) and not OverlaySchema.valid_value("waterfall", cliff.merged({"hole": 1.5})), "A cliff specifies one drop")
+	var curtain := (falls as Waterfalls).place(window, FigureWalk.over_rooms(window), "15", cliff)
+	check(TypedRead.text(curtain, "behind") == "opening" and is_equal_approx(TypedRead.num(curtain, "drop"), 6.1), "A way explicitly behind a wall fall keeps the stated drop")
+	if not curtain.has("why"):
+		var backing := Waterfalls.face_mesh(curtain).get_aabb()
+		check(backing.size.x > 6.1 and backing.size.y > 6.1, "The cliff returns into the bank behind its full drop")
 	var bored: Array[Dictionary] = falls.falls_of("16")
 	check(bored.size() == 1 and bool(bored[0]["hole"]), "Room 16 states a hole and has rock past its west side: the stream comes out of the rock")
 	if bored.size() == 1:

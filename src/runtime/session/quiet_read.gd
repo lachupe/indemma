@@ -88,14 +88,14 @@ func listen(link: MumeLink) -> void:
 ## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
 ## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
 func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false,
-		window: Node = null, mark_sheet: Callable = Callable()) -> Way:
+		window: Node = null, mark_sheet: Callable = Callable(), bracket: bool = false) -> Way:
 	if text != CommandSink.one_line(text) or not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or not send_package.is_valid():
 		return Way.NONE
 	if mark_sheet.is_valid() and (quiet < 2 or text != "info" or by_player or source != AutoCommands.SOURCE_CHARACTER_SHEET):
 		return Way.NONE
-	var request: Dictionary = {"mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
+	var request: Dictionary = {"want_bracket": bracket, "mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
 		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
 	var taken: bool = not bool(request["auto"]) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
@@ -206,6 +206,9 @@ func waiting_for(text: String, plain_only: bool = false) -> bool:
 			return true
 	return false
 
+func can_bracket() -> bool:
+	return quiet >= 4 and (_recent_reads.size() < 2 or now() - _recent_reads[-2] >= BURST_SECONDS)
+
 func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var text: String = request["text"]
 	var mark_sheet: Callable = request.get("mark_sheet", Callable())
@@ -215,6 +218,10 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var limited: bool = bool(request["auto"]) and instant_read(text)
 	if quiet >= 3 and bool(request["auto"]):
 		payload["auto"] = true
+		request.erase("bracket")
+		if request.get("want_bracket", false) and can_bracket() and text in ["inventory", "equipment"] and request["source"] == AutoCommands.SOURCE_INVENTORY:
+			payload["bracket"] = true
+			request["bracket"] = true
 	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
 	if marked:
 		payload["sheet"] = true
@@ -231,7 +238,7 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 			_settled_at = now() + SETTLE_SECONDS
 			end_unsent(request, "refused", "not sent", true)
 		return false
-	if limited:
+	for _slot: int in (2 if payload.has("bracket") else (1 if limited else 0)):
 		_recent_reads.append(now())
 		if _recent_reads.size() > BURST_LIMIT:
 			_recent_reads.pop_front()
@@ -265,10 +272,11 @@ static func unsent_for(reply: Dictionary) -> String:
 func finish(reply: Dictionary) -> void:
 	var on_reply: Callable = out.get("on_reply", Callable())
 	var request: Dictionary = out.get("request", {})
+	var processed: bool = request.get("bracket", false) and reply.get("processed") == true and reply.get("text") == request.get("text")
 	out = {}
-	_settled_at = now() + SETTLE_SECONDS
+	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
-	var passing: bool = unsent_for(reply) in PASSING_REFUSALS
+	var passing: bool = not processed and unsent_for(reply) in PASSING_REFUSALS
 	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)

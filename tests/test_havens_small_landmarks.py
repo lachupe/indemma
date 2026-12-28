@@ -2,6 +2,7 @@
 import gzip
 import json
 import unittest
+import zlib
 
 import numpy as np
 
@@ -17,6 +18,7 @@ OUT = small.ROOT / "assets/house_parts/small_towns"
 
 
 CELL = small.CELL
+PAINTED_RUT = 0.42
 GATE_ROOMS = {"forlond": ("146", (50, -75), "S"), "harlond": ("1122", (62, -76), "W")}
 FACING = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}
 
@@ -33,6 +35,19 @@ def bed_centre(row):
 
 def world_places(half, points):
     return bed_centre(gem_row(half)) + np.asarray(points)[:, [0, 2]] * np.array([-1.0, 1.0]) / CELL
+
+
+def painted_way(spot):
+    paint = json.loads((WORLD / "world.json").read_text())["surface"]["paint"]
+    ways = paint["ways"]
+    points = np.frombuffer(zlib.decompress((WORLD / ways["file"]).read_bytes()), np.uint8).reshape(ways["height"], ways["width"], 4).astype(float)
+    west, north = paint["cells"][0], paint["cells"][3]
+    i = (spot[0] - west + 0.5) * ways["per_cell"] - 0.5
+    j = (north + 0.5 - spot[1]) * ways["per_cell"] - 0.5
+    a, b = int(i), int(j)
+    corners = points[b:b + 2, a:a + 2]
+    mixed = sum(corners[dj, di] * (1 - abs(j - b - dj)) * (1 - abs(i - a - di)) for dj in (0, 1) for di in (0, 1))
+    return float(np.hypot(*((mixed[:2] - 128.0) / 16.0))), float(mixed[2] / 32.0)
 
 
 def mapped_rooms():
@@ -207,6 +222,27 @@ class HavensMiniatureHalls(unittest.TestCase):
             self.assertLessEqual(above.max(), small.small_ways.LIFT + 1e-6)
             world = world_places("forlond", np.asarray(track.verts)).reshape(-1, 3, 2)
             self.assertEqual(rooms_under(self.rooms, world.min(1), world.max(1)), ["146"], "the track lies in the room before the gate only")
+
+    def test_the_cart_track_takes_over_the_real_ones_ruts_where_it_starts(self):
+        town = self.towns["forlond"]
+        land, _, line = town["approach"]
+        spots = small.small_ways.curved(line, 0.5)
+        start, wide = spots[0][:2], spots[0][2]
+        way = spots[1][:2] - start
+        side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+        rut = sum(u for u, _, look in small.small_ways.CART if look is small.small_ways.RUT) / 2
+        for turn in (-1.0, 1.0):
+            x, z = start + side * turn * rut * wide
+            off, half = painted_way(bed_centre(gem_row("forlond")) + np.array([x, -z]) / CELL)
+            self.assertAlmostEqual(off / half, PAINTED_RUT, delta=0.1, msg=turn)
+        track = small.MeshBuilder()
+        small.add_approach(track, town, 0)
+        points = np.asarray(track.verts) * np.array([-1.0, 1.0, -1.0])
+        for turn in (-1.0, 1.0):
+            x, z = start + side * turn * 0.54 * wide
+            near = points[np.hypot(points[:, 0] - x, points[:, 2] - z) < 1e-4]
+            self.assertTrue(len(near), turn)
+            self.assertAlmostEqual(near[0, 1] - land(float(x), float(z)), small.small_ways.LIFT, places=5, msg=turn)
 
     def test_a_rebuild_gives_the_same_mesh(self):
         for half in small.HALVES:
