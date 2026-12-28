@@ -216,7 +216,9 @@ def slot_doubles(by_key, pieces, together=lambda a, b: True):
     pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, their stone (side_kits.stone_of(): a model's
     box reaches past its stone, and the panels stand stone to stone) overlapping along it by more than SLOT_SHARE of the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
     import math
+
     from bake.side_pieces import side_kits as sk
+
     walls = [(key, p) for key in sorted(pieces) for p in pieces[key] or () if p.role == "kit_wall"]
     stones = [sk.stone_of(p) for _, p in walls]
     grid = {}
