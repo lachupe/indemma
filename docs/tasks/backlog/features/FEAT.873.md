@@ -12,36 +12,23 @@ verification: {}
 # FEAT.873 — Inlay the Hall of Rubies and facet tall natural walls in the Blue Mountains
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user on December 28 said “ruby piers or this ruby thigs on the walls look like fire alarms” and asked “Also some of the caverns look like old cavern wall kit, am I right?” Draw on the requested image studies. Preserve Moria and the natural versus worked distinction under ADRs 0186 and 0456.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 31 has slender bronze-bordered ruby seams in place of square red studs.
+- Tall stone walls of Felak Mahal have relief up to the vault while leaving paths and entrances clear.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 31, 22
+
+Run dwarven_hall_smoke for the inlay depth, cavern mesh and cache. Inspect the ceiling and the ruby wall at eye level.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use the branching garnet and rough folded stone in storage/ered1228/studies/ruby.png and mahal.png. The temple statues remain as read. No changes to the city layout.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Verify these views together with the burial room pass.
