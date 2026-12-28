@@ -22,7 +22,7 @@ BARK = (0.5, 0.44, 0.4)
 
 
 def shades(f, v):
-    """(n, 3) multipliers of what the rock itself shows at shell points (x, height, -y), around 1."""
+    """(n, 3) multipliers of what the rock itself shows at shell points (x, height, -y), around 1; its ochre stains no ice."""
     px, h, py = v[:, 0], v[:, 1], -v[:, 2]
     if f.trunk:
         return creased(f, px, h, py, wood(f, px, h, py) * bark(f, px, py))
@@ -36,7 +36,8 @@ def shades(f, v):
     light = 1.0 + soft * (mottle * 0.75 + fine * 0.4 + beds * 0.13 + mesh.shelf(px, py, h) * 0.17)
     out = np.repeat(light[:, None], 3, axis=1)
     warm, cool = np.maximum(drift, 0.0) * soft * 0.75, np.maximum(-drift, 0.0) * soft * 0.75
-    for amount, colour in ((warm, OCHRE), (cool, SLATE), (streak * soft * 0.8, OCHRE), (chalk * soft * 0.6, CHALK)):
+    rock = 1.0 - tone.ice_share(f, px, py)
+    for amount, colour in ((warm * rock, OCHRE), (cool, SLATE), (streak * soft * 0.8 * rock, OCHRE), (chalk * soft * 0.6, CHALK)):
         out *= 1.0 + amount[:, None] * (np.asarray(colour) - 1.0)
     if any(r.trunk for r in f.members):
         share = in_wood(f, px, py)
