@@ -14,7 +14,6 @@ from bake.layout_py import overlay_check  # noqa: E402
 from tests.test_lorien_guard_walls import _room_keys  # noqa: E402
 from tools.house_lab import lorien_parts, part_mesh  # noqa: E402
 
-
 DRESSED = ("22494", "116574")
 
 
