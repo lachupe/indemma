@@ -893,7 +893,8 @@ FLOOR_RISE = "floor_rise"
 
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
-    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
+    them; each is `shell_cut` (the game cuts none of its own there), a hidden one too: its patch,
+    shown once it is found, has its opening and lining (cave_shell/secrets.py); every end the shell seats, and a linked way down
     that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
     anchor `stays` (shell_spots(): its spot is the record's, never written here). A way up carries FLOOR_RISE, the cave's ground over its
     room's floor at its spot (ways.floor_rises()): the game stands it there and measures nothing."""
@@ -913,10 +914,7 @@ def set_shell(doc, seated):
             end["arrow_off"] = arrow
         if d == "up":
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
-        if not a.get("hidden"):
-            end["shell_cut"] = True
-        else:
-            end.pop("shell_cut", None)
+        end["shell_cut"] = True
         end[SEATED_BY] = "shell"
     for _k, d, end in ends(doc):
         if d == "down" and follows_up(end) and end.get("far") in moved:

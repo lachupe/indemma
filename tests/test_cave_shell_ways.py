@@ -636,6 +636,9 @@ class Cut(unittest.TestCase):
         self.assertEqual(doc["ends"]["1"]["up"]["at"], [1.0, 2.0])
         self.assertTrue(all(doc["ends"][k][d].get("shell_cut") for k, d in spots), "every way that shows is the shell's cut")
         self.assertTrue(all(doc["ends"][k][d].get("seated_by") == "shell" for k, d in spots), "every end the shell seats says so")
+        spots[("1", "down")]["hidden"] = True
+        way_records.set_shell(doc, spots)
+        self.assertTrue(doc["ends"]["1"]["down"]["shell_cut"], "a hidden way's opening is its patch's: the game cuts, lines and lids none of its own")
 
     def test_a_front_stair_is_cut_where_it_stands_and_the_hollow_opens_round_it(self):
         """A front stair (FrontStairs, `keep_spot`) never moves: the shell cuts it where it stands, its seat() leaves its spot, and the

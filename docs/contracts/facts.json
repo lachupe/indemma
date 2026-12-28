@@ -20955,7 +20955,7 @@
   },
   {
    "id": "cave.hidden_way_rock",
-   "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504)",
+   "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504). The ground alone lies level where the way will stand, found or not, as at a hidden door (FIX.725, mesh.level_boxes()): the game reads its floors from the tiles",
    "stage": "cave shell",
    "owner": "bake/cave_shell/field.py:unfound",
    "record": "a row of the shell's `secrets`, a joint one (`ways`) where the patches of a room's ways overlap",
@@ -20963,6 +20963,8 @@
     "bake/cave_shell/field.py:kept_seats",
     "bake/cave_shell/field.py:approaches",
     "bake/cave_shell/secrets.py:patches",
+    "bake/cave_shell/brows.py:pierced",
+    "bake/ways/way_records.py:set_shell",
     "src/runtime/world/cave_secret_draw.gd:drawn"
    ],
    "mirrors": [],

@@ -56,13 +56,13 @@ def arrow_points(place, storey):
     return np.array(points, float).reshape(-1, 2)
 
 
-def up_boxes(place, storey):
+def up_boxes(place, storey, hidden=False):
     """[(room id, (x0, y0, x1, y1))] in plan units: the openings of the ways up of the shell rooms on `storey` that show (a hidden way keeps the
-    ceiling whole), as their records give them (hole_box())."""
+    ceiling whole), as their records give them (hole_box()). `hidden`: the hidden ones' too, for what tiles and patches must hold alike (brows.pierced())."""
     out = []
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
-        if direction != "up" or room.storey != storey or anchor.get("hidden"):
+        if direction != "up" or room.storey != storey or (anchor.get("hidden") and not hidden):
             continue
         out.append((k, hole_box(anchor, room)))
     return out
@@ -227,8 +227,6 @@ def stands_free(stands, frame, at):
         if not room_slots.clear_of_people(rect, room.way_frame):
             return False
     return True
-
-
 
 
 def follow(anchor, frame, under, own):

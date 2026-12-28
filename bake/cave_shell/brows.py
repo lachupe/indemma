@@ -118,12 +118,12 @@ def hollows(f, cut, reach):
 
 def pierced(f, cut):
     """Whether the opening of a way up lies across the line of a `cut`'s mouth: the way rises through both roofs there, and a wall between them
-    would hang in it."""
+    would hang in it. A hidden way too, found or not: the tiles round its patch and the patch have one roof."""
     from bake.cave_shell import ways
     ends_x, ends_y = cut.at(cut.deep, np.array([cut.lo, cut.hi]))
     grow = ways.OPENING_WOBBLE
     return any(ends_x.min() < x1 + grow and ends_x.max() > x0 - grow and ends_y.min() < y1 + grow and ends_y.max() > y0 - grow
-               for _k, (x0, y0, x1, y1) in ways.up_boxes(f.place, f.storey))
+               for _k, (x0, y0, x1, y1) in ways.up_boxes(f.place, f.storey, hidden=True))
 
 
 def closed(f, cut, half):

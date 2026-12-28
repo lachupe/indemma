@@ -5,7 +5,7 @@ extends Node3D
 ## lie over each other have a joint one, shown in place of theirs once all of them are known (drawn()).
 
 ## The patches open at once, nearest the player, and how far they are looked for.
-const MOST: int = 24
+const MOST: int = 32
 const REACH: float = 120.0
 const TAKEN_A_FRAME: int = 2
 
@@ -39,16 +39,20 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 	open = open.slice(0, MOST)
 	var shown: Dictionary[String, bool] = {}
 	var cuts := PackedVector4Array()
+	var cut_storeys := PackedFloat32Array()
+	var built := func(key: String) -> bool: return _built.has("%s|%s" % [frame, key])
+	var standing: Array[String] = []
 	for pick: Array in open:
 		var key: String = str(pick[1])
 		var id: String = "%s|%s" % [frame, key]
+		if not _built.has(id) and not _asked.has(id):
+			_asked[id] = true
+			_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), CaveShellMeshes.batches_of.bind(draw.file, rows[key]["block"]),
+				take_up.bind(id, draw.file.look_of(frame), rows[key], ends_of(rows, key)))
+		standing.append_array(standing_for(rows, key, built))
+	for key: String in standing.slice(0, MOST):
+		var id: String = "%s|%s" % [frame, key]
 		shown[id] = true
-		if not _built.has(id):
-			if not _asked.has(id):
-				_asked[id] = true
-				_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), CaveShellMeshes.batches_of.bind(draw.file, rows[key]["block"]),
-					take_up.bind(id, draw.file.look_of(frame), rows[key], ends_of(rows, key)))
-			continue
 		var node: Node3D = _built[id]
 		node.position = Vector3(-origin.x * Grid.SIZE, (int(rows[key]["storey"]) - origin.z) * Grid.LEVEL_HEIGHT, origin.y * Grid.SIZE)
 		var part: Node3D = node.get_node_or_null("inside") as Node3D
@@ -57,14 +61,15 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 		for end: Node in node.get_children():
 			if end.has_meta(&"back"):
 				var other: String = end.get_meta(&"back")
-				(end as Node3D).visible = inside and not (rows.has(other) and CaveSecretFaces.known(window.catalogue, other))   # taller than the rock top the map shows
+				(end as Node3D).visible = inside and not (rows.has(other) and CaveSecretFaces.known(window.catalogue, other))
 		var rect: Array = rows[key]["rect"]
 		var low: Vector3 = draw.to_global(node.position + Vector3(float(rect[0]), 0.0, float(rect[1])))
 		var high: Vector3 = draw.to_global(node.position + Vector3(float(rect[2]), 0.0, float(rect[3])))
 		cuts.append(Vector4(low.x, low.z, high.x, high.z))
+		cut_storeys.append(float(rows[key]["storey"]))
 	for id: String in _built:
 		_built[id].visible = shown.has(id)
-	draw.set_secret_cuts(cuts)
+	draw.set_secret_cuts(cuts, cut_storeys)
 
 ## The patches of `rows` that show the ways `known`(way) says: a joint one in place of its ways' own, the one of the most ways first
 ## (bake/cave_shell/secrets.py drawn()).
@@ -80,6 +85,18 @@ static func drawn(rows: Dictionary, known: Callable) -> Array[String]:
 			for way: String in ways:
 				held[way] = true
 	return out
+
+## The patches that stand for the drawn patch `key`: itself once `built`(key) says so, until then those of its ways that are, so an opening
+## already shown stays open while the joint patch loads.
+static func standing_for(rows: Dictionary, key: String, built: Callable) -> Array[String]:
+	if bool(built.call(key)):
+		return [key] as Array[String]
+	var whole: Array = ways_of(rows, key)
+	var made: Dictionary = {}
+	for other: String in rows:
+		if bool(built.call(other)) and ways_of(rows, other).all(func(way: String) -> bool: return whole.has(way)):
+			made[other] = rows[other]
+	return drawn(made, func(_way: String) -> bool: return true)
 
 static func ways_of(rows: Dictionary, key: String) -> Array:
 	return (rows[key] as Dictionary).get("ways", [key])
