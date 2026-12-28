@@ -209,3 +209,10 @@ Branch fix/1909-cave-ends-1228. Two causes. 1) frame_ways_out() missed one-way e
 - remaining: 123225 up is a hidden way and stays closed (FIX.1938); 60850: the game holds the sky back while the drop shows; pictures after the bake
 - source: storage/bugfix-1226/1909-cave-ends-review.md (laptop)
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Seen from above, 2026-12-28
+
+The user, on a picture of 100528 from above (<storage>/rented/results/mapedit-1132-1227-1228-074907-3181020/pics/passage.png): "Whats up with all the blue around it?"
+Cause: the sky is one background for the whole room (MapLighting.target(), way_out), so with a way out into the open the cave stands as a rock island in
+the day's sky, with pieces of the flat plain beside and under it. Meant for the look out through the opening; from the raised camera it lies all round the cave.
+Proposed, waiting for the user: sky and plain show only through the opening; round the rock, seen from above, the dark of any other cave.
