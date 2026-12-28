@@ -12,6 +12,7 @@ topic_plan: "self"
 fast_check: "test_cave_shell_ways.py"
 deep_check: "compare the ceilings along every patch's edge over the whole map"
 requests: ["FIX.1938"]
+track: "Bugfixing"
 ---
 
 # FIX.2174 — The patch of a hidden level cave way meets the tiles' ceiling at its edge
