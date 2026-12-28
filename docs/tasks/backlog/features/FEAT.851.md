@@ -51,3 +51,7 @@ Codex owns the branch feat/havens-props-1228. Verify with two static reviews bef
 - remaining: Check new furnishings and stairs in rooms after shared bake.
 - source: storage/readings/havensprops/review.md and second.md, independent static reviews
 - recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
+
+## Note 2026-12-28
+
+Two reviews at 597971b91d. Godot imports and 13 stand-ins at c9ce127f00. All 15 focused landmarks and 65 overlay/props tests pass. 18 placements in 12 rooms, bridge clearance 0.38 m to rail. No duplicate supply poles or permanent visiting cargo. Decorative north marble only, no false route. Knowledge study/havens-streets-1228 at cfefacf includes preview. Check after shared bake.
