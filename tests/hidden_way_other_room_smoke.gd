@@ -120,11 +120,13 @@ func guild_backing() -> void:
 		if holder == null:
 			continue
 		var bays := ClosedBays.of_side(pieces, map, edge, tile)
+		var exterior: Array[Mesh] = []
 		for row: Array in bays.over(groups, SideKitDraw.drawn_scale(holder, map.layout)).values():
 			var mesh_name := str(row[0])
 			if mesh_name.ends_with(":lining"):
 				continue
 			check(mesh_name != bays.door, "The guild gate is absent outside")
+			exterior.append(draw._kits.mesh_of(mesh_name, pieces.kit_meshes[mesh_name]))
 			for pose: Transform3D in SideKitDraw.poses_of(row[4]):
 				var at := (pose.origin - bays.middle).dot(bays.tangent)
 				var radius := bays.width_of(mesh_name) * pose.basis.x.length() * 0.5
@@ -132,9 +134,10 @@ func guild_backing() -> void:
 				expected += 1
 		for child: Node in holder.get_children():
 			var batch := child as MultiMeshInstance3D
-			if batch == null or not batch.is_visible_in_tree() or str(batch.name).ends_with("_lining"):
+			if batch == null or not batch.is_visible_in_tree() or batch.multimesh == null:
 				continue
-			if batch.multimesh != null and batch.multimesh.mesh != null and batch.multimesh.mesh.get_surface_count() > 0 and batch.get_meta("opaque_material", null) != null:
+			var mesh := batch.multimesh.mesh
+			if mesh != null and mesh in exterior and mesh.get_surface_count() > 0 and batch.has_meta("opaque_material"):
 				drawn += batch.multimesh.instance_count
 	view.free()
 	spans.sort()
