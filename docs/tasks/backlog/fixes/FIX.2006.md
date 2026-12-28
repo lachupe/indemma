@@ -87,3 +87,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-116.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, correction from review 116: the note above is wrong about living trees. In the full kit TreeFoliage swaps in split crowns for 18 models (the ticket's pine among them), whose trunk is its own wood surface, so 116,645 is only an upper limit of trees that keep the wide cone. The light kit does keep it. Joined fix/bugfixing-nobake-1228h.
