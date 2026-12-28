@@ -142,6 +142,9 @@ var _anchor_cell := Vector3i.ZERO
 func read(cluster: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
 	drawn_with = SidePieces.taken_off_with(map_catalogue, rooms)
+	for room: String in TypedRead.arr(cluster, "cutaway_rooms"):
+		if not drawn_with.has(room):
+			drawn_with.append(room)
 	roof_facts = cluster.get("roof", {})
 	cells.assign(cluster["cells"])
 	name = "Roof_" + str(cluster["anchor"])
@@ -228,8 +231,14 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 			add_domes(covered, anchor, look)
 		smoke_smithy()
+	darken_secret_front(covered, catalogue)
 	refresh_extent()
 	draft = null
+
+func darken_secret_front(covered: Array[Vector3i], catalogue: MapCatalogue) -> void:
+	var front: Array = BuildingIndex.front_of(roof_facts, covered)
+	if not front.is_empty():
+		SecretDark.hang(self, catalogue, str(front[2]), Grid.SIDES[(TypedRead.int_val(front[1]) + 2) % 4])
 
 func smoke_smithy() -> void:
 	if pieces.is_empty() or ChimneySmoke.hearth_of(map_catalogue, rooms) != ChimneySmoke.Hearth.SMITHY \

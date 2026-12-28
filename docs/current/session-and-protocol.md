@@ -250,9 +250,10 @@ commands wait for one prompt, so an automatic `equipment` sent behind the login'
 reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so the reads behind it keep their queue.
 
 **Automatic commands.** An automatic sender writes one muted line through `AutoCommands.note()`
-("· examining the hardened ranger (auto: collector)"), repeats counted: in the Transcript, and in the Log only when the
-player switches those lines on (ADR 0565). Collector and typed looks still use the
-public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
+("· examining the hardened ranger (auto: collector)"), repeats counted. The Transcript and the Log each hide it, with
+the answer in the Transcript, until the player switches those lines on (`AutoFilter`; ADR 0565). Each quiet read that
+went has an answer there: MUME's lines, the named figures of a marked sheet read, or `not read: <reason>`. A typed look
+still uses the public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
 the details dialog.
 
 **What is carried, and its words (FIX.1512).** MUME counts namesakes by their place in its own list ("2.helm") and puts

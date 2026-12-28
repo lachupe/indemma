@@ -68,7 +68,7 @@ func run() -> void:
 	var group := GroupFrames.new()
 	root.add_child(group)
 	group.watch(state)
-	group.place(Vector2(400.0, 20.0), 700.0, 200.0, 20.0)
+	group.place(Vector2(400.0, 20.0), 700.0, 200.0)
 	state.receive(Protocol.GROUP_SET, [you(), ally(10, "Elda"), ally(11, "Borin")])
 	group.refresh()
 	await process_frame
@@ -86,7 +86,7 @@ func run() -> void:
 	for index: int in range(20):
 		list.append(ally(20 + index, "Member%d" % index))
 	state.receive(Protocol.GROUP_SET, list)
-	group.place(Vector2(400.0, 20.0), 1100.0, 260.0, 20.0)
+	group.place(Vector2(400.0, 20.0), 1100.0, 260.0)
 	await process_frame
 	var shown_most: int = int(group.view.settings()["most_shown"])
 	check(group.shown.size() <= shown_most and group.left_out == 20 - group.shown.size() and group.more != null
@@ -105,7 +105,7 @@ func run() -> void:
 			reach = maxf(reach, (child as Control).get_rect().end.x)
 	check(reach <= 1100.0 + 0.5 and group.get_rect().end.y <= 260.0 + 0.5, "within the band: %.0f wide" % reach)
 	for width: float in [100.0, 17.5]:
-		group.place(Vector2(400.0, 20.0), width, 200.0, 20.0)
+		group.place(Vector2(400.0, 20.0), width, 200.0)
 		await process_frame
 		reach = 0.0
 		for child: Node in group.get_children():

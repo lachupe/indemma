@@ -6,12 +6,14 @@ const TARGET: int = -2
 const LOST_QUIET: float = 2.0
 const LABEL_WAIT: float = 5.0
 const ATTACK_VERB: String = "kill"
-const NO_TARGET_WORDS: String = "No target: Tab or click"
+const NO_TARGET_WORDS: String = "No target: Tab or right click"
 const CHANGED_WORDS: String = "The room just changed · press again"
 const TARGET_LABELS: PackedStringArray = ["a", "b", "c"]
+const LABEL_WORDS_PATH: String = "res://data/ui/label_words.json"
 
 signal aim_refused(words: String)
 signal picked(old: int, id: int)
+signal shown_changed(old: int, id: int)
 
 var shown: int = -1
 var selected: int = -1
@@ -19,6 +21,8 @@ var own_pick: bool = false
 var lost: bool = false
 var aimed: Dictionary = {}
 var label_pending: Dictionary = {}
+var label_words: PackedStringArray = PackedStringArray(JsonFile.fixed(LABEL_WORDS_PATH))
+var _last_word: String = ""
 var pick_clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var _quiet_since: float = -1.0
 
@@ -73,7 +77,11 @@ func _pick(id: int, own: bool, now_lost: bool) -> void:
 	track_aim()
 
 func show(id: int) -> void:
+	if id == shown:
+		return
+	var old: int = shown
 	shown = id
+	shown_changed.emit(old, id)
 
 func shown_id() -> int:
 	return shown if shown >= 0 and chars != null and chars.occupants.has(shown) else -1
@@ -246,16 +254,30 @@ func free_label() -> String:
 
 func label_command() -> String:
 	var id: int = target_id()
-	var label: String = free_label()
-	if id < 0 or chars == null or label.is_empty() or not RoomChars.labels_of(chars.occupants[id]).is_empty():
+	if id < 0 or chars == null or not RoomChars.labels_of(chars.occupants[id]).is_empty():
+		return ""
+	return label_line(id, free_label())
+
+func label_line(id: int, label: String) -> String:
+	if chars == null or label.is_empty() or not chars.occupants.has(id):
 		return ""
 	var word: String = chars.target_for(id)
 	return "label %s %s" % [word, label] if not word.is_empty() else ""
 
-func label_asked(command: String) -> void:
+func fresh_word() -> String:
+	var free: PackedStringArray = []
+	for word: String in label_words:
+		if word == _last_word or chars == null or chars.labelled(word) >= 0 or str(label_pending.get("label", "")) == word:
+			continue
+		if not chars.occupants.values().any(func(mob: Dictionary) -> bool: return RoomChars.answers_to(mob, word)):
+			free.append(word)
+	_last_word = "" if free.is_empty() else free[randi() % free.size()]
+	return _last_word
+
+func label_asked(command: String, id: int = target_id()) -> void:
 	var words: PackedStringArray = command.split(" ", false)
-	if words.size() == 3 and target_id() >= 0:
-		label_pending = {"id": target_id(), "label": words[2], "at": pick_now()}
+	if words.size() == 3 and id >= 0:
+		label_pending = {"id": id, "label": words[2], "at": pick_now()}
 
 func label_waiting() -> bool:
 	if label_pending.is_empty():

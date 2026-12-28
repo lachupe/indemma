@@ -200,6 +200,12 @@ static func front_door(icon: Node3D, box: AABB) -> Array[Vector3]:
 	return [Vector3(float(icon.get_meta(DOOR_LEAF_MIDDLE, box.get_center().x)), box.position.y, box.position.z), Vector3.FORWARD]
 
 func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
+	light_home(icon_kind, record)
+	var catalogue: MapCatalogue = catalogue_of()
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, way_in())
+	SecretDark.hang(self, catalogue, str(way.get("room", "")), str(way.get("dir", "")))
+
+func light_home(icon_kind: String, record: Dictionary) -> void:
 	if extent.size == Vector3.ZERO or not icon_kind in ["house", "hut", "tower"]:
 		return
 	if bool(record.get("ruin", false)) or bool(record.get("model_ruins", false)) or bool(record.get("dark", false)):
