@@ -147,9 +147,12 @@ func refresh(window: MapWindow, surface: Object, changed: bool) -> bool:
 	if _source == null and not _source_asked:
 		_source_asked = true
 		var country: Image = window.surround.terrain.get("country") as Image
+		var surface_info: Dictionary = surface.get("surface_info")
+		var cover_info: Variant = surface_info.get("cover", {})
+		var plots: Array = (cover_info as Dictionary).get("plots", []) if cover_info is Dictionary else []
 		_jobs.run(SOURCE, _jobs.stamp(SOURCE), CoverPlan.source_of.bind(surface.get("cover_cells"), str(surface.get("bake_dir")),
 			(surface.get("surface_info") as Dictionary).get("ground_field"), int(surface.get("west")), int(surface.get("north")),
-			surface.get("classes"), country, int(surface.get("width"))),
+			surface.get("classes"), country, int(surface.get("width")), plots),
 			func(made: CoverPlan.Source) -> void: _source = made)
 		if not threaded:
 			_jobs.drain()

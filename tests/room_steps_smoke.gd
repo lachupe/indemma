@@ -16,6 +16,7 @@ const DECK: Rect2 = Rect2(-10.0, -1.0, 20.0, 2.0)
 var failed: bool = false
 var app: Node3D
 var least_inside: bool = true
+var held_keys: Array[Key] = []
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -57,6 +58,12 @@ func run() -> void:
 	await only_from_a_known_place(steps)
 	only_those_spoken_with()
 	steps.set_on(false)
+	var remaining: Array[Key] = held_keys.duplicate()
+	for code: Key in remaining:
+		press(code, false, false)
+	await settle(2)
+	for code: Key in remaining:
+		check(not Input.is_key_pressed(code), "released simulated key %s" % OS.get_keycode_string(code))
 	print("Room steps smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -228,6 +235,7 @@ func out_of_what_one_stands_in() -> void:
 		through = through or not StandClear.is_free(StandClear.solids(view), app.actor.global_position)
 	check(not through and RoomOccupants.flat_distance(from_there, app.actor.global_position) > 3.0, "once out, the next one is not walked through")
 	app.input_controller.cancel_holds()
+	await let_go(KEY_D)
 	await settle(2)
 	bush.free()
 	next.free()
@@ -242,8 +250,8 @@ func the_mount_walks(steps: RoomSteps) -> void:
 	if horse == null:
 		return
 	var from: Vector3 = horse.global_position
-	await hold(KEY_W, 20)
-	check(horse.strolling and RoomOccupants.flat_distance(horse.global_position, from) > 0.2, "the horse walks")
+	await hold(KEY_W, 1)
+	check(await await_frames_until(func() -> bool: return horse.strolling and RoomOccupants.flat_distance(horse.global_position, from) > 0.2, 2.0), "the horse walks")
 	check(steps.feet().is_equal_approx(horse.global_position), "the place is the horse's")
 	press(KEY_W, false, true)
 	await settle(3)
@@ -321,6 +329,11 @@ func let_go(code: Key) -> void:
 	await settle(3)
 
 func press(code: Key, down: bool, shift: bool) -> void:
+	if down:
+		if code not in held_keys:
+			held_keys.append(code)
+	else:
+		held_keys.erase(code)
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code

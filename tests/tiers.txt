@@ -19,6 +19,7 @@ creatures_smoke fast
 meshy_looks_smoke fast
 door_leaf_kits_smoke fast
 way_kit_smoke fast
+crest_ground_smoke map
 crowd_smoke fast
 figure_pool_smoke fast
 zone_models_smoke fast
@@ -34,6 +35,7 @@ fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
+room_skirt_runs_smoke fast
 cave_way_drawn_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
@@ -914,6 +916,7 @@ knob_seat_smoke map
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
+scrub_levels_smoke fast
 heap_return_smoke fast
 profile_knowledge_invalid_smoke fast
 profile_pending_smoke fast
@@ -964,8 +967,11 @@ wood_crowns_smoke fast
 https_dialer_smoke fast
 built_room_readers_smoke fast
 wall_piece_rock_smoke fast
+town_ground_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+dwarven_hall_smoke fast
 way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast
+place_card_smoke fast

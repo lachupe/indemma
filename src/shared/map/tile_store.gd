@@ -272,7 +272,7 @@ func fields_of(frame: String, read: Callable) -> Dictionary:
 	return held
 
 func section(row: Array) -> PackedByteArray:
-	if opened == null or row.size() < 3:
+	if not is_instance_valid(opened) or row.size() < 3:
 		return PackedByteArray()
 	var packed: int = int(row[1])
 	var size: int = int(row[2])
@@ -430,7 +430,7 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore, 
 			return {"records": records, "batches": batches}
 		var length: int = raw.decode_u32(at + 2)
 		var text: PackedByteArray = raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length)
-		records[raw.decode_u16(at)] = bytes_to_var(text) if store != null and store.variant else parsed(text)
+		records[raw.decode_u16(at)] = bytes_to_var(text) if is_instance_valid(store) and store.variant else parsed(text)
 		at += RECORD_HEAD + length
 	if records_only:
 		return {"records": records, "batches": batches}

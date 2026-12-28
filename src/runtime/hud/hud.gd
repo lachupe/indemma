@@ -76,6 +76,8 @@ var cycle_strip := CycleStrip.new()
 var bindings: InputBindings = InputBindings.as_shipped()
 var minimap := Minimap.new()
 var art_corner := Control.new()
+var place_button := Button.new()
+var place_slug: String = ""
 var palette := HudPalette.new()
 var icons := HudIcons.new()
 var frame := UnitFrame.new()
@@ -300,6 +302,7 @@ func _ready() -> void:
 		queue_layout())
 	status_corner.stat.minimum_size_changed.connect(queue_layout)
 	peeks.add(status_corner.stat.peek())
+	peeks.add(status_corner.stat.timer_peek())
 	status_corner.stat.bind(null, stats.press_stat, effects)
 	for cell: Button in stats.figure_cells.values():
 		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
@@ -343,8 +346,15 @@ func _ready() -> void:
 	map_row.alignment = BoxContainer.ALIGNMENT_END
 	map_row.add_theme_constant_override("separation", int(ORDER_GAP))
 	top.add_child(map_row)
+	map_row.add_child(place_button)
 	map_row.add_child(art_corner)
 	map_row.minimum_size_changed.connect(queue_layout)
+	HudStyle.framed_button(place_button, "Place", HudStyle.TINY_SIZE)
+	place_button.name = "PlaceCardButton"
+	place_button.focus_mode = Control.FOCUS_NONE
+	place_button.custom_minimum_size = Vector2(0.0, InfoBar.ART_THUMB_SIZE.y)
+	place_button.visible = false
+	place_button.visibility_changed.connect(queue_layout)
 	art_corner.add_child(info.art_thumb)
 	info.art_thumb.size = InfoBar.ART_THUMB_SIZE
 	info.art_thumb.visibility_changed.connect(queue_layout)
@@ -422,6 +432,14 @@ func bind_clock(clock: WorldClock) -> void:
 func bind_sound(settings: SoundSettings) -> void:
 	sound_strip.bind(settings)
 	queue_layout()
+
+func show_place_art(entry: Dictionary, slug: String = "", book: PlaceBook = null) -> void:
+	place_slug = slug
+	place_button.visible = not slug.is_empty()
+	if slug.is_empty():
+		info.show_place_art(entry)
+	else:
+		info.show_place_art({"source": "place", "slug": slug, "title": book.title_of(slug), "image": book.image_path(slug)}, book)
 
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console = transcript
@@ -656,6 +674,7 @@ func _process(delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(delta: float) -> void:
+	status_corner.stat.process_frame_work(delta)
 	notice_left = maxf(notice_left - delta, 0.0)
 	refresh_console()
 	step_room(delta)
@@ -828,6 +847,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 		group_state: GroupState, send: Callable, session_gate: SessionGate, quiet: QuietRead = null) -> void:
 	target.bind(targets, send, session_gate, group_state)
 	marker.bind(targets)
+	group.timer_sheet = sheet
 	group.bind_fight(targets)
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)

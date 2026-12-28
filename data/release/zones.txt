@@ -88,3 +88,10 @@ areas/valinor.jpg
 areas/valinor.mp3
 areas/weathertop.jpg
 areas/weathertop.mp3
+places/towns/bree.webp
+places/towns/fornost.webp
+places/towns/grey-havens.webp
+places/towns/ingrove.webp
+places/towns/lorien.webp
+places/towns/rivendell.webp
+places/towns/tharbad.webp

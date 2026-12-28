@@ -358,6 +358,9 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 	if not cliffed:
 		runs_on = Vector2(maxf(runs_on.x, meets.x), maxf(runs_on.y, meets.y))
 	var toned: bool = height > CLIFF_TONE.x
+	var dresses: bool = rise < 0.0 and input.catalogue != null and not input.id.is_empty() \
+		and input.catalogue.layout.terrain_of(input.id) in ["CITY", "ROAD"]
+	var downs: Array[bool] = []
 	var row: Array = RoomFaces.face_row(input, side)
 	var middle: float = row[1]
 	var waves := RandomNumberGenerator.new()
@@ -399,6 +402,7 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		var toward: Vector3 = -normal if theirs > own else normal
 		looks.append(toward)
 		gaps.append(gap)
+		downs.append(theirs <= own)
 		tones.append(clampf((maxf(gap, CLIFF_TONE_WHOLE * height) - CLIFF_TONE.x) / (CLIFF_TONE.y - CLIFF_TONE.x), 0.0, 1.0) if toned else -1.0)
 		lights.append(row_light(on_line, phases[13], streak_seed))
 		if cliffed:
@@ -573,8 +577,11 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		columns.append(FaceDressing.held_back(column, plane, toward, side, step["gate_hold"]) if step.has("gate_hold") else column)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dressed := SurfaceTool.new()
+	dressed.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var last: int = columns[0].size() - 1
 	var counted: Array[int] = [0]
+	var worn: Array[int] = [0]
 	var emit := func(left: Array, right: Array, toward: Vector3, seed_text: String, c_left: int, c_right: int) -> void:
 		var turned: bool = (tangent * run).cross(Vector3.UP).dot(toward) > 0.0
 		var facets := RandomNumberGenerator.new()
@@ -597,9 +604,17 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 					p1 = p2
 					p2 = swap
 					of = [of[0], of[2], of[1]]
-				var lit: Vector3 = RoomWaysBuilder.lit_normal((p2 - p0).cross(p1 - p0).normalized())
-				tool.set_normal(lit)
+				var faced: Vector3 = (p2 - p0).cross(p1 - p0).normalized()
+				var lit: Vector3 = RoomWaysBuilder.lit_normal(faced)
 				var corners: Array[Vector3] = [p0, p1, p2]
+				if dresses and downs[c_left] and downs[c_right] and (row_index >= last - 2 or (row_index == last - 3 and faced.y > 0.7)):
+					dressed.set_normal(lit)
+					dressed.set_color(Color(0.9, 0.9, 0.9))
+					for at: Vector3 in corners:
+						dressed.add_vertex(at)
+					worn[0] += 1
+					continue
+				tool.set_normal(lit)
 				for corner: int in range(3):
 					tool.set_color(cliff_colour(shade, relief_normal((p2 - p0).cross(p1 - p0).normalized(), leans[of[corner]]), lights[of[corner]], tones[of[corner]]))
 					tool.add_vertex(corners[corner])
@@ -757,6 +772,8 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		made.hips = hips
 	if counted[0] > 0:
 		made.arrays = tool.commit_to_arrays()
+		if worn[0] > 0:
+			made.crest = dressed.commit_to_arrays()
 	return made
 
 static func cliff_toe(input: FaceInput, side: int, line_at: Vector3, foot: Vector2) -> float:

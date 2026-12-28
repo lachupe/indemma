@@ -67,7 +67,7 @@ from bake.side_plan import side_stand as sstand
 from bake.inputs import open_air
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import split_way
-from bake.shared import code_ran, glb, grid
+from bake.shared import code_ran, glb, grid, side_key
 
 KIT = "kit_wall"
 LINING = "kit_lining"
@@ -1149,12 +1149,23 @@ def spans_of(g, gaps):
     return spans
 
 
+def rail_seats(key, faces, ground):
+    floors = getattr(ground, "per_room", {})
+    supported = set()
+    for i, room in enumerate(side_key.rooms_of(key)):
+        facts = faces.get("ab"[i], {})
+        if railed(facts) and facts["crest"] != ELVEN_LOW and ("slab" in facts or room in floors):
+            supported.add(i)
+    return supported
+
+
 def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
     """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or a face's crest (CRESTS: an
     earth wall top's turf, FIX.212, a balustrade, an elven town's low wall): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
     model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
+    seats = rail_seats(g.key, faces or {}, ground) if seed == "crest" else set()
     out = []
     for lo, hi in spans_of(g, gaps):
         n = max(1, int(round((hi - lo) / length)))
@@ -1163,8 +1174,11 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
             u = lo + step * (i + 0.5)
             lows = ground_sides(g, ground, u, step / 2.0, faces)
             mirror = random.Random(sc.seed_of(g.key, seed, i)).random() < 0.5
-            out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
-                             max(lows[:2]) - PARAPET_SINK, True, PROPS[file]))
+            floor = max(lows[:2])
+            module = piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
+                           floor - PARAPET_SINK, True, PROPS[file])
+            module.held_up = any(lows[i] == floor for i in seats)
+            out.append(module)
     return out
 
 

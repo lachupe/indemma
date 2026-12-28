@@ -146,6 +146,15 @@ func check_overhang() -> void:
 	check(ledge != null and ledge.get_surface_count() == shared.get_surface_count() and ledge.get_aabb().is_equal_approx(shared.get_aabb()),
 		"the overhanging ledge is the pack's one detailed model, not all its detail levels together")
 	check(ledge != null and (ledge.surface_get_material(0) as StandardMaterial3D).albedo_texture != null, "the overhanging ledge has its rock texture")
+	var view := MapRoomView.new()
+	for rock: Color in [Color.TRANSPARENT, Color8(93, 96, 100)]:
+		view.built_facts.land_rock = rock
+		var drawn: MeshInstance3D = MapProps.kit_piece({"piece": "overhang_rock_ledge"}, view)
+		check(drawn != null and drawn.get_surface_override_material(0) == LandRock.skin_of(rock),
+			"the overhanging ledge is drawn in the land's own rock, colour %s" % rock)
+		if drawn != null:
+			drawn.free()
+	view.free()
 
 func check_resolver() -> void:
 	var half: float = Grid.SIZE / 2.0
@@ -349,8 +358,9 @@ func check_floor_pieces(view: MapRoomView) -> void:
 	var group := Node3D.new()
 	view.add_child(group)
 	for stretch: Vector2 in [Vector2.ONE, Vector2(2.0, 2.0)]:
-		CaveRoomField.attach(view, round_cave(5.0), stretch)
-		var field: CaveRoomField = CaveRoomField.of(view)
+		var field: CaveRoomField = round_cave(5.0)
+		field.stretch = stretch
+		CaveRoomField.attach(view, field)
 		check(is_equal_approx(field.depth_at(2.0, 0.0), 5.0 - 2.0 * stretch.x), "an enlarged room reads the rock at its own size: %s" % [stretch])
 		for at: Vector3 in [Vector3(7.0, 0.0, -7.0), Vector3(1.0, 0.0, 0.5)]:
 			var holder := Node3D.new()
