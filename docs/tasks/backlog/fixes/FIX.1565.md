@@ -10,12 +10,13 @@ verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PR
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_key_stable"
 deep_check: "Godot smokes quick_places, overlay_keys, architecture"
-implementers: ["Bugfixing", "Claude fixer FIX.1565", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
 stage: "handed-over"
 branch: "fix/bugfixing-nobake-1228f@e4b5771269"
 worktree: "mume3d-bf-1776"
 stage_note: "PLEASE LAND sent 28 Dec 13:3x, no bake, release 0.5.1"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f@e4b5771269", "started": "2026-12-28T12:35:48Z"}
+implementers: ["Bugfixing", "Claude fixer FIX.1565", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "85b10b337868", "verdict": "land", "check": ["test_room_key_stable.py"], "source": "storage/topics/bugfixing-1224b/review-independent-108.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
@@ -80,5 +81,16 @@ Checked against git: 95ce048b46 (fix/quick-room-keys-1223) is part of origin/mai
 - sha: 85b10b337868
 - verdict: land
 - check: quick_places_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-108.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 85b10b337868 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 85b10b337868
+- verdict: land
+- check: test_room_key_stable.py
 - source: storage/topics/bugfixing-1224b/review-independent-108.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
