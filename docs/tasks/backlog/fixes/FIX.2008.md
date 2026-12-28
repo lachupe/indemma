@@ -10,13 +10,13 @@ verification: {"scenario": "The red-eye-daub in 38244 does not repeat within 4.5
 topic_plan: "self"
 fast_check: "murals_smoke"
 deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
-stage: "in-progress"
-branch: "fix/check-2156-1228"
-worktree: "mume3d-check-2156-1228"
-stage_note: "User approved 28 December. Rented checks only."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228", "started": "2026-12-28T09:58:51Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "c2ec65a2b830", "verdict": "land", "check": ["murals_smoke", "architecture_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "fix/check-2156-1228@c2ec65a2b8307ec8a259eae80a47af648e906ccb"
+worktree: "mume3d-check-2156-1228"
+stage_note: "Rented gate passed 372s, architecture_smoke and exact_hand_smoke passed. murals_smoke ran full map with no faults, suite reports skipped due to three existing unrelated skips."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228@c2ec65a2b8307ec8a259eae80a47af648e906ccb", "started": "2026-12-28T10:29:16Z"}
 ---
 
 # FIX.2008 — murals_smoke red on main: an orc cave hangs the same frieze again within 4.5 m
