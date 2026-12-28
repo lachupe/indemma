@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Walk the entrance to observatory via a return landing. Inspect each floor and the view through to the courtyard"}
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "elven_lids_map_smoke and game views"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "mapedit/rv-hall-28"
+worktree: "mume3d-rv-hall-28"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-hall-28", "branch": "mapedit/rv-hall-28", "started": "2026-12-28T19:26:19Z"}
 ---
 
 # MAPEDIT.1586 — Rivendell — plan the entrance, stair hall and observatory around a shared landing
