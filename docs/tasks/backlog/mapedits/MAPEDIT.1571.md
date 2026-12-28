@@ -182,3 +182,7 @@ Door in the air (8007 looking north-east): most likely 8047:south, the Cleric Gu
 ## Own pictures of main, 2026-12-28
 
 Rented run main-1228-005401-1168224 (arch storage/rented/results): sky 8006, north and west 8006, 8047, 8048 written and as in the e741f3eda2 set: open sky over the fountain, no upper storey drawn from the court, so the door over the fountain cannot be judged on main. The sixth view (above 8048, orbit) is missing: Godot 4.7.2 ended with signal 11 right after rooms_ready for 8048, top frame main+4746d59. Seen once; no other of the newest 80 rented runs has it.
+
+## Owner 2026-12-28
+
+The user: 'Leave that ticket to house kit session on codex. Rivendell is its work'. All of it goes there (board 01a2b484-7cd8-7d62-942e-dcd483625d8a), the door over the fountain included; Mapedit tickets from Cloudflare does nothing more on it. Question not answered by the user: what the outer wall shows at 8047 south (plain wall was our suggestion, or a balcony, or the door as it is).
