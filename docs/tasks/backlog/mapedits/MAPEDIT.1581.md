@@ -58,3 +58,22 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+## Goal and scope
+
+User on 28 December 2026 after the nb5 street review. “Please go on and fix these issues in both towns. Narrow Well Passage, add windows and detail to the blank facades, fix the staircase and tree roots. Leave props for the next pass. Make decisions yourself and push this topic.”
+
+## Acceptance
+
+- Harlond 1670 has a 5 m wide strip. Bring its walls closer towards an arm span while preserving both exits. Give the long blank walls facing Crab Alley and Ropemaker’s Street residential windows and architectural detail. Vary repeated fronts in Forlond. Keep the existing Elven kit.
+- Connect the existing spiral at Valinor Street 1642 visually to the wall and Watchtower 1703, with both directions still usable.
+- Preserve shade and pull exposed roots off the travel line in Crab Lane and Shaded Lane. Do not add furnishings or introduce the withdrawn models.
+
+## Validation
+
+Capture rooms: 1670, 1688, 1657, 1615, 1643, 1642, 1703, 1684, 1775, 1759, 1746, 1744
+
+Compare against the 12 views in the knowledge study street-review directory. Measure narrow clearances and staircase continuity. Check neighbouring rooms.
+
+## Handoff / resume
+
+Codex owns feat/havens-street-fit-1228.
