@@ -58,8 +58,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var stable := furnishing == "stable"
 	if items.is_empty() and exact.is_empty() and furnishing not in ["dining", "stable"]:
 		return records
-	var taken: Array[Vector3] = PropSlots.occupied(room)
-	var firm: Array[Vector3] = PropSlots.occupied(room, false)
+	var firm: Array[Vector3] = []
+	var taken := PropSlots.placement_taken(room, firm)
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
@@ -96,22 +96,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item["origin"] == "seeded":
 			ground = PropLooks.accent_ground(overlay.resolve(catalogue, room.id), room)
 			break
-	var order: Array[int] = []
-	var free: Array[int] = []
-	for index: int in range(items.size()):
-		if items[index].has("art"):
-			continue
-		if items[index].has("at"):
-			order.append(index)
-		elif PropNames.kind_of(str(items[index]["prop"])) != PropWallArt.MURAL:
-			free.append(index)
-	for spaced: bool in [true, false]:
-		for index: int in free:
-			if PropPlan.spaced(items[index]) == spaced:
-				order.append(index)
-	for index: int in range(items.size()):
-		if not items[index].has("at") and not items[index].has("art") and PropNames.kind_of(str(items[index]["prop"])) == PropWallArt.MURAL:
-			order.append(index)
+	var order := placement_order(items)
 	var pinned: Array[int] = []
 	var leaders: Array[int] = []
 	var hosts_first: Array[int] = []
@@ -454,6 +439,28 @@ static func on_top_spec(spec: Dictionary) -> Dictionary:
 	result.merge(form, true)
 	result["place"] = "on"
 	return result
+
+static func placement_order(items: Array[Dictionary]) -> Array[int]:
+	var order: Array[int] = []
+	var spaced: Array[int] = []
+	var ordinary: Array[int] = []
+	var murals: Array[int] = []
+	for index: int in items.size():
+		var item := items[index]
+		if item.has("art"):
+			continue
+		if item.has("at"):
+			order.append(index)
+		elif PropNames.kind_of(str(item["prop"])) == PropWallArt.MURAL:
+			murals.append(index)
+		elif PropPlan.spaced(item):
+			spaced.append(index)
+		else:
+			ordinary.append(index)
+	order.append_array(spaced)
+	order.append_array(ordinary)
+	order.append_array(murals)
+	return order
 
 static func each_hold_first(items: Array[Dictionary], order: Array[int]) -> void:
 	var places: Array[int] = []
