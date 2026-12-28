@@ -80,3 +80,7 @@ Plan and study: <storage>/topics/feat-842/.
 ## Round 2, 2026-12-28
 
 Tone pale has no effect on timber walls (textured pieces), so the houses get a pale board wall kit of their own, made by tools/house_lab/town_finish_parts.py; the barn keeps plain timber. Commits so far, not pushed: a29e1942df, a535e9d809, 42aa642907. Before landing: bake, then elven_roofs.json planned anew in the same landing.
+
+## Review 1 and answers, 2026-12-28
+
+Review 1 (Sonnet, on 6bd3ea41c5): hold, <storage>/topics/feat-842/review-1.md. Answers: the kit does not spread, only the ten houses change (real baked layout, wall_groups.txt beside it); no outside key means the same boards on both faces, as bree_board; the Bree leaf fits this doorway, the elven one is 3.6 high. 116627 Stairs belongs to the hut's house and turns to rough stone with it: accepted, its words say stone. Open for the pictures: street face, 1959 west window, 1600 north window. Tip now 884400a692, merges cleanly with integration/rivendell-valley-1228.
