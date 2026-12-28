@@ -37428,8 +37428,8 @@
 			"id": "seven-towns-place-art",
 			"name": "Seven towns",
 			"author": "Indemma, generated via Tripo Studio",
-			"license": "Redistribution pending review",
-			"redistribution_allowed": false,
+			"license": "Rights holder confirmed redistribution in the public game on 2026-12-28 (FEAT.633)",
+			"redistribution_allowed": true,
 			"attribution_required": true,
 			"imported_formats": [
 				"webp"
