@@ -138,6 +138,7 @@ func _run_one(line: String) -> Dictionary:
 		"profile": error = _profile(args)
 		"feed": error = _feed(args)
 		"discovery": error = _discovery(args)
+		"windings": _windings(tree.root)
 		"doors": error = _doors(args)
 		"hide": error = looks.hide(args)
 		"dial": error = looks.dial(args)
@@ -766,6 +767,36 @@ func _ground_objects(text: String) -> String:
 		app.room_objects.take_contents(_ground_rows)
 	events.mark()
 	return ""
+
+func _windings(node: Node) -> void:
+	for child: Node in node.get_children():
+		_windings(child)
+	var drawn := node as MeshInstance3D
+	if drawn == null or drawn.mesh == null or not drawn.is_visible_in_tree():
+		return
+	for surface: int in range(drawn.mesh.get_surface_count()):
+		var material := drawn.get_active_material(surface) as ShaderMaterial
+		if material == null or material.shader != Palette.BOTH_SHADER:
+			continue
+		var arrays: Array = drawn.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index := PackedInt32Array(range(points.size()))
+		if arrays[Mesh.ARRAY_INDEX] != null:
+			index = arrays[Mesh.ARRAY_INDEX]
+		var total: int = 0
+		var wrong: int = 0
+		for i: int in range(0, index.size(), 3):
+			var front: Vector3 = (points[index[i + 2]] - points[index[i]]).cross(points[index[i + 1]] - points[index[i]])
+			if front.length_squared() < 0.000001:
+				continue
+			total += 1
+			if front.dot(normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]]) <= 0.0:
+				wrong += 1
+		var at: Vector3 = drawn.global_transform * drawn.get_aabb().get_center()
+		if wrong > 0:
+			print("PROBE winding %s surface %d %s: %d of %d wrong, at %s, mirrored %s" % [drawn.get_path(), surface,
+				drawn.mesh.resource_path, wrong, total, at, drawn.global_transform.basis.determinant() < 0.0])
 
 func _discovery(args: PackedStringArray) -> String:
 	if args.is_empty() or not args[0] in ["on", "off", "found", "unfound"]:
