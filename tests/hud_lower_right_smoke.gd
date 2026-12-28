@@ -92,6 +92,8 @@ func run() -> void:
 	var row: Vector2 = Vector2(4.0, notices.size.y - 4.0)
 	check(notices.line_at(row) == notices.lines.size() - 1 and notices._get_tooltip(row).begins_with("Strength\nStronger"),
 		"a notice's tooltip names the effect and what it does: %s" % notices._get_tooltip(row))
+	check(notices._has_point(row) and not notices._has_point(Vector2(4.0, 4.0)),
+		"only a line on show takes the pointer: the empty room above it lets a press through")
 	affects.take_package({"affects": [{"name": "wound", "source": "stat", "severity": "deep", "location": "left foot", "state": "poorly bound"},
 		{"name": "wound", "source": "stat", "location": "right arm", "dirty": true, "bandaged": false}, {"name": "bleeding", "since": 100.0}]})
 	var wounds: Array = affects.list().filter(func(entry: Dictionary) -> bool: return entry["name"] == "wound")
