@@ -12,6 +12,7 @@ import numpy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
+from bake.layout_py import map_buildings  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from tools import model_doors as measure  # noqa: E402
 
@@ -74,6 +75,13 @@ class Read(unittest.TestCase):
     def test_the_stored_table_says_what_the_two_houses_of_the_ticket_are(self):
         self.assertFalse(model_doors.has_inside("res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"))
         self.assertTrue(model_doors.has_inside("res://assets/props/meshy-houses/House_Ruined.glb"))
+
+    def test_a_named_ruin_keeps_the_inside_of_a_hollow_model_alone(self):
+        for solid, kept in ((0, True), (100, False)):
+            with mock.patch.object(model_doors, "table", return_value={"made-up/house": {"inside": {"places": 100, "solid": solid}}}), \
+                    mock.patch.object(map_buildings, "house_inside", return_value=False), \
+                    mock.patch.object(map_buildings.kit_house, "named_ruin", return_value=True):
+                self.assertEqual(map_buildings.keeps_inside(None, ["1"], {"model": "res://assets/made-up/house.glb"}), kept)
 
 
 if __name__ == "__main__":

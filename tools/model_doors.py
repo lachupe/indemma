@@ -34,7 +34,7 @@ z the plane of the wall around it, in the model's file units. A tree row is a na
 A "bark" model with such an opening also has a row in data/model_skins.json (tools/model_skins.py): the trunk closed over its hollow, which
 WayCover draws instead of boards. This tool writes and checks both tables.
 
-`inside` (fact house.ruin, FIX.2011): {places, solid} of the model stood at the game's scale: `places` the spots of a PLACE_CELL grid where
+`inside` (fact model.inside, FIX.2011): {places, solid} of the model stood at the game's scale: `places` the spots of a PLACE_CELL grid where
 a body has PLACE_DISK free metres round it between the BODY heights over the model's own floor (smial_model.gd OWN_FLOORS), RIM inside the
 footprint; `solid` those whose first surface above the body is seen from behind, so they lie inside the model's solid. A plan has no row of it.
 
