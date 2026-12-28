@@ -160,7 +160,10 @@ def drop_said(text, side):
 
 
 def way_of(sentence, quote, kind_way, rise_row, side=None):
-    """'up', 'down' or None: the quote's words, then the sentence's, then the kind's, then the reading's rises row of that side."""
+    """'up', 'down' or None: the quote's words, then the sentence's, then the kind's, then the reading's rises row of that side.
+    A sentence that ends on every side but this one (words.excepts()) is not read."""
+    if side and words.excepts(sentence or quote, side, ending=True):
+        quote = sentence = ""
     if drop_said(sentence or quote or "", side):
         return "down"
     for text in (quote, sentence):
