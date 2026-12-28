@@ -409,6 +409,14 @@ if [[ "${!#}" == */landing-lock ]]; then kill -KILL "$PPID"; fi
         self.assertFalse(idle.exists())
         self.assertTrue(wt.exists())
 
+    def test_a_landing_on_a_scratch_remote_sweeps_nothing(self):
+        git(self.main, "remote", "add", "scratch", str(self.scratch.origin))
+        wt = self.worktree("c")
+        self.commit(wt, "feature\n\nChangelog: Feature landed (T.1)\n  - the body", feature_dot_txt="x")
+        done = self.land(wt, "--gate", LAND_REMOTE="scratch")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("sweep:", done.stdout + done.stderr)
+
     def test_the_landed_branches_leave_origin_and_the_others_stay(self):
         git(self.main, "push", "-q", "origin", "origin/main:refs/heads/nothing-yet")
         part = self.worktree("part")

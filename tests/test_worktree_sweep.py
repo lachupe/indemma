@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,12 +97,82 @@ class WorktreeSweep(unittest.TestCase):
         self.assertIn(f"1 commit(s) only on this machine: {self.tmp / 'local'}", said)
         self.assertIn(f"landed, but 1 uncommitted file(s): {self.tmp / 'dirty'}", said)
         self.assertNotIn(str(self.tmp / "pushed"), said)
+        self.assertIn("1 clean and pushed, not landed yet", said)
         for name in ("local", "pushed", "dirty"):
             self.assertTrue((self.tmp / name).exists())
             self.assertIn(name, self.branches())
 
+    def landed(self, name):
+        path = self.tree(name)
+        self.commit(path, name + "-file")
+        git(self.main, "merge", "-q", "--no-ff", "-m", name, name)
+        self.push()
+        return path
+
+    def test_a_worktree_with_another_one_inside_stays(self):
+        path = self.landed("outer")
+        with (self.main / ".git/info/exclude").open("a") as rules:
+            rules.write("nested\n")
+        git(self.main, "worktree", "add", "-q", "-b", "inner", str(path / "nested/inner"))
+        (path / "nested/inner/unsaved").write_text("mine")
+        self.age(path)
+        self.assertIn("another worktree lies inside it", self.sweep("--apply"))
+        self.assertTrue((path / "nested/inner/unsaved").exists())
+
+    def test_ignored_files_of_the_user_hold_the_worktree(self):
+        with (self.main / ".git/info/exclude").open("a") as rules:
+            rules.write(".records.kept\ndata\n")
+        for name in (".records.kept/docs/FIX.1.md.1200", "data/mapedit_requests/one.json", "data/captures/a.png"):
+            with self.subTest(name):
+                path = self.landed("holds" + str(len(name)))
+                (path / name).parent.mkdir(parents=True)
+                (path / name).write_text("mine")
+                (path / name).with_name(".gdignore").touch()
+                self.age(path)
+                self.assertIn(name, self.sweep("--apply"))
+                (path / name).unlink()
+                self.sweep("--apply")
+                self.assertFalse(path.exists())
+
+    def test_another_worktree_whose_folder_is_away_keeps_its_registration(self):
+        away, path = self.tree("away"), self.landed("done")
+        git(self.main, "worktree", "add", "-q", "--detach", str(path / ".records"), "origin/main")
+        self.age(path)
+        away.rename(self.tmp / "elsewhere")
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
+        (self.tmp / "elsewhere").rename(away)
+        self.assertEqual(git(away, "branch", "--show-current"), "away")
+        self.assertNotIn(str(path), git(self.main, "worktree", "list"))
+
+    def test_a_branch_without_a_commit_of_its_own_gets_a_day(self):
+        path = self.tree("prepared")
+        moment = time.time() - 6 * 3600
+        private = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        for place in (private / "HEAD", private / "logs/HEAD", path):
+            os.utime(place, (moment, moment))
+        self.assertIn("no commit of its own yet", self.sweep("--apply"))
+        self.age(path)
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
+
+    def test_an_untracked_file_counts_whatever_git_is_set_to_show(self):
+        path = self.landed("quiet")
+        git(self.main, "config", "status.showUntrackedFiles", "no")
+        (path / "unsaved").write_text("mine")
+        self.age(path)
+        self.assertIn("1 uncommitted file(s)", self.sweep("--apply"))
+
+    def test_a_process_given_a_relative_path_holds_the_worktree(self):
+        path = self.landed("relative")
+        with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "--path", "relative"], cwd=self.tmp) as worker:
+            self.addCleanup(worker.kill)
+            self.assertIn("a process works in it", self.sweep("--apply"))
+            worker.kill()
+        self.assertTrue(path.exists())
+
     def test_a_worktree_in_use_or_just_active_stays(self):
-        path = self.tree("used")
+        path = self.landed("used")
         with subprocess.Popen(["sleep", "60"], cwd=path) as worker:
             self.addCleanup(worker.kill)
             self.assertIn("a process works in it", self.sweep("--apply"))

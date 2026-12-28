@@ -34,8 +34,8 @@ brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gate
 fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
 is on main. After every landing, each branch on GitHub whose tip the landing brought to main is deleted there; a branch
 with newer commits stays, and so do `release` and `ledger`. Then `tools/worktree_sweep.py --apply` clears this machine: every
-worktree (with its local branch) that adds nothing to main and is clean, unused and idle for four hours; it names the
-ones that still hold work, never forces and never fails the landing. Without `--apply` it only says; `git worktree lock
+worktree (with its local branch) that adds nothing to main and is clean, unused and idle for four hours (a day while its branch has no commit of its own); it names the
+ones that still hold work, counts the pushed ones that wait to land, never forces and never fails the landing. Without `--apply` it only says; `git worktree lock
 PATH` keeps a worktree for good; `.git/swept-worktrees.log` holds each removed branch and SHA. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
 alone is for a single branch or text only.
 
