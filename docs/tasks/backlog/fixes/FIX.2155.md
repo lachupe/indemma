@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Reproduction and acceptance
+
+Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. hut_frontage_smoke fails three of 172 checks. In 9700, 9703 and 11507 the item evidence lacks 'a hut beside the room'. Same failures on base 4f55149a15. Trace the source rows and provenance through MapOverlay.room_items. Preserve the supported hut placements, resolve the evidence discrepancy without inventing evidence and rerun hut_frontage_smoke.
