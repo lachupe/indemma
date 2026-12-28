@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Worked dwarven rooms outside the Blue Mountains halls use fitted walls, preserving natural, mixed and Moria interiors"}
+topic_plan: "self"
+fast_check: "dwarven_hall_smoke"
+deep_check: "wall_kits_smoke, ceilings_smoke and western and distant room views"
 ---
 
 # FEAT.849 — Fit the dwarven kit to smaller dwarven sites beyond the Blue Mountains halls, excluding Moria
