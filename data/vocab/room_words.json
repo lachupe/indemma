@@ -112,7 +112,7 @@
 	"map_presentation.GUILD_WARRIOR": "\\b(?:warriors?|fighters?|barracks)\\b",
 	"map_presentation.LAVA": "\\b(?:lava|magma|molten (?:rock|stone|fire))\\b",
 	"map_presentation.LOG_WAY_WORDS": "\\b(?:fallen (?:trees?|trunks?|logs?|oaks?|pines?|firs?|beech(?:es)?)|(?:trees?|trunks?|oaks?|pines?|firs?) (?:has |have |had )?(?:recently )?(?:fallen|toppled|come down|collapsed)|deadfall|windfall|toppled (?:trees?|trunks?)|felled (?:trees?|trunks?))\\b",
-	"map_presentation.MATERIAL_DOOR": "^(?:wood(?:en)?|stone|iron|metal|steel|oak(?:en)?|pine|marble|granite|bronze|brass|copper|silver)(?:door|gate|grate|hatch)s?$|^wooden$",
+	"map_presentation.MATERIAL_DOOR": "^(?:wood(?:en)?|stone|iron|metal|steel|oak(?:en)?|pine|marble|granite|bronze|brass|copper|silver)(?:door|gate|grate|hatch|stair)s?$|^wooden$",
 	"map_presentation.NATURAL_CITY_NAME": "(?i)\\b(?:crags?|cliffs?|rocky|rocks|shore(?:line)?|beach|strand|coves?|grotto|caves?|outcrop|headland)\\b",
 	"map_presentation.NATURAL_CITY_WORDS": "(?i)\\b(?:cliffs?|crags?|rock face|rocks|rocky|shore(?:line)?|beach|sand|sandy|waves?|surf|tide|coves?|caves?|moss|bank|pond)\\b",
 	"map_presentation.PALISADE_WORDS": "(?i)\\b(?:palisades?|stockades?|wooden wall|timber wall)\\b",

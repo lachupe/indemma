@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import math
+import random
 import struct
 import sys
 from itertools import pairwise
@@ -17,7 +18,8 @@ if not __package__:
 
 from bake.inputs import ring_course
 from bake.shared.grid import CELL_UNITS
-from tools.house_lab.havens_small import MeshBuilder, srgb_hex, write_glb
+from tools.house_lab import small_approach, small_ground, small_streets
+from tools.house_lab.havens_small import MeshBuilder, srgb_hex
 from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,6 +59,31 @@ PAVING = srgb_hex("aaa397")
 WATER = srgb_hex("576e70")
 DARK = srgb_hex("393a36")
 LIMITS = (19500, 4900, 300)
+SLATE = srgb_hex("5d6163")
+STRAW = srgb_hex("97865a")
+MUD = srgb_hex("6b6350")
+LEAF = srgb_hex("56683a")
+BLOSSOM = (srgb_hex("c9a24c"), srgb_hex("b7707a"), srgb_hex("d8d2c0"))
+CLOTH = (srgb_hex("9e4a3a"), srgb_hex("c2a45a"), srgb_hex("5d7480"), srgb_hex("b9ad93"))
+LUSH = 0.9
+GROUND_STEP = (0.22, 0.56)
+STREET_HALF = 0.17
+YARD_TRIES = 260
+FACE_LEAST = 0.02
+CELL_AT = (218, -28)
+GEM = "gem.fornost-town"
+APPROACH = ((-1.3, 14.0, 2.2), (-1.3, 12.6, 2.2), (-1.0, 11.0, 1.95), (-0.35, 9.4, 1.35), (0.0, 8.2, 0.85), (0.0, 7.3, 0.6))
+POND = "3852"
+TOWERS = ("116183", "116184")
+SQUARES = ("3894", "3919", "3885", "108514", "3881", "3920", "119803", "3890", "116913", "3857", "3856", "3854")
+STREETS = ("108501", "108502", "108503", "104228", "104201", "104206", "104207", "102572", "102573", "102568", "102569", "102574", "3897", "3896", "3895",
+           "3902", "3918", "3904", "3907", "3909", "3910", "3911", "3913", "3923", "3921", "3879", "3912", "3922", "3878", "3862", "3874", "3875", "3876", "3877",
+           "102579", "3855")
+POOR = frozenset(("108501", "108502", "108503", "104228", "104201", "104206", "104207", "3904", "3907", "3909", "102568", "3902"))
+GARDENS = ("102570", "113504", "3893", "102587", "3851", "3861", "3853", "119733", POND)
+WILD = frozenset(("113504", "102587", "3851", "3861", "3853", POND))
+RUINS = ("102571", "3853", "113504")
+STALLS = ("3885", "3920", "119803", "3881")
 
 
 def load(path: Path) -> dict:
@@ -71,7 +98,7 @@ def fingerprint(parts: list) -> str:
 
 
 def source_fingerprint(designs: list[str]) -> str:
-    paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), ROOT / "tools/house_lab/small_form.py"]
+    paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), *(ROOT / "tools/house_lab" / name for name in ("small_form.py", "small_ground.py", "small_streets.py", "small_greenery.py", "small_ways.py", "small_approach.py"))]
     paths.extend(KIT / "plots" / (design + ".json") for design in sorted(designs))
     return fingerprint([load(LAYOUT_FILE)["spaces"][SPACE], LEAF_RECORD, [(str(path.relative_to(ROOT)), hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths]])
 
@@ -134,14 +161,29 @@ def load_town(world: Path, *, planned: bool = False) -> dict:
             for wall in ring_course.walls_at(courses, rooms[rid], side):
                 cuts.append((rid, room_side(rooms[rid], side), wall["kind"]))
     owned = {room for _, members, _ in plans for room in members}
+    walked = {*STREETS, *SQUARES}
+    streets = []
+    for edge in edges["edges"]:
+        pair = edge.get("a"), edge.get("b")
+        if not (set(pair) <= walked and any(rid in STREETS for rid in pair) and (edge.get("exit_a") or edge.get("exit_b"))):
+            continue
+        (x0, y0), (x1, y1) = (centre(rooms[rid]) for rid in pair)
+        poor = any(rid in POOR for rid in pair)
+        legs = [((x0, y0), (x1, y1))] if abs(x0 - x1) < 1e-6 or abs(y0 - y1) < 1e-6 else [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1))]
+        streets.extend((leg, poor) for leg in legs)
     special = {rid for rid, row in rooms.items() if row[4] == 0 and row[8] == "roofed" and rid not in owned}
     if special != {"3855", "116183", "116184"}:
         raise ValueError(f"Unaccounted roofed rooms in {SPACE}: {special}")
     descriptions = load(world / "rooms.json.gz")["rooms"]
     related = {rid: {k: descriptions[rid][k] for k in ("floor_terrain", "text")} for rid in rooms}
+    laid = {"entry": entry}
+    streets = sorted(((point(laid, a), point(laid, b)), poor) for (a, b), poor in streets)
+    patch = small_ground.painted_patch(world, CELL_AT)
     return {"rooms": rooms, "plans": plans, "designs": sorted(set(designs)), "courses": courses,
+            "streets": streets, "patch": patch, "land": small_ground.land_around(world, GEM), "owned": sorted(rid for rid in owned if rooms[rid][4] == 0),
+            "squares": [rid for rid in SQUARES if rid in rooms], "gardens": [rid for rid in GARDENS if rid in rooms],
             "entry": entry, "cuts": cuts, "related": related,
-            "world_fingerprint": fingerprint([rooms, cuts, entry, related, sorted((a, m, d["key"]) for a, m, d in plans)])}
+            "world_fingerprint": fingerprint([rooms, cuts, entry, related, streets, patch.tolist(), sorted((a, m, d["key"]) for a, m, d in plans)])}
 
 
 def point(town: dict, xy: tuple) -> tuple[float, float]:
@@ -159,45 +201,165 @@ def quad(builder: MeshBuilder, x0, z0, x1, z1, y, paint):
     builder.add_fan([np.array(p) for p in [(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)]], paint)
 
 
-def inside(point_xy: tuple, polygon: list) -> bool:
-    x, y = point_xy
-    return sum((a[1] > y) != (b[1] > y) and x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
-               for a, b in zip(polygon, polygon[1:] + polygon[:1], strict=True)) % 2 == 1
+def tone_at(town: dict, x: float, z: float) -> np.ndarray:
+    land = small_ground.painted(town["patch"], x, z)
+    turn = small_ground.wander(3.1 * x, 3.1 * z)
+    grass = small_streets.mix(land, GRASS, 0.65) * (0.95 + 0.1 * small_streets.speck(x, z, 0.23))
+    ground = small_streets.mix(EARTH, grass, 0.45 + 0.5 * small_streets.step(-0.5, 0.6, turn))
+    lush = min(small_streets.rect_way(bounds(town, rid), x, z) for rid in town["gardens"])
+    ground = small_streets.mix(ground, grass * LUSH, small_streets.step(0.22, -0.12, lush + 0.05 * turn))
+    line, poor = min((small_streets.line_way(line, x, z), poor) for line, poor in town["streets"])
+    way = min(line - STREET_HALF, min(small_streets.rect_way(bounds(town, rid), x, z) for rid in town["squares"]))
+    stone = PAVING * (0.96 + 0.18 * small_streets.speck(x + 7.0, z, 0.19))
+    if poor and line < STREET_HALF * 2:
+        stone = small_streets.mix(stone, EARTH, 0.3 + 0.2 * turn)
+    return np.clip(small_streets.mix(ground, stone, small_streets.step(0.09, -0.07, way + 0.035 * turn)), 0.0, 1.0)
 
 
-def ground_colour(town: dict, xy: tuple) -> np.ndarray:
-    x, y = xy
-    found = [rid for rid, row in town["rooms"].items() if row[4] == 0 and row[0] <= x < row[0] + row[2] and row[1] <= y < row[1] + row[3]]
-    for rid in found:
-        room = town["related"][rid]
-        if rid == "3852":
-            return WATER
-        if room["floor_terrain"] in {"FIELD", "FOREST", "WATER", "HILLS"} or rid in {"3851", "116183"}:
-            return GRASS
-        if town["rooms"][rid][8] == "open" and room["floor_terrain"] in {"CITY", "ROAD"}:
-            return PAVING
-    return EARTH
+def ring_polygon(town: dict, course: dict) -> list[tuple[float, float]]:
+    return [point(town, spot) for spot in ring_course.chained(course)]
 
 
 def add_ground(builder: MeshBuilder, town: dict, lod: int) -> None:
     for course in town["courses"]:
-        polygon = ring_course.chained(course)
-        xs = sorted({p[0] for p in polygon})
-        ys = sorted({p[1] for p in polygon})
+        polygon = ring_polygon(town, course)
+        xs, zs = (sorted({spot[k] for spot in polygon}) for k in (0, 1))
         if lod < 2:
-            step = 0.5 if lod == 0 else 1.0
-            xs = sorted(set(xs) | set(np.arange(xs[0], xs[-1], step)))
-            ys = sorted(set(ys) | set(np.arange(ys[0], ys[-1], step)))
+            apart = GROUND_STEP[lod]
+            small_ground.lay(builder, *(np.linspace(row[0], row[-1], math.ceil((row[-1] - row[0]) / apart) + 1) for row in (xs, zs)),
+                             lambda _x, _z: GROUND_LIFT, lambda x, z, polygon=polygon: small_streets.within(polygon, x, z),
+                             lambda _x, _z: GROUND_LIFT, lambda x, z: tone_at(town, x, z))
+            continue
         for x0, x1 in pairwise(xs):
-            for y0, y1 in pairwise(ys):
-                middle = ((x0 + x1) / 2, (y0 + y1) / 2)
-                if not inside(middle, polygon):
-                    continue
-                left, bottom = point(town, (x0, y0))
-                right, top = point(town, (x1, y1))
-                paint = ground_colour(town, middle) if lod < 2 else EARTH
-                quad(builder, left, top, right, bottom, GROUND_LIFT, paint)
-    quad(builder, -GATE_WIDTH / 2, SOUTH, GATE_WIDTH / 2, BED, GROUND_LIFT, PAVING)
+            for z0, z1 in pairwise(zs):
+                if small_streets.within(polygon, (x0 + x1) / 2, (z0 + z1) / 2) > 0.0:
+                    seen = [tone_at(town, x0 + (x1 - x0) * u, z0 + (z1 - z0) * v) for u in (0.2, 0.5, 0.8) for v in (0.2, 0.5, 0.8)]
+                    quad(builder, x0, z0, x1, z1, GROUND_LIFT, np.mean(seen, axis=0))
+    small_ground.lay(builder, np.linspace(-GATE_WIDTH / 2, GATE_WIDTH / 2, 3 if lod < 2 else 2), np.linspace(SOUTH, BED, 4 if lod < 2 else 2),
+                     lambda _x, _z: GROUND_LIFT, lambda _x, _z: 1.0, lambda _x, _z: GROUND_LIFT,
+                     lambda x, z: small_streets.mix(PAVING, small_ground.painted(town["patch"], x, z), small_streets.step(SOUTH, BED, z)))
+    small_approach.cobbled(builder, APPROACH, lambda x, z: max(0.0, town["land"](x, z)) if z < BED else town["land"](x, z), lod, "fornost-approach")
+    if lod < 2:
+        add_pond(builder, town, lod)
+
+
+def add_pond(builder: MeshBuilder, town: dict, lod: int) -> None:
+    x, z = point(town, centre(town["rooms"][POND]))
+    count = (18, 9)[lod]
+    turns = [math.tau * k / count for k in range(count)]
+    reach = [0.33 * (1.0 + 0.13 * math.sin(2 * a + 0.6) + 0.07 * math.sin(5 * a)) for a in turns]
+    level = GROUND_LIFT + 0.012
+    shore = [np.array([x + r * math.cos(a), level, z + 0.86 * r * math.sin(a)]) for a, r in zip(turns, reach, strict=True)]
+    bank = [np.array([x + 1.2 * r * math.cos(a), GROUND_LIFT, z + 1.03 * r * math.sin(a)]) for a, r in zip(turns, reach, strict=True)]
+    heart = np.array([x, level, z])
+    for k in range(count):
+        n = (k + 1) % count
+        builder.add_tri(heart, shore[n], shore[k], WATER * 0.86, WATER, WATER)
+        builder.add_tri(shore[k], shore[n], bank[n], MUD, MUD, GRASS)
+        builder.add_tri(shore[k], bank[n], bank[k], MUD, GRASS, GRASS)
+
+
+def open_ground(town: dict):
+    polygons = [ring_polygon(town, course) for course in town["courses"]]
+    held = [bounds(town, rid) for rid in town["owned"]] + [bounds(town, rid) for rid in (*town["squares"], *town["gardens"], *TOWERS)]
+    roads = [(min(a[0], b[0]) - STREET_HALF, min(a[1], b[1]) - STREET_HALF, max(a[0], b[0]) + STREET_HALF, max(a[1], b[1]) + STREET_HALF)
+             for (a, b), _ in town["streets"]]
+    held += [small_streets.grown(road, -0.012) for road in roads]
+    left, inner, right, outer = GATE_SWEEP
+    held.append((left - 0.12, inner - 0.2, right + 0.12, outer))
+
+    def free(rect) -> bool:
+        x0, z0, x1, z1 = rect
+        spots = [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
+        if not any(all(small_streets.within(polygon, x, z) > WALL_THICK / 2 + 0.04 for x, z in spots) for polygon in polygons):
+            return False
+        return not any(small_streets.overlap(rect, other) for other in held)
+
+    return free
+
+
+def lots(town: dict) -> list[tuple]:
+    free = open_ground(town)
+
+    def size(rng, index: int) -> tuple[float, float, float]:
+        return rng.uniform(0.27, 0.4), rng.uniform(0.32, 0.46), rng.choice((0.015, 0.015, 0.05, 0.14))
+
+    lines = [line for line, _ in town["streets"]]
+    return [(rect, toward, town["streets"][index][1]) for rect, toward, index in small_streets.rows_along(lines, STREET_HALF + 0.015, free, size, SPACE, 0.07)]
+
+
+def add_lots(builder: MeshBuilder, town: dict, lod: int) -> None:
+    rng = random.Random("fornost-looks")
+    for at, (rect, toward, poor) in enumerate(lots(town)):
+        x0, z0, x1, z1 = rect
+        drawn = [rng.random() for _ in range(9)]
+        if poor and drawn[0] < 0.62:
+            small_streets.ruin(builder, small_streets.grown(rect, -0.03), STONE * 0.94, 0.3 + 0.4 * drawn[1], 0.05, f"fornost-{at}", lod)
+            continue
+        eave = 0.5 + 0.3 * drawn[2] - (0.12 if poor else 0.0)
+        look = {"base": 0.05, "eave": eave, "ridge": eave + min(x1 - x0, z1 - z0) * (0.5 + 0.2 * drawn[3]), "wall": STONE * (0.86 + 0.2 * drawn[4]),
+                "roof": (STRAW, SLATE, SLATE)[int(drawn[5] * 3)] * (0.9 + 0.16 * drawn[6]), "trim": CAP, "wood": WOOD * 0.8, "glass": DARK,
+                "along_x": (x1 - x0) > (z1 - z0), "storeys": 2 if eave > 0.56 else 1, "door": 0.36 + 0.28 * drawn[7], "chimney": drawn[8] < 0.6,
+                "flat": not poor and drawn[8] > 0.84}
+        small_streets.stone_house(builder, rect, toward, look, 1.0, lod)
+
+
+def add_greenery(builder: MeshBuilder, town: dict, lod: int) -> None:
+    for rid in town["gardens"]:
+        rng = random.Random(f"fornost-garden-{rid}")
+        x0, z0, x1, z1 = small_streets.grown(bounds(town, rid), -0.1)
+        wild = rid in WILD
+        for k in range((5 if wild else 3) if lod == 0 else 1):
+            x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
+            if rid == POND:
+                x, z = (x0, x1)[k % 2] + rng.uniform(-0.05, 0.05), (z0, z1)[k // 2 % 2] + rng.uniform(-0.05, 0.05)
+            small_streets.tree(builder, x, z, rng.uniform(0.42, 0.72) if wild else rng.uniform(0.24, 0.4), LEAF, WOOD * 0.8, f"{rid}-{k}", lod)
+        if not wild and lod == 0:
+            for k in range(3):
+                x, z = x0 + (x1 - x0) * (k + 0.5) / 3, rng.uniform(z0 + 0.05, z1 - 0.05)
+                builder.add_box(x - 0.08, GROUND_LIFT, z - 0.03, x + 0.08, GROUND_LIFT + 0.045, z + 0.03, LEAF * 0.85, BLOSSOM[k])
+    for rid in RUINS:
+        if rid in town["rooms"]:
+            small_streets.ruin(builder, small_streets.grown(bounds(town, rid), -0.12), STONE * 0.92, 0.5, 0.055, f"fornost-ruin-{rid}", lod)
+
+
+def add_yards(builder: MeshBuilder, town: dict, lod: int) -> None:
+    free, built = open_ground(town), [small_streets.grown(rect, 0.05) for rect, _, _ in lots(town)]
+    rng = random.Random("fornost-yards")
+    spots = [spot for course in town["courses"] for spot in ring_polygon(town, course)]
+    (west, north), (east, south) = (tuple(pick(spot[k] for spot in spots) for k in (0, 1)) for pick in (min, max))
+    for at in range(YARD_TRIES):
+        kind = ("ruin", "tree", "tree", "bed", "bed")[at % 5]
+        wide, deep = {"ruin": (0.42, 0.36), "tree": (0.3, 0.3), "bed": (0.34, 0.24)}[kind]
+        x, z = rng.uniform(west, east), rng.uniform(north, south)
+        rect = (x - wide / 2, z - deep / 2, x + wide / 2, z + deep / 2)
+        if not free(rect) or any(small_streets.overlap(rect, other) for other in built):
+            continue
+        built.append(small_streets.grown(rect, 0.09))
+        if kind == "tree":
+            small_streets.tree(builder, x, z, rng.uniform(0.38, 0.66), LEAF, WOOD * 0.8, f"yard-{at}", lod)
+        elif kind == "ruin":
+            small_streets.ruin(builder, rect, STONE * 0.92, rng.uniform(0.2, 0.42), 0.05, f"yard-{at}", lod)
+        elif lod == 0:
+            for k in range(3):
+                line = z - deep / 2 + deep * (k + 0.5) / 3
+                builder.add_box(x - wide / 2, GROUND_LIFT - 0.01, line - 0.022, x + wide / 2, GROUND_LIFT + 0.028, line + 0.022, MUD, LEAF * (0.95 + 0.12 * k))
+
+
+def add_market(builder: MeshBuilder, town: dict, lod: int) -> None:
+    if lod > 0:
+        return
+    for order, rid in enumerate(STALLS):
+        x, z = point(town, centre(town["rooms"][rid]))
+        for k, (dx, dz) in enumerate(((-0.2, -0.22), (0.17, 0.2))):
+            cx, cz = x + dx, z + dz
+            builder.add_box(cx - 0.085, GROUND_LIFT, cz - 0.04, cx + 0.085, GROUND_LIFT + 0.06, cz + 0.04, WOOD, WOOD * 1.25)
+            for px in (cx - 0.095, cx + 0.095):
+                builder.add_box(px - 0.007, GROUND_LIFT, cz - 0.06, px + 0.007, GROUND_LIFT + 0.17, cz - 0.046, WOOD * 0.8)
+            cloth = CLOTH[(order + k) % len(CLOTH)]
+            tops = [(cx - 0.11, 0.2, cz - 0.075), (cx + 0.11, 0.2, cz - 0.075), (cx + 0.11, 0.16, cz + 0.07), (cx - 0.11, 0.16, cz + 0.07)]
+            small_streets.facing(builder, tops, cloth, small_streets.UP)
+            small_streets.facing(builder, tops, cloth * 0.7, -small_streets.UP)
 
 
 def box_run(builder, a, b, low, high, thick, paint, top=None):
@@ -327,6 +489,12 @@ def above_ground(corners: list[np.ndarray]) -> list[np.ndarray]:
     return visible
 
 
+def spread(corners: list[np.ndarray]) -> float:
+    if len(corners) < 3:
+        return 0.0
+    return float(np.linalg.norm(sum(np.cross(a - corners[0], b - corners[0]) for a, b in pairwise(corners[1:])))) / 2
+
+
 def add_plan(builder: MeshBuilder, town: dict, anchor: str, plan: dict, materials: dict, lod: int) -> None:
     x, z = point(town, centre(town["rooms"][anchor]))
     small = small_form(plan["placements"])
@@ -336,7 +504,10 @@ def add_plan(builder: MeshBuilder, town: dict, anchor: str, plan: dict, material
         return np.array([x + own[0] * SCALE / CELL_UNITS, own[1] * VERTICAL, z + own[2] * SCALE / CELL_UNITS])
     for face in small["faces"]:
         paint = colour_of(materials, *small["paints"][face[0]])
-        builder.add_fan(above_ground([placed(face[i:i + 3]) for i in range(1, len(face), 3)]), paint)
+        corners = above_ground([placed(face[i:i + 3]) for i in range(1, len(face), 3)])
+        if lod > 0 and spread(corners) < FACE_LEAST:
+            continue
+        builder.add_fan(corners, paint)
     if lod == 0:
         for px, py, pz, width, height, yaw in small["panes"]:
             theta = math.radians(yaw)
@@ -397,11 +568,10 @@ def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
         a, b = 2 * math.pi * i / count, 2 * math.pi * (i + 1) / count
         builder.add_fan([np.array([x + r * math.cos(theta), 0.13, z + r * math.sin(theta)])
                          for r, theta in [(radius, a), (radius * 0.64, a), (radius * 0.64, b), (radius, b)]], CAP)
-    quad(builder, x - 0.09, z - 0.09, x + 0.09, z + 0.09, GROUND_LIFT + 0.01, WATER)
+    cylinder(builder, x, z, 0.0, GROUND_LIFT + 0.03, radius * 0.62, count, WATER)
     x, z = point(town, centre(town["rooms"]["116183"]))
-    for dx, dz in ((-0.18, 0.12), (0.18, -0.17), (-0.19, -0.21)):
-        cylinder(builder, x + dx, z + dz, 0.0, 0.44, 0.035, 5, WOOD)
-        cylinder(builder, x + dx, z + dz, 0.25, 0.68, 0.23, 6, GRASS, False, 0.025)
+    for k, (dx, dz) in enumerate(((-0.18, 0.12), (0.18, -0.17), (-0.19, -0.21), (0.2, 0.2))):
+        small_streets.tree(builder, x + dx, z + dz, 0.72, LEAF * 0.82, WOOD * 0.7, f"glade-{k}", lod)
     if "3877" in town["rooms"]:
         gx, gz = point(town, centre(town["rooms"]["3877"]))
         px = gx + (-5.2 / CELL_UNITS) * SCALE
@@ -462,13 +632,19 @@ def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
             quad(builder, cx - 0.07, cz - 0.07, cx + 0.07, cz + 0.07, GROUND_LIFT + 0.008, srgb_hex(hex_col))
 
 
-def build_lod(town: dict, lod: int) -> MeshBuilder:
+def build_lod(town: dict, lod: int) -> tuple[MeshBuilder, tuple[int, int]]:
     builder = MeshBuilder()
     add_ground(builder, town, lod)
+    ground = len(builder.verts), len(builder.indices)
+    if lod < 2:
+        add_lots(builder, town, lod)
+        add_greenery(builder, town, lod)
+        add_yards(builder, town, lod)
+        add_market(builder, town, lod)
     add_houses(builder, town, lod)
     add_ring(builder, town, lod)
     add_landmarks(builder, town, lod)
-    return builder
+    return builder, ground
 
 
 def document(path: Path) -> dict:
@@ -494,16 +670,20 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"Fornost{suffix} sources changed")
             if town and extra["fornost_world"] != town["world_fingerprint"]:
                 raise ValueError(f"Fornost{suffix} town layout changed")
-            if asset["accessors"][3]["count"] // 3 > limit:
+            moved = small_ground.land_moved(args.world, GEM, extra["road_land"]) if args.world else ""
+            if moved:
+                raise ValueError(f"Fornost{suffix}: {moved}")
+            if sum(asset["accessors"][part["indices"]]["count"] for part in asset["meshes"][0]["primitives"]) // 3 > limit:
                 raise ValueError(f"Fornost{suffix} triangle budget exceeded")
         return 0
     extra = {"fornost_source": source_fingerprint(town["designs"]), "fornost_world": town["world_fingerprint"],
-             "designs": town["designs"], "space": SPACE, "houses": len(town["plans"])}
+             "designs": town["designs"], "space": SPACE, "houses": len(town["plans"]), "road_land": small_approach.marks(town["land"], APPROACH)}
     for lod, (suffix, limit) in enumerate(zip(suffixes, LIMITS, strict=True)):
-        mesh = build_lod(town, lod)
+        mesh, ground = build_lod(town, lod)
         if mesh.tri_count() > limit:
             raise ValueError(f"Fornost{suffix}: {mesh.tri_count()} triangles exceeds {limit}")
-        result = write_glb(args.out / f"fornost{suffix}.glb", mesh, extra)
+        raw, result = small_ground.glb_bytes(f"fornost{suffix}", "HavensSmall", "tools/house_lab/fornost_small.py", mesh, ground, extra)
+        (args.out / f"fornost{suffix}.glb").write_bytes(raw)
         print(f"Fornost{suffix}: {result}")
     return 0
 

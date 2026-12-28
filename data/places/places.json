@@ -164,11 +164,6 @@
       "credit": "Indemma (Tripo Studio)",
       "approaches": [
         {
-          "room": "mume:10085070",
-          "dir": "north",
-          "to": "mume:15593793"
-        },
-        {
           "room": "mume:10819748",
           "dir": "south",
           "to": "mume:3739665"
@@ -192,16 +187,6 @@
           "room": "mume:10036760",
           "dir": "south",
           "to": "mume:6188398"
-        },
-        {
-          "room": "mume:5590844",
-          "dir": "west",
-          "to": "mume:13323980"
-        },
-        {
-          "room": "mume:7711490",
-          "dir": "north",
-          "to": "mume:13323980"
         }
       ]
     },
