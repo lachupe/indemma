@@ -125,3 +125,7 @@ Repeated on the laptop @ 574ffc95aa, merged with FIX.1959's close handler (<stor
 > Yes
 
 Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
+
+## Additional close evidence, 2026-12-28
+
+Performance message 24af09666007 reports the player's laptop on 98a5503365 took 13.2 s to close, including 12,983 ms keeping 638.9 MB of pipelines. One frame spent 5,948 ms waiting on a lock in render.shader_warmup. Stamp written. The update start reported build_changed, loading 175.9 s and 1,081 pipelines in 146.7 s. The separate replay-1403 A/B tour showed 8.3 and 19.0 s exit frames. Keep the no-save-in-play decision.

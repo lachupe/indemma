@@ -15,36 +15,15 @@ deep_check: "Stamped Mobile A/B, same catalogue and terrain route"
 # PERF.305 — Use the confirmed shader replay frame for slowdown feedback across batches
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 2026-12-29 “continue” following “Keep going. Investigate those 14 Mobile specialization requests and see how much faster we can make background replay without slowing down terrain loading. Measure it on the laptop. Build, test, land.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The matching Mobile replay took 170.138 s, with 48.085 s of deliberate pause. A reveal that empties its batch leaves the feedback pending across a bind and both draw waits. Test consuming feedback when its draw is confirmed. Keep the cold path, pause formula, coverage, compiler checks, cache evidence and online gates unchanged under ADR 0478, 0536, 0539, 0561 and 0576. The start.batch_through owner CompileWait.through stays unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A slow confirmed reveal pauses immediately even across a batch transition. A later slow bind cannot masquerade as a slow reveal. An undrawn tick never consumes the feedback.
+- Verify identical replay coverage, zero misses and no extra first-use DRAW on matched Mobile starts. Accept a speed change only if terrain and usable rooms do not get slower.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Run shader_warmup_smoke and no_early_open_smoke. Compare repeated cached Mobile launches with one stamp, catalogue, route and settings. Report stalls, memory, graphics versus terrain and total startup.
