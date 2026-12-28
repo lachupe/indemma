@@ -10,38 +10,19 @@ verification: {}
 ---
 
 # FIX.2192 — Orkish Outpost 112256: a pale paved strip lies along the inside of the palisade on forest ground
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found by the graphics session in the post-bake pictures of 0.5.1, 2026-12-28.
+A bright, squared stone paving about two metres wide runs along the inside of the outpost's palisade, on both long sides. The room's words name a wooden palisade, with “small platforms made of wood and stone” on a few locations, and no paving. The terrain is FOREST. It was there before the nb5 bake too.
+Outcome: the ground runs up to the palisade. Fix the rule that lays the strip, not this room.
+Capture rooms: 112256
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- No paved strip along the palisade at 112256 and its neighbours. Paved strips under real stone town walls stay.
+- Count the places where the same strip lies beside a palisade before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+<storage>/trees794/eight/post/fence.jpg, c_strip.jpg, and before the bake <storage>/trees794/seven/before/fence.png. View: 112256 orbit 285 0.62 28, hour 13. Cause not found.

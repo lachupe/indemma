@@ -10,38 +10,33 @@ verification: {}
 ---
 
 # FIX.2191 — Thatched roofs and tree trunks jump to a much simpler shape while zooming at play distance
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Source: the graphics roadmap the user pasted on 2026-12-28 with “Pick up this topic”, priority 1: “Visual stability — smoother LOD transitions, consistent scenery loading and fewer visible changes during zoom.”
+Outcome: zooming in and out at play distance changes no roof or tree in one visible step. Keep the tree scale, the logarithmic zoom and the distance dial. ADR 0560 applies: levels carry branch positions, outline and gaps.
+Cause to remove: a level's switch size is a fixed number and not the level's measured shape error, so a level with a large error switches while it is still large on screen.
+Out of scope: the light tree kit, PERF.297 (plant scale) and lighting.
+Capture rooms: 1882, 1950
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the 1882 and 1950 sweeps (size 36 to 110 and back) no roof or trunk is among the detector's jumps above the strength set from the first run on main. Look at the frames as well: the numbers only locate a jump.
+- Each level's switch size comes from its measured error, by one rule for house kit and detailed trees. No per-model exceptions.
+- Primitives and GPU time before and after at both rooms on Full, and the laptop unchanged on Light. The cost is stated before landing.
+- Counterexample: a level that differs little may still switch early, so the saving of the far levels is kept.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+house_parts_smoke, tree_foliage_smoke, far_levels_smoke, distance_dial_smoke. One matched sweep before and after. The far level of house parts may need the parts rebuilt in the store; crowns are rebuilt with tools/build_leaf_crowns.gd.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Notes, detector and view lists: <storage>/trees794/eight/ (FINDINGS.md, pops.py, crownerr.py, sweep.views).
+- Old sweep of 2026-12-28 (probe 253c19ad39, 1882): the two strongest jumps, the same going out and coming back, are the thatched roof at size 48.6 (276 and 254) and the orchard apple's trunk at 40.7 to 41.3 (118 and 115). The elm of PERF.297 measures 4 to 22.
+- Roof: house_kit_crown.gd FAR_ERROR = 0.045 is one pixel at size 48.6 with 1080 lines. The far shape drops the courses. Their real depth is not measured yet.
+- Trunks: NatureMeshes.LEVEL_PIXELS[0] = 200. At 200 px the middle wood matches the near wood's outline by 0.60 (Slender Poplar), 0.66 (Broad Oak, Holly), 0.71 to 0.75 (Young Broadleaf, Birch, Beech, Elm), 0.94 (Fir), wood alone, four directions.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-28 CET. Nothing implemented. Next: rank the jumps on released main from the running sweep, then measure level errors.
