@@ -64,3 +64,7 @@ Look east from 104381 and at the west side of 100528, both after a bake.
 - remaining: pictures after the bake: 104381 east, 100528 west, 3852 unchanged
 - source: <storage>/mapedits-1227/ten/review-1580.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Note 2026-12-29
+
+Missed the night bake nb10 (2026-12-28): the hand-over went to the session Bake instead of the coordinator. Goes in the 13:00 bake of 2026-12-29: after nb10 lands, merge main and send PLEASE LAND to the coordinator. Not baked or pictured yet.
