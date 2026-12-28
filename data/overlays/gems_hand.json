@@ -3,6 +3,23 @@
 	"what": "The hand's special places (FEAT.287 sockets and gems): one row per place, a gem seated in a socket. The bake reads it through bake/hand_layers.py (`gems`), lays the bed (bake/socket_bed.py) and writes surface.json `sockets`; GemSchema.gem_fault() holds every row. `rooms`: overlay key -> the room's place on the gem (on, atop, under, away, inside). `cells`: [w, h] cells centred on the rooms, or a list of [x, y] cells. `piece`: an installed piece of data/props/imported_pieces.json whose `gem` block gives its size, floor, sink and marked spots (the bake never opens a model); without one the row's `size` and `parts` (existing pieces) are the gem. `share`: auto (the whole cell on open land, 80% in the mountains) or 0.5-1.0.",
 	"gems": [
 		{
+			"id": "gem.carrock",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:carrock-great-rock",
+			"piece": "gem_carrock",
+			"rooms": {"mume:6390640": "on"},
+			"over": ["mume:6806020", "mume:15848001", "mume:12815774"],
+			"cells": [1, 1],
+			"at": [-10.96, -7.02],
+			"turn": 270,
+			"base": "sunk",
+			"reason": "MAPEDIT.1019: the user liked the rock at this place (2026-12-28: \"I like the view of the last version the most\"): 5.0 east and 7.0 south of the middle of 8930, its foot 1.5 under it, its steps and cave facing east. Undo: drop this row.",
+			"author": "the user",
+			"made": "2026-12-28",
+			"request": "MAPEDIT.1019"
+		},
+		{
 			"id": "gem.swanfleet-cabin",
 			"socket": "land",
 			"gem": "instance_front",

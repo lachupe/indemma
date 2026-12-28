@@ -426,6 +426,30 @@ class FloorSocket(unittest.TestCase):
         self.assertIn("R7", self.rules(self.lay(self.row(rooms={"mume:7": "atop"}))))
         self.assertIn("R7", self.rules(self.lay(self.row(rooms={"mume:9": "on"}))))
 
+    def placed(self, *others):
+        """The made-up rooms at cells: 7 at the origin, and a room for each (id, east, north) of `others`."""
+        rooms = {"7": dict(self.map_rooms["7"], x=0, y=0, z=0), "8": dict(self.map_rooms["8"], x=9, y=9, z=0)}
+        for key, east, north in others:
+            rooms[key] = {"exits": [], "hidden": [], "x": east, "y": north, "z": 0}
+        return rooms
+
+    def test_a_row_stands_over_the_rooms_it_names(self):
+        self.assertTrue(self.lay(self.row(at=[7.5, 0.0], over=["mume:8"]), rooms=self.placed(("8", 1, 0)))["laid"])
+
+    def test_a_cell_the_row_does_not_name_is_refused(self):
+        rooms = self.placed(("8", 1, 0))
+        self.assertEqual(self.rules(self.lay(self.row(at=[7.5, 7.8], over=["mume:8"]), rooms=rooms)), ["R2", "R2"])
+        self.assertEqual(self.rules(self.lay(self.row(at=[-7.5, 0.0], over=["mume:8"]), {"doors": [180]}, rooms)), ["R2"])
+
+    def test_a_named_room_off_the_map_is_refused(self):
+        self.assertIn("R7", self.rules(self.lay(self.row(over=["mume:9"]), rooms=self.placed())))
+
+    def test_a_model_past_the_middle_is_met_on_its_near_face(self):
+        self.assertTrue(self.lay(self.row(at=[-3.0, 0.0]), {"doors": [0]})["laid"])
+
+    def test_a_back_facing_door_of_a_model_over_the_middle_does_not_count(self):
+        self.assertEqual(self.rules(self.lay(self.row(at=[-0.5, 0.0]), {"doors": [0]})), ["R5"])
+
     def test_no_land_row_comes_of_it(self):
         sockets, refused = sbed.resolve([self.row()], self.id_of, {"p": {"size": [2.0, 1.0]}})
         self.assertEqual((sockets, refused), ([], []))

@@ -18403,6 +18403,7 @@
 			"kit": "harlond-h2-1226",
 			"item": 18,
 			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
-		}
+		},
+		"gem_carrock": {"path": "res://assets/props/meshy-gems/Carrock.glb", "width": 18.9774, "depth": 18.2389, "height": 16.9932, "centre": true, "kit": "gem-models", "item": 1, "what": "The Carrock: a great dark grey rock in the river, steps up one face and a cave mouth, flat on top", "gem": {"size": [18.24, 18.98], "floor": 0.0, "sink": 3.03, "doors": [90], "measured": "2026-12-28: the source mesh at 19.9 wide and 21.13 high; door 90 is the face of its steps and cave (glTF +z)"}}
 	}
 }

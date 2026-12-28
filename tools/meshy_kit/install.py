@@ -488,7 +488,7 @@ def main():
             # `mute` tones a hue band down (meshy_finish.py --mute: an orange oak, a bright green crown).
             # `lift` brightens a dark texture (meshy_finish.py --lift): a room's palette multiplies a prop's colours by
             # its rock's grey, and a dark piece comes out black in Moria (the archway of skulls).
-            for key in ('angle', 'height', 'lift', 'mute'):
+            for key in ('angle', 'height', 'tall', 'lift', 'mute'):
                 if key in item or key in cat: cmd += ['--' + key, str(item.get(key, cat.get(key)))]
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode != 0 or not os.path.exists(os.path.join(ROOT, out)):

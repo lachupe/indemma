@@ -505,12 +505,19 @@ def floor_turn(gem, ways):
     return solve_turn({"doors": gem.get("doors"), "exits": [{"side": letters[d]} for d in ways]})
 
 
+def cells_under(at, box):
+    """The other cells a floor model at `at` with half sides `box` reaches into, as (cells east, cells north) of its room's cell."""
+    spans = [range(int((at[a] - box[a] + CELL / 2.0 + 1e-6) // CELL), int((at[a] + box[a] + CELL / 2.0 - 1e-6) // CELL) + 1) for a in (0, 1)]
+    return [(e, n) for e in spans[0] for n in spans[1] if (e, n) != (0, 0)]
+
+
 def floor_row(row, id_of, pieces, map_rooms):
     """The surface.json `sockets.floor` row of a `socket: floor` row of gems_hand.json: a model standing on one room's floor, at `at` [east, north]
     units from the room's middle, in any room of the map (a cave's, an instance's, at any depth: the game stands it in that room's frame, so no
     height is the bake's). Its rules, each a fault naming the room: R7 exactly one room, `on`, on the map, the piece's gem block; R2 the model
-    inside its room's cell; R5 each compass way out of the room meets a door of the model or keeps its line clear of it (a HIDDEN way needs
-    neither: socket_fit.stays_wall())."""
+    inside its room's cell, or, for a row that names the rooms it stands `over`, inside its room's and theirs; R5 each compass way out of the room
+    meets a door of the model or keeps its line clear of it (a HIDDEN way needs neither: socket_fit.stays_wall()). A model wholly to one side of
+    the room's middle is met on its near face: a door facing back along the way counts there."""
     from bake.sockets import socket_fit
     out = {"id": str(row.get("id")), "gem": row.get("gem"), "piece": row.get("piece"), "socket": "floor", "rooms": {}, "laid": False, "drawn": False,
            "fails": [], "reason": ""}
@@ -545,10 +552,21 @@ def floor_row(row, id_of, pieces, map_rooms):
     box = (grown[0] - BORDER, grown[1] - BORDER)
     out.update(at=at, turn=turn, scale=k, size=[float(size[0]), float(size[1])],
                sink=float((gem or {}).get("sink", 0.0)) if row.get("base") == "sunk" else 0.0)
-    for axis, name in enumerate(("east-west", "north-south")):
-        if abs(at[axis]) + box[axis] > CELL / 2.0 + 1e-6:
-            fails.append(socket_fit.fault("R2", room, "the model reaches %.2f %s of the room's middle, its cell %.1f" % (
-                abs(at[axis]) + box[axis], name, CELL / 2.0)))
+    if row.get("over"):
+        named = {id_of[key] for key in row["over"] if key in id_of and id_of[key] in map_rooms}
+        for key in row["over"]:
+            if key not in id_of or id_of[key] not in map_rooms:
+                fails.append(socket_fit.fault("R7", key, "not a room of the map"))
+        for step_east, step_north in cells_under(at, box):
+            x, y, z = m["x"] + step_east, m["y"] + step_north, m["z"]
+            if not any((map_rooms[i]["x"], map_rooms[i]["y"], map_rooms[i]["z"]) == (x, y, z) for i in named):
+                fails.append(socket_fit.fault("R2", room, "the model reaches the cell %d east and %d north of the room's, which `over` does not name" % (
+                    step_east, step_north)))
+    else:
+        for axis, name in enumerate(("east-west", "north-south")):
+            if abs(at[axis]) + box[axis] > CELL / 2.0 + 1e-6:
+                fails.append(socket_fit.fault("R2", room, "the model reaches %.2f %s of the room's middle, its cell %.1f" % (
+                    abs(at[axis]) + box[axis], name, CELL / 2.0)))
     doors = [socket_fit.turned(door_bearing(d), turn) for d in (gem or {}).get("doors") or ()]
     for direction, _flags in walked:
         if socket_fit.stays_wall([[room, d] for d in m.get("hidden", ())], room, direction):
@@ -557,6 +575,9 @@ def floor_row(row, id_of, pieces, map_rooms):
             continue
         along, across = (0, 1) if direction in ("east", "west") else (1, 0)
         sign = 1.0 if direction in ("east", "north") else -1.0
+        facing_back = (ditch_spec.BEARING[direction] + 180.0) % 360.0
+        if sign * at[along] >= box[along] and any(socket_fit.apart(facing_back, d) <= socket_fit.DOOR_SPREAD for d in doors):
+            continue
         if abs(at[across]) < box[across] + FLOOR_CLEAR and sign * at[along] + box[along] > 0.0:
             fails.append(socket_fit.fault("R5", room, "the way %s runs into the model: move its `at` off that line, or a door of the model on that side" % direction))
     if fails:
