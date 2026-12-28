@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Every known way up of a shell room has its steps inside the shell and an opening above; 13415 in pictures"}
+topic_plan: "self"
+fast_check: "a smoke that counts the ways up of shell rooms"
+deep_check: "pictures of 13415 found and unfound"
 ---
 
 # FIX.2154 — Cave 13415: once the way up is found its steps stand outside the rock and the cave ceiling stays closed over it
