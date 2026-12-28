@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Use existing combat and death events. Distinguish players, mobs and vanishing undead. Compare the WebCockpit 500 ms grouping approach. Keep uncertain awards separate and never count witnessed deaths as proven personal kills. Deferred under FEAT.852. User “Write this down as track and tickets, this is not our main profile at the moment.”
