@@ -349,8 +349,9 @@ func check_floor_pieces(view: MapRoomView) -> void:
 	var group := Node3D.new()
 	view.add_child(group)
 	for stretch: Vector2 in [Vector2.ONE, Vector2(2.0, 2.0)]:
-		CaveRoomField.attach(view, round_cave(5.0), stretch)
-		var field: CaveRoomField = CaveRoomField.of(view)
+		var field: CaveRoomField = round_cave(5.0)
+		field.stretch = stretch
+		CaveRoomField.attach(view, field)
 		check(is_equal_approx(field.depth_at(2.0, 0.0), 5.0 - 2.0 * stretch.x), "an enlarged room reads the rock at its own size: %s" % [stretch])
 		for at: Vector3 in [Vector3(7.0, 0.0, -7.0), Vector3(1.0, 0.0, 0.5)]:
 			var holder := Node3D.new()

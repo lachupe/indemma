@@ -19,6 +19,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	room.floor_laid = false
 	room.floor_undrawn = false
 	room.floor_transform = Transform3D.IDENTITY
+	room.floor_look = null
+	room.floor_picture = null
 	var in_city: bool = MallornFrames.laid(room.id)
 	if ground.laid and not room.aloft and not in_city:
 		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)

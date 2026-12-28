@@ -118,14 +118,12 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 			arguments.append("--default-land=" + ProjectSettings.globalize_path(default_land))
 	if not BakeFolder.story_on():
 		arguments.append("--no-story")
-	var printed: Array = []
-	var code: int = OS.execute("python3", ["-c", ROOMS_STEP, ProjectSettings.globalize_path("res://")] + arguments, printed, true)
+	var why: String = python(ROOMS_STEP, arguments)
 	if not temp_found.is_empty():
 		DirAccess.remove_absolute(temp_found)
 	WorldPack.forget()
-	if code != 0:
-		var detail: String = "".join(printed).strip_edges()
-		return "fixture bake failed (exit %d)%s" % [code, ": " + detail if not detail.is_empty() else ""]
+	if not why.is_empty():
+		return "fixture bake failed: " + why
 	_say_left_out(folder)
 	return ""
 
@@ -138,24 +136,46 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	for layer: String in layers:
 		hashing.update(("\n%s %s" % [layer, _stamp(layer)]).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
-	if _whole_world(folder):
+	var held: bool = whole_world(folder)
+	var why: String = cached(folder, whole_world, func(making: String) -> String: return bake(map_path, edited_overlay, making, layers))
+	if not why.is_empty():
+		return {"error": why}
+	if held:
 		_say_left_out(folder)
-		return {"folder": folder}
+	return {"folder": folder}
+
+
+static func cached(folder: String, whole: Callable, make: Callable) -> String:
+	if whole.call(folder):
+		return ""
+	var making: String = folder + "-%d" % OS.get_process_id()
+	_remove_tree(making)
+	DirAccess.make_dir_recursive_absolute(making)
+	var why: String = make.call(making)
+	WorldPack.forget()
+	if why.is_empty():
+		return settle(making, folder, whole)
+	_remove_tree(making)
+	return why
+
+
+static func settle(making: String, folder: String, whole: Callable) -> String:
+	if not whole.call(making):
+		_remove_tree(making)
+		return "the run made for %s left no finished output" % folder
+	if DirAccess.rename_absolute(making, folder) == OK:
+		return ""
+	if whole.call(folder):
+		_remove_tree(making)
+		return ""
 	var stale: String = folder + "-stale-%d" % OS.get_process_id()
 	if DirAccess.rename_absolute(folder, stale) == OK:
-		if _whole_world(stale) and DirAccess.rename_absolute(stale, folder) == OK:
-			_say_left_out(folder)
-			return {"folder": folder}
-		_remove_tree(stale)
-	var making: String = folder + "-%d" % OS.get_process_id()
-	var why: String = bake(map_path, edited_overlay, making, layers)
-	if not why.is_empty():
-		_remove_tree(making)
-		return {"error": why}
-	_settle(making, folder)
-	if not _whole_world(folder):
-		return {"error": "the fixture world at %s lacks its layout, overlay, edges or way records after its bake" % folder}
-	return {"folder": folder}
+		if not (whole.call(stale) and DirAccess.rename_absolute(stale, folder) == OK):
+			_remove_tree(stale)
+	DirAccess.rename_absolute(making, folder)
+	_remove_tree(making)
+	WorldPack.forget()
+	return "" if whole.call(folder) else "the cache folder %s cannot be replaced" % folder
 
 
 static func _say_left_out(folder: String) -> void:
@@ -164,7 +184,7 @@ static func _say_left_out(folder: String) -> void:
 		print(FileAccess.get_file_as_string(path).strip_edges())
 
 
-static func _whole_world(folder: String) -> bool:
+static func whole_world(folder: String) -> bool:
 	return FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)) \
 		and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder)
 
@@ -214,10 +234,10 @@ static func layout_file(catalogue: MapCatalogue, folder: String) -> String:
 	var why: String = _write_layout_state(catalogue, emitted)
 	if not why.is_empty():
 		return why
-	_python(LAYOUT_STEP, ["pack", ProjectSettings.globalize_path(emitted), ProjectSettings.globalize_path(BakedLayout.path_in(folder))])
+	why = python(LAYOUT_STEP, ["pack", ProjectSettings.globalize_path(emitted), ProjectSettings.globalize_path(BakedLayout.path_in(folder))])
 	DirAccess.remove_absolute(emitted)
 	WorldPack.forget()
-	return ""
+	return why
 
 
 static func overlay_file(overlay: MapOverlay, catalogue: MapCatalogue, folder: String) -> String:
@@ -244,21 +264,30 @@ static func overlay_file(overlay: MapOverlay, catalogue: MapCatalogue, folder: S
 		return "Could not write %s (%s)" % [input, error_string(FileAccess.get_open_error())]
 	file.store_string(JSON.stringify(encoded, "", true, true))
 	file.close()
-	_python(ROOMS_STEP, ["--in=" + ProjectSettings.globalize_path(input), "--overlay=" + ProjectSettings.globalize_path(folder)])
+	var why: String = python(ROOMS_STEP, ["--in=" + ProjectSettings.globalize_path(input), "--overlay=" + ProjectSettings.globalize_path(folder)])
 	DirAccess.remove_absolute(input)
-	return ""
+	return why
 
 
 static func twin(path: String) -> String:
-	_python(TWIN_STEP, ["twin", ProjectSettings.globalize_path(path)])
+	var why: String = python(TWIN_STEP, ["twin", ProjectSettings.globalize_path(path)])
+	assert(why.is_empty(), why)
 	WorldPack.forget()
 	return WorldPack.twin_of(path)
 
 
-static func _python(step: String, arguments: Array[String]) -> void:
+static func python(step: String, arguments: Array[String]) -> String:
 	var printed: Array = []
 	var code: int = OS.execute("python3", ["-c", step, ProjectSettings.globalize_path("res://")] + arguments, printed, true)
-	assert(code == 0, "%s failed: %s" % [" ".join(arguments), "".join(printed)])
+	return "" if code == 0 else "%s failed (exit %d): %s" % [" ".join(arguments), code, "".join(printed).strip_edges()]
+
+
+static func _keep(why: String, output: String, made: String) -> String:
+	if why.is_empty():
+		DirAccess.rename_absolute(output, made)
+	else:
+		DirAccess.remove_absolute(output)
+	return why
 
 
 static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
@@ -284,26 +313,29 @@ static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + land_key(land_dir) + "\n" + given).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("layout-" + hashing.finish().hex_encode())
-	if not FileAccess.file_exists(BakedLayout.path_in(folder)):
-		var making: String = folder + "-%d" % OS.get_process_id()
-		DirAccess.make_dir_recursive_absolute(making)
-		var input: String = making.path_join("layout_map.json")
-		var file := FileAccess.open(input, FileAccess.WRITE)
-		file.store_string(given)
-		file.close()
-		var arguments: Array[String] = ["--in=" + ProjectSettings.globalize_path(input),
-			"--layout=" + ProjectSettings.globalize_path(making)]
-		if not land_dir.is_empty():
-			arguments.append("--land=" + land_dir)
-		_python(ROOMS_STEP, arguments)
-		DirAccess.remove_absolute(input)
-		_settle(making, folder)
+	var unmade: String = cached(folder, func(at: String) -> bool: return FileAccess.file_exists(BakedLayout.path_in(at)),
+		_write_layout.bind(given, land_dir))
+	if not unmade.is_empty():
+		return "the made-up map's layout is not baked: " + unmade
 	catalogue.layout.ground = GroundHeight.new(catalogue.layout).hold(catalogue.layout.ground.land if catalogue.layout.ground != null else null)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.open(folder))
 	if not why.is_empty():
 		return why
 	overlay.looks = BakedRooms.looks(catalogue)
 	return ""
+
+
+static func _write_layout(folder: String, given: String, land_dir: String) -> String:
+	var input: String = folder.path_join("layout_map.json")
+	var file := FileAccess.open(input, FileAccess.WRITE)
+	file.store_string(given)
+	file.close()
+	var arguments: Array[String] = ["--in=" + ProjectSettings.globalize_path(input), "--layout=" + ProjectSettings.globalize_path(folder)]
+	if not land_dir.is_empty():
+		arguments.append("--land=" + land_dir)
+	var why: String = python(ROOMS_STEP, arguments)
+	DirAccess.remove_absolute(input)
+	return why
 
 
 static func _json(path: String) -> Variant:
@@ -330,15 +362,15 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + text).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("land-" + hashing.finish().hex_encode())
-	if not FileAccess.file_exists(folder.path_join(LandCellFacts.FILE)):
-		var making: String = folder + "-%d" % OS.get_process_id()
-		DirAccess.make_dir_recursive_absolute(making)
+	var finished: Callable = func(at: String) -> bool: return FileAccess.file_exists(at.path_join(LandCellFacts.FILE))
+	var make: Callable = func(making: String) -> String:
 		var input: String = making.path_join("cells.json")
 		var file := FileAccess.open(input, FileAccess.WRITE)
 		file.store_string(text)
 		file.close()
-		_python(LAND_STEP, [ProjectSettings.globalize_path(input), ProjectSettings.globalize_path(making)])
-		_settle(making, folder)
+		return python(LAND_STEP, [ProjectSettings.globalize_path(input), ProjectSettings.globalize_path(making)])
+	var unmade: String = cached(folder, finished, make)
+	assert(unmade.is_empty(), unmade)
 	var spec: Dictionary = {"file": LandCellFacts.FILE, "width": box[1] - box[0] + 1, "height": box[3] - box[2] + 1}
 	var read: Dictionary = LandCellFacts.read(folder, spec, {"west": box[0], "east": box[1], "south": box[2], "north": box[3]})
 	assert(read["facts"] != null, str(read["reason"]))
@@ -389,9 +421,9 @@ static func _write_rows(name: String, text: String, made: String) -> void:
 	file.store_string(text)
 	file.close()
 	var output: String = made.get_basename() + "-%d.out.var" % OS.get_process_id()
-	_python(TWIN_STEP, ["game", name, input, output])
+	var why: String = _keep(python(TWIN_STEP, ["game", name, input, output]), output, made)
 	DirAccess.remove_absolute(input)
-	DirAccess.rename_absolute(output, made)
+	assert(why.is_empty(), why)
 
 
 static func unbaked_folder() -> String:
@@ -642,9 +674,9 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		var arguments: Array[String] = ["--in=" + input, "--out=" + output]
 		if not land_dir.is_empty():
 			arguments.append("--land=" + land_dir)
-		_python(ROOMS_STEP, arguments)
+		var why: String = _keep(python(ROOMS_STEP, arguments), output, made)
 		DirAccess.remove_absolute(input)
-		DirAccess.rename_absolute(output, made)
+		assert(why.is_empty(), why)
 	return made
 
 
@@ -675,7 +707,13 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var missing: String = _fine_missing(catalogue, land_dir, doc)
 	if not missing.is_empty():
 		return missing
-	var edge_folder: String = _edge_folder(JSON.stringify(doc, "", true, true), land_dir)
+	var given: String = JSON.stringify(doc, "", true, true)
+	var edge_folder: String = _edge_folder(given, land_dir)
+	var unmade: String = cached(edge_folder, func(at: String) -> bool: return FileAccess.file_exists(WorldPack.twin_of(at.path_join(BakedEdges.NAME))),
+		_write_edges.bind(given, land_dir))
+	if not unmade.is_empty():
+		return "the made-up map's edges are not baked: " + unmade
+	WorldPack.forget()
 	var ways_map: String = _ways_map(catalogue, doc)
 	var table: Variant = _json(edge_folder.path_join(BakedEdges.NAME))
 	var edge_file: WorldRows = WorldRows.open(WorldPack.twin_of(edge_folder.path_join(BakedEdges.NAME)))
@@ -687,16 +725,14 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + ways_key() + "\n" + _land_key(land_dir) + "\n" + edge_folder.get_file() + "\n" + ways_map).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("ways-" + hashing.finish().hex_encode())
-	var path: String = folder.path_join(WayRecords.NAME)
-	if not FileAccess.file_exists(WorldPack.twin_of(path)):
-		var making: String = folder + "-%d" % OS.get_process_id()
-		DirAccess.make_dir_recursive_absolute(making)
+	var finished: Callable = func(at: String) -> bool: return FileAccess.file_exists(WorldPack.twin_of(at.path_join(WayRecords.NAME)))
+	var make: Callable = func(making: String) -> String:
 		for name: String in DirAccess.get_files_at(edge_folder):
 			DirAccess.copy_absolute(edge_folder.path_join(name), making.path_join(name))
-		var wrote: String = _write_ways(catalogue, ways_map, making)
-		if not wrote.is_empty():
-			return wrote
-		_settle(making, folder)
+		return _write_ways(catalogue, ways_map, making)
+	unmade = cached(folder, finished, make)
+	if not unmade.is_empty():
+		return "the made-up map's ways are not baked: " + unmade
 	WorldPack.forget()
 	catalogue.bake_folder = folder
 	BakedEdges.install(catalogue, edge_file)
@@ -716,32 +752,21 @@ static func _write_ways(catalogue: MapCatalogue, ways_map: String, folder: Strin
 	var land_dir: String = _fine_land(catalogue)
 	if not land_dir.is_empty():
 		arguments.append("--land=" + land_dir)
-	_python(ROOMS_STEP, arguments)
+	var why: String = python(ROOMS_STEP, arguments)
 	DirAccess.remove_absolute(input)
 	WorldPack.forget()
-	return ""
+	return why
 
 
 static func _ways_map(_catalogue: MapCatalogue, edges: Dictionary) -> String:
 	return JSON.stringify(edges, "", true, true)
 
 
-static func _edge_folder(given: String, land_dir: String = "") -> String:
+static func _edge_folder(given: String, land_dir: String) -> String:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + _land_key(land_dir) + "\n" + given).to_utf8_buffer())
-	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("edges-" + hashing.finish().hex_encode())
-	if not FileAccess.file_exists(WorldPack.twin_of(folder.path_join(BakedEdges.NAME))):
-		var making: String = folder + "-%d" % OS.get_process_id()
-		_write_edges(given, making, land_dir)
-		_settle(making, folder)
-	WorldPack.forget()
-	return folder
-
-
-static func _settle(making: String, folder: String) -> void:
-	if DirAccess.rename_absolute(making, folder) != OK:
-		_remove_tree(making)
+	return OS.get_user_data_dir().path_join(CACHE).path_join("edges-" + hashing.finish().hex_encode())
 
 
 static func _edges_refused(catalogue: MapCatalogue) -> String:
@@ -770,8 +795,7 @@ static func _edge_doc(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionar
 	return doc
 
 
-static func _write_edges(given: String, folder: String, land_dir: String = "") -> void:
-	DirAccess.make_dir_recursive_absolute(folder)
+static func _write_edges(folder: String, given: String, land_dir: String) -> String:
 	var input: String = folder.path_join("edge_map.json")
 	var file := FileAccess.open(input, FileAccess.WRITE)
 	file.store_string(given)
@@ -779,8 +803,9 @@ static func _write_edges(given: String, folder: String, land_dir: String = "") -
 	var arguments: Array[String] = ["--in=" + ProjectSettings.globalize_path(input), "--edges=" + ProjectSettings.globalize_path(folder)]
 	if not land_dir.is_empty():
 		arguments.append("--land=" + land_dir)
-	_python(ROOMS_STEP, arguments)
+	var why: String = python(ROOMS_STEP, arguments)
 	DirAccess.remove_absolute(input)
+	return why
 
 
 static func code_key() -> String:

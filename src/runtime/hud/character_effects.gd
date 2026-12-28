@@ -94,7 +94,9 @@ func refresh() -> void:
 		else:
 			button.disabled = source.waiting(key) or not source.can_cast(key)
 			button.modulate = ModeLetters.waiting_fade(source.waiting(key))
-			KeyHints.set_hint(button, source.hint_of(key))
+			var hint: String = source.hint_of(key)
+			var remaining: String = source.countdown_words(key)
+			KeyHints.set_hint(button, hint if remaining.is_empty() else hint + " · " + remaining)
 			HudStyle.game_info(button, source.affects.tooltip_of(key) if source.affects != null else key.capitalize())
 			var strike: Strike = button.get_node("Strike")
 			strike.on = source.state_of(key) == "faded"
@@ -116,7 +118,9 @@ func list_all() -> void:
 	var menu := PopupMenu.new()
 	menu.name = "EffectsList"
 	for index: int in range(left_out.size()):
-		menu.add_item(left_out[index].capitalize(), index)
+		var key: String = left_out[index]
+		var remaining: String = source.countdown_words(key)
+		menu.add_item(key.capitalize() if remaining.is_empty() else key.capitalize() + " · " + remaining, index)
 	menu.id_pressed.connect(func(id: int) -> void:
 		var key: String = left_out[id] if id < left_out.size() else ""
 		if source != null and source.places.has(key):
@@ -165,6 +169,7 @@ func place_icon(button: Button, key: String, index: int, columns: int, harmful: 
 	button.visible = true
 	var mark: StateMark = button.get_node("StateMark")
 	mark.state = "trouble" if harmful else ("waiting" if source.waiting(key) else source.state_of(key))
+	mark.timer = source.countdown(key) if mark.state in ["bright", "on"] else {}
 	mark.queue_redraw()
 	var dim: float = 1.0 if harmful or mark.state in ["bright", "on"] else 0.55
 	for state: String in ["icon_normal_color", "icon_disabled_color", "icon_hover_color", "icon_pressed_color"]:
@@ -172,6 +177,7 @@ func place_icon(button: Button, key: String, index: int, columns: int, harmful: 
 
 class StateMark extends Control:
 	var state: String = ""
+	var timer: Dictionary = {}
 
 	func _init() -> void:
 		name = "StateMark"
@@ -184,7 +190,24 @@ class StateMark extends Control:
 		match state:
 			"bright", "on":
 				var colour: Color = HudStyle.ink(self, &"effect_gained")
-				draw_line(Vector2(3.0, low), Vector2(size.x - 3.0, low), colour if state == "bright" else Color(colour, 0.7), 2.0)
+				if timer.is_empty():
+					draw_line(Vector2(3.0, low), Vector2(size.x - 3.0, low), colour if state == "bright" else Color(colour, 0.7), 2.0)
+					return
+				var radius: float = minf(size.x, size.y) * 0.5 - 1.5
+				var reach: float = TAU * clampf(timer.left, 0.0, 1.0)
+				var start: float = -TAU * 0.25
+				draw_arc(size * 0.5, radius, start, start + TAU, 40, Color(colour, 0.2), 1.5, true)
+				if timer.seconds_left <= 0.0:
+					draw_circle(Vector2(size.x - 4.0, low - 3.0), 2.5, HudStyle.ink(self, &"warning"), true, -1.0, true)
+					return
+				if timer.seconds_left <= 30.0:
+					colour = HudStyle.ink(self, &"warning")
+				if timer.measured:
+					draw_arc(size * 0.5, radius, start, start + reach, 40, colour, 2.0, true)
+				else:
+					for dash: int in range(ceili(reach * 16.0 / TAU)):
+						var angle: float = start + dash * TAU / 16.0
+						draw_arc(size * 0.5, radius, angle, minf(angle + TAU / 32.0, start + reach), 4, colour, 1.5, true)
 			"waiting":
 				var x: float = 3.0
 				while x < size.x - 3.0:

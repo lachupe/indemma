@@ -111,7 +111,8 @@ void fragment() {
 				foam = max(foam, crest * smoothstep(0.43, 0.64, churn.x) * 0.55 * rapids);
 			}
 		}
-		float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + rapids * 0.4) * (1.0 - peat);
+		float lap_offset = (margin - 0.35) * 3.0;
+		float lap = exp(-(lap_offset * lap_offset)) * (0.3 + rapids * 0.4) * (1.0 - peat);
 		foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
 		water = mix(water, FOAM * water_light, foam * 0.85);
 	}
