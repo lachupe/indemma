@@ -1,22 +1,20 @@
 ---
 id: "PERF.294"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"measurement": "Isolate matched cave compilation and keep numerical appearance on GPU"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Stable input pairs, crystal facet smoke, renderer checks"
-review: {"reviewer": "Codex GPT-6 /root/review294", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "2c4d3ebbb993", "verdict": "land", "check": ["shader_compile_smoke"], "measured": "Paired cave program compiler CPU -1.47% over 10 pairs, 8 faster. 1048576 active pixels matched exactly on each of 2 GPUs. Three renderer draws and active crystal border test passed.", "source": "storage/perf/cache-cave-1228/review.md, results.md, finalgate.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
-stage: "baking"
-branch: "perf/cache-cave-1228@2c4d3ebbb99321cc171f2cf34a09200dbfaa4ada"
-worktree: "mume3d-cache-cave-1228"
-stage_note: "package nb4a-1228"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cache-cave-1228", "branch": "perf/cache-cave-1228@2c4d3ebbb99321cc171f2cf34a09200dbfaa4ada", "started": "2026-12-28T01:46:13Z"}
+landed: "f79cf7c840e9 2026-12-28"
+landed_work: "2c4d3ebbb993"
+review: {"reviewer": "Codex GPT-6 /root/review294", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "2c4d3ebbb993", "verdict": "land", "check": ["shader_compile_smoke"], "measured": "Paired cave program compiler CPU -1.47% over 10 pairs, 8 faster. 1048576 active pixels matched exactly on each of 2 GPUs. Three renderer draws and active crystal border test passed.", "source": "storage/perf/cache-cave-1228/review.md, results.md, finalgate.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "f79cf7c840e9 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # PERF.294 — Isolate cave shader compilation changes and reduce redundant crystal hashing

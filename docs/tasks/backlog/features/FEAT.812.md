@@ -1,23 +1,22 @@
 ---
 id: "FEAT.812"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "ui"
 renamed_from: []
-owner: "Live session bugs"
+owner: "unassigned"
 verification: {"scenario": "The corner is wider and leaves the action block clear at 1280x720 and 1920x1080; every icon reads at its size; a player's card offers Whois"}
 topic_plan: "self"
 fast_check: "tests/hud_lower_right_smoke.gd"
 deep_check: "tests/character_sheet_smoke.gd"
-review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "747269820ab7", "verdict": "land", "check": ["bottom_bars_smoke"], "remaining": "the user's look at the corner and the seven icons", "source": "<storage>/readings/hardening-five-1227/review-798-812.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "Live-session-bugs"]
-stage: "baking"
-branch: "feat/corner-812-1227@3d62577140"
-worktree: "corner-812"
-stage_note: "package nb4a-1228"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "corner-812", "branch": "feat/corner-812-1227@3d62577140", "started": "2026-12-27T23:18:11Z"}
+landed: "3d625771408e 2026-12-28"
+landed_work: "3d625771408e"
+review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "747269820ab7", "verdict": "land", "check": ["bottom_bars_smoke"], "remaining": "the user's look at the corner and the seven icons", "source": "<storage>/readings/hardening-five-1227/review-798-812.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "3d625771408e 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the user's look at the corner and the seven icons \u00b7 planned: scenario \u00b7 The corner is wider and leaves the action block clear at 1280x720 and 1920x1080; every icon reads at its size; a player's card offers Whois"
 ---
 
 # FEAT.812 — Lower-right HUD: grouped SystemButtons, Group button, wider StatusCorner, separate XP/TP rows, icon audit, and Abandon/Whois room actions

@@ -1,22 +1,21 @@
 ---
 id: "FIX.2012"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in the count and in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "077195cf0aa3", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "The landing, after fix/bugfixing-laptop-1227m.", "source": "storage/topics/bugfixing-1224b/review-independent-100.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228d@aa6f7ab4b59f7ad8b84d6cd4138fad8060a0af29"
-worktree: "mume3d-bf-2012"
-stage_note: "package nb4c-1228"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2012", "branch": "fix/bugfixing-nobake-1228d@aa6f7ab4b59f7ad8b84d6cd4138fad8060a0af29", "started": "2026-12-28T07:13:43Z"}
+landed: "aa6f7ab4b59f 2026-12-28"
+landed_work: "aa6f7ab4b59f"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "077195cf0aa3", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "The landing, after fix/bugfixing-laptop-1227m.", "source": "storage/topics/bugfixing-1224b/review-independent-100.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "aa6f7ab4b59f 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The landing, after fix/bugfixing-laptop-1227m.; a review of what landed (it judged 077195cf0aa3, the work is aa6f7ab4b59f) \u00b7 planned: scenario \u00b7 the acceptance lines hold in the count and in pictures of the named rooms"
 ---
 
 # FIX.2012 — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell
