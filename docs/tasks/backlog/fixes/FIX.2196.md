@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "8036 eyes 90 pitch 0.11 clear 12.5 shows supported gallery, carved stone, readable shaded arch and finished stair with open access. Verify 8058 footing outside."}
+topic_plan: "self"
+fast_check: "geometry and material checks"
+deep_check: "matched views after bake"
 ---
 
 # FIX.2196 — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory
