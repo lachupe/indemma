@@ -40,6 +40,7 @@ WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
 ON_THE_LINE = q(0)
 BESIDE_NEIGHBOUR = WALL_FACE + P.TIMBER_HOUSE.jetty[0]
 BESIDE_DOOR = 4 + P.TIMBER_HOUSE.surround_gap
+DAINTY_WINDOWS = (("north", -1), ("north", 12), ("east", 8), ("west", 8))
 
 
 def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, roof: str, covering: str,
@@ -90,7 +91,10 @@ def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, ro
 
 def _dainty_full() -> plan.Fixture:
     base = bree._westhill_house("dainty-home", "Dainty Home (117660)", 1, "plaster", "warm_cream", "kopfband", "shuttered")
-    return replace(base, roof="x", roof_ends="gable", look=plan.Look(pitch=52.0, covering="thatch"))
+    home = base.rooms[0].key
+    windows = tuple(bree._w(home, side, at, source=f"window:{home}-{side}-{at}") for side, at in DAINTY_WINDOWS)
+    return replace(base, openings=(*(o for o in base.openings if o.kind == "door"), *windows), roof="x", roof_ends="gable",
+                   roof_form="mono", roof_high="north", look=plan.Look(pitch=20.0, covering="shingle"))
 
 
 NAMED_ANCHORS = {
