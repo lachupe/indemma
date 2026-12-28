@@ -82,3 +82,7 @@ Count over the map (review 109, computed): 2326 of 19031 rooms have tall grass i
 ## Decisions and evidence
 
 28 Dec, a875f0537a judged by Bugfixing on 2000-sheet-nb5.png: not accepted yet. Tall blade density 80 to 180; the pictures do not show overgrown ground reading taller than a meadow and the frame time could not be resolved. New pictures and counts asked for.
+
+## Decisions and evidence
+
+28 Dec, judged on sheet 2000-eye-115023: more clumps (density 180) cannot be told from 80, because the view is capped at 16000 instances. Taller blades (fine_tall 0.675 to 1.215) read at once at the same clump count. Decision (Bugfixing): density stays 80, blades taller.
