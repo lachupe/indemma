@@ -5899,7 +5899,7 @@
 "town": false,
 "status": "in place",
 "why": "the layout draws its room 110488 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
-"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+"model": "res://data/house_kit/plain/shed-plank-old-0.0.airy.front_open.json"
 },
 {
 "rooms": [
