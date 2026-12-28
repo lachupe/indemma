@@ -73,8 +73,13 @@ class OwnCover(unittest.TestCase):
         bare = cs.growth_of(None, "FIELD", None, hand(bare=True))
         self.assertEqual((bare["stand"], bare["under"], bare["bare"]), ("none", "none", True))
         self.assertTrue(hand(ground="heath", lush=True)["lush"])
+        self.assertEqual(hand(without=["ruined_barn"])["without"], ["ruined_barn"])
+        rows = {"1": hand(without=["ruined_barn"])}
+        self.assertEqual(cs.room_growth({1: land["1"]}, {1: "mume:1"}, {"mume:1": row}, rows),
+                         cs.room_growth({1: land["1"]}, {1: "mume:1"}, {"mume:1": row}, {}))
         for bad in ({"lush": True}, {"ground": "gravel", "lush": True}, {"ground": "heath", "lush": 1}, {}, {"trees": "lots"}, {"under": "high"}, {"bare": True, "trees": "open"},
-                    {"bare": True, "request": ""}, {"under": "whole", "rid": "2"}, {"trees": "none", "rid": "99"}):
+                    {"bare": True, "request": ""}, {"under": "whole", "rid": "2"}, {"trees": "none", "rid": "99"},
+                    {"without": []}, {"without": "ruined_barn"}, {"without": ["none"]}, {"without": ["shed"]}):
             with self.assertRaises(ValueError):
                 hand(**bad)
 

@@ -294,6 +294,26 @@
 			"under": "whole",
 			"reason": "7501 An Overgrown Ruined Wall (2026-12-28, greener High Moors and valley). \"partly hidden by thick vegetation\" Thicken the scrub around the low ruined wall.",
 			"request": "FEAT.691"
+		},
+		"mume:15259163": {
+			"without": ["ruined_barn"],
+			"reason": "The room places its own collapsed barn. \"the building has collapsed inward into a pile of rotten planks\"",
+			"request": "FEAT.878"
+		},
+		"mume:352456": {
+			"without": ["burned_house"],
+			"reason": "No standing burned house. \"almost burned to the ground\"",
+			"request": "FEAT.878"
+		},
+		"mume:5992956": {
+			"without": ["burned_house"],
+			"reason": "No standing burned house. \"A pile of stones and rotting planks ... all that is left\"",
+			"request": "FEAT.878"
+		},
+		"mume:10396004": {
+			"without": ["ruined_barn"],
+			"reason": "No standing barn. \"It is hard to discern anything in the rubble of rock and rotting wood\"",
+			"request": "FEAT.878"
 		}
 	}
 }

@@ -1418,6 +1418,14 @@
 			"local": {"at": [128.0, -216.0, -5.0], "evidence": "from ways reading S48 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S48 (flat today): \"ascends evenly toward the east and descends\" (stated: up gentle, mume:7188440 east mume:10378624) [from (128, -216) at -23.0 to (128, -216) at -21.0, units over the main floor; Pandora's line: pandora:mume2015:19442]", "origin": "reading", "space": "space:moria", "was": [128.0, -216.0, -5.0]},
 			"note": "from ways reading S48 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:10396004": {
+			"hand": [
+				{"anchor": "floor", "at": [4.0, 4.8], "evidence": "Room text: 'the rubble of rock and rotting wood'; Undo: drop this line", "facing": 320, "height": 1.2, "pieces": ["ruins1219_rubble_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [5.6, 3.6], "evidence": "Room text: 'the mere size of the pile suggests that it should once have been a barn'; Undo: drop this line", "facing": 15, "height": 1.4, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [2.9, 2.6], "evidence": "Room text: 'the rubble of rock and rotting wood'; Undo: drop this line", "facing": 100, "height": 0.8, "pieces": ["ruins1219_rubble_heap"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins"]
+		},
 		"mume:10406210": {
 			"elevation": null,
 			"local": {"at": [103.0, -218.0, -7.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-UNDERWATER (worker \"ledger\", 2026-10-09, from C020 and C026; not the reader's own move, undo with --skip-derived=D-UNDERWATER): the fix says \"Lower Underwater Torrent (1447882) a storey under Underwater Tunnel ... with its east and west neighbours (Underwater Torrent 10406210, Underwater Tunnel 1668469); if item 52 moves the Underwater Tunnel under the Whirlpool, this one goes a storey under it there.\"; laid as: east of the torrent, level with it, as it stood [from (113.5, -201.5) at -36.8 to (103, -218) at -32.2, units over the main floor; Pandora's line: pandora:mume2015:~none:east; no Pandora room; a cell east of mume:1447882]", "origin": "reading", "space": "space:moria", "was": [113.5, -201.5, -8.0]},
@@ -1690,6 +1698,16 @@
 		"mume:10701629": {
 			"position": {"at": [458.0, -55.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail on a Mountainside (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [458.0, -56.0, 0.0]}
 		},
+		"mume:10703140": {
+			"hand": [
+				{"anchor": "floor", "at": [6.9, -3.4], "evidence": "Room text: 'some kind of stone palisade ... now only a crumbled yard or two high'; Undo: drop this line", "facing": 90, "height": 1.0, "pieces": ["desolation_models_dry_stone_field_wall_broken"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [-4.0, -7.0], "evidence": "Room text: 'some kind of stone palisade ... now only a crumbled yard or two high'; Undo: drop this line", "facing": 0, "height": 1.1, "pieces": ["desolation_models_dry_stone_field_wall_broken"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [4.2, -6.8], "evidence": "Room text: 'some kind of stone palisade ... now only a crumbled yard or two high'; Undo: drop this line", "facing": 190, "height": 0.9, "pieces": ["desolation_models_dry_stone_field_wall_broken"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [-4.4, -3.4], "evidence": "Room text: 'a large number of small farms ... consumed by fire'; Undo: drop this line", "facing": 120, "height": 0.9, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [3.2, -3.8], "evidence": "Room text: 'a large number of small farms ... consumed by fire'; Undo: drop this line", "facing": 250, "height": 0.7, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins", "palisade"]
+		},
 		"mume:10706030": {
 			"local": {"at": [436.0, -85.0, -3.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Silvery Cavern (9450), its words: \"The rock face remains irregular still, shaping itself any which way it chooses\". today x 436.5 y -85.5 1x1; after x 434.5 y -85.5 3x1, so that it meets the spring cavern 9449, which moved west out from under the plunge to stand open to its immense height (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [437.0, -86.0, -3.0]},
 			"size": {"cells": [3.0, 1.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
@@ -1803,6 +1821,15 @@
 		"mume:10839831": {
 			"position": {"at": [208.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -119.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:10840053": {
+			"hand": [
+				{"anchor": "floor", "at": [0.0, 4.7], "evidence": "Room text: 'the leaning walls of a broken house'; Undo: drop this line", "facing": 270, "height": 4.0, "pieces": ["houses_ruined_stone_cottage"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [0.6, 4.6], "evidence": "Room text: 'the rotting floorboards provides nourishment to a young oak tree'; Undo: drop this line", "facing": 60, "height": 3.2, "pieces": ["m1121_young_broadleaf"], "prop": "tree", "tint": "none"},
+				{"anchor": "floor", "at": [-3.5, 4.3], "evidence": "Room text: 'Two mature oak trees provide support to the leaning walls'; Undo: drop this line", "facing": 90, "height": 7.0, "pieces": ["trees_1119_broad_oak"], "prop": "tree", "tint": "none"},
+				{"anchor": "floor", "at": [3.5, 4.3], "evidence": "Room text: 'Two mature oak trees provide support to the leaning walls'; Undo: drop this line", "facing": 255, "height": 7.0, "pieces": ["trees_1119_broad_oak"], "prop": "tree", "tint": "none"}
+			],
+			"suppress": ["ruins", "tree"]
 		},
 		"mume:10841828": {
 			"elevation": 6.0
@@ -2285,6 +2312,13 @@
 		},
 		"mume:11345623": {
 			"position": {"at": [601.0, -77.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Forest 111414 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -79.0, 0.0]}
+		},
+		"mume:11348862": {
+			"hand": [
+				{"anchor": "floor", "at": [-4.6, -4.2], "evidence": "Room text: 'to the southwest' ... 'burned and cracked, leaving only a wooden skeleton'; Undo: drop this line", "facing": 170, "height": 3.6, "pieces": ["desolation_models_house_burned_shell_dunlending"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [-2.6, -6.5], "evidence": "Room text: 'burned and cracked'; Undo: drop this line", "facing": 300, "height": 0.7, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins"]
 		},
 		"mume:11351350": {
 			"position": {"at": [571.0, -77.0, 0.0], "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": An Old Overgrown Path 108657 south of 107274's row in the free cell (571,-77). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [572.0, -74.0, 0.0]}
@@ -6111,6 +6145,15 @@
 			"position": {"at": [456.0, -45.0, 0.0], "evidence": "MAPEDIT.1305/1310 (the user, 2026-11-28, at Foot of a Mountain 8538: \"place this room 1n, and the bridge (southern room) too!\"; 1310: \"this place here is where the bridge then comes, 1d from here is where the valley is placed and goes west\"): A Creaking Bridge 8537 one cell north, from (456,-46) into Foot of a Mountain 8538's old cell (456,-45), over the river Mountain River 8552 (its way down) that runs west under it; north it meets 8538, south Pebbled Path 8536 (drawn two cells long up to it). East of it is the mountain's cliff (sides_hand line mapedit-1305-bridge-east-cliff). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [456.0, -46.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1305/1310 (the user, 2026-11-28, at Foot of a Mountain 8538; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
+		"mume:15259163": {
+			"hand": [
+				{"anchor": "floor", "at": [4.4, -3.4], "evidence": "Room text: 'the building has collapsed inward into a pile of rotten planks'; Undo: drop this line", "facing": 180, "height": 3.2, "pieces": ["desolation_models_barn_collapsed_timber"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [4.2, -6.9], "evidence": "Room text: 'The lone southern wall still stands upright'; Undo: drop this line", "facing": 180, "height": 2.2, "pieces": ["desolation_models_dry_stone_field_wall_broken"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [3.0, -0.6], "evidence": "Room text: 'a pile of rotten planks covered with ivy'; Undo: drop this line", "facing": 110, "height": 0.3, "pieces": ["night_ground_ivy"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [6.8, -3.0], "evidence": "Room text: 'a pile of rotten planks covered with ivy'; Undo: drop this line", "facing": 305, "height": 0.3, "pieces": ["night_ground_ivy"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins"]
+		},
 		"mume:15262894": {
 			"position": {"at": [457.0, -61.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [457.0, -65.0, 0.0]}
 		},
@@ -7787,6 +7830,15 @@
 			"instance_grade": 0.6,
 			"local": {"at": [244.0, -102.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -101.0, 0.0]}
 		},
+		"mume:196301": {
+			"hand": [
+				{"anchor": "floor", "at": [-3.6, 3.4], "evidence": "Room text: 'nothing but a few rotting logs intact'; Undo: drop this line", "facing": 60, "height": 0.55, "pieces": ["m1121_log_fallen"], "prop": "log", "tint": "none"},
+				{"anchor": "floor", "at": [-4.6, 4.9], "evidence": "Room text: 'nothing but a few rotting logs intact'; Undo: drop this line", "facing": 150, "height": 0.55, "pieces": ["m1121_log_fallen"], "prop": "log", "tint": "none"},
+				{"anchor": "floor", "at": [-2.8, 5.6], "evidence": "Room text: 'nothing but a few rotting logs intact'; Undo: drop this line", "facing": 20, "height": 0.5, "pieces": ["m1121_log_fallen"], "prop": "log", "tint": "none"},
+				{"anchor": "floor", "at": [-5.2, 2.7], "evidence": "Room text: 'The walls and the roof caved in'; Undo: drop this line", "facing": 160, "height": 0.65, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins"]
+		},
 		"mume:196355": {
 			"position": {"at": [190.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [167.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -9119,6 +9171,16 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:352456": {
+			"hand": [
+				{"anchor": "floor", "at": [3.6, 3.4], "evidence": "Room text: 'some remains of an unspecified structure ... almost burned to the ground'; Undo: drop this line", "facing": 40, "height": 0.9, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [5.2, 2.6], "evidence": "Room text: 'A few charred beams stick up from the ground'; Undo: drop this line", "facing": 210, "height": 0.7, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [2.8, 4.6], "evidence": "Room text: 'wrapped with ivy-like plants'; Undo: drop this line", "facing": 70, "height": 0.35, "pieces": ["night_ground_ivy"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [5.6, 5.3], "evidence": "Room text: 'Seedlings of trees growing among the ruins'; Undo: drop this line", "facing": 20, "height": 1.4, "pieces": ["m1121_young_broadleaf"], "prop": "tree", "tint": "none"},
+				{"anchor": "floor", "at": [2.3, 2.1], "evidence": "Room text: 'Seedlings of trees growing among the ruins'; Undo: drop this line", "facing": 140, "height": 1.0, "pieces": ["m1121_young_broadleaf"], "prop": "tree", "tint": "none"}
+			],
+			"suppress": ["ruins"]
 		},
 		"mume:3525512": {
 			"door_leaves": {"south": "burnished black metal"}
@@ -11466,6 +11528,14 @@
 		"mume:5988992": {
 			"wall_kit": "finish_black_rock"
 		},
+		"mume:5992956": {
+			"hand": [
+				{"anchor": "floor", "at": [3.4, 0.3], "evidence": "Room text: 'A pile of stones and rotting planks ... sit at the centre'; Undo: drop this line", "facing": 30, "height": 1.0, "pieces": ["ruins1219_rubble_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [4.8, -2.0], "evidence": "Room text: 'A pile of stones and rotting planks'; Undo: drop this line", "facing": 75, "height": 0.8, "pieces": ["desolation_models_timber_debris_heap"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [2.5, -2.2], "evidence": "Room text: 'the blackened stones and few charred remains of wood'; Undo: drop this line", "facing": 215, "height": 0.5, "pieces": ["ruins1219_rubble_heap"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins"]
+		},
 		"mume:599319": {
 			"door_leaves": {"east": "plank"},
 			"wall_kit": "bree_board"
@@ -13578,6 +13648,10 @@
 			"instance_grade": 0.8,
 			"local": {"at": [245.0, -104.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Cobblestone Avenue, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [245.0, -103.0, 0.0]}
 		},
+		"mume:8345481": {
+			"hand": [{"anchor": "floor", "at": [-4.65, 4.6], "evidence": "Room text: 'A decay-laden husk of an abandoned house' with a 'heavily-bent bow'; Undo: drop this line", "facing": 270, "height": 4.4, "pieces": ["houses_ruined_cabin"], "prop": "roof_timbers", "tint": "none"}],
+			"suppress": ["ruins"]
+		},
 		"mume:8354193": {
 			"elevation": 9.2,
 			"local": {"at": [110.0, -205.875, -6.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-STAIRS (worker \"ledger\", 2026-10-09, from U021, U026 and C028; not the reader's own move, undo with --skip-derived=D-STAIRS): the fix says \"Raise the middle Stairway (8354193) from z -110 to -109 (or -108 for a whole storey) at (313,-78), west of the bottom Stairway ... Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.\"; laid as: in its cell, 4 half-storeys higher, kept on the mine's storey so the north passage to the Exhausted Mines stays a walked way that dips [from (110, -205.875) at -27.6 to (110, -205.875) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:4361]", "origin": "reading", "space": "space:moria", "was": [110.0, -205.875, -6.0]}
@@ -13843,6 +13917,15 @@
 		"mume:8622287": {
 			"position": {"at": [381.25, -73.0, 0.0], "evidence": "MAPEDIT.153: Cragged River Bank 6761 widened half a cell east to stay on the river 6762 moved east (\"stony protuberances are more numerous the closer to the river, like a levee\"); no way between them, its side stays closed. Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [381.0, -73.0, 0.0]},
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.153; the size its position's evidence gives (tools/place_by_hand.py, mapedit150-158)", "origin": "hand"}
+		},
+		"mume:862377": {
+			"hand": [
+				{"anchor": "floor", "at": [-4.5, -4.6], "evidence": "Room text: 'the burnt and dilapidated remains of a larger building'; Undo: drop this line", "facing": 0, "height": 4.6, "pieces": ["ruins1219_burned_farmhouse_ruin"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [2.6, -6.7], "evidence": "Room text: 'A broken stone wall still stands to the south'; Undo: drop this line", "facing": 180, "height": 1.8, "pieces": ["desolation_models_dry_stone_field_wall_broken"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [1.6, -5.4], "evidence": "Room text: 'almost completely covered in vines and grass'; Undo: drop this line", "facing": 35, "height": 0.35, "pieces": ["night_ground_ivy"], "prop": "roof_timbers", "tint": "none"},
+				{"anchor": "floor", "at": [4.2, -5.4], "evidence": "Room text: 'almost completely covered in vines and grass'; Undo: drop this line", "facing": 250, "height": 0.35, "pieces": ["night_ground_ivy"], "prop": "roof_timbers", "tint": "none"}
+			],
+			"suppress": ["ruins", "stone_blocks", "vine"]
 		},
 		"mume:8626117": {
 			"position": {"at": [212.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [190.0, -124.0, 0.0]},
