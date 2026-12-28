@@ -10,11 +10,12 @@ verification: {"scenario": "With Discovery on, no row of the window names an unf
 topic_plan: "self"
 fast_check: "the smoke"
 deep_check: "the smoke over all hidden ways of the map"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "b896d1c7234b 2026-12-28"
 landed_work: "e4b5771269a6"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "85b10b337868", "verdict": "land", "check": ["dossier_hidden_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-108.md", "landed": "b896d1c7234b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 With Discovery on, no row of the window names an unfound way; found, the row is there"
+stage_note: "Missing to close: a review of what landed (it judged 85b10b337868, the work is e4b5771269a6) \u00b7 planned: scenario \u00b7 With Discovery on, no row of the window names an unfound way; found, the row is there"
 ---
 
 # FIX.2159 — The room details window names a hidden way up or down before it is found
@@ -67,4 +68,15 @@ Blockers / unverified: none
 - source: storage/topics/bugfixing-1224b/review-independent-108.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - answers: review 107: one filter for all sections, the smoke reads every section and both ends
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 85b10b337868 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 85b10b337868
+- verdict: land
+- check: dossier_hidden_ways_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-108.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
