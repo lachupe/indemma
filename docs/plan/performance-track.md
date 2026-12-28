@@ -1,11 +1,112 @@
 ---
 status: current
-checked: 2026-12-26
+checked: 2026-12-28
 ---
 # Performance track plan (2026-12-19)
 
-Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
+Plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
+
+## Pause and handover, 28 Dec 2026
+
+**Paused at the user's request.** This section supersedes earlier next steps. Snapshot
+of main at `57462a6cf2`. Start no new Performance work until resumed. Orga notified
+on the board (`cd6a34499511`). Existing bug-fix submissions stand. Other sessions'
+separately approved work is unchanged.
+
+### Keep the current room cache
+
+Do not land [PERF.287](../tasks/backlog/perf/PERF.287.md), the experiment retaining
+every decoded room. On Arch at `6bd69ee953` with the Laptop preset, Bree and
+30,057 rows, **four walking legs had zero repeat room decodes**. Room and layout
+misses were 0–1 per leg and lock waits under 3 ms per leg. Newly encountered
+edge rooms can still need decoding.
+
+| Startup measure | Normal cache (4,096) | Retain all (32,768) |
+| --- | ---: | ---: |
+| Repeat decodes | 73,231 of 103,288 | 3 |
+| Summed worker decoding | 6.3 s | 2.1 s |
+| Summed lock wait | 11.2 s | 1.9 s |
+| Elapsed load excluding shaders | 20.9 s | 21.3 s |
+| Peak memory | 10,072 MB | 10,955 MB |
+
+Only 732 baseline decodes overlapped another decode of the same room. Main-thread
+decoding took 0.25 s. Worker totals overlap and instrumentation can increase
+contention. One pair with unequal machine load (12 vs 26) establishes no elapsed
+benefit for the extra 883 MB. Revisit only with evidence of a player-visible stall
+or a repeatable elapsed gain at acceptable memory cost.
+
+[PERF.286](../tasks/backlog/perf/PERF.286.md), asynchronous profile parsing, also
+stays parked. A real 456-room offline profile took 1.8 ms once and 3–10 µs on
+revisits. The 502 ms case used 30,000 synthetic rooms. Wait for a real large
+profile before risking partially loaded progress. Neither experiment required a rollback.
+
+### What reached main
+
+- **Room data.** PERF.282 replaced the sync JSON round trip with packed data.
+  Native load and indexing fell from 322–324 to 60–70 ms, peak process memory
+  from 210 to 66 MB and file size from 18.5 to 12.8 MB. Warm first sync fell
+  from 551–654 to 125–145 ms, first write from 3.0–3.4 to 2.3 s. Live walking
+  verification remains open. PERF.283 packed map load fell from 189.6 to 115 ms
+  median over 16 alternating runs with identical digests, unchanged 141 MB memory
+  and 33 MB read. PERF.285 secret reveal fell from 18.7 to 0.008 ms median.
+  PERF.284 keyed static features remains open without a measured win.
+- **Minimap.** PERF.235 native default and script fallback remain on main. Only
+  the duplicate handoff was withdrawn. CPU preparation fell from 9.67 to 7.41 s
+  with discovery off, 14.33 to 9.08 s for half visited with all shown and 7.08
+  to 4.53 s filtered. Quiet end-to-end starts were 14.7 s / 9,704 MB before and
+  15.3–15.6 s / 10,084–10,096 MB after. No proven time-to-play gain. The nb5
+  freeze interrupted repeats.
+- **Alpha.** Baked manifests (`6bd69ee953`), extended session preload
+  (PERF.293/238/280), console links (PERF.296), prop placement (PERF.103) and
+  loading linger (PERF.270) are on main by `deb2541994`. Across 276 builds of
+  275 distinct rooms all 1,148 poses and 1,427 sampled RNG states matched.
+  Timing attribution remains open.
+
+### Laptop evidence
+
+PERF.228 reduced the longest first-view stall from 15.6–16.7 to 5.2–5.8 s and
+the late stall from 19.2–23.8 to 0.5–2.0 s. Warm settled time from `ed06893ce5`
+to `6bd69ee953` fell from 221–234 to 205–212 s, while `fill.room_tiles` rose
+from 1.51–1.88 to 2.03–2.70 s **before** the preload extension. Manifest use
+was confirmed (2,338 events, 5,551/16,411 hits). Two starts on `deb2541994`
+gave 2.17 and 2.63 s with competing desktop GPU use. No FPS or extension timing
+claim. The user already arranged two post-bake starts. Avoid duplicate requests.
+
+PERF.270 first-fill disk wait was 0.18 of 5.2 s warm versus 5.3 of 13.7 or
+8.5 of 15.1 s cold. PERF.271 Low characters saved 601 MB in textures without
+a process memory gain. Keep the user's Medium characters. PERF.229 cold shader
+time fell from 388.2 to 214.9 s and loading from 432.6 to 257.3 s in one pair
+with 12.3 vs 18.9 GB free. Main limits the change to hidden Intel Mobile
+background work. PERF.288 shader compilation showed no gain (0.59 vs 0.60 s).
+
+### Submitted separately, outside main at this snapshot
+
+The alpha gate passed 12 Python and 15/18 Godot checks. Three failures also
+occurred on the base. Keep the submitted fixes in the coordinator's queue.
+
+- FIX.2155 hand frontage evidence (`d1782f7ee9`) changes tests only, 172 + 294 passes.
+- FIX.2156 cave mask and painting verification plus FIX.2008 duplicate mural
+  (`c2ec65a2b8`) passed the gate and 448-room scan. Three unrelated pre-existing
+  rooms account for the skipped classification. Both submissions await post-nb5 landing.
+- FIX.2157 tree packing (`541641d398`) passed 580 codec checks and is in both
+  nb5 landing and bake branches. Fresh-tile `feature_dressing_smoke` remains pending.
+
+GPU work for 0.5.1 covers PERF.277 shadows, PERF.278 streaming and PERF.292
+adaptive textures. Minimum peak VRAM fell from 4,320 to 2,054 MiB. Parent Laptop,
+Balanced and Full measured 2,133/2,672/2,820 MiB. Adaptive Full measured 2,795 MiB
+on the rented host. No demonstrated frame gain. Idle scheduling was excluded.
+PERF.299 on-demand shader replay matched 448 cases and reduced drawn frames
+(Mobile 221/221 to 34/211, Forward+ 201/201 to 52/202). Elapsed benefit unknown.
+FIX.2168 pressure spikes and PERF.302 shared RAM remain separate and unsubmitted.
+FEAT.660 visuals and PERF.230 pacing await separate laptop results.
+
+**When resumed**, check existing post-bake results and landing status first.
+Prioritize the earlier room-tile regression, shader replay elapsed time and
+shared-memory pressure. Evidence under workspace `storage/topics/` is in
+`room-data-1227/{235,282,283,285,286,287}.md`, `laptop-1228/RESULTS.md`,
+`crowd-native-1227/prod/{alpha-manifest-1228,alpha-runtime-1228}.md` and
+`alpha-checks-1228/progress.md`. GPU and release updates are on the board.
 
 ## First-room waits and global preload, 27 Dec
 
