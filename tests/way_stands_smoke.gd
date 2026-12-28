@@ -5,10 +5,12 @@ const HOUSE_SPACE_ROOM: String = "20"
 const BEFORE: String = "4"
 const SIDE: String = "north"
 const HOLLOW: String = "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+const LIT: String = "res://assets/town/meshy-mannish/Prancing_Pony_Inn.glb"
 
 func run() -> void:
 	stands_by_the_word()
 	opening_until_found()
+	await porch_until_found()
 	print("way_stands_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -22,6 +24,62 @@ func worded(word: String, whole_model: bool) -> MapCatalogue:
 	var door: Dictionary = {} if word.is_empty() else {"unfound": word}
 	BakedEdges.of(map).doors = EdgeDoors.of_table({EdgeDoors.SECTION: {BEFORE + ":" + SIDE: door}})
 	return map
+
+func porch_until_found() -> void:
+	for discovery: bool in [false, true]:
+		for covered: bool in [false, true]:
+			var said := "%s way, discovery %s" % ["a covered" if covered else "an openly described", "on" if discovery else "off"]
+			var map := porched(covered, covered)
+			var policy := DiscoveryPolicy.of(map)
+			policy.configure(map, {}, discovery)
+			var place := lived_in(map)
+			var hidden: bool = discovery and covered
+			porch_shows(place, not hidden, said)
+			if hidden:
+				policy.learn(BEFORE, SIDE)
+				porch_shows(place, true, said + ", then found")
+				policy.configure(map, {}, true)
+				porch_shows(place, false, said + ", forgotten")
+				policy.configure(map, {}, false)
+				porch_shows(place, true, said + ", then switched off")
+			place.free()
+	var seen_from_inside := porched(true, false)
+	DiscoveryPolicy.of(seen_from_inside).configure(seen_from_inside, {}, true)
+	var place := lived_in(seen_from_inside)
+	porch_shows(place, false, "a way covered from the street, its inside not seen")
+	DiscoveryPolicy.of(seen_from_inside).visit(HOUSE_SPACE_ROOM)
+	await process_frame
+	porch_shows(place, true, "a way covered from the street, seen open from inside")
+	place.free()
+
+func porched(covered: bool, covered_within: bool) -> MapCatalogue:
+	var map := baked_street(MapOverlay.new())
+	for held: Dictionary in TypedRead.dict(WayRecords.side_row(map, BEFORE, SIDE), "faces").values():
+		var own: bool = covered if str(held.get("room", "")) == BEFORE else covered_within
+		held["secret"] = true
+		held["covered"] = own
+		held["exit"] = true
+	return map
+
+func lived_in(map: MapCatalogue) -> LocalSpaceRoot:
+	var place := LocalSpaceRoot.new()
+	place.catalogue = map
+	place.overlay = MapOverlay.new()
+	place.entry = {"room": BEFORE, "dir": SIDE}
+	place.record = {"id": &"house:lit", "icon": "house", "name": "A Lit House", "model": LIT,
+		"front_fit": SpaceSchema.spot_fit(Vector2.ZERO, Vector2.ONE * 16.0, 180.0)}
+	root.add_child(place)
+	place.add_icon(place.record)
+	return place
+
+func porch_shows(place: LocalSpaceRoot, shown: bool, said: String) -> void:
+	var lamps: Array[Node] = place.icon.find_children("PropLamp*", "OmniLight3D", true, false)
+	var orbs: Array[Node] = place.icon.find_children("LampGlow*", "MeshInstance3D", true, false)
+	var panes: Array[Node] = place.icon.find_children("*", "MultiMeshInstance3D", true, false)
+	check(not lamps.is_empty() and not orbs.is_empty() and not panes.is_empty(), said + ": the house has its lantern and windows")
+	check(lamps.all(func(lamp: Node) -> bool: return (lamp.get_parent() as Node3D).is_visible_in_tree() == shown), said + ": whether the porch lamp can burn")
+	check(orbs.all(func(orb: Node) -> bool: return (orb as Node3D).is_visible_in_tree() == shown), said + ": whether the lantern shows")
+	check(panes.all(func(pane: Node) -> bool: return (pane as Node3D).is_visible_in_tree() == shown), said + ": whether its windows are lit")
 
 func stands_by_the_word() -> void:
 	for whole_model: bool in [false, true]:
