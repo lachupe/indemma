@@ -10,13 +10,13 @@ verification: {"test": "Preserve the quoted support for hand placements in 9700,
 topic_plan: "self"
 fast_check: "hut_frontage_smoke and frontage_smoke"
 deep_check: "Check against the shipped map with hut_frontage_smoke and frontage_smoke and compare the affected rooms against deb2541994."
-stage: "in-progress"
-branch: "fix/check-2155-1228"
-worktree: "mume3d-check-2155-1228"
-stage_note: "User approved 28 December. Rented checks only."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2155-1228", "branch": "fix/check-2155-1228", "started": "2026-12-28T09:58:31Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "reviewhut", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "d1782f7ee911", "verdict": "land", "check": ["hut_frontage_smoke", "frontage_smoke"], "source": "storage/topics/alpha-checks-1228/review2155.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "fix/check-2155-1228@d1782f7ee9112775c30e08798e4ee8a4f62984b4"
+worktree: "mume3d-check-2155-1228"
+stage_note: "Rented gate passed, including hut_frontage_smoke and frontage_smoke. Test-only hand evidence."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2155-1228", "branch": "fix/check-2155-1228@d1782f7ee9112775c30e08798e4ee8a4f62984b4", "started": "2026-12-28T10:08:50Z"}
 ---
 
 # FIX.2155 — Hut frontage evidence missing in 9700, 9703 and 11507
