@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WayFixture = preload("res://tests/way_fixture.gd")
 const HOLLOW: String = "props/meshy-houses/Small_Cabin"
 const TOWER: String = "props/meshy-ks2/Tower_Small_Elven"
 const SUNK: String = "town/meshy-mannish/Stone_Watchtower"
@@ -21,6 +22,7 @@ func run() -> void:
 	_check_shape(TOWER, ELVEN_LEAF, ELVEN_LEAF)
 	_check_shape(TOWER, "", ARCHED_LEAF)
 	_check_line()
+	_check_follows()
 	_check_nothing("open", "a building that already shows a door hangs nothing")
 	_check_nothing("", "no seat from the bake (an unfound way, an old pack): nothing drawn")
 	_free(tower)
@@ -104,6 +106,27 @@ func _check_line() -> void:
 	check_eq(TypedRead.text(_face(way), "wall"), "course:drystone_wall", "the course keeps it")
 	check(absf(way.position.z - 12.0) < 0.3, "at the window of the line, not on the model: %.2f" % way.position.z)
 	_free(way)
+
+func _check_follows() -> void:
+	var row := _row("line")
+	TypedRead.dict(TypedRead.dict(row, "faces"), "b")["follows"] = {"room": "3", "dir": "west"}
+	var map := MapCatalogue.new()
+	for id: String in ["1", "2", "3"]:
+		map.index_room({"room_id": id, "server_id": str(500 + int(id)), "name": "Room " + id,
+				"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
+	var doors := WayFixture.FakeDoors.new()
+	root.add_child(doors)
+	var way: WayObject = WayObject.make(row, "b")
+	root.add_child(way)
+	way.follow(map, doors, DiscoveryPolicy.of(map))
+	check(not way.is_open(), "the gate in the line is shut with both ways shut")
+	doors.open("503", "west", true)
+	check(way.is_open(), "and open with the way behind it open")
+	doors.open("503", "west", false)
+	doors.open("502", "south", true)
+	check(way.is_open(), "and open with its own way open")
+	_free(way)
+	_free(doors)
 
 func _check_nothing(seat: String, why: String) -> void:
 	var way := _way(seat)

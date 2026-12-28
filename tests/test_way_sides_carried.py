@@ -222,10 +222,13 @@ class Carried(unittest.TestCase):
         self.assertEqual((far.get("seat"), far.get("leafless")), ("behind", True))
         self.assertNotIn("leafless", got["f"]["faces"]["a"])
         self.assertNotIn("leafless", got["y"]["faces"]["a"])
+        self.assertEqual(got["y"]["faces"]["a"].get("follows"), {"room": "4", "dir": "west"}, "the gate opens with the way behind it too")
         self.assertEqual(way_rules.drifted({"schema": 1, "rows": rows}, {"schema": 1, "rows": got}), [])
 
     def test_a_hidden_way_behind_a_gate_is_left_alone(self):
-        far = self.two_on_a_line(secret=True)[1]["f"]["faces"]["b"]
+        got = self.two_on_a_line(secret=True)[1]
+        far = got["f"]["faces"]["b"]
+        self.assertNotIn("follows", got["y"]["faces"]["a"], "a gate that moved with a hidden way would give it away")
         self.assertNotIn("seat", far)
         self.assertNotIn("leafless", far)
 
