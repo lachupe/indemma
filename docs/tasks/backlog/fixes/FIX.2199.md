@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {"visual": "Read an unread post, switch posts, reopen the reader and compare the list and count with the read state."}
 requests: ["53fe5bb58e2701269098b7d98a02f278"]
+track: "UX & UI track"
 ---
 
 # FIX.2199 — Check the Global Reader unread count after displaying News posts
