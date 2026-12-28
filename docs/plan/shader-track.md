@@ -4,6 +4,12 @@ checked: 2026-12-28
 ---
 # Shaders: looks, cost, compiling and old hardware
 
+2026-12-28 · User: “Keep going. Do we really need to replay all 1726 pipelines if we have zero shader cache misses? See how much of that background replay we can eliminate. And measure cache retention across releases. Build, test, land.
+
+We had 1200 something pipelines, then we apparently reduced all of that a lot, but now its 1726?”
+
+PERF.231 compares the two tagged releases in isolated application folders. PERF.299 targets duplicate update draws and idle offscreen frames. Keep cold coverage and measure the first-use cost before removing any unique layout. This precedes general pacing work in PERF.230.
+
 2026-12-28 · User: “Keep going. Find out why we lose cache reuse on startup and how much we can save there. And investigate that 13.6% cave rock regression. Build, test, land. Are all the other improvement landed or ready to land?” Then “I am off to sleep, make decisions yourself. Push this topic”.
 
 PERF.294 cave hash sharing and PERF.295 trusted replay transitions at 2c4d3ebbb9. Landed on main in deb2541994. Both tickets closed. Gate 6/6 and 12 Python modules. All three renderer draws passed. Two GPUs matched all active crystal comparisons exactly. Paired GL cave regression reproduced +15.18% across multiple changes. The palette updates had already cut 13.86% from the slower version. New crystal code −1.47% paired, 8/10 faster. Keep the gradient correction, irregular crystal faces and single-pass selector. See storage/perf/cache-cave-1228/results.md.
