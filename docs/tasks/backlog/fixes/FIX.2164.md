@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2164 — Things hung by hand on a kit wall keep a fixed distance and float or sink when the bake changes the wall piece
