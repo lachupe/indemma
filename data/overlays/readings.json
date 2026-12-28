@@ -4064,6 +4064,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Mighty Hammer Weaponry (3888, fornost), a building: proofreading class A1 (I1), \"behind the counter\"; roofed and indoors."
 		},
 		"mume:14849802": {
+			"hand": [
+				{"prop": "bush", "pieces": ["tevy_juniper_shrub"], "anchor": "floor", "at": [0.7, 6.15], "facing": 0.0, "height": 2.35, "tint": "none", "evidence": "MAPEDIT.1569, 2026-12-27. Hunter’s Guild 115621, “A path in the north opens between two large bushes.” Juniper on the west side of the opening. Undo by removing this hand item."},
+				{"prop": "bush", "pieces": ["tevy_juniper_shrub"], "anchor": "floor", "at": [6.45, 6.2], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "MAPEDIT.1569, 2026-12-27. Hunter’s Guild 115621, “A path in the north opens between two large bushes.” Juniper on the east side of the opening. Undo by removing this hand item."}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (115621, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
@@ -7862,6 +7866,11 @@
 				{"prop": "wall_relief", "pieces": ["rivendell_carved_archway_pier_west", "rivendell_carved_archway_pier_east", "rivendell_carved_archway_span"], "anchor": "floor", "at": [-0.15, 2.4], "facing": 359.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 3, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
 				{"prop": "wall_relief", "pieces": ["rivendell_carved_archway_pier_west", "rivendell_carved_archway_pier_east", "rivendell_carved_archway_span"], "anchor": "floor", "at": [-0.45, 4.8], "facing": 359.5, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 4, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
 				{"prop": "wall_relief", "pieces": ["rivendell_carved_archway_pier_west", "rivendell_carved_archway_pier_east", "rivendell_carved_archway_span"], "anchor": "floor", "at": [-0.6, 6.6], "facing": 0.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 5, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""}
+			]
+		},
+		"mume:14818248": {
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["rivendell_vineyard_cottage_west", "rivendell_vineyard_cottage_east", "rivendell_vineyard_cottage_roof"], "anchor": "floor", "at": [-5.0, 7.0], "facing": 180.0, "height": 6.44, "tint": "none", "evidence": "by hand: MAPEDIT.1568 (8020 north into 95144, 2026-12-27). Horizontal beams, thick posts, grey slate, vines and a window from the Living Room. The working door is recessed on the vineyard side, west of the climb. the words: \"To the north, a short walkway leads to a cottage.\""}
 			]
 		},
 		"mume:11512999": {

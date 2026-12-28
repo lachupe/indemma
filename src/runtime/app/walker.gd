@@ -306,7 +306,8 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	if back == "up" or back == "down":
 		size_at_door(figure, to, 0.0)
 		return come_out_of_way(figure, to, back, goal, duration)
-	if back != BakedRooms.opposite(way) or FarWays.leaves_storey(ports.map.catalogue().layout, from, to) or FarWays.apart(ports.map.catalogue().layout, from, way, to):
+	var layout: MapLayout = ports.map.catalogue().layout
+	if back != BakedRooms.opposite(way) or FarWays.leaves_storey(layout, from, way, to) or FarWays.apart(layout, from, way, to):
 		var arrive: String = back if back != BakedRooms.opposite(way) else FarWays.arrival(ports.map.catalogue(), from, way, to)
 		goal = player_spot(to, arrive)
 		var door: Vector3 = doors_of(to).get(arrive, goal)
@@ -521,7 +522,10 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 		var line: Vector3 = RectIndex.flat(goal - start, false)
 		var along: float = clampf(RectIndex.flat(point - start, false).dot(line) / maxf(line.length_squared(), 0.0001), 0.0, 1.0)
 		if RectIndex.flat(point - (start + line * along), false).length() > DOORS_IN_LINE:
-			if layout.has_elevation():
+			if layout.storey_of(from) != layout.storey_of(to) and FarWays.inside(layout, from, to) and not FarWays.leaves_storey(layout, from, way, to):
+				var placed := ports.map.window().placement(from)
+				point.y = placed.origin.y + layout.ground.drawn_floor(from, placed.affine_inverse() * point)
+			elif layout.has_elevation():
 				point.y = ports.map.window().shaped.surface_at(point, point.y)
 			doors.append(point)
 		return doors

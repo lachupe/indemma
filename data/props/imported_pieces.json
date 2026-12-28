@@ -16023,6 +16023,39 @@
 			"item": 27,
 			"what": "slender pale carved Rivendell stone colonnade pillar supporting the overhanging courtyard gallery for The Courtyard (114373)"
 		},
+		"rivendell_vineyard_cottage_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-cottage-west.glb",
+			"width": 1.2002,
+			"depth": 2.9071,
+			"height": 4.59,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 28,
+			"what": "Timber west wall and grapevine screening the vineyard cottage entrance"
+		},
+		"rivendell_vineyard_cottage_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-cottage-east.glb",
+			"width": 1.2102,
+			"depth": 2.9071,
+			"height": 4.59,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 29,
+			"what": "East wall with a mullioned window onto the vineyard"
+		},
+		"rivendell_vineyard_cottage_roof": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-cottage-roof.glb",
+			"width": 5.7924,
+			"depth": 4.39,
+			"height": 2.42,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 30,
+			"what": "Gabled slate roof and chimney over the recessed cottage doorway"
+		},
 		"tharbad_gloomy_window_lower": {
 			"stand_in": "wall",
 			"path": "res://assets/house_parts/tharbad_details/gloomy-window-lower.glb",

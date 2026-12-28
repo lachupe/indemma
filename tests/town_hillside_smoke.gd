@@ -48,6 +48,7 @@ func run() -> void:
 	check_shown_storey(map)
 	check_walked_floor(map)
 	check_rooms_beside(map)
+	check_doorways(map)
 	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -384,4 +385,51 @@ func check_rooms_beside(map: MapCatalogue) -> void:
 	check_eq(map.layout.beside(LOW, 1), ["t-loft"], "on it the rooms whose floors meet, whatever their storeys")
 	check_eq(RectIndex.side_toward(map.layout, LOW, "t-loft"), 1, "and the way between them crosses that side")
 	check(not is_nan(RectIndex.way_crossing(map.layout, LOW, "t-loft").x), "at a point of the line they share")
+	map.layout.grounds["t-loft"] = {"hb": [[], [], [], [LOW]]}
+	var here := map.layout.centre_of(LOW)
+	map.layout.rects.centres["t-loft"] = here + Vector2(0.25, 3.0)
+	map.layout.rects.sizes["t-loft"] = Vector2(0.5, 5.0)
+	for route: Array in [[LOW, "north", "t-loft"], ["t-loft", "south", LOW]]:
+		var leaving := str(route[0])
+		var direction := str(route[1])
+		var arriving := str(route[2])
+		check(not FarWays.leaves_storey(map.layout, leaving, direction, arriving), "walk through the opening at the same height")
+		check(not FarWays.apart(map.layout, leaving, direction, arriving), "walk over the shared line without a jump")
+		check_eq(RectIndex.way_crossing(map.layout, leaving, arriving), here + Vector2(0.25, 0.5), "the opening is centred on the narrower path")
+	check(FarWays.leaves_storey(map.layout, LOW, "up", "t-loft"), "a vertical exit remains a storey change")
+	check(FarWays.leaves_storey(map.layout, LOW, "north", "t-top"), "a higher floor is still separate")
+	map.layout.rects.centres.erase("t-loft")
+	map.layout.rects.sizes.erase("t-loft")
+	map.layout.grounds.erase("t-loft")
 	map.layout.grounds.erase(LOW)
+
+
+func check_doorways(map: MapCatalogue) -> void:
+	var layout := map.layout
+	var edge := PackedFloat32Array([0.0, 0.0, 0.0])
+	for row: int in range(ReliefMaths.GRID_COUNT):
+		var z := float(row - ReliefMaths.GRID_REACH) * ReliefMaths.RELIEF_STEP
+		var climb := clampf((8.0 - z) * 5.0 / 64.0, 0.0, 1.0)
+		for _column: int in range(ReliefMaths.GRID_COUNT):
+			edge.append(9.2 * (climb - 1.0))
+	layout.land.elevation = {LOW: 0.0, "t-top": 9.2}
+	layout.grounds[LOW] = {"f": 0.0, "hb": [[], ["t-top"], [], []]}
+	layout.grounds["t-top"] = {"f": 0.0, "hb": [[], [], [], [LOW]], "ed": edge, "rl": flat_relief()}
+	layout.rects.centres["t-top"] = layout.centre_of(LOW) + Vector2(0.25, 3.0)
+	layout.rects.sizes["t-top"] = Vector2(0.5, 5.0)
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.origin = layout.cell_of(LOW)
+	window.active_frame = layout.frame_of(LOW)
+	var contexts := Contexts.new()
+	contexts.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return null, func() -> MapWindow: return window)
+	var walker := Walker.new(contexts)
+	var foot := window.center(LOW)
+	var high := window.center("t-top") + Vector3.UP * layout.ground.drawn_floor("t-top", Vector3.ZERO)
+	check(high.is_equal_approx(foot + Vector3(4.0, 5.75, -48.0)), "the ramp rises 9.2 m in 64 m and levels for the last cell")
+	var north := walker.doorways(LOW, "t-top", "north", foot, high)
+	var south := walker.doorways("t-top", LOW, "south", high, foot)
+	var threshold := foot + Vector3(4.0, 0.0, -8.0)
+	check(north.size() == 1 and north[0].is_equal_approx(threshold), "leave by the low threshold before climbing")
+	check(south.size() == 1 and south[0].is_equal_approx(threshold), "descend to the same threshold before entering")
+	window.free()

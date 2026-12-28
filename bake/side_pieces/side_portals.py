@@ -32,6 +32,8 @@ from __future__ import annotations
 import math
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules.side_records.frame_rect import lattice_rect
+from bake.ways import way_records
 from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, from_walked_roof
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
@@ -194,12 +196,16 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
     edges = table["edges"] if edges is None else edges
     frame_of = side_city.frames_of(table)
     rows, on = rows_of(table), ways_on(edges)
+    ways = way_records.sides(table)
     split_ = {e["key"] for e in edges if apart(e, frame_of, rows, world, off)}
     out, laid = [], set()
     for e in edges:
         if e["key"] not in split_:
             out.append(shared(e, table.get("doors")))
             continue
+        if ways.get(e["key"], {}).get("faces", {}).get("a", {}).get("hill_join"):
+            rooms = {rid: {"rect": lattice_rect(rows[rid])} for rid in (e["a"], e["b"])}
+            e = dict(e, stretch=pw.stretch_of(rooms, e))
         for k, f in zip(("a", "b"), faces(e)):
             if f in laid or any(o["key"] not in split_ and frames_face(o, f) for o in on.get(f, ()) if o is not e):
                 if dropped is not None and f not in laid:
