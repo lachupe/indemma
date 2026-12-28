@@ -50,9 +50,9 @@ func run() -> void:
 	await cut_off_goes_nowhere(steps)
 	await never_over_the_brink(steps)
 	await others_keep_their_place(steps)
-	await a_deck_holds_its_walker(steps)
+	await a_deck_holds_its_walker()
 	await a_push_at_the_side_offers_its_way(steps)
-	await out_of_what_one_stands_in(steps)
+	await out_of_what_one_stands_in()
 	await the_mount_walks(steps)
 	await only_from_a_known_place(steps)
 	only_those_spoken_with()
@@ -139,7 +139,7 @@ func others_keep_their_place(steps: RoomSteps) -> void:
 	var towards: Vector3 = app.actor.position - guard.position
 	check(absf(angle_difference(guard.rotation.y, atan2(towards.x, towards.z))) < 0.1, "spoken with, the guard turns to where one stands")
 
-func a_deck_holds_its_walker(steps: RoomSteps) -> void:
+func a_deck_holds_its_walker() -> void:
 	await stand(BRINK)
 	var view: MapRoomView = app.window.view_of(BRINK)
 	var props := view.get_node_or_null("Props") as Node3D
@@ -201,7 +201,7 @@ func a_push_at_the_side_offers_its_way(steps: RoomSteps) -> void:
 	if made != null:
 		made.free()
 
-func out_of_what_one_stands_in(steps: RoomSteps) -> void:
+func out_of_what_one_stands_in() -> void:
 	await stand(LANE)
 	var view: MapRoomView = app.window.view_of(LANE)
 	var from: Vector3 = app.actor.global_position
@@ -226,7 +226,7 @@ func out_of_what_one_stands_in(steps: RoomSteps) -> void:
 	for frame: int in range(150):
 		await process_frame
 		through = through or not StandClear.is_free(StandClear.solids(view), app.actor.global_position)
-	check(not through and RoomOccupants.flat_distance(from_there, app.actor.global_position) > 1.0, "once out, the next one is not walked through")
+	check(not through and RoomOccupants.flat_distance(from_there, app.actor.global_position) > 3.0, "once out, the next one is not walked through")
 	app.input_controller.cancel_holds()
 	await settle(2)
 	bush.free()
