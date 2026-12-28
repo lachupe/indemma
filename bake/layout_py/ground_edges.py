@@ -264,7 +264,7 @@ def land_spans(w, layout, rid, terrain_type, standing):
     city = terrain_type == water.TYPES["CITY"] and w.catalogue.field(rid, "terrain") == "CITY"
     if not map_layout.has_land(layout) or not standing or map_layout.frame_of(layout, rid) != map_layout.WORLD \
             or not (terrain_type in water.BLENDED_TYPES or city) \
-            or abs(ground_choice.raise_of(layout, rid)) > elevation_read.SAME or map_layout.deathtrap(layout, rid):
+            or abs(ground_choice.raise_of(layout, rid)) > elevation_read.SAME or map_layout.undrawn(layout, rid):
         return spans
     sides_open = open_city_sides(w, rid) if city else [True, True, True, True]
     if not any(sides_open):

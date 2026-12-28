@@ -26,7 +26,7 @@ static func room_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 	return made
 
 static func listed_storey(layout: MapLayout, id: String) -> int:
-	if layout.frame_of(id) != MapLayout.WORLD or layout.deathtrap(id) or layout.storey_in_space(id) != 0:
+	if layout.frame_of(id) != MapLayout.WORLD or layout.undrawn(id) or layout.storey_in_space(id) != 0:
 		return GroundKinds.NOT_LISTED
 	return layout.storey_of(id)
 
@@ -329,7 +329,7 @@ static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStri
 			if road == 1:
 				any = true
 				break
-		if any and layout.frame_of(id) == MapLayout.WORLD and not layout.deathtrap(id) and layout.storey_in_space(id) == 0 \
+		if any and layout.frame_of(id) == MapLayout.WORLD and not layout.undrawn(id) and layout.storey_in_space(id) == 0 \
 				and layout.storey_of(id) == 0:
 			found.append(id)
 	return found
