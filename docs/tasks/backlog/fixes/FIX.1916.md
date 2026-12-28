@@ -88,3 +88,7 @@ Taken by Bugfixing laptop: the wall pieces that stop short of the edge they shou
 ## Look again after the next bake: 8512 west
 
 Main e741f3eda2 shows a thin bright upright slit in the rock wall just above the cave mouth at 8512 west (storage/bugfix-1226/after-nb3-pics2/w8512.png). Not established whether the wall fixes in fix/bugfixing-laptop-1227k close it; look after the bake that takes them.
+
+## Checked after bake nb4 (2026-12-28)
+
+Picture n113256 beside the one before (1909-pics6): the strip of sky beside the door is gone. 4641 and 101109 south wait for FIX.1922.
