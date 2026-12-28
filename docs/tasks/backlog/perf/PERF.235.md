@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Improvement"
+owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
 verification: {"measurement": "Reduce preparation CPU with equal output. Report pack bytes, retained memory and time to Play separately from the concurrent 28.4\u201328.9 s phase."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "minimap_source_smoke and minimap_smoke with a hidden reverse door, co-located rooms, reveal, one-way and non-unit links."
 deep_check: "full output comparison on profile switch and level change, then cold and warm starts with overlapping workers."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Improvement", "Performance neighbours", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
-branch: "perf/235-minimap-claude"
+branch: "perf/235-minimap-land"
 worktree: "mume3d-perf235"
-assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf235", "branch": "perf/235-minimap-claude", "started": "2026-12-27T22:39:39Z"}
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-perf235", "branch": "perf/235-minimap-land", "started": "2026-12-28T00:44:48Z"}
 ---
 
 # PERF.235 — Prepare seed-side masks and reverse dependencies for the minimap
