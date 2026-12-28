@@ -53,7 +53,8 @@ VERSION = '2023-06-01'
 CHARS_PER_TOKEN = 3.6
 # Per million tokens, input and output, at the full price (2026-09-25); a batch pays half. A cache write costs 1.25
 # times the input price, a cache read a tenth.
-PRICES = {'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-4-5': (1.0, 5.0),
+PRICES = {'claude-opus-5-6': (4.0, 20.0), 'claude-sonnet-5-6': (2.0, 10.0),
+          'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-4-5': (1.0, 5.0),
           'claude-haiku-5-5': (0.10, 0.50),
           'claude-fable-5-1': (10.0, 50.0), 'claude-fable-5-2': (8.0, 40.0)}
 BATCH_DISCOUNT = 0.5
@@ -94,7 +95,7 @@ def user_text(run, request):
 # --- The money ------------------------------------------------------------------------------------------------
 
 def cost(model, tokens_in, tokens_out, cache_write=0, cache_read=0, batch=True):
-    price_in, price_out = PRICES.get(model, PRICES['claude-opus-5-5'])
+    price_in, price_out = PRICES.get(model, PRICES['claude-opus-5-6'])
     scale = BATCH_DISCOUNT if batch else 1.0
     return scale * (tokens_in * price_in + cache_write * price_in * 1.25 + cache_read * price_in * 0.1
                     + tokens_out * price_out) / 1e6
