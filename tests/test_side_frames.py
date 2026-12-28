@@ -917,6 +917,27 @@ class KitWalls(unittest.TestCase):
             framed = laid(table, facts)
         self.assertTrue(self.t12(framed))
 
+    def steps_under(self, left, right):
+        from bake.side_pieces import foot_course
+
+        world = {"rooms": {"low": {"rect": [0, 0, 1, 2], "floor": 0.0, "sky": "underground"},
+                           "high": {"rect": [-1, 0, 0, 2], "floor": 4.0, "sky": "underground"}}}
+        edge = dict(closed("low", "west"), kit_a=tk.stone("stone", "dwarven"))
+        g = foot_course._frame("high:east|", pw.stretch_of(world["rooms"], {"key": "", "a": "low", "dir_a": "west"}), "west")
+        above = [sk.piece(sp, g, "above", sk.KIT, u, 1.0, g.L / 2.0, 8.0 - foot, g.face_yaw, 0, 1, foot, True, 1.0)
+                 for u, foot in ((g.L / 4.0, left), (3.0 * g.L / 4.0, right))]
+        pieces = {"high:east|": above}
+        foot_course.lay(pieces, world, [edge])
+        return g, [p for p in pieces["high:east|"] if abs(math.cos(p.yaw - g.face_yaw)) < 0.1]
+
+    def test_a_step_between_the_course_and_the_wall_beside_it_is_closed_by_a_return(self):
+        g, backs = self.steps_under(1.92, 3.65)
+        self.assertEqual([(round(p.z, 2), round(p.z + p.h, 2)) for p in backs], [(1.92 + sk.TIER_SINK, 3.65)])
+        self.assertAlmostEqual(g.uv(backs[0].x, backs[0].y)[0], g.L / 2.0, places=2)
+
+    def test_courses_under_one_height_of_wall_get_no_return(self):
+        self.assertEqual(self.steps_under(3.65, 3.65)[1], [])
+
     def test_a_drop_of_two_courses_is_walled_from_the_lower_floor(self):
         table, facts = self.below_a_higher_room(up=9.0)
         framed = laid(table, facts)
