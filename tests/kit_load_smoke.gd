@@ -793,7 +793,18 @@ func animated_read_never_waited() -> void:
 	KitLoad.reader = was
 
 func models_listed_and_loaded() -> void:
-	var listed: PackedStringArray = ModelPreload.listed(PackedStringArray(), StartupWatch.played_files())
+	var first: String = ModelPreload.ASSETS + "first.PNG"
+	var second: String = ModelPreload.ASSETS + "second.webp"
+	var third: String = ModelPreload.ASSETS + "third.jpg"
+	var gathered: Array[String] = [second]
+	ModelPreload.gather({first: [second, third, third, "res://outside.png", ModelPreload.ASSETS + "body.glb"]}, gathered, ModelPreload.PICTURES)
+	check_eq(gathered, [second, first, third], "picture discovery keeps the first occurrence across keys, nested values and earlier sources")
+	var shipped: PackedStringArray = ModelPreload.model_files()
+	var listed: PackedStringArray = ModelPreload.listed(shipped, StartupWatch.played_files())
+	var unique: Dictionary[String, bool] = {}
+	for path: String in listed:
+		unique[path] = true
+	check_eq(listed.size(), unique.size(), "each resource appears once across all preload sources")
 	var missed_floors: Array = Array(CultureFloors.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_floors.is_empty(), "every culture floor texture is preloaded before play (%d missed)" % missed_floors.size())
 	var rock_pictures: PackedStringArray = CaveShellDraw.pictures() + RockSkin.pictures() + CaveWallArt.pictures()
@@ -809,8 +820,14 @@ func models_listed_and_loaded() -> void:
 	var missed: Array = record.keys().filter(func(path: Variant) -> bool: return ResourceLoader.exists(str(path)) and not str(path) in listed)
 	check(missed.is_empty(), "every model with a stand-in row is loaded before play (%d missed, first %s)" % [missed.size(), missed.slice(0, 3)])
 	var variants: Dictionary[String, bool] = ModelPreload.variant_files()
-	var shipped: PackedStringArray = ModelPreload.model_files()
 	check(not shipped.is_empty(), "model files are shipped")
+	var assets: Array[String] = []
+	for path: String in shipped:
+		if path.begins_with(ModelPreload.ASSETS):
+			assets.append(path)
+	var sorted: Array[String] = assets.duplicate()
+	sorted.sort()
+	check(assets == sorted, "shipped assets retain global path order across subfolders")
 	for path: String in OverlaySchema.house_designs():
 		check(path in shipped and path in listed, "registered house must be loaded before play " + path)
 	var unshipped: Array = Array(shipped).filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)
