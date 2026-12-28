@@ -92,3 +92,7 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 - source: storage/topics/bugfixing-1224b/review-independent-72.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: 115013, 115519 north and 4033 hold; 22026 north and 22027 east show one smooth grey slab, being looked into (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/1917_*.png).
