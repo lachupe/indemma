@@ -11,11 +11,12 @@ verification: {"scenario": "A shut gate offers Open with Call or Say open on the
 topic_plan: "self"
 fast_check: "door_row_smoke, rescue_call_smoke, quick_buttons_smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs"]
 stage: "in-progress"
 branch: "feat/798-quick-context-1227"
 worktree: "mume3d-798"
 assignment: {"session": "4226e0d4-e9a4-5923-8a10-2806cc46daec", "name": "Hardening tickets", "machine": "archalpha", "worktree": "mume3d-798", "branch": "feat/798-quick-context-1227", "started": "2026-12-27T22:51:28Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "indemma-fixer-s56"]
+review: {"reviewer": "indemma-reviewer-opus-798b", "day": "2026-12-28", "sha": "0695f78387e6", "verdict": "land", "check": ["rescue_call_smoke", "quick_buttons_smoke", "door_row_smoke"], "source": "storage/readings/hardening-five-1227/review-798-0695f783.md", "topic": {}, "recorded_by": "4226e0d4-e9a4-5923-8a10-2806cc46daec"}
 ---
 
 # FEAT.798 — Refine contextual quick actions (doors call/say open, rescue friend in fight, etc.)
@@ -72,3 +73,13 @@ feat/hardening-five-1228 is withdrawn: its fresh review says FIX FIRST for FEAT.
 ## Split and number fault 2026-12-28
 
 Agreed with Live session bugs: this ticket and FEAT.797 are with Hardening tickets on feat/798-quick-context-1227; feat/quick-actions-798-1227 is not to be landed. Being fixed: a rescue button's Alt number passed from one member to another; now one button per member, which keeps its number, always with that member's word.
+
+## Independent review 2026-12-28 · 0695f78387e6 · indemma-reviewer-opus-798b
+
+- reviewer: indemma-reviewer-opus-798b
+- day: 2026-12-28
+- sha: 0695f78387e6
+- verdict: land
+- check: rescue_call_smoke, quick_buttons_smoke, door_row_smoke
+- source: storage/readings/hardening-five-1227/review-798-0695f783.md
+- recorded_by: 4226e0d4-e9a4-5923-8a10-2806cc46daec
