@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
 verification: {"live": "The same text in another character set, with accents or other line breaks, is no difference."}
 topic_plan: "self"
 fast_check: "a smoke with an equal, an accented, a rewrapped, a dark and a changed room"
 deep_check: "storage/topics/sharing-1228/roomdiff.py over the recorded play, then one live walk"
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "feat/867-changed-rooms"
+worktree: "mume3d-changed-rooms"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-changed-rooms", "branch": "feat/867-changed-rooms", "started": "2026-12-28T12:51:56Z"}
 ---
 
 # FEAT.867 — Rooms MUME describes differently from our map are recorded and sent for review, under consent
