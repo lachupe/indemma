@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in a test and at the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "c215ba13a7fe 2026-12-28"
-landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "7efbc6354002", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "after the bake: under_ways in the header equals the 6 sides of 2030-findings.md, no foot course in those mouths, pictures of 101438 and 37854 n", "source": "storage/topics/bugfixing-1224b/review-independent-76.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c215ba13a7fe 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: under_ways in the header equals the 6 sides of 2030-findings.md, no foot course in those mouths, pictures of 101438 and 37854 n; a review of what landed (8 commit(s) with changes after the judged 7efbc6354002) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1228a"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:22:01Z"}
 ---
 
 # FIX.2030 — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)
