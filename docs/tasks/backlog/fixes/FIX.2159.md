@@ -10,12 +10,11 @@ verification: {"scenario": "With Discovery on, no row of the window names an unf
 topic_plan: "self"
 fast_check: "the smoke"
 deep_check: "the smoke over all hidden ways of the map"
-stage: "in-progress"
-branch: "fix/bugfixing-nobake-1228e"
-worktree: "mume3d-bf-1776"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228e", "started": "2026-12-28T11:28:12Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "85b10b337868", "verdict": "land", "check": ["dossier_hidden_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-108.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "review 107: one filter for all sections, the smoke reads every section and both ends", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1228f"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f", "started": "2026-12-28T12:28:19Z"}
 ---
 
 # FIX.2159 — The room details window names a hidden way up or down before it is found
