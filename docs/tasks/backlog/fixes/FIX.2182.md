@@ -12,36 +12,20 @@ verification: {}
 # FIX.2182 — Keep fittings clear of dwarven wall piers and reliefs without dropping shelves
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user on December 28 requested “Once the bake lands, go over the screenshots again. Check ceilings, props and the ramp, fix the overlaps and show me the results.” This fix covers the props. FIX.2181 covers ramp visibility. Keep the existing fitted-hall selection and the relief size under ADR 0107.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+In room 31 torches clear both the dwarf relief and the piers. Keep the seven shelves in 70 and the paths clear.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run dwarven_hall_smoke for both sides, review the engine placements for the 50 rooms in the house kit comparison, and inspect the same eye-level views again.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The nb5 view in storage/ered1228/postbake/ruby-cross.png shows torches crossing the ruby trims. Simply rejecting blocked slots loses three shelves in the locksmith shop. Shift the candidates between piers and keep wall art occupied when trying the placement again.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Review the placement comparison and the new views before landing.
