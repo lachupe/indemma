@@ -293,6 +293,12 @@ func sides() -> float:
 func least_width() -> float:
 	return sides() + (buttons[0].get_combined_minimum_size().x if not buttons.is_empty() else 0.0)
 
+func full_width() -> float:
+	var width: float = sides() + float(row.get_theme_constant("separation")) * maxf(float(buttons.size() - 1), 0.0)
+	for button: Button in buttons:
+		width += button.get_combined_minimum_size().x
+	return width
+
 func fit(room: float) -> void:
 	var gap: float = float(row.get_theme_constant("separation"))
 	var used: float = sides()

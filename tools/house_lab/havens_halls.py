@@ -80,6 +80,7 @@ def roof_model(placements: list[dict]) -> dict:
     gables: dict[str, dict] = {}
     model = {"slopes": slopes, "gables": gables, "verges": {}, "eaves": {}, "heads": {}, "ridge": None, "lights": [], "spires": []}
     ridge = []
+    recessed = {row["key"].split("/")[1].split("-")[0] for row in placements if row["key"].startswith("back/")}
     for row in placements:
         words = re.split(r"[/-]", row["key"])
         side = words[1]
@@ -93,6 +94,8 @@ def roof_model(placements: list[dict]) -> dict:
             held = [(*out_and_along(side, p), p[1]) for p in standing_points(row)]
             model["heads"][side] = {"out": max(u for u, _, _ in held), "v": spread(v for _, v, _ in held), "top": max(y for _, _, y in held)}
         elif row["part"] == "gable":
+            if side in recessed and words[0] != "back":
+                continue
             held = [out_and_along(side, p) for p in standing_points(row)]
             end = gables.setdefault(side, {"out": 0.0, "foot": 99.0, "slopes": set()})
             end["out"] = max(end["out"], *(u for u, _ in held))
@@ -100,24 +103,26 @@ def roof_model(placements: list[dict]) -> dict:
             end["slopes"].add(words[2])
         elif row["part"] == "verge_board":
             model["verges"][side, words[2]] = row["size"][1]
-        elif row["part"] == "eave_run":
+        elif words[0] == "eave":
             held = [(*out_and_along(side, p), p[1]) for p in standing_points(row)]
             low, high = spread(v for _, v, _ in held)
             run = model["eaves"].setdefault(side, {"v": [low, high], "outline": [(u, y) for u, _, y in held[:len(held) // 2]]})
             run["v"] = [min(run["v"][0], low), max(run["v"][1], high)]
-        elif row["part"] == "hip_run":
-            axis = slope_axis(side)
-            axis = 2 - axis
+        elif row["part"] in ("gable_deck", "gable_post", "gable_tie", "gable_rail"):
+            gables[side].setdefault("gallery", []).append(row)
+        elif words[0] == "ridge":
+            axis = 2 - slope_axis(side)
             half = row["size"][0] / 2
-            ridge.append((axis, row["origin"][axis] - half, row["origin"][axis] + half, row["origin"][1]))
+            ridge.append((axis, row["origin"][axis] - half, row["origin"][axis] + half, row["origin"][1] + row["size"][1] / 2))
         elif row["part"] == "gable_light":
             out, along = out_and_along(side, row["origin"])
             model["lights"].append({"side": side, "along": along, "out": out + row["size"][2] / 2, "wide": row["size"][0],
                                     "foot": row["origin"][1] - row["size"][1] / 2, "head": row["origin"][1] + row["size"][1] / 2})
-        elif row["part"] == "spire":
+        elif words[0] in ("spire", "finial"):
             model["spires"].append(row["origin"])
     if ridge:
-        model["ridge"] = {"axis": ridge[0][0], "v": (min(r[1] for r in ridge), max(r[2] for r in ridge)), "y": ridge[0][3]}
+        top = max(max(strip["y"]) for strips in slopes.values() for strip in strips)
+        model["ridge"] = {"axis": ridge[0][0], "v": (min(r[1] for r in ridge), max(r[2] for r in ridge)), "y": top, "crest": ridge[0][3]}
     for strips in slopes.values():
         strips.sort(key=lambda strip: strip["u"])
     return model
@@ -524,6 +529,15 @@ def add_gable(builder, place: HallPlace, end: str, lod: int) -> None:
     base = place.on(end, out, 0.0, foot)
     for one, other in pairwise(outline):
         face(builder, [base, place.on(end, out, *one), place.on(end, out, *other)], outward(end), place.wall_colour)
+    for row in gable.get("gallery", []):
+        u, v = out_and_along(end, row["origin"])
+        w, h, d = (length / 2 for length in row["size"])
+        low, high = row["origin"][1] - h, row["origin"][1] + h
+        if row["part"] == "gable_deck":
+            face(builder, [place.on(end, depth, a, high) for depth, a in ((out, -w), (out, w), (u + d, w), (u + d, -w))], UP, place.wall_colour)
+        elif lod:
+            continue
+        face(builder, [place.on(end, u + d, a, y) for a, y in ((v - w, low), (v + w, low), (v + w, high), (v - w, high))], outward(end), TRIM * place.shade)
     for light in roof["lights"]:
         if light["side"] != end or (lod and light["head"] - light["foot"] < 3.0):
             continue
@@ -547,7 +561,7 @@ def add_ridge(builder, place: HallPlace, lod: int) -> None:
     ridge = roof["ridge"]
     axis = ridge["axis"]
     ends = ("west", "east") if axis == 0 else ("north", "south")
-    tops = [ridge["y"] + 0.24, ridge["y"] - 0.22]
+    tops = [ridge["crest"], ridge["y"] - 0.22]
 
     def spot(v: float, u: float, y: float) -> np.ndarray:
         return place.at(*((v, y, u) if axis == 0 else (u, y, v)))
