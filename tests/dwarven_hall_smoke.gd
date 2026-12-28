@@ -35,8 +35,6 @@ func check_vault_span() -> void:
 
 
 func check_bearings() -> void:
-	var room := MapRoomView.new()
-	var spec := PropNames.kind_row("column")
 	var items: Array[Dictionary] = [{"prop": "column", "at": [-5.4, 5.25]}, {"prop": "column", "at": [-5.4, -4.5]},
 		{"prop": "column", "at": [4.1, 5.25]}, {"prop": "column", "at": [4.1, -4.5]}, {"prop": "torch", "at": [0.0, 0.0]}]
 	for turn: int in 4:
@@ -70,7 +68,38 @@ func check_bearings() -> void:
 		check(Hall.interior_ribs(plan) == stations, "Keep fitted stone ribs beneath painted panels")
 		plan.erase("column_stations")
 		check(Hall.interior_ribs(plan).is_empty(), "Keep the original painted vault without columns")
-	room.free()
+
+
+func check_cut_ribs(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, basis: Basis) -> void:
+	var along := 4.2
+	var opening := basis * Vector3(along, 0.0, 0.0)
+	room.vertical_exits.append("up")
+	room.anchors["exit:up"] = {"way": "stairs", "size": [1.0, 1.0], "at": [opening.x, -opening.z], WayShape.REACH: 10.0}
+	var blank := Ceiling.plan_for(room, catalogue, overlay)
+	check((blank["hole"] as Rect2).has_area(), "Stairs clip the transverse rib")
+	room.ceiling.mesh = Ceiling.mesh_for(blank)
+	var clear := basis * Vector3(along, 0.0, 4.0)
+	room.loose_hall_columns.append(clear)
+	Ceiling.refresh_columns(room, catalogue, overlay)
+	var plan := Ceiling.plan_for(room, catalogue, overlay)
+	var drop := Ceiling.rib_depth(plan) + Ceiling.RIB_RECESS
+	var scale := Ceiling.scale_of_view(room, catalogue)
+	var y := Ceiling.course_height(plan, 4.0) - drop
+	var points: PackedVector3Array = GpuReadback.arrays(room.ceiling.mesh, 0)[Mesh.ARRAY_VERTEX]
+	var edges: Array[float] = []
+	for point: Vector3 in points:
+		if is_equal_approx(point.z, 4.0) and is_equal_approx(point.y, y) and absf(point.x - along) < 0.75 and point.x not in edges:
+			edges.append(point.x)
+	check(edges.size() == 2 and is_equal_approx((edges[0] + edges[1]) * 0.5, along), "An early ceiling gains the surviving rib over a loose column")
+	check(is_equal_approx(Ceiling.height_over(room, catalogue, overlay, clear, true), y * scale), "Meet the surviving portion of a cut rib")
+	check(is_equal_approx(Ceiling.height_over(room, catalogue, overlay, opening, true), Ceiling.height_over(room, catalogue, overlay, opening)), "No rib crosses the stair opening")
+	plan["hole"] = Rect2()
+	plan["roof"] = Ceiling.HALF
+	plan["variant"] = 0
+	plan["column_stations"] = Hall.STATIONS
+	var crown := Ceiling.course_height(plan, 0.0)
+	check(is_equal_approx(Ceiling.bearing_height(plan, Vector3(-4, 0, 0), crown), crown - drop), "A surviving arch in a broken roof keeps its depth")
+	check(is_equal_approx(Ceiling.bearing_height(plan, Vector3(4, 0, 0), crown), crown), "Missing masonry cannot carry a column")
 
 
 func check_loose_rows() -> void:
@@ -131,6 +160,7 @@ func check_loose_rows() -> void:
 	room.loose_hall_columns.clear()
 	Ceiling.refresh_columns(room, catalogue, overlay)
 	check(room.ceiling.mesh == first, "A new placement pass forgets the previous loose rows")
+	check_cut_ribs(room, catalogue, overlay, basis)
 	room.free()
 
 

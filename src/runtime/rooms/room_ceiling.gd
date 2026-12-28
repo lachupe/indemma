@@ -152,10 +152,7 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				height = dome_height(plan, own.x, own.z) if bool(plan.get("domed", false)) else course_height(plan, own.z)
 	var top := height * TypedRead.num(plan, "scale")
 	if column and ribbed(plan):
-		for station: float in DwarvenHall.interior_ribs(plan):
-			if absf(own.x - station) < 0.0001:
-				top -= (rib_depth(plan) + RIB_RECESS) * TypedRead.num(plan, "scale")
-				break
+		top = bearing_height(plan, own, height) * TypedRead.num(plan, "scale")
 		top += GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(point.x, point.z))
 	return top
 
@@ -2196,7 +2193,56 @@ static func rib_depth(plan: Dictionary) -> float:
 
 static func ribbed(plan: Dictionary) -> bool:
 	return TypedRead.flag(plan, "dwarven") and not TypedRead.flag(plan, "unseen") and not TypedRead.flag(plan, "domed") \
-		and not TypedRead.flag(look_row(TypedRead.text(plan, "look")), "plain") and not broken_stone(plan) and not (plan["hole"] as Rect2).has_area()
+		and not TypedRead.flag(look_row(TypedRead.text(plan, "look")), "plain")
+
+static func rib_width(plan: Dictionary) -> float:
+	if TypedRead.flag(plan, "painted"):
+		return 0.9
+	return 0.8 if TypedRead.flag(plan, "large") else 0.55
+
+static func rib_spans(plan: Dictionary, rib_x: float, gone: Array[PackedVector2Array]) -> Array[Vector2]:
+	var half := Grid.SIZE * 0.5
+	var hole: Rect2 = plan["hole"]
+	var width := rib_width(plan)
+	var spans: Array[Vector2] = [Vector2(-half, half)]
+	if not gone.is_empty():
+		spans.clear()
+		for held: Vector2 in BrokenVault.held_runs(gone, Vector2(rib_x, -half), Vector2(rib_x, half), Vector2(width / 2.0, 0.0)):
+			spans.append(held - Vector2(half, half))
+		if absf(rib_x) > half - width and not BrokenVault.standing(gone, Vector2(signf(rib_x) * (half - 0.01), 0.0)):
+			spans.clear()
+	if hole.has_area() and rib_x + width * 0.5 > hole.position.x and rib_x - width * 0.5 < hole.end.x:
+		var parted: Array[Vector2] = []
+		for span: Vector2 in spans:
+			if span.x < hole.position.y:
+				parted.append(Vector2(span.x, minf(span.y, hole.position.y)))
+			if span.y > hole.end.y:
+				parted.append(Vector2(maxf(span.x, hole.end.y), span.y))
+		spans = parted
+	return spans
+
+static func rib_course(span: Vector2, course: int) -> Vector2:
+	var half := Grid.SIZE * 0.5
+	var z0 := -half + Grid.SIZE * course / COURSES
+	var z1 := -half + Grid.SIZE * (course + 1) / COURSES
+	var run := Vector2(maxf(z0, span.x), minf(z1, span.y))
+	return run if run.y - run.x >= 0.01 else Vector2.ZERO
+
+static func bearing_height(plan: Dictionary, point: Vector3, vault: float) -> float:
+	for station: float in DwarvenHall.interior_ribs(plan):
+		if absf(point.x - station) >= 0.0001:
+			continue
+		var gone: Array[PackedVector2Array] = []
+		if broken_stone(plan):
+			gone = broken_gaps(plan)
+		for span: Vector2 in rib_spans(plan, station, gone):
+			for s: int in COURSES:
+				var run := rib_course(span, s)
+				if run == Vector2.ZERO or point.z < run.x or point.z > run.y:
+					continue
+				var share := (point.z - run.x) / (run.y - run.x)
+				return lerpf(vault_height(plan, run.x), vault_height(plan, run.y), share) - RIB_RECESS - rib_depth(plan)
+	return vault
 
 
 static func course_height(plan: Dictionary, across: float) -> float:
@@ -2307,12 +2353,9 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		if hole.has_area():
 			add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
 		return
-	var large: bool = bool(plan["large"])
-	var width: float = 0.8 if large else 0.55
+	var width := rib_width(plan)
 	var depth := rib_depth(plan)
 	var rib_colour := Color(0.97, 0.97, 0.97)
-	if stone != null:
-		width = 0.9
 	var ribs: Array[float] = [-half + width / 2.0, half - width / 2.0]
 	var interior := DwarvenHall.interior_ribs(plan)
 	ribs.append_array(interior)
@@ -2355,27 +2398,11 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 					DwarvenHall.block(surface, centre, Vector3(span, 0.22, reach), 0.93 - tier * 0.08)
 		var l: float = rib_x - width / 2.0
 		var r: float = rib_x + width / 2.0
-		var spans: Array[Vector2] = [Vector2(-half, half)]
-		if broken:
-			spans.clear()
-			for held: Vector2 in BrokenVault.held_runs(gone, Vector2(rib_x, -half), Vector2(rib_x, half), Vector2(width / 2.0, 0.0)):
-				spans.append(held - Vector2(half, half))
-			if absf(rib_x) > half - width and not BrokenVault.standing(gone, Vector2(signf(rib_x) * (half - 0.01), 0.0)):
-				spans.clear()
-		if hole.has_area() and r > hole.position.x and l < hole.end.x:
-			var parted: Array[Vector2] = []
-			for span: Vector2 in spans:
-				if span.x < hole.position.y:
-					parted.append(Vector2(span.x, minf(span.y, hole.position.y)))
-				if span.y > hole.end.y:
-					parted.append(Vector2(maxf(span.x, hole.end.y), span.y))
-			spans = parted
+		var spans := rib_spans(plan, rib_x, gone)
 		for s: int in range(COURSES):
-			var z0: float = -half + Grid.SIZE * s / COURSES
-			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
 			for span: Vector2 in spans:
-				var run := Vector2(maxf(z0, span.x), minf(z1, span.y))
-				if run.y - run.x < 0.01:
+				var run := rib_course(span, s)
+				if run == Vector2.ZERO:
 					continue
 				var h0: float = vault_height(plan, run.x) - RIB_RECESS
 				var h1: float = vault_height(plan, run.y) - RIB_RECESS
