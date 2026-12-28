@@ -72,3 +72,7 @@ Local perf/dress-share-1227 at 627e713d8e. Compare against 17005ee0a6, which alr
 - remaining: The timings the acceptance asks for
 - source: <storage>/topics/performance-split-1227/review-bake-five.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Rented machine comparison, 28 December
+
+Preparing and binding 3,000 identical four-row look sequences took 40.581 ms without sharing and 22.828 ms with sharing. Key preparation alone grew by 5.428 ms. Verify real hit rates and memory. The added mid-fill full-to-light kit switch in local perf/kit-slices-1228 at 7ae398bbd7 passed in the temporary measured smoke. It remains separate from the gated bake package. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
