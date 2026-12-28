@@ -386,6 +386,14 @@ func show_containers() -> void:
 func react_to_container(_event: Dictionary) -> void:
 	pass
 
+func with_looked(object: Dictionary) -> Dictionary:
+	var known: Dictionary = looked.get(object["index"], {})
+	if known.is_empty():
+		return object
+	var shown: Dictionary = object.duplicate()
+	shown["holds"] = known["items"]
+	return shown
+
 func _object(entry: Dictionary) -> Dictionary:
 	var state: Variant = entry.get("state", {})
 	return {

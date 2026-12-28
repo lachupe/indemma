@@ -647,6 +647,21 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
   verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
+- **Modern room view** (the card's gear, off by default; `RoomRows`): the same card with MUME's lines read as syntax, in
+  MUME's order (classic puts whoever fights you first). The name is bold in its side's colour; "is here", "is standing here"
+  and the article go unsaid; then, each where MUME says it, the weapon in brackets, marks such as `glowing`, the mount
+  ("on hungry warg"), the posture, `→` and whom it fights, and MUME's other words dim and unchanged. A line that does not
+  hold the name stays whole. MUME's sentence is the row's tooltip, and holding Keypad 5 shows the classic lines. The word at the
+  row's end is what a command takes ("2.soldier" or a label), left out where the name already says it. Left of the names: `!` for
+  whoever fights you, a red dot for the target, a blue ring for the selection; "↓ 2 attacking you" counts those scrolled
+  out of sight. Neighbours that read alike fold into one row with "×3"; never a player, a fighter, a rider or mount, a keeper, a
+  labelled, selected or targeted one. A click on the fold is a click on its first; a click on the count unfolds. A mount
+  ridden by another has its own row. A press within 0.4 s of another figure sliding under the pointer does nothing
+  (`RoomList.SETTLE_MSEC`). The row under the pointer rims its figure in the world and lights its opponent's row. Things keep
+  MUME's order too, with what a container is known to hold.
+- **MUME's sentence and the fight**: `Room.Chars` can change `fighting` without a new `desc`, so `RoomRows.live_sentence()`
+  puts the sentence's fight clause right before either view shows it.
+- **An exit marked as a death trap** asks before a left click walks it: the second click within 3 s goes (`InfoBar.confirm_way()`).
 - **Room details** (`RoomDetailsWindow`, the card's Details icon): the room's name as its title, then the description,
   the exits, who is here and the features and services, the other short fields in columns, the note and saved
   contents; with the developer switch on, the developer's part under its own fold, open to begin with, "Drawn here"

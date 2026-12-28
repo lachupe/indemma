@@ -69,6 +69,8 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if ports.ui.pickers_open() or ports.ui.profile_open():
 		clear()
 		return
+	if DialogStack.top(viewport.get_tree()) == null and light_row(ports, hud):
+		return
 	if DialogStack.top(viewport.get_tree()) != null or WorldPointer.covered(viewport):
 		clear()
 		return
@@ -90,6 +92,25 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos)
 	_resting.keep()
 	_picked_under_card = under_card
+
+func light_row(ports: Contexts, hud: Hud) -> bool:
+	var id: int = hud.info.hovered_person()
+	if id < 0:
+		return false
+	var context: Dictionary = {"figure": id}
+	var marks: BodyMarks = collect_marks(ports, "mob", context)
+	if marks == null:
+		return false
+	var row_signature: String = "row:%d" % id
+	if _signature != row_signature:
+		restore_meshes()
+		_signature = row_signature
+		_hover_marks = marks
+		marks.set_hover(material)
+	material.set_shader_parameter("rim_color", color_for(ports, hud, "mob", context))
+	_resting.drop()
+	pill.visible = false
+	return true
 
 func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2) -> void:
 	picks += 1
