@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"test": "Identical ordered resources and progress through duplicate requests, failures, retries and reuse."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "kit_load_smoke, prop_prefabs_smoke and focused piece coverage"
 deep_check: "Compare startup and post-Play late reads on matched packs across texture profiles after alpha readiness."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/resource-manifest-1228"
+worktree: "mume3d-resource-manifest-1228"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-resource-manifest-1228", "branch": "perf/resource-manifest-1228", "started": "2026-12-28T01:05:53Z"}
 ---
 
 # PERF.293 — Share model preload requests and track their completion through the global resource manifest
