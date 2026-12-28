@@ -6,10 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "A replay distinguishes observed rooms, fights, spells and coin changes from missing evidence."}
-topic_plan: "FEAT.852"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
+verification: {"scenario": "A replay distinguishes observed rooms, fights, spells and coin changes from missing evidence."}
+topic_plan: "docs/plan/player-statistics.md"
 ---
 
 # FEAT.859 — Explore mapped adventures, combat efficiency and spell uptime
