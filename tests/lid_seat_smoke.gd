@@ -23,6 +23,12 @@ func run() -> void:
 		var board: AABB = roof.fascia.global_transform * roof.fascia.mesh.get_aabb()
 		check(board.position.y <= 4.15 + TOLERANCE and absf(board.end.y - lowest_edge(roof)) < TOLERANCE,
 			"from the lowest wall's top to the eaves: %s" % board)
+	var balcony := house(1.0, [4.15, 4.4, 4.15, 1.0], 0.0, 3)
+	var lid: MapRoof = balcony[0]
+	var view: MapRoomView = balcony[1]
+	check(is_equal_approx(lid.base, 4.4) and lid.fascia != null and is_equal_approx(lid.fascia_bottom, 4.15 - MapRoof.FASCIA_MIN),
+		"A balcony rail leaves the fascia at the lowest supporting wall")
+	check(is_zero_approx(RoomSides.side_top(view, 3, false)), "The ceiling has no skirt over a railing")
 	var flat: MapRoof = full[0]
 	check(flat.fascia == null or not flat.fascia.visible, "and none stands where every wall reaches the eaves")
 	var bare: Array = house(1.0, [0.0, 0.0, 0.0, 0.0], 4.6)
@@ -58,7 +64,7 @@ func way_lid_follows(made: Array) -> void:
 		check(down.visible == inside, "Only the model interior shows the descent")
 	roof.remove_meta("turf_model")
 
-func house(scale: float, walls: Array, ascent: float) -> Array:
+func house(scale: float, walls: Array, ascent: float, railing: int = -1) -> Array:
 	var holder := Node3D.new()
 	root.add_child(holder)
 	var view := MapRoomView.new()
@@ -70,7 +76,7 @@ func house(scale: float, walls: Array, ascent: float) -> Array:
 		var shell := Node3D.new()
 		view.add_child(shell)
 		view.wall_shells.append(shell)
-		view.bake_sides.append({"top": float(walls[side])})
+		view.bake_sides.append({"top": float(walls[side]), "railing": side == railing})
 	if ascent > 0.0:
 		var ground := Node3D.new()
 		ground.name = "Ground"

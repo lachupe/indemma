@@ -533,6 +533,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
+  In a shared cell, `surface.cover.plots` records the crop bounds derived from the room cores. Each entry gives the
+  absolute east and south cell and its left, top, right and bottom offsets in world units from the northwest corner.
+  The ground field and 8f fade to regional growth at the plot edge. The game places planted rows and sheaves inside it.
+  Wild growth still spreads across rooms.
   The road into a town, from 7p's `site_roads`, is worn as the most used (`road_surfaces.used_most()`).
 - **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here, so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
@@ -546,7 +550,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
   (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
   A doorway between two rooms of one frame stands at the height the walk crosses its line, read from the relief in 6w's `land.baked_ground`
-  (`walk_line.crossing()`); on the open land, and where the two reliefs do not meet at the line, it stands on the lowest ground of its side. The wall is laid whole under and over every doorway
+  (`walk_line.crossing()`), a room on a town's stated hillside at the slope's own floor there; on the open land, and where the two reliefs do not meet at the line, it stands on the lowest ground of its side. The wall is laid whole under and over every doorway
   (`side_kits.closed_round()`). A way with no doorway piece stays open.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
   (appendix), then the play zones.

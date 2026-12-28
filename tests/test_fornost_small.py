@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import math
-import struct
 import unittest
 from pathlib import Path
 
@@ -10,20 +9,14 @@ import numpy as np
 
 from bake.sockets import socket_bed, socket_fit
 from tools.house_lab import fornost_small as f
+from tools.house_lab import small_ground, small_ways
 
 ROOT = Path(__file__).resolve().parents[1]
+WORLD = ROOT / "data/world"
 
 
 def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
-    raw = path.read_bytes()
-    size = struct.unpack_from("<I", raw, 12)[0]
-    doc = json.loads(raw[20:20 + size])
-    blob = raw[28 + size:]
-    views = doc["bufferViews"]
-    pos, nor, _, idx = doc["accessors"]
-    verts = np.frombuffer(blob, dtype="<f4", count=pos["count"] * 3, offset=views[0]["byteOffset"]).reshape(-1, 3)
-    normals = np.frombuffer(blob, dtype="<f4", count=nor["count"] * 3, offset=views[1]["byteOffset"]).reshape(-1, 3)
-    indices = np.frombuffer(blob, dtype="<u4", count=idx["count"], offset=views[3]["byteOffset"]).reshape(-1, 3)
+    doc, verts, normals, _, indices = small_ground.read_glb(path.read_bytes())
     return doc, verts, normals, indices
 
 
@@ -48,19 +41,20 @@ class FornostSmallTests(unittest.TestCase):
         for path, limit in zip(paths, f.LIMITS, strict=True):
             doc, verts, normals, indices = geometry(ROOT / path.removeprefix("res://"))
             self.assertEqual(len(doc["meshes"]), 1)
-            self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
+            self.assertEqual([m["name"] for m in doc["materials"]], ["HavensSmall", small_ground.MATERIAL])
             self.assertLessEqual(len(indices), limit)
             self.assertLess(len(indices), previous)
             previous = len(indices)
-            self.assertAlmostEqual(0.0, float(min(verts[:, 1])), places=5)
+            self.assertGreater(float(min(verts[:, 1])), -0.15)
             self.assertLessEqual(max(abs(verts[:, 0])), record["gem"]["size"][0] / 2)
-            self.assertLessEqual(max(abs(verts[:, 2])), record["gem"]["size"][1] / 2)
+            self.assertLessEqual(max(verts[:, 2]), record["gem"]["size"][1] / 2)
+            self.assertLess(-min(verts[:, 2]), f.APPROACH[0][1] + 0.6)
             self.assertTrue(np.all(np.isfinite(verts)))
             points = verts[indices]
             cross = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
             self.assertTrue(np.all(np.einsum("ij,ij->i", cross, normals[indices].sum(axis=1)) > 0.0))
         _, verts, _, _ = geometry(ROOT / record["path"].removeprefix("res://"))
-        np.testing.assert_allclose(np.ptp(verts, axis=0), [record["width"], record["height"], record["depth"]], atol=0.001)
+        np.testing.assert_allclose(np.ptp(verts, axis=0), [record["whole"][axis] for axis in ("width", "height", "depth")], atol=0.001)
 
     def test_world_gate_is_the_existing_double_leaf_way(self):
         gems = f.load(ROOT / "data/overlays/gems_hand.json")["gems"]
@@ -123,6 +117,31 @@ class FornostSmallTests(unittest.TestCase):
             raised = np.all(np.abs(heights - f.GROUND_LIFT) < 0.00001, axis=1)
             self.assertFalse(np.any(at_bed & upward), path)
             self.assertTrue(np.any(raised & upward), path)
+
+    def test_the_paved_road_runs_from_the_real_one_to_the_gate(self):
+        if not (WORLD / "surface.json").is_file():
+            self.skipTest("no baked world")
+        record, land = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.land_around(WORLD, f.GEM)
+        for path, above in zip([record["path"], *record["lod"]], (0.13, 0.15, 0.27), strict=True):
+            _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
+            corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
+            corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.01, axis=1)]
+            spots = small_ways.curved(f.APPROACH, 0.2)
+            for i, share in ((i, share) for i in range(len(spots)) for share in (-0.8, -0.45, 0.0, 0.45, 0.8)):
+                x, z = spots[i][:2] + f.small_approach.side_of(spots, i) * spots[i][2] * share
+                if z < f.BED + 0.1 or z > f.APPROACH[0][1] - 0.4:
+                    continue
+                a, b, c = (corners[:, k, :] for k in range(3))
+                whole = (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2]) - (b[:, 2] - a[:, 2]) * (c[:, 0] - a[:, 0])
+                kept = np.abs(whole) > 1e-9
+                a, b, c, whole = a[kept], b[kept], c[kept], whole[kept]
+                second = ((x - a[:, 0]) * (c[:, 2] - a[:, 2]) - (z - a[:, 2]) * (c[:, 0] - a[:, 0])) / whole
+                third = ((b[:, 0] - a[:, 0]) * (z - a[:, 2]) - (b[:, 2] - a[:, 2]) * (x - a[:, 0])) / whole
+                under = (second >= -1e-6) & (third >= -1e-6) & (second + third <= 1.0 + 1e-6)
+                self.assertTrue(under.any(), (path, x, z, "the road has a hole"))
+                top = (a[:, 1] + second * (b[:, 1] - a[:, 1]) + third * (c[:, 1] - a[:, 1]))[under].max()
+                self.assertGreater(top, land(x, z), (path, x, z, "the road lies under the land"))
+                self.assertLess(top, land(x, z) + above, (path, x, z, "the road floats"))
 
     def test_ring_leaves_the_stated_cliff_unwalled(self):
         course, = f.ring_course.read(str(f.LAYOUT_FILE.parent))[f.SPACE]

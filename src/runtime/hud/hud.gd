@@ -398,6 +398,9 @@ func _ready() -> void:
 	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
 	add_overlay(info.details_host)
+	laid_out.connect(func() -> void:
+		if info.details.visible:
+			info.details.place_beside(info.get_global_rect()))
 	add_overlay(HoverCard.new())
 
 func build_pregame_bar() -> void:
@@ -659,6 +662,9 @@ func strip_reserve() -> float:
 
 func right_edge(size: Vector2) -> float:
 	return size.x - EDGE_PAD - strip_reserve()
+
+func window_right() -> float:
+	return right_edge(screen) if strip_reserve() > 0.0 else screen.x
 
 func refresh_console() -> void:
 	if console == null:

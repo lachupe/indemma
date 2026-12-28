@@ -3,6 +3,8 @@ extends RefCounted
 const THICKET_FILE := "Thicket_Forest_Edge_Dense.glb"
 const THICKET_OPEN_FILE := "Thicket_Forest_Edge_Open.glb"
 const DARK_THICKET_FILE := "Forest_Edge_Thicket_Dark.glb"
+const THORN_WALL_FILE := "Barrier_Thorn_Hedge.glb"
+const DENSE_FILES: Array[String] = [THICKET_FILE, DARK_THICKET_FILE, THORN_WALL_FILE]
 const DOUBLE_FILE := "Rustic_Bush_Double.glb"
 const CORE_RECESS := Vector3(0.82, 0.94, 0.82)
 const INNER_DEPTH := Vector2(0.76, 0.90)
@@ -211,7 +213,7 @@ class Branches:
 			start = end
 
 static func levels(basename: String, data: Array, box: AABB, dry: bool) -> Dictionary[String, Array]:
-	var dense := basename == THICKET_FILE or basename == DARK_THICKET_FILE
+	var dense := basename in DENSE_FILES
 	var airy := basename == THICKET_OPEN_FILE
 	var double_lobes := basename == DOUBLE_FILE
 	var near := Sprays.new()

@@ -30,12 +30,13 @@ static func inside_block(panel: Control, corner: Vector2, extent: Vector2) -> Ve
 	var board: Hud = WindowPlace.hud_of(panel)
 	if board == null or board.screen == Vector2.ZERO:
 		return inside(panel, corner, extent)
-	var at: Vector2 = inside_bounds(Rect2(Vector2.ZERO, board.screen), corner, extent)
+	var at: Vector2 = inside_bounds(Rect2(0.0, 0.0, board.window_right(), board.screen.y), corner, extent)
 	at.x = maxf(at.x, ceilf(board.block_left(at.y, at.y + extent.y)))
 	return at
 
 static func inside_bounds(bounds: Rect2, corner: Vector2, extent: Vector2) -> Vector2:
-	return corner.clamp(bounds.position, (bounds.end - extent).max(bounds.position)).round()
+	var least: Vector2 = bounds.position.ceil()
+	return corner.round().clamp(least, (bounds.end - extent).floor().max(least))
 
 static func adopt(panel: Control, replace: Callable) -> void:
 	panel.set_meta(REPLACE, replace)
@@ -158,11 +159,12 @@ static func bounds_of(panel: Control) -> Rect2:
 
 static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
-		var left: float = minf(board.window_left(), board.screen.x)
+		var right: float = floorf(board.window_right())
+		var left: float = minf(ceilf(board.window_left()), right)
 		var bottom: float = board.screen.y
 		if above_bars:
 			bottom = clampf(board.window_floor(), 0.0, board.screen.y)
-		return Rect2(left, 0.0, board.screen.x - left, bottom)
+		return Rect2(left, 0.0, right - left, bottom)
 	return fallback
 
 static func dialog_rect(board: Hud, key: String, placed: Rect2, fallback: Rect2) -> Rect2:
@@ -170,8 +172,7 @@ static func dialog_rect(board: Hud, key: String, placed: Rect2, fallback: Rect2)
 		return placed
 	var bounds: Rect2 = bounds_in(board, fallback)
 	var kept_rect: Rect2 = board.window_rects[key]
-	var corner: Vector2 = kept_rect.position.clamp(bounds.position, (bounds.end - placed.size).max(bounds.position))
-	return Rect2(corner.round(), placed.size)
+	return Rect2(inside_bounds(bounds, kept_rect.position, placed.size), placed.size)
 
 static func watch_dialog(window: Window, board: Hud, key: String, placed_at: Vector2i) -> void:
 	if board == null or key.is_empty():

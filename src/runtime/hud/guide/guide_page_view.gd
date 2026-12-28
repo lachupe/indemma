@@ -89,6 +89,7 @@ var picture := TextureRect.new()
 var frame := Panel.new()
 var body := Control.new()
 var words := VBoxContainer.new()
+var words_scroll := ScrollContainer.new()
 var footer: Label
 var row := HBoxContainer.new()
 var setting_box := HBoxContainer.new()
@@ -138,7 +139,9 @@ func _init() -> void:
 	previews.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_child(previews)
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(words)
+	words_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	words_scroll.add_child(words)
+	content.add_child(words_scroll)
 	footer = _label("", WORDS_FONT, LogoScreen.TEXT_COLOUR)
 	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	footer.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -263,7 +266,7 @@ func _fill_words(parts: Variant) -> void:
 		said.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		words.add_child(said)
-	words.visible = words.get_child_count() > 0
+	words_scroll.visible = words.get_child_count() > 0
 
 
 func _fill_previews(live: bool) -> void:
@@ -387,13 +390,13 @@ func _layout() -> void:
 	if _question:
 		_layout_question(area, place, k)
 	elif preview_setting != null:
-		words.visible = false
+		words_scroll.visible = false
 		_layout_previews(area, place, k)
 	elif picture.visible and body.get_child_count() > 0:
-		words.visible = false
+		words_scroll.visible = false
 		_layout_picture_and_body(area, place)
 	else:
-		words.visible = false
+		words_scroll.visible = false
 		var wide: float = minf(area.size.x, area.size.y * PICTURE_ASPECT)
 		var sheet := Rect2(area.position.x + (area.size.x - wide) / 2.0, area.position.y, wide, area.size.y)
 		place.call(picture, sheet)
@@ -426,10 +429,9 @@ func _layout_question(area: Rect2, place: Callable, k: float) -> void:
 	for label: Node in words.get_children():
 		var size_now: float = WORDS_HEADING if (label as Label).has_meta(&"heading") else WORDS_SIZE
 		(label as Label).add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
-		(label as Label).custom_minimum_size.x = roundf(words_w * k)
-	words.size = Vector2.ZERO
-	place.call(words, Rect2(left, area.position.y, words_w, area.size.y))
-	words.visible = words.get_child_count() > 0
+		(label as Label).custom_minimum_size.x = roundf((words_w - 16.0) * k)
+	place.call(words_scroll, Rect2(left, area.position.y, words_w, area.size.y))
+	words_scroll.visible = words.get_child_count() > 0
 
 
 func _layout_body(k: float) -> void:

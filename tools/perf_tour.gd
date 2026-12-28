@@ -110,6 +110,10 @@ func run() -> void:
 		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
 		quit(1)
 		return
+	if HeadlessWorld.flag("save-warmup"):
+		while warmup.keeps_compiled():
+			await process_frame
+		print("TOUR_CACHE %s closed" % label)
 	quit(0)
 
 func fail_tour(reason: String) -> void:
@@ -488,6 +492,8 @@ func merge_total(leg: Dictionary) -> void:
 		owners[owner] = float(owners.get(owner, 0.0)) + float(leg["owners"][owner])
 
 func print_leg(name: String, start: String, s: Dictionary) -> void:
+	if app.texture_stream.attached:
+		print("GRAPHICS_BYTES %s leg=%s %s" % [label, name, JSON.stringify(app.texture_stream.memory.snapshot())])
 	print("STANDINS %s leg=%s %s" % [label, name, " ".join(PackedStringArray(KitLoad.stood_in(15)))])
 	var shared: FrameBudget = FrameBudget.shared()
 	if shared != null:

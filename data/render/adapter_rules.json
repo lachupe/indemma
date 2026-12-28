@@ -83,6 +83,42 @@
       "why": "an older graphics card"
     },
     {
+      "id": "small-heap",
+      "tier": "careful",
+      "kind": "discrete",
+      "vram_below_mb": 3072,
+      "preset": "minimum",
+      "renderer": "mobile",
+      "why": "less than 3 GiB of dedicated graphics memory"
+    },
+    {
+      "id": "limited-host",
+      "tier": "careful",
+      "ram_below_mb": 12000,
+      "vram_below_mb": 4608,
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "limited graphics memory alongside less than 12 GB of RAM"
+    },
+    {
+      "id": "few-threads",
+      "tier": "careful",
+      "threads_below": 5,
+      "vram_below_mb": 4608,
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "limited graphics memory and at most four logical processors"
+    },
+    {
+      "id": "compact-discrete",
+      "tier": "careful",
+      "kind": "discrete",
+      "vram_below_mb": 4608,
+      "preset": "balanced",
+      "renderer": "mobile",
+      "why": "a discrete card with around 4 GiB of graphics memory"
+    },
+    {
       "id": "nvidia-rtx-upper",
       "tier": "strong",
       "adapter": ["rtx 2060", "rtx 2070", "rtx 2080", "rtx 3060", "rtx 3070", "rtx 3080", "rtx 3090", "rtx 4060", "rtx 4070", "rtx 4080", "rtx 4090", "rtx 5060", "rtx 5070", "rtx 5080", "rtx 5090"],

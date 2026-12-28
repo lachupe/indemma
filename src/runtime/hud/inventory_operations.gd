@@ -19,6 +19,16 @@ var last_lines: Array = []
 var steps_total: int = 0
 var steps_done: int = 0
 
+func track_read(text: String, now: int) -> void:
+	active = true
+	command = text
+	bridge_id = ""
+	steps_total = 1
+	steps_done = 0
+	last_command = ""
+	last_lines.clear()
+	deadline = now + TIMEOUT_MS
+
 func start(steps: Array, now: int) -> bool:
 	if active or steps.is_empty():
 		return false
