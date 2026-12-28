@@ -453,7 +453,7 @@ def rubble(mesh, rng, spec):
         lean = np.array([[math.cos(tip), -math.sin(tip), 0.0], [math.sin(tip), math.cos(tip), 0.0], [0.0, 0.0, 1.0]])
         corners = np.array([(x, y, z) for y in (-0.5, 0.5) for x, z in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))]) * size @ (spin @ lean).T
         corners[:, 1] -= corners[:, 1].min()
-        x0, x1, z0, z1 = spec["box"]
+        x0, x1, z0, z1 = spec["boxes"][i % len(spec["boxes"])]
         spot = np.array([rng.uniform(x0, x1), 0.0, rng.uniform(z0, z1)])
         mesh.solid(corners + spot, slate_grey(rng), "body", CORE if i < spec["stones"] // 4 else MIDDLE if i % 2 else FINE)
 
