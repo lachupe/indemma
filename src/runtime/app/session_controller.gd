@@ -12,6 +12,7 @@ signal held_connect_cancelled
 var ports: Contexts
 var step_cautions: StepCautions
 var map_match: MapMatch
+var changed_rooms: ChangedRooms = null
 var readers: SessionReaders
 var console: ConsolePanel
 var hud: Hud
@@ -56,6 +57,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	ports = session_ports
 	step_cautions = StepCautions.new(session_ports)
 	readers = session_readers
+	changed_rooms = readers.make_changed_rooms()
 	auto_commands.clock = func() -> int: return readers.clock.msec()
 	skills = readers.skills
 	quiet = readers.quiet
@@ -144,6 +146,10 @@ func setup_link() -> void:
 	occupants.bind(room_chars)
 	occupants.races.persist = ports.persist()
 	occupants.races.load_file()
+	occupants.looks.persist = ports.persist()
+	occupants.looks.load_file()
+	hud.group.looks = occupants.looks
+	occupants.looks.changed.connect(func(_key: String) -> void: hud.group.refresh())
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
@@ -155,6 +161,10 @@ func setup_link() -> void:
 	unknown_rooms.load_file()
 	ports.ui.add_node(unknown_rooms)
 	map_match.unknown_rooms = unknown_rooms
+	changed_rooms.persist = ports.persist()
+	changed_rooms.load_file()
+	ports.ui.add_node(changed_rooms)
+	changed_rooms.listen(ports.session.link_now(), func() -> MapCatalogue: return null if ports.map.loading() else ports.map.catalogue())
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)
@@ -562,6 +572,8 @@ func setup_group_window() -> void:
 	group_window.frames_shown = func() -> bool: return hud.group_shown
 	group_window.set_frames_shown = hud.set_group_shown
 	group_window.put_cards_back = hud.group.put_back
+	group_window.greeting = own_greeting
+	group_window.introduce = introduce_myself
 	hud.mount(group_window, Hud.Mount.OVERLAY, group_window.close)
 	hud.laid_out.connect(func() -> void:
 		if group_window.visible:
@@ -901,6 +913,15 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	if commands != null:
 		commands.note_candidate(LastTeller.teller(speaker), LastTeller.Tier.SEEN)
 	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
+	occupants.looks.hear(LastTeller.teller(speaker), TypedRead.text(fields, "text"))
+
+func own_greeting() -> String:
+	return occupants.looks.greeting(occupants.looks.avatars.avatar_for(ports.session.profile())) if group.has_players() else ""
+
+func introduce_myself() -> void:
+	var words: String = own_greeting()
+	if not words.is_empty():
+		sink.send("gtell " + words)
 
 func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
 	if named.is_empty():

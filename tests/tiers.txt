@@ -913,6 +913,7 @@ land_array_mips_smoke fast
 land_band_smoke fast
 ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 knob_seat_smoke map
+knob_way_smoke map timeout=900
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
@@ -958,6 +959,7 @@ first_view_trace_smoke fast
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
+texture_stream_smoke fast
 log_blank_lines_smoke fast own
 tell_echo_smoke fast
 posture_controls_smoke fast
@@ -975,3 +977,8 @@ way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast
 place_card_smoke fast
+platform_oak_smoke fast
+room_rows_smoke fast
+dossier_hidden_ways_smoke map
+player_looks_smoke fast
+changed_rooms_smoke fast

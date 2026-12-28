@@ -552,7 +552,7 @@ def main(argv=None):
     ap.add_argument('--keys', help='prepare: only the keys listed in this file')
     ap.add_argument('--redo', action='store_true', help='prepare: also the records with a stored write-up')
     ap.add_argument('--map', default=store_paths.map_path(), help='the MMapper export: where mobs are met (room contents)')
-    ap.add_argument('--model', default='claude-opus-5-5')
+    ap.add_argument('--model', default='claude-opus-5-6')
     ap.add_argument('--effort', default='medium')
     ap.add_argument('--paintings', action='store_true', help="prepare, mobs: attach the zone's painting itself (an image) as well as its words")
     a = ap.parse_args(argv)

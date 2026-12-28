@@ -14,7 +14,7 @@
     "space:shepherdess-home": {"shape": "gentle", "wears": {"": "weathered_shingle"}},
     "space:the-coastal-path": {"ornament_of": "space:the-grey-havens", "keep": ["mume:1130727", "mume:1400501"]},
     "space:tower-overlooking-the-plains": {"ornament_of": "space:the-grey-havens"},
-    "space:elven-village-2": {"shape": "gentle", "wears": {"": "weathered_shingle"}},
+    "space:elven-village-2": {"shape": "gentle", "wears": {"": "weathered_shingle"}, "dress": {"root": 0.32, "verge_seat": 0.0}},
     "space:the-grey-havens": {
       "clear_ceilings": ["mm:1704"],
       "ornament": {

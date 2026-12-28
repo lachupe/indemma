@@ -17,7 +17,7 @@ export const meta = {
 //   batches  [[name, rooms], ...] in the order to read them (every area's outdoor batches before any indoor one)
 //   date     today's date, YYYY-MM-DD (a script cannot ask the clock)
 //   model    the reader's tier for agent(): 'sonnet' (the pilot's recommendation)
-//   modelId  what the readers write as reader.model, e.g. 'claude-sonnet-5-5'
+//   modelId  what the readers write as reader.model, e.g. 'claude-sonnet-5-6'
 //   effort   optional reasoning effort for the readers ('low' ... 'high'); unset inherits the session's
 //   width    optional: how many readers at once (unset: the harness's own cap)
 //   partsOver  optional: a batch of more rooms than this is written in parts of about 40 (default 45; an
@@ -26,7 +26,7 @@ export const meta = {
 const dir = args.dir
 const batches = args.batches || []
 const model = args.model || 'sonnet'
-const modelId = args.modelId || 'claude-sonnet-5-5'
+const modelId = args.modelId || 'claude-sonnet-5-6'
 const partsOver = args.partsOver || 45
 
 function readerPrompt(name, rooms) {

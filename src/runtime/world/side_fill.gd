@@ -43,6 +43,7 @@ var _dial: Dictionary = {}
 var _looks: Dictionary = {}
 var _leans: Dictionary = {}
 var _task: int = -1
+var _wave_needs: Dictionary[String, bool] = {}
 var _to_learn: PackedStringArray = PackedStringArray()
 var _to_make: Array[Callable] = []
 
@@ -140,7 +141,7 @@ func begin_wave() -> void:
 	_decoded.resize(_wave.size())
 	_made.resize(_wave.size())
 	stage = NAMING
-	_task = FanOut.start(_name_one, _wave.size(), "SideFill.name")
+	_task = Workers.start_fan_out(_name_one, _wave.size(), "SideFill.name")
 
 func _sort_tiles() -> void:
 	var frame: int = _aim_frame
@@ -178,11 +179,12 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	FanOut.wait(_task)
 	_task = -1
 	if stage == NAMING:
-		var wanted: Dictionary[String, bool] = {}
+		_wave_needs.clear()
 		for decoded: Dictionary in _decoded:
 			for fact: String in decoded.get("needs", PackedStringArray()) as PackedStringArray:
-				wanted[fact] = true
-		_to_learn = PackedStringArray(wanted.keys())
+				_wave_needs[fact] = true
+		_to_learn = PackedStringArray(_wave_needs.keys())
+		_facts_gen = draw.facts_gen
 		stage = LEARNING
 		return false
 	for at: int in _wave.size():
@@ -240,9 +242,15 @@ func learn_some(draw: SideDraw, until: int) -> void:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
 	_facts = draw.shared_facts()
-	_facts_gen = draw.facts_gen
+	if _facts_gen != draw.facts_gen:
+		_facts_gen = draw.facts_gen
+		for fact: String in _wave_needs:
+			if not _facts.has(fact):
+				_to_learn.append(fact)
+		if not _to_learn.is_empty():
+			return
 	stage = POSING
-	_task = FanOut.start(_pose_one, _wave.size(), "SideFill.pose")
+	_task = Workers.start_fan_out(_pose_one, _wave.size(), "SideFill.pose")
 
 func fill_now(draw: SideDraw) -> void:
 	while filling():
@@ -253,6 +261,7 @@ func reset(keep_posed: bool = false) -> void:
 		FanOut.wait(_task)
 	_task = -1
 	stage = IDLE
+	_wave_needs.clear()
 	_to_learn.clear()
 	_to_make.clear()
 	if not keep_posed:
@@ -274,6 +283,12 @@ func reset(keep_posed: bool = false) -> void:
 	first_wave_ms = -1
 	waves = 0
 
+static func tree_for(looks: Dictionary, conifers: Dictionary[int, String], edge: int, slot: int, pick: int) -> String:
+	var kind := SideDraw.TREES[slot % SideDraw.TREES.size()]
+	if conifers.has(edge) and kind.begins_with("tree_pine"):
+		return conifers[edge]
+	return NatureKit.trial_swap(looks, kind, pick)
+
 func _name_one(at: int) -> void:
 	var decoded: Dictionary = SideChunks.decode(chunks.blob(_keys[_wave[at]]))
 	if decoded.is_empty():
@@ -290,6 +305,7 @@ func _name_one(at: int) -> void:
 	decoded["regions"] = regions
 	decoded["tints"] = _leans.get("tints", {})
 	var rows: PackedByteArray = decoded["rows"]
+	var conifers: Dictionary[int, String] = _leans["conifers"]
 	var drawn := PackedStringArray()
 	var needs: Dictionary[String, bool] = {}
 	for n: int in int(decoded["count"]):
@@ -297,12 +313,13 @@ func _name_one(at: int) -> void:
 		var mesh_name: String = names[int(row["mesh"])]
 		var flags: int = row["flags"]
 		if flags & SideChunks.TREE_ROW:
-			var tree: String = NatureKit.trial_swap(_looks, SideDraw.TREES[int(row["tree"]) % SideDraw.TREES.size()], int(row["pick"]))
+			var edge: int = row["edge"]
+			var tree := tree_for(_looks, conifers, game_edges[edge], int(row["tree"]), int(row["pick"]))
 			drawn.append(tree)
 			needs[SideDraw.FACT_TREE + tree] = true
 			needs[tree] = true
 			continue
-		var name: String = SideDraw.drawn_of(mesh_name, int(row["pick"]))
+		var name: String = SideDraw.drawn_of(mesh_name, int(row["pick"]), float(row["w"]))
 		drawn.append(name)
 		needs[name] = true
 	decoded["game_edges"] = game_edges

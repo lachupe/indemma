@@ -336,10 +336,16 @@ func play() -> bool:
 	if checking:
 		return false
 	OS.unset_environment(RESTARTED_ENV)
+	OS.unset_environment(LauncherGraphics.PREVIEW_ENV)
+	OS.unset_environment(LauncherGraphics.AUTO_SKIP)
 	if graphics != null:
 		var unwritten: PackedStringArray = graphics.apply()
+		if not graphics.skipped().is_empty():
+			OS.set_environment(LauncherGraphics.AUTO_SKIP, graphics.skipped())
 		if not unwritten.is_empty():
 			installer.said.append("graphics settings not written: " + ", ".join(unwritten))
+		elif not graphics.first_auto.is_empty():
+			OS.set_environment(LauncherGraphics.PREVIEW_ENV, graphics.first_auto)
 	var command: PackedStringArray = game_command()
 	if profile_gpu and not command.is_empty():
 		command.append_array(["--gpu-profile", "--", "--gpu-telemetry"])

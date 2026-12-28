@@ -17,7 +17,7 @@ static func resolve(path: String, preview: bool = false) -> String:
 	if tiers.has(path):
 		return character(path, tiers[path], preview)
 	# A player-race body is never drawn below its 1024 px Low tier (FEAT.102), whatever the Model textures row says.
-	if preview or path.contains("/players/") or GraphicsSettings.live_model_textures() != "low":
+	if preview or path.contains("/players/") or GraphicsSettings.live_model_textures() not in ["low", "minimum"]:
 		return path
 	var low: String = str((INDEX.data as Dictionary).get(path, ""))
 	return low if not low.is_empty() and ResourceLoader.exists(low) else path

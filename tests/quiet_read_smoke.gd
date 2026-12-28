@@ -68,6 +68,7 @@ func next_turn() -> void:
 
 func run() -> void:
 	dispatch_results()
+	dialog_reads()
 	build()
 	the_quiet_command()
 	closed_window()
@@ -84,6 +85,45 @@ func run() -> void:
 	if not failed:
 		print("PASS: the client's own reads go as MMapper.Input.Quiet, one at a time, never again by themselves, a refusal or a failure said in Info; prac and the level request go through it")
 	end_test(1 if failed else 0)
+
+func dialog_reads() -> void:
+	var reader := QuietRead.new()
+	var at: Array[float] = [100.0]
+	var sent: Array[Dictionary] = []
+	var finished: Array[Dictionary] = []
+	reader.clock = func() -> float: return at[0]
+	reader.send_package = func(_package: String, payload: Dictionary) -> void: sent.append(payload)
+	reader.ended.connect(func(value: Dictionary) -> void: finished.append(value))
+	reader.playing = true
+	reader.quiet = 4
+	reader.ask_dialog("show 2", Callable())
+	check(sent.size() == 1 and not sent.back().has("bracket"), "an older connection sees an ordinary shop read")
+	reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": reader.out.id, "text": "show 2", "status": "done"})
+	reader.quiet = 5
+	for text: String in ["show 2", "examine inventory.2.pouch", "stat", "score", "prac"]:
+		at[0] += 6.0
+		reader.ask_dialog(text, Callable())
+		var payload: Dictionary = sent.back()
+		check(payload.text == text and payload.get("bracket") == true, "dialog read asks for boundaries: " + text)
+		reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": payload.id, "text": text, "processed": true,
+			"status": "done", "complete": false})
+		check(reader.settled() and finished.back().status == "failed", "processed but incomplete ends without success")
+		reader.ask_dialog("show 3", Callable())
+		check(not sent.back().has("bracket"), "two more markers cannot fit the instant read budget")
+		reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": reader.out.id, "text": "show 3", "status": "done"})
+	at[0] += 6.0
+	reader.ask("stat", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET)
+	check(not sent.back().has("bracket"), "a background stat still uses one command")
+	reader.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": reader.out.id, "text": "stat", "status": "done"})
+	at[0] += 6.0
+	check(reader.ask_container("examine corpse", Callable(), reader, false), "one immediate container request")
+	var count: int = sent.size()
+	check(sent.back().get("container") == true and sent.back().get("auto") == true, "container asks for typed proof")
+	check(not reader.ask_container("examine bag", Callable(), reader, true), "a second selector never waits in a queue")
+	at[0] += QuietRead.CONTAINER_ANSWER_SECONDS
+	reader.tick()
+	check(finished.back().status == "failed" and reader.out.is_empty() and sent.size() == count, "lost closing marker times out once")
+	reader.free()
 
 func dispatch_results() -> void:
 	var first := QuietRead.new()

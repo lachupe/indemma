@@ -13,6 +13,7 @@ const MOUTH_FRAMES: String = "res://data/props/mouth_frames.json"
 const FREE_MOUTHS: String = "res://data/props/free_mouths.json"
 ## How far before the inset's front (toward the room) a frame model's front stands: a hair proud of the face the bake cut.
 const FRAME_FRONT: float = -0.1
+const FRAME_OPENING: StringName = &"frame_opening"
 ## The deepest the opening's dark stands behind the inset's front: the bare opening's (PortalIcon.INSET_DARK), before the back of the
 ## bake's pocket, which ends just behind that plate (bake/planes/mouth_land.py POCKET_DEPTH, 0.65 behind the seat: the hill behind the plate is
 ## whole, MAPEDIT.887, FIX.531; 112998 S: a dark panel past the pocket's back went behind its wall, and the wall showed through).
@@ -162,6 +163,7 @@ static func build(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 	if not bool(row.get("hollow", false)):      # a model whose hollow is black itself needs no panel (the panel stood grey in it)
 		dark(icon, wide * 0.5, spring, at, tone, DARK_MARGIN, clear * 0.5)
 	icon.set_meta("frame_model", id)
+	icon.set_meta(FRAME_OPENING, Vector2(wide, high))
 	return true
 
 ## A frame's key: drawn in the model's own painted colours, untinted (a hand's own model, CaveMouth.knob_frame(): MAPEDIT.1049's dark rock).
