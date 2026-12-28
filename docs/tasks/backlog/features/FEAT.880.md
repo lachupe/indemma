@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "finds_share_smoke, guide_smoke, look_exchange_smoke: pending"}
+topic_plan: "self"
+fast_check: "finds_share_smoke"
+deep_check: "guide_smoke, client_effects_smoke and pictures of the page"
 ---
 
 # FEAT.880 — Consent split into three choices (what I discover, tickets, avatar) on a shorter, clearer page
