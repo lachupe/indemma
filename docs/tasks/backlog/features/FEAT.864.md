@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Disk clean-up"
 verification: {"scenario": "Idle landed worktrees go with their branch after a landing; those holding work stay and are named"}
 topic_plan: "self"
 fast_check: "python3 -B -m unittest tests.test_worktree_sweep"
 deep_check: "python3 -B -m unittest tests.test_landing"
+implementers: ["913429f4-8c7f-5fc5-b6a2-ca3812b8bd54", "Disk clean-up"]
+stage: "in-progress"
+branch: "feat/worktree-cleanup-1228"
+worktree: "mume3d-worktree-cleanup-1228"
+assignment: {"session": "913429f4-8c7f-5fc5-b6a2-ca3812b8bd54", "name": "Disk clean-up", "machine": "archalpha", "worktree": "mume3d-worktree-cleanup-1228", "branch": "feat/worktree-cleanup-1228", "started": "2026-12-28T10:57:57Z"}
 ---
 
 # FEAT.864 — Landings clear the worktrees whose work is on main
