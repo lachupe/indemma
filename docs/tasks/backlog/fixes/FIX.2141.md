@@ -12,28 +12,25 @@ verification: {}
 # FIX.2141 — Urgent pool work can wait until a background group ends
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+An urgent task handed to Godot's WorkerThreadPool right after a background group often does not start until that group ends, although threads are free. PERF.228 made background groups low priority so that the draw passes them; this shows it does not always pass.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is named: the engine's waking of threads, or our use of it.
+- The probe shows 0 stuck rounds, or the ticket says why that cannot be reached and what it costs in play.
+- fan_out_smoke no longer goes red by chance; its check keeps its meaning.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+fan_out_smoke, and the probe below in several runs on a loaded machine.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-28, rented machine, 32 threads, 22 low (ratio 0.7), other runs beside it. One round: a held group of 64 items, then one urgent task; stuck means not done after 1.5 s with the group still held.
+Run a: group posted directly 19 of 38 stuck, through FanOut.start() of FIX.2129 21 of 38. Run b: 20 of 26 and 20 of 25. So FIX.2129 neither causes nor worsens it. Rounds that passed took at most 6 ms.
+The group posted directly is what FanOut.start() does on main today. In a gate fan_out_smoke went red once for it (20 s wait, line 33, storage/bugfixing-ten-1227/gate-bake.log), and passed in the gate before with the same code.
+Unknown: how often it happens in the game, where groups end by themselves, so the cost is a delay up to the group's length. Not looked into yet: whether the pool misses a wake-up (inferred, no engine code read).
+Probe and logs: storage/bugfixing-ten-1227/2141-race/.
 
 ## Handoff / resume
 

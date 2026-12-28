@@ -48,7 +48,7 @@ Reviews and logs: storage/bugfixing-ten-1227/review-2129.md and 2129/.
 Updated: 2026-12-28 CET
 Commit: branch fix/bugfixing-ten-bake-1228
 Implemented: is_instance_valid() in place of == null on pool threads (tile_store.gd, room_fill.gd, room_sink.gd); FanOut.start() holds back all but a label's first group
-Validation: Engine probe, 8 threads, two runs: == null crashed with the ticket's C++ trace, is_instance_valid() survived 20000 rounds. The crash itself was not reproduced in the game. fan_out_smoke green. Logs: storage/bugfixing-ten-1227/.
+Validation: Engine probe, 8 threads, two runs: == null crashed with the ticket's C++ trace, is_instance_valid() survived 20000 rounds. The crash itself was not reproduced in the game. fan_out_smoke: green in one gate, red once in the next with the same code; that fault is older than this change (FIX.2141, old and new code stuck alike). Logs: storage/bugfixing-ten-1227/.
 Next action: land
 Blockers / unverified: tile_store.gd section(): `% 3` on a count stays the same kind of operator in a release build. Needs a bake (steps 8f, 8g, 8t).
 
