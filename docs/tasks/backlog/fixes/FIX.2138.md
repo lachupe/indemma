@@ -12,17 +12,17 @@ verification: {}
 # FIX.2138 — Frost lies as pale translucent discs cut by the ground's facets
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen on 27 and 28 Dec 2026 while working on FIX.2042, not reported by a player.
+Outcome: ground whose words name frost or rime looks frosted, without flat blobs.
+Cause: the frost cover family (src/runtime/world/place_cover.gd) lays translucent discs 2.2 to 4.2 units across; the ground's facets cut them along hard edges. Plain at 7556 (Barren Plain, white blobs on sand), slight at 119235 and 119244.
+Suggestion: a scatter of small cool flecks seated on the ground, with the scatter PlaceCover already has.
+Constraints: it changes every frost cover in the game, so the user sees before and after pictures before it lands. FIX.2042 took the cover off 16 cave rooms whose floor already is ice.
+Pictures of today: storage/topics/bugfixing-1224b/seen-2042/frost-today.png
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 7556, 119235 and 119244 show frost with no disc and no hard cut edge, by day and by lamp light.
+- Frame time and draw calls do not rise in a view full of frost.
 
 ## Validation
 
