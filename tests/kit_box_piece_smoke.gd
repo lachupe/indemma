@@ -79,6 +79,8 @@ func neighbouring_pieces_of_a_box_leave_no_gap() -> void:
 			var bounds := box.get_aabb()
 			check(absf(bounds.size.x - size.x) < 0.05 and absf(bounds.size.y - size.y) < 0.05,
 				"A box of %s keeps its length and height %s, drawn %s" % [path.get_file(), size, bounds.size])
+			check(absf(bounds.position.z + bounds.end.z) < 0.05,
+				"A box of %s stands on both sides of its line, drawn %s" % [path.get_file(), bounds])
 			var faces := box.get_faces()
 			var open := PackedStringArray()
 			for row: int in HEIGHT_ROWS:

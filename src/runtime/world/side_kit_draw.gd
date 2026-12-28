@@ -128,7 +128,9 @@ static func cut_box(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh
 	var plain: Dictionary = facts.duplicate()
 	plain.erase("box")
 	plain.erase("cut")
-	var module: Mesh = ended_square(make_mesh(mesh_name, plain))
+	var module: Mesh = make_mesh(mesh_name, plain)
+	if module != null and (not plain.has("look") or WallPieces.is_model(module)):
+		module = ended_square(module)
 	if module == null:
 		return null
 	var depth: float = minf(size.z, module.get_aabb().size.z)
@@ -136,8 +138,6 @@ static func cut_box(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh
 	return ModelMeshes.named_as(module, made) if made != null else null
 
 static func ended_square(module: Mesh) -> Mesh:
-	if module == null:
-		return null
 	var box := module.get_aabb()
 	var core := WayObject.cut_to_window(module, Vector2(box.size.x - MODULE_END * 2.0, box.size.y), Vector2(box.position.z, box.end.z), 0.0, 1, true)
 	return ModelMeshes.named_as(module, core) if core != null else null
