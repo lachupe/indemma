@@ -157,3 +157,7 @@ West: stair 5425 to 5424 goes through an open wall, good. East (secret, 5424 up)
 ## Note 2026-12-28
 
 The boulder in front of the secret door was its leaf: the name stonestair was read as rock. Fixed on fix/slab-and-stairdoor-1228 @ b9995f74a5: a stone leaf like stonedoor. gate PASSED b9995f74a5 (fix-slab-and-stairdoor-1228-1228-114653-2602470); handed over for the 13:00 bake 12-28. NOT seen yet: after the bake take 5424 east unfound and found. The same leaf at 5426 west leaves two black corners beside its round top in a square opening; check 5424 for it.
+
+## Note 2026-12-28
+
+In bake nb5-1228. LEFT after it lands: pictures of 5424 on the rented machine, unfound and found: '#discovery unfound|found' with '#view a:5424:eyes:90', '#view b:5424:orbit:0:0.7:26', '#view c:5425:orbit:0:0.7:26'. Pass: no boulder beside or over the frame, a stone leaf once found, a plain wall before. Known risk: black corners beside the round-topped leaf in a square opening, as at 5426 west today. Shot script to copy: arch storage/slabdoor-1228/shots.sh. The user's words 12-28: 'Fix both. Give the slab rock texture and clear the boulders from the secret door'. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
