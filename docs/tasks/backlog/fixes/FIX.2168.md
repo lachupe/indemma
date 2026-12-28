@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Measured 2026-12-28
+
+Final version of PERF.278 (f58c89ab81) on Full, arch at load 12-14 with about 15 GB of swap in use: frames 6396, 6399 and 6483 took 279, 442 and 274 ms, of which textures 251, 412 and 251 ms, waiting on the disk (folio_wait_bit_common) 233, 393 and 243 ms. On c920f1f81c the longest swap took 5 ms. Likely, not proven: TextureStream keeps the sharp pictures in main memory for the whole session, the system swaps them out, and ImageTexture.set_image reads them back on the main thread. Idea: a worker touches the picture's data before the swap is queued. The shader warm-up waited 350 ms the same way, so part of it is the machine, not this code. Log: <storage>/topics/room-data-1227/look-278/numbers-land-full/render/godot.log
