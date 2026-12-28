@@ -14,6 +14,8 @@ const OFFSET := Vector2(14.0, 18.0)
 const SLACK: float = 6.0
 const WIDTH: float = 280.0
 const ENGINE_POINTER_DEVICE: int = -2
+const DOORWAY_HALF: float = 2.5
+const SIGHT_STEP: float = 0.25
 
 var panel: PanelContainer
 var label: Label
@@ -81,7 +83,7 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 		for id: String in views:
 			if catalogue.mapped(id):
 				named[id] = views[id]
-	var found: Dictionary = pick(camera, named, mouse, extras)
+	var found: Dictionary = pick(camera, named, mouse, extras, catalogue)
 	if found.is_empty():
 		panel.visible = false
 		return
@@ -97,13 +99,12 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 		at.y = mouse.y - size.y - OFFSET.y
 	panel.position = at
 
-## The prop drawn nearest a point on screen, as {"holder": node, "room": id}, or nothing. The
-## room is "" for one of `extras`. Scenery -- a region's accents, which are nothing in the game
-## (PropLooks.ACCENT_LOOKS) -- is passed over, as grass is.
-static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Array[Node3D] = []) -> Dictionary:
+static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Array[Node3D] = [], catalogue: MapCatalogue = null) -> Dictionary:
 	var best: Node3D = null
 	var best_room: String = ""
 	var best_distance: float = INF
+	var eye: Vector3 = camera.global_position
+	var home: MapRoomView = view_at(views, eye)
 	for id: String in views:
 		var view: MapRoomView = views[id]
 		if not view.has_node("Props"):
@@ -118,7 +119,7 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 			if rect.size == Vector2.ZERO or not rect.grow(SLACK).has_point(point):
 				continue
 			var distance: float = rect.get_center().distance_to(point)
-			if distance < best_distance:
+			if distance < best_distance and not walled_off(catalogue, home, views, eye, holder.global_transform * (holder.get_meta("extent") as AABB).get_center()):
 				best = holder
 				best_room = id
 				best_distance = distance
@@ -136,6 +137,45 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 	if best == null:
 		return {}
 	return {"holder": best, "room": best_room}
+
+static func view_at(views: Dictionary, point: Vector3) -> MapRoomView:
+	for id: String in views:
+		var view: MapRoomView = views[id]
+		var local: Vector3 = view.to_local(point)
+		if absf(local.x) <= Grid.SIZE / 2.0 and absf(local.z) <= Grid.SIZE / 2.0 and local.y > -1.0 and local.y < Grid.LEVEL_HEIGHT:
+			return view
+	return null
+
+static func walled_off(catalogue: MapCatalogue, home: MapRoomView, views: Dictionary, eye: Vector3, to: Vector3) -> bool:
+	if catalogue == null or home == null or not home.indoor:
+		return false
+	var inside: MapRoomView = home
+	var steps: int = maxi(1, ceili(eye.distance_to(to) / SIGHT_STEP))
+	for step: int in range(1, steps + 1):
+		var point: Vector3 = eye.lerp(to, float(step) / steps)
+		var next: MapRoomView = view_at(views, point)
+		if next == inside:
+			continue
+		var local: Vector3 = inside.to_local(point)
+		if absf(local.x) <= Grid.SIZE / 2.0 and absf(local.z) <= Grid.SIZE / 2.0:
+			continue
+		var side: int = (0 if local.x < 0.0 else 2) if absf(local.x) > absf(local.z) else (1 if local.z < 0.0 else 3)
+		var off: float = absf(local.z if side % 2 == 0 else local.x)
+		if walled(catalogue, inside, side, off):
+			return true
+		if next == null:
+			return false
+		if walled(catalogue, next, (side + 2) % 4, off):
+			return true
+		inside = next
+	return false
+
+static func walled(catalogue: MapCatalogue, view: MapRoomView, side: int, off: float) -> bool:
+	if side >= view.boundary_styles.size() or view.boundary_styles[side] == "none":
+		return false
+	if view.open_sides[side] or view.wide_sides[side]:
+		return false
+	return off > DOORWAY_HALF or not catalogue.exits_of(view.id).has(Grid.SIDES[side])
 
 ## The screen rectangle covering a prop's extent, or an empty one when any corner is behind
 ## the camera.
