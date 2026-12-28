@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in the count and in pictur
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2012-1227"
 worktree: "mume3d-bf-1997"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2012-1227", "started": "2026-12-27T14:59:33Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "f78597515e0a", "verdict": "hold", "check": ["frame_land_made_up_smoke"], "remaining": "The wall's foot beside a shore corner must take the corner's joined height (5 places); a red test; a new gate.", "source": "storage/topics/bugfixing-1224b/review-independent-95.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2012 — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell
@@ -62,3 +63,16 @@ Left over from FIX.1953 (e79073ca00), whose join_cliffs() covers corners with fo
 ## Decisions and evidence
 
 28 Dec: before and after pictures accepted (Grey Havens by 1765: dashed cracks gone, a square tooth now a slope). Branch fix/2012-wet-corner-1227 @ f78597515e, gate passed (591 s), no bake of its own. Lands after fix/bugfixing-laptop-1227m; review 95 asked.
+
+## Independent review 2026-12-28 · f78597515e0a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: f78597515e0a
+- verdict: hold
+- check: frame_land_made_up_smoke
+- remaining: The wall's foot beside a shore corner must take the corner's joined height (5 places); a red test; a new gate.
+- source: storage/topics/bugfixing-1224b/review-independent-95.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
