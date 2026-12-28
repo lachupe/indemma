@@ -141,8 +141,11 @@ def level_box(place, row, main=None):
     return box, far, meets
 
 
-def overlap(a, b):
-    return a[0] - LAP < b[2] + LAP and b[0] - LAP < a[2] + LAP and a[1] - LAP < b[3] + LAP and b[1] - LAP < a[3] + LAP
+def overlap(a, b, laps=2):
+    """Whether two patches' boxes lie over each other, LAP round both, or (`laps` 1) either one's LAP over the other's box: two rooms' patches
+    may end LAP apart at the side between them, where each keeps the rock as the tiles have it."""
+    apart = laps * LAP - 1e-6
+    return a[0] - apart < b[2] and b[0] - apart < a[2] and a[1] - apart < b[3] and b[1] - apart < a[3]
 
 
 def way_box(place, way):
@@ -216,7 +219,7 @@ def wanted(place, storey, main=None):
     boxes = boxes_of(place, storey, main)
     out = [(way,) for way in boxes]
     upright = set(hidden_ways(place, storey))
-    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright) and overlap(boxes[a], boxes[b])]
+    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright) and overlap(boxes[a], boxes[b], 2 if a[0] == b[0] else 1)]
     together = {way[0]: (way[0],) for way in boxes}
     for (a, _), (b, _) in touching:
         if together[a] is not together[b]:
