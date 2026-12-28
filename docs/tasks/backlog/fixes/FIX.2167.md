@@ -84,3 +84,7 @@ HANDED TO BUGFIXING (arch) on the user's word. This note corrects the Handoff se
 ## Decisions and evidence
 
 28 Dec, judged on sheets 9549 and 9553 (f2d79c8308): the outer walls read as logs, the shared wall 9553/9554 does not: short log stacks stand in front of the door, 2.7 m into the room. Not accepted. Next: cause of the shared wall, board strips at windows, jambs and the foot, 9557 north.
+
+## Decisions and evidence
+
+28 Dec, sheets 2167-r6-*.png (d322f6c291): partitions, wall foot and jambs accepted; cause was a swapped wall axis in log_wall (house_ways.gd). Last round: narrower window casings, six places where the new smoke still finds board. Stable and granary: FIX.2228.
