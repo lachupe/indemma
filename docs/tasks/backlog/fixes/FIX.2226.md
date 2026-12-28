@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Read from the code, not yet seen running: src/shared/rooms/room_floor.gd:57-72 and :309-330 and stair_hole at src/runtime/rooms/room_exits.gd:651 cut the floor opening without asking whether the way is concealed, while the stairs, models and lamp over it are left out. At most 77 indoor rooms; which of them really cut a hole needs the engine. Fix: ask the same concealment the way pieces ask, and cut when the way is found; about 10 to 20 lines and a smoke test. Findings: storage/topics/house-kit-1228/HIDDEN-ENTRANCES.md.
