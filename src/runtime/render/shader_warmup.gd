@@ -1096,11 +1096,12 @@ func _judge() -> void:
 	if pass_mode != Pass.BACKGROUND:
 		return
 	var proven: Dictionary[String, bool] = _proven_by_stamp()
+	var stamped_count := proven.size()
 	if note_reason == "match":
 		for id: String in TypedRead.strings(_noted, "sealed"):
 			proven[id] = true
 	if not proven.is_empty():
-		_resume(proven, note_reason == "match")
+		_resume(proven, proven.size() > stamped_count)
 
 static func reusable(saved: Dictionary, now: Dictionary) -> bool:
 	var then: PackedStringArray = TypedRead.strings(saved, "features")
@@ -1144,7 +1145,7 @@ func _proven_now() -> Dictionary:
 			found[id] = _hash_of(id)
 	return found
 
-func _resume(proven: Dictionary[String, bool], from_note: bool) -> void:
+func _resume(proven: Dictionary[String, bool], needs_note: bool) -> void:
 	var rest: Array[Dictionary] = []
 	for kind: Dictionary in _queue:
 		var id: String = kind_id(kind)
@@ -1158,7 +1159,7 @@ func _resume(proven: Dictionary[String, bool], from_note: bool) -> void:
 	resumed = true
 	_resumed_whole = rest.is_empty()
 	pass_note.sealed = PackedStringArray(_trusted.keys())
-	if not from_note:
+	if not needs_note:
 		_select_replay()
 	_queue = rest
 	var trusted_materials: Array[String] = materials_of(_later, needs)

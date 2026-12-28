@@ -796,6 +796,18 @@ func updated_shader(make: Callable, list: String, stamp: String, edited: Diction
 	after.begin(true)
 	await verdict(after)
 	check(not after.warm_start and after.resumed and after.holding_load() and after.holds_play(), "an update that edited one shader still holds the world")
+	var selected := after.left_for_later()
+	var note := after.stamp_now()
+	note["sealed"] = after.pass_note.sealed
+	var note_path := WarmNote.path_of(stamp)
+	after.queue_free()
+	await process_frame
+	bytes_to(note_path, JSON.stringify(note).to_utf8_buffer())
+	after = make.call()
+	after.begin(true)
+	await verdict(after)
+	check(after.resumed and ShaderWarmup.stamp_reason(WarmNote.read(note_path), after.stamp_now()) == "match"
+		and after.left_for_later() == selected, "a matching recovery note repeating the stamp's proof keeps the same replay")
 	var frames: int = 0
 	while after.holding_load() and frames < 2000:
 		await process_frame
@@ -808,9 +820,17 @@ func updated_shader(make: Callable, list: String, stamp: String, edited: Diction
 		and after.total == held + replay,
 		"for that shader's kinds alone, every one of them: %d held of %d, %d left for after the view" % [held, wanted, int(after.progress()["left"])])
 	await run_through(after)
+	var before_quit := PipelineCacheSeal.state_of(after.cache_file())
+	var markers: Array[int] = [0]
+	after.seal.mark = func() -> int:
+		markers[0] += 1
+		return markers[0]
+	after.seal.trigger = func() -> void: pass
 	while after.keeps_compiled() and frames < 6000:
 		await process_frame
 		frames += 1
+	check(after.seal.queued == PipelineCacheSeal.Queued.NONE and PipelineCacheSeal.state_of(after.cache_file()) == before_quit
+		and WarmNote.read(note_path).is_empty(), "normal quit confirms an intact unchanged cache and retires the recovery note")
 	var written: Dictionary = TypedRead.dict(ShaderWarmup.read_stamps(stamp).get("test|device", {}), "proven")
 	for kind: Dictionary in ShaderWarmup.read_file(list):
 		if kind["m"] == path:
