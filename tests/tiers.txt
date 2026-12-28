@@ -985,3 +985,4 @@ changed_rooms_smoke fast
 look_exchange_smoke fast
 wall_look_roof_smoke fast
 heap_door_smoke map timeout=900
+zz_heap_probe_smoke map timeout=900
