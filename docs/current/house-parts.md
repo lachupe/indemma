@@ -406,6 +406,8 @@ cracked walls and empty window openings. The market keeps more broken stone than
 The battered rotunda entrance and the breached west face of the emporium have a 2.8 m opening.
 Shared walls and the windowless council chamber have solid bays. Applying these choices by side keeps them
 out of the vote for the halls below and leaves the existing white tile and open ruins alone.
+A house part is drawn in one tone only when every kit that wears its file says `even`, so the three Edhil kits say it
+as Rivendell's do.
 
 ## Ceilings
 
