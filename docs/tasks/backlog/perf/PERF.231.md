@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "Compare inherited and fresh application cache sizes and restart times with proof of equivalent coverage. No automatic purge or migration."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Fixture proves inherited and empty runs use separate application cache roots and never modify the original"
 deep_check: "Two launches per condition, identical build, device, route, settings and controlled driver cache. Record acceptance, file growth, misses, copy time, memory and replay."
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "in-progress"
+branch: "perf/replay-1228"
+worktree: "mume3d-replay-1228"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-1228", "branch": "perf/replay-1228", "started": "2026-12-28T08:24:21Z"}
 ---
 
 # PERF.231 — Measure retained Vulkan pipeline cache cost across updates in isolated copies
