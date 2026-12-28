@@ -59,6 +59,7 @@ func people_lines() -> void:
 		[mob(13, "a scout", ""), "scout"],
 		[mob(14, "*an Orc*", "*an Orc* is here, riding a hungry warg, fighting a big orc.", {"type": "enemy"}), "*an Orc* on hungry warg → big orc"],
 		[mob(16, "a guard", "A guard is here fighting a huge, black wolf."), "guard → huge, black wolf"],
+		[mob(18, "a rider", "A rider is here, fighting *an Elf*, riding on a hungry warg."), "rider on hungry warg → *an Elf*"],
 		[mob(17, "*an Orc*", "*an Orc*, wielding the huge, black mace, is here, riding a huge, black warg.", {"type": "enemy"}), "*an Orc* (huge, black mace) on huge, black warg"],
 		[mob(15, "an eagle", "An eagle is sitting here, trying to fight a scout.", {"position": "sitting"}), "eagle sitting → scout"],
 	]
