@@ -11,11 +11,12 @@ verification: {"scenario": "Left click examines and opens the actions with a blu
 topic_plan: "self"
 fast_check: "thing_card_smoke, exact_target_smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs"]
 stage: "in-progress"
 branch: "feat/clicks-797-1228"
 worktree: "mume3d-797"
 assignment: {"session": "4226e0d4-e9a4-5923-8a10-2806cc46daec", "name": "Hardening tickets", "machine": "archalpha", "worktree": "mume3d-797", "branch": "feat/clicks-797-1228", "started": "2026-12-27T23:33:43Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs", "indemma-fixer-s56"]
+review: {"reviewer": "indemma-reviewer-opus-797", "day": "2026-12-28", "sha": "b5b889a40e75", "verdict": "land", "check": ["thing_card_smoke", "exact_target_smoke", "keeper_card_smoke"], "remaining": "group frames keep their old clicks until the user decides; guide picture click_on_anyone.webp; MUME's answers to label not tried live", "source": "storage/readings/hardening-five-1227/review-797-12424e5b.md", "topic": {}, "recorded_by": "4226e0d4-e9a4-5923-8a10-2806cc46daec"}
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
@@ -71,3 +72,14 @@ User, asked whether a left click on an enemy in a fight should also hit: "Miscli
 ## Decision 2026-12-28
 
 User: "We missed double click, indeed. Let double click label with a new label. Something creative, easy to notice, random. Then left reverse right and left click. Left click examines, opens the menu, sort of selects for the "positive" actions. Right click sets the target. Left click may highlight the selection as blue circle or some marker, target selects as red. Also add "label ff" to the fight panel, where the fight prompt is displayed. your hp, enemy hp, some short actions. Do this now". Supersedes the click tables proposed before, and for figures: FEAT.366 (Double Left = target), FEAT.58 (right = examine) and the small card at a left click (MAPEDIT.1442). A click never hits (user, 2026-12-27). Items and doors stay as they are.
+
+## Independent review 2026-12-28 · b5b889a40e75 · indemma-reviewer-opus-797
+
+- reviewer: indemma-reviewer-opus-797
+- day: 2026-12-28
+- sha: b5b889a40e75
+- verdict: land
+- check: thing_card_smoke, exact_target_smoke, keeper_card_smoke
+- remaining: group frames keep their old clicks until the user decides; guide picture click_on_anyone.webp; MUME's answers to label not tried live
+- source: storage/readings/hardening-five-1227/review-797-12424e5b.md
+- recorded_by: 4226e0d4-e9a4-5923-8a10-2806cc46daec
