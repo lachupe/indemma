@@ -10,12 +10,13 @@ verification: {"scenario": "The 10353 tree and other sampled trees fit their dec
 topic_plan: "self"
 fast_check: "feature_dressing_smoke"
 deep_check: "Check against the shipped map with feature_dressing_smoke and compare the affected rooms against deb2541994."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "fix/check-2157-1228"
 worktree: "mume3d-check-2157-1228"
 stage_note: "User approved 28 December. Rented checks only."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2157-1228", "branch": "fix/check-2157-1228", "started": "2026-12-28T09:58:44Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "reviewtree", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "541641d3986b", "verdict": "land", "check": ["dressing_rows_smoke", "feature_dressing_smoke"], "remaining": "Rerun feature_dressing_smoke on regenerated room tiles before closing.", "source": "storage/topics/alpha-checks-1228/review2157.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # FIX.2157 — Lone tree in 10353 exceeds its height class in feature_dressing_smoke
@@ -55,3 +56,15 @@ Blockers / unverified: <explicit, or none>
 ## Reproduction and acceptance
 
 Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. feature_dressing_smoke has one failure in 336 checks. The measured lone tree in 10353 is 7.66 against 3.0 to 7.5. Trace the chosen tree, scale and NatureKit height against the room class. Keep other size classes intact and rerun feature_dressing_smoke. Earlier boulder and scree errors no longer appeared. This tree failure was absent from the older run, which sampled different data.
+
+## Independent review 2026-12-28 · 541641d3986b · reviewtree
+
+- reviewer: reviewtree
+- model: gpt-6.3-astra
+- day: 2026-12-28
+- sha: 541641d3986b
+- verdict: land
+- check: dressing_rows_smoke, feature_dressing_smoke
+- remaining: Rerun feature_dressing_smoke on regenerated room tiles before closing.
+- source: storage/topics/alpha-checks-1228/review2157.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
