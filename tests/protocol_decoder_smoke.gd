@@ -101,6 +101,8 @@ func decoder_checks() -> void:
 		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "labels": [{}]}]',
 		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "name": "%s"}]' % "n".repeat(LinkLimits.SHORT_TEXT + 1),
 		Protocol.ROOM_CHARS_SET + " " + JSON.stringify(range(LinkLimits.PEOPLE_MOST + 1).map(func(i: int) -> Dictionary: return {"id": i + 1})),
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply":{}}',
+		Protocol.MMAPPER_CHAR_SCORE + ' {"reply":false}',
 		Protocol.GROUP_UPDATE + ' {"id": 3, "sanctuary": "yes"}',
 		Protocol.GROUP_ADD + ' {"id": 3, "label": {}}',
 		Protocol.MMAPPER_CHAR_INVENTORY + ' {"items": [{"count": {}}]}',
