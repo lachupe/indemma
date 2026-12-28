@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 Left over from FIX.1953 (e79073ca00), whose join_cliffs() covers corners with four open, dry points: 176 toothed corners outside that set, 150 beside rooms, 20 beside water, 6 beside shells, 0 at Fornost. Source: storage/topics/bugfixing-1224b/1953-findings.md
+
+## Decisions and evidence
+
+28 Dec: before and after pictures accepted (Grey Havens by 1765: dashed cracks gone, a square tooth now a slope). Branch fix/2012-wet-corner-1227 @ f78597515e, gate passed (591 s), no bake of its own. Lands after fix/bugfixing-laptop-1227m; review 95 asked.
