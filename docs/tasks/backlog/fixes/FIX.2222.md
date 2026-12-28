@@ -12,23 +12,19 @@ verification: {}
 # FIX.2222 — A flat black square lies in the Ingrove room 9548 (stone_blocks prop, material lane-a)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the worker on FIX.2167 (logs inside the houses of Ingrove), 28 Dec, on pictures of 9548.
+Outcome: no flat black square lies on the paving of 9548.
+Measured: a `stone_blocks` prop mesh with material `lane-a` and meta `floor_clear_lift`, box at (7800, 0, 477.5), size (16, 0.05, 5). The square goes when that node is hidden. A like square was seen in 9569 west and is not examined.
+Not known: why that piece draws black.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 9548 north and 9569 west show no black square on the ground.
+- The cause is named; other lane pieces with the same fault are counted.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A test red before the cure (chosen with the cause), and pictures of 9548 north and 9569 west.
 
 ## Decisions and evidence
 
