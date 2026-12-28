@@ -479,7 +479,7 @@ func drawn_signature(space: StringName) -> int:
 		for side: String in Grid.SIDES:
 			parts.append("%s=%d" % [side, int(HouseDoor.kept_from_outside(window.catalogue, entrance, side))])
 		parts.append("roof=%d" % HouseKitRoofs.left_by(window.catalogue, entrance))
-		parts.append("shut=%d" % int(window.catalogue.house_shut(SpaceRead.members_of(layout, space))))
+		parts.append("shut=%d" % int(HouseDoor.house_shut(window.catalogue, SpaceRead.members_of(layout, space))))
 	return hash("|".join(parts))
 
 func resync_spaces() -> void:

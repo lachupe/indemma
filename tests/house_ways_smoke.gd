@@ -139,17 +139,17 @@ func house_is_shut() -> void:
 	var home := ["home"]
 	var bare_house := town({})
 	DiscoveryPolicy.of(bare_house).configure(bare_house, {}, true)
-	check(not bare_house.house_shut(home), "a house without a way out is not shut")
+	check(not HouseDoor.house_shut(bare_house, home), "a house without a way out is not shut")
 	var inner := town(way_row("covered", "covered"))
 	DiscoveryPolicy.of(inner).configure(inner, {}, true)
-	check(not inner.house_shut(["home", "lane"]), "a hidden way between its own rooms is no way out")
+	check(not HouseDoor.house_shut(inner, ["home", "lane"]), "a hidden way between its own rooms is no way out")
 	var map := town(way_row("covered", "covered"))
-	check(not map.house_shut(home), "nor is any house before a profile speaks")
+	check(not HouseDoor.house_shut(map, home), "nor is any house before a profile speaks")
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, false)
-	check(not map.house_shut(home), "nor with Discovery off")
+	check(not HouseDoor.house_shut(map, home), "nor with Discovery off")
 	policy.configure(map, {}, true)
-	check(map.house_shut(home), "its one way hidden and not found, it is shut")
+	check(HouseDoor.house_shut(map, home), "its one way hidden and not found, it is shut")
 	var second := way_row("covered", "covered")
 	second["key"] = PLAIN_EDGE
 	second["faces"]["a"].merge({"dir": "south", "far": "yard"}, true)
@@ -159,9 +159,9 @@ func house_is_shut() -> void:
 			second["faces"][face_name].merge({"secret": hidden, "covered": hidden}, true)
 		take_rows(map, {DOOR_EDGE: way_row("covered", "covered"), PLAIN_EDGE: second})
 		policy.configure(map, {}, true)
-		check_eq(map.house_shut(home), hidden, "with a second way that is %s" % ("hidden too" if hidden else "seen"))
+		check_eq(HouseDoor.house_shut(map, home), hidden, "with a second way that is %s" % ("hidden too" if hidden else "seen"))
 		policy.learn("yard", "north")
-		check(not map.house_shut(home), "one of them known, it is not shut")
+		check(not HouseDoor.house_shut(map, home), "one of them known, it is not shut")
 
 func painted_while_shut(side: String, at: int) -> void:
 	var said := "painted on the %s" % side
@@ -256,9 +256,9 @@ func shut_from_inside_only() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	policy.visit("home")
-	check(map.house_shut(["home"]), "a door hidden from inside alone: whoever stands in the house does not know it")
+	check(HouseDoor.house_shut(map, ["home"]), "a door hidden from inside alone: whoever stands in the house does not know it")
 	policy.visit("lane")
-	check(not map.house_shut(["home"]), "the street shows it")
+	check(not HouseDoor.house_shut(map, ["home"]), "the street shows it")
 
 func painted_on_a_wall_without_frames() -> void:
 	var map := planned_town()
