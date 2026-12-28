@@ -77,3 +77,7 @@ Branch feat/moria-western-fork-1228 @ 1f94ba656b, nothing in the map yet. Pictur
 ## Western fork r4 cross-review, 29 December
 
 Design review at 1f94ba656b, not a closing review. Read <storage>/moria-atlas-1228/fork/review-r4.md and <storage>/ered1228/moria-review/geometry.txt. Dwarven kit found all four rib crowns seated. Fix guard key and coincident lamp brackets. Steps miss Switchbacks by +1.4. Keep ramp as reference, provide level stop at +4.6 in either variant. Resolve exposed ramp sides, guard offset and actual west stop sightline. Verify full route and stops independently of generated floor. R4 only stages geometry, no map wiring. Refresh after Rivendell before handover. No new Godot or gate run in review.
+
+## Ramp decision and normal camera views, 29 December
+
+User to Moria: Yes, keep the ramp with a proper landing. Let Claude fix the issues, coordinate with dwarven kit. Let me see the result from the actual western approach and all three return ways with the normal game camera. Supersedes open ramp/steps choice. R5 isolated on feat/moria-fork-r5-1229 from 1f94ba656b. Visual trial, no landing.
