@@ -12,23 +12,28 @@ verification: {}
 # FEAT.863 — Elven landmarks from outside: the Mindon, Elostirion, the Black Stone Tower and the hollow tree 17697 look like their words
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split off FEAT.861 on 2026-12-28 (Codex House kit gave the exteriors to the House kit worker). The user to Codex: "Have workers go through all the remaining elven places and adapt them to the new kit."
+Outcome, as proposed (not decided by the user yet):
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+| Place | Words | Drawn today (mouth_seats, house_census) | Proposal |
+|---|---|---|---|
+| Mindon 1835, from 1838 | "Tallest and most high of the towers", "The colour of untrodden snow", "Large arched windows surround the lower level" | ks2_tower_small_elven, 10 m, moss at its foot, smaller than the hall beside it | a tall snow-white tower with arched windows round its foot |
+| Elostirion 1494, from 1191 | "a high, white tower completely made of stone. It rises several hundred feet toward the sky" | the same 10 m model | the same family, taller and plainer |
+| Black Stone Tower 119775, from 119773 | "black stone", "white mortar", door frame of "white-speckled stone"; "camouflaged by the forest" | the same white model, 4.65 m wide | a dark, worn, ivy-grown tower, still easy to miss |
+| Wooden Foyer 17697, from 2016 | "this gigantic tree is still alive, the centre was hollowed long ago" | Tudor_Cottage | a great living tree, its root door hidden |
+| Lighthouses 1648, 1733 | elven, upright, solid stone | Elven_Lighthouse, from the picture the user approved | leave |
+
+Depends on: the user's word on the look.
+Constraints: hidden doors stay hidden; MAPEDIT.271, the user at 17697: "this is a legendhome and should also be lined up according to exits"; reuse models before making new ones; no paid generation without the user.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from the room outside, each of the four shows what its words say.
+- No hidden door is given away, and the lighthouses do not change.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 1838, 1191, 119773, 2016
 
 ## Decisions and evidence
 
