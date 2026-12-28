@@ -224,7 +224,14 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 	var flat: Array[String] = []
 	var spilt: Array[String] = []
 	for tile: Vector4i in chunks.where:
-		var posed: Dictionary = SideDraw.pose_chunk(SideChunks.decode(chunks.blob(tile)), pieces, {}, {})
+		var decoded: Dictionary = SideChunks.decode(chunks.blob(tile))
+		if decoded.is_empty():
+			continue
+		var game_edges := PackedInt32Array()
+		for key: String in decoded["edges"] as PackedStringArray:
+			game_edges.append(pieces.edge_index.get(key, -1))
+		decoded.merge({"game_edges": game_edges, "drawn": PackedStringArray(), "count": 0}, true)
+		var posed: Dictionary = SideDraw.pose_chunk(decoded, pieces, {}, {})
 		var prepared: Dictionary = draw.kit_prepared(posed)
 		for edge: String in prepared["groups"]:
 			if not pieces.edge_index.has(edge) or pieces.cave_rock(shells, pieces.edge_index[edge]).is_empty():
