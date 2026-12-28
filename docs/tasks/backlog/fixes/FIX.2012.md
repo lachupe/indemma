@@ -10,12 +10,12 @@ verification: {"scenario": "the acceptance lines hold in the count and in pictur
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "aa6f7ab4b59f 2026-12-28"
 landed_work: "aa6f7ab4b59f"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "077195cf0aa3", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "The landing, after fix/bugfixing-laptop-1227m.", "source": "storage/topics/bugfixing-1224b/review-independent-100.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "aa6f7ab4b59f 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "a look at the landed wet corners", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "aa6f7ab4b59f 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: The landing, after fix/bugfixing-laptop-1227m.; a review of what landed (it judged 077195cf0aa3, the work is aa6f7ab4b59f) \u00b7 planned: scenario \u00b7 the acceptance lines hold in the count and in pictures of the named rooms"
+stage_note: "Missing to close: the rest of the work: a look at the landed wet corners \u00b7 planned: scenario \u00b7 the acceptance lines hold in the count and in pictures of the named rooms"
 ---
 
 # FIX.2012 — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell
@@ -92,4 +92,16 @@ Left over from FIX.1953 (e79073ca00), whose join_cliffs() covers corners with fo
 - remaining: The landing, after fix/bugfixing-laptop-1227m.
 - source: storage/topics/bugfixing-1224b/review-independent-100.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: frame_land_made_up_smoke
+- remaining: a look at the landed wet corners
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
