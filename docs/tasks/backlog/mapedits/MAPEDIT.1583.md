@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 request_id: "98a47664a544c63b1b9127335441bb01"
 requested_at: "2026-12-28T16:57:17Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "the user's view, before and after, shows the acceptanc
 topic_plan: "self"
 fast_check: "map-edit checks"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "mapedit/1583-pond-hall-1228"
+worktree: "mume3d-bf-1583"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:46Z"}
 ---
 
 # MAPEDIT.1583 — Thats a silly view. is it really open?
