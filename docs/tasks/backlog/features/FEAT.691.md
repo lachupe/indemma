@@ -166,3 +166,7 @@ User 2026-12-28: “Surprises me that the valley is not green enough. High Moor 
 ## Note 2026-12-28
 
 Visual check after the green pass, 7492 nb4 terrain, storage/miniatures-1226/looks-1228/havens/rivendell-{near,wide}.png. Still too pale: scattered bushes over broad beige foreground patches, weak distinction between damp valley and drier ridge. Keep this open. Prioritise continuous heath and bramble cover on the approach and stronger meadow greens along water, keep cliffs exposed.
+
+## Note 2026-12-28
+
+User 2026-12-28 asked for much greener High Moors and valley today. feat/green-moors-1228 @ 8f4101bc92, reviewed, gate PASSED 180 s on 57462a6cf2. 27 lush High Moors, Bruinen and approach patches, thicker brambles and regional cover. Shared tint within colour model limits. Bake request 3f97ac00eea3. Compare 7492 near and wide after bake with storage/miniatures-1226/looks-1228/havens.
