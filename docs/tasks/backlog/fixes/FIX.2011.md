@@ -10,11 +10,12 @@ verification: {"scenario": "the open side of each of the four rooms follows its 
 topic_plan: "self"
 fast_check: "a red test at the rule"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2011-1227"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2011-1227", "started": "2026-12-27T18:49:57Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "0d1c77ea61b9", "verdict": "land", "check": ["test_model_inside.py"], "remaining": "The bake; then a look from inside at 2227, 105510, 105511 (doors, windows, people), 106417 and 101639, and small_town_smoke. Two wrong fact texts to correct in the joint branch (docstring of tools/model_doors.py, facts row house.ruin).", "source": "storage/topics/bugfixing-1224b/review-independent-96.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2011 — Holed and half-gone roofs: the four rooms whose house model is the building keep a whole roof, and the open side does not follow the words
@@ -66,3 +67,15 @@ Corrected on 28 Dec: the premise that four house models keep whole roofs was wro
 ## Decisions and evidence
 
 28 Dec: pictures accepted (simulated data, not a bake): 101639 keeps the south slope and loses the north one, 101638 whole, 106417 open to the west as its words say. Branch fix/2011-1227 @ 0d1c77ea61 on the laptop's 1227m. Gate red only on small_town_smoke 117690, known until the bake. For the next bake (steps 3r, 3l, 3 and the side steps). Views after it: 2227, 105510, 105511 inside and outside, 101639, 101638, 106417. Review 96 asked.
+
+## Independent review 2026-12-28 · 0d1c77ea61b9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 0d1c77ea61b9
+- verdict: land
+- check: test_model_inside.py
+- remaining: The bake; then a look from inside at 2227, 105510, 105511 (doors, windows, people), 106417 and 101639, and small_town_smoke. Two wrong fact texts to correct in the joint branch (docstring of tools/model_doors.py, facts row house.ruin).
+- source: storage/topics/bugfixing-1224b/review-independent-96.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
