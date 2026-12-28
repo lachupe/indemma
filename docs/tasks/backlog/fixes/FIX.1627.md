@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-24
 
 Told by Graphics (FEAT.749 study). 117660's words: "curtains on four wide windows". Its crown in data/house_kit/bree_crowns.json holds two gable windows. Not checked yet: whether the ground-floor wall bays (side_kit_draw.gd glazed_field()) draw windows there; look after the bake. House kit's.
+
+## Note 2026-12-28
+
+Built 5425322803 on fix/1627-dainty-home-1228: four wide ground-floor windows (two north, one east, one west), none in the roof; south is held by the neighbour. Roof: the kit has no fall to both south and west, so the nearest form, one slope high north falling south; shingle, since thatch cannot lie on one slope. Notes: storage/topics/fix-1627/build.md. Not seen in game.
