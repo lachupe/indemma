@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The red-eye-daub in 38244 does not repeat within 4.5 metres. Keep legitimate spaced repetitions and earlier orc cave coverage."}
+topic_plan: "self"
+fast_check: "murals_smoke"
+deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
 ---
 
 # FIX.2008 — murals_smoke red on main: an orc cave hangs the same frieze again within 4.5 m
