@@ -1,7 +1,7 @@
 ---
 id: "FIX.2019"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "landing gate"
 landed: "9ea477bc50ca 2026-12-28"
 landed_work: "d67747a9cbe6"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_house_words.py"], "remaining": "pictures of 17933, 2705 and the outer faces of 2175 4646 11229 12077", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "9ea477bc50ca 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 17933, 2705 and the outer faces of 2175 4646 11229 12077 \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_house_words.py"], "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "9ea477bc50ca 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2019 — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)
@@ -124,3 +123,14 @@ Walls merged into fix/bugfixing-joint-1227t @ 4107db20d0a7e13cbda424d542186c5959
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: holds at 17933 and 2705 (gaps in the ceiling); the outsides of 2175, 4646, 11229 and 12077 show nothing at their hidden ways (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2019_*.png).
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_house_words.py
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
