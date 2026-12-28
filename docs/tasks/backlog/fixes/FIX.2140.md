@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "the acceptance lines hold"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2140 — A cave room resized in the editor can keep its old rock face: the kept face's key has no room size
