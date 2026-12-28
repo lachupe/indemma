@@ -19,6 +19,22 @@ a bit soon. Land one track for your shots." Ticket: FEAT.779.
 - The pages say nothing the current release does not do.
 - Nothing is made public without the user's word.
 
+## Hardware guidance for the alpha download (FEAT.779, 28 Dec)
+
+Suggested copy for Showcase redesign on Arch
+
+> We’re targeting 16 GB of RAM and a dedicated graphics card with 4 GB of video
+> memory, such as the Radeon Pro 5300M. Start with Auto. If memory is tight,
+> try Laptop or Minimum. Integrated graphics share system RAM, and we’re still
+> testing how well they run.
+
+On Details, explain that the game warns below roughly 14 GB of RAM and still
+allows launch (ADR 0469). The 16 GB reference machine is a testing target
+(ADR 0465). Avoid promising 3 GB support, specific frame rates or compatibility
+with every 4 GB card. Check the packaged build against the
+[performance handover](performance-track.md#hardware-requirements-optimization)
+before advertising adaptive features.
+
 ## Main page shots
 
 | Slot | Shot | How it is framed | First candidates (rooms) | Kind |

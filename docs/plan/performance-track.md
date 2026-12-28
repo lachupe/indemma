@@ -92,13 +92,8 @@ occurred on the base. Keep the submitted fixes in the coordinator's queue.
 - FIX.2157 tree packing (`541641d398`) passed 580 codec checks and is in both
   nb5 landing and bake branches. Fresh-tile `feature_dressing_smoke` remains pending.
 
-GPU work for 0.5.1 covers PERF.277 shadows, PERF.278 streaming and PERF.292
-adaptive textures. Minimum peak VRAM fell from 4,320 to 2,054 MiB. Parent Laptop,
-Balanced and Full measured 2,133/2,672/2,820 MiB. Adaptive Full measured 2,795 MiB
-on the rented host. No demonstrated frame gain. Idle scheduling was excluded.
 PERF.299 on-demand shader replay matched 448 cases and reduced drawn frames
 (Mobile 221/221 to 34/211, Forward+ 201/201 to 52/202). Elapsed benefit unknown.
-FIX.2168 pressure spikes and PERF.302 shared RAM remain separate and unsubmitted.
 FEAT.660 visuals and PERF.230 pacing await separate laptop results.
 
 **When resumed**, check existing post-bake results and landing status first.
@@ -107,6 +102,38 @@ shared-memory pressure. Evidence under workspace `storage/topics/` is in
 `room-data-1227/{235,282,283,285,286,287}.md`, `laptop-1228/RESULTS.md`,
 `crowd-native-1227/prod/{alpha-manifest-1228,alpha-runtime-1228}.md` and
 `alpha-checks-1228/progress.md`. GPU and release updates are on the board.
+
+## Hardware requirements optimization
+
+Handover, 28 Dec 2026. Resume on the **Old GPUs** board topic under Performance.
+Aim for less than 3 GiB of graphics memory on 4 GB cards and smooth steps on
+16 GB shared-memory laptops. Keep visible characters at Medium (2048). Geometry
+sharing is deferred. Check the packaged build before making release claims.
+
+- On main at `229ea933e6`, PERF.277 drops Mobile shadow meshes with shadows off,
+  PERF.278 streams textures and PERF.292 adds adaptive RAM and VRAM budgets,
+  launcher Auto and cache controls. Auto starts at Full and applies hardware
+  constraints. Check manual settings separately. See ADRs 0573 and 0575.
+- On main at `45819ec600`, PERF.302 skips unused mip reads and limits optional
+  startup preparation on shared memory. FIX.2168 touches image pages on workers
+  before replacement under memory pressure. The gate passed 14/14.
+- Earlier Minimum peak fell from 4,320 to 2,054 MiB. On a dedicated RTX 5070 Ti
+  simulating memory constraints at 1280×800 Mobile, Minimum, Laptop and Full
+  reported 1,791 / 1,807 / 2,392 MiB in Godot and process RSS of
+  12,173 / 12,297 / 14,353 MiB. Do not add these to estimate shared RAM use.
+  The player reached 2048 in two frames. Four of five steps were still settling
+  at the next input. Worst frames were 58–65 ms. The Full hang after shader
+  batch 152 did not recur. This run predates the final worker fixes and had no swap.
+  Evidence in `storage/rented/results/perf-shared-start-1228-1228-124949-3696379`.
+
+**Next verification** (PERF.302 and FIX.2168). Recheck the packaged build on
+Windows with the 4 GB RTX 3050 Ti that crashed near 4.3 GB and a real 16 GB Intel
+integrated laptop. Compare cold Auto, Laptop and Minimum on the same route.
+Log driver usage and budget, available RAM, RSS, swap, worst replacement time
+(target ≤20 ms under active paging), visible character detail and time to settle
+between steps. Recheck Full startup and capture the shader batch if it hangs.
+Validate the Radeon Pro 5300M Mac reference separately (ADR 0465). Keep 3 GiB
+as an engineering goal until physical measurements support a public claim.
 
 ## First-room waits and global preload, 27 Dec
 
