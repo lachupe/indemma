@@ -101,3 +101,7 @@ Decided within ADR 0492 (Bugfixing, 27 Dec): 70 death traps, 43 falls today. Fal
 - remaining: a lit picture of 109137; a run that shows find_enclosed's result unchanged over the map
 - source: storage/topics/bugfixing-1224b/review-independent-102.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: 109137 is a platform in a tree and shows its boards (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2046_109137.png).
