@@ -59,3 +59,7 @@ User 2026-12-28 on the Auto rule: “up to you. I do not think i properly unders
 ## Limits and evidence
 
 User 2026-12-28: “I guess I would always start with full everything, no limit caches and narrow down by throwing in facts” and “Yes, let available RAM and explicit user limits decide” for room caches exceeding 8 GB. Supersedes ADR 0469 fixed cache ceiling. “Each feature, each toggle should have its requirements and limitations known. Like high textures, requires 100Mb VRAM extra.” Track verified costs and formulas, avoid assuming illustrative numbers.
+
+## Temporary borrowing
+
+User 2026-12-28 on headroom and swap asked whether the 4.2 GiB and 2.1 GiB starting allocations are too strict. Allow rooms to borrow up to a further quarter of sustained surplus as they fill. Use present availability and swap pressure, never count swap as available RAM. Simulated 32 GiB with 10 GiB available initially permits up to 6.3 GiB of rooms as they fill if other demand stays level.
