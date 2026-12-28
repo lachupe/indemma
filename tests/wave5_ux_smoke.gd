@@ -3,6 +3,12 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class PaintedRegion extends ZoneBook:
+	var picture: Texture2D
+
+	func painting(key: String) -> Texture2D:
+		return picture if key == "green-hills" else null
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -317,8 +323,11 @@ func place_art_checks(app: MapExplorer) -> void:
 		"map_position_enu": [1, 0, 0], "fields": {"terrain": ["FIELD"], "area": ["Green Hills"]}, "exits": {}})
 	bake_made_up(map)
 	app.catalogue = map
-	app.zones.book = ZoneBook.new()
-	app.zones.book._paintings["green-hills"] = painting
+	app.window.catalogue = map
+	app.collector.exits.use_map(map, app.overlay)
+	var region := PaintedRegion.new()
+	region.picture = painting
+	app.zones.book = region
 	var book := PlaceBook.new()
 	book.register({"slug": "inn", "name": "The Inn", "rooms": [RoomKey.server("801234")], "image": "res://inn.webp", "text": ["A warm fire."]})
 	book.register({"slug": "court", "name": "The Court", "rooms": [RoomKey.server("801235")], "image": "res://court.webp", "text": ["An open sky."]})
