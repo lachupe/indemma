@@ -6,6 +6,7 @@ import hashlib
 import itertools
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -17,7 +18,7 @@ if not __package__:
 from bake.inputs import hand_layers
 from bake.shared import channel, map_seed
 from bake.sockets.curtain_walls import ring_edges
-from tools.blender import glb_share_picture
+from tools.house_lab import small_ground, small_streets
 from tools.house_lab import tharbad_river_bank as river
 from tools.house_lab.havens_small import MeshBuilder, anchor_val, srgb_hex
 
@@ -47,6 +48,22 @@ PAVING = np.array([0.52, 0.49, 0.43])
 LOD_LIMITS = (19500, 4900, 300)
 BLOCK_WASTE = 10.0
 STREET_HEIGHT = .30
+GROUND = 0.035
+GROUND_STEP = (0.5, 1.0)
+PATCH_CELL = (247.5, -172.5)
+PATCH_NORTH = 16.0
+TRODDEN = np.array([0.41, 0.36, 0.26])
+MUD = np.array([0.31, 0.27, 0.20])
+WALLS = (np.array([0.55, 0.53, 0.48]), np.array([0.49, 0.47, 0.43]), np.array([0.66, 0.60, 0.50]), np.array([0.60, 0.55, 0.45]))
+ROOFS = (np.array([0.35, 0.37, 0.38]), np.array([0.35, 0.37, 0.38]), np.array([0.38, 0.40, 0.31]), np.array([0.47, 0.34, 0.27]))
+MAIN_HALF = 0.43
+ALLEY_HALF = 0.3
+ALLEYS = (((1.3, 11.4), (1.3, 13.5)), ((1.3, 13.5), (8.6, 13.5)), ((7.3, 12.5), (7.3, 13.5)), ((2.7, 13.5), (2.7, 19.2)),
+          ((-8.0, 11.4), (-12.5, 11.4)), ((-12.5, 11.4), (-12.5, 3.0)), ((1.3, 3.8), (-2.1, 3.8)),
+          ((8.0, 3.8), (14.2, 3.8)), ((7.3, 3.8), (7.3, 5.65)), ((14.2, 3.8), (14.2, 7.2)))
+GALLOWS = (9.0, 4.35, 9.9, 5.05)
+FAR_GROUND = ((-12.9, 11.1, 9.0, 13.9), (-3.0, 2.1, 14.7, 5.4), (-12.9, 2.1, -9.8, 11.1))
+QUAY_OFF, QUAY_WIDE, QUAY_HIGH = 0.34, 0.3, 0.2
 SENTRIES = ((-13.25, 14.25), (14.9, 29.5))
 
 
@@ -126,11 +143,11 @@ def read_town(world: Path) -> dict:
     return {"buildings": buildings, "bridges": bridges, "river_buildings": river_buildings(rooms)}
 
 
-def fingerprint(town: dict, gem: dict) -> str:
+def fingerprint(town: dict, gem: dict, patch: np.ndarray) -> str:
     source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
     payload = json.dumps({"town": town, "waterway": gem["waterway"], "exits": gem["exits"], "size": gem["size"]}, sort_keys=True).encode()
-    river_source = Path(river.__file__).read_bytes().replace(b"\r\n", b"\n")
-    return hashlib.sha256(source + river_source + payload).hexdigest()
+    parts = b"".join(Path(module.__file__).read_bytes().replace(b"\r\n", b"\n") for module in (river, small_ground, small_streets))
+    return hashlib.sha256(source + parts + payload + patch.tobytes()).hexdigest()
 
 
 def gap(a, b) -> bool:
@@ -185,18 +202,22 @@ def bridge_boxes(town: dict, gem: dict) -> dict[str, tuple[float, ...]]:
     return result
 
 
-def roads(town: dict, gem: dict) -> list[tuple[float, ...]]:
+def main_lines(town: dict, gem: dict) -> list[tuple]:
     stone = bridge_boxes(town, gem)["11530"]
     mid = (stone[0] + stone[2]) / 2
     north, south = (entry["at"] for entry in gem["exits"])
     routes = (((north, 13.2), (north, 11.4), (mid, 11.4), (mid, stone[3])),
               ((south, 2.7), (south, 3.8), (mid, 3.8), (mid, stone[1])))
-    width = .43
+    return [leg for route in routes for leg in itertools.pairwise(route)]
+
+
+def roads(town: dict, gem: dict) -> list[tuple[float, ...]]:
     rects = [(min(a[0], b[0]) - width, min(a[1], b[1]) - width, max(a[0], b[0]) + width, max(a[1], b[1]) + width)
-             for route in routes for a, b in itertools.pairwise(route)]
+             for width, lines in ((MAIN_HALF, main_lines(town, gem)), (ALLEY_HALF, ALLEYS)) for a, b in lines]
+    boxes = list(bridge_boxes(town, gem).values())
     strips = []
     for rect in rects:
-        strips.extend(uncovered(rect, strips))
+        strips.extend(uncovered(rect, strips + boxes))
     return strips
 
 
@@ -241,7 +262,7 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
     bridges = bridge_boxes(town, gem)
     main = town["bridges"]["11530"]
     mx, my = main[0] + main[2] / 2, main[1] + main[3] / 2
-    reserved = gate_boxes(gem) + list(bridges.values()) + roads(town, gem)
+    reserved = gate_boxes(gem) + list(bridges.values()) + roads(town, gem) + [GALLOWS]
     bank_boxes = [b["box"] for b in river_plans(town, gem)]
     plans = []
     ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rooms"]))
@@ -251,22 +272,22 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
         north = y >= my
         tower = "11491" in building["rooms"]
         mansion = "11567" in building["rooms"]
-        width, depth = (x1 - x0) * 1.65, (y1 - y0) * 1.03
+        width, depth = (x1 - x0) * 1.45, (y1 - y0) * 0.96
         target = (1.3 + (x - mx) * 2.25, 11.25 + (y - my) * 0.63 if north else 4.9 + (y - my) * 0.48)
         if tower:
-            target, width, depth = (5.8, 13.5), 1.9, 1.9
+            target, width, depth = (5.2, 14.95), 1.9, 1.9
         if mansion:
             width, depth = 2.6, 1.8
         candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .5)
-                             for cy in np.arange(7.5, 14.1, .5))
+                             for cy in np.arange(7.5, 17.0, .25))
                             if north else ((cx, cy) for cx in np.arange(-12, 14.1, .5)
-                                          for cy in np.arange(2.4, 6.1, .5)),
+                                          for cy in np.arange(2.4, 8.6, .25)),
                             key=lambda p: (p[0] - target[0]) ** 2 + 2.0 * (p[1] - target[1]) ** 2)
         for cx, cy in [target, *candidates]:
             rect = (cx - width / 2, cy - depth / 2, cx + width / 2, cy + depth / 2)
-            if rect[0] < -12.8 or rect[1] < 2.25 or rect[2] > 14.5 or rect[3] > 13.90:
+            if rect[0] < -12.8 or rect[1] < 2.25 or rect[2] > 14.5 or rect[3] > (17.2 if rect[0] > 2.2 else 13.90):
                 continue
-            padded = (rect[0] - .14, rect[1] - .14, rect[2] + .14, rect[3] + .14)
+            padded = (rect[0] - .09, rect[1] - .09, rect[2] + .09, rect[3] + .09)
             bank_pad = (rect[0] - .025, rect[1] - .025, rect[2] + .025, rect[3] + .025)
             if on_water(waterway, padded) or any(gap(padded, taken) for taken in reserved) or any(gap(bank_pad, bank) for bank in bank_boxes):
                 continue
@@ -602,32 +623,23 @@ def house_heights(building: dict) -> tuple[float, float]:
     return eave, eave + .4 + min(x1 - x0, y1 - y0) * .52
 
 
-def add_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
+def add_building(mesh: MeshBuilder, building: dict, ways: list, lod: int) -> None:
     rect = building["box"]
     if "exterior" in building:
         add_street_building(mesh, rect, building["exterior"])
         return
     x0, y0, x1, y1 = rect
-    value = anchor_val(building["rooms"][0])
-    wall, roof = house_tones(building)
     if building["tower"]:
+        wall = house_tones(building)[0]
         box(mesh, rect, 0, 7.1, wall, STONE_LIGHT)
         box(mesh, (x0 - .12, y0 - .12, x1 + .12, y1 + .12), 6.5, 6.8, STONE_LIGHT)
         box(mesh, (x0, y0, x1, y0 + .32), 7.1, 7.8, wall)
         box(mesh, (x1 - .32, y0 + .32, x1, y1), 7.1, 7.55, wall)
         return
     eave, ridge = house_heights(building)
-    gable(mesh, rect, eave, ridge, wall, roof, .22 if lod == 0 else 0.0)
-    if lod == 0:
-        banded_box(mesh, rect, 0, [(.22, DAMP)])
-        for y in (y0, y1):
-            side = (y - .018, y + .018)
-            for cx in (x0 + (x1 - x0) * .27, x0 + (x1 - x0) * .73):
-                for h in (.82, 1.8):
-                    box(mesh, (cx - .09, side[0], cx + .09, side[1]), h, h + .34, DARK)
-        if value > .45:
-            cx, cy = x0 + .32, (y0 + y1) / 2
-            box(mesh, (cx - .12, cy - .12, cx + .12, cy + .12), ridge - .32, ridge + .38, wall, STONE_LIGHT)
+    look = house_look(building["rooms"][0], flat(rect))
+    look.update(eave=eave, ridge=ridge, storeys=2, chimney=True)
+    small_streets.stone_house(mesh, flat(rect), toward_road(rect, ways), look, 3.0, lod)
 
 
 def add_river_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
@@ -716,28 +728,143 @@ def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
             box(mesh, (x0 + .17, y, x1 - .17, min(y + .025, y1)), .17, .183, DARK)
 
 
-def write(path: Path, mesh: MeshBuilder, extra: dict) -> dict:
-    arrays = [np.asarray(mesh.verts, dtype="<f4"), np.asarray(mesh.norms, dtype="<f4"), np.asarray(mesh.cols, dtype="<f4"), np.asarray(mesh.indices, dtype="<u4")]
-    views, accessors, blob = [], [], bytearray()
-    for i, (array, kind) in enumerate(zip(arrays, ("VEC3", "VEC3", "VEC4", "SCALAR"), strict=True)):
-        chunk = array.tobytes()
-        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(chunk)})
-        accessors.append({"bufferView": i, "componentType": 5125 if i == 3 else 5126, "count": len(array), "type": kind})
-        blob.extend(chunk)
-    lo, hi = arrays[0].min(axis=0).tolist(), arrays[0].max(axis=0).tolist()
-    accessors[0].update(min=lo, max=hi)
-    doc = {"asset": {"version": "2.0", "generator": "indemma-tharbad-small", "extras": extra},
-           "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": path.stem}],
-           "materials": [{"name": "TharbadStone", "pbrMetallicRoughness": {"roughnessFactor": .96, "metallicFactor": 0.0}}],
-           "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "indices": 3, "material": 0}]}],
-           "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(glb_share_picture.write(doc, bytes(blob)))
-    return {"min": lo, "max": hi, "tris": len(mesh.indices) // 3}
+def flat(rect) -> tuple[float, ...]:
+    x0, y0, x1, y1 = rect
+    return x0, -y1, x1, -y0
 
 
-def build_lod(town: dict, gem: dict, lod: int) -> MeshBuilder:
+def dry(waterway: dict, x: float, y: float) -> float:
+    return float(channel.nearest(waterway, x, y)[0]) - waterway["width"] / 2
+
+
+def tone_at(town: dict, gem: dict, patch: np.ndarray, x: float, z: float) -> np.ndarray:
+    land = small_ground.painted(patch, x, z + PATCH_NORTH)
+    turn = small_ground.wander(1.05 * x, 1.05 * z)
+    bank = dry(gem["waterway"], x, -z)
+    ground = small_streets.mix(TRODDEN, land, 0.25 + 0.55 * small_streets.step(-0.4, 0.7, turn)) * (0.94 + 0.1 * small_streets.speck(x, z, 0.8))
+    ground = small_streets.mix(ground, MUD, 0.8 * small_streets.step(2.2, 0.5, bank))
+    way = min(small_streets.rect_way(flat(road), x, z) for road in roads(town, gem))
+    stone = PAVING * (1.08 + 0.2 * small_streets.speck(x + 5.0, z, 0.52))
+    stone = small_streets.mix(stone, MUD, 0.45 * small_streets.step(0.1, 0.9, turn))
+    ground = small_streets.mix(ground, stone, small_streets.step(0.2, -0.14, way + 0.12 * turn))
+    return np.clip(small_streets.mix(ground, land, small_streets.step(0.55, 0.3, bank)), 0.0, 1.0)
+
+
+def add_ground(mesh: MeshBuilder, town: dict, gem: dict, patch: np.ndarray, lod: int) -> None:
+    if lod == 2:
+        for x0, y0, x1, y1 in FAR_GROUND:
+            tone = np.mean([tone_at(town, gem, patch, x0 + (x1 - x0) * u, -(y0 + (y1 - y0) * v)) for u in np.linspace(0.05, 0.95, 9) for v in (0.2, 0.5, 0.8)], axis=0)
+            mesh.add_fan([np.array(p) for p in ((x0, GROUND, -y0), (x1, GROUND, -y0), (x1, GROUND, -y1), (x0, GROUND, -y1))], tone)
+        return
+    outline = [(float(x), -float(y)) for x, y in RING]
+    xs, zs = (np.array([spot[k] for spot in outline]) for k in (0, 1))
+    apart = GROUND_STEP[lod]
+    small_ground.lay(mesh, *(np.linspace(row.min(), row.max(), math.ceil(np.ptp(row) / apart) + 1) for row in (xs, zs)), lambda _x, _z: GROUND,
+                     lambda x, z: min(small_streets.within(outline, x, z) - 0.1, dry(gem["waterway"], x, -z) - 0.3), lambda _x, _z: GROUND,
+                     lambda x, z: tone_at(town, gem, patch, x, z))
+
+
+def lots(town: dict, gem: dict) -> list[tuple]:
+    outline = [(float(x), -float(y)) for x, y in RING]
+    ways = roads(town, gem)
+    held = [small_streets.grown(flat(plan["box"]), 0.06) for plan in house_plans(town, gem)]
+    held += [small_streets.grown(flat(plan["box"]), 0.08) for plan in river_plans(town, gem)]
+    held += [flat(rect) for rect in (*gate_boxes(gem), *bridge_boxes(town, gem).values(), *ways, GALLOWS, SENTRY)]
+
+    def free(rect) -> bool:
+        x0, z0, x1, z1 = rect
+        spots = [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
+        return (all(small_streets.within(outline, x, z) > RING_DEPTH + 0.05 for x, z in spots) and not on_water(gem["waterway"], flat(rect), 0.45)
+                and not any(small_streets.overlap(rect, other) for other in held))
+
+    def size(rng, _index: int) -> tuple[float, float, float]:
+        return rng.uniform(0.8, 1.25), rng.uniform(0.8, 1.2), rng.choice((0.04, 0.04, 0.16, 0.5))
+
+    found = []
+    for half, lines in ((MAIN_HALF, main_lines(town, gem)), (ALLEY_HALF, ALLEYS)):
+        turned = [((a[0], -a[1]), (b[0], -b[1])) for a, b in lines]
+        rows = small_streets.rows_along(turned, half + 0.05, free, size, f"tharbad-{half}", 0.2)
+        found += [(rect, toward) for rect, toward, _ in rows]
+        held += [rect for rect, _, _ in rows]
+    return found
+
+
+def house_look(value, rect, storeys_from: float = 2.0) -> dict:
+    rng = random.Random(f"tharbad-{value}")
+    x0, z0, x1, z1 = rect
+    eave = rng.uniform(1.5, 2.6)
+    return {"base": 0.2, "eave": eave, "ridge": eave + min(x1 - x0, z1 - z0) * rng.uniform(0.5, 0.72), "wall": rng.choice(WALLS) * rng.uniform(0.86, 1.08),
+            "roof": rng.choice(ROOFS) * rng.uniform(0.88, 1.1), "trim": STONE_LIGHT, "wood": WOOD * 0.8, "glass": DARK, "along_x": x1 - x0 > z1 - z0,
+            "storeys": 2 if eave > storeys_from else 1, "door": rng.uniform(0.36, 0.64), "chimney": rng.random() < 0.55, "flat": False}
+
+
+def add_lots(mesh: MeshBuilder, town: dict, gem: dict, lod: int) -> None:
+    rng = random.Random("tharbad-decay")
+    for at, (rect, toward) in enumerate(lots(town, gem)):
+        if rng.random() < 0.17:
+            small_streets.ruin(mesh, small_streets.grown(rect, -0.08), STONE, rng.uniform(1.0, 2.0), 0.15, f"tharbad-{at}", lod)
+        else:
+            small_streets.stone_house(mesh, rect, toward, house_look(at, rect), 3.0, lod)
+
+
+def add_quays(mesh: MeshBuilder, town: dict, gem: dict, lod: int) -> None:
+    waterway = gem["waterway"]
+    outline = [(float(x), float(y)) for x, y in RING]
+    held = [small_streets.grown(rect, 0.12) for rect in (*bridge_boxes(town, gem).values(), *(plan["box"] for plan in river_plans(town, gem)))]
+    apart = (0.6, 1.8)[lod]
+    for side in (-1.0, 1.0):
+        run = []
+        for a, b in itertools.pairwise(np.asarray(waterway["path"], float)):
+            along = (b - a) / np.linalg.norm(b - a)
+            out = np.array([-along[1], along[0]]) * side
+            for s in np.linspace(0.0, 1.0, max(2, round(float(np.linalg.norm(b - a)) / apart) + 1)):
+                spot = a + (b - a) * s + out * (waterway["width"] / 2 + QUAY_OFF)
+                good = (dry(waterway, *spot) > QUAY_OFF - 0.02 and small_streets.within(outline, *spot) > RING_DEPTH
+                        and not any(r[0] < spot[0] < r[2] and r[1] < spot[1] < r[3] for r in held))
+                run.append((spot, out, along) if good else None)
+        for one, two in itertools.pairwise(run):
+            if one is None or two is None or not 0.05 < math.dist(one[0], two[0]) < apart * 1.6:
+                continue
+            (p, out_p, along), (q, out_q, _) = one, two
+            if (q - p) @ along < 0.05:
+                continue
+            near = [np.array([at[0], 0.0, -at[1]]) for at in (p, q)]
+            far = [np.array([at[0], 0.0, -at[1]]) for at in (p + out_p * QUAY_WIDE, q + out_q * QUAY_WIDE)]
+            high = np.array([0.0, QUAY_HIGH, 0.0])
+            away = np.array([out_p[0], 0.0, -out_p[1]])
+            small_streets.facing(mesh, [near[0] + high, near[1] + high, far[1] + high, far[0] + high], STONE_LIGHT * 0.92, small_streets.UP)
+            small_streets.facing(mesh, [near[0], near[1], near[1] + high, near[0] + high], DAMP, -away)
+            small_streets.facing(mesh, [far[0], far[1], far[1] + high, far[0] + high], STONE, away)
+
+
+def add_street_life(mesh: MeshBuilder, town: dict, gem: dict, lod: int) -> None:
+    if lod > 0:
+        return
+    rng = random.Random("tharbad-rubbish")
+    for x0, y0, x1, y1 in roads(town, gem):
+        wide = x1 - x0 > y1 - y0
+        for _ in range(round(max(x1 - x0, y1 - y0) / 2.4)):
+            edge = rng.choice((0.08, 0.92))
+            x, y = (rng.uniform(x0, x1), y0 + (y1 - y0) * edge) if wide else (x0 + (x1 - x0) * edge, rng.uniform(y0, y1))
+            small_streets.rubble(mesh, x, -y, 0.16, 0.2, rng.choice((MUD, STONE, WOOD)), rng, 3)
+    x0, y0, x1, y1 = GALLOWS
+    y = (y0 + y1) / 2
+    box(mesh, (x0 + 0.05, y - 0.25, x1 - 0.05, y + 0.25), 0.0, 0.32, WOOD, WOOD * 1.2)
+    box(mesh, (x0 + 0.1, y - 0.05, x0 + 0.2, y + 0.05), 0.32, 1.9, WOOD)
+    box(mesh, (x0 + 0.1, y - 0.04, x1 - 0.15, y + 0.04), 1.9, 2.0, WOOD)
+    box(mesh, (x1 - 0.3, y - 0.015, x1 - 0.27, y + 0.015), 1.35, 1.9, MUD)
+
+
+def toward_road(rect, ways: list) -> tuple[int, int]:
+    x0, y0, x1, y1 = rect
+    spots = {(1, 0): (x1, (y0 + y1) / 2), (-1, 0): (x0, (y0 + y1) / 2), (0, 1): ((x0 + x1) / 2, y0), (0, -1): ((x0 + x1) / 2, y1)}
+    return min(spots, key=lambda way: min(small_streets.rect_way(road, *spots[way]) for road in ways))
+
+
+def build_lod(town: dict, gem: dict, patch: np.ndarray, lod: int) -> tuple[MeshBuilder, tuple[int, int]]:
     mesh = MeshBuilder()
+    add_ground(mesh, town, gem, patch, lod)
+    ground = len(mesh.verts), len(mesh.indices)
     if lod == 2:
         add_solids(mesh, far_solids(town, gem))
     else:
@@ -747,19 +874,18 @@ def build_lod(town: dict, gem: dict, lod: int) -> MeshBuilder:
         land_leaves(mesh, entry, lod)
     river_gates(mesh, gem, lod)
     if lod < 2:
-        for rect in roads(town, gem):
-            if not on_water(gem["waterway"], rect):
-                x0, y0, x1, y1 = rect
-                mesh.add_fan([np.array([x0, .035, -y0]), np.array([x1, .035, -y0]), np.array([x1, .035, -y1]), np.array([x0, .035, -y1])], PAVING)
-    for house in house_plans(town, gem):
-        if lod < 2:
-            add_building(mesh, house, lod)
+        ways = roads(town, gem)
+        for house in house_plans(town, gem):
+            add_building(mesh, house, ways, lod)
+        add_lots(mesh, town, gem, lod)
+        add_quays(mesh, town, gem, lod)
+        add_street_life(mesh, town, gem, lod)
     if lod < 2:
         for building in river_plans(town, gem):
             add_river_building(mesh, building, lod)
     for rid, rect in bridge_boxes(town, gem).items():
         add_bridge(mesh, rect, rid == "11530", lod)
-    return mesh
+    return mesh, ground
 
 
 def targets(out: Path):
@@ -767,11 +893,11 @@ def targets(out: Path):
 
 
 def check_existing(out: Path = OUT, world: Path = WORLD) -> bool:
-    expected = fingerprint(read_town(world), gem_row())
+    expected = fingerprint(read_town(world), gem_row(), small_ground.painted_patch(world, PATCH_CELL))
     for path in targets(out):
         if not path.exists():
             return False
-        doc, _ = glb_share_picture.read(path.read_bytes())
+        doc = small_ground.read_glb(path.read_bytes())[0]
         if doc["asset"]["extras"]["fingerprint"] != expected:
             return False
     return True
@@ -786,10 +912,14 @@ def main() -> int:
     if args.check:
         return 0 if check_existing(args.out, args.world) else 1
     town, gem = read_town(args.world), gem_row()
-    extra = {"fingerprint": fingerprint(town, gem), "building_rooms": [b["rooms"] for b in town["buildings"]], "bridge_rooms": list(town["bridges"]),
+    patch = small_ground.painted_patch(args.world, PATCH_CELL)
+    extra = {"fingerprint": fingerprint(town, gem, patch), "building_rooms": [b["rooms"] for b in town["buildings"]], "bridge_rooms": list(town["bridges"]),
              "street_plots": {b["street_plot"]: b["design"] for b in town["buildings"] if "street_plot" in b}}
     for lod, path in enumerate(targets(args.out)):
-        stats = write(path, build_lod(town, gem, lod), {**extra, "river_buildings": [b["key"] for b in town["river_buildings"]] if lod < 2 else []})
+        mesh, ground = build_lod(town, gem, patch, lod)
+        raw, stats = small_ground.glb_bytes(path.stem, "TharbadStone", "indemma-tharbad-small", mesh, ground,
+                                            {**extra, "river_buildings": [b["key"] for b in town["river_buildings"]] if lod < 2 else []})
+        path.write_bytes(raw)
         print(path.name, stats)
         if stats["tris"] > LOD_LIMITS[lod]:
             raise ValueError(f"{path.name} exceeds triangle budget {LOD_LIMITS[lod]}")
