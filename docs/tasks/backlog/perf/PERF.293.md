@@ -49,3 +49,7 @@ Review and gate the integrated branch on the rented machine. Cover model discove
 - remaining: Matched startup timing, retained memory and late reads after the alpha candidate is ready.
 - source: <storage>/topics/crowd-native-1227/prod/review-resource-1228.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Alpha handover, 28 December
+
+Requested landing after nb4 on main. perf/resource-manifest-1228 @ f06e58b422. The empty Refs trailer was requested by the coordinator. Rented landing gate on 833df1a4fc, identical tree, passed 8 Godot checks and 12 Python modules in 156 s. The bake notice covers pending nb4 inputs. kit_load_smoke passed 613 checks with unbaked fixture and failure-path diagnostics. No Arch tests. See storage/topics/crowd-native-1227/prod/alpha-manifest-1228.md. Verify timing, memory and late reads after the alpha candidate is ready.
