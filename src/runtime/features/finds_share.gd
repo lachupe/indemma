@@ -75,7 +75,7 @@ var offer_waiting: bool = false
 ## #createticket requests filed while out of the program, waiting for the player's answer to the offer.
 var held: Array[Dictionary] = []
 var exchange: LookExchange = null
-var look_given: bool = false
+var looks_given: Dictionary = {}
 var dialog := DataProgramDialog.new()
 ## Whether a request carries a picture of the screen: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
 var picture_mode: String = PICTURE_ASK
@@ -263,7 +263,8 @@ func load_config() -> void:
 	asked = agreed and bool(config.get_value("share", "asked", false))
 	install_id = str(config.get_value("share", "install_id", ""))
 	token = str(config.get_value("share", "token", ""))
-	look_given = bool(config.get_value("share", "look_given", false))
+	var given: Variant = config.get_value("share", "looks_given", {})
+	looks_given = given if given is Dictionary else {}
 	contact = str(config.get_value("share", "contact", "")).left(DataProgramDialog.CONTACT_LIMIT)
 	var mode: String = str(config.get_value("share", "picture", PICTURE_ASK))
 	picture_mode = mode if mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER] else PICTURE_ASK
@@ -276,17 +277,20 @@ func save_config() -> void:
 	config.set_value("share", "install_id", install_id)
 	config.set_value("share", "token", token)
 	config.set_value("share", "contact", contact)
-	config.set_value("share", "look_given", look_given)
+	config.set_value("share", "looks_given", looks_given)
 	config.set_value("share", "picture", picture_mode)
 	IoQueue.replace(root.path_join("install.cfg"), config.encode_to_text())
 
 func registered() -> bool:
 	return not install_id.is_empty() and not token.is_empty()
 
-func keep_look_given(given: bool) -> void:
-	if given != look_given:
-		look_given = given
-		save_config()
+func keep_look_given(scrambled: String, avatar: String) -> void:
+	looks_given[scrambled] = avatar
+	save_config()
+
+func forget_looks_given() -> void:
+	looks_given = {}
+	save_config()
 
 ## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
 ## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
@@ -627,7 +631,7 @@ func took_look(code: int, fields: Dictionary) -> void:
 func forget_install() -> void:
 	install_id = ""
 	token = ""
-	look_given = false
+	looks_given = {}
 	save_config()
 	back_off("")
 
@@ -677,6 +681,8 @@ func took_answer(result: int, code: int, headers: PackedStringArray, body: Packe
 	var answer: Dictionary = read_answer(result, code, headers, body)
 	if answer.has("problem"):
 		batch.clear()
+		if kind == "look":
+			exchange.took(0, {})
 		back_off(str(answer["problem"]))
 		return
 	var fields: Dictionary = answer["fields"]

@@ -39,28 +39,30 @@ func next_job() -> Dictionary:
 	if not active or now() < _quiet_until:
 		return {}
 	if not share.enabled:
-		return {"method": HTTPClient.METHOD_DELETE, "body": {}} if share.look_given and share.registered() else {}
+		return {"method": HTTPClient.METHOD_DELETE, "body": {}} if not share.looks_given.is_empty() and share.registered() else {}
 	var mine: Dictionary = own_look.call()
 	if mine.is_empty():
 		return {}
 	if now() >= _fetch_at:
 		return {"method": HTTPClient.METHOD_GET, "body": {}}
 	var scrambled: String = PlayerLooks.scrambled(str(mine["name"]))
-	if looks.shared.get(scrambled, "") != mine["avatar"]:
+	if share.looks_given.get(scrambled, "") != mine["avatar"]:
 		return {"method": HTTPClient.METHOD_PUT, "body": {"name": scrambled, "avatar": mine["avatar"]}}
 	return {}
 
 func sending(job: Dictionary) -> void:
 	_told = job
 	if job["method"] == HTTPClient.METHOD_PUT:
-		share.keep_look_given(true)
+		var body: Dictionary = job["body"]
+		if not share.looks_given.has(body["name"]):
+			share.keep_look_given(str(body["name"]), "")
 
 func took(code: int, fields: Dictionary) -> void:
 	var method: int = _told.get("method", HTTPClient.METHOD_GET)
 	if code != 200:
 		_quiet_until = now() + REFUSED_MS
 	elif method == HTTPClient.METHOD_DELETE:
-		share.keep_look_given(false)
+		share.forget_looks_given()
 	elif not share.enabled:
 		return
 	elif method == HTTPClient.METHOD_GET:
@@ -68,6 +70,4 @@ func took(code: int, fields: Dictionary) -> void:
 		looks.take_shared(TypedRead.dict(fields, "looks"))
 	else:
 		var body: Dictionary = _told["body"]
-		var table: Dictionary = looks.shared.duplicate()
-		table[body["name"]] = body["avatar"]
-		looks.take_shared(table)
+		share.keep_look_given(str(body["name"]), str(body["avatar"]))

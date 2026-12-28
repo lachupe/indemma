@@ -38,7 +38,7 @@ const HEX32 = /^[0-9a-f]{32}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const CHARACTER = /^[A-Za-z]{0,20}$/;    // a MUME character name; "" when the client knows none
 const SHORT = /^[\w.+:-]{0,128}$/;       // client version, world key
-const AVATAR = /^[a-z0-9-]{5,60}$/;
+const AVATAR = /^[a-z0-9-]{5,40}$/;
 const LINK = /https?:\/\//gi;
 
 // FIX.822 (ADR 0223): every answer is one JSON shape, application/json: {"ok": bool, ...the route's fields, "error"?: "..."};
@@ -229,7 +229,7 @@ async function listLooks(request, env) {
   if (auth.error) return auth.error;
   const { results } = await env.DB.prepare("SELECT name, avatar FROM looks JOIN installs USING (install_id) " +
     "WHERE installs.blocked = 0 ORDER BY looks.rowid DESC LIMIT ?").bind(MAX_LOOKS).all();
-  return json({ looks: Object.fromEntries(results.map((row) => [row.name, row.avatar])) });
+  return json({ looks: Object.fromEntries(results.map((row) => [row.name, row.avatar]).sort(([a], [b]) => (a < b ? -1 : 1))) });
 }
 
 async function putLook(request, env) {

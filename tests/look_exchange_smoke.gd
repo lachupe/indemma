@@ -49,6 +49,12 @@ func answer(code: int, fields: Dictionary) -> void:
 	exchange.sending(exchange.next_job())
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, code, JSON_TYPE, JSON.stringify(fields).to_utf8_buffer())
 
+func other_avatar() -> String:
+	for item: Dictionary in looks.avatars.entries:
+		if item["race"] == "dwarf" and item["id"] != MINE:
+			return str(item["id"])
+	return ""
+
 func method() -> int:
 	return int(exchange.next_job().get("method", -1))
 
@@ -77,8 +83,11 @@ func jobs() -> void:
 	check(job["method"] == HTTPClient.METHOD_PUT and job["body"] == {"name": PlayerLooks.scrambled("Tester"), "avatar": MINE},
 		"then the own avatar is told, with the name scrambled: %s" % [job])
 	answer(200, {"ok": true})
-	check(method() == -1 and share.look_given, "told once")
-	played = {"name": "tester", "avatar": "dwarf--warrior--female--01"}
+	check(method() == -1 and share.looks_given == {PlayerLooks.scrambled("Tester"): MINE}, "told once")
+	time[0] += LookExchange.FETCH_MS
+	answer(200, {"ok": true, "looks": {PlayerLooks.scrambled("Tester"): "elf--cleric--male--01"}})
+	check(method() == -1, "somebody else's claim to the own name is never answered: that would show who is playing")
+	played = {"name": "tester", "avatar": other_avatar()}
 	check_eq(method(), HTTPClient.METHOD_PUT, "another avatar is told again")
 	answer(429, {"ok": false, "error": "too many looks today"})
 	check(method() == -1, "refused: quiet")
@@ -89,18 +98,41 @@ func jobs() -> void:
 	check_eq(method(), HTTPClient.METHOD_GET, "the list is fetched again after an hour")
 	played = {}
 	check(method() == -1, "out of the game nothing is asked")
+	played = {"name": "tester", "avatar": MINE}
+	share.busy = "look"
+	exchange.sending(exchange.next_job())
+	share.took_answer(HTTPRequest.RESULT_SUCCESS, 502, PackedStringArray(["content-type: text/html"]), "<html>".to_utf8_buffer())
+	check(method() == -1, "an answer nobody can read quiets the looks, so the finds go on")
+	time[0] += LookExchange.REFUSED_MS
+	answer(404, {"ok": false, "error": "not found"})
+	check(method() == -1 and share.registered(), "a server without the route is left alone for a while")
+	time[0] += LookExchange.REFUSED_MS
+	answer(200, {"ok": true, "looks": {}})
+	share.busy = "look"
+	exchange.sending(exchange.next_job())
+	share.set_joined(false)
+	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, JSON_TYPE, '{"ok":true}'.to_utf8_buffer())
+	check_eq(method(), HTTPClient.METHOD_DELETE, "Opt out while the avatar is on its way still takes it back")
+	exchange.sending(exchange.next_job())
+	share.busy = "look"
+	share.set_joined(true)
+	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, JSON_TYPE, '{"ok":true}'.to_utf8_buffer())
+	answer(200, {"ok": true, "looks": {}})
+	check_eq(method(), HTTPClient.METHOD_PUT, "Join while it is taken back gives it again")
+	answer(200, {"ok": true})
+	played = {}
 	var again := FindsShare.new()
 	again.root = share.root
 	again.load_config()
-	check(again.look_given, "a restart remembers that there is a look to take back")
+	check(not again.looks_given.is_empty(), "a restart remembers that there is a look to take back")
 	again.free()
 	share.set_joined(false)
 	check(looks.shared.is_empty() and method() == HTTPClient.METHOD_DELETE, "Opt out forgets the list and takes the own avatar off the server")
 	answer(503, {"ok": false})
-	check(share.look_given and method() == -1, "a server in trouble: kept for later")
+	check(not share.looks_given.is_empty() and method() == -1, "a server in trouble: kept for later")
 	time[0] += LookExchange.REFUSED_MS
 	answer(200, {"ok": true, "deleted": 1})
-	check(not share.look_given and method() == -1, "taken back once")
+	check(share.looks_given.is_empty() and method() == -1, "taken back once")
 	share.set_joined(true)
 	played = {"name": "tester", "avatar": MINE}
 	answer(401, {"ok": false, "error": "unknown install"})

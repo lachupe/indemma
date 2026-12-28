@@ -15,9 +15,9 @@ const SENT: String = ("What is sent\n" +
 	"without your character's name, with Indemma's version and the time. Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
 	"  • Rooms you walk through whose name, description, area or terrain differ from our map, or that our map lacks, with " +
 	"the exits you saw there. Example: room 643920 is now called \"A Burnt Yard\".\n" +
-	"  • The avatar you chose for the character you play, with a scrambled form of its name, so that other players who joined " +
-	"see you with it. The name cannot be read from it, but who knows your name can check it. It does not say when or where you " +
-	"play. In return Indemma fetches the whole list, so our server never learns whom you meet.\n" +
+	"  • The avatar of the character you play, with a scrambled form of its name, so that other players who joined " +
+	"see you with it. Who knows or guesses your name can check it. The list holds no time and no " +
+	"place. In return Indemma fetches the whole list, so our server never learns whom you meet.\n" +
 	"  • Requests you write with #createticket: your words, the rooms, your character's name, Indemma's version and your " +
 	"contact if you gave one. Example: \"The bridge should be north of the inn.\"\n" +
 	"  • A picture of your whole screen with a request, only if you allow it. Your chat can be read in it.\n" +

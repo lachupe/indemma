@@ -2,7 +2,7 @@
 //   node --test test/*.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { MAX_BATCH, MAX_PICTURE } from "../src/index.js";
+import worker, { MAX_BATCH, MAX_LOOKS, MAX_PICTURE } from "../src/index.js";
 import { LocalD1 } from "./d1_sqlite.js";
 import { MemoryR2 } from "./r2_memory.js";
 
@@ -509,6 +509,18 @@ test("a look is seen by every install, the newest word wins, and leaving takes o
   assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01", ["cd".repeat(16)]: "dwarf--warrior--male--01" });
   assert.equal((await call(env, "DELETE", "/v1/looks", { token: mine })).body.deleted, 1);
   assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01" });
+});
+
+test("the list is in the order of the names and a full one fits what the game reads", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const name of ["ff", "00", "88"]) await putLook(env, token, name.repeat(16), "elf--01");
+  assert.deepEqual(Object.keys(await looksOf(env, token)), ["00", "88", "ff"].map((name) => name.repeat(16)));
+  const longest = "a".repeat(40);
+  assert.equal((await putLook(env, token, LOOK, longest + "a")).status, 400);
+  assert.equal((await putLook(env, token, LOOK, longest)).status, 200);
+  const full = Object.fromEntries(Array.from({ length: MAX_LOOKS }, (_, at) => [at.toString(16).padStart(32, "0"), longest]));
+  assert.ok(JSON.stringify({ ok: true, looks: full }).length < 256 * 1024);
 });
 
 test("looks need an install, a scrambled name and an avatar's id, and a blocked install's are not shown", async () => {

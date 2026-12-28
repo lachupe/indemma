@@ -587,10 +587,11 @@ room's objects (`examine <keyword>`), then carried and worn items once the room 
   `FindsShare.consent_changed`. Without it no look goes out, whatever the mode, and a click opens the data collection
   program's page. The capture has the same rule. `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
 - **Looks on the server** (FEAT.872): with consent `LookExchange` fetches the list of all given avatars when the character is
-  in the game and every hour after (`GET /v1/looks`), and gives the played character's own when the list names another or
-  none. A name travels only as `PlayerLooks.scrambled()`. The list lives in memory. The newer of a tell and the server's
+  in the game and every hour after (`GET /v1/looks`), and gives the played character's own only when it differs from what this
+  installation last gave for that name (`looks_given` in `install.cfg`), never because the list names another: an answer to
+  somebody else's claim would show who is playing. A name travels only as `PlayerLooks.scrambled()`. The list lives in memory. The newer of a tell and the server's
   word is drawn; the player's own character never follows either. Opt out sends `DELETE /v1/looks`, retried after a
-  restart until the server took it (`look_given` in `install.cfg`). A server without the route is asked again after half an
+  restart until the server took it. A server without the route is asked again after half an
   hour. `FindsShare` does the sending; a headless or scripted run never asks.
 
 - **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), no enemy player in the room, the room

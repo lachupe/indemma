@@ -81,7 +81,7 @@ the install token.
 
 `name` is 32 hex characters of the SHA-256 of `indemma-look|` and the character's name in lower case, never the name itself.
 Who already knows a name can check it, so this hides names from a reader of the list and is no secret. The game takes
-the whole list, so the server is never asked about a player somebody met. Nothing says when a look was given. Limits: 40
+the whole list, so the server is never asked about a player somebody met. The list is in the order of the names and holds no time, so nothing in it says when a look was given. Limits: 40
 names per install, `MAX_LOOK_CHANGES_PER_DAY` changes. Anybody can claim any name; `POST /v1/admin/block` takes an
 install's looks out of the list.
 
