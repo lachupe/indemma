@@ -104,7 +104,8 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		return
 	if HouseKitCrown.build_portal(self, str(space)):
 		refresh_extent()
-		attach_inhabited_porch(kind, record)
+		if not has_meta(HouseKitCrown.BLIND_META):
+			attach_inhabited_porch(kind, record)
 		return
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):

@@ -18,6 +18,7 @@ from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
 from bake.shared import map_seed, paths
+from bake.ways import way_records
 from tools.house_lab import burnt, homes, outer_homes, plain_houses
 
 
@@ -31,6 +32,10 @@ COTTAGE_USES = {"house", "cottage", "shop"}
 OTHER_KINDS = ("mume:10277334", "mume:10332264", "mume:14293873", "mume:11281330", "mume:5070791", "mume:11088531")
 TAKEN_FOR_HOLES = ("mume:14304629", "mume:8349165")
 BUILT_BY_THE_WORDS_OUTSIDE = {"mume:9010334": ("mume:6232148", "hobbits do not live in holes")}
+DRAWN_OUTSIDE_BY_ITS_OWN_PLAN = {"mume:14431154": "space:house-12198", "mume:5508354": "space:house-13150", "mume:8777954": "space:house-11288"}
+DRAWN_OUTSIDE_WITH_ITS_DOOR = {"mume:16655318": "space:house-2410", "mume:5028714": "space:dilapidated-hut"}
+DRAWN_BY_ITS_CENSUS_ROW = tuple(f"mume:{number}" for number in (
+    10286269, 11188162, 11646226, 12087566, 1354132, 14224467, 15236627, 15523237, 16285561, 2077514, 312477, 3560314, 4934551, 5815823, 8377938, 8925077, 9249556, 9871123))
 NEIGHBOURS = (("mume:3476445", "mume:10825691", "mume:1456144"), ("mume:1690896", "mume:9010334"))
 
 
@@ -246,6 +251,12 @@ class SeveralWays(unittest.TestCase):
     def test_a_hidden_way_gets_no_doorway(self) -> None:
         self.assertEqual(self.entries(self.rows(("a", "2", False, "none"), ("b", "3", True, "none")), "2"), ("a", 0))
 
+    def test_a_front_way_hidden_and_covered_outside_is_still_the_front(self) -> None:
+        rows = self.rows(("a", "2", False, "none"), ("b", "3", False, "none"))
+        rows["a"]["faces"]["out"] |= {"secret": True, "covered": True}
+        self.assertEqual(self.entries(rows, "2"), ("a", 1))
+        self.assertEqual(self.entries(rows, "3"), ("b", 0))
+
     def test_a_further_way_with_a_door_of_its_own_is_refused(self) -> None:
         with self.assertRaises(ValueError):
             self.entries(self.rows(("a", "2", False, "kit"), ("b", "3", False, "kit")), "2")
@@ -278,6 +289,79 @@ class SeveralWays(unittest.TestCase):
             with self.subTest(way=way), self.assertRaisesRegex(ValueError, "cannot fall"):
                 homes.laid(replace(whole, **way), "space:x", "south")
 
+
+class PlacesSeenFromOutside(unittest.TestCase):
+    def baked(self, name: str) -> str:
+        path = os.path.join(ROOT, "data", "world", name)
+        if not os.path.isfile(path):
+            self.skipTest("no baked world")
+        return path
+
+    def framed(self) -> dict:
+        with gzip.open(self.baked("edges.json.gz"), "rt", encoding="utf-8") as handle:
+            return {room: space for space, frame in json.load(handle)["frames"].items() for room in frame["rooms"]}
+
+    def numbers(self) -> dict:
+        return {room.key: str(room.id) for room in map_seed.read_cached(paths.map_path()).rooms}
+
+    def test_a_place_drawn_inside_an_instance_has_a_house_of_its_own_outside(self) -> None:
+        stored = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        for room, space in (DRAWN_OUTSIDE_BY_ITS_OWN_PLAN | DRAWN_OUTSIDE_WITH_ITS_DOOR).items():
+            with self.subTest(room):
+                self.assertIn(space, stored)
+                self.assertIn("door_foot", stored[space])
+
+    def test_no_census_row_gives_a_house_plan_to_a_room_the_outside_does_not_draw(self) -> None:
+        framed, numbers = self.framed(), self.numbers()
+        rows = read_json("data", "overlays", "house_census.json")["rooms"]
+        inside = {key: framed[numbers[key]] for key, row in rows.items()
+                  if str(row.get("house_model", "")).startswith("res://data/house_kit/plain/") and numbers.get(key) in framed}
+        self.assertEqual(inside, {})
+
+    def test_a_place_in_the_open_is_drawn_by_a_stored_plan_of_its_census_row(self) -> None:
+        rows = read_json("data", "overlays", "house_census.json")["rooms"]
+        registered = read_json("data", "model_doors.json")["models"]
+        for room in DRAWN_BY_ITS_CENSUS_ROW:
+            with self.subTest(room):
+                model = rows[room]["house_model"]
+                self.assertIn(model, registered)
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, model.removeprefix("res://"))))
+
+    def test_a_hidden_covered_way_shows_no_door_and_an_open_way_shows_one(self) -> None:
+        sides = way_records.read_sides(self.baked(way_records.NAME))
+        framed, numbers = self.framed(), self.numbers()
+        stored = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        own = DRAWN_OUTSIDE_BY_ITS_OWN_PLAN | DRAWN_OUTSIDE_WITH_ITS_DOOR
+        places = {room: {inside for inside, held in framed.items() if held == space} for room, space in own.items()}
+        places |= {room: {numbers[room]} for room in DRAWN_BY_ITS_CENSUS_ROW}
+        hidden_places = 0
+        for room, members in places.items():
+            with self.subTest(room):
+                ways = {}
+                for row in sides.values():
+                    for face in row["faces"].values():
+                        if face["room"] in members and face.get("far") not in members and face.get("exit") and face["dir"] in homes.COMPASS:
+                            ways[face["dir"]] = outer_homes.hidden_covered(outer_homes.outer_face(row, face))
+                if room in DRAWN_BY_ITS_CENSUS_ROW:
+                    self.assertNotIn(True, ways.values())
+                    continue
+                plan = stored[own[room]]
+                look, front = homes.Look.from_saved(plan["look"]), plan["door_side"]
+                doorways = {side for side, _ in look.doorways} | set(look.extra_doors)
+                parts = [piece["part"] for piece in plan["placements"]]
+                for direction, hidden in ways.items():
+                    if direction == front:
+                        self.assertEqual(look.blind, hidden, direction)
+                    else:
+                        self.assertEqual(homes.compass_to_local(direction, front) in doorways, not hidden, direction)
+                if ways.get(front):
+                    hidden_places += 1
+                    self.assertNotIn("door_leaf", parts)
+                    self.assertNotIn("window_pane", parts)
+                    self.assertEqual(parts.count("home_door_frame"), len(doorways))
+        self.assertGreater(hidden_places, 0)
+
+
 class OpenShedTest(unittest.TestCase):
     def test_a_shed_open_on_one_side_keeps_the_other_walls_and_both_gables(self) -> None:
         rows = plain_houses.built("shed-plank-old-0.0.airy.front_open")["placements"]
@@ -285,6 +369,14 @@ class OpenShedTest(unittest.TestCase):
         self.assertEqual({key for key in keys if key.startswith("board/")}, {"board/north", "board/east", "board/west"})
         self.assertLessEqual({"gable/east/back", "gable/west/back"}, keys)
         self.assertFalse({key for key in keys if key.startswith(("door/", "leaf/", "inner"))})
+
+class HearthTest(unittest.TestCase):
+    def test_a_hut_whose_design_names_a_hearth_has_a_chimney_and_no_other_hut_has(self) -> None:
+        for name, has in (("hut-plank-kept-0.0.hearth.front", True), ("hut-plank-kept-0.0.front", False)):
+            with self.subTest(design=name):
+                self.assertEqual(any("chimney" in row["part"] for row in plain_houses.built(name)["placements"]), has)
+                self.assertEqual(kit_house.Design.read(name).name, name)
+
 
 class BurntHouseTest(unittest.TestCase):
     def test_a_burnt_wooden_house_keeps_only_stubs_posts_and_a_clear_door_frame(self) -> None:

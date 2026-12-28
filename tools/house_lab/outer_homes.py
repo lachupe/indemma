@@ -44,6 +44,11 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-108540", "barn", {"window_sides": ("left", "back"), "note": "from outside it may look like a place where someone lives; shuttered windows are our way to show that"}),
     ("space:house-113683", "barn", {}),
     ("space:house-11106", "barn", {"fallen": "west", "note": "one side has collapsed, as its words say; that it is the west side, which has no way, is our choice"}),
+    ("space:house-2410", "cabin", {}),
+    ("space:dilapidated-hut", "hut", {}),
+    ("space:house-12198", "cottage", {"wall": "stone", "note": "walls of round stones"}),
+    ("space:house-13150", "farmhouse", {"wear": ("shut_windows",), "note": "abandoned, so no window shows a light; the closed shutters are our choice"}),
+    ("space:house-11288", "farmhouse", {}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -79,16 +84,26 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 
+def hidden_covered(face: dict) -> bool:
+    return bool(face.get("secret") and face.get("covered"))
+
+
+def outer_face(row: dict, inner: dict) -> dict:
+    return next(face for face in row["faces"].values() if face["room"] == inner["far"])
+
+
 def _entries(space: str, members: list[str], rows: dict, front: str) -> tuple[tuple[str, dict, dict], list[dict]]:
     entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
     shown = [(key, face) for key, face in entries if not any(held.get("secret") for held in rows[key]["faces"].values())]
-    fronts = entries if len(entries) == 1 else [(key, face) for key, face in shown if face["far"] == front]
+    concealed = {key for key, face in entries if hidden_covered(outer_face(rows[key], face))}
+    open_keys = {key for key, _ in shown} - concealed
+    fronts = entries if len(entries) == 1 else [(key, face) for key, face in entries if face["far"] == front and key in open_keys | concealed]
     if len(fronts) != 1:
         raise ValueError(f"{space}: its front way is not one shown way of its own")
     key, face = fronts[0]
-    further = [held for other, held in shown if other != key]
-    if further and (len(members) != 1 or any(rows[other]["leaf"]["kind"] != "none" for other, held in shown if other != key)):
+    further = [held for other, held in shown if other != key and other in open_keys]
+    if further and (len(members) != 1 or any(rows[other]["leaf"]["kind"] != "none" for other, held in shown if other != key and other in open_keys)):
         raise ValueError(f"{space}: a further doorway takes one room and an open way")
     return (key, face, rows[key]), further
 
@@ -165,7 +180,9 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
         return look
     if overrides.get("elven"):
         look = replace(look, elven=True, trim=overrides.get("trim", "dccaa5"), shutter=overrides.get("shutter", look.shutter))
-    if overrides.get("wall") == "log":
+    if overrides.get("wall") == "stone":
+        look = replace(look, wall="stone", paint="b8b4aa")
+    elif overrides.get("wall") == "log":
         look = replace(look, wall="log", paint="")
     elif overrides.get("wall") == "board":
         look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
@@ -208,7 +225,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
             (key, face, row), further = _entries(space, members, rows, record["front"]["room"])
-            outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
+            outside = outer_face(row, face)
             fit = record["front_fit"]
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
             middle = tuple(at - off for at, off in zip(door, face["window"]["at"], strict=True))
@@ -226,7 +243,8 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key
-                for f in r["faces"].values() if f["room"] in members and f.get("far") not in members and f.get("exit") and not f.get("secret") and f["dir"] in homes.COMPASS and f["dir"] != face["dir"]
+                for f in r["faces"].values() if f["room"] in members and f.get("far") not in members and f.get("exit") and not f.get("secret") and not hidden_covered(outer_face(r, f))
+                and f["dir"] in homes.COMPASS and f["dir"] != face["dir"]
                 and r.get("drawer") == "way_object"
             })
             extra_doors = tuple(homes.compass_to_local(d, face["dir"]) for d in other_dirs if homes.compass_to_local(d, face["dir"]) != "front")
@@ -237,7 +255,14 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                 look = replace(look, doorways=home_site.doorways(site, look), chimney="ridge" if look.chimney in shut else look.chimney)
             look = overridden(look, overrides, space, face["dir"])
             old = state != "kept"
-            if operable:
+            if hidden_covered(outside):
+                look = replace(look, blind=True, porch=False)
+                if not (look.doorways or look.extra_doors):
+                    look = replace(look, wear=tuple(dict.fromkeys(look.wear + ("shut_windows",))))
+                if "shut_windows" in look.wear:
+                    look = replace(look, dormer=False)
+                spaces[space] = open_home_plan(look, space, old, members, face["dir"])
+            elif operable:
                 spaces[space] = with_door_window(operable_home_plan(look, space, old, members, key, face, row), overrides.get("door_window"))
             else:
                 if row["leaf"]["kind"] != "none":
