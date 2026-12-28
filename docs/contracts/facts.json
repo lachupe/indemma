@@ -20849,6 +20849,39 @@
    "drawn_check": "tests/player_bodies_smoke.gd (the body drawn for each seen player, before and after a restart)",
    "ticket": "FIX.2059",
    "state": "settled"
+  },
+  {
+   "id": "cave.field_stretch",
+   "sees": "a resized cave room's rock faces and hung things follow its shell's floor and walls at the room's own size",
+   "stage": "runtime props",
+   "owner": "src/runtime/ground/cave_room_field.gd:of_room",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/face_input.gd:of_room",
+    "src/runtime/rooms/room_build.gd:begin"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CaveRoomField\\.in_shell\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "sample": [
+      "made.field = CaveRoomField.in_shell(shells, room)"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.2007"
+    }
+   ],
+   "guards": [
+    "tests/tile_store_smoke.gd",
+    "tests/face_rows_smoke.gd"
+   ],
+   "drawn_check": "tests/face_rows_smoke.gd (the prepared faces of a resized shell room are those worked out as it is built)",
+   "ticket": "FIX.2007",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
