@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from bake.edges.kit_face import PARAPET_LOW
+from bake.edges.kit_face import EARTH_CREST, PARAPET_LOW
 from bake.room_rules import wall_kits
 from bake.shared import grid, vocab, words
 from bake.side_pieces.ruined_kits import RUINED_KITS
@@ -193,13 +193,14 @@ def material(world, rid):
     for e in sorted(world.get("storey_edges") or (), key=lambda d: d["key"]):
         for k in ("a", "b"):
             if e.get(k) == rid and e.get("kit_" + k):
-                return dict(e["kit_" + k])
+                return {name: value for name, value in e["kit_" + k].items() if name not in ("crest", "crest_gaps")}
     facts = dict(PLAIN_FACTS)
     facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(facts["kit"], facts["kit"])
     return facts
 
 
 def edge_facts(facts, what, sentence, room):
+    given = EARTH_CREST if room.get("earth_wall_top") else facts.get("crest")
     facts = {k: v for k, v in facts.items() if k not in ("low", "crest", "battlement")}
     kit = str(facts.get("face_kit") or facts.get("kit") or "")
     if (what in ("run", "low") and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
@@ -207,6 +208,9 @@ def edge_facts(facts, what, sentence, room):
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
+    if given and what in (None, "walled"):
+        from bake.side_pieces import side_kits as sk
+        return dict(facts, crest=given, low=sk.CRESTS[given][1])
     if what is None and (room.get("stands_on") in TIMBER_ON or WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or ""))):
         what = "wood_rail"
     if what == "run":
