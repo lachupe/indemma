@@ -305,7 +305,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 			return
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored,
 			anchor.get("lining_skirt_tops", PackedFloat32Array()), open_through)
-		kerb(m, kind, material, cut)
+		kerb(m, kind, material, cut, bool(anchor.get(KitStair.BROKEN, false)))
 		return
 	var outline: PackedVector2Array = ring(cut, int(anchor.get(SEED, 0)))
 	var tops: PackedFloat32Array = anchor.get(TOPS, PackedFloat32Array())
@@ -321,10 +321,10 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 
 ## The kerb of a straight opening (rough and finished rooms): a flight's kerb and rail, a hole cut as steps, a trapdoor's and a
 ## tree's frame.
-static func kerb(m: RoomWaysBuilder.Mesher, kind: String, material: String, cut: Rect2) -> void:
+static func kerb(m: RoomWaysBuilder.Mesher, kind: String, material: String, cut: Rect2, broken: bool = false) -> void:
 	match kind:
 		"stairs":
-			m.stair_edge(cut, material)
+			m.stair_edge(cut, material, broken)
 		"slope", "hole":
 			if RoomWaysBuilder.hewn(kind, material):
 				m.stair_edge(cut, material)

@@ -228,6 +228,10 @@
 			"local": {"at": [243.25, -105.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: set `at` back to [243, -105], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -104.0, 0.0]},
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
+		"mume:14264379": {
+			"elevation": 1.0,
+			"note": "FEAT.753: 115877: \"making this the highest point of the entire path\"; 115876: \"Natural grey stone steps lead upward to the east\"; 115878: \"To the south, the ledge slopes upward toward the corner of the cavern\". The shell lays a sloped ramp of rock to both neighbours, no steps. Undo: drop this row."
+		},
 		"mm:117717": {
 			"elevation": 3.8
 		},
