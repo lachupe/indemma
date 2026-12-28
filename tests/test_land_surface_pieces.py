@@ -72,7 +72,7 @@ class LandSurfacePieces(unittest.TestCase):
         self.assertEqual(from_store.cuts.data, from_disk.cuts.data)
         self.assertEqual(from_store.sea_mask.data, from_disk.sea_mask.data)
         self.assertTrue(from_store.sea_mask_current)
-        inputs = land_input.of_step("6w", store_surf, people={}, front={})
+        inputs = land_input.of_step("6w", store_surf, people={}, front={}, shell={})
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.folder, "")
         disk_land = land_layout.Land(folder)

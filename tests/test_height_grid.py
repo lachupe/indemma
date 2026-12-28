@@ -264,12 +264,12 @@ class PlanesOrders(unittest.TestCase):
         cls.planes, cls.told = cls.solve()
 
     @classmethod
-    def solve(cls):
+    def solve(cls, **hand):
         from bake.surface import surface_bake
         rooms = [{"id": i, "x": x, "y": y, "terrain": "HILLS", "f": cls.floors[i], "name": "Hills", "exits": cls.exits[i]} for i, (x, y) in cls.cells.items()]
         told = {}
         inputs = surface_bake.synthetic({"west": 0, "east": 12, "south": 0, "north": 12}, rooms, land=10.0)
-        return cls.rp.solve(inputs, {}, set(), {}, say=lambda m: None, hill_faces=cls.faces, result=told), told
+        return cls.rp.solve(inputs, {}, set(), {}, say=lambda m: None, hill_faces=cls.faces, result=told, **hand), told
 
     def height(self, i, x, y):
         (h, gx, gy), (cx, cy) = self.planes[i], self.cells[i]
@@ -299,6 +299,14 @@ class PlanesOrders(unittest.TestCase):
         most, cap = max(float(np.hypot(gx, gy)) for _h, gx, gy in self.planes.values()), planes_faces.TILT_BOUND["hills"]
         self.assertGreater(most, cap - 0.01, "these orders are too tame: nothing presses a plane to its cap")
         self.assertLess(most, cap + 0.003)
+
+    def test_a_floor_the_hand_holds_level_does_not_tilt(self):
+        tilt = {i: float(np.hypot(gx, gy)) for i, (_h, gx, gy) in self.planes.items()}
+        steepest = max(tilt, key=tilt.get)
+        planes, _told = self.solve(level_floor=[steepest])
+        self.assertGreater(tilt[steepest], 0.3)
+        self.assertLess(float(np.hypot(*planes[steepest][1:])), 0.004)
+        self.assertGreater(max(float(np.hypot(gx, gy)) for _h, gx, gy in planes.values()), 0.3)
 
     def test_leaving_out_the_parts_that_stand_still_changes_nothing(self):
         plain, answers, solves = self.rp.pcg, [], []

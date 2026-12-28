@@ -6652,6 +6652,17 @@
 			"item": 14,
 			"what": "a 2 m run of weathered timber post-and-rail fence, 1.1 m tall, tiles end to end"
 		},
+		"overhang_rock_ledge": {
+			"path": "res://assets/emaceart/models/EA03_Environment_Rock_Flat_04c.fbx",
+			"pack": "emaceart",
+			"width": 19.63,
+			"depth": 11.51,
+			"height": 6.31,
+			"centre": true,
+			"rock": true,
+			"kit": "emaceart",
+			"what": "a rugged layered rock ledge (the town pack's flat rock, NatureKit rock_ledge): its long thin lip juts at the back over an undercut belly, for a slab that overhangs a drop"
+		},
 		"next_rock_outcrop_rounded_flank": {
 			"path": "res://assets/props/meshy-next/Rock_Outcrop_Rounded_Flank.glb",
 			"width": 4.2043,
@@ -15608,20 +15619,22 @@
 				"res://assets/house_parts/small_towns/havens_harlond_LOD1.glb",
 				"res://assets/house_parts/small_towns/havens_harlond_LOD2.glb"
 			],
-			"width": 10.7,
-			"depth": 10.7,
-			"height": 2.894,
+			"width": 18.244,
+			"depth": 15.482,
+			"height": 6.8,
+			"base": 0.0,
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 1,
-			"what": "Grey Havens Harlond miniature rendered once from the eastern half of the real town: 28 white-walled elven halls with slate roofs and spires, 14 harbour quays, east gate wall and rim blended to surrounding land",
+			"what": "Grey Havens Harlond miniature rendered once from the eastern half of the real town: 28 white-walled elven halls with slate roofs and spires, 15 harbour quays with walls down into the real sea, a white wall with an east gatehouse, paved streets, gardens and a white ship; it brings no ground plate and no water",
 			"gem": {
 				"size": [
 					15.0,
 					15.0
 				],
 				"floor": 0.0,
-				"sink": 0.0
+				"sink": 0.0,
+				"bare": true
 			}
 		},
 		"havens_forlond_small": {
@@ -15630,20 +15643,22 @@
 				"res://assets/house_parts/small_towns/havens_forlond_LOD1.glb",
 				"res://assets/house_parts/small_towns/havens_forlond_LOD2.glb"
 			],
-			"width": 10.7,
-			"depth": 10.7,
-			"height": 1.890,
+			"width": 24.285,
+			"depth": 28.878,
+			"height": 8.3,
+			"base": 0.0,
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 2,
-			"what": "Grey Havens Forlond miniature rendered once from the western half of the real town: 17 white-walled elven halls with slate roofs and spires, 7 harbour quays, north gate wall and rim blended to surrounding land",
+			"what": "Grey Havens Forlond miniature rendered once from the western half of the real town: 18 white-walled elven halls with slate roofs and spires, 10 quays and piers with walls down into the real sea, a white wall with a north gatehouse, paved street strips on the open ground, trees, boats and shipyards; it brings no ground plate and no water",
 			"gem": {
 				"size": [
-					15.0,
-					15.0
+					22.0,
+					18.0
 				],
 				"floor": 0.0,
-				"sink": 0.0
+				"sink": 0.0,
+				"bare": true
 			}
 		},
 		"woodsman_deck_a": {

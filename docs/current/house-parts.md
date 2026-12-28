@@ -482,7 +482,7 @@ The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks 
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
 town builds where nothing was read of a house: its wall, its state, its least number of storeys, with the words that say so. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
 fort, a room narrower than half a cell, a house with a platform on its roof or a walked roof over it, a house the parts cannot show yet (`waits`: open sides), and a place of a people whose parts are not made yet. A room nobody is known to have
-built is of the people of its place. The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
+built is of the people of its place. Inside, a Beorning room whose words name no walls wears log walls, not the Mannish stone kit (ADR 0568). The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
 
 **Broken roofs.** A house whose words say holes in its roof, or half of it gone, wears that roof (bake rule 5.13): the mark `holed0` to `holed3` or `half0` to `half3` after the size in the design's name, the number drawn from the house's own key. `tools/house_lab/broken_roof.py` cuts
 the holes out of the planes of the longest range in steps, one course high, a metre clear of walls and other holes and off the chimney, and lays rafters and broken battens under them; thatch thins out to a lip and shows rafters only. A roof half gone keeps one gable, its ridge beam sticks out.
