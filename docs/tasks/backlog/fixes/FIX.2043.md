@@ -5,16 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2043-bridge-arms-1227"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2043-bridge-arms-1227", "started": "2026-12-27T11:13:26Z"}
 ---
 
 # FIX.2043 — The arm of a crossing bridge runs to the room's edge and sticks through a kit wall where no way leads (116587 west)
