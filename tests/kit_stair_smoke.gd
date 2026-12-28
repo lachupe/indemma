@@ -14,12 +14,34 @@ func run() -> void:
 	chosen_checks()
 	worded_checks()
 	ledge_checks()
+	broken_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func broken_checks() -> void:
+	var size := Vector2(1.8, 4.15)
+	for up: bool in [true, false]:
+		var what := "broken %s" % ("up" if up else "down")
+		var sound := KitStair.laid(DWARVEN, up, 4.6, size)
+		var broken := KitStair.laid(DWARVEN, up, 4.6, size, true, false, true)
+		check(sound != null and broken != null, "%s: both flights are laid" % what)
+		if sound == null or broken == null:
+			continue
+		check(GpuReadback.faces(broken).size() > GpuReadback.faces(sound).size(), "%s: some treads are the broken part" % what)
+		var before := sound.get_aabb()
+		var after := broken.get_aabb()
+		check(absf(after.end.y - before.end.y) < 0.01 and absf(after.position.y - before.position.y) < 0.01, "%s: the stair stands between the same levels" % what)
+		check(after.position.x >= -size.x / 2.0 - 0.001 and after.end.x <= size.x / 2.0 + 0.001, "%s: no wider than the way" % what)
+		check((after.position.z < before.position.z - 0.2) == up, "%s: loose stones lie at the foot, drawn from the lower room" % what)
+		var count := KitStair.steps(4.6, KitStair.run_of(size, up))
+		var treads := range(count if up else count - 1).filter(func(i: int) -> bool: return KitStair.broken_tread(i, count, up)).size()
+		check(treads > 1 and treads < count / 2.0, "%s: some treads break, not most: %d of %d" % [what, treads, count])
+	for kit: String in ELVEN_KITS:
+		check(KitStair.broken_part(kit) == null, "the kit '%s' has no broken step and keeps its sound stair" % kit)
 
 func ledge_checks() -> void:
 	var size := Vector2(1.8, 3.4)

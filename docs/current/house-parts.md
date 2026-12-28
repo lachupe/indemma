@@ -189,7 +189,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 `python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000.
 `data/props/wall_kits.json` names four kinds: `fornost_blind` (smooth), `fornost_mended` (patched now and then), `fornost_house` (patches and windows) and `fornost_ruined` (worn and broken). A house gets one by a hand `wall_kit`, chosen from its words; `tools/place_by_hand/fornost_house_walls.json` lists all 42 with them. A house whose words name no wall gets `fornost_house`; windowless or unworn rooms (the soldiers' quarters, the Savoury Tavern, the Circular Temple with its tower stairs) `fornost_blind`; the Poorhouse and Olly's Tavern `fornost_mended`; the stables with their missing walls `fornost_ruined`. The guardhouse cabin (3903) has plank walls (`bree_board_blind`), the passage under the city wall (3855) the stone of its gate towers (`old_stone_blind`). The gate towers keep the older, coarser `old_stone`.
 
-## The finishes single houses name
+## The finishes single houses and halls name
 
 `assets/house_parts/town_finish/` holds walls in the measures of Bree's for one house or two each, where the room's words name paint, cloth, soot or fittings. `python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish` models all of them; `KINDS` there lists each with its colours. The kits are `finish_*` in `data/props/wall_kits.json`; blue and green plaster, the hangings and the mahogany are pairs: the hand row names the outer kit, plain towards a street, and its `inside` (`finish_*_inside`) is what the room sees, as in Rivendell. For 117079, 117613, 117682, 117691, 117701 and 117702 the hand kit is the interior. Its `outside` supplies the street face, posts and gate, including at the covered market and the pier. Both sides share the green boards of 117690 ("on both the inside and outside"), the wool of 117693, the logs of 117706, the bare planks of 117649 and the gaps of 3859.
 
@@ -207,6 +207,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_rust_tube` | the Tube under Tharbad, 11677 to 11680, 11698 and 11699: rusted plates that curve in at foot and head, with riveted hoops; the south end of 11699 is `finish_old_brick` (`wall_kits_by_side`) |
 | `finish_mould` | the Long, Low-Roofed Tunnel 11617 and 11618: the same curve, grey-green with mould |
 | `finish_old_brick`, `finish_mossy_brick` | the Dead-end Tunnel 11619 and the Intersection 11684, whose green and black doors the kit names too; the shaft 11620 |
+| `finish_smooth_rock`, `finish_black_rock` | natural rock cut smooth, no courses or joints, edges rounded at corners and doors, each with a pair of plain slabs of the same rock as its door leaves: the oddly smooth chamber 119134; the smooth, well-proportioned passage 8135; the black Dunland corridor 60224 to 60227 and 60229 to 60233, and its closet 60832. Each needs a hand `wall_kit`; these two kits keep to their room (`keeps_to_room` in `wall_kits.json`): a neighbour in the same space never takes them from the group |
 
 Not drawn: the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690. A missing plank of the barn is a dark gap, not a hole one sees through.
 
@@ -294,6 +295,9 @@ drawing changes. A finished room whose wall kit is in the table's `kits` lays ev
 winding stairs, slopes, wood and iron, and a model a hand names keep theirs. So does a look the room's own words ask for: where the installed model that would stand there
 has a tag at the start of one of the room's words ("carved", "ancient", "cracks"), it stays; a model picked with no word for it gives way. Treads are shorter than the part's 0.30 where the footprint is (`least_tread`), cheeks and newels stand inside
 the footprint, and only on a stair that goes up.
+
+A stair that room words call broken (worn is not enough) has a hand row in the table's `broken`, one per drawn end, with the words quoted. Its flight lays the broken step on every
+`every`-th tread and, on the drawing that goes up, a few pieces of step on the floor at its foot. The solid under the treads, the levels and the way are those of a sound stair.
 
 The four elven kits (`elven`, `elven_house`, `elven_ruined`, `elven_house_ruined`) lay the same flight from their own parts, `assets/house_parts/elven/stair-step|cheek|newel.glb`
 (`tools/blender/elven_stairs.py`, the stone cut from the elven kit's wall picture), with the same sizes, so the table's numbers hold for both; the table's `elven` row names them.

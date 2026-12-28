@@ -70,6 +70,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if of_kit:
 		anchor = anchor.duplicate()
 		anchor[KitStair.KIT] = view.wall_kit
+		anchor[KitStair.BROKEN] = KitStair.broken_at(view.id, direction)
 		model = ""
 	if not model.is_empty():
 		anchor = anchor.duplicate()
@@ -81,13 +82,13 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
-			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] + "|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge]
+			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] + "|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, anchor.get(KitStair.BROKEN, false)]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff), KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty()) if of_kit else null])
+			mesher.colour_of(mesher.shaft_stuff), KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty(), bool(anchor[KitStair.BROKEN])) if of_kit else null])
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"

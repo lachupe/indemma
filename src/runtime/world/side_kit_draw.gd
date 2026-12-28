@@ -793,12 +793,25 @@ static func any_stands(pieces: SidePieces, catalogue: MapCatalogue, keys: Packed
 			return true
 	return false
 
+static func low_side(catalogue: MapCatalogue, edge: String) -> bool:
+	if catalogue == null or not BakedEdges.stands(catalogue):
+		return false
+	var ways := BakedEdges.of(catalogue)
+	for face: Array in SidePieces.sides_of(edge):
+		var way := ways.record_at(str(face[0]), int(face[1]))
+		if way == null or way.key != edge:
+			continue
+		for field: String in ["kit_a", "kit_b"]:
+			if TypedRead.num(TypedRead.dict(way.kit_facts, field), "low") > 0.0:
+				return true
+	return false
+
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
 	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
 		return false
-	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or edge_spans(catalogue, pieces, edge).is_empty()
+	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or low_side(catalogue, edge) or edge_spans(catalogue, pieces, edge).is_empty()
 
 static func corner_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, next: int) -> String:
 	var line := RectIndex.side_line(catalogue.layout.rect_of(id), side)
@@ -1277,6 +1290,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(InsideOnly.META, upper_rooms)
 			holder.visible = inside_shows(holder, here)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
+		if finish != null and low_side(catalogue, edge):
+			finish = null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
