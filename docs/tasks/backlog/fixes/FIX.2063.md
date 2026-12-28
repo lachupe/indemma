@@ -3,7 +3,6 @@ id: "FIX.2063"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
-track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -16,6 +15,7 @@ landed: "indemma-libs:3e4dc174ee24 2026-12-28"
 review: {"reviewer": "Independent reviewer (position sync)", "model": "opus", "day": "2026-12-27", "sha": "indemma-libs:8076c9251754", "verdict": "land", "check": ["indemma-libs:TestMumeSync"], "remaining": "The user walks north from An Excavation into Home of the Grey", "source": "subagent report to Live session bugs, 2026-12-27: LAND, by reading only; a far room with the same words can be tracked after a step that fits nothing", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "indemma-libs:3e4dc174ee24 2026-12-28"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: The user walks north from An Excavation into Home of the Grey \u00b7 planned: live \u00b7 North from An Excavation the figure stands in Home of the Grey"
+track: "Bugfixing"
 ---
 
 # FIX.2063 — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)
