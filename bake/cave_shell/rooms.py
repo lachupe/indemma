@@ -6,6 +6,7 @@ are. A room whose walls were really built keeps its kit (the user, strong origin
 from __future__ import annotations
 
 import collections
+import gzip
 import json
 import math
 import os
@@ -130,6 +131,30 @@ def records_source(edges_path, ways=None):
         raise ValueError("cave shell: the edge table is the store's (%s); the way records come from a ways store (--ways-store)" % (edges_path,))
     from bake.ways import way_records as records
     return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
+
+
+@code_ran.memo()
+def _looks_at(source):
+    if isinstance(source, tuple):
+        if source[0] is None:
+            return {}
+        from bake.shared.store import Store
+        store = Store(source[0], create=False)
+        try:
+            return {str(fact["id"]): fact["look_sky"] for fact in store.reader().all("room_fact").values()}
+        finally:
+            store.close()
+    if not os.path.exists(source):
+        return {}
+    with gzip.open(source, "rt", encoding="utf-8") as handle:
+        return {k: fact["look_sky"] for k, fact in json.load(handle)["rooms"].items()}
+
+
+def look_skies(edges_path, ways=None):
+    """{room id: its look_sky}, the sky the game asks of a room (BakedRooms.look_sky()): the baked room facts of the store the way records come
+    from (records_source()), else of the rooms file beside the edge table; empty where there are none."""
+    source = records_source(edges_path, ways)
+    return _looks_at(source if isinstance(source, tuple) else os.path.join(os.path.dirname(source), "rooms.json.gz"))
 
 
 def way_records(edges_path, ways=None):
@@ -822,22 +847,22 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     forms and chambers, the open shafts, the ceilings and envelopes, the gems' floor rows, the way records and their index by room, and the
     sums of LOAD_FILES: the files the load's own readers open (the words, the folk sizes; tests/test_cave_shell_per_room.py holds it to them)."""
     from bake.cave_shell import masonry
-    from bake.inputs import sky
     table, names = sources(edges_path, map_path)
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path),
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
-            "skies": sky.skies_for_map(map_path),
+            "looks": look_skies(edges_path, ways),
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
 
 
-def open_land(edges, names, skies) -> list:
-    """The rooms at an end of a way up or down of `edges` that lie under the open sky, none under water: what a way up out of the rock shows."""
+def open_land(edges, names, looks) -> list:
+    """The rooms at an end of a way up or down of `edges` that lie under the open sky (`looks`: look_skies()), none under water: what a way up
+    out of the rock shows, by the game's own rule (OutdoorWays.open_land())."""
     from bake.inputs import sky
     ends = {str(e.get(key)) for e in edges if e.get("passage") == "vertical" for key in ("a", "b", "far") if e.get(key)}
-    return sorted(k for k in ends if k in names and names[k].get("terrain") != "UNDERWATER" and skies.of(int(k)) == sky.OPEN)
+    return sorted(k for k in ends if k in names and names[k].get("terrain") != "UNDERWATER" and looks.get(k) == sky.OPEN)
 
 
 def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> dict:
@@ -861,7 +886,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
            "files": run["files"]}
-    out["open_land"] = open_land(out["mine"], names, run["skies"])
+    out["open_land"] = open_land(out["mine"], names, run["looks"])
     doc, index = run["records"], run["index"]
     if doc is not None:
         sides = {key for k in keys for key in index.get(str(k), ())}

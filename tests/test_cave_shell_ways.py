@@ -398,13 +398,32 @@ class Cut(unittest.TestCase):
         self.assertIn("lid", step.storey_parts(StoreyField(p, 0), p, 0))
 
     def test_the_open_land_a_place_knows_is_its_vertical_ways_far_rooms_under_the_sky(self):
-        """Asked of the real Skies, whose rooms are numbers: a far room in the rock or under water, one off the map and a level way's are none."""
-        from bake.inputs import sky
-        terrains = {1: "CAVERN", 2: "FIELD", 3: "CAVERN", 4: "UNDERWATER", 5: "FIELD", 6: "HILLS", 7: "FIELD", 8: "INDOORS"}
-        skies = sky.Skies({k: "k%d" % k for k in terrains}, terrains, {"k7": "underground"})
-        edges = [{"a": "1", "b": k, "passage": "vertical"} for k in ("2", "3", "4", "7", "8", "77")]
+        """By the sky the game asks (look_sky), not the terrain's: a far room in the rock or under water, one no fact knows and a level way's are none."""
+        looks = {"1": "underground", "2": "open", "3": "underground", "4": "open", "5": "open", "6": "open", "7": "underground", "8": "open"}
+        names = {k: {"terrain": t} for k, t in {"1": "CAVERN", "2": "FIELD", "3": "CAVERN", "4": "UNDERWATER", "5": "FIELD", "6": "HILLS", "7": "FIELD",
+                                                 "8": "INDOORS", "9": "FIELD"}.items()}
+        edges = [{"a": "1", "b": k, "passage": "vertical"} for k in ("2", "3", "4", "7", "8", "9", "77")]
         edges += [{"a": "1", "b": "5", "passage": "level"}, {"a": "1", "b": None, "far": "6", "passage": "vertical"}]
-        self.assertEqual(R.open_land(edges, {str(k): {"terrain": t} for k, t in terrains.items()}, skies), ["2", "6"])
+        self.assertEqual(R.open_land(edges, names, looks), ["2", "6", "8"])
+
+    def test_the_skies_come_from_the_baked_rooms_file_or_the_store(self):
+        import gzip
+        import json
+        import tempfile
+        from bake.shared.store import Store
+        with tempfile.TemporaryDirectory() as folder:
+            edges, pieces = os.path.join(folder, "edges.json.gz"), os.path.join(folder, "pieces.sqlite")
+            self.assertEqual(R.look_skies(edges), {})
+            self.assertEqual(R.look_skies(edges, (None,)), {})
+            with tempfile.TemporaryDirectory(dir=folder) as world:
+                with gzip.open(os.path.join(world, "rooms.json.gz"), "wt") as handle:
+                    json.dump({"rooms": {"7": {"look_sky": "roofed"}}}, handle)
+                self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"7": "roofed"})
+            store = Store(pieces)
+            with store.tx() as tx:
+                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open"}, "test")
+            store.close()
+            self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open"})
 
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
