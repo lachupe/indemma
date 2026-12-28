@@ -52,6 +52,7 @@ func room(id: String, terrain: String, name: String, position: Array, exits: Dic
 func run() -> void:
 	_fixture_cases()
 	_lone_water_shores()
+	_lone_river_turns()
 	var framed := MapCatalogue.new()
 	framed.index_room(room("50", "INDOORS", "Underground Cavern", [0, 0, 0]))
 	framed.index_room(room("51", "INDOORS", "The Armoury", [1, 0, 0]))
@@ -142,3 +143,21 @@ func _lone_water_shores() -> void:
 		BakedFixture.room_rows(map, {"70": {"look_sky": sky}, "80": {"look_sky": BakedRooms.OPEN}})
 		var all_round: int = 0 if sky == BakedRooms.UNDERGROUND else 495
 		check_eq(RoomFloor.land_cells(map, "70"), all_round, "the empty cells round lone water in an instance, %s: land or rock" % sky)
+
+func _lone_river_turns() -> void:
+	for case: Array in [["west", [Vector2(-1.0, 0.0), Vector2(-1.0, 1.0).normalized(), Vector2(-1.0, 1.0).normalized(), Vector2(0.0, 1.0)]],
+			["east", [Vector2(1.0, 1.0).normalized(), Vector2(1.0, 0.0), Vector2(0.0, 1.0), Vector2(1.0, 1.0).normalized()]],
+			["north", [Vector2(0.0, 1.0), Vector2(0.0, 1.0), Vector2(0.0, 1.0), Vector2(0.0, 1.0)]]]:
+		var out: String = case[0]
+		var map := MapCatalogue.new()
+		map.index_room(room("70", "WATER", "A River Passage", [0, 0, 0], {"south": "80", out: "90"}))
+		map.index_room(room("80", "WATER", "Beneath a Bridge", [0, -1, 0], {"north": "70"}))
+		map.index_room(room("90", "WATER", "Rough Waters", [0, 2, 0]))
+		LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": ["70"], "front": "80 north", "origin": "hand",
+			"display": "instance"}}))
+		var given := Vector3(0.0, 1.0, 2.0)
+		map.layout.set_meta("water_flow", {"flows": {"70": given, "80": given, "90": Vector3.ZERO}})
+		var corners: Array[Vector2] = WaterRead.corners(map, "70")
+		for at: int in range(4):
+			var want: Vector2 = case[1][at] * 2.0
+			check(corners[at].is_equal_approx(want), "a lone river from the south, out %s: corner %d runs %s, not %s" % [out, at, corners[at], want])
