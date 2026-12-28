@@ -911,6 +911,8 @@ func learn(names: PackedStringArray) -> void:
 			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "own": own,
 				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": baked_leaf or natural,
 				"baked_leaf": baked_leaf}
+			if base == "lintel" and shape != null:
+				_facts[fact]["fit_z"] = 1.0 / maxf(shape.get_aabb().size.z, 0.001)
 
 static func region_in(regions: PackedStringArray, edge: int) -> String:
 	return regions[edge] if edge >= 0 and edge < regions.size() else ""
@@ -1087,7 +1089,8 @@ static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw
 	var high: float = h * fit.y
 	if not low_tone(drawn).is_empty():
 		high = minf(wide, high)
-	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
+	var depth_fit: float = float(layer.get("fit_z", fit.x)) if mesh_name == "lintel" else fit.x
+	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, depth_fit)))
 	if bool(layer["own"]):
 		local.y -= float(layer["foot"]) * high
 	return Transform3D(basis, local)
@@ -1248,7 +1251,10 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 		made = tree_mesh(mesh_name, region, patch)
 	elif modelled(mesh_name):
 		made = model_mesh(mesh_name)
-		if made != null and base_of(mesh_name) in LEAFY:
+		var surface_kind: String = str(NatureKit.entry_of(model_of(mesh_name)).get("material", ""))
+		if made != null and not surface_kind.is_empty():
+			made = house_dressed(made, surface_kind)
+		elif made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING), region, patch)
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
 				or PlantColours.natural_mesh(made)):
@@ -1298,11 +1304,18 @@ static func models_of(mesh_name: String) -> Array:
 			return [pair.get_slice("=", 1)]
 	return family(mesh_name).get("models", []) as Array
 
-static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
-	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
+static func deep_of(mesh_name: String, drawn: String, across: float, depth_fit: float) -> float:
+	var deep: float = float(THIN.get(mesh_name, 0.0)) * depth_fit
 	if low_tone(drawn).is_empty() and DEEPER.has(mesh_name):
 		deep = across * float(DEEPER[mesh_name])
 	return deep if deep > 0.0 else across
+
+static func house_dressed(source: Mesh, kind: String) -> Mesh:
+	var copy: Mesh = GpuReadback.copy(source)
+	var look: Material = HouseScans.shared_for(kind)
+	for surface: int in range(copy.get_surface_count()):
+		copy.surface_set_material(surface, look)
+	return copy
 
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})

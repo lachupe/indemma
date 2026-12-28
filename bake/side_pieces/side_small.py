@@ -984,7 +984,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         counts["frames_unstood"] += 1
     elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
-        fp, _ = P.stand(land, fp)
+        fp = fr.stand_frame(P, land, fp)
         fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)
         fp, _ = sw.out_of_water(fp, land)
         ps = ps + fp
