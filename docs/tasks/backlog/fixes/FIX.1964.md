@@ -6,7 +6,7 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1542"]
-owner: "Bugfixing"
+owner: "unassigned"
 request_id: "93ed7dcc56b684fcb4857097427fdb10"
 requested_at: "2026-12-26T21:39:42Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
@@ -15,10 +15,7 @@ fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e6980df74617", "verdict": "hold", "check": ["door_leaf_kits_smoke"], "remaining": "shots of 123232 north at bias 0.1 and 0.3 with FIX.1987 and without LEAF_LOD_BIAS", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
-stage: "in-progress"
-branch: "fix/1964-far-parts-1227b"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1964-far-parts-1227b", "started": "2026-12-27T08:24:07Z"}
+blocked_on: "user"
 ---
 
 # FIX.1964 — door flickers
@@ -169,3 +166,7 @@ The far-parts fault found on the way is FIX.2038. The flicker of the door at 123
 ## Decisions and evidence
 
 28 Dec: measured on the door of 123232 over ten small camera steps. The jittering dark dashes are hairline cracks between the planks (separate boxes, 0.03 to 0.8 pixel wide), not a texture fault and not two surfaces fighting. Closing the cracks removes only 8 % of the changing pixels under the default smoothing; the rest are ordinary edges. MSAA 4x halves them (447 to 199) and draws the cracks as steady faint lines; the game offers no MSAA today. So the cure is a graphics setting: the user's choice. Notes: storage/topics/bugfixing-1224b/1964-findings.md, 1964-crack-frames.png.
+
+## Question for the user
+
+- Add an MSAA choice to the graphics settings (off by default, measured cost first), or accept the faint shimmer?
