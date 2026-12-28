@@ -57,6 +57,16 @@ class AFlightBesideItsOtherEnd(unittest.TestCase):
                 self.assertNotEqual(closure["kind"], "none", "the wall stands around the opening")
             self.assertTrue(made["doorway"], kind)
 
+    def test_the_pierced_wall_has_a_way_row_with_a_window_on_both_faces(self):
+        for kind in ("stairs", "winding", "slope"):
+            step, _made = self.made(kind=kind)
+            held = records.Records(step)
+            row = edges.row_of(held, next(listed for listed in held.paired() if listed["key"] == "1:east|2:west"))
+            self.assertEqual({f: (face["dir"], face["stands"], face["far"], face["exit"]) for f, face in row["faces"].items()},
+                             {"a": ("east", "up", "2", True), "b": ("west", "down", "1", True)}, kind)
+            self.assertTrue(all(face["window"]["width"] > 0.0 for face in row["faces"].values()), kind)
+            self.assertEqual((row["leaf"]["kind"], row["states"]), ("none", ["open"]), kind)
+
     def test_a_flight_only_the_terrain_defaults_to_pierces_no_wall(self):
         _step, made = self.made(origin="terrain")
         self.assertEqual(made["kind"], kinds.CLOSED)

@@ -225,6 +225,18 @@ def laid_width(file, along, mirror=False):
     return width * scale, -shift if mirror else shift
 
 
+def stone_of(p):
+    file, mirrored = p.mesh.removeprefix("kit:").removesuffix(":m"), p.mesh.endswith(":m")
+    if not p.mesh.startswith("kit:") or ":" in file:
+        return p.x, p.y, p.ar
+    left, right = stone_short(file)
+    if not left and not right:
+        return p.x, p.y, p.ar
+    scale = 2.0 * p.ar / bounds(file)[0]
+    shift = (left - right) / 2.0 * scale if mirrored else (right - left) / 2.0 * scale
+    return p.x - shift * math.cos(p.yaw), p.y - shift * math.sin(p.yaw), p.ar - (left + right) / 2.0 * scale
+
+
 def step_apart(g, courses):
     for at, laid in enumerate(courses):
         for p in laid if at % 2 else ():

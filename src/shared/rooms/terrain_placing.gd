@@ -23,7 +23,6 @@ const REED_BED_TALL: float = 1.6
 const REED_STALK: float = 0.05
 const FLOOR_REACH: float = 7.2
 const FLOOR_LEAST: float = 0.75
-const SAPLING: String = "tree_young"
 const SAPLING_STEP: float = 1.6
 const SAPLING_TALL := Vector2(1.2, 2.2)
 const BRUSH_KINDS: int = 4
@@ -468,16 +467,18 @@ static func floor_growth(groups: Dictionary[String, Array], site: DressingSite, 
 
 static func sapling_fill(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator) -> void:
 	var across: int = int(FLOOR_REACH * 2.0 / SAPLING_STEP) + 1
+	var pool: Array[String] = NatureKit.trial_swap_pool(NatureKit.trial_looks(), [NatureKit.SAPLING] as Array[String])
 	for x: int in range(across):
 		for z: int in range(across):
 			var point := Vector3(x * SAPLING_STEP - FLOOR_REACH + rng.randf_range(-0.4, 0.4) * SAPLING_STEP, 0.0,
 				z * SAPLING_STEP - FLOOR_REACH + rng.randf_range(-0.4, 0.4) * SAPLING_STEP)
 			if KeptClear.in_wells(site.wells, point, 0.3):
 				continue
-			var before: int = (groups.get(SAPLING, []) as Array).size()
-			plant(groups, site, SAPLING, point, rng.randf_range(SAPLING_TALL.x, SAPLING_TALL.y), rng.randf_range(0.0, TAU))
-			if (groups.get(SAPLING, []) as Array).size() > before:
-				site.counted.append(groups[SAPLING].back())
+			var piece: String = pool[rng.randi() % pool.size()]
+			var before: int = (groups.get(piece, []) as Array).size()
+			plant(groups, site, piece, point, rng.randf_range(SAPLING_TALL.x, SAPLING_TALL.y), rng.randf_range(0.0, TAU))
+			if (groups.get(piece, []) as Array).size() > before:
+				site.counted.append(groups[piece].back())
 
 static func plant(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
 		height: float, yaw: float) -> void:
