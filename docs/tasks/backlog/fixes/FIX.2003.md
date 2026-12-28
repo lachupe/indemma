@@ -10,11 +10,12 @@ verification: {"scenario": "774 north shows no black wedge"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2003-black-wedge-1227"
 worktree: "mume3d-bf-1997"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2003-black-wedge-1227", "started": "2026-12-27T18:02:58Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "aa7b07fcffd1", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "By day, one great cavern with a mouth: the apron may show a seam beside the now lit hill. 774 at night, and one roofed room that sees outside.", "source": "storage/topics/bugfixing-1224b/review-independent-92.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-27 (FIX.1909 pictures)
 
 From room 774 (mine gate room), looking north through the doorway: a near-black V-shaped wedge lies between the sky and the green valley. It is on plain origin/main 7f21d64c93 too and unchanged on FIX.1909 @ 230bb07302 (pixel 25,31,38 before and after the sky's below-horizon colour was changed there, so it is not that dome colour; what draws it was not traced). Pictures: <storage>/bugfix-1226/1909-final/b774n_day.png and today/b774n_today.png. Also seen at 545 north on the FIX.1909 branch: a narrow strip of sky colour between the doorstep and the near edge of the flat plain, where no ground is drawn (it was dark before). No fix made.
+
+## Independent review 2026-12-28 · aa7b07fcffd1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: aa7b07fcffd1
+- verdict: land
+- check: instance_surround_smoke
+- remaining: By day, one great cavern with a mouth: the apron may show a seam beside the now lit hill. 774 at night, and one roofed room that sees outside.
+- source: storage/topics/bugfixing-1224b/review-independent-92.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
