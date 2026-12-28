@@ -12,23 +12,18 @@ verification: {}
 # FIX.1950 — The separation guard of hand placements does not read the seed layer
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the guard that keeps hand placements apart also counts the places the seed layer gives, so a hand placement cannot be put onto a seeded one unseen.
+The ticket was filed with a title only: first find the guard and the seed layer it misses, name both by file and line, and give a case where it matters. If there is none, say so and change nothing.
+Constraints: no hand placement of the user moves; no bake.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The guard and the layer it did not read are named here by file and line, with the count of places affected today.
+- A hand placement too close to a seeded place is reported by the guard; one far enough is not.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The test that owns the guard, with a case for a seeded neighbour that fails on the old code.
 
 ## Decisions and evidence
 

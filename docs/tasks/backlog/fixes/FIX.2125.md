@@ -22,13 +22,13 @@ assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixi
 
 Request: found on 27 Dec 2026 while checking FIX.2042; it nearly held up a bake that was sound.
 Outcome: a one-step cave shell run either makes the same caves as the full bake or refuses to run.
-Cause: rooms.py records_source() without --ways-store reads the finished data/world/ways.json.gz, so ways.seat() and the crossings run a second time on their own output. 3671 rooms differ from the shipped caves with unchanged code; holes at 119239 north, 119238 south, 60219, 8607 south, 60235 north.
-Proposal: refuse finished records when no walls-stage source is given; then a read-only --ways-from=STORE, or the bake keeps the walls-stage records in a file beside data/world.
+Cause (corrected 2026-12-28, by reading; not run): the one-step command passes its ways store to records_source() as (None,) when --ways-store is missing (bake/cave_shell/step.py _run), so way_records.shell_input() returns None and the caves are made with no way records at all, silently. No committed tool or documented command seats the finished records twice; only a hand-written frame_inputs() call without `ways` would. Whether the missing records or such a call made the 3671 differing rooms and the holes at 119239 north, 119238 south, 60219, 8607 south, 60235 north is not proven.
+Proposal: a one-step run without --ways-store refuses, unless no ways are asked for on purpose (the quick tiers of the bake use None); then a read-only --ways-from=STORE. Any change in bake/cave_shell/step.py or rooms.py marks steps 6c and 7k stale (rooms.py step 5 too), so it goes with a bake, not on its own.
 Constraints: the preview never writes the real bake store. FIX.1068 fixed only the bake's own shell step.
 
 ## Acceptance
 
-- A one-step cave shell run on the finished ways records alone stops with a message that says what is missing.
+- A one-step cave shell run with no ways store stops with a message that says what is missing.
 - With the walls-stage records it gives the shipped caves again, room for room, when the code is unchanged; a test holds it.
 
 ## Validation
