@@ -12,17 +12,17 @@ verification: {}
 # FIX.2168 — Swapping in a sharp texture holds one frame 250-480 ms when the machine is short of memory: its picture data is read back from swap on the main thread
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by session Improvement in the final runs of PERF.278, 2026-12-28.
+Outcome: a texture swap never makes the main thread wait for the disk. Texture limits and picture quality stay as they are.
+Depends on: PERF.278 on main
+Constraints: ADR 0469 (preloading); no model file reads or GPU readbacks during travel.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: model.texture_stream in texture_stream.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On Full, scrub 120909, with memory short, no texture swap holds a frame longer than 20 ms.
+- Peak video memory per preset does not rise.
 
 ## Validation
 
