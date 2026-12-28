@@ -1,0 +1,142 @@
+# guards: tools/worktree_sweep.py
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = ("tools/worktree_sweep.py", "tools/worktree_remove.py", "tools/records.py", "bake/__init__.py",
+         "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
+LONG_AGO = 1_700_000_000
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-c", "core.hooksPath=", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
+                          cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+
+
+class WorktreeSweep(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tmp = Path(folder.name).resolve()
+        self.main = self.tmp / "main"
+        for name in FILES:
+            (self.main / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, self.main / name)
+        (self.main / ".gitignore").write_text(".records\n__pycache__\n")
+        git(self.main, "init", "-qb", "main")
+        git(self.main, "add", ".")
+        git(self.main, "commit", "-qm", "seed")
+        git(self.tmp, "init", "-q", "--bare", "origin")
+        git(self.main, "remote", "add", "origin", str(self.tmp / "origin"))
+        self.push()
+
+    def push(self, *refs):
+        git(self.main, "push", "-q", "origin", *(refs or ["main"]))
+
+    def tree(self, name, branch=None):
+        path = self.tmp / name
+        git(self.main, "worktree", "add", "-q", "-b", branch or name, str(path))
+        self.age(path)
+        return path
+
+    def age(self, path):
+        private = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        for place in (private / "HEAD", private / "logs/HEAD", path):
+            os.utime(place, (LONG_AGO, LONG_AGO))
+
+    def commit(self, path, name, text="x"):
+        (path / name).write_text(text)
+        git(path, "add", name)
+        git(path, "commit", "-qm", name)
+        self.age(path)
+
+    def sweep(self, *args, code=0):
+        done = subprocess.run([sys.executable, "-B", "tools/worktree_sweep.py", *args], cwd=self.main, capture_output=True, text=True,
+                              env={**os.environ, "MUME_STORAGE": str(self.tmp / "storage")})
+        self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+        return done.stdout
+
+    def branches(self):
+        return git(self.main, "branch", "--format=%(refname:short)").split()
+
+    def test_a_landed_idle_worktree_goes_with_its_branch_and_leaves_its_sha(self):
+        path = self.tree("done")
+        self.commit(path, "new")
+        sha = git(path, "rev-parse", "HEAD")
+        git(self.main, "merge", "-q", "--no-ff", "done")
+        self.push()
+        self.assertIn(f"would remove {path}", self.sweep())
+        self.assertTrue(path.exists())
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
+        self.assertEqual(self.branches(), ["main"])
+        self.assertIn(f"done {sha} {path}", (self.main / ".git/swept-worktrees.log").read_text())
+
+    def test_the_same_change_landed_under_another_commit_counts_as_landed(self):
+        path = self.tree("picked")
+        self.commit(path, "new")
+        self.commit(self.main, "other")
+        git(self.main, "cherry-pick", "picked")
+        self.push()
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
+
+    def test_work_that_is_not_on_main_stays_and_is_named(self):
+        self.commit(self.tree("local"), "a")
+        self.commit(self.tree("pushed"), "b")
+        self.push("pushed")
+        (self.tree("dirty") / "c").write_text("unsaved")
+        self.age(self.tmp / "dirty")
+        said = self.sweep("--apply")
+        self.assertIn(f"1 commit(s) only on this machine: {self.tmp / 'local'}", said)
+        self.assertIn(f"landed, but 1 uncommitted file(s): {self.tmp / 'dirty'}", said)
+        self.assertNotIn(str(self.tmp / "pushed"), said)
+        for name in ("local", "pushed", "dirty"):
+            self.assertTrue((self.tmp / name).exists())
+            self.assertIn(name, self.branches())
+
+    def test_a_worktree_in_use_or_just_active_stays(self):
+        path = self.tree("used")
+        with subprocess.Popen(["sleep", "60"], cwd=path) as worker:
+            self.addCleanup(worker.kill)
+            self.assertIn("a process works in it", self.sweep("--apply"))
+            worker.kill()
+        os.utime(path)
+        self.assertIn("active 0.0 h ago", self.sweep("--apply"))
+        self.sweep("--apply", "--idle-hours=0", f"--only={path}")
+        self.assertFalse(path.exists())
+
+    def test_kept_worktrees_are_never_swept(self):
+        kept = [self.tree("main-retain-1"), self.tree("landing", "land/nb1"), self.tree("locked"), self.tmp / "detached"]
+        git(self.main, "worktree", "lock", str(kept[2]))
+        git(self.main, "worktree", "add", "-q", "--detach", str(kept[3]))
+        self.age(kept[3])
+        self.sweep("--apply", "--idle-hours=0")
+        for path in kept:
+            self.assertTrue(path.exists(), path)
+
+    def test_unpublished_records_hold_the_worktree_and_generated_views_do_not(self):
+        path = self.tree("ticket")
+        copy = path / ".records"
+        git(self.main, "worktree", "add", "-q", "--detach", str(copy), "origin/main")
+        (copy / "docs/tasks/backlog/fixes").mkdir(parents=True)
+        (copy / "docs/tasks/backlog/fixes/README.md").write_text("a view")
+        (copy / "docs/tasks/FIX.1.md").write_text("mine")
+        self.age(path)
+        self.assertIn("unpublished records: docs/tasks/FIX.1.md", self.sweep("--apply"))
+        (copy / "docs/tasks/FIX.1.md").unlink()
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
+        self.assertNotIn("ticket", git(self.main, "worktree", "list"))
+
+    def test_only_refuses_a_path_that_is_no_worktree(self):
+        self.sweep("--only=/nowhere", "--apply", code=2)
+
+
+if __name__ == "__main__":
+    unittest.main()

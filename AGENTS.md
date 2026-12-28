@@ -125,7 +125,8 @@ Procedures are skills, commands are the manual, and task state lives in task rec
 ## Integrate
 
 - Keep other sessions' dirty files intact: never stash, reset, switch the shared checkout's branch, `git add -A`, or
-  remove another's worktree or lock. Use a branch/worktree beside active work, stage only your files, claim paths with
+  remove another's worktree or lock (only `tools/worktree_sweep.py` clears landed, clean, idle ones). After LANDED remove
+  your own with it; push work that has not landed before you stop. Use a branch/worktree beside active work, stage only your files, claim paths with
   `tools/claim.sh` ([workflow](docs/agent-workflow.md#branches-and-integration)).
 - Only the designated coordinator using an integrator machine (`ROLE=integrator`) lands and pushes Indemma `main` and MMapper
   `mume3d` on `lachupe`, never MMapper `master`; always through `tools/land_package.sh` or `tools/land.sh`, never by hand.

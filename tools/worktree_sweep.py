@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Remove the worktrees whose work is on origin/main, with their local branches; name the ones that still hold work.
+
+    python3 -B tools/worktree_sweep.py                  # dry run: what would go, what holds work and why
+    python3 -B tools/worktree_sweep.py --apply          # remove; tools/land.sh runs this after every landing
+    python3 -B tools/worktree_sweep.py --idle-hours=0 --only=PATH --apply   # your own, right after LANDED
+
+A worktree goes only when its branch adds nothing to origin/main (an ancestor, or a merge that leaves main's tree as it
+is), it has no uncommitted file, its records copy holds nothing unpublished, no process works in it and nothing happened
+in it for --idle-hours. Never touched: the main checkout, a detached or locked worktree (`git worktree lock PATH` keeps
+one for good), the landing's own (land/, land1/) and one named *-retain-*. Nothing is forced and nothing is pushed.
+Each removal is a line "BRANCH SHA PATH" in .git/swept-worktrees.log: `git branch BRANCH SHA` brings the branch back."""
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tools import records, worktree_remove  # noqa: E402
+
+KEPT_BRANCH = re.compile(r"^(land1?/|(main|master|release|ledger|gh-pages|world)$)")
+KEPT_NAME = re.compile(r"-retain-")
+RECORDS = records.copy_of(Path("/")).name
+IGNORED_USERS = {"gvfsd-metadata"}  # the desktop's file indexer holds folders open for days
+
+
+def git(cwd, *args, check=True):
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, errors="replace", check=check)
+
+
+def listed(root):
+    trees = []
+    for block in git(root, "worktree", "list", "--porcelain", "-z").stdout.split("\0\0"):
+        fields = dict((line.split(" ", 1) + [""])[:2] for line in block.split("\0") if line)
+        if fields:
+            trees.append(fields)
+    return trees
+
+
+def callers():
+    """This process and the ones that started it: their arguments may name the worktree only to have it removed."""
+    found, pid = set(), os.getpid()
+    while pid > 1:
+        found.add(pid)
+        try:
+            pid = int(Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[1])
+        except OSError:
+            break
+    return found
+
+
+def in_use():
+    """Every absolute path a process has as its cwd, or another process as an open file or an argument."""
+    seen, own = set(), callers()
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            if (proc / "comm").read_text().strip() in IGNORED_USERS:
+                continue
+            links = [proc / "cwd", *([] if int(proc.name) in own else (proc / "fd").iterdir())]
+        except OSError:
+            links = [proc / "cwd"]
+        for link in links:
+            try:
+                seen.add(os.readlink(link))
+            except OSError:
+                pass
+        if int(proc.name) in own:
+            continue
+        try:
+            words = (proc / "cmdline").read_bytes().decode(errors="replace").split("\0")
+        except OSError:
+            continue
+        for word in words:
+            seen.update(re.findall(r"/[^\s'\"=:;]+", word))
+    return seen
+
+
+def busy(path, used):
+    return any(place == path or place.startswith(path + "/") for place in used)
+
+
+def adds_nothing(root, head, base):
+    if git(root, "merge-base", "--is-ancestor", head, base, check=False).returncode == 0:
+        return True
+    merged = git(root, "merge-tree", "--write-tree", base, head, check=False)
+    return merged.returncode == 0 and merged.stdout.split("\n")[0] == git(root, "rev-parse", base + "^{tree}").stdout.strip()
+
+
+def idle_hours(path):
+    private = Path(git(path, "rev-parse", "--absolute-git-dir").stdout.strip())
+    times = [place.stat().st_mtime for place in (Path(path), private / "HEAD", private / "logs/HEAD") if place.exists()]
+    return (time.time() - max(times)) / 3600
+
+
+def unpublished(path):
+    copy = Path(path) / RECORDS
+    if not (copy / ".git").exists():
+        return []
+    found = [name for name in records.dirty(copy) if not records.is_view(name)]
+    ahead = git(copy, "rev-list", "--count", "HEAD", "--not", "--remotes", check=False)
+    if ahead.returncode or ahead.stdout.strip() != "0":
+        found.append("commits of the records copy")
+    return found + [str(folder) for folder in records.leftovers(Path(path))]
+
+
+def verdict(root, tree, base, hours):
+    """(landed, why it stays); an empty reason means it goes."""
+    path = tree["worktree"]
+    if not Path(path).is_dir():
+        return False, "its folder is gone (git worktree prune)"
+    changed = len(git(path, "status", "--porcelain").stdout.splitlines())
+    if not adds_nothing(root, tree["HEAD"], base):
+        away = git(root, "rev-list", "--count", tree["HEAD"], "--not", "--remotes").stdout.strip()
+        words = [f"{away} commit(s) only on this machine"] * (away != "0") + [f"{changed} uncommitted file(s)"] * (changed > 0)
+        return False, ", ".join(words)
+    if changed:
+        return True, f"{changed} uncommitted file(s)"
+    if left := unpublished(path):
+        return True, f"unpublished records: {', '.join(left[:3])}"
+    if (idle := idle_hours(path)) < hours:
+        return True, f"active {idle:.1f} h ago"
+    if busy(path, in_use()):
+        return True, "a process works in it"
+    return True, ""
+
+
+def remove(root, tree):
+    path, branch = Path(tree["worktree"]), tree["branch"].removeprefix("refs/heads/")
+    common = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())
+    with open(common / "swept-worktrees.log", "a", encoding="utf-8") as log:
+        log.write(f"{branch} {tree['HEAD']} {path}\n")
+    worktree_remove.remove_worktree(path, 0, False)
+    git(root, "worktree", "prune")  # the records copy inside it was a worktree of its own
+    git(root, "update-ref", "-d", tree["branch"], tree["HEAD"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--apply", action="store_true", help="remove; without it only say")
+    parser.add_argument("--idle-hours", type=float, default=4.0)
+    parser.add_argument("--base", default="origin/main")
+    parser.add_argument("--only", type=Path, action="append", help="judge this worktree alone (repeatable)")
+    args = parser.parse_args()
+    trees = listed(worktree_remove.ROOT)
+    root, only = trees[0]["worktree"], {str(path.resolve()) for path in args.only or []}
+    if unknown := only - {tree["worktree"] for tree in trees}:
+        print(f"worktree_sweep.py: not a registered worktree: {', '.join(sorted(unknown))}", file=sys.stderr)
+        return 2
+    failed, gone, holds = 0, 0, []
+    for tree in trees[1:]:
+        path = tree["worktree"]
+        if only and path not in only:
+            continue
+        branch = tree.get("branch", "").removeprefix("refs/heads/")
+        if not branch or "locked" in tree or KEPT_BRANCH.match(branch) or KEPT_NAME.search(Path(path).name) or path == str(worktree_remove.ROOT):
+            if only:
+                print(f"stays: {path}: never swept (detached, locked, kept by name, or this checkout)")
+            continue
+        try:
+            landed, why = verdict(root, tree, args.base, args.idle_hours)
+            if why or not landed:
+                if why:
+                    holds.append(f"{'landed, but' if landed else 'not landed:'} {why}: {path} [{branch}]")
+                elif only:
+                    print(f"stays: {path} [{branch}]: not on {args.base} yet (pushed, clean)")
+                continue
+            if args.apply:
+                remove(root, tree)
+            gone += 1
+            print(f"{'removed' if args.apply else 'would remove'} {path} [{branch} {tree['HEAD'][:10]}]")
+        except (OSError, ValueError, subprocess.CalledProcessError, records.RecordsError) as error:
+            failed = 1
+            print(f"worktree_sweep.py: {path} stays: {error} {getattr(error, 'stderr', None) or ''}".rstrip(), file=sys.stderr)
+    for line in sorted(holds):
+        print(f"stays: {line}")
+    print(f"{gone} worktree(s) {'removed' if args.apply else 'to remove (--apply)'}, {len(holds)} hold work or are in use")
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -214,7 +214,7 @@ class LandBase(unittest.TestCase):
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh", "tools/sync_checkout.sh", "tools/gate_results.py", "tools/gate_retest.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
+             "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "tools/worktree_sweep.py", "tools/records.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
     REPOINTED = ("main/.git/config", "seed/.git/config", "seed/.records/.git", "seed/.git/worktrees/-records/gitdir")
 
@@ -396,6 +396,18 @@ if [[ "${!#}" == */landing-lock ]]; then kill -KILL "$PPID"; fi
         self.assertFalse(wt.exists())
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
+
+    def test_a_landing_sweeps_idle_landed_worktrees(self):
+        idle, wt = self.worktree("idle"), self.worktree("b")
+        private = Path(git(idle, "rev-parse", "--absolute-git-dir").stdout.strip())
+        for place in (private / "HEAD", private / "logs/HEAD", idle):
+            os.utime(place, (1_700_000_000, 1_700_000_000))
+        self.commit(wt, "feature\n\nChangelog: Feature landed (T.1)\n  - the body", feature_dot_txt="x")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("land.sh: sweep: removed", done.stdout + done.stderr)
+        self.assertFalse(idle.exists())
+        self.assertTrue(wt.exists())
 
     def test_the_landed_branches_leave_origin_and_the_others_stay(self):
         git(self.main, "push", "-q", "origin", "origin/main:refs/heads/nothing-yet")

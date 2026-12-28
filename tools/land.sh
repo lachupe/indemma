@@ -957,6 +957,9 @@ for round in 1 2 3; do
   fi
   if [[ -n "$stage_pending" ]]; then release; stage_landed "$moved"; fi
   drop_landed_branches "$moved" "$heads_before"
+  # The user, 2026-12-28: a landing also clears the worktrees whose work is on main. It never fails the landing.
+  timeout 300 python3 -B tools/worktree_sweep.py --apply "--base=$remote/main" 2>&1 | sed 's/^/land.sh: sweep: /' \
+    || note "the worktree sweep did not finish (above); the landing stands" >&2
   if (( cleanup )); then
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then
