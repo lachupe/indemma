@@ -895,3 +895,7 @@ The user, 27 Dec 2026, in the laptop House kit session: "Every building out ther
 ## Note 2026-12-28
 
 User authorisation 2026-12-28 for the seven Tripo town paintings only: “Yes, I have the rights and approve all seven for the public game”. Keep the seven in the zones pack, mark these seven approved. Room views remain separate, unchanged rights.
+
+## House walls outside the towns handed over, 28 Dec
+
+feat/small-places-walls-1228 @ 210b1f979952021c0260ccc0a9d52684b2f68d3d, landing asked on the board (3f9841b50e90) for a later shared bake, not 28 Dec 13:00. 279 rooms with new walls and five earth cellars; gate passed on the rented machine; three reviews, must-fix points done. No layout laid and no picture taken yet: look at 116944, 116945, 5995, 9190, 115112, 117253, 12032 after the bake. Open after it: rooms wanting new wall parts (new-parts-3.json), castle rooms cut in rock (rock-rooms.json), Weathertop, the Fornost tower 113505-113520, old outsides and roofs. Lists in storage/topics/feat-633/small-rest-1227/.
