@@ -14,6 +14,7 @@ if not __package__:
 from bake.room_rules import model_doors
 from tools import doorway_openings
 from tools.house_lab import hobbit_view
+
 STAND_INS = "data/render/model_stand_ins.json"
 PARTS = "assets/house_parts/hobbit"
 NEW = ("white-cottage", "wing-cottage")
