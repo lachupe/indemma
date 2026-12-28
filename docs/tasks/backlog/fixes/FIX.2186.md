@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec, Bugfixing: House kit built the same cure (fix/secret-way-lamp-1228 @ 2c5fcbb0b5, handed to the coordinator, gate and two reviews by their word); theirs lands, fix/2186-secret-lamp-1228 @ 5947bdd2c2 is dropped. Left, by reading: secret ways described openly (covered: false; ADR 0504) go dark too in their version. Small follow-up fix/2186-open-ways-1228 on top of theirs.
