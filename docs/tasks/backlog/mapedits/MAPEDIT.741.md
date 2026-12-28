@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "17 orphaned map edits from Mapedits"
+owner: "Mapedit tickets from Cloudflare"
 request_id: "c89ab0c8abe6907f32c5789de5ca752d"
 requested_at: "2026-11-14T16:17:20Z"
-implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
+implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedit tickets from Cloudflare", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
 stage: "in-progress"
-branch: "claude/mapedit-741-stairs"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "17 orphaned map edits from Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-741-stairs", "started": "2026-12-27T19:25:56Z"}
+branch: "fix/slab-and-stairdoor-1228"
+worktree: "slab-door-1228"
+stage_note: "Re-fix after the nb4 pictures: the user 2026-12-28 'Fix both. Give the slab rock texture and clear the boulders from the secret door'"
+assignment: {"session": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "name": "Mapedit tickets from Cloudflare", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "slab-door-1228", "branch": "fix/slab-and-stairdoor-1228", "started": "2026-12-28T10:00:39Z"}
 ---
 
 # MAPEDIT.741 — same stairs thing to the west down here. eastern stair is a secret and needs a doorleaf

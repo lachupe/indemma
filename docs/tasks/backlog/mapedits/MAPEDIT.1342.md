@@ -5,15 +5,16 @@ status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit tickets from Cloudflare"
 request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
-implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "a1ceafcf52c4 2026-12-28"
-landed_work: "0af6d208f8dc"
-review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_face_lines.py", "exact_hand_smoke"], "remaining": "Pictures after the next bake", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1", "landed": "a1ceafcf52c4 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Pictures after the next bake; the picture check (the request stores a camera)"
+implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit tickets from Cloudflare", "Mapedits", "Tickets Verification", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "in-progress"
+branch: "fix/slab-and-stairdoor-1228"
+worktree: "slab-door-1228"
+stage_note: "Re-fix after the nb4 pictures: the user 2026-12-28 'Fix both. Give the slab rock texture and clear the boulders from the secret door'"
+assignment: {"session": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "name": "Mapedit tickets from Cloudflare", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "slab-door-1228", "branch": "fix/slab-and-stairdoor-1228", "started": "2026-12-28T10:00:39Z"}
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
