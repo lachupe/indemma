@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Standalone XP gain"
 fast_check: "Replay the acceptance example"
 deep_check: "Check reconnects, missing events and character changes"
 verification: {"scenario": "A confirmed increase shows +X xp once and fades without shifting or covering controls. Login, reconnect, character changes, repeated snapshots, TP alone and losses produce no gain."}
 topic_plan: "docs/plan/player-statistics.md"
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Standalone XP gain"]
+stage: "in-progress"
+branch: "feat/xp-flash-1228"
+worktree: "mume3d-xpflash"
+stage_note: "User approved only the XP gain indicator and mode row move."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "Standalone XP gain", "machine": "archalpha", "worktree": "mume3d-xpflash", "branch": "feat/xp-flash-1228", "started": "2026-12-28T10:30:45Z"}
 ---
 
 # FEAT.853 — Show the latest XP gain below the XP and TP bars
