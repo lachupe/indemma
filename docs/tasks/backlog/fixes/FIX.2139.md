@@ -10,11 +10,12 @@ verification: {"scenario": "The barn takes no material from the hut; cellars of 
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/2139-borrowed-walls-1228"
 worktree: "bugfix-lead-1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/2139-borrowed-walls-1228", "started": "2026-12-28T10:04:17Z"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "ee7c211e0d29", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room", "source": "storage/bugfixing-ten-1227/review-2139.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627
@@ -36,3 +37,15 @@ FEAT.842 cures these two rooms by hand rows; this ticket is the rule. The file i
 ## Validation
 
 Checks: tests.test_readings_materials.
+
+## Independent review 2026-12-28 · ee7c211e0d29 · independent Opus reviewer (fresh, read only)
+
+- reviewer: independent Opus reviewer (fresh, read only)
+- model: opus
+- day: 2026-12-28
+- sha: ee7c211e0d29
+- verdict: land
+- check: test_readings_materials.py
+- remaining: after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room
+- source: storage/bugfixing-ten-1227/review-2139.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
