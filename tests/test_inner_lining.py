@@ -42,8 +42,8 @@ def twin_map():
 def housed_map():
     """gate_map() with a room whose kit has an outside face: its own candidate faces the room with a lining, its wall faces out."""
     rooms, (way, lined) = gate_map()
-    kit = dict(tk.dressed("bree_house"), roofed=True)
-    return rooms, [way, tk.closed("h", "west", kit_a=kit, side_kit="bree_house", outside_kit="bree_house", outside_bare=False, beside="g")]
+    kit = dict(tk.dressed("finish_mahogany_inside"), roofed=True)
+    return rooms, [way, tk.closed("h", "west", kit_a=kit, side_kit="finish_mahogany", outside_kit="finish_mahogany", outside_bare=False, beside="g")]
 
 
 def laid(rooms, edges, over=None, shell=(), leaf=True):
