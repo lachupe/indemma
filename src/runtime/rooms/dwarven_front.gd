@@ -26,7 +26,7 @@ static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCata
 		roof(tool, plan)
 	var node := MeshInstance3D.new()
 	node.name = NODE
-	node.mesh = RoomCeiling.lifted(tool.commit(), view.ground_facts.relief, int(plan["turn"]), float(plan["scale"]))
+	node.mesh = RoomCeiling.lifted(GpuReadback.made(tool), view.ground_facts.relief, int(plan["turn"]), float(plan["scale"]))
 	node.material_override = RoomCeiling.material_for(view, plan)
 	DrawReach.none(node)
 	ceiling.add_child(node)
