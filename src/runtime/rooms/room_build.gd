@@ -78,10 +78,10 @@ func own_top_by_bake(id: String, side: int) -> float:
 
 static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> RoomBuild:
 	var made: RoomBuild = RoomBuild.new(catalogue, overlay) if catalogue != null else null
-	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
+	if made != null and made.in_shell(view.id):
 		var file: TileStore = TileStore.of(catalogue)
-		var field: CaveRoomField = CaveRoomField.in_shell(file, view.id)
-		CaveRoomField.attach(view, field, catalogue.layout.dims_of(view.id))
+		var field: CaveRoomField = CaveRoomField.of_room(catalogue, view.id)
+		CaveRoomField.attach(view, field)
 		if field != null:
 			var storey: int = catalogue.layout.cell_of(view.id).z
 			field.rock = CaveDrawnRock.hit.bind(weakref(file), str(file.frame_of[view.id]), storey)
