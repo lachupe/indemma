@@ -555,7 +555,7 @@ def pen(builder, level: int) -> None:
     x, z = PEN[0] + 0.25, PEN[1] + 0.25
     corners = [(x - 0.7, z - 0.65), (x + 0.7, z - 0.65), (x + 0.7, z + 0.65), (x - 0.7, z + 0.65)]
     face(builder, [(cx * 0.96 + x * 0.04, 0.03, cz * 0.96 + z * 0.04) for cx, cz in corners], HAY * 0.82, (0, 1, 0))
-    missing = {(0, 1), (1, 0), (2, 2)}
+    missing = {(0, 1), (1, 0)}
     for side, (a, b) in enumerate(pairwise([*corners, corners[0]])):
         a, b = np.array(a), np.array(b)
         runs = 3 if level == 0 else 2
