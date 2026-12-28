@@ -1,7 +1,7 @@
 ---
 id: "FIX.1700"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"visual": "105228 west and 105229: the curving bridge has no wall
 topic_plan: "self"
 fast_check: "the side piece tests"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "2798a852e4a3 2026-12-28"
 landed_work: "d67747a9cbe6"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "2798a852e4a3", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "after the third batch's bake: pictures of 105228, 105229 and 117068", "source": "storage/topics/bugfixing-1224b/review-independent-74.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "2798a852e4a3 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the third batch's bake: pictures of 105228, 105229 and 117068; a review of what landed (17 commit(s) with changes after the judged 2798a852e4a3)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_open_span_sides.py"], "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "2798a852e4a3 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
@@ -129,3 +128,14 @@ NOT CURED: from 105228 looking west a full wall still hangs over the bridge with
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 105228, 105229 and 117068: no wall foot in the air beside the bridges (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/1700_*.png).
+
+## Independent review 2026-12-28 · 6bd69ee95379 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_open_span_sides.py
+- source: storage/topics/bugfixing-1224b/review-independent-102.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
