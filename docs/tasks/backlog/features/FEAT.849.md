@@ -31,6 +31,8 @@ Build on FEAT.844. Start from the outer Blue Mountains, Lhun and Havens and insp
 
 ## Validation
 
+Capture rooms: 735, 119194
+
 dwarven_hall_smoke, wall_kits_smoke and ceilings_smoke. Whole room views after integration.
 
 ## Decisions and evidence
