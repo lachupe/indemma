@@ -149,7 +149,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 			else:
 				build_shaft_rim(stairwell, look, str(record.get("kind", "")))
 		"door":
-			if str(record.get("kind", "")) == "barrow":
+			if str(record.get("kind", "")) == "barrow" and str(record.get("name", "")).to_lower().contains("cairn"):
+				build_cairn(across, deep, look, record)
+			elif str(record.get("kind", "")) == "barrow":
 				build_barrow(across, deep, look, record)
 			else:
 				build_door(across, deep, look)
@@ -997,6 +999,32 @@ func build_path(across: float, deep: float, look: Dictionary) -> void:
 		add_piece(stone, Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3.RIGHT, 0.08) * Basis.from_scale(Vector3(s * 0.55, s, s * 0.55)),
 			Vector3(aside, 0.0, 0.4)), Palette.shade(stone.surface_get_material(0) as StandardMaterial3D, tint.lerp(Color.WHITE, 0.15),
 			float(look.get("saturation", Palette.SATURATION)), 0.0, Palette.DETAIL_ROCK), "Stone")
+
+func build_cairn(across: float, deep: float, look: Dictionary, record: Dictionary) -> void:
+	var ground: Dictionary = ground_of(record, look)
+	if not bool(ground["land"]):
+		build_door(across, deep, look)
+		return
+	earthen = true
+	var stones: Array[Array] = []
+	var mouth: Array[Array] = []
+	for part: Array in MoundModel.tall_cairn(across, deep):
+		var label: String = part[3]
+		if label == "Doorway":
+			mouth.append(part)
+		else:
+			stones.append(part)
+	for part: Array in PropPrefabs.merged_by_look(stones):
+		var shape: Mesh = part[0]
+		var placed: Transform3D = part[1]
+		var material: Material = part[2]
+		var piece: MeshInstance3D = add_piece(shape, placed, material, "Mound")
+		piece.set_meta("faded_material", MaterialLibrary.faded_model(material, Palette.FADE_OPACITY))
+	for part: Array in mouth:
+		var shape: Mesh = part[0]
+		var placed: Transform3D = part[1]
+		var material: Material = part[2]
+		add_piece(shape, placed, material, "Doorway")
 
 func build_barrow(across: float, deep: float, look: Dictionary, record: Dictionary = {}) -> void:
 	var ground: Dictionary = ground_of(record, look)
