@@ -915,3 +915,7 @@ feat/small-places-walls-1228 must not land alone: its smaller doorways need 35 n
 ## Note 2026-12-28
 
 Place button, room/portal menu, seven user-approved Tripo paintings and lore handed to coordinator d7bffafdb3ed on integration/place-pack-1228 @ 3e7b7a22e5. Local landing gate passed, 7/7 plus 29 Python modules.
+
+## Walls and outsides handed over, 28 Dec
+
+PLEASE LAND feat/small-places-walls-homes-1228 @ a7b452a106 for the 13:00 bake; replaces small-places-walls-1228 and small-places-outsides-1228. 273 rooms with new walls, 15 more left to main's own timber or logs. Gate and fresh review passed. Later: 113693 has seven panes but its words name one window; 57 old plot designs unused after the bake (list in BUILD-OUTSIDES-REPORT.md part 7); rows for 11289, 11935, 9174, 110814.
