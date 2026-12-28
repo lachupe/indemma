@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, the user: "Concentrate on bugfixes, which require no bake. Until the next bake is planned that is". This one needs a bake: it waits for the next planned one.
+
+## Decisions and evidence
+
+28 Dec, cause found, no code yet (storage/topics/bugfixing-1224b/2162-findings.md). Ways: side_kits.decide() sends every way between two stone faces to the land's field wall and rejects only MMapper INDOORS faces, not roofed kit faces; 4 ways, all Rivendell or Valinor. The bridge: kit_face.gd gives a rock closure kit facts only in INDOORS rooms, so 111186 north is composed as land and 'railings' is read as a fence. Decided by Bugfixing: cure A as planned; for B cure the missing kit facts in kit_face.gd (the root) after counting what else it changes, no rule that names a people. 8039|8042 is still unexplained and belongs to it. 99 sides of roofed kit rooms lay a general course; the camps and huts of Men among them are to be read before they are called right.
