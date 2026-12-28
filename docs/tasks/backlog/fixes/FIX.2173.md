@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["Live session bugs"]
 review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "e210bf335bf8", "verdict": "land", "check": ["window_escape_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+verification: {"test": "window_escape_smoke"}
+topic_plan: "self"
+fast_check: "window_escape_smoke"
+deep_check: "none: the smoke drives the real control"
 ---
 
 # FIX.2173 — window_escape_smoke is red on main: the PlaceCard dialog has no Escape route in the test
