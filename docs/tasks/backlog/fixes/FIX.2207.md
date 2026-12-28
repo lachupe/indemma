@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2207 — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)
