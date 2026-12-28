@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+track: "Bugfixing"
 ---
 
 # FIX.1939 — Land beside water is dug under its level after the surface stage (8197 S, 8196 S, 8554 N, 14635 W, 14721 W)
