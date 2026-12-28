@@ -6,42 +6,33 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Per-case Mobile first-use changes with full replay control and alternate order"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke"
+deep_check: "GPU Mobile fixture, unchanged inputs and zero DRAW requests"
 ---
 
 # PERF.301 — Attribute the fourteen Mobile specialization requests after replay
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request 2026-12-28
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Keep going. Investigate those 14 Mobile specialization requests and see how much faster we can make background replay without slowing down terrain loading. Measure it on the laptop. Build, test, land.
+> 
+> What is background replay?
+> How do you eliminate hidden viewport renders?
+> 
+> This sounds like very important improvement.
+
+Outcome: distinguish Mobile specializations after the 575-case draw challenge from laptop SURFACE events. PERF.230 covers the laptop replay and terrain timing.
+Constraints: ADR 0478, 0536, 0539, 0561. Preserve coverage, no skipped cold inputs or weakened trust.
+Fact and owner: start.batch_through, src/runtime/render/compile_wait.gd:through unchanged
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Identify cases and request class using controlled Mobile Vulkan replay and first-use draws, check order and a full set control.
+- Either fix a confirmed replay gap with tests or record why that change would not help.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Compare the existing filtered set with the full catalogue and repeated first-use challenges.
