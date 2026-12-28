@@ -31,6 +31,7 @@ STACK_OVER = 1.1
 BESIDE = -0.16
 PANELS = ("wall", "wall_half", "plain_end")
 INSET = 0.015
+SUNK, UPPER_SUNK = 0.6, 0.19
 
 
 @functools.lru_cache(maxsize=1)
@@ -299,7 +300,7 @@ class Build:
                     made.append(self.row(f"{key}/bar/{a:.1f}/{low:.2f}", TIMBER, wall.spot((a + b) / 2, (low + high) / 2, 0.14), (b - a + 0.16, max(0.1, high - low), 0.34), SIDES[wall.side][2], "timber", shape="box"))
         return made
 
-    def inside(self, rows: list[dict], wall: Wall, key: str) -> list[dict]:
+    def inside(self, rows: list[dict], wall: Wall, key: str, sunk: float) -> list[dict]:
         reach, step, axis, way = self.log["radius"], self.log["step"], SIDES[wall.side][0], SIDES[wall.side][1]
         along = 0 if axis == 2 else 2
         panels = [row for row in rows if row["part"] in PANELS and side_of(row) == wall.side and "post/" not in row["key"]]
@@ -318,7 +319,7 @@ class Build:
                     found.append([low, high])
             for face, spans in sorted(runs.items()):
                 for low, high in spans:
-                    made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + self.log["radius"] - INSET - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
+                    made += [self.lay(f"{key}/inside/{course}-{face:.2f}-{low:.2f}/{i}", wall, a, b, y, face + self.log["radius"] - INSET - sunk - wall.face, self.within) for i, (a, b) in enumerate(self.cut(low, high, self.within))]
             y, course = y + step, course + 1
         return made
 
@@ -369,7 +370,6 @@ class Build:
         return [row for row in rows if row["key"].rpartition("/")[0] not in homes and not any(row["key"].startswith(home + "/") for home in homes)]
 
     def storey(self, rows: list[dict], foot: float, top: float, ground: bool) -> tuple[list[dict], dict[str, list[dict]]]:
-        """The rows of one storey without its timber frame, and the logs, footing and shutters each of its sides gets."""
         kept = self.blinded([row for row in rows if row["part"] not in FRAMED and row["part"] != "shutter"], ground)
         prefix = "" if ground else "s1/"
         laid = {}
@@ -379,7 +379,7 @@ class Build:
                 continue
             seen = {row["key"].rpartition("/")[0] for row in kept if row["part"] == "window"}
             wall.holes = [hole for hole in wall.holes if hole[2] < 0.0 or any(row["key"].rpartition("/")[0] in seen and side_of(row) == side for row in kept if row["key"].endswith("/lintel"))]
-            laid[side] = self.logs(wall, prefix + side) + (self.footing(wall, prefix + side) if ground else []) + self.inside(kept, wall, prefix + side)
+            laid[side] = self.logs(wall, prefix + side) + (self.footing(wall, prefix + side) if ground else []) + self.inside(kept, wall, prefix + side, SUNK if ground else UPPER_SUNK)
         for row in self.shutters(kept):
             laid[side_of(row)].append(row)
         return kept, laid
@@ -467,7 +467,7 @@ class Build:
                 old = [before[i]["key"] for i in frame["rows"]]
                 frame["rows"] = [at[key] for key in old if key in at] + [at[row["key"]] for row in laid.get(side, ()) if self.room_at(row, side) == room]
         crown["miniature_ground"] = ground
-        crown["finish"]["framing"] = []
+        crown["finish"].update(framing=[], recess=True)
         upper = [row for row in crown["placements"] if not row["key"].startswith("roof/") and row["part"] not in FRAMED]
         over = storeys_in(crown)
         if over:
@@ -481,10 +481,8 @@ class Build:
         return crown
 
     def room_at(self, row: dict, side: str) -> str:
-        axis = 0 if SIDES[side][0] == 2 else 1
-        way = 1.0 if axis == 0 else -1.0
-        spot = row["origin"][2 * axis] * way
-        cell = min(self.cells, key=lambda offset: abs(offset[axis] * 16.0 - spot))
+        x, z = row["origin"][0], row["origin"][2]
+        cell = min(self.cells, key=lambda offset: abs(offset[0] * 16.0 - x) + abs(offset[1] * 16.0 + z))
         return list(self.crown["frames"])[self.cells.index(cell)]
 
 

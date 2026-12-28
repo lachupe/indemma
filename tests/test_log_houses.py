@@ -73,13 +73,13 @@ class LogHouses(unittest.TestCase):
     def test_the_inside_of_every_log_wall_is_logs_too(self):
         for design in DESIGNS:
             doc = made(design)
-            for rows in (doc["miniature_ground"], [row for row in doc["placements"] if row["key"].startswith("s1/")]):
+            for rows, sunk in ((doc["miniature_ground"], log_houses.SUNK), ([row for row in doc["placements"] if row["key"].startswith("s1/")], log_houses.UPPER_SUNK)):
                 logs = [row for row in rows if row["part"] == log_houses.LOG]
                 for panel in (row for row in rows if row["part"] in log_houses.PANELS and log_houses.side_of(row) and "post/" not in row["key"]):
                     axis, way, _yaw = log_houses.SIDES[log_houses.side_of(panel)]
                     along, foot = panel["origin"][2 - axis], panel["origin"][1] - panel["size"][1] / 2
                     inner = [log for log in logs if log_houses.side_of({**log, "yaw": log["yaw"] % 180.0}) == log_houses.side_of({**panel, "yaw": panel["yaw"] % 180.0})
-                             and -0.3 < (way * log["origin"][axis] - log["size"][2] / 2) - (way * panel["origin"][axis] - panel["size"][2] / 2) < 0.0
+                             and -0.3 - sunk < (way * log["origin"][axis] - log["size"][2] / 2) - (way * panel["origin"][axis] - panel["size"][2] / 2) < -sunk
                              and abs(log["origin"][2 - axis] - along) <= log["size"][0] / 2]
                     for height in (h for h in (0.8, 1.7, 2.6) if h < panel["size"][1]):
                         self.assertTrue(any(abs(log["origin"][1] - foot - height) < 0.5 for log in inner), (design, panel["key"], height))

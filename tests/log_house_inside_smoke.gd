@@ -58,7 +58,8 @@ func check_house(file: String, design: Dictionary) -> void:
 			HouseKitCrown.stand_frame(others, finish, rows.filter(func(row: Dictionary) -> bool: return row["part"] != LOG), centre)
 			var seats: Array[Vector3] = [Vector3(0.0, TypedRead.num(plan, "wall_top"), side)]
 			var bases: Array[AABB] = []
-			var framing: Array = TypedRead.arr(TypedRead.dict(plan, "finish"), "framing") + ["planned"]
+			var shared := TypedRead.dict(plan, "finish")
+			var framing := HouseWays.planned_framing(TypedRead.arr(shared, "framing"), shared)
 			kit.planned_panels(lining, [{"kind": "wall", "from": -half, "to": half}], seats, BASE + middle + normal * half, 0.0,
 				HouseScans.material_for("plank"), bases, framing, [])
 			judge("%s room %s %s" % [file, room, Grid.SIDES[side]], logs, others, lining, BASE + middle, normal, half, Vector2(0.55, 3.3))

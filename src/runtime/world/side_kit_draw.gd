@@ -862,7 +862,7 @@ func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: 
 	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail", "framing":framing, "glass":glass})
 	multi.instance_count = poses.size()
 	for i: int in poses.size():
-		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
+		var pose := HouseWays.lined(poses[i], framing).scaled_local(Vector3(0.25, 0.25, 1.0))
 		poses[i] = pose
 		multi.set_instance_transform(i, pose)
 	var scale: float = FarLevels.bias_of(poses)
@@ -1312,7 +1312,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				timbers = HouseKitCrown.ground_frame(plan_finish, owner, Grid.SIDES[side], window)
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():
-					framing = framing + ["planned"]
+					framing = HouseWays.planned_framing(framing, plan_finish)
 					headers.assign(headers.map(func(box: AABB) -> AABB: return slimmed(box, normal)))
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])

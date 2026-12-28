@@ -1,6 +1,7 @@
 class_name HouseWays
 extends RefCounted
 
+const RECESS: float = 0.28
 const DOORS := "doors"
 const PAINTED := "painted"
 
@@ -130,3 +131,11 @@ static func hang_front(holder: Node3D, finish: Dictionary, room: String, centre:
 	var part := TypedRead.dict(finish, "part")
 	if TypedRead.text(part, "front") == room:
 		HouseKitCrown.stand_rows(holder, finish, TypedRead.arr(part, "hung"), centre, "PaintedDoor" if TypedRead.arr(part, "ways").is_empty() else "HouseTrade")
+
+static func lined(pose: Transform3D, framing: Array) -> Transform3D:
+	if "recessed" not in framing:
+		return pose
+	return pose.translated(pose.basis.z * RECESS * 0.5).scaled_local(Vector3(1.0, 1.0, 1.0 - RECESS))
+
+static func planned_framing(framing: Array, finish: Dictionary) -> Array:
+	return framing + (["planned", "recessed"] if finish.get("recess", false) else ["planned"])
