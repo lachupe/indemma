@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the street face of a covered, unfound way stays plain wall after a visit indoors"}
+topic_plan: "self"
+fast_check: "hidden_house_side_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2235 — A house front shows a secret way from the street once the room behind it was visited
