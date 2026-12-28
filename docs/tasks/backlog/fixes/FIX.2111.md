@@ -76,3 +76,7 @@ Blockers / unverified: found_equivalence_smoke's time on the rented machine sinc
 ## Note 2026-12-28
 
 The room_moves_smoke half is in fix/bugfixing-ten-joint-1228 @ d0814097f3 (sent for landing 2026-12-28, passes). Still open: found_equivalence_smoke runs over its 600 s limit; measure it with INDEMMA_MEM_LEDGER=1 TEST_TIMEOUT=1800, then give it a timeout in tests/tiers.txt or fewer layout loads.
+
+## Decisions and evidence
+
+28 Dec on main with nb5 (1b3a1ecfb6, rented run probe-look-nb5-1228-1228-153739-1360753): room_moves_smoke is green (33 checks). Left: found_equivalence_smoke still ends at its 600 s limit; its log shows only map loads and no check, so whether it hangs or is slow is not known.
