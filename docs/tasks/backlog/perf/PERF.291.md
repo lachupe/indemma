@@ -46,3 +46,7 @@ Local branch perf/first-room-1227 at 0c9567975b. Static inspection only. Executi
 - remaining: The timings the acceptance asks for
 - source: <storage>/topics/performance-split-1227/review-small-four.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Rented machine comparison, 28 December
+
+Reading the real 18,468-room floor table and querying 1,000 entries took 54.545 ms via the file-aware cache and 39.315 ms with read-ahead. Answers matched. The initial read still cost 37.843 ms and some paired trials regressed. This run cannot explain a multi-second stall. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
