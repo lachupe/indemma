@@ -6350,6 +6350,7 @@
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:1604896": {
+			"culture": "elven",
 			"materials": {"culture": "elven", "evidence": "walls timber (implied) the same cabin as 581, the room west of it, one building under one roof, whose outer model is built of logs (home_log_wall); culture elven (implied) the shepherdess' home, as 581; floor planks (implied) a timber cabin; roof timber (implied) its walls. Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "walls": "implied"}, "roof": "timber", "walls": "timber"}
 		},
 		"mume:1605287": {
