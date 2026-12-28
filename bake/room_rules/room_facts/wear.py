@@ -43,9 +43,6 @@ def own(w, rid, patch, family, side=""):
     if roofed:
         kit = look.under_roof(kit)
     wall = look.wall_look(patch.get("materials"))
-    hand = bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))
-    if hand and wall in wall_kits.made_of(kit):
-        wall = ""
     hand = bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))
     if hand and wall in wall_kits.made_of(kit):
         wall = ""

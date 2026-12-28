@@ -110,9 +110,7 @@
     "lorien_stone": {"base": {"material": "white_stone", "colour": "f4f2ec"}, "outer": {"material": "silver_inlay", "colour": "e2e8ee"}},
     "lorien_chain": {"base": {"material": "wrought_iron", "colour": "26262a"}, "outer": {"material": "silver_inlay", "colour": "e2e8ee"}},
     "city_masonry": {"blocks": [1.33, 0.68], "base": {"material": "cut_stone"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "timber"}},
-    "woodsman": {"base": {"material": "plank", "colour": "b4aa9a"}, "outer": {"material": "thatch", "colour": "d0bd92"}, "frame": {"material": "timber", "colour": "8f7f6a"}}
-,
-    "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},
+    "woodsman": {"base": {"material": "plank", "colour": "b4aa9a"}, "outer": {"material": "thatch", "colour": "d0bd92"}, "frame": {"material": "timber", "colour": "8f7f6a"}},
     "orc_timber": {"base": {"material": "orc_wood"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_mud"}},
     "orc_iron": {"base": {"material": "orc_iron"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_wood"}},
     "orc_rock": {"base": {"material": "orc_stone"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_mud"}},

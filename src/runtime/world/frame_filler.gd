@@ -30,9 +30,25 @@ func ground_under() -> Dictionary:
 	return {"ground": ground, "classes": null, "surface": [0, 0, 1]}
 
 static func height_in(held: Dictionary, x: int, y: int) -> float:
-	var at := Vector2i(x, y)
 	var cells: Dictionary[Vector2i, float] = held["cells"]
-	return cells.get(at, float(held["far"]))
+	var at := Vector2i(x, y)
+	return cells[at] if cells.has(at) else beyond(held, at)
+
+static func beyond(held: Dictionary, at: Vector2i) -> float:
+	var span: Rect2i = held["span"]
+	var far: PackedFloat32Array = held["far"]
+	var per: int = held["per"]
+	var column: int = at.x - span.position.x
+	var row: int = span.end.y - 1 - at.y
+	var level: float = INF
+	var past: Array[bool] = [row < 0, row >= span.size.y, column < 0, column >= span.size.x]
+	for side: int in range(4):
+		if not past[side] or is_nan(far[side]):
+			continue
+		var along: int = (span.size.x if side < 2 else span.size.y) * per
+		var t: int = clampi((column if side < 2 else row) * per + per / 2, 0, along)
+		level = minf(level, FrameLand.side_level(far, side, t, along, held["band"]))
+	return 0.0 if level == INF else level
 
 static func land_heights(catalogue: MapCatalogue, frame: StringName) -> Dictionary:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
@@ -43,12 +59,16 @@ static func land_heights(catalogue: MapCatalogue, frame: StringName) -> Dictiona
 	var wide: int = TypedRead.int_of(entry, "wide") * per
 	var deep: int = TypedRead.int_of(entry, "deep") * per
 	var kinds: PackedByteArray = land.kinds_on(frame, 0)
+	FrameLandFile.as_rock(kinds)
+	var count: int = TypedRead.int_of(entry, "count")
+	var at: int = TypedRead.int_of(entry, "offset")
+	var waters: PackedByteArray = land.body.slice(at + 4 * count, at + 5 * count)
 	var points := PackedFloat32Array()
 	points.resize(wide * deep)
 	for k: int in points.size():
 		points[k] = land.height_at_index(frame, k)
 	var band: int = FrameLand.edge_band(per, wide, deep)
-	var far: float = FrameLand.far_level(points, kinds, wide, deep, band)
+	var far: PackedFloat32Array = FrameLand.far_levels(points, kinds, waters, wide, deep, band)
 	var corners: PackedFloat32Array = FrameLand.edge_corners(points, kinds, wide, deep, far, band, entry, per, Vector3i.ZERO)
 	var cells: Dictionary[Vector2i, float] = {}
 	var half: int = per / 2
@@ -57,4 +77,5 @@ static func land_heights(catalogue: MapCatalogue, frame: StringName) -> Dictiona
 			var eased: float = corners[row * (wide + 1) + column]
 			var cell := Vector2i(TypedRead.int_of(entry, "west") + column / per, TypedRead.int_of(entry, "north") - row / per)
 			cells[cell] = points[row * wide + column] if is_nan(eased) else eased
-	return {"cells": cells, "far": 0.0 if is_nan(far) else far}
+	var span := Rect2i(TypedRead.int_of(entry, "west"), TypedRead.int_of(entry, "north") - deep / per + 1, wide / per, deep / per)
+	return {"cells": cells, "far": far, "span": span, "per": per, "band": band}

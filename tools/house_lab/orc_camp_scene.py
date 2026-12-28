@@ -6,8 +6,12 @@ import math
 import os
 import random
 import struct
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 VIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orc_camp_view.json")
 PART = "house_parts/orc_camp/"
 MODELS = {"orc_cauldron": "props/meshy-orcish/Cauldron_Black", "orc_junk_heap": "props/meshy-orcish/Junk_Heap_Loot", "single_bones_heap": "props/meshy-singles-b/Single_Bones_Heap",
