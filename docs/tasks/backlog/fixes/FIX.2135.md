@@ -12,11 +12,11 @@ fast_check: "inventory_model_smoke"
 deep_check: "inventory_actions_smoke"
 review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["inventory_model_smoke", "room_contents_smoke", "inventory_actions_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
-stage: "baking"
-branch: "feat/coin-loot-1227@e009c9fdb4"
+stage: "handed-over"
+branch: "feat/coin-loot-1227@78062f1a1f"
 worktree: "mume3d-coin"
-stage_note: "package nb4a-1228"
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@e009c9fdb4", "started": "2026-12-28T01:41:03Z"}
+stage_note: "Merged deb2541994. Repaired malformed container and score handling, give click and simulated movement. Landing gate passed including all 20 suites."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@78062f1a1f", "started": "2026-12-28T08:52:35Z"}
 ---
 
 # FIX.2135 — Protect partial container listings and invalidate ambiguous container identities
