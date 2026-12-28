@@ -12,36 +12,22 @@ verification: {}
 # FIX.2152 — The hidden boulder door 108657 south shows an empty cave mouth
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Seen 2026-12-28 on main 6bd69ee953 (nb4 bake) while picturing MAPEDIT.1132. The way 108657 south / 111069 north is a hidden
+door: ways.json.gz says kind portal, leaf boulder 2.0 x 3.65, cover rocks, frame kit_gate gate_rock, face a in the world.
+From room 108657 looking south the rock arch stands with an empty mouth: neither the boulder nor the hedge cover fills it.
+The view from above (orbit) shows a rock mound labelled "rock" there and dark stones on its south side. The cause is not established; the
+capture may have treated the door as found.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Pictures: <storage>/rented/results/main-1228-081429-3647270/pics/moss1.png and moss1room.png (main); the same on branch
+mapedit/1132-1227, so not caused by it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 108657 looking south, door not found: nothing shows that a way is there.
+- Found and closed: the boulder fills the mouth. Opened: the mouth is free from both rooms.
+
+Capture rooms: 108657, 111069
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `door_leaf_fit_smoke`, and pictures of both rooms in the three states.
