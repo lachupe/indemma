@@ -67,6 +67,12 @@ class BreeCrownsTest(unittest.TestCase):
         _, issues, _ = plan_audit.inspect_plans(doc, bree_crowns.plan_plots(towns), sides, laid_town.baked("rooms.json.gz")["rooms"])
         self.assertEqual(issues, [])
 
+    def test_the_dainty_home_has_the_four_windows_its_words_tell_of(self) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            row = json.load(handle)["crowns"]["117660"]
+        pieces = row["miniature_ground"] + row["placements"]
+        self.assertEqual(4, sum(piece.get("part") == "blind_glass" for piece in pieces))
+
     def test_no_wall_enters_another_houses_space(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             crowns = json.load(handle)["crowns"]
