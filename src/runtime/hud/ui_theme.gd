@@ -487,7 +487,6 @@ static func unticked_mark() -> ImageTexture:
 				image.set_pixel(x, y, Color(1, 1, 1, 0.5 if x in [1, SIDE - 2] and y in [1, SIDE - 2] else 1.0))
 	return ImageTexture.create_from_image(image)
 
-## The empty ring of a menu entry that is one choice of several.
 static func unpicked_ring() -> ImageTexture:
 	const SIDE: int = 16
 	const RADIUS: float = 6.0
