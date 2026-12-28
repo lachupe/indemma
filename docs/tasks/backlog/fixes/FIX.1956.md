@@ -91,3 +91,7 @@ The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone c
 - remaining: the stone vault (116457) breaks like masonry and the user accepts its picture; its daylight under a whole vault
 - source: storage/topics/bugfixing-1224b/review-independent-81.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: the lone stones on the wall tops came from a minimum rib length forced in held_runs; removed at b354c4be47 with a red test. Pictures accepted by the Bugfixing session, the user has not seen them yet. Branch fix/1956-broken-vault-1227 @ 911f53ae06, gate passed (954 s). Lands as a squash after fix/bugfixing-laptop-1227m; review 95 asked.
