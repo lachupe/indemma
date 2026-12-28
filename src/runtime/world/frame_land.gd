@@ -205,7 +205,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var open: int = k if kinds[k] == OPEN else k + 1
 				var level: float = heights[k + k + 1 - open]
 				foot_face(verts, norms, cols, Vector3(x, joined(corners, first, level), za), Vector3(x, joined(corners, second, level), zb),
-					joined(beside, first, heights[open]), joined(beside, second, heights[open]), normal, colour)
+					end_of(beside, splits, first, 2 + open - k, heights[open]), end_of(beside, splits, second, open - k, heights[open]), normal, colour)
 			elif splits.has(first) or splits.has(second):
 				split_face(verts, norms, cols, Vector3(x, 0.0, za) + shore.get(first, Vector3.ZERO), Vector3(x, 0.0, zb) + shore.get(second, Vector3.ZERO), PackedFloat32Array([
 					end_of(beside, splits, first, 2, heights[k]), end_of(beside, splits, first, 3, heights[k + 1]),
@@ -250,8 +250,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if foot:
 				var open: int = k if kinds[k] == OPEN else k + wide
 				var level: float = heights[k + k + wide - open]
+				var half: int = 0 if open == k else 2
 				foot_face(verts, norms, cols, Vector3(xa, joined(corners, first, level), z), Vector3(xb, joined(corners, first + 1, level), z),
-					joined(beside, first, heights[open]), joined(beside, first + 1, heights[open]), normal, colour)
+					end_of(beside, splits, first, 1 + half, heights[open]), end_of(beside, splits, first + 1, half, heights[open]), normal, colour)
 			elif cut_end:
 				split_face(verts, norms, cols, Vector3(xa, 0.0, z) + shore.get(first, Vector3.ZERO), Vector3(xb, 0.0, z) + shore.get(first + 1, Vector3.ZERO), PackedFloat32Array([
 					end_of(beside, splits, first, 1, heights[k]), end_of(beside, splits, first, 3, heights[k + wide]),
@@ -350,10 +351,12 @@ static func join_shores(splits: Dictionary[int, PackedFloat32Array], corners: Pa
 	for j: int in range(1, size.y):
 		for i: int in range(1, wide):
 			var k := j * wide + i
-			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
-			var at := k + j
-			if points.all(func(point: int) -> bool: return waters[point] == 0) or not is_nan(corners[at]) or not is_nan(beside[at]):
+			if waters[k - wide - 1] == 0 and waters[k - wide] == 0 and waters[k - 1] == 0 and waters[k] == 0:
 				continue
+			var at := k + j
+			if not is_nan(corners[at]) or not is_nan(beside[at]):
+				continue
+			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
 			var own := PackedFloat32Array()
 			var bank: Array[bool] = []
 			for point: int in points:
