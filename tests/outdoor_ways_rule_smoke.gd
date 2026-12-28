@@ -49,6 +49,16 @@ func run() -> void:
 	catalogue.index_room(room("36", "UNDERWATER", [-149, 0, 0], {"west": "35"}))
 	catalogue.index_room(room("37", "TUNNEL", [-160, 0, 0], {"east": "38"}))
 	catalogue.index_room(room("38", "FIELD", [-156, 0, 0], {"west": "37"}))
+	catalogue.index_room(room("41", "TUNNEL", [-180, 0, 0], {"east": "42"}))
+	catalogue.index_room(room("42", "FIELD", [-176, 0, 0], {"west": "41"}))
+	catalogue.index_room(room("43", "TUNNEL", [-179, 0, 0], {}))
+	var shaft: Dictionary = room("44", "TUNNEL", [-240, 0, 0], {})
+	shaft["server_id"] = str(ChimneyLevels.LEVELS[0]["room"])
+	catalogue.index_room(shaft)
+	catalogue.index_room(room("45", "TUNNEL", [-235, 0, 0], {"east": "46"}))
+	catalogue.index_room(room("46", "FIELD", [-234, 0, 0], {"west": "45"}))
+	catalogue.index_room(room("47", "TUNNEL", [-210, 0, 0], {"east": "48"}))
+	catalogue.index_room(room("48", "FIELD", [-209, 0, 0], {"west": "47"}))
 	catalogue.index_room(room("39", "TUNNEL", [-170, 0, 0], {"east": "40"}, "east"))
 	catalogue.index_room(room("40", "FIELD", [-169, 0, 0], {"west": "39"}, "west"))
 	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
@@ -63,11 +73,13 @@ func run() -> void:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
 	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
 	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
+	spaces["space:44"] = {"rooms": ["44", "45", "47"], "front": "46 west", "origin": "hand", "display": "instance"}
 	spaces["space:33"] = {"rooms": ["33"], "front": "34 west", "origin": "hand", "display": "instance", "below": "shown"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
 		"room 2 stands in a space of its own, room 11 beside its field")
 	var lighting := MapLighting.new()
+	lighting.closed_behind = MapRoomView.closed_behind
 	root.add_child(lighting)
 	await process_frame
 	check(BakedRooms.deathtrap(catalogue, "8"), "room 8 is a deathtrap")
@@ -81,13 +93,18 @@ func run() -> void:
 	for blind: String in ["35", "17", "3", "22", "33"]:
 		check(MapRoomView.dark_behind(catalogue, blind, Grid.SIDES.find("east"), "", Grid.LEVEL_HEIGHT),
 			"room %s stays dark: water, roof, rock, a drop or a room that keeps its own sky" % blind)
+	for word: String in ["inlay", "rockdoor"]:
+		check(not stands_recess(catalogue, "2", word), "a door in the rock (%s) that shows the outside stands no dark behind its leaves" % word)
+		for dark: String in ["1", "3", "22"]:
+			check(stands_recess(catalogue, dark, word), "room %s's door in the rock (%s) keeps the dark behind its leaves" % [dark, word])
 	check(OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn open beside this one leads outdoors")
 	lighting.enter(catalogue, overlay, "11", true)
 	check(shows_sky(lighting), "and the sky stands there unmixed with rock")
 	check(lighting.sun.light_energy > 0.0, "and the sun lights that land")
 	lighting.enter(catalogue, overlay, "3", true)
 	check(is_zero_approx(lighting.sun.light_energy), "no sun shines under rock away from the land")
-	check(not OutdoorWays.leads_outdoors(catalogue, "37", "east"), "a way into a room drawn elsewhere in the same space does not")
+	check(OutdoorWays.leads_outdoors(catalogue, "37", "east"), "a way into open land drawn elsewhere in the same space leads outdoors")
+	check(not OutdoorWays.leads_outdoors(catalogue, "41", "east"), "but not where a room under rock stands across the opening")
 
 	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not OutdoorWays.leads_outdoors(catalogue, "17", "east"),
 		"a way into a roofed room does not lead outdoors")
@@ -112,6 +129,24 @@ func run() -> void:
 	lighting.enter(catalogue, overlay, "22", true)
 	check(OutdoorWays.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
 		"a room whose sky would also show behind a way deeper into the rock keeps its own sky")
+	check(MapRoomView.dark_behind(catalogue, "22", Grid.SIDES.find("east"), "", Grid.LEVEL_HEIGHT), "and the dark behind its way out")
+	check(not MapRoomView.closed_behind(catalogue, "22", "west", "24"), "nothing is drawn behind that way deeper into the rock")
+	var asked: Array[String] = []
+	lighting.closed_behind = func(_map: MapCatalogue, id: String, direction: String, far: String) -> bool:
+		asked.append("%s %s %s" % [id, direction, far])
+		return true
+	lighting.enter(catalogue, overlay, "22", true)
+	check(asked.has("22 west 24") and not asked.has("22 east 23"), "whoever draws the sides is asked about the way deeper in: %s" % [asked])
+	check(shows_sky(lighting) and lighting.open_sides() == PackedInt32Array([Grid.SIDES.find("east")]),
+		"where dark or rock stands behind the way deeper in, the way out shows the sky")
+	check(OutdoorWays.shows_outside(catalogue, "22", "east", lighting.closed_behind) and not OutdoorWays.shows_outside(catalogue, "22", "west", lighting.closed_behind),
+		"and it shows at that way alone")
+	check(MapRoomView.dark_behind(catalogue, "22", Grid.SIDES.find("west"), "24", Grid.LEVEL_HEIGHT), "while the way deeper in asks for the dark")
+	lighting.enter(catalogue, overlay, "33", true)
+	check(lighting.over_void and not lighting.way_out, "over a drop the sky stays away whatever stands behind the ways")
+	lighting.enter(catalogue, overlay, "35", true)
+	check(not lighting.way_out, "and so it does at a way into water")
+	lighting.closed_behind = MapRoomView.closed_behind
 
 	lighting.enter(catalogue, overlay, "28", true)
 	check(catalogue.layout.frame_of("28") == catalogue.layout.frame_of("29") and not lighting.way_out,
@@ -119,6 +154,12 @@ func run() -> void:
 
 	lighting.enter(catalogue, overlay, "33", true)
 	check(lighting.over_void and not lighting.way_out, "over a drop the view shows, the room keeps its own sky")
+
+	lighting.enter(catalogue, overlay, "45", true)
+	check(lighting.over_void and OutdoorWays.leads_outdoors(catalogue, "45", "east") and not lighting.way_out,
+		"a way out near the open shaft keeps the shaft's dark")
+	lighting.enter(catalogue, overlay, "47", true)
+	check(lighting.over_void and shows_sky(lighting), "far down the same storey, where the shaft is out of sight, the way out shows the sky")
 
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
@@ -195,6 +236,18 @@ func run() -> void:
 	view.free()
 	weather.free()
 	end_test(1 if failed else 0)
+
+func stands_recess(catalogue: MapCatalogue, id: String, word: String) -> bool:
+	var view := MapRoomView.new()
+	view.id = id
+	root.add_child(view)
+	var holder := Node3D.new()
+	view.add_child(holder)
+	var hung: bool = WayLooks.build(view, holder, Grid.SIDES.find("east"), {"kind": word}, word, "rock", Vector2(2.7, 3.4), "", false, catalogue)
+	check(hung and holder.find_child("InlaySlab", true, false) != null, "room %s's door in the rock (%s) is built" % [id, word])
+	var stands: bool = holder.find_child("InlayRecess", true, false) != null
+	view.free()
+	return stands
 
 func strays_into_room(falling: CPUParticles3D) -> int:
 	var life: float = falling.lifetime

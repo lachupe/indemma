@@ -313,6 +313,7 @@ func setup_link() -> void:
 	weather.listen(ports.session.link_now(), xml_stream)
 	lighting.bind(world_clock, weather)
 	lighting.door_open = way_door_open
+	lighting.closed_behind = MapRoomView.closed_behind
 	ports.ui.add_node(WindowLight.Night.new(world_clock))
 	ports.ui.add_node(weather_view)
 	weather_view.bind(lighting)

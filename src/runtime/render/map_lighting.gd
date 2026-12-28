@@ -97,6 +97,7 @@ var looking_out: bool = false
 var over_country: bool = false
 var outside_seen: bool = true
 var door_open: Callable = Callable()
+var closed_behind: Callable = Callable()
 var way_out: bool = false
 const AROUND_CELLS: float = 3.0
 const BEYOND_GROUND: float = 0.7
@@ -408,8 +409,8 @@ func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool
 	over_void = in_instance and ChimneyLevels.drop_shown(catalogue, id)
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	_ways_out.clear()
-	if wanted == BakedRooms.UNDERGROUND and not over_void:
-		_ways_out.append_array(ways_outdoors(catalogue, id))
+	if wanted == BakedRooms.UNDERGROUND:
+		_ways_out.append_array(ways_outdoors(catalogue, id, closed_behind))
 	covered.clear()
 	if not _ways_out.is_empty():
 		covered.append_array(rooms_around(catalogue, id))
@@ -469,9 +470,9 @@ static func rooms_around(catalogue: MapCatalogue, id: String) -> Array[AABB]:
 				found.append(place * AABB(Vector3(-0.5, 0.0, -0.5) * Grid.SIZE, Vector3(1.0, 0.0, 1.0) * Grid.SIZE))
 	return found
 
-static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+static func ways_outdoors(catalogue: MapCatalogue, id: String, behind: Callable) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if catalogue == null or not catalogue.room_table.has(id) or OutdoorWays.sky_would_show_behind(catalogue, id):
+	if catalogue == null or not catalogue.room_table.has(id) or OutdoorWays.sky_would_show_behind(catalogue, id, behind):
 		return found
 	for direction: String in _WAYS:
 		if not OutdoorWays.leads_outdoors(catalogue, id, direction):
