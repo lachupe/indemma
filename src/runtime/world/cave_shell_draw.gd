@@ -267,12 +267,15 @@ func stone_layers() -> Array:
 static func pictures() -> PackedStringArray:
 	return PackedStringArray(RockMass.CAVE_STONES.values())
 
-func set_secret_cuts(cuts: PackedVector4Array) -> void:
+func set_secret_cuts(cuts: PackedVector4Array, storeys: PackedFloat32Array) -> void:
 	var held := PackedVector4Array(cuts)
 	held.resize(CaveSecretDraw.MOST)
+	var on := PackedFloat32Array(storeys)
+	on.resize(CaveSecretDraw.MOST)
 	for material: Material in _materials.values() + _tops.values():
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == RockMass.SHELL_SHADER:
 			(material as ShaderMaterial).set_shader_parameter("secret_cuts", held)
+			(material as ShaderMaterial).set_shader_parameter("secret_cut_storeys", on)
 			(material as ShaderMaterial).set_shader_parameter("secret_cut_count", cuts.size())
 
 func dark_material() -> Material:

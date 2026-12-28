@@ -16,7 +16,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake.cave_shell import mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
+from bake.cave_shell import field as fields, mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared import way_shape  # noqa: E402
 from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
@@ -198,49 +198,6 @@ class PeopleKeepTheirPlace(unittest.TestCase):
         self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
         self.assertFalse(free, "the only free seat is farther than that: today's place is kept")
 
-    def test_a_hidden_way_does_not_give_up_standing_open_to_stand_off_people(self):
-        middles = []
-
-        def chambers(middle):
-            middles.append(middle)
-            return self.pockets((1.6, -1.6))(middle)
-
-        def open_only_in_the_middle(_f, room, _direction, anchor):
-            return bool(np.hypot(*np.subtract(room.way_frame.in_plan(anchor["at"]), middles[0])) < 1.2)
-        with mock.patch.object(ways, "stands_open", open_only_in_the_middle):
-            free, deep = self.seated(chambers, hidden=True)
-        self.assertGreaterEqual(deep, ways.SEAT_CLEAR - 0.01)
-        self.assertFalse(free, "no free seat leaves it standing open")
-
-    def test_a_hidden_way_the_people_rule_leaves_in_place_leans_as_any_other(self):
-        p = cave("up", "climb", hidden=True, at=(2.4, 4.2))
-        anchor = p.way_spots[("1", "up")]
-        anchor["support"] = {"kind": "face", "side": "north", "at": [2.4, 5.1], "normal": [0.0, -1.0]}
-        anchor["arrow_off"] = [0.0, -0.65]
-        rock = p.rooms["1"].way_frame.centre[1] + 6.0
-        with mock.patch.object(ways, "stands_open", lambda _f, _room, _direction, a: a["at"][1] <= 4.3):
-            ways.seat({0: lambda x, y: np.asarray(y, float) - rock}, p)
-        self.assertGreater(anchor["at"][1], 4.5, "the climb leans to its face")
-        self.assertTrue(anchor["support"]["seated"])
-
-    def test_a_hidden_way_down_linked_over_a_way_up_keeps_standing_open(self):
-        lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
-        upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
-        p = R.Place("test", {"1": upper, "2": lower})
-        p.vertical += [("1", "down", "2", "ladder"), ("2", "up", "1", "ladder")]
-        doc = {"schema": 1, "ends": {"1": {"down": record("down", "ladder", at=(2.4, 3.0), shell_linked=True)},
-                                     "2": {"up": record("up", "ladder", at=(2.4, 3.0))}}}
-        doc["ends"]["1"]["down"]["far"] = "2"
-        R.spot_ways(p, doc, {("1", "down")})
-        middle = lower.way_frame.centre
-        hollow = self.pockets((1.6, -1.6))(middle)
-
-        def open_only_in_the_middle(_f, room, _direction, anchor):
-            return bool(np.hypot(*np.subtract(room.way_frame.in_plan(anchor["at"]), middle)) < 1.2)
-        with mock.patch.object(ways, "stands_open", open_only_in_the_middle):
-            ways.seat({-1: hollow, 0: hollow}, p)
-        self.assertTrue(p.way_spots[("1", "down")]["fits"], "no free seat leaves it standing open")
-
     def test_a_sliver_of_free_seat_is_not_stepped_over(self):
         p = cave("up", "ladder", at=(2.4, 3.0))
         frame = p.rooms["1"].way_frame
@@ -257,6 +214,165 @@ class PeopleKeepTheirPlace(unittest.TestCase):
         free, deep = self.seated(lambda middle: Pocket(middle, 2.4))
         self.assertFalse(free, "the chamber has room for the way only where people stand")
         self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
+
+
+def patches_of(p, main):
+    """{key: (its row, its parts {batch: (points, triangles)})} of storey 0's hidden ways."""
+    return {key: (row, {b: (v, np.asarray(t, np.int64).reshape(-1, 3)) for b, (v, _n, t, _s) in packing.unpack_tile(raw).items()})
+            for key, row, raw in secrets.patches(p, 0, main=main)}
+
+
+class Found(unittest.TestCase):
+    """FIX.1938: a hidden way up or down opens no rock in the tiles; its patch, shown once it is found, is the rock with the way open."""
+
+    def passage(self, direction, at, keep=False, chamber=False, far="9"):
+        r = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", chamber)
+        beside = [R.Room(k, "Cavern", "CAVERN", west, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True) for k, west in (("2", 10.5), ("3", 8.5))]
+        p = R.Place("test", {o.id: o for o in (r, *beside)})
+        line = lambda o: [r.centre, ((r.centre[0] + o.centre[0]) / 2, r.centre[1]), o.centre]
+        p.links = [("1", o.id, way, line(o)) for o, way in zip(beside, ("east", "west"), strict=True)]
+        if direction:
+            p.vertical.append(("1", direction, far, "hole"))
+            end = record(direction, "hole", at=at, far=far, **({"keep_spot": True} if keep else {}))
+            R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: end}}}, {("1", direction)})
+        ways.seat({0: StoreyField(p, 0)}, p)
+        return p
+
+    CASES = tuple((d, at, keep, chamber) for d in ("up", "down") for at in ((0.0, 0.0), (5.5, 5.5)) for keep in (False, True) for chamber in (False, True))
+
+    def test_the_tiles_hold_no_opened_rock_for_it(self):
+        for direction, at, keep, chamber in self.CASES:
+            p, bare = self.passage(direction, at, keep, chamber), self.passage("", at, keep, chamber)
+            if chamber:      # a chamber with a way is made to hold it, hidden or not: its shape says nothing of where
+                bare.vertical = list(p.vertical)
+            c = p.rooms["1"].centre
+            x, y = (g.ravel() for g in np.meshgrid(np.linspace(c[0] - 9, c[0] + 9, 37), np.linspace(c[1] - 9, c[1] + 9, 37)))
+            f = StoreyField(p, 0)
+            np.testing.assert_allclose(f(x, y), StoreyField(bare, 0)(x, y), err_msg=str((direction, at, keep, chamber)))
+            e, n = middle(ways.hole_box(p.way_spots[("1", direction)], p.rooms["1"]))
+            if f(np.array([e]), np.array([n]))[0] < -0.5:
+                parts = step.built_parts(f, p, 0)
+                self.assertIsNotNone((ceiling_over if direction == "up" else ground_over)(parts, e, -n), (direction, at, keep, chamber))
+
+    def test_its_patch_opens_the_rock_to_it_and_cuts_its_hole(self):
+        for direction, at, keep, chamber in self.CASES:
+            what = (direction, at, keep, chamber)
+            p = self.passage(direction, at, keep, chamber)
+            main, r, anchor = StoreyField(p, 0), p.rooms["1"], p.way_spots[("1", direction)]
+            row, parts = patches_of(p, main)["1:" + direction]
+            f = secrets.field_with(p, (("1", direction),), main)[0]
+            x0, y0, x1, y1 = ways.piece_box(direction, anchor, r)
+            x, y = (g.ravel() for g in np.meshgrid(np.linspace(x0, x1, 5), np.linspace(y0, y1, 5)))
+            self.assertLess(float(f(x, y).max()), 0.0, what)
+            walk = np.array([np.add(np.multiply(a, 1 - t), np.multiply(b, t)) for a, b in zip(fields.walk_to(r, anchor), fields.walk_to(r, anchor)[1:], strict=False)
+                             for t in np.linspace(0, 1, 20)])
+            self.assertLess(float(f(walk[:, 0], walk[:, 1]).max()), 0.0, what)
+            e, n = middle(ways.hole_box(anchor, r))
+            self.assertTrue(row["rect"][0] < e < row["rect"][2] and row["rect"][1] < -n < row["rect"][3], what)
+            open_, whole = (3, 0) if direction == "up" else (0, 3)
+            self.assertFalse(self.over(parts, open_, e, -n), what)
+            self.assertTrue(self.over(parts, whole, e, -n), what)
+
+    def over(self, parts, batch, x, z):
+        from bake.tools import cave_shell_census as C
+        v, t = parts[batch]
+        a, b, c = (v[t[:, i]][:, [0, 2]] for i in range(3))
+        t = t[np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) > 1e-9]
+        inside, _h = C.covered(np.array([x]), np.array([z]), v, t)
+        return bool(inside.any())
+
+    def test_its_patch_meets_the_tiles_all_round(self):
+        from bake.tools import cave_shell_census as C
+        for direction, at, keep, chamber in self.CASES:
+            p = self.passage(direction, at, keep, chamber)
+            main = StoreyField(p, 0)
+            tiles = C.from_parts(step.built_parts(main, p, 0))
+            row, parts = patches_of(p, main)["1:" + direction]
+            rect = tuple(row["rect"])
+            self.assertEqual(C.seam_gaps(rect, parts, C.keep(tiles, C.in_rects([rect]))), [], (direction, at, keep, chamber))
+            x0, z0, x1, z1 = rect
+            t = np.linspace(0.0, 1.0, 60)
+            rim = np.concatenate([np.stack([x0 + (x1 - x0) * t, np.full(60, z)], 1) for z in (z0, z1)] + [np.stack([np.full(60, x), z0 + (z1 - z0) * t], 1) for x in (x0, x1)])
+            f = secrets.field_with(p, (("1", direction),), main)[0]
+            np.testing.assert_allclose(f(rim[:, 0], -rim[:, 1]), main(rim[:, 0], -rim[:, 1]), atol=1e-3)
+
+    def test_onto_open_land_its_patch_shows_the_sky(self):
+        p = self.passage("up", (0.0, 0.0))
+        main = StoreyField(p, 0)
+        e, n = middle(ways.hole_box(p.way_spots[("1", "up")], p.rooms["1"]))
+        self.assertTrue(self.over(patches_of(p, main)["1:up"][1], 4, e, -n), "towards a room its end is dark")
+        p.open_land = frozenset({"9"})
+        parts = patches_of(p, main)["1:up"][1]
+        self.assertFalse(any(self.over(parts, b, e, -n) for b in parts if b not in (0, 5)), "nothing hangs under the sky")
+
+    def test_ways_whose_patches_overlap_have_a_joint_one(self):
+        p = self.passage("up", (4.0, 0.0), chamber=True)
+        p.links = []
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
+        main = StoreyField(p, 0)
+        got = patches_of(p, main)
+        self.assertEqual(set(got), {"1:east", "2:west", "1:up", "1:east+1:up"})
+        self.assertEqual(got["1:east+1:up"][0]["ways"], ["1:east", "1:up"])
+        e, n = middle(ways.hole_box(p.way_spots[("1", "up")], p.rooms["1"]))
+        side = R.side_point(p.rooms["1"], (1, 0))
+        level = lambda parts: self.crossed(parts, (side[0] - 2.0, 1.2, -side[1]), (side[0] - 0.1, 1.2, -side[1]))
+        self.assertFalse(self.over(got["1:east+1:up"][1], 3, e, -n), "the way up is open")
+        self.assertFalse(level(got["1:east+1:up"][1]), "and so is the way east")
+        self.assertTrue(level(got["1:up"][1]) or got["1:up"][0]["rect"][2] < side[0], "the way up alone gives the way east not away")
+        rows = {key: row for key, (row, _parts) in got.items()}
+        for known, want in ((set(), set()), ({"1:up"}, {"1:up"}), ({"1:east", "2:west"}, {"1:east", "2:west"}), ({"1:east", "1:up"}, {"1:east+1:up"}),
+                            ({"1:east", "1:up", "2:west"}, {"1:east+1:up", "2:west"})):
+            self.assertEqual(set(secrets.drawn(rows, known.__contains__)), want)
+
+    def crossed(self, parts, a, b):
+        from bake.tools import cave_shell_census as C
+        return any(C.segment_hits(a, b, v, t).any() for batch, (v, t) in parts.items() if batch not in (0, 5))
+
+    def test_a_patch_ends_where_another_rooms_begins(self):
+        p = self.passage("up", (4.0, 0.0), chamber=True)
+        p.links = []
+        p.secrets = [("2", R.STEP["west"], "west", "1")]
+        boxes = secrets.boxes_of(p, 0)
+        self.assertLess(boxes[("1", "up")][2], boxes[("2", "west")][0])
+        self.assertEqual(secrets.wanted(p, 0), [(("2", "west"),), (("1", "up"),)], "no joint patch of two rooms' ways")
+
+    def test_a_way_at_the_side_of_its_room_has_a_joint_patch_with_the_one_across(self):
+        p = self.passage("up", (5.5, 0.0), chamber=True)
+        p.links = []
+        p.secrets = [("2", R.STEP["west"], "west", "1")]
+        boxes, r = secrets.boxes_of(p, 0), p.rooms["1"]
+        self.assertGreater(boxes[("1", "up")][2], ways.hole_box(p.way_spots[("1", "up")], r)[2] + secrets.CLEAR_IN - 1e-6, "its opening stands clear")
+        self.assertIn((("2", "west"), ("1", "up")), secrets.wanted(p, 0))
+        got = patches_of(p, StoreyField(p, 0))
+        e, n = middle(ways.hole_box(p.way_spots[("1", "up")], r))
+        self.assertFalse(self.over(got["2:west+1:up"][1], 3, e, -n), "the way up is open in it")
+        rows = {key: row for key, (row, _parts) in got.items()}
+        self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
+
+    def test_a_joint_patch_of_two_rooms_keeps_a_way_not_found_shut(self):
+        p = self.passage("up", (5.5, 5.0), keep=True, chamber=True)
+        p.links = []
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
+        r = p.rooms["1"]
+        p.ribs = [("1", "2", R.shared_side(r, p.rooms["2"])), ("2", "1", R.shared_side(p.rooms["2"], r))]
+        main = StoreyField(p, 0)
+        side = R.side_point(r, (1, 0))
+        self.assertIn((("2", "west"), ("1", "up")), secrets.wanted(p, 0, main))
+        n = side[1] + np.linspace(-2.0, 2.0, 25)
+        at = lambda f, past: f(np.full(25, side[0] + past), n)
+        held = secrets.field_with(p, (("2", "west"), ("1", "up")), main)[0]
+        shut = StoreyField(p.found({("1", "up")}), 0)
+        both = secrets.field_with(p, (("1", "east"), ("2", "west"), ("1", "up")), main)[0]
+        for past in (-0.1, -0.5):
+            np.testing.assert_allclose(at(held, past), at(shut, past), atol=1e-6, err_msg=str(past))
+        self.assertGreater(float(at(held, -0.1)[12]), 0.0, "the way east is not found")
+        self.assertLess(float(at(both, -0.1)[12]), 0.0, "found too, it is open")
+        self.assertLess(float(at(held, 0.5)[12]), 0.0, "the way west is open as far as the side")
+        rows = {key: row for key, (row, _parts) in patches_of(p, main).items()}
+        self.assertGreaterEqual(rows["2:west"]["end"][0], side[0] + secrets.BACK_IN - 1e-3, "its dark back stands before the rock")
+        p.doors["2:west"] = {"leaf": "plug", "other": "1"}
+        row = next(row for key, row, _raw in secrets.patches(p, 0, main=main, which=[(("2", "west"),)]))
+        self.assertAlmostEqual(row["end"][0], side[0], places=3, msg="behind a door's rubble it stays at the side")
 
 
 class Cut(unittest.TestCase):
@@ -557,6 +673,9 @@ class Cut(unittest.TestCase):
         self.assertEqual(doc["ends"]["1"]["up"]["at"], [1.0, 2.0])
         self.assertTrue(all(doc["ends"][k][d].get("shell_cut") for k, d in spots), "every way that shows is the shell's cut")
         self.assertTrue(all(doc["ends"][k][d].get("seated_by") == "shell" for k, d in spots), "every end the shell seats says so")
+        spots[("1", "down")]["hidden"] = True
+        way_records.set_shell(doc, spots)
+        self.assertTrue(doc["ends"]["1"]["down"]["shell_cut"], "a hidden way's opening is its patch's: the game cuts, lines and lids none of its own")
 
     def test_a_front_stair_is_cut_where_it_stands_and_the_hollow_opens_round_it(self):
         """A front stair (FrontStairs, `keep_spot`) never moves: the shell cuts it where it stands, its seat() leaves its spot, and the
@@ -1162,6 +1281,17 @@ class SidePassage(unittest.TestCase):
     def test_a_hidden_side_passage_leaves_the_rock(self):
         p, foot, head = self.pair(hidden=True)
         self.assertEqual(p.passages, [])
+        x, y, t = self.line(foot, head)
+        for storey, way in ((-1, ("2", "up")), (0, ("1", "down"))):     # and its patch opens it, ramp and all (FIX.1938)
+            main = StoreyField(p, storey)
+            self.assertGreater(float(main(x, y).max()), 0.0, storey)
+            self.assertEqual(secrets.wanted(p, storey), [(way,)])
+            f, box, _far, _sharp = secrets.field_with(p, (way,), main)
+            self.assertLess(float(f(x, y).max()), -0.8, storey)
+            ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER - (-self.RISE + self.RISE * t)).max()), 0.05, storey)
+            [(key, row, _raw)] = secrets.patches(p, storey, main=main)
+            self.assertEqual((key, row["other"]), ("%s:%s" % way, p.hidden_passages[way][1]))
 
     def test_the_shell_reads_the_branch_from_the_records_only(self):
         """A way over the ground with no branch opens nothing: the shell has no rule of its own for side by side rooms."""

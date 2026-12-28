@@ -78,7 +78,7 @@ import time
 import numpy as np
 
 from bake.shared.paths import ROOT
-from bake.cave_shell import checks, mesh, packing, rooms as R
+from bake.cave_shell import checks, mesh, packing, rooms as R, secrets
 from bake.tiles import pack
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 
@@ -162,9 +162,11 @@ class ShellFile:
         return join(rows)
 
     def secrets(self, frame, storey):
-        """[(key, rect (x0, z0, x1, z1) in the shell's space, {batch: (points, triangles)})] of a storey's hidden ways' patches."""
-        out = []
-        for key, row in self.frames[frame].get("secrets", {}).items():
+        """[(key, rect (x0, z0, x1, z1) in the shell's space, {batch: (points, triangles)})] of a storey's hidden ways' patches, as drawn
+        with every way known (secrets.drawn())."""
+        out, kept = [], self.frames[frame].get("secrets", {})
+        for key in sorted(secrets.drawn(kept, lambda _key: True)):
+            row = kept[key]
             if int(row.get("storey", 0)) != int(storey):
                 continue
             rows = {}

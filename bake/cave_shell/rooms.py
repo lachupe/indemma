@@ -6,6 +6,7 @@ are. A room whose walls were really built keeps its kit (the user, strong origin
 from __future__ import annotations
 
 import collections
+import copy
 import gzip
 import json
 import math
@@ -169,9 +170,9 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """Set way_spots, passages, windows, plain and framed from the way records."""
+    """Set way_spots, passages, hidden_passages, windows, plain and framed from the way records."""
     if doc is None:
-        place.way_spots, place.passages, place.windows, place.plain, place.framed = {}, [], [], [], []
+        place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
     from bake.ways import way_records as records
     shell = [k for k, r in place.rooms.items() if r.shell]
@@ -179,10 +180,12 @@ def spot_ways(place, doc, hidden, index=None):
     place.windows = records.framed_windows(doc, shell, index)
     place.framed = records.framed_faces(doc, shell, index)
     place.plain = records.plain_windows(doc, shell, index)
-    place.passages = []
-    for k, far, foot, head in records.shell_passages(doc, shell, hidden):
+    def laid(k, far, foot, head):
         (cx, cy), floor = place.rooms[k].centre, place.rooms[k].floor
-        place.passages.append((k, far, (cx + foot[0], cy + foot[1], floor + foot[2]), (cx + head[0], cy + head[1], floor + head[2])))
+        return (k, far, (cx + foot[0], cy + foot[1], floor + foot[2]), (cx + head[0], cy + head[1], floor + head[2]))
+    place.passages = [laid(*row) for row in records.shell_passages(doc, shell, hidden)]
+    place.hidden_passages = {(k, d): laid(*row) for k, d in sorted(hidden) if k in shell and d in (doc["ends"].get(k) or {})
+                             for row in records.shell_passages({"ends": {k: {d: doc["ends"][k][d]}}}, [k], ())}
 
 
 
@@ -297,6 +300,7 @@ class Place:
     vertical: list = field(default_factory=list)  # (room, way up or down, other room, kind): cut in step 3
     way_spots: dict = field(default_factory=dict) # (room, "up" | "down") -> the way as its record stands it (spot_ways()): where the shell cuts and seats it
     passages: list = field(default_factory=list)  # (room, far room, foot (x, y, h), head (x, y, h)): a side passage of the room's storey (spot_ways(), FIX.795 step 3)
+    hidden_passages: dict = field(default_factory=dict)   # (room, direction) -> its row of `passages` once found: a hidden side passage, solid rock here
     secrets: list = field(default_factory=list)   # (room, (dx, dy), its direction, other room): an end of a hidden level exit, solid rock here (secrets.py)
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
@@ -330,6 +334,13 @@ class Place:
             if not caught:
                 out.append(own)
         return out
+
+    def found(self, known):
+        """This place with its hidden ways up and down `known` ((room, direction)) found: they stand in it as any way that shows."""
+        shown = copy.copy(self)
+        shown.way_spots = {key: dict(anchor, hidden=False) if key in known else anchor for key, anchor in self.way_spots.items()}
+        shown.passages = self.passages + [row for way, row in self.hidden_passages.items() if way in known]
+        return shown
 
     def storeys(self):
         return sorted({r.storey for r in self.rooms.values() if r.shell})
