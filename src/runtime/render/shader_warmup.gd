@@ -87,6 +87,7 @@ const OUT_OF_SIGHT_MS: Vector2 = Vector2(900.0, 1150.0)
 ## A frame this short lets the next step take twice as many; one this long halves it.
 const QUICK_MS: float = 40.0
 const SLOW_MS: float = 100.0
+const REPLAY_BIND_USEC := 2000
 const STEP_MOST: int = 16
 ## The kinds bound in one batch, at first, at the least and at the most: the frame after binds their materials and
 ## builds their surfaces (15-20 ms each with a cold cache on a discrete card, next to nothing with a warm one), so
@@ -264,6 +265,7 @@ var tail_done: bool = false
 ## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
 var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
 var replay_time := ReplayTime.new()
+var _bind_usec := 0
 var _tail_pipelines0: int = 0
 ## The files of the engine's shader cache when the pass began, -1 where it cannot be read.
 var _cache_files0: int = -1
@@ -1567,9 +1569,11 @@ func process_frame_work(_delta: float) -> void:
 			replay_time.split(Time.get_ticks_usec(), _replay_work())
 		_advance(frame_ms)
 		if tail:
+			var ended := Time.get_ticks_usec()
+			if replay_time.bucket == "bind":
+				_bind_usec = ended - replay_time.last
 			var marking := stage == Stage.MARK and _wait.begun() and not _overlaps()
 			var pause := maxi(0, _pause_until_ms - int(clock_ms.call())) if stage == Stage.REVEAL else 0
-			var ended := Time.get_ticks_usec()
 			replay_time.split(ended, "marker" if marking else "frame", ended + pause * 1000)
 		_building = false
 		_mask()
@@ -1633,6 +1637,9 @@ func _advance(frame_ms: float) -> void:
 			if _marker_wait > 0:
 				if _drawn_now:
 					_marker_wait -= 1
+					if _can_show_waiting():
+						replay_time.split(Time.get_ticks_usec(), "show")
+						_show_step(frame_ms, now)
 			elif not _wait.begun():
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
@@ -1694,20 +1701,7 @@ func _advance(frame_ms: float) -> void:
 				if not _queue.is_empty():
 					stage = Stage.ATTACH
 					return
-			if _showed and frame_ms > SLOW_MS:
-				_show = 1
-				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
-				_paced("paused", _pause_until_ms - now)
-			elif _showed and frame_ms < QUICK_MS:
-				_show = mini(_show * 2, STEP_MOST)
-			_showed = false
-			if now < _pause_until_ms:
-				return
-			for index: int in range(mini(_show, _showing.size())):
-				_reveal(_showing.pop_front() as Node3D)
-				_showed = true
-			if _showed:
-				_step_name = "showing %d of a batch" % mini(_show, STEP_MOST)
+			_show_step(frame_ms, now)
 		Stage.PLAIN:
 			if _plain_piece != null:
 				if _drawn_now and not again:
@@ -1791,6 +1785,26 @@ func _advance(frame_ms: float) -> void:
 			_wait_frames += 1
 			if _wait_frames >= 4 and _text_known():
 				_close()
+
+func _can_show_waiting() -> bool:
+	return tail and _on_demand and _overlaps() and _drawing and not _heavy_batch and not _showing.is_empty() \
+		and _unfade.is_empty() and _bind_ms < SLOW_MS and _bind_usec <= REPLAY_BIND_USEC
+
+func _show_step(frame_ms: float, now: int) -> void:
+	if _showed and frame_ms > SLOW_MS:
+		_show = 1
+		_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
+		_paced("paused", _pause_until_ms - now)
+	elif _showed and frame_ms < QUICK_MS:
+		_show = mini(_show * 2, STEP_MOST)
+	_showed = false
+	if now < _pause_until_ms:
+		return
+	for index: int in range(mini(_show, _showing.size())):
+		_reveal(_showing.pop_front() as Node3D)
+		_showed = true
+	if _showed:
+		_step_name = "showing %d of a batch" % mini(_show, STEP_MOST)
 
 ## The next step's size by the last frame's length.
 func _pace(frame_ms: float) -> void:
