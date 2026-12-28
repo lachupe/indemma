@@ -15,7 +15,7 @@ branch: "fix/1956-part-roofs-1227b"
 worktree: "mume3d-bf-1997"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/1956-part-roofs-1227b", "started": "2026-12-27T14:40:38Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "911f53ae062a", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "The user's look at the stone vault picture; the landing after fix/bugfixing-laptop-1227m.", "source": "storage/topics/bugfixing-1224b/review-independent-95.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "9af70f2a067b", "verdict": "land", "check": ["roofless_ceiling_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
@@ -111,3 +111,14 @@ The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone c
 ## Decisions and evidence
 
 28 Dec, the user on the redone stone vaults (seen-1956-stone-sheet.png): "Looks ok now. Even though it is now quite clear how this ceiling bricks hold in the first place, but ok". Accepted; joins the next bake batch.
+
+## Independent review 2026-12-28 · 9af70f2a067b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 9af70f2a067b
+- verdict: land
+- check: roofless_ceiling_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-106.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
