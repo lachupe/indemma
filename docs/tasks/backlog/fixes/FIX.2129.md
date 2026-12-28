@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Crash seen 2026-12-27
+
+seen once, memory low (available_mb=540 at view_shown). Cause unproven; not fixed; unassigned. Log: /home/aza/mume/storage/rented/results/probe-2011-models-1227-1227-145404-2352915/run.log Run: picture run on the rented machine, branch probe/2011-models-1227 @ e4475aa12c179e13c7844183a0526b27690aa76f (a print-only probe), during #view while "Building the land: 172 rooms". ``` ERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead. at: propagate_notification (scene/main/node.cpp:2578) handle_crash: Program crashed with signal 11 Engine version: Godot Engine v4.7.2.stable.official (ed1daf0bf001b61586d9930840f2f1394092c079) GDScript backtrace (most recent call first): [0] section (res://src/shared/map/tile_store.gd:248) [1] _whole_tile (res://src/runtime/rooms/room_fill.gd:658) [2] _read_at (res://src/runtime/rooms/room_fill.gd:818) ``` FIX.855 is another crash; its record says the propagate_notification ERROR line is the crash handler printing from a pool thread, so that line is not the cause.
