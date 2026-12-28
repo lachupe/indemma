@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import accept  # noqa: E402
 import finds  # noqa: E402
+
 from bake.shared import map_seed  # noqa: E402
 
 TEMPLATE = ROOT / "tools/finds/updates.html"

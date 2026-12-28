@@ -3,16 +3,17 @@
 Temp copies of small fixture files stand in for data/items, data/world and data/mobs; no Worker, no network.
 """
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import finds
 import finds_updates as fu
+
 from bake.shared import map_seed
 
 ITEMS = {"about": "x", "items": {"line:a sword": {"at": "2025-01-01", "description": "A sword.", "keywords": ["sword"]},
@@ -177,7 +178,7 @@ class Rooms(unittest.TestCase):
 
     def test_a_changed_room_is_written_into_the_seed_and_nothing_else_moves(self):
         rows, _, lines, taken = self.take(update(1, "rooms", "mume:77", {"name": "A Burnt Yard", "description": "Ash.\nMore ash."}))
-        self.assertEqual([(d["field"], d["old"]) for d in rows[0]["diff"]][0], ("name", "Kizdin Crafts"))
+        self.assertEqual((rows[0]["diff"][0]["field"], rows[0]["diff"][0]["old"]), ("name", "Kizdin Crafts"))
         self.assertEqual((lines, len(taken)), (["rooms mume:77: changed name, description"], 1))
         want = ROOM.replace("Kizdin Crafts", "A Burnt Yard").replace(
             "|The lowest level of the city begins here,\n|where the houses give way to business.\n", "|Ash.\n|More ash.\n")
