@@ -64,3 +64,7 @@ feet above the mud flats", "columns ... fifty feet or more". Not chosen: arches 
 - check: test_bridges_under.py
 - source: <storage>/mapedits-1227/ten/review-1582.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Note 2026-12-29
+
+Missed the night bake nb10 (2026-12-28): the hand-over went to the session Bake instead of the coordinator. Goes in the 13:00 bake of 2026-12-29: after nb10 lands, merge main and send PLEASE LAND to the coordinator. Not baked or pictured yet.
