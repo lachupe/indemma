@@ -876,8 +876,8 @@
 		},
 		"mume:5621048": {
 			"house_in_place": {"icon": "hut", "with": "mume:5621048"},
-			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+			"house_model": "res://data/house_kit/plain/shed-plank-old-0.0.airy.front_open.json",
+			"note": "110488: a wooden shelter of rough logs and planks, one of its walls open to a pasture to the south, so a plank shed whose side toward its way out is open; boards, not logs, on the other three walls and shingles for its roof are our choice"
 		},
 		"mume:5672285": {
 			"house_in_place": {"icon": "tower", "with": "mume:12627095"},

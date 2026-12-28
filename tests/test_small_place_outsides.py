@@ -15,7 +15,7 @@ from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
 from bake.shared import map_seed, paths
-from tools.house_lab import homes, outer_homes
+from tools.house_lab import homes, outer_homes, plain_houses
 
 
 def read_json(*parts: str) -> dict:
@@ -54,6 +54,8 @@ def misfits(design: kit_house.Design, keys: list[str], words: list[tuple[str, st
     fitting = DWELLINGS if said.type == "house" else {house_type.kind_of(said)}
     if "ruined" in read:
         fitting = fitting | {"ruin"}
+    if any(kit_house.says(text.lower(), kit_house.kinds()["said_kinds"].get(design.kind, [])) for _, text in words):
+        fitting = fitting | {design.kind}
     wrong = [] if design.kind in fitting else [f"a {design.kind} where the words say {said.word}"]
     return [*wrong, "a kept house where the words say it is not"] if design.state == "kept" and is_worn(words, read) else wrong
 
@@ -263,6 +265,14 @@ class SeveralWays(unittest.TestCase):
         self.assertEqual([piece["part"] for piece in two["placements"]].count("door_leaf"), 1)
         self.assertNotIn("doorways", plain["look"])
         self.assertEqual(homes.Look.from_saved(json.loads(json.dumps(two["look"]))).doorways, (("right", 0.4),))
+
+class OpenShedTest(unittest.TestCase):
+    def test_a_shed_open_on_one_side_keeps_the_other_walls_and_both_gables(self) -> None:
+        rows = plain_houses.built("shed-plank-old-0.0.airy.front_open")["placements"]
+        keys = {row["key"].rsplit("/", 1)[0] for row in rows}
+        self.assertEqual({key for key in keys if key.startswith("board/")}, {"board/north", "board/east", "board/west"})
+        self.assertLessEqual({"gable/east/back", "gable/west/back"}, keys)
+        self.assertFalse({key for key in keys if key.startswith(("door/", "leaf/", "inner"))})
 
 if __name__ == "__main__":
     unittest.main()
