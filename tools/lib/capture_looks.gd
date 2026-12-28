@@ -15,6 +15,7 @@ var _view: Transform3D
 var _zoom: float
 var _eyes: bool
 var _mode: int = 0
+var _settled: bool = false
 
 var app: MapExplorer
 var hidden: PackedStringArray = []
@@ -273,6 +274,7 @@ func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 	if mode == 41:
 		if not _swapped.is_empty():
 			restore_scale()
+		_settled = false
 		_candidate.clear()
 		_ranks.clear()
 		_view = view
@@ -280,7 +282,7 @@ func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 		_zoom = zoom
 		_eyes = app.first_person
 	var fixed := view.is_equal_approx(_view) and lens.is_equal_approx(_lens) and is_equal_approx(zoom, _zoom) and _eyes == app.first_person
-	var mismatch := 0 if fixed and (mode == 41 or mode == _mode + 1) else 1
+	var mismatch := 0 if fixed and (mode == 41 or mode == _mode + 1 or (mode == 46 and _mode == 41)) else 1
 	var scale_mismatch := 0
 	var small := 0
 	var seen := 0
@@ -345,7 +347,8 @@ func scale_probe(tree: SceneTree, mode: int) -> Dictionary:
 			changed += 1
 	elif mode == 43:
 		changed = restore_scale()
-	_mode = mode
+	if mode != 46:
+		_mode = mode
 	return {"mode": mode, "zoom": zoom, "eyes": app.first_person, "levels": levels, "fixed": fixed, "mismatch": mismatch, "scale_mismatch": scale_mismatch,
 		"batches": seen, "below_one": small, "active_ranks": ranks, "changed": changed,
 		"loaded_batches": seen + skipped, "loaded_ranks": ranks + skipped_ranks, "loaded_below_one": loaded_small, "loaded_scale_mismatch": scale_mismatch + skipped_mismatch,
@@ -405,7 +408,88 @@ func motion_probe(tree: SceneTree, reply: Dictionary) -> void:
 		written += 1
 	reply["motion"] = {"pairs": written, "invalid": invalid, "folder": ProjectSettings.globalize_path("user://zoom")}
 
+func patch_sample(tree: SceneTree, phase: String, kind: String, scales: Array[float]) -> bool:
+	for tick: int in range(3):
+		await RenderingServer.frame_post_draw
+	var primitives := roundi(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	var picture := tree.root.get_texture().get_image()
+	if tree.root.get_camera_3d() == null or tree.root.get_camera_3d() != app.rig.camera:
+		restore_scale()
+		return false
+	var reading := scale_probe(tree, 46)
+	var changed := _swapped.size()
+	var restored := restore_scale()
+	var valid := changed == scales.size() and restored == changed and primitives > 0 and app.window.current == "1882"
+	valid = valid and bool(reading["levels"]) and bool(reading["fixed"]) and int(reading["mismatch"]) == 0 and int(reading["scale_mismatch"]) == 0
+	var dark := -1
+	if picture != null and picture.get_size() == Vector2i(1920, 1080):
+		dark = 0
+		for y: int in range(449, 484):
+			for x: int in range(1186, 1236):
+				var pixel := picture.get_pixel(x, y)
+				dark += int(pixel.r8 + pixel.g8 + pixel.b8 < 270)
+	valid = valid and dark >= 0
+	reading.merge({"phase": phase, "kind": kind, "tree": not kind.is_empty() and NatureKit.is_tree(kind), "scales": scales, "size": _lens.x,
+		"changed": changed, "restored": restored, "dark": dark, "primitives": primitives, "valid": valid}, true)
+	print("ZoomPatch: " + JSON.stringify(reading))
+	return valid
+
+func patch_probe(tree: SceneTree, reply: Dictionary) -> void:
+	if not _settled or _mode != 41 or not _swapped.is_empty() or DisplayServer.get_name() == "headless" or _eyes or tree.root.get_camera_3d() != app.rig.camera:
+		reply["patch_error"] = "Requires settled #stats 41 in a rendered orbit view"
+		return
+	if not is_equal_approx(app.rig.yaw, -deg_to_rad(90.0)) or not is_equal_approx(app.rig.pitch, 0.25):
+		reply["patch_error"] = "Requires #cam orbit 90 0.25 57.151"
+		return
+	if app.window.current != "1882" or absf(_lens.x - 57.151) > 0.001 or _candidate.is_empty():
+		reply["patch_error"] = "Requires Shire 1882 at size 57.151 with active reduced batches"
+		return
+	if not await patch_sample(tree, "baseline", "", []):
+		reply["patch_error"] = "Requires a fixed 1920x1080 baseline"
+		return
+	var targets: Array[MultiMeshInstance3D] = []
+	var kinds: Array[String] = []
+	for child: Node in tree.root.find_children("*", "MultiMeshInstance3D", true, false):
+		var batch := child as MultiMeshInstance3D
+		var id := batch.get_instance_id()
+		if not _candidate.has(id) or _candidate[id] >= 1.0:
+			continue
+		var kind := PropSlots.scatter_kind(batch)
+		if not String(batch.name).begins_with("Terrain_") or kind.is_empty():
+			reply["patch_error"] = "Unknown tagged batch " + String(batch.name)
+			return
+		targets.append(batch)
+		if not kinds.has(kind):
+			kinds.append(kind)
+	if targets.is_empty():
+		reply["patch_error"] = "No reduced batches"
+		return
+	kinds.sort()
+	kinds.append("")
+	var valid := true
+	var tested := 0
+	for kind: String in kinds:
+		var scales: Array[float] = []
+		for batch: MultiMeshInstance3D in targets:
+			if not is_instance_valid(batch) or (not kind.is_empty() and PropSlots.scatter_kind(batch) != kind):
+				continue
+			var id := batch.get_instance_id()
+			scales.append(_candidate[id])
+			_swapped[id] = weakref(batch)
+			DrawReach.levels(batch, 1.0)
+		var phase := "legacy" if kind.is_empty() else "model"
+		valid = await patch_sample(tree, phase, kind, scales)
+		if not valid or scales.is_empty():
+			valid = false
+			break
+		tested += int(not kind.is_empty())
+	var final_valid := await patch_sample(tree, "restored", "", [])
+	reply["patch"] = {"models": tested, "batches": targets.size(), "valid": valid and final_valid and _swapped.is_empty()}
+
 func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
+	if frames == 46:
+		await patch_probe(tree, reply)
+		return
 	if frames == 45:
 		await motion_probe(tree, reply)
 		return
@@ -423,7 +507,8 @@ func stats(tree: SceneTree, frames: int, reply: Dictionary) -> void:
 					and sample["batches"] == reading["batches"] and sample["active_ranks"] == reading["active_ranks"]
 				stable = stable + 1 if unchanged else 0
 				reading = sample
-			reading["stable"] = stable >= 3
+			_settled = stable >= 3
+			reading["stable"] = _settled
 			reading["waited_frames"] = waited
 		reply["probe"] = reading
 		frames = 36
