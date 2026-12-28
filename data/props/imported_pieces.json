@@ -8944,6 +8944,50 @@
 			"item": 1,
 			"what": "a low dense forest-edge thicket, 3 m long, 1.4 m high: hazel, blackthorn and bramble grown together"
 		},
+		"wood_edge_fir": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_fir",
+			"what": "a tapered fir edge on the dense thicket footprint"
+		},
+		"wood_edge_mixed": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_mixed",
+			"what": "a two-lobed mixed woodland edge on the dense thicket footprint"
+		},
+		"wood_edge_dark": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_dark",
+			"what": "a low dark woodland edge on the dense thicket footprint"
+		},
+		"wood_edge_thorn": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_thorn",
+			"what": "a ragged thorn wall on the dense thicket footprint"
+		},
 		"m1121_thicket_open": {
 			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Open.glb",
 			"width": 3.132,

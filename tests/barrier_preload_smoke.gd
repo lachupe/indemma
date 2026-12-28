@@ -82,6 +82,9 @@ func check_woodland(name: String, leaves: Dictionary) -> void:
 	var original := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(true))
 	var full := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, false))
 	var reduced := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, true))
+	check_woodland_levels(name, original, full, reduced, true)
+
+func check_woodland_levels(name: String, original: Mesh, full: Mesh, reduced: Mesh, stacked: bool) -> void:
 	if original == null or full == null or reduced == null:
 		check(false, "%s has all woodland variants" % name)
 		return
@@ -124,9 +127,35 @@ func check_woodland(name: String, leaves: Dictionary) -> void:
 			elif counts.size() > i + 1:
 				check_eq(previous / 3, counts[i + 1], "%s reduced starts one level down" % name)
 	var old: PackedInt32Array = GpuReadback.arrays(original, 0)[Mesh.ARRAY_INDEX]
-	if not GraphicsWords.light():
+	if stacked and not GraphicsWords.light():
 		check(counts[0] * 3 < old.size(), "%s full costs less than its original stacked crowns" % name)
 	print("%s triangles: %d -> %s" % [name, old.size() / 3, counts])
+
+func check_edges() -> void:
+	var dense := "m1121_thicket_dense"
+	var path := NatureKit.path_of(dense, false)
+	var scene := load(ModelTextures.resolve(path)) as PackedScene
+	var original := NatureMeshes.from_scene(scene, NatureKit.entry_of(dense, false))
+	var shapes: Array[PackedVector3Array] = []
+	for piece: String in ["wood_edge_fir", "wood_edge_mixed", "wood_edge_dark", "wood_edge_thorn"]:
+		check(NatureKit.path_of(piece, false) == path, "%s uses the dense envelope" % piece)
+		check(NatureKit.path_of(piece, true) == NatureKit.path_of("m1121l_thicket", false), "%s keeps the light thicket" % piece)
+		var entry := NatureKit.entry_of(piece, false).duplicate()
+		var full := NatureMeshes.from_scene(scene, entry)
+		entry["reduced"] = true
+		var reduced := NatureMeshes.from_scene(scene, entry)
+		check_woodland_levels(piece, original, full, reduced, false)
+		if full == null or reduced == null:
+			continue
+		check(full.has_meta(NatureMeshes.FAR) and reduced.has_meta(NatureMeshes.FAR), "%s keeps the far copy" % piece)
+		var points: PackedVector3Array = GpuReadback.arrays(full, 0)[Mesh.ARRAY_VERTEX]
+		check(not shapes.has(points), "%s has its own outline" % piece)
+		shapes.append(points)
+		if not GraphicsWords.light():
+			check(NatureMeshes.cached(piece), "%s prepared with the shared dense source" % piece)
+			var cached := NatureMeshes.mesh(piece)
+			var expected := reduced if GraphicsSettings.live_barrier_detail() == "light" else full
+			check(GpuReadback.arrays(cached, 0)[Mesh.ARRAY_VERTEX] == GpuReadback.arrays(expected, 0)[Mesh.ARRAY_VERTEX], "%s keeps the profile in the cache" % piece)
 
 func run() -> void:
 	await cancellation()
@@ -148,6 +177,7 @@ func run() -> void:
 	check_eq(int(counts["made"]), after - before, "the preload made exactly those not made before: %s" % counts)
 	check_eq(int(counts["adopted"]), int(counts["made"]), "each mesh made was taken (no room made it meanwhile): %s" % counts)
 	check(is_same(NatureMeshes.mesh("bush"), first), "a mesh made before the preload is kept")
+	check_edges()
 	if ThornMeshes.available():
 		for piece: String in NatureMeshes.all_pieces():
 			if ThornMeshes.supports(piece):

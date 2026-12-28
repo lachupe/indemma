@@ -183,9 +183,12 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var source: String = str(entry.get("path", "")).get_file()
 	if source.is_empty():
 		return null
+	if source == FieldFoliage.THICKET_FILE and entry.has("wood_profile"):
+		return _woodland(str(entry["wood_profile"]), full.get_aabb(), entry)
 	var made: Dictionary = FieldFoliage.levels(source, full, entry)
-	if made.is_empty():
-		return null
+	return null if made.is_empty() else _field_levels(made, starts_reduced(entry))
+
+static func _field_levels(made: Dictionary, reduced: bool) -> Mesh:
 	var near: Array = made["near"] as Array
 	var mid: Array = made["mid"] as Array
 	var far: Array = made["far"] as Array
@@ -194,7 +197,7 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var base: Array = near
 	var levels: Array = [mid, far]
 	var sizes: Array[float] = BUSH_PIXELS
-	if starts_reduced(entry):
+	if reduced:
 		base = mid
 		levels = [far]
 		sizes = BUSH_PIXELS_FROM_MIDDLE
@@ -677,6 +680,9 @@ static func _woodland_shape(name: String, frame: AABB, data: Array) -> void:
 				var lobes := 2.0 * x * x - 0.68
 				height = 1.0 - 0.19 * lobes * lobes - 0.055 * x - 0.05 * z * z
 				slope = Vector2(-1.52 * lobes * x - 0.055, -0.10 * z)
+			"wood_thorn":
+				height = 0.91 + 0.085 * sin(9.0 * x + 1.5 * z) - 0.075 * z * z
+				slope = Vector2(0.765 * cos(9.0 * x + 1.5 * z), 0.1275 * cos(9.0 * x + 1.5 * z) - 0.15 * z)
 			_:
 				height = 1.0 + 0.045 * x - 0.065 * (x * x + z * z)
 				slope = Vector2(0.045 - 0.13 * x, -0.13 * z)
@@ -707,9 +713,12 @@ static func _woodland(name: String, frame: AABB, entry: Dictionary) -> Mesh:
 	var material: Material = made["material"]
 	_woodland_shape(name, frame, middle)
 	_woodland_shape(name, frame, far)
+	if not near.is_empty():
+		_woodland_shape(name, frame, near)
+	if entry.has("wood_profile"):
+		return _field_levels(made, near.is_empty())
 	if near.is_empty():
 		return with_lod_arrays(middle, [far], material, BUSH_PIXELS_FROM_MIDDLE, level_size(frame.size))
-	_woodland_shape(name, frame, near)
 	return with_lod_arrays(near, [middle, far], material, BUSH_PIXELS, level_size(frame.size))
 
 static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
