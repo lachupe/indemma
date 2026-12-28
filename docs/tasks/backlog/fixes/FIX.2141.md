@@ -42,3 +42,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+2026-12-28: Performance takes this (fan_out.gd is its file), cause first, after tonight's laptop runs. Cost in play so far, laptop, main ed06893ce5, 3 warm starts with the PERF.228 fix: main thread blocked 0.17 to 0.21 s in the first-view frame (9.6 s before), no later frame over 2.0 s. So the case did not show there; 3 starts do not rule it out. storage/topics/laptop-1228/RESULTS.md
