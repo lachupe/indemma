@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the Group button in the lower right column opens the Group window and nothing stands beside the cards"}
 topic_plan: "self"
 fast_check: "menu_smoke, group_frames_smoke, hud_smoke, group_cards_drag_smoke"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "feat/876-group-button-1228"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "feat/876-group-button-1228", "started": "2026-12-28T17:15:01Z"}
 ---
 
 # FEAT.876 — The Group button moves from the group cards into the people group of the lower right button column
