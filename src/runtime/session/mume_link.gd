@@ -25,6 +25,7 @@ extends Node
 signal link_state_changed(state: String)
 ## One chunk of terminal output. Not necessarily a whole line: `go_ahead` marks a prompt.
 signal terminal_output(text: String, source: String, go_ahead: bool)
+var terminal_places: Array = []
 ## The room MUME (through MMapper) says the body is in, named by its `serverId` where MUME gives one. Never inferred
 ## from typed movement commands.
 signal position_changed(payload: Dictionary)
@@ -306,11 +307,13 @@ func dispatch(package: String, payload: Variant) -> void:
 	package_received.emit(package, payload)
 	match package:
 		Protocol.MMAPPER_TERMINAL_OUTPUT:
+			terminal_places = TypedRead.arr(fields, "xml")
 			terminal_output.emit(
 				str(fields.get("text", "")),
 				str(fields.get("source", "mud")),
 				bool(fields.get("goAhead", false)),
 			)
+			terminal_places = []
 		Protocol.MMAPPER_MAP_POSITION:
 			position_changed.emit(fields)
 		Protocol.MMAPPER_SESSION_STATE:

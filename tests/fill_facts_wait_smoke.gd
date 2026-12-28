@@ -50,6 +50,7 @@ func run() -> void:
 	a_halt_waits_for_the_room_being_made()
 	a_find_while_the_faces_task_is_out_makes_the_faces_again()
 	a_find_after_the_faces_are_made_leaves_no_stale_face()
+	a_resized_room_is_not_given_its_old_face()
 	closing_while_the_faces_task_is_out_waits_for_it()
 	end_test(0)
 
@@ -520,6 +521,29 @@ func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
 	check_eq(stale, 0, "no face made before the find is kept")
 	the_faces_are_the_fresh_ones(fill, map, "a find after the faces are made")
 	the_cliff_makes_faces(before, faces_now(map))
+
+func kept_answers(fill: RoomFill, id: String, steps: Array) -> int:
+	var answered: int = 0
+	for side: int in range(4):
+		if bool((steps[side] as Dictionary).get("face", false)):
+			answered += 1 if fill.face_rows(id, side, Transform3D.IDENTITY, {}, steps[side]) != null else 0
+	return answered
+
+func a_resized_room_is_not_given_its_old_face() -> void:
+	var map: MapCatalogue = cliff()
+	var out: Array = faces_out(map)
+	var fill: RoomFill = out[0]
+	release_pool(out[1])
+	faces_done(fill)
+	var id: String = "1"
+	var steps: Array = MapRoomView.steps_of(map, overlay, id, map.layout.realised(id), false)[0]
+	var before: int = kept_answers(fill, id, steps)
+	check(before > 0, "the room's faces are kept: %d" % before)
+	var size: Vector2 = map.layout.dims_of(id)
+	map.layout.rects.sizes[id] = size * Vector2(0.75, 1.5)
+	check_eq(kept_answers(fill, id, steps), 0, "a resized room is not given a face of its old size")
+	map.layout.rects.sizes[id] = size
+	check_eq(kept_answers(fill, id, steps), before, "the room's own size finds its faces again")
 
 func closing_while_the_faces_task_is_out_waits_for_it() -> void:
 	var out: Array = faces_out(cliff())

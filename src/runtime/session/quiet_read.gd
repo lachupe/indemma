@@ -1,20 +1,6 @@
 class_name QuietRead
 extends Node
 
-# The one way the client sends a command of its own that only reads (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"; the spec's section
-# 36): KnownSkills' `prac` and CharLevelRequest's `info MMXP ...`. Where the last MMapper.Session.State says
-# `quiet` >= 1 the line goes as MMapper.Input.Quiet {id, text}: MMapper sends it when MUME is idle, answers MUME's
-# pager, keeps the reply out of the terminal, and ends it with one MMapper.Input.Reply. Its readers still publish
-# their packages of the reply (MMapper.Char.Skills, MMapper.Char.Level), before the reply, and those are what the
-# client reads: the reply's `lines` are not read and not kept.
-#
-# docs/current/session-and-protocol.md, "Quiet reads", says when a waiting read goes and which refusals are tried again.
-#
-# FIX.714: a read the client asks for by itself (a `source`, not the player's own) also waits for the session's gate
-# (SessionGate.read_wait(): no fight in the room, the character and the room known, quiet since the player's last
-# command), here and again when its turn comes. The reads owed once (HELD_SOURCES: the login's stat and prac, the
-# level check, the character sheet's info) wait in `held` until the gate opens; any other is dropped (Way.NONE).
-
 ## A request is over, however it ended: the reply as MMapper sent it {id, text, status, reason, lines, paged,
 ## complete}, or one made here for a request that never left or was never answered (`local` true).
 signal ended(reply: Dictionary)
@@ -47,10 +33,8 @@ const HELD_LIMIT: int = 4
 var send_package: Callable
 ## () -> bool: whether this client may send now (it drives, and no trade operation runs).
 var may_send: Callable
-## (said: String, source: String): a read of the client's own went (AutoCommands.note()): one muted line in the Log,
-## "· prac (auto: skills)". Called only for a request that names its `source`; the player's own ("Refresh skills")
-## names none and writes nothing.
 var note: Callable
+var answer: Callable
 ## Seconds, from a clock that only goes forward; the tests give their own.
 var clock: Callable
 ## The session's gate (FIX.714): what an automatic read waits for; null lets every read go as before (a bare test).
@@ -294,7 +278,7 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 		vital_request.emit(id, text, marked, bool(request["auto"]))
 	var source: String = request.get("source", "")
 	if not source.is_empty() and note.is_valid():
-		note.call(str(request["said"]), source)
+		request["named"] = note.call(str(request["said"]), source) == true and text.begins_with(str(request["said"]))
 	if out.get("id") != id:
 		return false
 	out.erase("sending")
@@ -334,6 +318,7 @@ func finish(reply: Dictionary) -> void:
 	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
 	var passing: bool = not processed and unsent_for(reply) in PASSING_REFUSALS
+	tell_answer(request, reply)
 	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
@@ -347,6 +332,13 @@ func finish(reply: Dictionary) -> void:
 	if on_reply.is_valid():
 		on_reply.call(reply)
 	ended.emit(reply)
+
+func tell_answer(request: Dictionary, reply: Dictionary) -> void:
+	if str(request.get("source", "")).is_empty() or not answer.is_valid():
+		return
+	var said: String = request["said"]
+	var text: String = request["text"]
+	answer.call(said if text.begins_with(said) else text, reply, bool(request.get("named", false)))
 
 func send_next() -> void:
 	while out.is_empty() and settled() and not queue.is_empty():
@@ -398,6 +390,7 @@ func drop(reason: String) -> void:
 	queue.clear()
 	held.clear()
 	if not out.is_empty():
+		tell_answer(out.get("request", {}), {"status": "stopped", "reason": reason})
 		waiting.push_front(out)
 		out = {}
 	for request: Dictionary in waiting:
@@ -437,5 +430,6 @@ func tick() -> void:
 	if not out.is_empty() and now() - float(out["at"]) >= timeout:
 		var lost: Dictionary = out
 		out = {}
+		tell_answer(pending, {"status": "failed", "reason": "no answer"})
 		end_unsent(lost, "failed", "no answer", true)
 		send_next()
