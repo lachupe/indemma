@@ -1623,71 +1623,160 @@
 		},
 		"mume:3366589": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"}],
-			"curated": true
+			"curated": true,
+			"masonry": "hewn",
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the rocky landing with a smooth stony floor and wall reinforcements (ADR 0490)."
 		},
 		"mume:6039312": {
-			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"},
+				{"prop": "digging_tools", "at": [4.55, 4.9], "facing": 210, "evidence": "by hand, FEAT.844: Excavation tools alongside the carts at the northern end."}
+			],
+			"curated": true,
+			"masonry": "hewn",
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the tunnel still coarse from the large excavation tools (ADR 0490)."
 		},
 		"mume:12295510": {
-			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"}],
+			"hand": [
+				{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"},
+				{"prop": "stone_blocks", "at": [4.9, 4.55], "facing": 235, "scale": 0.55, "evidence": "by hand, FEAT.844: Loose blocks and flint surround the unfinished entrance."}
+			],
 			"curated": true
 		},
 		"mume:14523411": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the hall's end"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the hall's end"},
+				{"prop": "stone_blocks", "at": [-5.0, 4.7], "facing": 90, "scale": 0.55, "evidence": "by hand, FEAT.844: Slates of rock are piled against the western wall."}
+			],
+			"curated": true,
+			"ceiling_hall": "h97399",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One partly tiled passage through an enormous underground hall and the grand junction.",
+			"suppress": ["rubble"]
 		},
 		"mume:16726495": {
 			"hand": [{"prop": "torch", "n": 3, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets in the hall"}],
-			"curated": true
+			"curated": true,
+			"ceiling_hall": "h97399",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One partly tiled passage through an enormous underground hall and the grand junction."
 		},
 		"mume:384921": {
 			"hand": [{"prop": "torch", "n": 3, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets in the grand hall"}],
-			"curated": true
+			"curated": true,
+			"ceiling_hall": "h97399",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One partly tiled passage through an enormous underground hall and the grand junction."
 		},
 		"mume:12539478": {
 			"hand": [{"prop": "torch", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a torch at the building site"}],
-			"curated": true
+			"curated": true,
+			"ceiling_hall": "h97395",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One modest vaulted marble walkway from the tunnel mouth to the excavations.",
+			"materials": {"culture": "dwarven", "evidence": "by hand, FEAT.844: The busy builders are completing the new homes. Flint left from construction is not decay. Retain the floor and other materials from the hall reading.", "family": "worked", "floor": "marble", "floor_look": "homes", "how": {"culture": "stated", "floor": "implied", "roof": "desc", "walls": "building"}, "roof": "stone", "walls": "dressed_stone"}
 		},
 		"mume:2920292": {
 			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: \"Torches line the way\""}],
-			"curated": true
+			"curated": true,
+			"ceiling_hall": "h97395",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One modest vaulted marble walkway from the tunnel mouth to the excavations.",
+			"suppress": ["torch"]
 		},
 		"mume:12545603": {
-			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a miner's lantern on the silver vein"}, {"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an iron-ore cart (\"Carts of iron ore are also frequently wheeled away\")"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a miner's lantern on the silver vein"},
+				{"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an iron-ore cart (\"Carts of iron ore are also frequently wheeled away\")"}
+			],
+			"curated": true,
+			"masonry": "hewn",
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the rocky tunnel still being excavated (ADR 0490)."
 		},
 		"mume:1290001": {
 			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches by the apartments"}],
-			"curated": true
+			"curated": true,
+			"ceiling_rise": 1.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Short passage between the two caverns."
 		},
 		"mume:4864247": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"},
+				{"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"},
+				{"prop": "column", "at": [-5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [-5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "statue:dwarven", "at": [-5.2, -2.7], "facing": 90, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."},
+				{"prop": "statue:dwarven", "at": [-5.2, 2.7], "facing": 90, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."}
+			],
+			"curated": true,
+			"ceiling_rise": 12.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The grand hall has hundreds of apartments and a curved ceiling rising far above the balconies. Its marble pillars and statuary keep a central avenue clear.",
+			"suppress": ["column", "statue"]
 		},
 		"mume:13780027": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"},
+				{"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"},
+				{"prop": "column", "at": [-5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [-5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "statue:dwarven", "at": [5.2, -2.7], "facing": 270, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."},
+				{"prop": "statue:dwarven", "at": [5.2, 2.7], "facing": 270, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."}
+			],
+			"curated": true,
+			"ceiling_rise": 12.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The grand hall has hundreds of apartments and a curved ceiling rising far above the balconies. Its marble pillars and statuary keep a central avenue clear.",
+			"suppress": ["column", "statue"]
 		},
 		"mume:1476025": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"},
+				{"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"},
+				{"prop": "column", "at": [-5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [-5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "statue:dwarven", "at": [-5.2, -2.7], "facing": 90, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."},
+				{"prop": "statue:dwarven", "at": [-5.2, 2.7], "facing": 90, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."}
+			],
+			"curated": true,
+			"ceiling_rise": 12.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The grand hall has hundreds of apartments and a curved ceiling rising far above the balconies. Its marble pillars and statuary keep a central avenue clear.",
+			"suppress": ["column", "statue"]
 		},
 		"mume:11304743": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches by the more prosperous homes"}],
-			"curated": true
+			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
+			"curated": true,
+			"ceiling_hall": "h97309",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
 		},
 		"mume:5102650": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches by the homes' doors"}, {"prop": "bench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a bench where neighbours stand and talk"}],
-			"curated": true
+			"hand": [
+				{"prop": "bench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a bench where neighbours stand and talk"},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}
+			],
+			"curated": true,
+			"ceiling_hall": "h97309",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
 		},
 		"mume:667641": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches by the homes' doors"}],
-			"curated": true
+			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
+			"curated": true,
+			"ceiling_hall": "h97309",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
 		},
 		"mume:11916088": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches by the homes' doors"}],
-			"curated": true
+			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
+			"curated": true,
+			"ceiling_hall": "h97309",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
 		},
 		"mume:1736322": {
 			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the plans"}, {"prop": "shelf:books", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the deeds and plats"}],
@@ -1698,12 +1787,21 @@
 			"curated": true
 		},
 		"mume:15132173": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the marble stair"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners on the way to the outside world"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the marble stair"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners on the way to the outside world"}
+			],
+			"curated": true,
+			"ceiling_hall": "h18057",
+			"ceiling_rise": 3.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The broad, tall tunnel continues to the marble staircase."
 		},
 		"mume:5224281": {
 			"hand": [{"prop": "wall_lantern", "n": 3, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: \"brightly lit by many lanterns along the walls\""}],
-			"curated": true
+			"curated": true,
+			"ceiling_hall": "h18057",
+			"ceiling_rise": 3.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The broad, tall tunnel continues to the marble staircase."
 		},
 		"mm:17678": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern by the bed"}, {"prop": "shield", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the trophies hanging from the walls"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: trophy axes"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a trophy armour in a corner"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the owner's chest"}],
@@ -1734,105 +1832,230 @@
 			"curated": true
 		},
 		"mume:9698366": {
-			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern in the spartan room"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern in the spartan room"},
+				{"prop": "cage", "at": [-4.85, -4.85], "facing": 0, "evidence": "by hand, FEAT.844: Cages and pens line the walls of the spartan animal training room."},
+				{"prop": "cage", "at": [4.85, -4.85], "facing": 0, "evidence": "by hand, FEAT.844: Cages and pens line the walls of the spartan animal training room."}
+			],
+			"curated": true,
+			"suppress": ["counter", "cage"]
 		},
 		"mume:148643": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: barracks torches"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's armour"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's chest"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: barracks torches"},
+				{"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's armour"},
+				{"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's chest"},
+				{"prop": "weapon_rack:axes@north", "evidence": "by hand, FEAT.844: Barracks, a rack of weapons by the door."}
+			],
+			"curated": true,
+			"suppress": ["weapon_rack"]
 		},
 		"mume:1397419": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: barracks torches"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's armour"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's chest"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: barracks torches"},
+				{"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's armour"},
+				{"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's chest"},
+				{"prop": "weapon_rack:axes@north", "evidence": "by hand, FEAT.844: Barracks, a rack of weapons by the door."}
+			],
+			"curated": true,
+			"suppress": ["weapon_rack"]
 		},
 		"mume:15777097": {
-			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the pipeweed shop"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the pipeweed shop"},
+				{"prop": "barrel", "at": [-4.6, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
+				{"prop": "barrel", "at": [-2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
+				{"prop": "barrel", "at": [2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."}
+			],
+			"curated": true,
+			"suppress": ["barrel"]
 		},
 		"mume:5880434": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets at the majestic entranceway"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners at the way into the great cavern"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets at the majestic entranceway"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners at the way into the great cavern"}
+			],
+			"curated": true,
+			"ceiling_rise": 7.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The ceiling rises into shadows where the crafts corridor widens above the lower street."
 		},
 		"mume:5794796": {
-			"hand": [{"prop": "torch", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a torch by the houses"}],
+			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.844: The same door lights in the low side branch."}],
 			"curated": true
 		},
 		"mume:7412470": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a few torches in the drab residential passage"}],
-			"curated": true
+			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
+			"curated": true,
+			"ceiling_hall": "h97309",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
 		},
 		"mume:13312517": {
 			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches on the spiral stair"}],
-			"curated": true
+			"curated": true,
+			"ceiling_rise": 5.8,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Above the lower landing the spiral stair winds up some fifty feet. Leave the room under this landing capped."
 		},
 		"mume:12132709": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets over the great staircase"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of the ceremonial hall"}, {"prop": "armour_display", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' armour by the stairs"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets over the great staircase"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of the ceremonial hall"},
+				{"prop": "armour_display", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' armour by the stairs"}
+			],
+			"curated": true,
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Ceremonial vault above the head of the great staircase."
 		},
 		"mume:3424429": {
-			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}, {"prop": "stall", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a shop's stall of goods"}],
-			"curated": true
+			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}],
+			"curated": true,
+			"ceiling_rise": 8.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The painted sky is high above the full length of the market. Stalls and seating stay back from the crossing. | FEAT.844 (Blue Mountains study, 2026-12-23): The blue sky is painted on the ceiling, as in the other four rooms of the avenue.",
+			"suppress": ["stall"],
+			"sky": "underground"
 		},
 		"mume:10998261": {
-			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}, {"prop": "stall", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a shop's stall of goods"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"},
+				{"prop": "stall", "at": [-5.7, 4.2], "facing": 90, "evidence": "by hand, FEAT.844: Trader’s Way image, a trading bay at the side of the avenue."},
+				{"prop": "bench:dwarven", "at": [5.35, -4.3], "facing": 270, "evidence": "by hand, FEAT.844: Trader’s Way image, a place for weary travellers between the shops."}
+			],
+			"curated": true,
+			"ceiling_rise": 8.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The painted sky is high above the full length of the market. Stalls and seating stay back from the crossing. | FEAT.844 (Blue Mountains study, 2026-12-23): The blue sky is painted on the ceiling, as in the other four rooms of the avenue.",
+			"suppress": ["stall", "bench"],
+			"sky": "underground"
 		},
 		"mume:9884469": {
 			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}],
-			"curated": true
+			"curated": true,
+			"ceiling_rise": 8.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The painted sky is high above the full length of the market. Stalls and seating stay back from the crossing.",
+			"suppress": ["stall"]
 		},
 		"mume:8820323": {
-			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}, {"prop": "stall", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a shop's stall of goods"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"},
+				{"prop": "stall", "at": [5.7, 4.2], "facing": 270, "evidence": "by hand, FEAT.844: Trader’s Way image, a trading bay at the side of the avenue."},
+				{"prop": "bench:dwarven", "at": [-5.35, 4.2], "facing": 90, "evidence": "by hand, FEAT.844: Trader’s Way image, a place for weary travellers between the shops."}
+			],
+			"curated": true,
+			"ceiling_rise": 8.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The painted sky is high above the full length of the market. Stalls and seating stay back from the crossing.",
+			"suppress": ["stall", "bench"]
 		},
 		"mume:8855258": {
-			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}, {"prop": "stall", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a shop's stall of goods"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"},
+				{"prop": "stall", "at": [-5.7, -4.2], "facing": 90, "evidence": "by hand, FEAT.844: Trader’s Way image, a trading bay at the side of the avenue."},
+				{"prop": "bench:dwarven", "at": [-5.35, 4.2], "facing": 90, "evidence": "by hand, FEAT.844: Trader’s Way image, a place for weary travellers between the shops."}
+			],
+			"curated": true,
+			"ceiling_rise": 8.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The painted sky is high above the full length of the market. Stalls and seating stay back from the crossing.",
+			"suppress": ["stall", "bench"]
 		},
 		"mume:6635919": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guard post's torches"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' axes"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's spare armour"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guard post's torches"},
+				{"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' axes"},
+				{"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a guard's spare armour"}
+			],
+			"curated": true,
+			"ceiling_rise": 4.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A dome-shaped cavern has been excavated here.",
+			"dome": true
 		},
 		"mume:14220688": {
-			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the shaft's head"}, {"prop": "rope", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the hauling ropes"}, {"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: ore crates by the platform"}, {"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an ore cart at the shaft"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the shaft's head"},
+				{"prop": "rope", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the hauling ropes"},
+				{"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: ore crates by the platform"},
+				{"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an ore cart at the shaft"}
+			],
+			"curated": true,
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A large cavern hewn into the solid rock opens around the shaft at the entrance. | FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the large cavern hewn into the solid rock (ADR 0490).",
+			"masonry": "hewn"
 		},
 		"mume:2086719": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern on the shaft wall (\"the dim light\")"}],
 			"curated": true
 		},
 		"mume:1680494": {
-			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the inn"}, {"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches on the terraces"}, {"prop": "ale_barrels", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the inn's ale"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the inn"},
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches on the terraces"},
+				{"prop": "ale_barrels", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the inn's ale"}
+			],
+			"curated": true,
+			"ceiling_rise": 8.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The lodging alcove grows to a cavernous size, tall enough for walkways and terraces."
 		},
 		"mume:10880479": {
 			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"lanterns along the wall\" of the words"}],
-			"curated": true
+			"curated": true,
+			"masonry": "hewn",
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the recent excavation, as yet unused (ADR 0490)."
 		},
 		"mume:9528885": {
 			"hand": [{"prop": "torch", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: one torch in the dim, unfinished tunnel"}],
-			"curated": true
+			"curated": true,
+			"masonry": "hewn",
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the unfinished tunnel scarred by picks (ADR 0490)."
 		},
 		"mume:11340929": {
-			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets between the carved columns"}, {"prop": "bench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a stone bench by the offices' doorways"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets between the carved columns"},
+				{"prop": "bench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a stone bench by the offices' doorways"},
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."}
+			],
+			"curated": true,
+			"ceiling_hall": "h5",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The stone pattern runs the length of the level crafts street. Room 1 below the upper mouth keeps its storey clearance.",
+			"suppress": ["column"]
 		},
 		"mm:102666": {
 			"hand": [{"prop": "hearth", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); ours: the kitchen's cooking fire, the great dwarven fireplace"}, {"prop": "cauldron", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); the words: \"allowing many Dwarves to create a large feast\""}, {"prop": "table", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); ours: a long work table for the cooks"}, {"prop": "barrel", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); the words: \"Since Dwarves are generally very fond of food and drink\""}, {"prop": "shelf", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); the words: \"there are large pantries leading away from the kitchen, where any number of delicacies can always be found\""}],
 			"curated": true
 		},
 		"mume:15762694": {
-			"hand": [{"prop": "jewel_case", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"Dwarves are great lovers of precious metals and glittering gems, and their jewellery crafting is unsurpassed\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the jewellery"}, {"prop": "gem_chandelier", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a gem chandelier in the jeweller's"}, {"prop": "stone_jewel_tree", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a jewel tree of the jeweller's best work on display"}],
-			"curated": true
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the jewellery"},
+				{"prop": "stone_jewel_tree", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a jewel tree of the jeweller's best work on display"},
+				{"prop": "counter:marble", "at": [0.0, 5.7], "facing": 180, "evidence": "by hand, FEAT.844: Jeweller’s counter opposite the south door, with cases on either side."},
+				{"prop": "jewel_case", "at": [-3.85, 5.7], "facing": 180, "evidence": "by hand, FEAT.844: Nordri’s finery is on display at each end of the sales counter."},
+				{"prop": "jewel_case", "at": [3.85, 5.7], "facing": 180, "evidence": "by hand, FEAT.844: Nordri’s finery is on display at each end of the sales counter."},
+				{"prop": "gem_chandelier", "pieces": ["bmh_gem_chandelier"], "anchor": "ceiling", "height": 1.0, "drop": 0.0, "tint": "none", "at": [0.0, 3.7], "facing": 0, "evidence": "by hand, FEAT.844: The jeweller’s chandelier lights the finery from above."}
+			],
+			"curated": true,
+			"suppress": ["counter"]
 		},
 		"mume:10828467": {
 			"hand": [{"prop": "jewel_case", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"gems, each with a label attached are placed on one of the shelves at the left wall\""}, {"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern in the oval hall"}],
 			"curated": true
 		},
 		"mume:5583725": {
-			"hand": [{"prop": "fountain:grey_stone", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"A large fountain, made from grey stone, pours water from its centre\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"cheery lighting\""}, {"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the gathering place"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners at the city's entrance"}],
-			"suppress": ["fountain"],
-			"curated": true
+			"hand": [
+				{"prop": "fountain:grey_stone", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"A large fountain, made from grey stone, pours water from its centre\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)", "at": [-4.45, -4.45]},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"cheery lighting\""},
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the gathering place"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners at the city's entrance"},
+				{"prop": "table:stone", "at": [-4.25, 4.65], "facing": 0, "scale": 0.85, "evidence": "by hand, FEAT.844: Stone tables for small groups, set to either side of the way."},
+				{"prop": "bench:dwarven", "at": [-4.25, 3.1300000000000003], "facing": 0, "evidence": "by hand, FEAT.844: Entranceway, seats face one another across the table."},
+				{"prop": "bench:dwarven", "at": [-4.25, 6.17], "facing": 180, "evidence": "by hand, FEAT.844: Entranceway, seats face one another across the table."},
+				{"prop": "table:stone", "at": [4.25, -4.65], "facing": 0, "scale": 0.85, "evidence": "by hand, FEAT.844: Stone tables for small groups, set to either side of the way."},
+				{"prop": "bench:dwarven", "at": [4.25, -6.17], "facing": 0, "evidence": "by hand, FEAT.844: Entranceway, seats face one another across the table."},
+				{"prop": "bench:dwarven", "at": [4.25, -3.1300000000000003], "facing": 180, "evidence": "by hand, FEAT.844: Entranceway, seats face one another across the table."}
+			],
+			"suppress": ["fountain", "table", "bench"],
+			"curated": true,
+			"ceiling_rise": 7.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The high airy entranceway has groups of stone tables and benches either side of the through way."
 		},
 		"mm:102657": {
 			"hand": [{"prop": "shelf:books", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"A large bookshelf sits against the wall\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
@@ -1850,88 +2073,303 @@
 			"curated": true
 		},
 		"mume:15974731": {
-			"hand": [{"prop": "shelf:books", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"lined with shelves dug into the walls ... great tomes, old and yellowed\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns for the readers"}, {"prop": "drafting_desk", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: one of the words' desks, scrolls and maps on it"}],
-			"suppress": ["shelf"],
+			"hand": [
+				{"prop": "shelf:books", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"lined with shelves dug into the walls ... great tomes, old and yellowed\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns for the readers"},
+				{"prop": "drafting_desk", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: one of the words' desks, scrolls and maps on it"},
+				{"prop": "chest:dwarven", "at": [4.8, -4.1], "facing": 315, "evidence": "by hand, FEAT.844: Chests of old tomes beside the desk."},
+				{"prop": "scroll_rack@east", "evidence": "by hand, FEAT.844: The dictionary and manuscripts belong together at the writing end."}
+			],
+			"suppress": ["shelf", "chest"],
 			"curated": true
 		},
 		"mume:3033689": {
-			"hand": [{"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches in the marble walkway"}],
-			"curated": true
+			"hand": [
+				{"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"},
+				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches in the marble walkway"}
+			],
+			"curated": true,
+			"ceiling_hall": "h97395",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One modest vaulted marble walkway from the tunnel mouth to the excavations."
 		},
 		"mume:11249554": {
-			"hand": [{"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the words' torches \"hung on the walls\""}],
-			"curated": true
+			"hand": [
+				{"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"},
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the words' torches \"hung on the walls\""}
+			],
+			"curated": true,
+			"ceiling_hall": "h97395",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One modest vaulted marble walkway from the tunnel mouth to the excavations.",
+			"suppress": ["torch"]
 		},
 		"mume:4207078": {
-			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets in the high entrance hall"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners over the iron doors"}, {"prop": "armour_display", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' armour by the doors"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets in the high entrance hall"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners over the iron doors"},
+				{"prop": "armour_display", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' armour by the doors"},
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "by hand, FEAT.844: Paired square pillars frame the four approaches to the entrance hall."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "by hand, FEAT.844: Paired square pillars frame the four approaches to the entrance hall."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "by hand, FEAT.844: Paired square pillars frame the four approaches to the entrance hall."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "by hand, FEAT.844: Paired square pillars frame the four approaches to the entrance hall."}
+			],
+			"curated": true,
+			"ceiling_rise": 8.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The entrance hall rises high above the iron doors and carved busts.",
+			"suppress": ["column"]
 		},
 		"mume:13159344": {
-			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner over the alcove at the hall's end"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"},
+				{"prop": "column", "at": [-4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [-4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "lamp:dwarven", "at": [-4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [-4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."}
+			],
+			"curated": true,
+			"ceiling_hall": "h30",
+			"ceiling_rise": 6.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One high vault over the avenue lined by bright rubies. The reliefs stay clear of drapery and banners.",
+			"suppress": ["column"]
 		},
 		"mume:6754365": {
-			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"}, {"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: crimson hangings in the crimson hall"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"},
+				{"prop": "column", "at": [-4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [-4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "lamp:dwarven", "at": [-4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [-4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."}
+			],
+			"curated": true,
+			"ceiling_hall": "h30",
+			"ceiling_rise": 6.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One high vault over the avenue lined by bright rubies. The reliefs stay clear of drapery and banners.",
+			"suppress": ["column"]
 		},
 		"mume:737193": {
-			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"}, {"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: crimson hangings in the crimson hall"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"},
+				{"prop": "column", "at": [-4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [-4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "lamp:dwarven", "at": [-4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [-4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."}
+			],
+			"curated": true,
+			"ceiling_hall": "h30",
+			"ceiling_rise": 6.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One high vault over the avenue lined by bright rubies. The reliefs stay clear of drapery and banners.",
+			"suppress": ["column"]
+		},
+		"mume:2926103": {
+			"curated": true,
+			"ceiling_hall": "h27",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The procession of statues and tapestries of semi-precious stones continues under one vault.",
+			"suppress": ["column", "statue"],
+			"hand": [
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "statue:dwarven", "at": [-4.0, -2.95], "facing": 0, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."},
+				{"prop": "statue:dwarven", "at": [-4.0, 2.95], "facing": 180, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."},
+				{"prop": "statue:dwarven", "at": [4.0, -2.95], "facing": 0, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."},
+				{"prop": "statue:dwarven", "at": [4.0, 2.95], "facing": 180, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."}
+			]
+		},
+		"mume:6083965": {
+			"curated": true,
+			"ceiling_hall": "h27",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The procession of statues and tapestries of semi-precious stones continues under one vault.",
+			"suppress": ["column", "statue"],
+			"hand": [
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Uzbadul image, stone frames between the tapestry bays."},
+				{"prop": "statue:dwarven", "at": [-4.0, -2.95], "facing": 0, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."},
+				{"prop": "statue:dwarven", "at": [-4.0, 2.95], "facing": 180, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."},
+				{"prop": "statue:dwarven", "at": [4.0, -2.95], "facing": 0, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."},
+				{"prop": "statue:dwarven", "at": [4.0, 2.95], "facing": 180, "scale": 1.25, "evidence": "by hand, FEAT.844: Statues line the way, facing the passage in pairs."}
+			]
+		},
+		"mm:19": {
+			"curated": true,
+			"suppress": ["weapon_rack", "anvil"],
+			"hand": [
+				{"prop": "weapon_rack:axes@west", "n": 2, "evidence": "by hand, FEAT.844: Axes line the wall of the weaponsmith’s shop."},
+				{"prop": "weapon_rack@east", "n": 2, "evidence": "by hand, FEAT.844: Swords line the other wall of the weaponsmith’s shop."},
+				{"prop": "tool_rack:smith@north", "evidence": "by hand, FEAT.844: Smithing tools behind the smith at work on a sword."},
+				{"prop": "anvil", "at": [-4.1, 4.2], "facing": 155, "evidence": "by hand, FEAT.844: The smith is pounding out a sword, away from the door."}
+			]
 		},
 		"mume:15406372": {
-			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"}, {"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: crimson hangings in the crimson hall"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"},
+				{"prop": "column", "at": [-4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [-4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, -5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "column", "at": [4.0, 5.55], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies, paired square shafts framing each carved bay."},
+				{"prop": "lamp:dwarven", "at": [-4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [-4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."},
+				{"prop": "lamp:dwarven", "at": [4.0, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Rubies image, pedestal lights on the aisle side of the shafts."}
+			],
+			"curated": true,
+			"ceiling_hall": "h30",
+			"ceiling_rise": 6.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): One high vault over the avenue lined by bright rubies. The reliefs stay clear of drapery and banners.",
+			"suppress": ["column"]
 		},
 		"mm:119446": {
 			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"The three columns along the north wall, and the three columns along the south wall\""}, {"prop": "wall_lantern", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Lamps mounted on the smooth stone walls cast flickering shadows\""}],
 			"curated": true
 		},
 		"mume:9861733": {
-			"hand": [{"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"dotted with marble pillars and elegant statuary\""}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the grand hall"},
+				{"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the quarter"},
+				{"prop": "column", "at": [-5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [-5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, -5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "column", "at": [5.4, 5.25], "facing": 0, "evidence": "by hand, FEAT.844: Marble pillars around the apartment hall, in line across the four rooms."},
+				{"prop": "statue:dwarven", "at": [5.2, -2.7], "facing": 270, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."},
+				{"prop": "statue:dwarven", "at": [5.2, 2.7], "facing": 270, "scale": 1.45, "evidence": "by hand, FEAT.844: Elegant statuary between the pillars at the edge of the grand hall."}
+			],
+			"curated": true,
+			"ceiling_rise": 12.0,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The grand hall has hundreds of apartments and a curved ceiling rising far above the balconies. Its marble pillars and statuary keep a central avenue clear.",
+			"suppress": ["column", "statue"]
 		},
 		"mume:16076004": {
-			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tall, wide pillars spun with glittering threads of metal stand at even intervals in two rows through the hall\""}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets between the pillars"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of the mountains in the hall"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets between the pillars"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of the mountains in the hall"},
+				{"prop": "column", "at": [-4.7, -4.0], "facing": 0, "evidence": "by hand, FEAT.844: Two rows at even intervals through Gabil Tumundum."},
+				{"prop": "column", "at": [-4.7, 4.0], "facing": 0, "evidence": "by hand, FEAT.844: Two rows at even intervals through Gabil Tumundum."},
+				{"prop": "column", "at": [4.7, -4.0], "facing": 0, "evidence": "by hand, FEAT.844: Two rows at even intervals through Gabil Tumundum."},
+				{"prop": "column", "at": [4.7, 4.0], "facing": 0, "evidence": "by hand, FEAT.844: Two rows at even intervals through Gabil Tumundum."}
+			],
+			"curated": true,
+			"ceiling_rise": 7.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The great curved ceiling stands above two rows of tall, metal-threaded pillars.",
+			"suppress": ["column"],
+			"materials": {"culture": "dwarven", "evidence": "by hand, FEAT.844: The hall has flawless walls and is richly ornamented. Its changed purpose is no evidence of damage. Retain the floor and other materials from the hall reading.", "floor_look": "grand", "how": {"culture": "implied", "roof": "stated"}, "roof": "stone"}
 		},
 		"mume:10701253": {
 			"materials": {"evidence": "by hand (MAPEDIT.1557; the user, 2026-12-26, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words: \"This giant natural cavern spreads out before you\": rock walls and a rock floor, not the halls' laid stone and paving (ADR 0490, 6)", "culture": "dwarven", "family": "natural", "floor": "rock", "walls": "living_rock", "roof": "stone"},
-			"masonry": "natural", "ceiling_rise": 6.0, "ceiling_hall": "h22",
-			"hand": [{"prop": "gem_stalactite", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Stalactites hang down from the roof, bright gems glowing from their tips\""}, {"prop": "mahal_stalagmite", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the new Mahal model, the user 2026-11-30: \"Go for a new one\"); the words: \"Giant stalagmites stand, carved masterfully into statues depicting Mahal in different poses\"; it replaces the plain stalagmites"}],
+			"masonry": "natural",
+			"ceiling_rise": 11.4,
+			"ceiling_hall": "h22",
+			"hand": [
+				{"prop": "gem_stalactite", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Stalactites hang down from the roof, bright gems glowing from their tips\"", "scale": 1.5},
+				{"prop": "mahal_stalagmite", "at": [4.65, -4.2], "facing": 296, "scale": 1.5, "evidence": "by hand, FEAT.844: Carved figures turn towards the shrine to the west and leave the crossing clear."},
+				{"prop": "mahal_stalagmite", "at": [4.65, 4.2], "facing": 244, "scale": 1.5, "evidence": "by hand, FEAT.844: Carved figures turn towards the shrine to the west and leave the crossing clear."}
+			],
 			"suppress": ["stalagmites"],
 			"curated": true,
-			"note": "masonry natural by hand, 2026-12-26 (MAPEDIT.1557; the user, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words call it a natural cavern; only its stalagmites are carved. Undo: drop materials, masonry and this note | ceiling_rise 6 and ceiling_hall h22 by Fable while the user was away, 2026-12-27 (MAPEDIT.1557): the words: \"This giant natural cavern spreads out before you\", \"Stalactites hang down from the roof\": one high roof over both rooms, kept in sight, no height stated so the seen-hall value 6. Undo: drop ceiling_rise and ceiling_hall"
+			"note": "masonry natural by hand, 2026-12-26 (MAPEDIT.1557; the user, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words call it a natural cavern; only its stalagmites are carved. Undo: drop materials, masonry and this note | FEAT.844 (Blue Mountains study, 2026-12-23): The giant natural cavern has one high rough roof, still visible above the gem tips. The carved stalagmites form a group behind the altar and a pair flanking the approach."
 		},
 		"mume:5573316": {
 			"materials": {"evidence": "by hand (MAPEDIT.1557; the user, 2026-12-26, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words: \"This giant natural cavern spreads out before you\": rock walls and a rock floor, not the halls' laid stone and paving (ADR 0490, 6)", "culture": "dwarven", "family": "natural", "floor": "rock", "walls": "living_rock", "roof": "stone"},
-			"masonry": "natural", "ceiling_rise": 6.0, "ceiling_hall": "h22",
-			"hand": [{"prop": "gem_stalactite", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Stalactites hang down from the roof, bright gems glowing from their tips\""}, {"prop": "altar", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"An ornate altar stands here, dominating the centre of the hall\"", "at": [0, 3.0], "facing": 180}, {"prop": "mahal_stalagmite", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the new Mahal model, the user 2026-11-30: \"Go for a new one\"); the words: \"Giant stalagmites stand, carved masterfully into statues depicting Mahal in different poses\"; it replaces the plain stalagmites"}],
+			"masonry": "natural",
+			"ceiling_rise": 11.4,
+			"ceiling_hall": "h22",
+			"hand": [
+				{"prop": "gem_stalactite", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Stalactites hang down from the roof, bright gems glowing from their tips\"", "scale": 1.5},
+				{"prop": "altar", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"An ornate altar stands here, dominating the centre of the hall\"", "at": [0, 3.0], "facing": 180},
+				{"prop": "mahal_stalagmite", "at": [-4.5, 4.45], "facing": 146, "scale": 1.45, "evidence": "by hand, FEAT.844: Felak Mahal image, three figures turn towards the altar."},
+				{"prop": "mahal_stalagmite", "at": [0.0, 5.9], "facing": 180, "scale": 1.7, "evidence": "by hand, FEAT.844: Felak Mahal image, three figures turn towards the altar."},
+				{"prop": "mahal_stalagmite", "at": [4.5, 4.45], "facing": 214, "scale": 1.45, "evidence": "by hand, FEAT.844: Felak Mahal image, three figures turn towards the altar."}
+			],
 			"suppress": ["stalagmites", "altar"],
 			"curated": true,
-			"note": "masonry natural by hand, 2026-12-26 (MAPEDIT.1557; the user, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words call it a natural cavern; only its stalagmites are carved. Undo: drop materials, masonry and this note | ceiling_rise 6 and ceiling_hall h22 by Fable while the user was away, 2026-12-27 (MAPEDIT.1557): the words: \"This giant natural cavern spreads out before you\", \"Stalactites hang down from the roof\": one high roof over both rooms, kept in sight, no height stated so the seen-hall value 6. Undo: drop ceiling_rise and ceiling_hall | suppress altar by hand, 2026-12-27 (MAPEDIT.1557): \"An ornate altar stands here\": the hand's altar in the middle is the one, the words drew a second by the wall. Undo: take altar out of suppress"
+			"note": "masonry natural by hand, 2026-12-26 (MAPEDIT.1557; the user, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words call it a natural cavern; only its stalagmites are carved. Undo: drop materials, masonry and this note | suppress altar by hand, 2026-12-27 (MAPEDIT.1557): \"An ornate altar stands here\": the hand's altar in the middle is the one, the words drew a second by the wall. Undo: take altar out of suppress | FEAT.844 (Blue Mountains study, 2026-12-23): The giant natural cavern has one high rough roof, still visible above the gem tips. The carved stalagmites form a group behind the altar and a pair flanking the approach."
 		},
 		"mume:4935085": {
-			"hand": [{"prop": "weapon_rack:axes", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"All along this passage hang axes\""}, {"prop": "stone_bowl_lamp", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"separated only by white stones, carved bowl-like into the wall, emitting a faint glow\""}, {"prop": "fountain:white_carved", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"A well-crafted white fountain is here, water pouring forth from it\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets among the axes"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of the old wars beside the legendary axes"}],
-			"suppress": ["fountain"],
-			"curated": true
+			"hand": [
+				{"prop": "stone_bowl_lamp", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"separated only by white stones, carved bowl-like into the wall, emitting a faint glow\""},
+				{"prop": "fountain:white_carved", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"A well-crafted white fountain is here, water pouring forth from it\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)", "at": [0.0, -5.7]},
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."}
+			],
+			"suppress": ["fountain", "column"],
+			"curated": true,
+			"ceiling_hall": "h18",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The axis of Felak Baruk carries the display of axes from floor to ceiling. White bowls light the display."
 		},
 		"mume:238429": {
-			"hand": [{"prop": "weapon_rack:axes", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"All along this passage hang axes\""}, {"prop": "stone_bowl_lamp", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"separated only by white stones, carved bowl-like into the wall, emitting a faint glow\""}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets among the axes"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of the old wars beside the legendary axes"}],
-			"curated": true
+			"hand": [
+				{"prop": "stone_bowl_lamp", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"separated only by white stones, carved bowl-like into the wall, emitting a faint glow\""},
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: Felak Baruk, hold the high roof beside the axes and keep the passage open."}
+			],
+			"curated": true,
+			"ceiling_hall": "h18",
+			"ceiling_rise": 5.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The axis of Felak Baruk carries the display of axes from floor to ceiling. White bowls light the display.",
+			"suppress": ["column"]
 		},
 		"mume:10152819": {
-			"hand": [{"prop": "stone_jewel_tree", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"The avenue is lined with trees of stone, trees from whose boughs hang flowers or fruit carved from fine opals, sapphires, diamonds\""}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the stone avenue"}, {"prop": "stone_bowl_lamp", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: glowing bowls among the stone trees"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the stone avenue"},
+				{"prop": "stone_bowl_lamp", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: glowing bowls among the stone trees"},
+				{"prop": "stone_jewel_tree", "at": [-5.1, -4.1], "facing": 90, "evidence": "by hand, FEAT.844: The avenue is lined with trees of stone, with an open view along the inscribed walls."},
+				{"prop": "lamp:dwarven", "at": [-3.1, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Dwarves image, low avenue lights beside the jewel trees."},
+				{"prop": "stone_jewel_tree", "at": [-5.1, 4.1], "facing": 90, "evidence": "by hand, FEAT.844: The avenue is lined with trees of stone, with an open view along the inscribed walls."},
+				{"prop": "lamp:dwarven", "at": [-3.1, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Dwarves image, low avenue lights beside the jewel trees."},
+				{"prop": "stone_jewel_tree", "at": [5.1, -4.1], "facing": 270, "evidence": "by hand, FEAT.844: The avenue is lined with trees of stone, with an open view along the inscribed walls."},
+				{"prop": "lamp:dwarven", "at": [3.1, -4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Dwarves image, low avenue lights beside the jewel trees."},
+				{"prop": "stone_jewel_tree", "at": [5.1, 4.1], "facing": 270, "evidence": "by hand, FEAT.844: The avenue is lined with trees of stone, with an open view along the inscribed walls."},
+				{"prop": "lamp:dwarven", "at": [3.1, 4.1], "facing": 0, "evidence": "by hand, FEAT.844: Hall of Dwarves image, low avenue lights beside the jewel trees."}
+			],
+			"curated": true,
+			"ceiling_rise": 9.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Ever-dusk recesses rise above the avenue of carved trees and inscribed walls. | FEAT.844 (Blue Mountains study, 2026-12-23): The trees are sculptures with gem fruit. They replace the reading’s second set of trees drawn as columns.",
+			"suppress": ["column"]
 		},
 		"mume:16565912": {
-			"hand": [{"prop": "ale_barrels", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"a big counter can be seen at the far end of it\""}, {"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tall ornamented pillars rise towards the smooth curved ceiling\""}, {"prop": "counter:marble", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"a big counter can be seen at the far end of it\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the booths"}, {"prop": "barrel", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the inn's barrels"}],
+			"hand": [
+				{"prop": "ale_barrels", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"a big counter can be seen at the far end of it\""},
+				{"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tall ornamented pillars rise towards the smooth curved ceiling\""},
+				{"prop": "counter:marble", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"a big counter can be seen at the far end of it\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the booths"},
+				{"prop": "barrel", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the inn's barrels"}
+			],
 			"suppress": ["counter"],
-			"curated": true
+			"curated": true,
+			"ceiling_rise": 4.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Tall ornamented pillars rise to a smooth curved ceiling over the inn."
 		},
 		"mume:15365862": {
-			"hand": [{"prop": "ale_barrels", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"The tavern is a high ceilinged room filled with the smoke of pipes and the laughter of Dwarves at ease\""}, {"prop": "counter:marble", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"a counter of pure marble marks the bar\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}, {"prop": "table:mushroom", "n": 3, "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"Oval tables, growing out of the stone like mushrooms, dot the floor\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
+			"hand": [
+				{"prop": "ale_barrels", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"The tavern is a high ceilinged room filled with the smoke of pipes and the laughter of Dwarves at ease\""},
+				{"prop": "counter:marble", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"a counter of pure marble marks the bar\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"},
+				{"prop": "table:mushroom", "n": 3, "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"Oval tables, growing out of the stone like mushrooms, dot the floor\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}
+			],
 			"suppress": ["counter", "table"],
-			"curated": true
+			"curated": true,
+			"ceiling_rise": 3.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The tavern is a high ceilinged room."
 		},
 		"mm:102665": {
 			"suppress": ["table"],
@@ -1982,13 +2420,36 @@
 			"curated": true
 		},
 		"mume:15923562": {
-			"hand": [{"prop": "armour_display", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Suits of armour, shining softly in the light, line the walls\""}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "throne:obsidian", "pieces": ["bmh_obsidian_throne"], "anchor": "floor", "at": [0.0, -6.5], "facing": 0.0, "height": 3.0, "tint": "none", "evidence": "MAPEDIT.1520 (the user, 2026-12-22, at Felak Uzbad Khuzdul 24: \"silly spot for the throne, when you enter the room you face right the back of it\"): the way in is north from Felak Mahal 25, so the king's throne of black rock (\"His throne dominates the room\") stands at the far south end of the two-cell hall and faces north to it, clear of the north and east ways. Undo: drop this line (worker mapedit-20261223-m1)"}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: gem chandeliers in the king's hall"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the black walls"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the king's banners"}, {"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: crimson hangings behind the throne"}],
-			"suppress": ["throne"],
-			"curated": true
+			"hand": [
+				{"prop": "armour_display", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Suits of armour, shining softly in the light, line the walls\""},
+				{"prop": "throne:obsidian", "pieces": ["bmh_obsidian_throne"], "anchor": "floor", "at": [0.0, -6.5], "facing": 0.0, "height": 3.0, "tint": "none", "evidence": "MAPEDIT.1520 (the user, 2026-12-22, at Felak Uzbad Khuzdul 24: \"silly spot for the throne, when you enter the room you face right the back of it\"): the way in is north from Felak Mahal 25, so the king's throne of black rock (\"His throne dominates the room\") stands at the far south end of the two-cell hall and faces north to it, clear of the north and east ways. Undo: drop this line (worker mapedit-20261223-m1)"},
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the black walls"},
+				{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the king's banners"},
+				{"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: crimson hangings behind the throne"},
+				{"prop": "column", "at": [-5.1, -4.0], "facing": 0, "evidence": "by hand, FEAT.844: The long throne room has a clear audience aisle between the pillars."},
+				{"prop": "column", "at": [-5.1, 4.0], "facing": 0, "evidence": "by hand, FEAT.844: The long throne room has a clear audience aisle between the pillars."},
+				{"prop": "column", "at": [5.1, -4.0], "facing": 0, "evidence": "by hand, FEAT.844: The long throne room has a clear audience aisle between the pillars."},
+				{"prop": "column", "at": [5.1, 4.0], "facing": 0, "evidence": "by hand, FEAT.844: The long throne room has a clear audience aisle between the pillars."},
+				{"prop": "lamp:dwarven", "at": [-2.65, -6.0], "facing": 0, "evidence": "by hand, FEAT.844: King’s hall image, low lights flank the throne."},
+				{"prop": "lamp:dwarven", "at": [2.65, -6.0], "facing": 0, "evidence": "by hand, FEAT.844: King’s hall image, low lights flank the throne."},
+				{"prop": "gem_chandelier", "pieces": ["bmh_gem_chandelier"], "anchor": "ceiling", "height": 1.6, "drop": 0.0, "tint": "none", "at": [-4.2, 0.0], "facing": 0, "evidence": "by hand, FEAT.844: Crown lights hang from the stone above the two sides of the audience hall."},
+				{"prop": "gem_chandelier", "pieces": ["bmh_gem_chandelier"], "anchor": "ceiling", "height": 1.6, "drop": 0.0, "tint": "none", "at": [4.2, 0.0], "facing": 0, "evidence": "by hand, FEAT.844: Crown lights hang from the stone above the two sides of the audience hall."}
+			],
+			"suppress": ["throne", "column"],
+			"curated": true,
+			"ceiling_rise": 7.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A high audience hall over the throne and its lines of polished armour."
 		},
 		"mm:17": {
-			"hand": [{"prop": "armour_display", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Suits of completed armour line the far wall\""}, {"prop": "anvil", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Dori the armourer is here pounding on iron\""}],
-			"curated": true
+			"hand": [
+				{"prop": "armour_display", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Suits of completed armour line the far wall\""},
+				{"prop": "anvil", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Dori the armourer is here pounding on iron\""},
+				{"prop": "trough:quench", "at": [-4.5, -4.3], "facing": 90, "evidence": "by hand, FEAT.844: Water for quenching beside the forge."},
+				{"prop": "tool_rack:smith@west", "evidence": "by hand, FEAT.844: Armourer’s tools on the forge side."}
+			],
+			"curated": true,
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The huge armour forge needs room for smoke above the furnaces."
 		},
 		"mume:1817127": {
 			"sky": "open",
@@ -1996,10 +2457,16 @@
 			"note": "sky open by hand, 2026-11-30 (FEAT.285; the user, of the Blue Mountains halls: \"Some house roofs when looking from above look silly in underground BM\"; the Coordinator agreed, the lid and sky only, its portal and gate untouched): An Inlaid Stone Walkway (85) is the paved track outside the halls' gate (\"the loose gravel and rocks give way to tight fitting stones ... The walkway ends in front of a smooth wall\"), under the open sky, not a building: it read roofed and drew a lid. Undo: drop this entry."
 		},
 		"mume:10958360": {
-			"hand": [{"prop": "bench", "evidence": "by hand, FEAT.285, Trader's Way (the user 2026-11-30: \"Go for it\", all six rooms take the street's words, ADR 0190); the words: \"weary travellers may rest on benches along the way\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"}, {"prop": "stall", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a shop's stall of goods"}],
+			"hand": [
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: shop lanterns along the avenue"},
+				{"prop": "stall", "at": [5.7, -4.2], "facing": 270, "evidence": "by hand, FEAT.844: Trader’s Way image, a trading bay at the side of the avenue."},
+				{"prop": "bench:dwarven", "at": [-5.35, -4.2], "facing": 90, "evidence": "by hand, FEAT.844: Trader’s Way image, a place for weary travellers between the shops."}
+			],
 			"sky": "underground",
 			"curated": true,
-			"note": "sky underground by hand, 2026-11-30 (FEAT.285; the user, of the Blue Mountains halls: \"Some house roofs when looking from above look silly in underground BM\"): Trader's Way (81) is an avenue cut in the mountain (\"On the ceiling high above can be seen a bright blue sky\": a painted one), not a building under a roof; it opens east to the outside, which drew a lid over it. Undo: drop this entry."
+			"note": "sky underground by hand, 2026-11-30 (FEAT.285; the user, of the Blue Mountains halls: \"Some house roofs when looking from above look silly in underground BM\"): Trader's Way (81) is an avenue cut in the mountain (\"On the ceiling high above can be seen a bright blue sky\": a painted one), not a building under a roof; it opens east to the outside, which drew a lid over it. Undo: drop this entry. | FEAT.844 (Blue Mountains study, 2026-12-23): The painted sky is high above the full length of the market. Stalls and seating stay back from the crossing.",
+			"ceiling_rise": 8.0,
+			"suppress": ["stall", "bench"]
 		},
 		"mm:102664": {
 			"hand": [{"prop": "weapon_rack", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): the army's arms waiting for the smith: \"be it a dent too large or a scratch too deep\""}, {"prop": "shield", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): a dented shield of Durin's Army under repair"}, {"prop": "grinding_wheel", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"be it a dent too large or a scratch too deep\""}, {"prop": "anvil", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: the smithy's anvil"}, {"prop": "trough:quench", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: the smith's quenching trough"}, {"prop": "smithy:dwarven@north", "n": 2, "evidence": "by hand, FEAT.285 curator pass (two forges in the dwarven look over the derived one), block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"The tall chimneys of the smithy of Durin's Army extend high above the ground\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
@@ -2016,49 +2483,134 @@
 			"curated": true
 		},
 		"mume:2825336": {
-			"hand": [{"prop": "bread_shelf", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"bread that looks like stone\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the bakery"}],
-			"curated": true
+			"hand": [
+				{"prop": "bread_shelf", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"bread that looks like stone\""},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the bakery"},
+				{"prop": "bread_oven@north", "evidence": "by hand, FEAT.844: The baker’s ovens at the back, beyond the bread shelf."}
+			],
+			"curated": true,
+			"suppress": ["bread_oven"]
 		},
 		"mume:3376163": {
-			"hand": [{"prop": "key_rack", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): a locksmith's keys beside \"countless devices\""}, {"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: another lantern for fine work"}, {"prop": "tool_rack", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the locksmith's tools"}, {"prop": "workbench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a locksmith's bench"}],
+			"hand": [
+				{"prop": "key_rack", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): a locksmith's keys beside \"countless devices\""},
+				{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: another lantern for fine work"},
+				{"prop": "tool_rack", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the locksmith's tools"},
+				{"prop": "workbench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a locksmith's bench"},
+				{"prop": "key_rack@east", "evidence": "by hand, FEAT.844: The locksmith has rows of keys by the worktable."}
+			],
 			"curated": true
 		},
 		"mume:6720696": {
-			"hand": [{"prop": "stone_blocks", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"a solid lump of malleable iron, adding it to the stacks on the side of the room\""}, {"prop": "bloomery_furnace", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"In the centre of this area is a cylindrical stone-built furnace ... Dwarves pumping stolidly on tuyeres\" (in place of the derived smithy) Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 4.5], "facing": 180}, {"prop": "iron_stacks", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"adding it to the stacks on the side of the room\""}, {"prop": "coal_bin", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Into it the Dwarves feed a mixture of coal and iron ore\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the ironworks"}, {"prop": "anvil", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an anvil for the blooms"}, {"prop": "trough:quench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a quenching trough"}, {"prop": "tool_rack:smith", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the smiths' tools"}, {"prop": "coal_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"Into it the Dwarves feed a mixture of coal and iron ore\" (a second bin)"}, {"prop": "ore_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"the steady flow of iron ore\""}],
+			"hand": [
+				{"prop": "stone_blocks", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"a solid lump of malleable iron, adding it to the stacks on the side of the room\""},
+				{"prop": "bloomery_furnace", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"In the centre of this area is a cylindrical stone-built furnace ... Dwarves pumping stolidly on tuyeres\" (in place of the derived smithy) Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 4.5], "facing": 180},
+				{"prop": "iron_stacks", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"adding it to the stacks on the side of the room\""},
+				{"prop": "coal_bin", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Into it the Dwarves feed a mixture of coal and iron ore\""},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the ironworks"},
+				{"prop": "anvil", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an anvil for the blooms"},
+				{"prop": "trough:quench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a quenching trough"},
+				{"prop": "tool_rack:smith", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the smiths' tools"},
+				{"prop": "coal_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"Into it the Dwarves feed a mixture of coal and iron ore\" (a second bin)"},
+				{"prop": "ore_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"the steady flow of iron ore\""}
+			],
 			"suppress": ["smithy"],
-			"curated": true
+			"curated": true,
+			"ceiling_hall": "h52",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Ventilation shafts rise over the ironworks, with space for carts and the furnace."
 		},
 		"mume:3540722": {
-			"hand": [{"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"Carts are wheeled up to the entrance, where they deposit their ore in large bins\""}, {"prop": "ore_bin", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"they deposit their ore in large bins\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the ironworks"}, {"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an ore cart at the entrance (\"Carts are wheeled up to the entrance\")"}],
-			"curated": true
+			"hand": [
+				{"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"Carts are wheeled up to the entrance, where they deposit their ore in large bins\""},
+				{"prop": "ore_bin", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"they deposit their ore in large bins\""},
+				{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the ironworks"},
+				{"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an ore cart at the entrance (\"Carts are wheeled up to the entrance\")"}
+			],
+			"curated": true,
+			"ceiling_hall": "h52",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Ventilation shafts rise over the ironworks, with space for carts and the furnace."
 		},
 		"mm:13": {
-			"hand": [{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A few Dwarves sit over cluttered workbenches, adding to the stocks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 3.5], "facing": 90}, {"prop": "toy_shelf", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"This room is filled with a wide variety of toys\""}],
-			"curated": true
+			"hand": [
+				{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A few Dwarves sit over cluttered workbenches, adding to the stocks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 3.5], "facing": 90},
+				{"prop": "toy_shelf", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"This room is filled with a wide variety of toys\""},
+				{"prop": "chest:dwarven", "at": [4.75, -4.4], "facing": 315, "evidence": "by hand, FEAT.844: Toymaker’s stock beside the shelf, clear of the workbench."}
+			],
+			"curated": true,
+			"suppress": ["chest"]
 		},
 		"mm:12": {
-			"hand": [{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"There is a variety of materials spread about the workbenches\""}, {"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"leather and cotton seem to predominate\""}, {"prop": "shelf:boots", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"a master cobbler and several journeymen produce most of the footwear for the city\""}],
+			"hand": [
+				{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"There is a variety of materials spread about the workbenches\""},
+				{"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"leather and cotton seem to predominate\""},
+				{"prop": "shelf:boots", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"a master cobbler and several journeymen produce most of the footwear for the city\""},
+				{"prop": "chair:dwarven", "at": [-4.3, 4.6], "facing": 90, "evidence": "by hand, FEAT.844: A low seat for the cobbler at work beside the boot shelves."}
+			],
 			"curated": true
 		},
 		"mume:10055788": {
-			"hand": [{"prop": "cart", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"a cart is pulled, stacked high with cloths and thread in a thousand colours\""}, {"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"cloths and thread in a thousand colours\""}, {"prop": "weapon_rack:axes", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"a wide variety of axes hang upon the walls\""}, {"prop": "cart:iron", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"behind that comes a mule loaded with pig iron\""}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the stolid hall"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the mountains toward the King's court"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the stolid hall"},
+				{"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a banner of the mountains toward the King's court"},
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "cart", "at": [-3.75, 3.15], "facing": 90, "evidence": "by hand, FEAT.844: Textiles in transit along one side of the crafts street."},
+				{"prop": "cloth_bolts", "at": [-5.9, 3.15], "facing": 90, "evidence": "by hand, FEAT.844: Cloths and thread beside the carrier’s cart."},
+				{"prop": "cart:iron", "at": [4.0, 3.15], "facing": 90, "evidence": "by hand, FEAT.844: Pig iron follows the cloths, with both loads clear of the main aisle."}
+			],
+			"curated": true,
+			"ceiling_hall": "h5",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The stone pattern runs the length of the level crafts street. Room 1 below the upper mouth keeps its storey clearance. | FEAT.844 (Blue Mountains study, 2026-12-23): The axes start in the neighbouring display hall to the east. Keep only the textile and iron loads here.",
+			"suppress": ["column", "cart", "weapon_rack"]
 		},
 		"mume:6331292": {
-			"hand": [{"prop": "rope", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A coil of rope is lying here\""}, {"prop": "pot", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A dented pail has been carelessly left here\""}, {"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern in the store room"}, {"prop": "ore_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a bin of the miners' ore buckets"}, {"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: tool crates"}],
-			"curated": true
+			"hand": [
+				{"prop": "rope", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A coil of rope is lying here\""},
+				{"prop": "pot", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A dented pail has been carelessly left here\""},
+				{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern in the store room"},
+				{"prop": "ore_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a bin of the miners' ore buckets"},
+				{"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: tool crates"},
+				{"prop": "tool_rack@west", "evidence": "by hand, FEAT.844: Picks and mining tools of all sizes adorn the walls."},
+				{"prop": "tool_rack@east", "evidence": "by hand, FEAT.844: Picks and mining tools of all sizes adorn the walls."}
+			],
+			"curated": true,
+			"suppress": ["tool_rack"]
 		},
 		"mume:5416544": {
-			"hand": [{"prop": "lamp", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"small cones of light dwindling off into the distance\""}, {"prop": "crate", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): goods of the \"bustling activity\""}, {"prop": "barrel", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): goods of the \"bustling activity\""}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"small cones of light dwindling off into the distance\" as torch brackets"}],
-			"curated": true
+			"hand": [
+				{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"small cones of light dwindling off into the distance\" as torch brackets"},
+				{"prop": "column", "at": [-4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [-4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [4.0, -5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "column", "at": [4.0, 5.4], "facing": 0, "evidence": "by hand, FEAT.844: The ornamental columns and carved bays of Kizdin Crafts extend east to the start of the axe display."},
+				{"prop": "lamp:dwarven", "at": [-4.0, -3.6], "facing": 0, "evidence": "by hand, FEAT.844: Small cones of light dwindle along the street."},
+				{"prop": "lamp:dwarven", "at": [4.0, -3.6], "facing": 0, "evidence": "by hand, FEAT.844: Small cones of light dwindle along the street."},
+				{"prop": "lamp:dwarven", "at": [-4.0, 3.6], "facing": 0, "evidence": "by hand, FEAT.844: Small cones of light dwindle along the street."},
+				{"prop": "lamp:dwarven", "at": [4.0, 3.6], "facing": 0, "evidence": "by hand, FEAT.844: Small cones of light dwindle along the street."}
+			],
+			"curated": true,
+			"ceiling_hall": "h5",
+			"ceiling_rise": 2.4,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The stone pattern runs the length of the level crafts street. Room 1 below the upper mouth keeps its storey clearance.",
+			"suppress": ["column"]
 		},
 		"mume:13574611": {
 			"hand": [{"prop": "drafting_desk", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"filled with orderly desks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 4.5], "facing": 0}, {"prop": "drafting_desk", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"filled with orderly desks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, -4.5], "facing": 0}, {"prop": "scroll_rack", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"more paper than tools\""}, {"prop": "lectern", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): the plans of the works, \"All the tunnelling and digging and carving is overseen from this room\""}, {"prop": "lamp", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"The light is bright and diffuse\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the desks (\"The light is bright and diffuse\")"}],
 			"curated": true
 		},
 		"mm:6": {
-			"hand": [{"prop": "hide_frame:dwarven", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"a few Dwarves pounding various oils into fresh hides\""}, {"prop": "vat:tanning@north", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"In the back are vats of soaking hides ... a series of tanning vats\" (the tanning look over the derived vat) (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
-			"suppress": ["vat"],
+			"hand": [
+				{"prop": "hide_frame:dwarven", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"a few Dwarves pounding various oils into fresh hides\""},
+				{"prop": "vat:tanning@north", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"In the back are vats of soaking hides ... a series of tanning vats\" (the tanning look over the derived vat) (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"},
+				{"prop": "workbench", "at": [-4.0, -3.85], "facing": 180, "evidence": "by hand, FEAT.844: Leather cutting bench in front of the tanning vats."},
+				{"prop": "workbench", "at": [4.0, -3.85], "facing": 180, "evidence": "by hand, FEAT.844: Sewing bench across the front, leaving the door clear."}
+			],
+			"suppress": ["vat", "table"],
 			"curated": true
 		},
 		"mm:4": {
@@ -2067,7 +2619,14 @@
 			"curated": true
 		},
 		"mm:3": {
-			"hand": [{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"First the wool is sifted through and all rocks and twigs removed\""}, {"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"spun into long strands of yarn, spindles of which are brought to the back of the room\""}, {"prop": "spinning_wheel", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"the shaggy clumps are loaded onto the distaff, and spun into long strands of yarn\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [-3, -1.5], "facing": 160}, {"prop": "spinning_wheel", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"the shaggy clumps are loaded onto the distaff, and spun into long strands of yarn\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [3, -1.5], "facing": 200}, {"prop": "wool_bales", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"Bales of wool are brought here from the upper levels\""}],
+			"hand": [
+				{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"First the wool is sifted through and all rocks and twigs removed\""},
+				{"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"spun into long strands of yarn, spindles of which are brought to the back of the room\""},
+				{"prop": "spinning_wheel", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"the shaggy clumps are loaded onto the distaff, and spun into long strands of yarn\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [-3, -1.5], "facing": 160},
+				{"prop": "spinning_wheel", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"the shaggy clumps are loaded onto the distaff, and spun into long strands of yarn\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [3, -1.5], "facing": 200},
+				{"prop": "wool_bales", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"Bales of wool are brought here from the upper levels\""},
+				{"prop": "bench:dwarven", "at": [-5.4, -3.85], "facing": 90, "evidence": "by hand, FEAT.844: Seat along the side of the wool sorting area."}
+			],
 			"curated": true
 		},
 		"mume:2852457": {
