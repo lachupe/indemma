@@ -17,7 +17,7 @@ from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 
 OUT = sys.argv[1]
-WORLD = os.path.join("data", "world")
+WORLD = os.environ.get("DRY_WORLD") or os.path.join("data", "world")
 if not os.path.exists(os.path.join(WORLD, "sides.json")):
     planned = os.path.join(OUT, "world")
     os.makedirs(planned, exist_ok=True)
