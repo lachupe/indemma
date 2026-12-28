@@ -64,6 +64,15 @@ class Wraps(unittest.TestCase):
                 self.assertGreater(np.abs(one - two).max(), 0.05)
 
 
+class ReadsFromAfar(unittest.TestCase):
+    def test_a_strewn_floor_keeps_light_and_dark_when_seen_small(self):
+        spec = floor_tiles.MATERIALS["rushes"]
+        look = floor_tiles.render(spec["draw"], spec["period"], 512)[..., :3] * np.array(spec["base"])
+        light = look @ np.array([0.3, 0.6, 0.1])
+        halves = light.reshape(32, 16, 32, 16).mean((1, 3))
+        self.assertGreaterEqual(float(halves.std() / halves.mean()), 0.06)
+
+
 class Glsl(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

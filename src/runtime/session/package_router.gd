@@ -11,8 +11,8 @@ extends RefCounted
 # the link's emission, and in registration order. A package handler holds one place in the order, the place of its
 # first registration, whichever packages it adds later; for one package the handlers that read it are called in that
 # order, the handlers of every package (on_every()) among them in theirs. The link's signals themselves keep their
-# order: MumeLink.dispatch() emits package_received first, so a package's handlers run before, say, the session
-# state's, and after the link has noted nothing of the package, as before.
+# order: MumeLink.dispatch() notes the role of a session state, then emits package_received, so a package's handlers run before the
+# session state's and read the current role.
 #
 # A handler stays registered until off() takes it out or its object is freed, as a signal connection does: a freed
 # handler is skipped and dropped. What a handler registers while a package is being delivered is called from the
@@ -60,6 +60,8 @@ func subscribe(link: Object) -> void:
 		&"protocol_error": _error,
 		&"channel_text": _channel_text,
 		&"rooms_known": _rooms_known,
+		&"delivery_began": _delivery_began,
+		&"delivery_ended": _delivery_ended,
 	}
 	for name: StringName in relays:
 		if link.has_signal(name):
@@ -176,6 +178,10 @@ func on_channel_text(handler: Callable) -> void:
 func on_rooms_known(handler: Callable) -> void:
 	_listen(&"rooms_known", handler)
 
+func on_delivery(began: Callable, ended: Callable) -> void:
+	_listen(&"delivery_began", began)
+	_listen(&"delivery_ended", ended)
+
 func _listen(event: StringName, handler: Callable) -> void:
 	if not _events.has(event):
 		_events[event] = []
@@ -221,3 +227,9 @@ func _channel_text(payload: Dictionary) -> void:
 
 func _rooms_known(package: String, payload: Variant) -> void:
 	_relay(&"rooms_known", [package, payload])
+
+func _delivery_began() -> void:
+	_relay(&"delivery_began", [])
+
+func _delivery_ended() -> void:
+	_relay(&"delivery_ended", [])

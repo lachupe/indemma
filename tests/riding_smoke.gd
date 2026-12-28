@@ -26,6 +26,7 @@ func run() -> void:
 	await crowd_checks()
 	await own_mount_checks()
 	await mume_words_checks()
+	await pillion_checks()
 	await map_checks()
 	print("riding smoke OK")
 	end_test(1 if failed else 0)
@@ -247,6 +248,98 @@ func mume_words_checks() -> void:
 	link.receive('Room.Chars.Update {"desc":"A hungry warg is standing here.","id":21.0}')
 	link.receive('Room.Chars.Update {"desc":"*an Orc* is standing here.","id":20.0}')
 	check(orc.saddle.mount == null and occupants.has_place(20), "getting off, the orc takes a place on the floor")
+	actor.queue_free()
+	occupants.queue_free()
+	chars.free()
+	link.free()
+	await process_frame
+
+static func behind(back: EntityView, front: EntityView, mount: EntityView) -> float:
+	return (front.global_position - back.global_position).dot(mount.global_basis.z.normalized())
+
+func pillion_checks() -> void:
+	var link := MumeLink.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	var actor := EntityView.new()
+	root.add_child(actor)
+	actor.configure(Color.WHITE, "")
+	actor.snap(Vector3(0, 0, 3))
+	occupants.player = actor
+	occupants.set_anchor(Vector3.ZERO)
+	occupants.set_viewer(Vector3(0, 0, 3), Vector3(0, 0, -1), true, Rect2(-8, -8, 16, 16))
+	link.receive('Room.Chars.Set [{"desc":"Gandalf is here riding a horse of the Rohirrim.","driving":2.0,"flags":[],' +
+		'"id":1.0,"labels":[],"name":"Gandalf","position":"standing","type":"npc"},{"desc":"A horse of the Rohirrim is ' +
+		'standing here, ridden by Gandalf.","flags":[],"id":2.0,"labels":[],"name":"horse of the Rohirrim",' +
+		'"position":"standing","type":"npc"}]')
+	await process_frame
+	await process_frame
+	var horse: EntityView = occupants.views[2]
+	var driver: EntityView = occupants.views[1]
+	check(driver.saddle.mount == horse and seated(driver, horse) and actor.saddle.mount == null, "Gandalf rides, the player stands")
+	link.receive('Room.Chars.Update {"desc":"A horse of the Rohirrim is standing here, ridden by Gandalf and you.","id":2.0}')
+	await process_frame
+	await process_frame
+	check(chars.own_mount() == 2 and chars.mount_of(1) == 2 and chars.seat_of(1) == 0 and chars.seat_of(RoomChars.PLAYER) == 1,
+		"both ride the horse, Gandalf in front: %s" % str(chars.mount_pairs()))
+	check(actor.saddle.mount == horse and actor.target() == "ride" and driver.saddle.mount == horse, "both figures sit it")
+	check(seated(driver, horse) and behind(actor, driver, horse) > 0.2 and absf(actor.global_position.y - driver.global_position.y) < 0.2,
+		"the player behind Gandalf on its back: %.2f" % behind(actor, driver, horse))
+	check(not occupants.has_place(1) and not occupants.has_place(2), "neither stands in the crowd")
+
+	actor.move_to(Vector3(0, 0, -13), MovementTiming.STEP_SECONDS)
+	link.receive('Room.Chars.Set [{"desc":"Gandalf is here riding a horse of the Rohirrim.","driving":2.0,"flags":[],' +
+		'"id":1.0,"labels":[],"name":"Gandalf","position":"standing","type":"npc"},{"desc":"A horse of the Rohirrim is ' +
+		'standing here, ridden by Gandalf and you.","flags":[],"id":2.0,"labels":[],"name":"horse of the Rohirrim",' +
+		'"position":"standing","type":"npc"}]')
+	check(occupants.views.get(2) == horse, "the next room keeps the horse under the player")
+	await wait_for(horse)
+	driver = occupants.views[1]
+	check(driver.saddle.mount == horse and seated(driver, horse) and actor.saddle.mount == horse
+		and behind(actor, driver, horse) > 0.2, "and both ride on: %.2f" % behind(actor, driver, horse))
+
+	link.receive('Room.Chars.Update {"desc":"A horse of the Rohirrim is standing here, ridden by Gandalf.","id":2.0}')
+	await process_frame
+	check(actor.saddle.mount == null and actor.saddle.seat == 0 and driver.saddle.mount == horse,
+		"dismounting leaves Gandalf in the saddle")
+	check(occupants.has_place(2), "and the horse joins the crowd")
+
+	link.receive('Room.Chars.Update {"desc":"A horse of the Rohirrim is standing here, ridden by you and Gandalf.","id":2.0}')
+	link.receive('Room.Chars.Update {"desc":"Gandalf is here riding a horse of the Rohirrim.","driving":null,"riding":2.0,"id":1.0}')
+	await process_frame
+	await process_frame
+	check(chars.seat_of(RoomChars.PLAYER) == 0 and chars.seat_of(1) == 1 and behind(driver, actor, horse) > 0.2,
+		"driving, the player sits in front and the passenger behind: %s" % str(chars.mount_pairs()))
+
+	link.receive('Room.Chars.Remove 1.0')
+	await process_frame
+	check(actor.saddle.mount == horse and seated(actor, horse), "a passenger leaving does not take the player's horse")
+
+	link.receive('Room.Chars.Set [{"desc":"A hungry warg is standing here, ridden by *an Orc*.","flags":[],"id":30.0,' +
+		'"labels":[],"name":"warg","position":"standing","type":"npc"},{"desc":"*an Orc* is here, riding a hungry warg.",' +
+		'"driving":33.0,"flags":[],"id":31.0,"labels":[],"name":"*an Orc*","position":"standing","type":"enemy"},' +
+		'{"desc":"*an Orc* is here, riding a hungry warg.","driving":30.0,"flags":[],"id":32.0,"labels":[],' +
+		'"name":"*an Orc*","position":"standing","type":"enemy"},{"desc":"A hungry warg is standing here, ridden by *an Orc*.",' +
+		'"flags":[],"id":33.0,"labels":[],"name":"warg","position":"standing","type":"npc"}]')
+	var pairs: Dictionary[int, int] = chars.mount_pairs()
+	check(pairs.get(31, -1) == 33 and pairs.get(32, -1) == 30 and pairs.size() == 2,
+		"two orcs with ids for their wargs keep one warg each: %s" % str(pairs))
+
+	link.receive('Room.Chars.Set [{"desc":"A grey mule is standing here, ridden by you.","flags":[],"id":5.0,"labels":[],' +
+		'"name":"mule","position":"standing","type":"npc"},{"desc":"Gandalf is here riding a horse of the Rohirrim.",' +
+		'"driving":2.0,"flags":[],"id":1.0,"labels":[],"name":"Gandalf","position":"standing","type":"npc"},{"desc":' +
+		'"A horse of the Rohirrim is standing here, ridden by Gandalf.","flags":[],"id":2.0,"labels":[],' +
+		'"name":"horse of the Rohirrim","position":"standing","type":"npc"}]')
+	await process_frame
+	link.receive('Room.Chars.Update {"desc":"A horse of the Rohirrim is standing here, ridden by Gandalf and you.","id":2.0}')
+	link.receive('Room.Chars.Update {"desc":"A grey mule is standing here.","id":5.0}')
+	await process_frame
+	horse = occupants.views[2]
+	check(actor.saddle.mount == horse and actor.saddle.seat == 1 and behind(actor, occupants.views[1], horse) > 0.2,
+		"from a mule straight to behind Gandalf, still behind him: seat %d" % actor.saddle.seat)
 	actor.queue_free()
 	occupants.queue_free()
 	chars.free()

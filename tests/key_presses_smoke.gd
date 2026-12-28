@@ -279,7 +279,7 @@ func in_game() -> void:
 	check(link.sent == ["say combo"], "W+E pressed and released: the combo, once: %s" % [link.sent])
 	app.console.submit("#unbind W+E")
 	# One release each, whatever takes the keyboard away.
-	app.console.submit("#bind release:Y=say y up")
+	app.console.submit("#bind release:K=say k up")
 	await settle()
 	var cases: Dictionary = {
 		"the window loses the keyboard": func() -> void: app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT),
@@ -289,18 +289,18 @@ func in_game() -> void:
 	}
 	for what: String in cases:
 		link.sent.clear()
-		await send(down("Y"))
+		await send(down("K"))
 		var holds: Array[HeldKeys.Hold] = app.input_controller.presses.held.holds.duplicate()
-		check(holds.size() == 1, "%s: Y is held: %d" % [what, holds.size()])
+		check(holds.size() == 1, "%s: K is held: %d" % [what, holds.size()])
 		var ends: Array[bool] = []
 		if not holds.is_empty():
 			holds[0].on_end(func(hold: HeldKeys.Hold) -> void: ends.append(hold.cancelled))
 		(cases[what] as Callable).call()
 		await settle(3)
-		await send(up("Y"))
-		check(ends == [true] and app.input_controller.presses.held.is_empty(), "%s: Y's release comes once, cut off: %s" % [what, ends])
+		await send(up("K"))
+		check(ends == [true] and app.input_controller.presses.held.is_empty(), "%s: K's release comes once, cut off: %s" % [what, ends])
 		if what != "the link goes down":
-			check(link.sent.count("say y up") == 1, "%s: its release binding runs once: %s" % [what, link.sent])
+			check(link.sent.count("say k up") == 1, "%s: its release binding runs once: %s" % [what, link.sent])
 		app.commands.close_dialog()
 		app.console.input.release_focus()
 		app.get_viewport().gui_release_focus()

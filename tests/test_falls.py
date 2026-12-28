@@ -3,7 +3,7 @@
   - walk_kind(): a step into a deathtrap is a death step, never a walk, whatever its flags; side_facts.walked_sides() leaves it out
     and death_sides() names it; death_facts() makes the side a sheer drop as deep as the deathtrap's words' class (FIX.493);
   - fall_groups(): fall cells touching at a side or a corner are one chasm; `above` the rooms stepping into it, `below` the rooms
-    beside it, not stepping in, whose names share a word with it; its depth by its words;
+    beside it, not stepping in, whose names share a word with it and do not place them above it; its depth by its words;
   - fall_edges() and story_begin(fall_cells=...): every room stepping in stands the depth over the floor below, an inequality;
   (a fall in a canyon is its body's cell, bake/planes/canyon_planes.py; a fall in none is no body: tests/test_canyon_body.py).
 
@@ -105,6 +105,11 @@ class Falls(unittest.TestCase):
         self.assertEqual((g["kind"], g["depth"]), ("drop", falls.DROP_DEPTH["drop"]))
         cliff = dict(canyon(), **{"10": room(0, 1, "At the Bottom of the Cliff", desc="you fall")})
         self.assertEqual(falls.fall_groups(cliff, ["10"])[0]["kind"], "cliff")
+
+    def test_a_room_named_above_the_chasm_is_not_its_floor(self):
+        rooms = canyon()
+        rooms["12"] = room(2, 1, "Spur above the Canyon")
+        self.assertEqual(falls.fall_groups(rooms, ["10", "11"])[0]["below"], ["20"])
 
     def test_the_story_stands_the_trail_over_the_floor(self):
         rooms = canyon()

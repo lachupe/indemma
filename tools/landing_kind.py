@@ -103,7 +103,8 @@ def decide(rows: list[tuple[str, bool]], needs_bake: str = "", bake_kind=None,
     code = [path for path, link in rows if not is_text(path, link)]
     alone = [path for path in paths if is_landing_tool(path)]
     pipeline = [path for path in paths if path in PIPELINE or path in rule_files]
-    baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
+    from bake import needs
+    baked = [path for path in code if needs.path_asks_for_bake(path) and (bake_kind(path) in ("bake", "godot") or path.startswith("bake/"))]
     if pipeline:
         kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
     elif needs_bake or baked:

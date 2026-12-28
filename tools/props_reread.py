@@ -18,7 +18,8 @@ into data/props/readings_rr7.jsonl.gz. The props bake reads its `amount` (tools/
       the amount reread (FEAT.126 amounts, prompt rr-7-amount: the run folder's system.md, built by
       storage/feat126-2026-10-31/amounts/mkamount.py): writes each answered item's `amount` into the layer in place
 
-Layer line: {"key": ..., "reader": {"model", "prompt": "rr-7", "date"}, "items": {"<id>": {"kind", "material", "make",
+Layer line: {"key": ..., "reader": {"model", "prompt": "rr-7", "date"}, "items": {"<id>": {"asked": [kind, quote] of the
+reading item the answer is about (bake/props/reread_match.py matches it by those, never by the id alone), "kind", "material", "make",
 "size", "state", "n", "place", "fixed", "verdict", "note", and "amount" (one|few|many|covers) where the amount reread
 answered an item with n 0}}}; the rows reread adds "rows": {"model", "prompt": "rr-7", "date"} to "reader" of a room
 it added items to; the amount reread adds "amount": {"model", "prompt": "rr-7-amount", "date"} to "reader". Item ids: pN (the reading's props[N]), fN (features[N]),
@@ -35,6 +36,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared.keys import room_key
 from bake.shared.paths import ROOT  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
+from bake.inputs.room_reading import READINGS, stored_readings  # noqa: E402
+from bake.props.reread_match import asked_of  # noqa: E402
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
 OUT = os.path.join(ROOT, 'data', 'props', 'readings_rr7.jsonl.gz')
 
@@ -133,7 +136,14 @@ def answers(runs, wanted):
     return got, bad_lines
 
 
-def add(runs, scope, model, date, path=OUT, missing_path=None):
+def items_of(key, have, readings):
+    """The layer items of the room `key`'s answers `have`, each with `asked`, what it was asked about ([kind, quote] of the
+    item of `readings[key]`); an answer whose item the reading does not hold is left out, the bake could apply it to nothing."""
+    asked = asked_of(readings.get(key, {}))
+    return {i: dict(item_dict(a), asked=asked[i]) for i, a in have.items() if i in asked}
+
+
+def add(runs, scope, model, date, path=OUT, missing_path=None, readings=None):
     """Adds the runs' answers to the layer at `path` in place (the rows reread, 2026-11-01: feature rows the bake drew
     that rr-7's scope left out). An item the layer already answers keeps its answer; a room that had a record gains the
     reader stamp's `rows` ({model, prompt rr-7, date}); a room with none gets a record of its own. Returns a report."""
@@ -141,6 +151,7 @@ def add(runs, scope, model, date, path=OUT, missing_path=None):
     got, bad_lines = answers(runs, wanted)
     rep = collections.Counter(bad_lines=bad_lines)
     stamp = {'model': model, 'prompt': 'rr-7', 'date': date}
+    readings = stored_readings([READINGS]) if readings is None else readings
     lines = {}
     if os.path.exists(path):
         with gzip.open(path, 'rt', encoding='utf-8') as f:
@@ -157,13 +168,13 @@ def add(runs, scope, model, date, path=OUT, missing_path=None):
             continue
         d = lines.get(key)
         if d is None:
-            lines[key] = {'key': key, 'reader': dict(stamp), 'items': {i: item_dict(a) for i, a in have.items()}}
+            lines[key] = {'key': key, 'reader': dict(stamp), 'items': items_of(key, have, readings)}
             rep['rooms_new'] += 1
         else:
             new = {i: a for i, a in have.items() if i not in d['items']}
             if not new:
                 continue
-            d['items'].update({i: item_dict(a) for i, a in new.items()})
+            d['items'].update(items_of(key, new, readings))
             d['reader']['rows'] = dict(stamp)
             rep['rooms_added_to'] += 1
         rep['items'] += len(have)
@@ -177,12 +188,13 @@ def add(runs, scope, model, date, path=OUT, missing_path=None):
     return dict(rep)
 
 
-def merge(runs, scope, model, date, out_path=OUT, missing_path=None):
+def merge(runs, scope, model, date, out_path=OUT, missing_path=None, readings=None):
     """Writes the layer from the runs (a later run's valid room answer replaces an earlier one's invalid or missing one).
     Returns a report dict."""
     wanted = scope['room_items']
     got, bad_lines = answers(runs, wanted)
     rep = collections.Counter(bad_lines=bad_lines)
+    readings = stored_readings([READINGS]) if readings is None else readings
     missing = []
     lines = []
     for key in sorted(wanted):
@@ -195,7 +207,7 @@ def merge(runs, scope, model, date, out_path=OUT, missing_path=None):
         rep['items'] += len(have)
         if have:
             lines.append({'key': key, 'reader': {'model': model, 'prompt': 'rr-7', 'date': date},
-                          'items': {i: item_dict(have[i]) for i in ids if i in have}})
+                          'items': items_of(key, {i: have[i] for i in ids if i in have}, readings)})
     rep['rooms'] = len(lines)
     rep['rooms_incomplete'] = len(missing)
     with gzip_writer(out_path, 'wt') as f:
@@ -219,6 +231,8 @@ def check(path=OUT):
                     out.append((d['key'], i, 'item id'))
                 for p in problems([item.get(k) for k in FIELDS], vocab):
                     out.append((d['key'], i, p))
+                if not item.get('asked'):
+                    out.append((d['key'], i, 'no asked'))
                 if 'amount' in item and (item['amount'] not in AMOUNTS or item.get('n') != 0):
                     out.append((d['key'], i, 'amount %r with n %r' % (item['amount'], item.get('n'))))
     return out

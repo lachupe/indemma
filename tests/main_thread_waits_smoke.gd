@@ -5,8 +5,8 @@ const MONITOR = preload("res://src/runtime/core/gpu_telemetry.gd")
 const LINK_QUALITY: String = "res://src/runtime/session/link_quality.gd"
 const LAUNCHER_ONLY: String = "the game starts no process and opens no folder or file (ADR 0546): only the launcher, a small process of its own"
 const RULES: Array[Dictionary] = [
-	{"call": "StreamPeerTCP.new(", "only": ["res://src/runtime/session/tcp_dialer.gd", LINK_QUALITY],
-		"why": "StreamPeerTCP.connect_to_host looks a host name up on the main thread: TcpDialer looks it up on the resolver's thread (LinkQuality dials on a worker)"},
+	{"call": "StreamPeerTCP.new(", "only": ["res://src/runtime/session/tcp_dialer.gd", "res://src/runtime/core/https_dialer.gd", LINK_QUALITY],
+		"why": "StreamPeerTCP.connect_to_host looks a host name up on the main thread: TcpDialer looks it up on the resolver's thread, HttpsDialer refuses anything but an address (LinkQuality dials on a worker)"},
 	{"call": "resolve_hostname(", "only": [LINK_QUALITY], "why": "a lookup that waits: only on a worker (LinkQuality), else IP.resolve_hostname_queue_item (TcpDialer)"},
 	{"call": "execute_with_pipe(", "only": ["res://src/runtime/core/gpu_telemetry.gd"], "why": "forks the whole game, every call: the audio underruns and the frame stalls (PERF.63, FIX.1010)"},
 	{"call": "OS.execute(", "only": ["res://src/runtime/launcher/launcher_installer.gd"],

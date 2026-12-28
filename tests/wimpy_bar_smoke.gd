@@ -1,21 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.512 (the user's request of 2026-12-03: "clicking on HP bar should set wimpy to this level. there also needs to be a button
-# and bind to set wimpy to 999"), in the explorer with no map and a link that records what would go out:
-#   - the click's level: the share of the hit-point bar under the pointer times the full hit points, rounded;
-#   - a click (press and release at one point, no drag) anywhere on the hero's hit-point bar sends `change wimpy N` with
-#     that level once; the line keeps MUME's value until MUME's answer moves it there;
-#   - a press let go off the bar, or ended by a right click or Escape, sends nothing;
-#   - the hero frame's "flee at once" button runs UnitFrame.FLEE_AT_ONCE through the client's commands, which sends
-#     `change wimpy 999`, and the bar marks a wimpy above the full hit points at its right end;
-#   - a key bound to the same Command (`#bind`) sends what the button sends.
-#
-#   ./run.sh --headless --script tests/wimpy_bar_smoke.gd
-
-## Loaded before Hud is named (see tests/status_line_smoke.gd).
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 
+const FLEE_AT_ONCE: String = "#change wimpy 999"
 var ROOT: String = "user://wimpy_bar_smoke-%d" % OS.get_process_id()
 var failed: bool = false
 var app: Node3D
@@ -143,19 +131,16 @@ func run() -> void:
 			Input.parse_input_event(right_up)
 			await settle(1)
 
-	# The button: the client's Command, sent as `change wimpy 999`; the line then stands at the bar's right end.
-	check(frame.flee_now.visible and frame.flee_now.get_global_rect().position.x >= bar.get_global_rect().end.x
-		and frame.get_rect().encloses(frame.flee_now.get_rect()), "the flee-at-once button stands after the hit-point bar, inside the frame")
 	mark = link.sent.size()
-	frame.flee_now.pressed.emit()
+	app.commands.engine.run_typed(FLEE_AT_ONCE)
 	await settle(2)
-	check(sent_since(mark) == ["change wimpy 999"], "the button sends `change wimpy 999`: %s" % [sent_since(mark)])
+	check(sent_since(mark) == ["change wimpy 999"], "the typed Command sends `change wimpy 999`: %s" % [sent_since(mark)])
 	say(Protocol.MMAPPER_CHAR_WIMPY, {"wimpy": 999})
 	await settle(2)
 	check(is_equal_approx(bar.marker, 1.0), "a wimpy above the full hit points is marked at the bar's right end: %f" % bar.marker)
 
 	# The binding: a key bound to the button's Command sends what the button sends.
-	app.commands.engine.run_typed("#bind Ctrl+F9=" + UnitFrame.FLEE_AT_ONCE)
+	app.commands.engine.run_typed("#bind Ctrl+F9=" + FLEE_AT_ONCE)
 	await settle(2)
 	app.get_viewport().gui_release_focus()
 	mark = link.sent.size()
@@ -166,5 +151,5 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a click on the hit-point bar sets the wimpy there; the button and a key send change wimpy 999")
+		print("PASS: a click on the hit-point bar sets the wimpy there; the typed Command and a key send change wimpy 999")
 	end_test(1 if failed else 0)

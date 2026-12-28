@@ -36,6 +36,7 @@ class Handover(unittest.TestCase):
         (self.repo / "tools/pick_tests.py").write_text("def rule_code_files(root):\n    return set()\n")
         (self.repo / "bake/bake_inputs.py").write_text("def trigger_paths():\n    return {'data/world/'}\n\n\ndef godot_reach():\n    return set()\n\n\n"
                                                       "def kind_of_path(path, triggers, reach):\n    return 'bake' if path.startswith('data/world/') else 'not'\n")
+        (self.repo / "bake/needs.py").write_text("def path_asks_for_bake(path):\n    return True\n")
         (self.repo / "tools/store.sh").write_text("#!/bin/sh\nexit ${STORE_CODE:-0}\n")
         (self.repo / "tools/store.sh").chmod(0o755)
         self.git("init", "-q", "-b", "main")

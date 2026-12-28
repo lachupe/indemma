@@ -40,7 +40,7 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
 const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
-const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where"]
+const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
 const DOOR_LOOK_ROCKDOOR: String = "rockdoor"
@@ -124,6 +124,7 @@ const FIELDS: Dictionary = {
 	"mist": "mist",
 	"lamp": "lamp",
 	"waterfront": "waterfront",
+	"stands_on": "stands_on",
 	"particles": "reading_kind",
 	"ground_cover": "reading_kind",
 	"materials": "materials",
@@ -728,6 +729,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not part in ["kind", "deck", "water_sides", "ruined", "evidence", "hull"]:
 					return false
 			return value.get("evidence", "") is String
+		"stands_on":
+			if not value is Dictionary or not value.get("on") in ["building", "tree", "ship"]:
+				return false
+			for part: Variant in value:
+				if not part in ["on", "evidence"]:
+					return false
+			return value.get("evidence", "") is String
 		"reading_kind":
 			if not value is Dictionary or not value.get("kind") is String or (value["kind"] as String).is_empty():
 				return false
@@ -1108,6 +1116,8 @@ static func valid_prop(entry: Variant) -> bool:
 		return false
 	if placed.has("where") and not placed["where"] is String:
 		return false
+	if placed.has("amount") and not placed["amount"] in AMOUNT_WORDS:
+		return false
 	return valid_placement(placed, PLACED_KEYS)
 
 static func hand_error(value: Variant) -> String:
@@ -1173,8 +1183,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 				return "`along` is 0..1"
 			if not finite_number(line["off"]) or float(line["off"]) < 0.0 or float(line["off"]) > ROOM_HALF * 2.0:
 				return "`off` is metres into the room, 0..%.0f" % (ROOM_HALF * 2.0)
-			if not finite_number(line["up"]) or float(line["up"]) < 0.0 or float(line["up"]) > EXACT_HAND_TALLEST:
-				return "`up` is metres over the floor"
+			if not finite_number(line["up"]) or float(line["up"]) < -float(line["height"]) or float(line["up"]) > EXACT_HAND_TALLEST:
+				return "`up` is metres over the floor, or under it by the item's height at the most"
 		_:
 			var at: Variant = line["at"]
 			if not at is Array or (at as Array).size() != 2:
@@ -1188,7 +1198,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
 	"size", "state", "also", "amount", "on", "faded", "few"]
-const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
+const AMOUNT_WORDS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
 static func valid_baked(entry: Variant) -> bool:
 	if not entry is Dictionary:
@@ -1201,7 +1211,7 @@ static func valid_baked(entry: Variant) -> bool:
 			return false
 	if baked.has("origin") and not baked["origin"] in ORIGINS:
 		return false
-	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
+	if baked.has("amount") and not str(baked["amount"]) in AMOUNT_WORDS:
 		return false
 	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
 		return false

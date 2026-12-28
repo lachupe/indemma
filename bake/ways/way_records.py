@@ -583,7 +583,7 @@ def hang_nothing_behind(rows, answers, seen):
             if face.get("seat") == SEAT_LINE or face.get("secret") or face.get("leafless") or leaf.get("hung") or leaf.get("kind", "none") in ("none", ""):
                 continue
             face.update(seat=SEAT_BEHIND, leafless=True)
-            row["faces"][f]["follows"] = {"room": face["room"], "dir": face["dir"]}
+            row["faces"][f]["follows"] = {k: face[k] for k in ("room", "dir", "stands") if k in face}
 
 
 def seat_faces(row, ans):

@@ -28,6 +28,8 @@ func run() -> void:
 	window.bind(view)
 	window.frames_shown = func() -> bool: return shown_flag[0]
 	window.set_frames_shown = func(on: bool) -> void: shown_flag[0] = on
+	var put_back: Array[int] = [0]
+	window.put_cards_back = func() -> void: put_back[0] += 1
 	var list: Array = [{"id": 1, "name": "Tester", "type": "you"}]
 	var names: PackedStringArray = ["Gandalf", "Sam", "Merry", "Pippin", "Gimli", "Legolas"]
 	for index: int in names.size():
@@ -78,7 +80,7 @@ func run() -> void:
 	var reset: Button = window.controls["reset"]
 	reset.pressed.emit()
 	await settle()
-	check(view.settings() == GroupView.clean({}), "Reset gives the shipped settings back")
+	check(view.settings() == GroupView.clean({}) and put_back[0] == 1, "Reset gives the shipped settings back and the cards their own place")
 	window.close()
 	check(not window.visible, "and it closes")
 	numeric_label_member_through_link(window, state)
@@ -94,9 +96,11 @@ func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -
 	var lines: Array[String] = []
 	state.event.connect(func(text: String, _kind: String) -> void: lines.append(text))
 	state.listen(link)
-	link.receive(Protocol.GROUP_SET + ' [{"bashed":false,"blind":false,"hungry":false,"id":1,"poison":false,"sanctuary":false,"slept":false,"snared":false,"thirsty":false,"type":"you","waiting":false,"wound":false}]')
+	link.receive(Protocol.GROUP_SET + ' [{"bashed":false,"blind":false,"hungry":false,"id":1,"poison":false,'
+		+ '"sanctuary":false,"slept":false,"snared":false,"thirsty":false,"type":"you","waiting":false,"wound":false}]')
 	check(lines == ["The group: you"], "MUME names no name for the player's own entry, and the Group tab says you: %s" % [lines])
-	link.receive(Protocol.GROUP_ADD + ' {"id": 42, "name": "Gandalf", "label": 1, "type": "ally", "hp": 180, "maxhp": 220, "hp-string": "hurt", "mana": 90, "maxmana": 100, "mp": 120, "maxmp": 140, "mapid": 117080, "room": "Lodging Foyer"}')
+	link.receive(Protocol.GROUP_ADD + ' {"id": 42, "name": "Gandalf", "label": 1, "type": "ally", "hp": 180, "maxhp": 220, "hp-string": "hurt",'
+		+ ' "mana": 90, "maxmana": 100, "mp": 120, "maxmp": 140, "mapid": 117080, "room": "Lodging Foyer"}')
 	link.receive(Protocol.GROUP_UPDATE + ' {"id": 42, "position": "standing", "mapid": 117080}')
 	link.receive(Protocol.GROUP_UPDATE + ' {"id":42,"waiting":true}')
 	link.receive(Protocol.GROUP_UPDATE + ' {"id":42,"mana":136,"mana-string":"burning","waiting":false}')

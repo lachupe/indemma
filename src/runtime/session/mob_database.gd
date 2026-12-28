@@ -329,8 +329,6 @@ func finish_writing() -> void:
 	_writer = null
 	finish_save(result, true)
 
-## Takes in how writing a save went. `background` says it was written on its own thread, and the database was
-## already marked clean when it began.
 func finish_save(result: Dictionary, background: bool) -> Error:
 	var written: Error = result["error"]
 	if not str(result["problem"]).is_empty():
@@ -340,15 +338,15 @@ func finish_save(result: Dictionary, background: bool) -> Error:
 		error = "Could not write %s" % str(result["path"])
 	if written != OK:
 		if background:
-			# Tried again on the next frame, as a save written in place is.
 			dirty = true
 			saver.touch_now()
 		return written
 	IoQueue.log_line("MobDatabase: wrote %d own entries to %s" % [own_entries.size(), ProjectSettings.globalize_path(str(result["path"]))])
 	flush_notes()
 	pruned.clear()
-	take_in_own(result["news"])
-	reindex()
+	var news: Dictionary = result["news"]
+	take_in_own(news)
+	index_own(news)
 	if not background:
 		dirty = false
 		saver.clear()
@@ -451,6 +449,14 @@ func reindex() -> void:
 			add_alias(key_of(str(shown)), name)
 	for key: String in mobs:
 		index_seen(key)
+
+func index_own(stored: Dictionary) -> void:
+	for key: Variant in stored:
+		var name: String = str(key)
+		if not mobs.has(name):
+			reindex()
+			return
+		index_seen(name)
 
 func add_alias(alias: String, key: String) -> void:
 	if not alias.is_empty() and not _index.has(alias):

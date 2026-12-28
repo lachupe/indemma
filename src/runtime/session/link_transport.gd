@@ -16,8 +16,8 @@ func release() -> void:
 func is_open() -> bool:
 	return false
 
-func send(_package: String, _payload: Variant) -> void:
-	pass
+func send(_package: String, _payload: Variant) -> bool:
+	return false
 
 func use_map(_map: MapCatalogue) -> void:
 	pass

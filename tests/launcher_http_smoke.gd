@@ -120,16 +120,16 @@ class LocalServer:
 
 
 func endpoint_checks() -> void:
-	check_eq(LauncherHttpSource.split_url("http://[::1]:8080/releases"), PackedStringArray(["http", "::1", "8080", "/releases"]), "IPv6 endpoint with a port")
-	check_eq(LauncherHttpSource.split_url("https://[2001:db8::1]?v=1"), PackedStringArray(["https", "2001:db8::1", "443", "/?v=1"]), "IPv6 default port and query")
+	check_eq(HttpsDialer.split_url("http://[::1]:8080/releases"), PackedStringArray(["http", "::1", "8080", "/releases"]), "IPv6 endpoint with a port")
+	check_eq(HttpsDialer.split_url("https://[2001:db8::1]?v=1"), PackedStringArray(["https", "2001:db8::1", "443", "/?v=1"]), "IPv6 default port and query")
 	check_eq(LauncherHttpSource.redirect_target("/next", "https://[::1]:123/files"), "https://[::1]:123/next", "an IPv6 redirect retains its authority")
 	check_eq(LauncherHttpSource.redirect_target("//cdn.test/new", "https://origin.test/path"), "https://cdn.test/new", "a network path inherits HTTPS")
 	check(not LauncherHttpSource.redirect_allowed("https://origin.test/path", ""), "empty Location refused")
 	check(not LauncherHttpSource.redirect_allowed("https://origin.test/path", "http://[::1]/file"), "IPv6 cannot downgrade HTTPS")
 	for authority: String in ["host:0", "host:65536", "host:-3", "host:+80", "host:80:81", "host:", "[::1", "[::1]extra", "[]", "[bad]:443", "::1", "[::1]:0", "host:18446744073709551617"]:
-		check(LauncherHttpSource.split_url("https://" + authority + "/file").is_empty(), "invalid endpoint refused: " + authority)
+		check(HttpsDialer.split_url("https://" + authority + "/file").is_empty(), "invalid endpoint refused: " + authority)
 	for port: String in ["1", "65535"]:
-		check(not LauncherHttpSource.split_url("http://host:" + port).is_empty(), "valid port " + port)
+		check(not HttpsDialer.split_url("http://host:" + port).is_empty(), "valid port " + port)
 
 
 func run() -> void:

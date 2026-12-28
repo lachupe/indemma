@@ -99,6 +99,8 @@ def markdown(request: dict, ident: str, picture: str = "") -> str:
                 "request_id": request["request_id"], "requested_at": request["created_at"]}
     metadata["verification"] = {} if request.get("kind") == "bug" else {
         "visual": "Check every requested change in the reported room and inspect the whole room"}
+    if (request.get("remote") or {}).get("install"):
+        metadata["reporter"] = request["remote"]["install"]
     if credit_name(request.get("credit_name")):
         metadata["credit_name"] = credit_name(request["credit_name"])
     header = "---\n" + "".join(f"{k}: {task_index.encoded(v)}\n" for k, v in metadata.items()) + "---\n"

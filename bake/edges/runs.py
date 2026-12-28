@@ -144,6 +144,8 @@ def secret_on(w, rid, side, beside):
     if p.secret_door(c.rooms[rid]["exits"].get(SIDES[side], {})):
         return True
     back = SIDES[(side + 2) % 4]
+    if any(p.secret_door(c.rooms[mine]["exits"].get(direction, {})) for mine, direction in boundary.doored_flight(w, rid, beside).items()):
+        return True
     return any(other in c.rooms and p.secret_door(c.rooms[other]["exits"].get(back, {})) for other in beside)
 
 
@@ -154,7 +156,7 @@ def secret_of_another(w, rid, side, beside):
 
 
 def door_class_of(held, rid, side):
-    door = held.door_of(rid, SIDES[side])
+    door = held.door_of(rid, SIDES[side]) or held.flight_door(rid, SIDES[side])
     return "" if not door else "hidden" if str(door.get("cover", "")) else "door"
 
 

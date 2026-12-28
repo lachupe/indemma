@@ -131,29 +131,31 @@ func clock_previews() -> void:
 
 func weather_follows_vitals() -> void:
 	var weather := WeatherState.new()
+	var link := OfflineLink.new()
+	weather.listen(link)
 	check(not weather.known, "No weather before MUME reports one")
-	weather.receive("Char.Vitals", {"hp": 100, "weather": "'", "fog": "-", "light": "!"})
+	link.feed([["Char.Vitals", {"hp": 100, "weather": "'", "fog": "-", "light": "!"}]])
 	check(weather.known and weather.sky == "rain" and weather.fog == "light" and weather.light == "artificial" and weather.exposed,
 		"Char.Vitals' symbols: rain, light fog, a carried light")
-	weather.receive("Char.Vitals", {"hp": 90})
+	link.feed([["Char.Vitals", {"hp": 90}]])
 	check(weather.sky == "rain" and weather.fog == "light", "A report without the keys changes nothing")
-	weather.receive("Char.Vitals", {"weather": null})
+	link.feed([["Char.Vitals", {"weather": null}]])
 	check(not weather.exposed and weather.sky == "rain", "No sky in sight keeps the last weather seen")
-	weather.receive("Char.Vitals", {"weather": "\"", "fog": null})
+	link.feed([["Char.Vitals", {"weather": "\"", "fog": null}]])
 	check(weather.exposed and weather.sky == "storm" and weather.fog == "none" and near(weather.cloud_cover(), 1.0),
 		"Heavy rain is a storm; null fog is no fog")
-	weather.receive("Char.Vitals", {"weather": " "})
+	link.feed([["Char.Vitals", {"weather": " "}]])
 	check(weather.sky == "clear" and near(weather.cloud_cover(), 0.0), "A space is a clear sky")
-	weather.receive("Char.Vitals", {"weather": "*", "fog": "="})
+	link.feed([["Char.Vitals", {"weather": "*", "fog": "="}]])
 	check(weather.sky == "snow" and weather.fog == "dense" and near(weather.fog_weight(), 1.0), "Snow in dense fog")
-	weather.receive("Event.Darkness", {"what": "start"})
+	link.feed([["Event.Darkness", {"what": "start"}]])
 	check(weather.darkness == "start" and weather.darkness_weight() > 0.5, "The Darkness begins")
-	weather.receive("Event.Darkness", {"what": "end-soon"})
+	link.feed([["Event.Darkness", {"what": "end-soon"}]])
 	check(weather.darkness_weight() < 0.5 and weather.darkness_weight() > 0.0, "and lifts before it ends")
-	weather.receive("Event.Darkness", {"what": "end"})
+	link.feed([["Event.Darkness", {"what": "end"}]])
 	check(weather.darkness == "none" and weather.darkness_weight() == 0.0, "and ends")
 	weather.set_preview("clear", "none")
-	weather.receive("Char.Vitals", {"weather": "~"})
+	link.feed([["Char.Vitals", {"weather": "~"}]])
 	check(weather.previewing() and weather.sky == "clear", "A preview is not overwritten by the game")
 	weather.stop_preview()
 	check(weather.sky == "cloudy" and weather.fog == "dense", "and the game's weather returns, as it stands now")
@@ -163,6 +165,7 @@ func weather_follows_vitals() -> void:
 	weather.clear()
 	check(not weather.known and weather.sky == "clear", "Nothing is claimed once the link is gone")
 	weather.free()
+	link.free()
 
 func sky_model() -> void:
 	var day: Dictionary = MapLighting.SKIES[SkyRule.OPEN]
@@ -563,6 +566,19 @@ func weather_transitions() -> void:
 	await process_frame
 
 func sky_dome() -> void:
+	var probe := SkyDome.new()
+	probe.update(0.0, {"sun": Vector3.UP})
+	var horizon: Vector3 = probe.material.get_shader_parameter("air_horizon")
+	var zenith: Vector3 = probe.material.get_shader_parameter("air_zenith")
+	check(horizon.is_equal_approx(Vector3(0.07159977, 0.07159977, 0.07929495))
+		and zenith.is_equal_approx(Vector3(0.07705365, 0.07705365, 0.09085589)),
+		"the overhead sun keeps the original scattering gradient")
+	probe.update(20.0, {"sun": Vector3(0.4, 0.01, 0.8)})
+	horizon = probe.material.get_shader_parameter("air_horizon")
+	zenith = probe.material.get_shader_parameter("air_zenith")
+	check(horizon.is_equal_approx(Vector3(0.01505253, 0.01505253, 0.00123253))
+		and zenith.is_equal_approx(Vector3(0.00356312, 0.00356312, 0.00941655)),
+		"the gradient follows the setting sun even with unchanged weather")
 	var made: Array = await make_lighting()
 	var clock: WorldClock = made[0]
 	var weather: WeatherState = made[1]

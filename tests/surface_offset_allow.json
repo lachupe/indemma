@@ -1,4 +1,5 @@
 {
+ "src/runtime/hud/hud.gd MESSAGE_LIFT": "screen layout: how far the message column stands above the strip, a share of the window height",
  "src/runtime/rooms/room_exits.gd WAY_OUT_LIFT": "label: the name of a way out over the floor of the room you stand in, not a drawn surface",
  "bake/cave_shell/mesh.py UNDER_ROOM": "another fact: how high a cave ceiling stands under a room of the storey above",
  "tools/found_gd/ground/layout_land.gd UNDER_DECK_LEAST": "the least clearance under a deck, not a drawn surface",

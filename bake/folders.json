@@ -397,6 +397,7 @@
     "bake.props.kinds",
     "bake.props.prop_queue",
     "bake.props.prop_receipts",
+    "bake.props.reread_match",
     "bake.props.looks",
     "bake.props.pieces",
     "bake.props.registry",
@@ -1243,6 +1244,7 @@
     "bake.cave_shell.joins",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
+    "bake.cave_shell.mouths",
     "bake.cave_shell.outline",
     "bake.cave_shell.packing",
     "bake.cave_shell.query",
@@ -1288,6 +1290,7 @@
    "modules": [
     "bake.side_pieces.battlements",
     "bake.side_pieces.canyon_dress",
+    "bake.side_pieces.city_fillers",
     "bake.side_pieces.city_ring",
     "bake.side_pieces.hedge_ring",
     "bake.side_pieces.closer_band",

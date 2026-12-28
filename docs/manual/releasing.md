@@ -1,11 +1,11 @@
 ---
 status: current
-checked: 2026-12-08
+checked: 2026-12-27
 ---
 # Releasing Indemma: base releases, updates, bug fixes, rollback
 
 How a change on `main` reaches players, written so that someone new can run it. Decisions behind it: ADR 0193 (one
-base + one delta), ADR 0207 (signed manifests), ADR 0217 (the `release` branch and `v*` tags), FEAT.424/425/426.
+base + one delta), ADR 0572 (both on GitHub), ADR 0207 (signed manifests), ADR 0217 (the `release` branch and `v*` tags), FEAT.424/425/426.
 Procedure with checks: skill `indemma-release`. Commands below exist on `main` once FEAT.424 and FEAT.425 have landed.
 
 ## The model in one picture
@@ -16,20 +16,19 @@ flowchart LR
   rel -->|tag push| ci[GitHub Actions: native libraries into the store]
   rel -->|desktop, test machine| build[build.sh: one export, packs once, an engine per platform, sign]
   build -->|vX.0.0: publish_base.py| gh[GitHub Releases: the BASE, every pack]
-  build -->|vX.Y.Z: delta.py + publish.py| r2[R2 bucket indemma-releases: the ONE delta]
+  build -->|vX.Y.Z: delta.py + publish.py| d[GitHub pre-release delta: the ONE delta]
   gh -->|releases/latest/download| launcher[player's launcher]
-  r2 -->|releases Worker /delta| launcher
+  d -->|releases/download/delta| launcher
 ```
 
 - **Base** (a "major" release): every pack, on the game repository's GitHub Releases. Free, unlimited, slow to change.
-- **Delta** (a "minor" update or a bug fix): only what changed since the base, on Cloudflare R2, served by the releases
-  Worker. Always against the base, never a chain (the user, 2026-11-30: "r2 cloudflare stores only one set of deltas
-  vs base image. No chains. Old gone, new uploaded."). Budget 5 GB of the free 10 GB.
+- **Delta** (a "minor" update or a bug fix): only what changed since the base, as the assets of the one pre-release
+  tagged `delta` on the same repository (ADR 0572). Always against the base, never a chain (the user, 2026-11-30: "only
+  one set of deltas vs base image. No chains. Old gone, new uploaded.").
 - **Per platform** (ADR 0537, the user, 2026-12-23: "We need to be able to deploy separately"): each platform reads its
   own delta manifest, `manifest-<platform>.json` (`linux.x86_64`, `windows.x86_64`, `macos.universal`), so a delta can
   go to some platforms while the others stay on their release and keep working. The base is never split: GitHub's
-  "latest" is one base for every platform. `manifest.json` stays for launchers from before ADR 0537 (see "A release for
-  some platforms").
+  "latest" is one base for every platform.
 - **Versions**: `vMAJOR.MINOR.PATCH`. A new MAJOR is a new base (`v2.0.0`); MINOR is an update, PATCH a bug fix, both
   deltas over the base of their MAJOR (`v1.3.0`, `v1.3.1`).
   Before 1.0 a release that adds a platform is a new base under its own version (ADR 0283: v0.1.0 brought macOS).
@@ -42,11 +41,11 @@ The manifests do not hold addresses. They name files, versions, sizes, sums and 
 ```
 [source]
 base="https://github.com/lachupe/indemma/releases/latest/download"
-delta="https://releases.indemma.workers.dev/delta"
+delta="https://github.com/lachupe/indemma/releases/download/delta"
 ```
 
-So: publishing a new GitHub release (not a draft) moves every launcher to it as the base; replacing the delta on R2
-moves every launcher to it. Changing an address means shipping a launcher with a new `launcher.cfg` (the launcher is an
+So: publishing a new GitHub release (not a draft) moves every launcher to it as the base; replacing the assets of the
+`delta` release moves every launcher to it. Changing an address means shipping a launcher with a new `launcher.cfg` (the launcher is an
 entry of the manifest and updates itself), and keeping the old address alive until players have it.
 
 A private test release (nothing public) can be served from the test machine with any web server: a launcher.cfg
@@ -69,7 +68,7 @@ took (rollback protection); a delta made for another base is ignored; a file who
 | base: attach to the draft | the release owner | test machine | `python3 tools/release/publish_base.py --manifest .. --dir OUT/linux --dir OUT/windows --dir OUT/macos --tag vX.0.0 [--apply]` |
 | base: make it public | **the user** | GitHub | publish the draft (it becomes "latest") |
 | delta: make it | the release owner | test machine | `python3 tools/release/delta.py --base BASE/manifest.json --new NEW/manifest.json --chunks .. --out DELTA` |
-| delta: upload | the release owner, **after the user's go** | test machine | `python3 tools/release/publish.py DELTA [--apply]` (Cloudflare login of the test machine) |
+| delta: upload | the release owner, **after the user's go** | test machine | `python3 tools/release/publish.py DELTA [--apply]` (`gh` of the test machine) |
 
 **Same bytes from build to build** (FIX.802): an unchanged file must come out byte-identical, or every update fetches
 it again. `native.sh` links and strips without a build time (and refuses a DLL that carries one); the export is
@@ -213,34 +212,42 @@ release's), so it is built in, never a separate download.
 2. `build.sh <storage>/releases/v1.1.0 --previous=<storage>/releases/v1.0.0 --release=1.1.0`: unchanged packs and
    engines keep the base's versions and bytes.
 3. `delta.py --base v1.0.0's manifest --new v1.1.0's`: the changed files (or, after the patch-pack slice, only the
-   changed entries of each pack) with a signed delta manifest. It refuses a build not made against this base, a
-   dropped pack, a delta over 5 GB.
-4. `publish.py DELTA --apply`: chunks first, signature, manifest last; the old delta's chunks deleted; read back.
+   changed entries of each pack) with a signed delta manifest. It refuses a build not made against this base or a
+   dropped pack.
+4. `publish.py DELTA --apply`: the `delta` pre-release made when there is none; chunks first (an upload that broke goes
+   on where it stopped), then each signature and manifest (uploaded under `.next` names, then renamed), then the old
+   delta's chunks deleted; read back. When it stops half way, run it again with the SAME delta folder before anything
+   else: until then a platform may have no manifest or no signature.
 5. Every launcher sees the new delta at its next start and fetches only what it lacks.
 
 ### A release for some platforms (ADR 0537)
 When one platform cannot be built (a CI runner missing, a broken engine), the others go out alone:
 `delta.py ... --platforms=linux,windows` (or `update.sh vX.Y.Z --base=.. --platforms=linux,windows`). The delta folder
 then holds `manifest-linux.x86_64.json` and `manifest-windows.x86_64.json` only; `publish.py` leaves every other
-platform's manifest, and the chunks it names, as they are. A full release (every platform, the default) writes every
-platform's manifest and `manifest.json`, the same bytes.
+platform's manifest, and the chunks it names, as they are.
 
-Launchers from before ADR 0537 (installed 0.3.x, and a fresh install started from an older base's launcher download)
-read only `manifest.json`, on every platform, and lay it over the base whatever their platform. So `manifest.json`
-must always be safe on every platform: a full release, or the **launcher refresh**. `publish.py` refuses a partial
-release while the published `manifest.json` is missing or older than ADR 0537 (it has no `platforms`); add
-`--refresh-held=<the published legacy delta manifest, or base when none is published>` (and `--held-chunks=<its build's
-chunks>` when it names chunks). Then `manifest.json` and each held platform's manifest are that content with only the
-new launcher: a held player keeps the release they have (same name, same game), the launcher updates itself once
-(a restart) and from then on reads its own platform's manifest. The first release with ADR 0537 is this transition.
-
-Before the first per-platform publish the releases Worker must be deployed with ADR 0537's cache rule (the per-platform
-manifests cached a minute, like `manifest.json`); `publish.py --url` reads every manifest back through it.
+### The switch from R2 to GitHub (once, ADR 0572)
+The next release is a base for every platform (case 6), not a delta: launchers from before it read their delta on the
+releases Worker, ignore it because it is for the old base, and install the new base with a launcher that reads the
+`delta` release. A player whose launcher cannot reach Cloudflare downloads the new launcher from the release once; the
+release notes say so. They also say not to use "Go back" on that base: the restored launcher would stay on the old
+release until a newer base. The releases Worker and the R2 bucket stay until the user says to take them down, and the
+address keeps answering (a 404 is enough): old launchers stop updating when it cannot be read.
 
 Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.sh vX.Y.Z --base=vA.B.C
 [--from=<checkout at the tag>] [--platforms=..]`. It builds into `<storage>/releases/vX.Y.Z` against
 `<storage>/releases/vA.B.C` under the release name `X.Y.Z` (a signed build there already is kept), makes the delta (for
-`--platforms`, with `--refresh-held` and `--held-chunks` passed on) and runs `publish.py` without `--apply`. The upload stays a separate step after the user's go.
+`--platforms`) and runs `publish.py` without `--apply`. The upload stays a separate step after the user's go.
+
+**Quick fix after a GitHub base** (ADR 0572), for example 0.5.1 over 0.5.0, on the test machine after the fix landed:
+`promote.py SHA v0.5.1 [--untested] --apply`, `tools/release/update.sh v0.5.1 --base=v0.5.0 [--platforms=..]` (builds,
+makes the delta, dry run), and after the user's go `python3 tools/release/publish.py <storage>/releases/v0.5.1/delta
+--apply`. A bad update is mended by publishing a newer one; a launcher never goes back to a lower serial by itself.
+
+**If a base went out before ADR 0572's change** its launchers read their delta on R2, and switching does not need
+another base: the launcher updates itself from a delta. Publish one delta that carries the new launcher to GitHub with
+today's `publish.py`, then the same folder to R2 with the `publish.py` of a checkout from before ADR 0572. Not tried
+yet: prove it on one install first.
 
 **Quick-fix release** (the user, 2026-12-06: "Build tools for quick fixes release. Do a release without the test."):
 `promote.py SHA vX.Y.Z --untested --apply` promotes a main commit without a map-tier result; every other rule holds,
@@ -248,8 +255,8 @@ and the tag's message says the map tier was not run. Run the map tier on that co
 (`tools/quick_gate.sh --record-main` at it) and fix forward in the next update.
 
 ### 3. Another update (v1.2.0)
-The same as 2, still against v1.0.0 (cumulative). It replaces v1.1.0's delta on R2. A player on v1.0.0 or v1.1.0 gets
-v1.2.0 directly. When the delta grows past half of the base (delta.py says so) or near the 5 GB budget: next MAJOR.
+The same as 2, still against v1.0.0 (cumulative). It replaces v1.1.0's delta. A player on v1.0.0 or v1.1.0 gets
+v1.2.0 directly. When the delta grows past half of the base (delta.py says so): next MAJOR.
 
 ### 4. Bug fix (v1.2.1)
 The fix lands on `main` like any change, then the same as 2 with a PATCH version. `release` only moves forward from
@@ -277,7 +284,7 @@ launcher goes on as usual. A running game refuses the wipe.
 ### 6. Major release (v2.0.0, a new base)
 1. Promote, build WITHOUT `--previous` (or with it: unchanged packs keep their versions, which only helps players).
 2. `publish_base.py --tag v2.0.0 --apply`; the user publishes the draft: it becomes "latest".
-3. Launchers fetch the v2.0.0 base; the old v1.x delta on R2 names the old base, so it is ignored.
+3. Launchers fetch the v2.0.0 base; the old v1.x delta names the old base, so it is ignored.
 4. Take the old delta down (`publish.py` of v2.0.0's first delta replaces it; or leave it until then).
 5. From now on deltas are built against v2.0.0.
 
@@ -297,6 +304,5 @@ launcher goes on as usual. A running game refuses the wipe.
   CREDITS.md (tools/release/credits.py: attributions, the source offer, Godot's notice) and LICENSE.txt.
 
 ## Handing this job to someone
-They need: commit access to `lachupe/indemma` and `indemma-libs`; the Cloudflare login on the test machine
-(`npx wrangler login`); `gh auth login` with `write:packages`; the signing key file from the user's password storage
+They need: commit access to `lachupe/indemma` and `indemma-libs`; `gh auth login` with `write:packages`; the signing key file from the user's password storage
 copied to `keep/release-signing/manifest-key.pem` (never into a repository); this page and skill `indemma-release`.

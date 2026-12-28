@@ -25,7 +25,7 @@ const SCALES: Dictionary = {"small": 0.8, "normal": 1.0, "large": 1.25}
 const STAND_TOP: String = "top"
 const STAND_LEFT: String = "left"
 const SHIPPED: Dictionary = {"schema": 1, "core_places": 4, "most_shown": 11, "size": "normal", "stands": "top",
-	"new_members": NEW_SHOW, "members": []}
+	"new_members": NEW_SHOW, "members": [], "order": []}
 const NO_FIT: int = 1 << 20
 
 var state: GroupState = null
@@ -67,6 +67,12 @@ static func clean(raw: Dictionary) -> Dictionary:
 		seen.append(key)
 		members.append({"name": str(row["name"]).strip_edges(), "as": String(chosen)})
 	out["members"] = members
+	var order: Array[String] = []
+	for entry: Variant in TypedRead.arr(raw, "order"):
+		var key: String = key_of(str(entry))
+		if not key.is_empty() and not key in order:
+			order.append(key)
+	out["order"] = order
 	return out
 
 
@@ -81,6 +87,7 @@ static func stored_of(settings: Dictionary) -> Dictionary:
 
 static func arrange(members: Array[Dictionary], settings: Dictionary, cards: int = NO_FIT, bars: int = NO_FIT) -> Array[Dictionary]:
 	var stored: Dictionary = stored_of(settings)
+	var dragged: Array = settings["order"]
 	var asking: bool = str(settings["new_members"]) == NEW_ASK
 	var ranked: Array[Dictionary] = []
 	var out: Array[Dictionary] = []
@@ -97,29 +104,56 @@ static func arrange(members: Array[Dictionary], settings: Dictionary, cards: int
 		elif entry.is_empty() and asking:
 			row["tier"] = WAITING
 		else:
-			ranked.append({"row": row, "rank": int(entry.get("rank", stored.size() + order)) if not entry.is_empty() else stored.size() + order})
+			var at: int = dragged.find(key)
+			var rank: int = at if at >= 0 else dragged.size() + int(entry.get("rank", stored.size() + order))
+			ranked.append({"row": row, "rank": rank})
 		order += 1
 	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	var rows: Array[Dictionary] = []
+	for item: Dictionary in ranked:
+		rows.append(item["row"])
 	var most: int = int(settings["most_shown"])
-	var core_left: int = mini(mini(int(settings["core_places"]), cards), most)
-	var shown: int = 0
-	for item: Dictionary in ranked:
-		var row: Dictionary = item["row"]
-		if core_left > 0 and row["choice"] != SMALL:
-			row["tier"] = CORE
-			row["place"] = shown
-			row["by"] = BY_HAND if row["choice"] == CORE else BY_CAPACITY
-			core_left -= 1
-			shown += 1
-	var placed_bars: int = 0
-	for item: Dictionary in ranked:
-		var row: Dictionary = item["row"]
-		if row["tier"] == NONE and shown < most and placed_bars < bars:
-			row["tier"] = SMALL
-			row["place"] = shown
-			row["by"] = BY_HAND if row["choice"] == SMALL else BY_CAPACITY
-			placed_bars += 1
-			shown += 1
+	var core_most: int = mini(mini(int(settings["core_places"]), cards), most)
+	var cores: int = give(rows.filter(func(row: Dictionary) -> bool: return row["choice"] != SMALL), CORE, core_most, 0)
+	give(rows.filter(func(row: Dictionary) -> bool: return row["tier"] == NONE), SMALL, mini(bars, most - cores), cores)
+	return out
+
+
+static func give(rows: Array[Dictionary], tier: StringName, places: int, first_place: int) -> int:
+	var given: int = 0
+	for hand: bool in [true, false]:
+		for row: Dictionary in rows:
+			if given < places and (row["choice"] == tier) == hand:
+				row["tier"] = tier
+				row["by"] = BY_HAND if hand else BY_CAPACITY
+				given += 1
+	var place: int = first_place
+	for row: Dictionary in rows:
+		if row["tier"] == tier:
+			row["place"] = place
+			place += 1
+	return given
+
+
+static func shown_keys(rows: Array[Dictionary]) -> Array[String]:
+	var placed: Array[Dictionary] = rows.filter(func(row: Dictionary) -> bool: return int(row["place"]) >= 0)
+	placed.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["place"]) < int(b["place"]))
+	var keys: Array[String] = []
+	for row: Dictionary in placed:
+		keys.append(key_of(str(row["name"])))
+	return keys
+
+
+static func order_with(order: Array, keys: Array[String]) -> Array[String]:
+	var left: Array[String] = []
+	for key: String in keys:
+		if not key.is_empty() and not key in left:
+			left.append(key)
+	var moved: Array[String] = left.duplicate()
+	var out: Array[String] = []
+	for key: String in order:
+		out.append(left.pop_front() if key in moved else key)
+	out.append_array(left)
 	return out
 
 
@@ -292,6 +326,41 @@ func move(member_name: String, choice: StringName, before_name: String = "") -> 
 			break
 	members.insert(at, {"name": member_name.strip_edges(), "as": String(choice)})
 	write()
+
+
+func reorder(member_name: String, onto_name: String) -> void:
+	var key: String = key_of(member_name)
+	var onto: String = key_of(onto_name)
+	var keys: Array[String] = shown_keys(arranged())
+	var to: int = keys.find(onto)
+	if key.is_empty() or onto.is_empty() or key == onto or to < 0 or not key in keys:
+		return
+	var wanted: StringName = tier_of(onto_name)
+	keys.erase(key)
+	keys.insert(to, key)
+	kept["order"] = order_with(kept["order"], keys)
+	if tier_of(member_name) == wanted:
+		write()
+	else:
+		choose(member_name, wanted)
+
+
+func tier_of(member_name: String) -> StringName:
+	var key: String = key_of(member_name)
+	for row: Dictionary in arranged():
+		if key_of(str(row["name"])) == key:
+			return row["tier"]
+	return NONE
+
+
+func ordered() -> bool:
+	return not (kept["order"] as Array).is_empty()
+
+
+func reset_order() -> void:
+	if ordered():
+		kept["order"] = []
+		write()
 
 
 func set_value(key: String, value: Variant) -> void:

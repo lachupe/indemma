@@ -4,6 +4,8 @@ extends HBoxContainer
 signal refreshed
 
 const NONE: String = "—"
+const TARGET_LABEL: String = "target: "
+const DOOR_LABEL: String = "door: "
 
 var targets: TargetState
 var doors: DoorRow
@@ -78,10 +80,10 @@ func refresh() -> void:
 	visible = not held_back and playing()
 	var target_now: String = target_text()
 	var door_now: String = door_text()
-	target_value.text = "Tgt: " + target_now
+	target_value.text = TARGET_LABEL + target_now
 	target_value.tooltip_text = "Cycle target" if target_now == NONE else "Cycle target (%s)" % target_now
 	target_value.disabled = targets == null or (target_now == NONE and not targets.has_targets())
-	door_value.text = "Door: " + door_now
+	door_value.text = DOOR_LABEL + door_now
 	door_value.tooltip_text = "Open door actions" if door_now == NONE else "Door actions (%s)" % door_now
 	door_value.disabled = doors == null or not doors.has_door() or not visible
 	refreshed.emit()
@@ -99,7 +101,7 @@ func button_span(button: Button, text_of: String) -> float:
 
 func wanted_width(most: float) -> float:
 	var items: Array = []
-	for entry: Array in [[target_value, "Tgt: " + NONE], [door_value, "Door: " + NONE]]:
+	for entry: Array in [[target_value, TARGET_LABEL + NONE], [door_value, DOOR_LABEL + NONE]]:
 		var button: Button = entry[0]
 		if button.visible:
 			var full_w: float = button_span(button, button.text)

@@ -282,6 +282,7 @@ class Place:
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
     domes: list = field(default_factory=list)
+    drawn: set = field(default_factory=set)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -332,6 +333,16 @@ def end_of(place, k, other, step):
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
+
+
+def natural_mouth(place, k, other, step):
+    """Whether the way out of shell room `k` across its side `step` to `other` ends in a natural mouth (mouths.opened()): it opens onto land
+    under the open sky (OPEN_END) from a room that is neither a tree nor a trunk, wood or earth underfoot, and does not stand under the open sky
+    itself, and no edge drawn on the world grid carries it."""
+    from bake.inputs import sky
+    r = place.rooms[k]
+    return (r.shell and end_of(place, k, other, step) == OPEN_END and r.form != "tree" and not r.trunk and (r.sky or sky.terrain_sky(r.terrain)) != sky.OPEN
+            and (k, (int(step[0]), int(step[1]))) not in place.drawn)
 
 
 def supports_of(place):
@@ -921,6 +932,8 @@ def load_from(inputs) -> Place:
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
+                if e.get("kind") == "drawn":
+                    place.drawn.add((k, STEP[d]))
     trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
