@@ -1,22 +1,21 @@
 ---
 id: "FIX.2146"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "containers_smoke"}
 topic_plan: "self"
 fast_check: "containers_smoke"
 deep_check: "none: the smoke drives the zoom"
-review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/window-corpse-1228@3adf3481da"
-worktree: "mume3d"
-stage_note: "package nb6b-1228"
-assignment: {"session": "Bugfixing", "name": "Bugfixing", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/window-corpse-1228@3adf3481da", "started": "2026-12-28T12:55:46Z"}
+landed: "3adf3481da88 2026-12-28"
+landed_work: "3adf3481da88"
+review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "3adf3481da88 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FIX.2146 names FEAT.513; say whose request it is with task_index.py set FIX.2146 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again

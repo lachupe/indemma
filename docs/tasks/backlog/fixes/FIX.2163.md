@@ -1,22 +1,20 @@
 ---
 id: "FIX.2163"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 verification: {"scenario": "The column's lines have the icons' colour and stand clear of the buttons"}
 topic_plan: "self"
 fast_check: "hud_lower_right_smoke"
 deep_check: "landing gate and a picture"
-review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "3f71184b8887", "verdict": "land", "check": ["hud_lower_right_smoke"], "source": "<storage>/mapedits-1227/ten/review-2163.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "baking"
-branch: "fix/column-separators-1228@3f71184b888797d2ffe0cf9582ca41b996875b4b"
-worktree: "mume3d-icon-separators-1228"
-stage_note: "package nb6b-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-icon-separators-1228", "branch": "fix/column-separators-1228@3f71184b888797d2ffe0cf9582ca41b996875b4b", "started": "2026-12-28T11:50:05Z"}
+landed: "3f71184b8887 2026-12-28"
+landed_work: "3f71184b8887"
+review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "3f71184b8887", "verdict": "land", "check": ["hud_lower_right_smoke"], "source": "<storage>/mapedits-1227/ten/review-2163.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "3f71184b8887 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2163 — The lines between the sections of the vertical button column are hardly visible

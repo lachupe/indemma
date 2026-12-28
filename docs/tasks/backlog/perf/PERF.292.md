@@ -1,21 +1,19 @@
 ---
 id: "PERF.292"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "GPU budgets"
+owner: "unassigned"
 verification: {"measurement": "Compare memory targets and actual use on the same route"}
 topic_plan: "self"
 fast_check: "texture_stream_smoke"
 deep_check: "Rendered Mobile route and live GPU sample"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
-stage: "baking"
-branch: "perf/adaptive-vram-1228"
-worktree: "mume3d-vram-mobile-1227"
-stage_note: "package nb6b-1228"
-assignment: {"session": "01a2b85e-2842-7393-99ff-124011f30669", "name": "GPU budgets", "machine": "archalpha", "worktree": "mume3d-vram-mobile-1227", "branch": "perf/adaptive-vram-1228", "started": "2026-12-28T00:33:32Z"}
+landed: "2899c5cc3bfa 2026-12-28"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Compare memory targets and actual use on the same route"
 ---
 
 # PERF.292 — Adapt texture residency to the active GPU and share headroom across categories

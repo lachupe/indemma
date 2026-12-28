@@ -1,22 +1,20 @@
 ---
 id: "FIX.2173"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "e210bf335bf8", "verdict": "land", "check": ["window_escape_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+owner: "unassigned"
 verification: {"test": "window_escape_smoke"}
 topic_plan: "self"
 fast_check: "window_escape_smoke"
 deep_check: "none: the smoke drives the real control"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs"]
-stage: "baking"
-branch: "fix/red-smokes-1228@e210bf335b"
-worktree: "mume3d"
-stage_note: "package nb6b-1228"
-assignment: {"session": "Bugfixing", "name": "Bugfixing", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/red-smokes-1228@e210bf335b", "started": "2026-12-28T12:55:54Z"}
+landed: "2d87ce181e05 2026-12-28"
+landed_work: "e210bf335bf8"
+review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "e210bf335bf8", "verdict": "land", "check": ["window_escape_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "2d87ce181e05 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2173 — window_escape_smoke is red on main: the PlaceCard dialog has no Escape route in the test

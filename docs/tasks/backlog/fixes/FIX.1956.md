@@ -1,21 +1,20 @@
 ---
 id: "FIX.1956"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A holed or half gone roof shows the sky inside"}
 topic_plan: "self"
 fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228f@e4b5771269"
-worktree: "mume3d-bf-1776"
-stage_note: "package nb6b-1228"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f@e4b5771269", "started": "2026-12-28T12:35:41Z"}
+landed: "9af70f2a067b 2026-12-28"
+landed_work: "e4b5771269a6"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A holed or half gone roof shows the sky inside"
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)

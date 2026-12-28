@@ -1,22 +1,22 @@
 ---
 id: "FIX.2155"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"test": "Preserve the quoted support for hand placements in 9700, 9703 and 11507. Reject missing or mismatched evidence without changing the map."}
 topic_plan: "self"
 fast_check: "hut_frontage_smoke and frontage_smoke"
 deep_check: "Check against the shipped map with hut_frontage_smoke and frontage_smoke and compare the affected rooms against deb2541994."
-review: {"reviewer": "reviewhut", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "d1782f7ee911", "verdict": "land", "check": ["hut_frontage_smoke", "frontage_smoke"], "source": "storage/topics/alpha-checks-1228/review2155.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "fix/check-2155-1228@d1782f7ee9112775c30e08798e4ee8a4f62984b4"
-worktree: "mume3d-check-2155-1228"
-stage_note: "package nb6b-1228"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2155-1228", "branch": "fix/check-2155-1228@d1782f7ee9112775c30e08798e4ee8a4f62984b4", "started": "2026-12-28T10:08:50Z"}
+landed: "d1782f7ee911 2026-12-28"
+landed_work: "d1782f7ee911"
+review: {"reviewer": "reviewhut", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "d1782f7ee911", "verdict": "land", "check": ["hut_frontage_smoke", "frontage_smoke"], "source": "storage/topics/alpha-checks-1228/review2155.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "d1782f7ee911 2026-12-28"}
+proven: "6b45927ce4d8 2026-12-28 frontage_smoke,hut_frontage_smoke"
+proof_landing: "d1782f7ee911 2026-12-28"
+closed: "2026-12-28"
 ---
 
 # FIX.2155 — Hut frontage evidence missing in 9700, 9703 and 11507

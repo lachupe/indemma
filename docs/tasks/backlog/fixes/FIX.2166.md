@@ -1,21 +1,20 @@
 ---
 id: "FIX.2166"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Room card"
+owner: "unassigned"
 verification: {"scenario": "A death trap exit asks before a left click walks it"}
 topic_plan: "self"
 fast_check: "room_rows_smoke, room_card_smoke"
 deep_check: "landing gate"
 implementers: ["45f2d195-5477-5db1-b3c6-75aed81989e2", "Room card"]
-stage: "baking"
-branch: "feat/room-rows-1228"
-worktree: "mume3d-roomcard"
-stage_note: "package nb6b-1228"
-assignment: {"session": "45f2d195-5477-5db1-b3c6-75aed81989e2", "name": "Room card", "machine": "archalpha", "worktree": "mume3d-roomcard", "branch": "feat/room-rows-1228", "started": "2026-12-28T10:50:03Z"}
+landed: "0bfb582c071f 2026-12-28"
+landed_work: "e49bab88fb02"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A death trap exit asks before a left click walks it"
 ---
 
 # FIX.2166 — One click on an exit marked as a death trap walks straight in

@@ -1,21 +1,20 @@
 ---
 id: "FEAT.862"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Room card"
+owner: "unassigned"
 verification: {"scenario": "Modern room view keeps MUME's order, folds calm neighbours and marks attacker, target and selection"}
 topic_plan: "self"
 fast_check: "room_rows_smoke, room_card_smoke"
 deep_check: "landing gate"
 implementers: ["45f2d195-5477-5db1-b3c6-75aed81989e2", "Room card"]
-stage: "baking"
-branch: "feat/room-rows-1228"
-worktree: "mume3d-roomcard"
-stage_note: "package nb6b-1228"
-assignment: {"session": "45f2d195-5477-5db1-b3c6-75aed81989e2", "name": "Room card", "machine": "archalpha", "worktree": "mume3d-roomcard", "branch": "feat/room-rows-1228", "started": "2026-12-28T10:50:10Z"}
+landed: "0bfb582c071f 2026-12-28"
+landed_work: "e49bab88fb02"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Modern room view keeps MUME's order, folds calm neighbours and marks attacker, target and selection"
 ---
 
 # FEAT.862 — Modern room view: MUME's lines as highlighted syntax, in MUME's order

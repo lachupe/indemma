@@ -1,21 +1,20 @@
 ---
 id: "PERF.302"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "GPU budgets"
+owner: "unassigned"
 fast_check: "texture_stream_smoke"
 deep_check: "Mobile Minimum and Laptop route with a shared RAM budget and visible character"
 verification: {"measurement": "Minimum and Laptop route has no model reads after Play and visible Medium character"}
 topic_plan: "self"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
-stage: "baking"
-branch: "perf/shared-start-1228"
-worktree: "mume3d-shared-start-1228"
-stage_note: "package nb6b-1228"
-assignment: {"session": "01a2b85e-2842-7393-99ff-124011f30669", "name": "GPU budgets", "machine": "archalpha", "worktree": "mume3d-shared-start-1228", "branch": "perf/shared-start-1228", "started": "2026-12-28T11:24:39Z"}
+landed: "2899c5cc3bfa 2026-12-28"
+landed_work: "45819ec600b8"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Minimum and Laptop route has no model reads after Play and visible Medium character"
 ---
 
 # PERF.302 — Reduce startup reads and preparation on shared-memory machines while preserving nearby models

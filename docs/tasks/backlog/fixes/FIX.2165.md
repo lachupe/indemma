@@ -1,21 +1,20 @@
 ---
 id: "FIX.2165"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Room card"
+owner: "unassigned"
 verification: {"scenario": "The room card's sentence follows the fight field"}
 topic_plan: "self"
 fast_check: "room_rows_smoke, room_card_smoke"
 deep_check: "landing gate"
 implementers: ["45f2d195-5477-5db1-b3c6-75aed81989e2", "Room card"]
-stage: "baking"
-branch: "feat/room-rows-1228"
-worktree: "mume3d-roomcard"
-stage_note: "package nb6b-1228"
-assignment: {"session": "45f2d195-5477-5db1-b3c6-75aed81989e2", "name": "Room card", "machine": "archalpha", "worktree": "mume3d-roomcard", "branch": "feat/room-rows-1228", "started": "2026-12-28T10:49:56Z"}
+landed: "0bfb582c071f 2026-12-28"
+landed_work: "e49bab88fb02"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The room card's sentence follows the fight field"
 ---
 
 # FIX.2165 — The room card says fighting YOU after the fight ended, or misses one that began

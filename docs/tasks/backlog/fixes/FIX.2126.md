@@ -1,22 +1,20 @@
 ---
 id: "FIX.2126"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "a roofed room whose words state daylight is at least as bright by day as a silent room with a window; dim, dappled and dark words keep their order"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "before and after pictures of four rooms"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "20fe481bb6ff", "verdict": "land", "check": ["lighting_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-98.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228g@0065408d54e278d2965c982dbf2154134416d7ff"
-worktree: "mume3d-bf-1776"
-stage_note: "package nb6b-1228"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228g@0065408d54e278d2965c982dbf2154134416d7ff", "started": "2026-12-28T13:25:50Z"}
+landed: "20fe481bb6ff 2026-12-28"
+landed_work: "0065408d54e2"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "20fe481bb6ff", "verdict": "land", "check": ["lighting_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-98.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "20fe481bb6ff 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2126 — Rooms described as sunlit are dimmer by day than rooms that only have a window

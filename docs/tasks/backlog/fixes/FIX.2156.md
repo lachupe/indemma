@@ -1,22 +1,20 @@
 ---
 id: "FIX.2156"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"scenario": "Verify the painting in 1773 and the correct rock surfaces in 12916 and 5608. Preserve intentional art and keep the foreground unpainted."}
 topic_plan: "self"
 fast_check: "murals_smoke"
 deep_check: "Check against the shipped map with murals_smoke and compare the affected rooms against deb2541994."
-review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "c2ec65a2b830", "verdict": "land", "check": ["murals_smoke", "architecture_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "fix/check-2156-1228@c2ec65a2b8307ec8a259eae80a47af648e906ccb"
-worktree: "mume3d-check-2156-1228"
-stage_note: "package nb6b-1228"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2156-1228", "branch": "fix/check-2156-1228@c2ec65a2b8307ec8a259eae80a47af648e906ccb", "started": "2026-12-28T10:29:13Z"}
+landed: "311f866ea155 2026-12-28"
+landed_work: "c2ec65a2b830"
+review: {"reviewer": "reviewart", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "c2ec65a2b830", "verdict": "land", "check": ["murals_smoke", "architecture_smoke"], "source": "storage/topics/alpha-checks-1228/review2156.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "311f866ea155 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2156 — Wall art missing in 1773 and rock paint reaching foreground objects in 12916 and 5608

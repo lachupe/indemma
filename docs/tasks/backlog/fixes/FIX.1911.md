@@ -1,22 +1,21 @@
 ---
 id: "FIX.1911"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "From the cave side at a seam, the wall beside the doorway reads as the cave's rock, not a flat smooth strip"}
 topic_plan: "self"
 fast_check: "a rule test over the seams with a baked wall"
 deep_check: "picture at 34382 south"
-review: {"reviewer": "independent Opus reviewer (fresh, read only); its four corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "ddcfd1466b58", "verdict": "land", "check": ["side_one_drawer_smoke", "cave_way_drawn_smoke"], "remaining": "the rock on these pieces is darker than the cave around it, its own ticket", "source": "storage/bugfixing-ten-1227/review-1911.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "baking"
-branch: "fix/bugfixing-ten-nobake-1228d"
-worktree: "bugfix-lead-1227"
-stage_note: "package nb6b-1228"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228d", "started": "2026-12-28T12:17:03Z"}
+landed: "ddcfd1466b58 2026-12-28"
+landed_work: "24765a6e9ab4"
+review: {"reviewer": "independent Opus reviewer (fresh, read only); its four corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "ddcfd1466b58", "verdict": "land", "check": ["side_one_drawer_smoke", "cave_way_drawn_smoke"], "remaining": "the rock on these pieces is darker than the cave around it, its own ticket", "source": "storage/bugfixing-ten-1227/review-1911.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "ddcfd1466b58 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the rock on these pieces is darker than the cave around it, its own ticket \u00b7 planned: scenario \u00b7 From the cave side at a seam, the wall beside the doorway reads as the cave's rock, not a flat smooth strip"
 ---
 
 # FIX.1911 — A cave-kit half wall beside a gate stays flat-coloured towards the cave

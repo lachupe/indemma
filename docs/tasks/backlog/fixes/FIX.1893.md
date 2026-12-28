@@ -1,7 +1,7 @@
 ---
 id: "FIX.1893"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,9 @@ topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-stage_note: "package nb6b-1228"
+landed: "f50d3956505b 2026-12-28"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 whole-map count before and after, red test first"
 ---
 
 # FIX.1893 — An unfound hidden way in a house or behind a leaf cover still shows a door

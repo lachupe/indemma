@@ -1,22 +1,20 @@
 ---
 id: "FEAT.868"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Dialog reads"
+owner: "unassigned"
 verification: {"scenario": "Exercise successful, unknown, paged, changed-target and interrupted reads without repeating an action"}
 topic_plan: "self"
 fast_check: "TestCommandRunner"
 deep_check: "Trade and inventory integration with paging and unknown answers"
-review: {"reviewer": "markers2", "model": "Codex high", "day": "2026-12-28", "sha": "4ea5278cce2a", "verdict": "land", "check": ["trade_windows_smoke", "quiet_read_smoke", "inventory_actions_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/flash/markers2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Dialog reads", "codex-dialogs"]
-stage: "baking"
-branch: "feat/dialog-markers-1228@4ea5278cce"
-worktree: "mume3d-markers"
-stage_note: "package nb6b-1228"
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "Dialog reads", "machine": "archalpha", "worktree": "mume3d-markers", "branch": "feat/dialog-markers-1228@4ea5278cce", "started": "2026-12-28T12:01:04Z"}
+landed: "4ea5278cce2a 2026-12-28"
+landed_work: "4ea5278cce2a"
+review: {"reviewer": "markers2", "model": "Codex high", "day": "2026-12-28", "sha": "4ea5278cce2a", "verdict": "land", "check": ["trade_windows_smoke", "quiet_read_smoke", "inventory_actions_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/flash/markers2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "4ea5278cce2a 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FEAT.868 — Bound read-only dialog replies with paired info markers

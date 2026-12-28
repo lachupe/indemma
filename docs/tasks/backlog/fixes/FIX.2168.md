@@ -1,21 +1,20 @@
 ---
 id: "FIX.2168"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "GPU budgets"
+owner: "unassigned"
 verification: {"measurement": "Full, scrub 120909, memory short: no texture swap over 20 ms"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "texture_stream_smoke"
 deep_check: "look-278/part.sh numbers run on Full, quiet and with memory short"
 implementers: ["01a2b85e-2842-7393-99ff-124011f30669", "GPU budgets"]
-stage: "baking"
-branch: "perf/shared-start-1228"
-worktree: "mume3d-shared-start-1228"
-stage_note: "package nb6b-1228"
-assignment: {"session": "01a2b85e-2842-7393-99ff-124011f30669", "name": "GPU budgets", "machine": "archalpha", "worktree": "mume3d-shared-start-1228", "branch": "perf/shared-start-1228", "started": "2026-12-28T11:29:39Z"}
+landed: "2899c5cc3bfa 2026-12-28"
+landed_work: "45819ec600b8"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 Full, scrub 120909, memory short: no texture swap over 20 ms"
 ---
 
 # FIX.2168 — Swapping in a sharp texture holds one frame 250-480 ms when the machine is short of memory: its picture data is read back from swap on the main thread

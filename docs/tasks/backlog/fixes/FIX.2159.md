@@ -1,21 +1,20 @@
 ---
 id: "FIX.2159"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "With Discovery on, no row of the window names an unfound way; found, the row is there"}
 topic_plan: "self"
 fast_check: "the smoke"
 deep_check: "the smoke over all hidden ways of the map"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1228f@e4b5771269"
-worktree: "mume3d-bf-1776"
-stage_note: "package nb6b-1228"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1228f@e4b5771269", "started": "2026-12-28T12:35:45Z"}
+landed: "b896d1c7234b 2026-12-28"
+landed_work: "e4b5771269a6"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 With Discovery on, no row of the window names an unfound way; found, the row is there"
 ---
 
 # FIX.2159 — The room details window names a hidden way up or down before it is found
