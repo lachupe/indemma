@@ -130,6 +130,37 @@ func run() -> void:
 		and WindowFrame.rect_of(panel).is_equal_approx(panel.get_global_rect()),
 		"a resize past the screen stops at its edge, keeps the corner and is kept as shown: %s, kept %s" % [panel.get_global_rect(), WindowFrame.rect_of(panel)])
 
+	WindowFrame.forget(panel)
+	await settle()
+	var column_left: float = hud.toolbox.get_global_rect().position.x
+	check(hud.toolbox.is_visible_in_tree() and hud.strip_reserve() > 0.0, "the toolbox column is shown: %s" % hud.toolbox.get_global_rect())
+	grab = panel.global_position + Vector2(HudStyle.WINDOW_MARGIN + 20.0, HudStyle.WINDOW_MARGIN + 8.0)
+	await drag(grab, Vector2(hud.screen.x - 2.0, grab.y))
+	check(panel.get_global_rect().end.x <= column_left + 0.5 and WindowFrame.rect_of(panel).is_equal_approx(panel.get_global_rect()),
+		"a window dragged to the right edge stops before the toolbox column at %.0f: %s" % [column_left, panel.get_global_rect()])
+	var block: Vector2 = WindowFrame.inside_block(panel, Vector2(hud.screen.x, 200.0), Vector2(200.0, 100.0))
+	check(block.x + 200.0 <= column_left + 0.5, "the group card block stops before the toolbox column at %.0f: %s" % [column_left, block])
+
+	hud.set_toolbox_shown(false)
+	await settle()
+	grab = panel.global_position + Vector2(HudStyle.WINDOW_MARGIN + 20.0, HudStyle.WINDOW_MARGIN + 8.0)
+	await drag(grab, Vector2(hud.screen.x - 2.0, grab.y))
+	check(is_equal_approx(panel.get_global_rect().end.x, hud.screen.x),
+		"with the column hidden a window may use the whole width: %s of %s" % [panel.get_global_rect(), hud.screen])
+	block = WindowFrame.inside_block(panel, Vector2(hud.screen.x, 200.0), Vector2(200.0, 100.0))
+	check(is_equal_approx(block.x + 200.0, hud.screen.x), "with the column hidden the group card block may too: %s" % block)
+
+	hud.set_toolbox_shown(true)
+	await settle()
+	column_left = hud.toolbox.get_global_rect().position.x
+	check(panel.get_global_rect().end.x <= column_left + 0.5,
+		"a window kept at the edge is moved clear when the column comes back: %s, column at %.0f" % [panel.get_global_rect(), column_left])
+	hud.window_rects[WindowFrame.key_of(panel)] = Rect2(Vector2(hud.screen.x - panel.size.x, panel.global_position.y), panel.size)
+	hud.windows.place_all()
+	await settle()
+	check(panel.get_global_rect().end.x <= column_left + 0.5,
+		"a kept place under the column is moved clear of it: %s, column at %.0f" % [panel.get_global_rect(), column_left])
+
 	hud.queue_free()
 	await settle()
 	end_test(1 if failed else 0)

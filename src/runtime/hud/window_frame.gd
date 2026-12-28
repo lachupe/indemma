@@ -30,9 +30,12 @@ static func inside_block(panel: Control, corner: Vector2, extent: Vector2) -> Ve
 	var board: Hud = WindowPlace.hud_of(panel)
 	if board == null or board.screen == Vector2.ZERO:
 		return inside(panel, corner, extent)
-	var at: Vector2 = inside_bounds(Rect2(Vector2.ZERO, board.screen), corner, extent)
+	var at: Vector2 = inside_bounds(Rect2(0.0, 0.0, right_end(board), board.screen.y), corner, extent)
 	at.x = maxf(at.x, ceilf(board.block_left(at.y, at.y + extent.y)))
 	return at
+
+static func right_end(board: Hud) -> float:
+	return board.screen.x - board.strip_reserve()
 
 static func inside_bounds(bounds: Rect2, corner: Vector2, extent: Vector2) -> Vector2:
 	return corner.clamp(bounds.position, (bounds.end - extent).max(bounds.position)).round()
@@ -162,7 +165,7 @@ static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false) -> 
 		var bottom: float = board.screen.y
 		if above_bars:
 			bottom = clampf(board.window_floor(), 0.0, board.screen.y)
-		return Rect2(left, 0.0, board.screen.x - left, bottom)
+		return Rect2(left, 0.0, maxf(right_end(board) - left, 0.0), bottom)
 	return fallback
 
 static func dialog_rect(board: Hud, key: String, placed: Rect2, fallback: Rect2) -> Rect2:
