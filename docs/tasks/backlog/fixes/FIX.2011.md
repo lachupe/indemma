@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 From FIX.1956 (27 Dec), whose rule cuts the ceiling RoomCeiling builds. (1) No such ceiling in 101639 (half: 'the northern part of the roof has fallen down'), 104072 (half: 'The broken walls barely provide enough support for the collapsing roof', names no missing part, so the baked half is doubtful), 2227 (holed: 'Several large holes in the roof'), 707 (holed: 'composed of large branches, wooden plates, and gaping holes'). (2) The open side comes from the room id. 121511 (east missing) happens to be right; 106417 opens east although 'walls to the east and north carry what is left of the ceiling'; 101639 says north. Needs a baked side fact from kit_house.roof_fact, a word rule, a hand value, and left_out() choosing the side in world terms: a bake.
+
+## Decisions and evidence
+
+Corrected on 28 Dec: the premise that four house models keep whole roofs was wrong. Pictures (storage/rented/results/fix-2011-1227-1228-011517-1517533/pics) show 707 and 104072 broken as their words say. 101639 shows the whole west room open, its words name only the northern part: the design has to leave out the north slope (new fact roof_open_side). 2227: the viewer stands inside pale lumps, most likely the model's own rubble; a model may keep its inside only where one can stand in it, else the room gets a built inside with the holed ceiling. 106417 takes the hand value west (its words keep the south, east and north walls).
