@@ -20,7 +20,6 @@ const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 var room_chars: RoomChars = null
 var room_objects: GroundItems = null
-var coin_loot := CoinLoot.new()
 var vitals: CharVitals = null
 ## The game's data as `$gmcp.` reads it (FEAT.369): every package's last payload, the merged ones from their readers.
 var gmcp: GmcpValues = GmcpValues.new()
