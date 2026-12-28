@@ -29,6 +29,7 @@ func run() -> void:
 	check_shown_storey(map)
 	check_walked_floor(map)
 	check_rooms_beside(map)
+	check_descent()
 	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -178,3 +179,26 @@ func check_rooms_beside(map: MapCatalogue) -> void:
 	check_eq(RectIndex.side_toward(map.layout, LOW, "t-loft"), 1, "and the way between them crosses that side")
 	check(not is_nan(RectIndex.way_crossing(map.layout, LOW, "t-loft").x), "at a point of the line they share")
 	map.layout.grounds.erase(LOW)
+
+func check_descent() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, {"east": HIGH})
+	add_room(map, HIGH, Vector3i(10, 0, -1), {"west": LOW})
+	add_room(map, LOW, Vector3i(9, 0, -2), {"east": HIGH})
+	add_room(map, "other", Vector3i(8, 0, -2), {})
+	var positions: Dictionary = {}
+	for row: Array in [[HIGH, [0, 0, -1]], [LOW, [-1, 0, -2]], ["other", [-2, 0, -2]]]:
+		positions[row[0]] = {"local": {"space": "hall", "at": row[1], "origin": "hand"}}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"hall": {"rooms": [HIGH, LOW, "other"], "front": "1 east",
+		"origin": "hand", "display": "instance", "name": "hall"}}), null, positions)
+	map.layout.ground = GroundHeight.new(map.layout)
+	map.layout.grounds[HIGH] = {"f": -RISE, "ed": slope_edge(-RISE), "hb": [[LOW], [], [], []]}
+	map.layout.grounds[LOW] = {"f": 0.0, "hb": [[], [], [HIGH], []]}
+	var window := MapWindow.new()
+	window.catalogue = map
+	var down := window.window_rooms(HIGH, Grid.SIZE * 5.0)
+	check(LOW in down and "other" not in down, "A slope shows the adjoining lower doorway without revealing the lower storey")
+	check(HIGH in window.window_rooms(LOW, Grid.SIZE * 5.0), "The ramp is visible from its lower doorway")
+	map.layout.grounds.erase(HIGH)
+	check(LOW not in window.window_rooms(HIGH, Grid.SIZE * 5.0), "A remote exit alone does not join storeys")
+	window.free()

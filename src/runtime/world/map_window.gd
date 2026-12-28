@@ -1449,7 +1449,15 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
 	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
-	for level: int in levels_drawn(around):
+	var levels := levels_drawn(around)
+	if layout.frame_of(around) != MapLayout.WORLD and layout.ground_record(around).has("hb"):
+		for side: int in 4:
+			for to: String in catalogue.known_outgoing(around, Grid.SIDES[side]):
+				if result.size() >= most:
+					return result
+				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
+					result.append(to)
+	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
