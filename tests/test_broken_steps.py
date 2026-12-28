@@ -32,6 +32,16 @@ class BrokenStepRows(unittest.TestCase):
                 if row["words"] != room:
                     self.assertIn(row["words"], [str(target) for target in self.catalogue.targets(room, direction)])
 
+    def test_every_drawing_of_a_room_stair_asks_whether_it_is_broken(self):
+        for path in ("src/runtime/rooms/room_ways_builder.gd", "src/runtime/features/far_ways.gd"):
+            with self.subTest(path):
+                source = (ROOT / path).read_text(encoding="utf-8")
+                calls = [line for line in source.splitlines() if "KitStair.laid(" in line]
+                self.assertTrue(calls)
+                self.assertIn("KitStair.broken_at(", source)
+                for call in calls:
+                    self.assertRegex(call.split("KitStair.laid(")[1], r"(BROKEN|\bbroken)\b")
+
     def test_the_broken_part_is_in_the_repository(self):
         name = self.table["parts"]["broken"]
         self.assertTrue((ROOT / "assets/house_parts/dwarven" / (name + ".glb")).is_file())

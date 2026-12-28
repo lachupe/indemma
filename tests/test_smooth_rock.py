@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -12,6 +13,10 @@ from tools.house_lab import town_finish_parts as parts
 from tools.plant_levels import Model
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import place_by_hand as hand  # noqa: E402
+
 FOLDER = ROOT / "assets/house_parts/town_finish"
 KITS = {"finish_smooth_rock": "smooth-rock", "finish_black_rock": "black-rock"}
 PIECES = ("wall", "wall-half", "corner", "gate", "leaf")
@@ -58,6 +63,15 @@ class SmoothRockTest(unittest.TestCase):
             words = " ".join(catalogue.field(room, "description").split()).lower()
             for quote in re.findall(r'"([^"]+)"', row["evidence"]):
                 self.assertIn(quote.lower(), words, row["room"])
+
+    def test_the_hand_layer_holds_every_line(self):
+        rows = {row["room"].removeprefix("map:"): row["fields"] for row in read("tools/place_by_hand/smooth-rock-1228.json")["rooms"]}
+        held_as = hand.stable_keys(set(rows))
+        layer = read("data/overlays/layout_hand.json")["rooms"]
+        for room, fields in rows.items():
+            held = layer.get(held_as[room], {})
+            for key, value in fields.items():
+                self.assertEqual(value, held.get(key), "%s %s" % (room, key))
 
 
 if __name__ == "__main__":
