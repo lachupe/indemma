@@ -627,7 +627,7 @@ static func _make_clump(name: String) -> Mesh:
 
 const WOODLAND: Array[String] = ["wood_fir", "wood_mixed", "wood_dark"]
 
-static func woodland_entry(light: bool = GraphicsWords.light(), reduced: bool = GraphicsSettings.live_barrier_detail() == "light") -> Dictionary:
+static func woodland_entry(light: bool = GraphicsSettings.room_build()["trees"] == "light", reduced: bool = GraphicsSettings.live_barrier_detail() == "light") -> Dictionary:
 	if light:
 		return {}
 	var entry: Dictionary = entry_of("urgent_forest_edge_thicket_dark", false).duplicate()
