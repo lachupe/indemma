@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/2146-corpse-size-1228"
-worktree: "mume3d-bf-2017"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2146-corpse-size-1228", "started": "2026-12-28T10:59:14Z"}
+owner: "Live session bugs"
 verification: {"test": "containers_smoke"}
 topic_plan: "self"
 fast_check: "containers_smoke"
 deep_check: "none: the smoke drives the zoom"
-implementers: ["Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/window-corpse-1228@3adf3481da"
+worktree: "mume3d"
+stage_note: "Review LAND, gate passed"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/window-corpse-1228@3adf3481da", "started": "2026-12-28T12:05:18Z"}
 ---
 
 # FIX.2146 — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again
