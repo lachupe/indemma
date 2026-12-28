@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
 verification: {"visual": "The vaulted aisle has no plank or sky gap."}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "Inspect 97325 eyes west and 97326 eyes east for a continuous vault."
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+stage: "in-progress"
+branch: "fix/dum-vault-1228"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/dum-vault-1228", "started": "2026-12-28T18:45:50Z"}
 ---
 
 # FIX.2215 — Let the vault continue over the open Dum Khazdul aisle without a straight panel across it
