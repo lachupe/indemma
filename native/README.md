@@ -180,3 +180,19 @@ joining the workers and releases rows after preparing floors and dressing.
 The script path builds the same groups if the library or either method is absent.
 Use `INDEMMA_NATIVE_BANDS=0` to test without the library. Run `room_tiles_smoke`
 for family selection, equal-distance ordering, and geometry batch parity.
+
+## Minimap preparation
+
+With native bands enabled the whole-map edge pass runs in the library
+(`INDEMMA_NATIVE_BANDS=0` keeps the script path). The loading worker packs the current profile's visible directed exits,
+including every target of a multi-target exit. Positions are signed XYZ triples
+in source grid order. The four bytes per room follow west, north, east, south.
+Open, wall and door use the minimap values 0, 1 and 2. Value 3 prevents incoming
+ways from disclosing a secret or a hidden room. Arc pairs hold a source side
+index and a target room index. C++ merges reverse edges only across adjacent
+cells on the same level. Door takes precedence and an inferred opening can
+never create another opening. Missing or rejected batches use script edges.
+
+Discovery changes and redraws keep the live script path. No new map files or
+thread pool are required. Compare complete cells, links and extents in
+`minimap_source_smoke` and check `native_edges` in the startup minimap timings.

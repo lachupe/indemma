@@ -86,6 +86,7 @@ var _settle: float = 0.0
 var _filling: bool = false
 var _preload_enabled: bool = false
 var _preparation: Preparation
+var preparation_times: Dictionary[String, int] = {}
 var _preparing: bool = false
 var _progress := Vector2i.ZERO
 var _wanted: Dictionary[Vector3i, bool] = {}
@@ -372,6 +373,40 @@ func _process(delta: float) -> void:
 	process_frame_work(delta)
 	FrameBudget.end()
 
+class EdgeBatch:
+	const HIDDEN: int = 3
+	var rows: Dictionary[String, int] = {}
+	var positions := PackedInt32Array()
+	var states := PackedByteArray()
+	var arcs := PackedInt32Array()
+
+	func _init(count: int) -> void:
+		positions.resize(3 * count)
+		states.resize(4 * count)
+		states.fill(HIDDEN)
+
+	func collect(grid: MinimapSource, id: String, ways: MinimapSource.ShownWays) -> Array[int]:
+		var row: int = rows[id]
+		var at: Vector3i = grid.cell(id)
+		positions[row * 3] = at.x
+		positions[row * 3 + 1] = at.y
+		positions[row * 3 + 2] = at.z
+		for index: int in range(4):
+			var side: String = BakedRooms.SIDES[index]
+			var key: int = 4 * row + index
+			if (ways.unknown_sides & (1 << index)) != 0:
+				continue
+			if (ways.shown_sides & (1 << index)) == 0:
+				states[key] = EDGE_WALL
+				continue
+			states[key] = EDGE_DOOR if "DOOR" in grid.shown_exit(id, side).get("flags", []) else EDGE_OPEN
+			for target: String in grid.shown_outgoing(id, side):
+				var to: int = rows.get(target, -1)
+				if to >= 0:
+					arcs.append(key)
+					arcs.append(to)
+		return []
+
 class Preparation extends RefCounted:
 	var grid: MinimapSource
 	var everything: bool
@@ -382,11 +417,28 @@ class Preparation extends RefCounted:
 	var lock := Mutex.new()
 	var cancelled: bool = false
 	var task: int = -1
+	var native_body: Object
+	var native_edges: bool = false
+	var queued_usec: int
+	var started_usec: int
+	var finished_usec: int
 
 	func build() -> void:
+		started_usec = Time.get_ticks_usec()
+		_build_rooms()
+		finished_usec = Time.get_ticks_usec()
+
+	func _build_rooms() -> void:
 		if grid.overlay != null:
 			grid.overlay.claim()
 		var ids: Array = grid.room_ids()
+		var batch: EdgeBatch
+		if native_body != null and native_body.has_method(&"minimap_edges") and not ids.is_empty():
+			batch = EdgeBatch.new(ids.size())
+			for index: int in ids.size():
+				if index % 64 == 0 and _stopped():
+					return
+				batch.rows[ids[index]] = index
 		for index: int in ids.size():
 			if index % 64 == 0:
 				lock.lock()
@@ -398,21 +450,48 @@ class Preparation extends RefCounted:
 			var id: String = ids[index]
 			if grid.shown(id, everything):
 				MinimapSource.include_cell(extent, grid.cell(id))
-				Minimap.keep_room(cells, lines_into, id, Minimap.room_look(grid, id, everything))
+				Minimap.keep_room(cells, lines_into, id, Minimap.room_look(grid, id, everything, batch))
+		if batch != null:
+			if _stopped():
+				return
+			var merged: PackedByteArray = Callable(native_body, &"minimap_edges").call(batch.positions, batch.states, batch.arcs)
+			native_edges = merged.size() == batch.states.size()
+			for index: int in ids.size():
+				if index % 64 == 0 and _stopped():
+					return
+				var id: String = ids[index]
+				if not cells.has(id):
+					continue
+				if native_edges:
+					var at: int = index * 4
+					var edges: Array[int] = [merged[at], merged[at + 1], merged[at + 2], merged[at + 3]]
+					cells[id]["edges"] = edges
+				else:
+					cells[id]["edges"] = Minimap.room_edges(grid, id, everything, grid.room_ways(id))
 		lock.lock()
 		progress = Vector2i(ids.size(), ids.size())
 		lock.unlock()
 
-	func join() -> void:
+	func _stopped() -> bool:
+		lock.lock()
+		var stop: bool = cancelled
+		lock.unlock()
+		return stop
+
+	func join() -> Dictionary[String, int]:
+		var before: int = Time.get_ticks_usec()
 		Workers.wait(task)
 		Workers.forget(task)
+		return {"queue_usec": started_usec - queued_usec, "worker_wall_usec": finished_usec - started_usec,
+			"join_usec": Time.get_ticks_usec() - before, "prepared_rooms": cells.size(), "native_edges": int(native_edges)}
 
 func stop_preparation() -> void:
 	if _preparation != null:
 		_preparation.lock.lock()
 		_preparation.cancelled = true
 		_preparation.lock.unlock()
-		_preparation.join()
+		preparation_times = _preparation.join()
+		preparation_times["cancelled"] = 1
 		_preparation = null
 	_preparing = false
 
@@ -424,6 +503,7 @@ func prepare_map() -> void:
 	if _preparation != null:
 		return
 	_progress = Vector2i.ZERO
+	preparation_times.clear()
 	if source == null or not source.ready():
 		return
 	_preparing = true
@@ -432,6 +512,8 @@ func prepare_map() -> void:
 	_preparation = Preparation.new()
 	_preparation.grid = source.preparation_source()
 	_preparation.everything = show_all
+	_preparation.native_body = BandBodies.native_if_wanted()
+	_preparation.queued_usec = Time.get_ticks_usec()
 	_preparation.task = Workers.start(_preparation.build, null, false, "Minimap.rooms")
 	set_process(true)
 
@@ -450,7 +532,7 @@ func poll_preparation() -> void:
 		_progress = _preparation.progress
 		_preparation.lock.unlock()
 		return
-	_preparation.join()
+	preparation_times = _preparation.join()
 	_progress = _preparation.progress
 	_cells = _preparation.cells
 	_lines_into = _preparation.lines_into
@@ -1000,7 +1082,7 @@ func look(id: String) -> Dictionary:
 		record["colour"] = ink(record["water"])
 	return record
 
-static func room_look(grid: MinimapSource, id: String, everything: bool) -> Dictionary:
+static func room_look(grid: MinimapSource, id: String, everything: bool, batch: EdgeBatch = null) -> Dictionary:
 	var terrain: String = grid.field(id, "terrain", "FIELD")
 	var water: StringName = WATER_TOKENS.get(terrain, &"")
 	var colour: Color = grid.ground_colour(id, Vocab.ground_colour(terrain)) if water.is_empty() else Color()
@@ -1008,17 +1090,18 @@ static func room_look(grid: MinimapSource, id: String, everything: bool) -> Dict
 	for side: String in BakedRooms.SIDES:
 		roads.append(grid.road(id, side))
 	var flags: Array = grid.flags(id, "mobflag")
+	var ways := grid.room_ways(id)
 	return {
 		"colour": colour.lightened(0.22),
 		"water": water,
 		"roads": roads,
 		"shop": flags.any(func(flag: Variant) -> bool: return str(flag) in SHOP_FLAGS),
 		"guild": flags.any(func(flag: Variant) -> bool: return str(flag) in GUILD_FLAGS),
-		"edges": room_edges(grid, id, everything),
-		"one_way": room_one_ways(grid, id),
-		"links": grid.links(id),
-		"up": grid.exit_shown(id, "up"),
-		"down": grid.exit_shown(id, "down"),
+		"edges": room_edges(grid, id, everything, ways) if batch == null else batch.collect(grid, id, ways),
+		"one_way": ways.one_way,
+		"links": ways.links,
+		"up": ways.up,
+		"down": ways.down,
 	}
 
 static func keep_room(cells: Dictionary[String, Dictionary], lines_into: Dictionary[String, PackedStringArray], id: String, record: Dictionary) -> void:
@@ -1032,37 +1115,30 @@ static func keep_room(cells: Dictionary[String, Dictionary], lines_into: Diction
 	cells[id] = record
 
 func edges(id: String) -> Array[int]:
-	return room_edges(source, id, show_all)
+	return room_edges(source, id, show_all, source.room_ways(id))
 
 func one_ways(id: String) -> Array[bool]:
-	return room_one_ways(source, id)
+	return source.room_ways(id).one_way
 
-static func room_edges(grid: MinimapSource, id: String, everything: bool) -> Array[int]:
+static func room_edges(grid: MinimapSource, id: String, everything: bool, ways: MinimapSource.ShownWays) -> Array[int]:
 	var result: Array[int] = []
-	var exits: Dictionary = grid.exits_of(id)
 	var cell: Vector3i = grid.cell(id)
 	for side: int in range(4):
-		var entry: Dictionary = exits.get(BakedRooms.SIDES[side], {})
-		if grid.way_unknown(id, BakedRooms.SIDES[side]):
+		if (ways.unknown_sides & (1 << side)) != 0:
 			result.append(EDGE_WALL)
 			continue
-		var open: bool = grid.exit_shown(id, BakedRooms.SIDES[side])
-		var door: bool = open and "DOOR" in entry.get("flags", [])
+		var open: bool = (ways.shown_sides & (1 << side)) != 0
+		var door: bool = open and "DOOR" in grid.shown_exit(id, BakedRooms.SIDES[side]).get("flags", [])
 		var back: String = BakedRooms.SIDES[(side + 2) % 4]
 		for neighbour: String in grid.rooms_at(cell + BakedRooms.OFFSETS[side]):
-			if not grid.shown(neighbour, everything): continue
-			var other: Dictionary = grid.exits_of(neighbour).get(back, {})
-			if grid.exit_shown(neighbour, back) and id in grid.outgoing(neighbour, back):
+			if door:
+				break
+			if not grid.shown(neighbour, everything):
+				continue
+			if grid.exit_shown(neighbour, back) and id in grid.shown_outgoing(neighbour, back):
 				open = true
-				door = door or "DOOR" in other.get("flags", [])
+				door = "DOOR" in grid.shown_exit(neighbour, back).get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))
-	return result
-
-static func room_one_ways(grid: MinimapSource, id: String) -> Array[bool]:
-	var result: Array[bool] = []
-	for side: String in BakedRooms.SIDES:
-		var taken: String = grid.step_target(id, side)
-		result.append(not taken.is_empty() and grid.one_way(id, side, taken))
 	return result
 
 func room_strokes(record: Dictionary, cell: Vector3i, half: Vector2, step: float, into: Dictionary) -> void:

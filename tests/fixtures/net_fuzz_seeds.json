@@ -1013,6 +1013,28 @@
     ]
    }
   ],
+  "MMapper.Char.Whois": [
+   {
+    "about": "Beorning",
+    "age": {
+     "days": 40,
+     "years": 112
+    },
+    "complete": true,
+    "fullname": "Tolmir IX",
+    "level": 43,
+    "name": "Tolmir",
+    "resets": [
+     {
+      "what": "full reroll",
+      "when": "now"
+     }
+    ],
+    "text": [
+     "He knits socks for crows."
+    ]
+   }
+  ],
   "MMapper.Char.Wimpy": [
    {
     "wimpy": 120
