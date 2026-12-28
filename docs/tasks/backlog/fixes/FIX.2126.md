@@ -10,11 +10,12 @@ verification: {"scenario": "a roofed room whose words state daylight is at least
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "before and after pictures of four rooms"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
 stage: "in-progress"
 branch: "fix/2126-stated-daylight-1228"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2126-stated-daylight-1228", "started": "2026-12-27T23:37:45Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "20fe481bb6ff", "verdict": "land", "check": ["lighting_smoke"], "remaining": "The gate's result, the user's look at storage/topics/bugfixing-1224b/2126-sheet.png, and FIX.1949 landed first.", "source": "storage/topics/bugfixing-1224b/review-independent-98.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2126 — Rooms described as sunlit are dimmer by day than rooms that only have a window
@@ -60,3 +61,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: pictures accepted by the Bugfixing session (storage/topics/bugfixing-1224b/2126-sheet.png): 2430, 1835 and 9168 a little lighter and cooler at noon, night and the control rooms unchanged. The user has not seen them yet. Branch fix/2126-stated-daylight-1228 @ 20fe481bb6 on FIX.1949; gate and review 98 next. If the user says no, the 28 Dec section of ADR 0563 is withdrawn.
+
+## Independent review 2026-12-28 · 20fe481bb6ff · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 20fe481bb6ff
+- verdict: land
+- check: lighting_smoke
+- remaining: The gate's result, the user's look at storage/topics/bugfixing-1224b/2126-sheet.png, and FIX.1949 landed first.
+- source: storage/topics/bugfixing-1224b/review-independent-98.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
