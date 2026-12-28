@@ -6,16 +6,17 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Live session bugs"
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d"
-assignment: {"session": "Live session bugs", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "main", "started": "2026-12-28T01:18:50Z"}
 verification: {"scenario": "a killed animal lies in its own body, also after leaving and coming back"}
 topic_plan: "self"
 fast_check: "containers_smoke,occupant_bodies_smoke"
 deep_check: "none: the smokes drive the real listing and re-entry"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 review: {"reviewer": "corpse-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6aa9cc258063", "verdict": "land", "check": ["containers_smoke"], "source": "<storage>/readings/hardening-five-1227/review-513.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "handed-over"
+branch: "feat/corpse-bodies-513-1228@6aa9cc2580"
+worktree: "mume3d"
+stage_note: "Review LAND; gate --landing passed"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "feat/corpse-bodies-513-1228@6aa9cc2580", "started": "2026-12-28T04:55:39Z"}
 ---
 
 # FEAT.513 — Corpse models: most creatures have no corpse model
