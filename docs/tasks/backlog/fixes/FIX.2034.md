@@ -72,3 +72,7 @@ Blockers / unverified: <explicit, or none>
 ## Checked by the lead
 
 2026-12-27, Bugfixing laptop: diff read whole, gate PASSED on 2986aaab73, review LAND, merged into fix/bugfixing-laptop-1227d. Not baked, not seen in a picture. After the bake: 113256 N, 116613 N, 101335 S, 105227 W, 111188 E. Leftovers: FIX.2040, FIX.2041.
+
+## After the nb4 bake: 116613 good, 101335 south wrong (2026-12-28)
+
+Pictures storage/bugfix-1226/after-nb4-pics. 116613 north: the hole over the door is closed. 105227 west, 111188 east: door at the floor. 101335 south (Vineyards, portal to 104099): FAULT of this fix: the opening stands in the upper course, boards close it at the ground. with_crossing() lifts a one-faced doorway to walk_line.crossing(), which reads the room's flat record floor 9.645, while the road lies on land that slopes down there.
