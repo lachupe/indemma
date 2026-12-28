@@ -11,6 +11,7 @@ DROP = 3.0
 NEAR = 3.0
 SLOPE = 6.0
 REACH_MOST = 40
+CUT_MOST = 12.0
 
 SUMMIT = re.compile(r"\b(?:peak|summit)\b", re.I)
 ELSEWHERE = re.compile(r"\b(?:below|beneath|under|before|beside|between|toward|towards|near|shadow of|foot of|base of|slopes? of|"
@@ -44,7 +45,7 @@ def lowered(h, guard, summits, res):
     """h (rows x columns, `res` samples a cell) let down round each summit ((rows slice, columns slice) of its room, its floor).
     guard: NaN where the land is free, else the point stays as it is and the land beside it falls from this value by at most SLOPE
     a cell. A free point ends no higher than floor - DROP within NEAR cells of the summit, SLOPE a cell more beyond, and no
-    lower than the guards allow; nothing is raised."""
+    lower than the guards allow, and is let down by at most CUT_MOST in all; nothing is raised."""
     out = h.copy()
     rows, cols = h.shape
     for (down, across), floor in summits:
@@ -66,5 +67,5 @@ def lowered(h, guard, summits, res):
         limit = np.maximum(top + SLOPE * np.maximum(away - NEAR, 0.0), spread)
         free = np.isnan(guard[r0:r1, c0:c1])
         part = out[r0:r1, c0:c1]
-        out[r0:r1, c0:c1] = np.where(free, np.minimum(part, limit), part)
+        out[r0:r1, c0:c1] = np.where(free, np.minimum(part, np.maximum(limit, h[r0:r1, c0:c1] - CUT_MOST)), part)
     return out

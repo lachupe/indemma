@@ -15,7 +15,7 @@ FLOOR = 30.0
 ROOM = (slice(40, 44), slice(40, 44))
 
 
-def made(high=40.0):
+def made(high=38.0):
     h = np.full((84, 84), high)
     h[ROOM] = FLOOR
     guard = np.full(h.shape, np.nan)
@@ -68,6 +68,11 @@ class Land(unittest.TestCase):
         self.assertGreaterEqual(out[42, 47], 47.0 - summit_land.SLOPE / RES)
         self.assertGreaterEqual(out[33, 42], 36.0 - summit_land.SLOPE / RES)
 
+    def test_a_far_higher_mountain_is_let_down_by_no_more_than_the_most(self):
+        h, guard = made(FLOOR + 80.0)
+        out = summit_land.lowered(h, guard, [(ROOM, FLOOR)], RES)
+        self.assertAlmostEqual(float((h - out).max()), summit_land.CUT_MOST)
+
     def test_low_ground_is_left(self):
         h, guard = made(10.0)
         h[ROOM] = FLOOR
@@ -78,14 +83,14 @@ class Coarse(unittest.TestCase):
     def test_the_hand_summits_texels_stay(self):
         box = {"west": 0, "north": 0, "east": 11, "south": -11}
         rows = cols = 24
-        surface = [40.0] * (rows * cols)
+        surface = [38.0] * (rows * cols)
         rooms = {"1": {"x": 5, "y": -5, "z": 0, "name": "A Peak", "terrain": "MOUNTAINS"}}
         own = [10 * cols + 10, 10 * cols + 11, 11 * cols + 10, 11 * cols + 11]
         for index in own:
             surface[index] = FLOOR
         kept = 10 * cols + 20
         out, count = coarse_under(surface, rows, cols, box, 2, rooms, set(), {}, np.zeros((rows, cols)), [kept])
-        self.assertEqual(out[kept], 40.0)
+        self.assertEqual(out[kept], 38.0)
         self.assertEqual(out[10 * cols + 12], FLOOR - summit_land.DROP)
         self.assertEqual([out[i] for i in own], [FLOOR] * 4)
         self.assertGreater(count, 0)
