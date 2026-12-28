@@ -2057,7 +2057,8 @@ def gap_covers(faces, answers, gaps):
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
         own = answers[f].get("cover") or {}
-        if not info or own.get("of") in ("shell", "ring"):
+        rocks = answers[f]["wall"] != "none" and own == {"of": "leaf", "word": "rocks"}
+        if not info or rocks or own.get("of") in ("shell", "ring"):
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
             raise ValueError("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
