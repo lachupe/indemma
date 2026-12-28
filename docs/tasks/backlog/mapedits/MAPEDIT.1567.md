@@ -14,12 +14,13 @@ topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
 landed: "31ad12c30dfe 2026-12-28"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "House kit Rivendell", "Rivendell full size woods"]
 stage: "in-progress"
 branch: "fix/rv-groves-1228"
 worktree: "mume3d-rv-groves-1228"
 stage_note: "NB5 screenshot 7995 left slope shows apparent unsupported foliage. Diagnose and correct if confirmed."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-groves-1228", "branch": "fix/rv-groves-1228", "started": "2026-12-28T15:10:28Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "House kit Rivendell", "Rivendell full size woods"]
+review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "9e1e3bbae2", "verdict": "land", "check": ["test_hillside.py"], "remaining": "Inspect thicket contact and west exit at 8001 after next bake.", "source": "storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s
@@ -190,3 +191,15 @@ integration/rivendell-valley-1228 @ 142d4566d7 resolves nb4 and combines the out
 ## Note 2026-12-28
 
 User decision, 2026-12-28 on the western hillside left of the bridge: “Stagger the paths uphill and keep the existing exits”. Preserve the bridge, pavilion, doors and all exit directions. Five-room preview at storage/topics/rivendell-final-1228/groves.md.
+
+## Independent review 2026-12-28 · 9e1e3bbae2 · review_bays and review_bays_fresh
+
+- reviewer: review_bays and review_bays_fresh
+- model: Codex
+- day: 2026-12-28
+- sha: 9e1e3bbae2
+- verdict: land
+- check: test_hillside.py
+- remaining: Inspect thicket contact and west exit at 8001 after next bake.
+- source: storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
