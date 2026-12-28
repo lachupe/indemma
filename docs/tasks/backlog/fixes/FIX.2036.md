@@ -98,3 +98,7 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 ## Decisions and evidence
 
 28 Dec, pictures judged (d8a0f9447d): mill 117336, barn 118836 and 117032 good; 101771 e (arched house door alone in a low wall, the old gate still behind it, against the words 'rickety gate'), 118489 s (leaf over the tower's own arched door) and 12343 n (round frame in a square opening) rejected. Rulings: in a line a low gate as the words say; at a front the leaf takes the doorway's shape without its own frame; a painted door is the building's own. Side finds: FIX.2142, FIX.2143.
+
+## Decisions and evidence
+
+28 Dec: second half stands on fix/2036-seat-rework-1227w @ 05b5675f3f, tests green, no gate, no sheet yet; it needs a bake and waits for the next planned one. Left, in order: storage/topics/bugfixing-1224b/2036-findings.md, State at the stop (pictures of 121458 with solid walls, the sheet, gate, review).
