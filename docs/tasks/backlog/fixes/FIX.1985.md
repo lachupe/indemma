@@ -6,17 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6507f5d6bf39", "verdict": "hold", "check": ["instance_floors_smoke"], "remaining": "the stone face stands one cell further back in the same doorway; the count sees only the first cell; no hidden/found test; no measured gather time; 111188 not shown open", "source": "storage/topics/bugfixing-1224b/review-independent-55.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 track: "Bugfixing"
 verification: {"scenario": "111187 and 111188 north open onto a short passage that fades into shadow, never a wall"}
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1985-passage-shadow-1228"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/1985-passage-shadow-1228", "started": "2026-12-28T13:31:05Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "5a71b7ab4ec7", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "the panel's side and top faces are pulled through the wall: black line beside the arch, black bars over the doors from above", "source": "storage/topics/bugfixing-1224b/review-independent-115.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
@@ -77,3 +77,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, second round accepted by the bug fixing session (1985-sheet-2.png, fix/1985-passage-shadow-1228 @ 5a71b7ab4e): behind the open door at 111187 north a short passage with floor, side walls and arch fades into shadow, from the front, the side and above; hidden ways 84 south and 3879 west unfound are plain wall; the cave exit 113256 east is as before. Weakest: from above the fade is slight. To review 115, then batch 1228h.
+
+## Independent review 2026-12-28 · 5a71b7ab4ec7 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 5a71b7ab4ec7
+- verdict: hold
+- check: face_opening_smoke
+- remaining: the panel's side and top faces are pulled through the wall: black line beside the arch, black bars over the doors from above
+- source: storage/topics/bugfixing-1224b/review-independent-115.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
