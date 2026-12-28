@@ -305,6 +305,10 @@ func dump(args: PackedStringArray) -> Variant:
 		return probe_at(args[1], float(args[2]))
 	if args.size() == 3 and args[0] == "pick":
 		return probe_pick(float(args[1]), float(args[2]))
+	if args.size() == 2 and args[0] == "hide":
+		return probe_hide(args[1])
+	if args.size() == 3 and args[0] == "cover":
+		return probe_cover(args[1], args[2])
 	if args.size() == 3 and args[0] == "rays":
 		return probe_rays(args[1], args[2])
 	if args.size() >= 2 and args[0] == "sides":
@@ -675,4 +679,36 @@ func probe_pick(x: float, y: float) -> PackedStringArray:
 	for hit: Array in hits.slice(0, 8):
 		lines.append("  %.2f %s" % [hit[0], hit[1]])
 	lines.append_array(others.slice(0, 12))
+	return lines
+
+func probe_hide(part: String) -> PackedStringArray:
+	var count: int = 0
+	for item: GeometryInstance3D in probe_items():
+		if str(app.window.get_path_to(item)).ends_with(part):
+			item.visible = false
+			count += 1
+	return PackedStringArray(["hidden %d ending %s" % [count, part]])
+
+func probe_cover(id: String, deck: String) -> PackedStringArray:
+	var view: Node3D = app.window.views.get(id) as Node3D
+	var camera: Camera3D = app.window.get_viewport().get_camera_3d()
+	var legs: MeshInstance3D = (app.window.views.get(deck) as Node3D).find_child("Abutments", true, false) as MeshInstance3D
+	var lines: PackedStringArray = ["cover %s by %s legs %s" % [id, deck, legs != null]]
+	if view == null or legs == null:
+		return lines
+	var triangles: TriangleMesh = legs.mesh.generate_triangle_mesh()
+	var back: Transform3D = legs.global_transform.affine_inverse()
+	for item: GeometryInstance3D in probe_items():
+		if str(item.name) != "Opening" or item.global_position.distance_to(view.global_position) > 14.0:
+			continue
+		var mesh: MeshInstance3D = item as MeshInstance3D
+		var box: AABB = item.global_transform * mesh.mesh.get_aabb()
+		lines.append("  %s origin %s box %s size %s" % [str(app.window.get_path_to(item)).right(100), item.global_position, box.position, box.size])
+		for row: int in range(5):
+			var text: String = ""
+			for column: int in range(9):
+				var point := Vector3(box.position.x + box.size.x * (column + 0.5) / 9.0, box.end.y - box.size.y * (row + 0.5) / 5.0, box.get_center().z)
+				var covered: bool = not triangles.intersect_segment(back * camera.global_position, back * point).is_empty()
+				text += "R" if covered else "."
+			lines.append("  " + text)
 	return lines
