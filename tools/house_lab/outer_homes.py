@@ -40,6 +40,9 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-438", "hut", {}),
     ("space:an-old-decaying-farmhouse", "cabin", {}),
     ("space:house-113070", "barn", {}),
+    ("space:house-112678", "cabin", {"depth": 6.8, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
+    ("space:house-108540", "barn", {}),
+    ("space:house-113683", "barn", {}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -71,13 +74,18 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 
-def _single_entry(space: str, members: list[str], rows: dict) -> tuple[str, dict, dict]:
+def _entries(space: str, members: list[str], rows: dict, front: str) -> tuple[tuple[str, dict, dict], list[dict]]:
     entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
-    if len(entries) != 1:
-        raise ValueError(f"{space}: expected one exterior way")
-    key, face = entries[0]
-    return key, face, rows[key]
+    shown = [(key, face) for key, face in entries if not any(held.get("secret") for held in rows[key]["faces"].values())]
+    fronts = entries if len(entries) == 1 else [(key, face) for key, face in shown if face["far"] == front]
+    if len(fronts) != 1:
+        raise ValueError(f"{space}: its front way is not one shown way of its own")
+    key, face = fronts[0]
+    further = [held for other, held in shown if other != key]
+    if further and (len(members) != 1 or any(rows[other]["leaf"]["kind"] != "none" for other, held in shown if other != key)):
+        raise ValueError(f"{space}: a further doorway takes one room and an open way")
+    return (key, face, rows[key]), further
 
 
 def rough_room_windows(look: homes.Look, entry: str, rooms: dict, facing: str) -> homes.Look:
@@ -156,11 +164,13 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                 continue
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
-            key, face, row = _single_entry(space, members, rows)
+            (key, face, row), further = _entries(space, members, rows, record["front"]["room"])
             outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
             fit = record["front_fit"]
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
-            site = home_site.Site(space, door, face["dir"], record["land"])
+            middle = tuple(at - off for at, off in zip(door, face["window"]["at"], strict=True))
+            ways = tuple((homes.compass_to_local(held["dir"], face["dir"]), *middle, *(at + off for at, off in zip(middle, held["window"]["at"], strict=True))) for held in further)
+            site = home_site.Site(space, door, face["dir"], record["land"], ways)
             texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
             indoor = [room for room in members if world.rooms[room].get("indoor")] or members
             read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in indoor}
@@ -169,7 +179,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                                           {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in indoor})
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
-            look = home_site.chosen(site, kind, text, near)
+            look = home_site.chosen(site, kind, text, near, overrides.get("depth"))
             look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key
@@ -179,6 +189,9 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             extra_doors = tuple(homes.compass_to_local(d, face["dir"]) for d in other_dirs if homes.compass_to_local(d, face["dir"]) != "front")
             if extra_doors:
                 look = replace(look, extra_doors=extra_doors, chimney="ridge" if look.chimney in extra_doors else look.chimney)
+            if ways:
+                shut = [word for word, *_ in ways]
+                look = replace(look, doorways=home_site.doorways(site, look), chimney="ridge" if look.chimney in shut else look.chimney)
             if overrides:
                 if overrides.get("wall") == "log":
                     look = replace(look, wall="log", paint="")
@@ -186,6 +199,10 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                     look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
                 if "open_sides" in overrides:
                     look = replace(look, open_sides=overrides["open_sides"])
+                if "chimney" in overrides:
+                    side = overrides["chimney"]
+                    ends = ("gable" if side == "left" else look.ends[0], "gable" if side == "right" else look.ends[1])
+                    look = replace(look, chimney=side, ends=ends)
                 if "paint" in overrides:
                     look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
                 if "window_sides" in overrides:

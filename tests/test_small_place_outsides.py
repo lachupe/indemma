@@ -205,6 +205,59 @@ class NamedOuterHomes(unittest.TestCase):
                 leaf, = [piece for piece in spaces[space]["placements"] if piece["part"] == "door_leaf"]
                 self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], spaces[space]["way_opening"], strict=True)))
 
+    def test_every_stored_plan_is_what_its_look_lays(self) -> None:
+        for space, held in read_json("data", "house_kit", "outer", "homes.json")["spaces"].items():
+            with self.subTest(space):
+                laid = json.loads(json.dumps(homes.laid(homes.Look.from_saved(held["look"]), held["look"]["seed"], held["door_side"])))
+                if held["leaf_kind"] == "none":
+                    laid["placements"] = [piece for piece in laid["placements"] if piece["part"] != "door_leaf"]
+                self.assertEqual(laid, {name: held[name] for name in laid})
+
+
+class SeveralWays(unittest.TestCase):
+    def rows(self, *ways: tuple[str, str, bool, str]) -> dict:
+        return {key: {"drawer": "model:space:x", "leaf": {"kind": leaf},
+                      "faces": {"in": {"room": "1", "exit": "out", "far": far, **({"secret": True} if secret else {})}, "out": {"room": far}}}
+                for key, far, secret, leaf in ways}
+
+    def entries(self, rows: dict, front: str) -> tuple[str, int]:
+        (key, _, _), further = outer_homes._entries("space:x", ["1"], rows, front)
+        return key, len(further)
+
+    def test_one_way_is_the_front_whatever_the_record_shows(self) -> None:
+        self.assertEqual(self.entries(self.rows(("a", "2", True, "kit")), "9"), ("a", 0))
+
+    def test_of_two_ways_the_front_is_the_one_to_the_front_room_and_the_other_is_a_doorway(self) -> None:
+        rows = self.rows(("a", "2", False, "none"), ("b", "3", False, "none"))
+        self.assertEqual([self.entries(rows, front) for front in ("2", "3")], [("a", 1), ("b", 1)])
+
+    def test_a_hidden_way_gets_no_doorway(self) -> None:
+        self.assertEqual(self.entries(self.rows(("a", "2", False, "none"), ("b", "3", True, "none")), "2"), ("a", 0))
+
+    def test_a_further_way_with_a_door_of_its_own_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            self.entries(self.rows(("a", "2", False, "kit"), ("b", "3", False, "kit")), "2")
+
+    def look(self, front: str, **given: object) -> homes.Look:
+        return homes.Look("cabin", 7.8, 4.8, 2.5, front, "home", 0.6, "log", "", "6e5644", "5f7358", "", ("gable", "gable"), False, False, "", "", ("back", "left", "right"), **given)
+
+    def test_a_doorway_stands_on_the_side_its_way_leaves_by(self) -> None:
+        for front, half_along, deep in (("long", 3.9, 4.8), ("end", 2.4, 7.8)):
+            look = self.look(front)
+            for word, axis, value in (("left", 0, -half_along - look.shift), ("right", 0, half_along - look.shift), ("back", 1, -deep)):
+                with self.subTest(front=front, word=word):
+                    spot = homes.doorway_spot(look, word, 0.4)
+                    self.assertAlmostEqual(spot[axis], value)
+                    self.assertEqual(homes.doorway_at(look, word, *spot), 0.4)
+
+    def test_a_further_doorway_is_a_frame_and_a_dark_hall_without_a_leaf(self) -> None:
+        plain = homes.laid(self.look("long"), "space:x", "south")
+        two = homes.laid(self.look("long", doorways=(("right", 0.4),)), "space:x", "south")
+        parts = [piece["part"] for piece in two["placements"] if "/doorway/right/" in piece["key"]]
+        self.assertEqual(sorted(parts), ["home_dark"] * 5 + ["home_door_frame"])
+        self.assertEqual([piece["part"] for piece in two["placements"]].count("door_leaf"), 1)
+        self.assertNotIn("doorways", plain["look"])
+        self.assertEqual(homes.Look.from_saved(json.loads(json.dumps(two["look"]))).doorways, (("right", 0.4),))
 
 if __name__ == "__main__":
     unittest.main()
