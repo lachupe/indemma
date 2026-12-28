@@ -222,6 +222,8 @@ static func side_grounds(view: MapRoomView) -> Array[float]:
 			grounds[side] = float(step.get("ground", step.get("rise", 0.0)))
 	return grounds
 
+const PlatformOak = preload("res://src/runtime/rooms/platform_oak.gd")
+const OAK_LEAVES: Texture2D = preload("res://assets/props/leaf-crowns/broadleaf.png")
 const MODEL_NODE: String = "TreeModel"
 const TREE_NODE: String = "Tree"
 const DECK_TOP: float = 0.13
@@ -235,7 +237,33 @@ static func model_ground(view: MapRoomView, catalogue: MapCatalogue) -> float:
 	return -maxi(tree_storeys(view, catalogue), 1) * Grid.LEVEL_HEIGHT
 
 static func model_mesh(piece: String, platform: float) -> Mesh:
-	return NatureMeshes.mesh(piece) if not piece.is_empty() and platform > 0.0 else null
+	if piece.is_empty() or platform <= 0.0:
+		return null
+	var source: Mesh = NatureMeshes.mesh(piece)
+	if source == null or NatureMeshes.model_path(piece) != PlatformOak.PATH or ModelMeshes.is_stand_in(source):
+		return source
+	var crown := platform_mesh(source)
+	return crown if crown != null else source
+
+static func platform_mesh(source: Mesh) -> ArrayMesh:
+	if GraphicsWords.light():
+		return null
+	var key := "platform_oak:%s:%s" % [source.get_instance_id(), GraphicsSettings.room_build()["level_pixels"]]
+	return ModelMeshes.of(key, PlatformOak.build.bind(source, OAK_LEAVES)) as ArrayMesh
+
+static func platform_shell(path: String, scene: PackedScene, found: Array[Array]) -> void:
+	if path != PlatformOak.PATH or found.size() != 1 or KitLoad.is_stand_in(scene):
+		return
+	var original: Array = found[0]
+	var crown := platform_mesh(original[0] as Mesh)
+	if crown == null:
+		return
+	var parts := PlatformOak.parts(crown)
+	if parts.size() != 2:
+		return
+	found.clear()
+	for i: int in range(parts.size()):
+		found.append([parts[i], original[1], crown.surface_get_material(i), original[3]])
 
 static func model_placed(mesh: Mesh, ground: float, deck: float, platform: float, turn: float) -> Transform3D:
 	var size: float = (deck - ground + MODEL_SINK) / platform
@@ -248,7 +276,10 @@ static func model_shade(mesh: Mesh, surface: int, tint: Color, saturation: float
 	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Color(tint.r * MODEL_BRIGHTER, tint.g * MODEL_BRIGHTER, tint.b * MODEL_BRIGHTER), saturation)
 
 static func model_material(mesh: Mesh, surface: int, tint: Color, saturation: float) -> Material:
-	return TreeStand.crown_material(model_shade(mesh, surface, tint, saturation), "", mesh, surface)
+	var own := model_shade(mesh, surface, tint, saturation)
+	if not Palette.is_leaves(mesh, surface):
+		return own
+	return TreeStand.crown_material(own, "", mesh, surface)
 
 static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: String, platform: float) -> bool:
 	var mesh: Mesh = model_mesh(piece, platform)

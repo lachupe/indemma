@@ -272,10 +272,17 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		at.z = -deep * 0.5 - bounds.position.z * fit
 	at += Vector3(shift.x, 0.0, shift.y)
 	var seat := Transform3D(Basis.from_scale(Vector3.ONE * fit), at)
+	RoomTrees.platform_shell(path, scene, found)
 	if claim:
 		model_coats.clear()
 	for each: Array in found:
-		var coats: Array[Material] = [model_material(each[2]), MaterialLibrary.faded_model(each[2], FADE_OPACITY)]
+		var solid: Material = model_material(each[2])
+		var fade_source: Material = each[2]
+		if path == RoomTrees.PlatformOak.PATH and each[2].has_meta(Palette.CANOPY_CUTOUT):
+			var leaf := Palette.shade(each[2], model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
+			solid = TreeStand.crown_material(leaf, "", each[0], 0)
+			fade_source = solid
+		var coats: Array[Material] = [solid, MaterialLibrary.faded_model(fade_source, FADE_OPACITY)]
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), coats[0], label)
 		piece.set_meta("faded_material", coats[1]); piece.set_meta(HouseDoor.LEAF, each[3])
 		if claim and model_coats.is_empty():
@@ -1256,8 +1263,15 @@ func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	var mesh: Mesh = RoomTrees.model_mesh(WayMouth.tree_model_of(stairwell), platform)
 	if mesh == null:
 		return false
-	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0),
-		RoomTrees.model_shade(mesh, 0, look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", Palette.SATURATION))), RoomTrees.MODEL_NODE)
+	var pose := RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0)
+	var tint: Color = look.get("tint", Palette.COUNTRY)
+	var saturation := float(look.get("saturation", Palette.SATURATION))
+	if mesh.has_meta(Palette.CANOPY_CUTOUT) and mesh is ArrayMesh:
+		var parts := RoomTrees.PlatformOak.parts(mesh as ArrayMesh)
+		for surface: int in range(parts.size()):
+			add_piece(parts[surface], pose, RoomTrees.model_material(mesh, surface, tint, saturation), RoomTrees.MODEL_NODE)
+	else:
+		add_piece(mesh, pose, RoomTrees.model_shade(mesh, 0, tint, saturation), RoomTrees.MODEL_NODE)
 	return true
 
 func build_tree_rim(reach: Vector2, look: Dictionary) -> void:

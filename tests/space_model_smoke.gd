@@ -43,6 +43,32 @@ func check_one_layer(icon: PortalIcon, what: String) -> void:
 		check(piece.material_override == piece.get_meta("opaque_material"), "%s is solid again after" % what)
 
 
+func check_platform_oak() -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING)
+	var stair := {WayMouth.INTO_TREE: true, WayMouth.TREE_MODEL: "tree_platform_eriador", WayMouth.TREE_PLATFORM: 7.06}
+	for kit: String in ["full", "light"]:
+		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit)
+		var count := 2 if kit == "full" else 1
+		var shell := PortalIcon.new()
+		root.add_child(shell)
+		check(shell.place_model(TREE, 16.0, 16.0, INF, 0.0, false, "Shell"), "The oak stands above the road")
+		check(shell.pieces.size() == count, "The %s exterior uses the selected crown" % kit)
+		var rim := PortalIcon.new()
+		root.add_child(rim)
+		check(rim.build_tree_model_rim(stair, {}), "The landing has the platform oak")
+		check(rim.pieces.size() == count, "The %s rim uses the selected crown" % kit)
+		var room := RoomTrees.model_mesh("tree_platform_eriador", 7.06)
+		check(room != null and room.get_surface_count() == count, "The %s tree room has the right surfaces" % kit)
+		for icon: PortalIcon in [shell, rim]:
+			check_one_layer(icon, kit + " oak")
+			if count == 2 and icon.pieces.size() == 2:
+				var wood: Mesh = icon.pieces[0].mesh
+				var crown: Mesh = icon.pieces[1].mesh
+				check(crown.has_meta(Palette.CANOPY_CUTOUT) and not wood.has_meta(Palette.CANOPY_CUTOUT), "Only leaves use the cutout")
+				check(FarLevels.own_levels(wood, 0).size() == 2 and FarLevels.own_levels(crown, 0).size() == 2, "Both surfaces keep two coarser levels")
+			icon.free()
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+
 func check_trees_and_houses() -> void:
 	for path: String in [TREE, HOUSE]:
 		var icon := PortalIcon.new()
@@ -77,6 +103,7 @@ func run() -> void:
 	layout_checks()
 	icon_checks()
 	check_trees_and_houses()
+	check_platform_oak()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	end_test(1 if failed else 0)
