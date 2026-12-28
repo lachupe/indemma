@@ -10,10 +10,11 @@ verification: {"scenario": "whole-map count before and after, red test first", "
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f50d3956505b 2026-12-28"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "5987b4fac76d", "verdict": "land", "check": ["way_object_rows_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1893.md", "landed": "f50d3956505b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 whole-map count before and after, red test first"
+stage_note: "Missing to close: a review of what landed (1044 commit(s) with changes after the judged 5987b4fac76d) \u00b7 planned: scenario \u00b7 whole-map count before and after, red test first"
 ---
 
 # FIX.1893 — An unfound hidden way in a house or behind a leaf cover still shows a door
@@ -87,3 +88,14 @@ Checked against git: 8d8984495c (fix/bugfixing-joint-1225k) is part of origin/ma
 ## Decisions and evidence
 
 28 Dec: 5987b4fac7 and 46255f4431 are in origin/main (landed with joint 1225k, 27 Dec), review LAND of 26 Dec names way_object_rows_smoke. Left over is FIX.1915 only (three houses with a painted shut door). Nothing more to do here.
+
+## Independent review 2026-12-27 · 5987b4fac76d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 5987b4fac76d
+- verdict: land
+- check: way_object_rows_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1893.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
