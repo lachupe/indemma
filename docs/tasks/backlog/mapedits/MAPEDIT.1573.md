@@ -174,3 +174,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 ## Verification 2026-12-28: failed
 
 The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9548) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1573): an unchanged room cannot pass, so it is open again.
+
+## Decisions and evidence
+
+28 Dec, Bugfixing: the change IS in 0.5.1; the check that reopened this ticket does not see it (FIX.2214). Pictures of the release are ordered (probe/homestead-1228) and decide.
