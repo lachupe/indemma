@@ -192,6 +192,9 @@ func a_push_at_the_side_offers_its_way(steps: RoomSteps) -> void:
 	press(KEY_S, false, true)
 	await settle(3)
 	check(steps.door == "south", "the letter up first, it still is")
+	press(KEY_W, true, true)
+	await settle(3)
+	check(steps.door.is_empty(), "turned back from the side, it is not: %s" % steps.door)
 	app.input_controller.cancel_holds()
 	await settle(2)
 	deck.free()
@@ -215,6 +218,15 @@ func out_of_what_one_stands_in(steps: RoomSteps) -> void:
 	check(not StandClear.is_free(StandClear.solids(view), from), "one stands in a bush")
 	await hold(KEY_D, 40)
 	check(RoomOccupants.flat_distance(app.actor.global_position, from) > 0.5, "and walks out of it through the next")
+	next.global_position = app.actor.global_position + Vector3.RIGHT * 6.0
+	bush.global_position = app.actor.global_position + Vector3.LEFT * 6.0
+	view.remove_meta(StandClear.META)
+	var from_there: Vector3 = app.actor.global_position
+	var through: bool = false
+	for frame: int in range(150):
+		await process_frame
+		through = through or not StandClear.is_free(StandClear.solids(view), app.actor.global_position)
+	check(not through and RoomOccupants.flat_distance(from_there, app.actor.global_position) > 1.0, "once out, the next one is not walked through")
 	app.input_controller.cancel_holds()
 	await settle(2)
 	bush.free()
@@ -264,13 +276,13 @@ func only_from_a_known_place(steps: RoomSteps) -> void:
 	await let_go(KEY_D)
 	check(app.link.sent.is_empty(), "a move not yet answered: letting go sends nothing: %s" % [app.link.sent])
 	await hold(KEY_D, 1)
-	check(not steps.about, "nor does a walk start")
+	check(not steps.about and app.link.sent.is_empty(), "nor does a walk start, nor a step go out: %s" % [app.link.sent])
 	app.input_controller.cancel_holds()
 	app.navigator.moves.directions.clear()
 	app.body_view.confirm_body(false)
 	app.link.sent.clear()
 	await hold(KEY_D, 1)
-	check(not steps.about, "a body the game has not placed walks nowhere")
+	check(not steps.about and app.link.sent.is_empty(), "a body the game has not placed walks nowhere, and no step goes out: %s" % [app.link.sent])
 	app.input_controller.cancel_holds()
 	await settle(2)
 	app.contexts.session._mume_upstream = upstream
@@ -280,6 +292,8 @@ func only_from_a_known_place(steps: RoomSteps) -> void:
 
 func only_those_spoken_with() -> void:
 	check(RoomSteps.spoken_with({"tag": "say", "text": "Beren says 'Hail.'"}) == "Beren", "one who speaks to the room")
+	check(RoomSteps.spoken_with({"tag": "say", "text": "A guard says 'Halt.'"}) == "A guard", "a mob who speaks to the room")
+	check(RoomSteps.spoken_with({"tag": "say", "text": "You say 'Hail.'"}).is_empty(), "not oneself")
 	check(RoomSteps.spoken_with({"tag": "tell", "text": "You tell Beren 'Hail.'"}) == "Beren", "one you tell something")
 	check(RoomSteps.spoken_with({"tag": "say", "text": "Beren says to Luthien 'Hail.'"}).is_empty(), "not one who speaks to another")
 	check(RoomSteps.spoken_with({"tag": "yell", "text": "Beren yells 'Hail.'"}).is_empty(), "nor one who yells")

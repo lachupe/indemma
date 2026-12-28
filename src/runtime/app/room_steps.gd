@@ -34,6 +34,7 @@ var _sign: Node3D = null
 var _amid_things: bool = false
 var _pushed_way: String = ""
 var _pushed_at: Vector3 = Vector3.ZERO
+var _pushed_towards: Vector3 = Vector3.ZERO
 
 func _init(explorer_ports: Contexts, key_presses: KeyPresses) -> void:
 	ports = explorer_ports
@@ -53,8 +54,10 @@ func takes(key: InputEventKey, keyboard_owner: String) -> bool:
 		asked = key.duplicate()
 		asked.shift_pressed = false
 	var command: String = InputBindings.normal(bindings.command_for(InputBindings.PLAY, asked))
-	if not WAYS.has(command) or not (about or free_to_start()):
+	if not WAYS.has(command):
 		return false
+	if not about and not free_to_start():
+		return true
 	if presses.held.is_empty():
 		presses.owner = keyboard_owner
 	if not about:
@@ -143,6 +146,8 @@ func frame(delta: float) -> void:
 		return
 	if _walking.moving() and not _walking.strolling:
 		return
+	if _amid_things and StandClear.is_free(StandClear.solids(view), feet()):
+		_amid_things = false
 	var wanted: Vector3 = heading()
 	if wanted == Vector3.ZERO or not go(view, wanted, minf(delta, LONGEST_FRAME)):
 		stand_still()
@@ -202,8 +207,11 @@ func on_floor(view: MapRoomView, at: Vector3) -> bool:
 func push(view: MapRoomView, wanted: Vector3) -> void:
 	var ahead: Vector3 = feet() + wanted * BODY_ROOM * PlayScale.figure(ports.map.window(), _room)
 	if in_room(view, view.to_local(ahead)):
+		if wanted.dot(_pushed_towards) < 0.0:
+			_pushed_way = ""
 		return
 	_pushed_at = feet()
+	_pushed_towards = wanted
 	_pushed_way = ""
 	var middle: Vector3 = view.to_global(RoomArea.of(view).stand)
 	var most: float = TOWARDS
@@ -302,7 +310,10 @@ static func spoken_with(element: Dictionary) -> String:
 		return told
 	var line: String = AnsiText.plain(XmlStream.text(element))
 	var opening: String = line.left(maxi(line.find("'"), 0)).to_lower() + " "
-	return "" if opening.contains(" to ") and not opening.contains(" to you ") else LastTeller.speaker_from_speech(element)
+	var said: int = line.find(LastTeller.SPEECH_VERBS[0])
+	if said <= 0 or line.begins_with("You ") or (opening.contains(" to ") and not opening.contains(" to you ")):
+		return ""
+	return line.left(said).strip_edges()
 
 func heard(speaker: String) -> void:
 	var occupants: RoomOccupants = ports.session.occupants
