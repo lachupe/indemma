@@ -90,8 +90,9 @@ func start() -> void:
 			cave_jobs.append([str(entry[0]), str(entry[1]), str(entry[2])])
 	TownKit.source_material()
 	var bark: Material = MaterialLibrary.standard(GrowthStems.BARK)
+	var woods: Dictionary = NatureMeshes.woodland_entry()
 	main_usec += Time.get_ticks_usec() - at
-	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs]
+	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs, woods]
 	if not threaded:
 		for job: Array in jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load.barrier")
@@ -160,7 +161,7 @@ func _cancelled() -> bool:
 	return stopped
 
 func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Dictionary, clumps: Array[String],
-		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array) -> void:
+		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array, woods: Dictionary) -> void:
 	var at: int = Time.get_ticks_usec()
 	var meshes: Dictionary = {}
 	for job: Array in jobs:
@@ -188,7 +189,7 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 		for part: Array in NatureKit.HEDGE_MASSES[name]:
 			var piece: String = part[0]
 			leaves_of[piece] = every_crown.get(piece) if piece in NatureKit.HEDGE_CROWNS else all.get(piece)
-		var mass: Mesh = ModelMeshes.leveled(NatureMeshes.clump_of(name, leaves_of))
+		var mass: Mesh = ModelMeshes.leveled(NatureMeshes.prepared_clump(name, leaves_of, woods))
 		if mass != null:
 			masses[name] = mass
 	var generated: Dictionary = {}

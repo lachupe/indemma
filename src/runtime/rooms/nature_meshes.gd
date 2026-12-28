@@ -625,7 +625,97 @@ static func _make_clump(name: String) -> Mesh:
 	FrameBudget.end(&"kit.mesh.barrier")
 	return result
 
+const WOODLAND: Array[String] = ["wood_fir", "wood_mixed", "wood_dark"]
+
+static func woodland_entry(light: bool = GraphicsWords.light(), reduced: bool = GraphicsSettings.live_barrier_detail() == "light") -> Dictionary:
+	if light:
+		return {}
+	var entry: Dictionary = entry_of("urgent_forest_edge_thicket_dark", false).duplicate()
+	var material: StandardMaterial3D = FieldFoliage.material_of(entry)
+	if not material.has_meta(Palette.BUSH_CARDS):
+		return {}
+	entry[FieldFoliage.MATERIAL] = material
+	entry[FieldFoliage.SHARE] = FieldFoliage.bush_share()
+	entry["reduced"] = reduced
+	return entry
+
+static func _part_transform(part: Array) -> Transform3D:
+	return Transform3D(Basis.from_euler(part[3]) * Basis.from_scale(part[2]), part[1])
+
+static func _woodland_frame(parts: Array, leaves_of: Dictionary) -> AABB:
+	var bounds := AABB()
+	var started := false
+	for part: Array in parts:
+		var leaves: Mesh = leaves_of[part[0]]
+		var arrays: Array = GpuReadback.arrays(leaves, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		var place: Transform3D = _part_transform(part)
+		for index: int in order:
+			var point := place * points[index]
+			bounds = bounds.expand(point) if started else AABB(point, Vector3.ZERO)
+			started = true
+	return AABB(Vector3(-bounds.size.x * 0.5, 0.0, -bounds.size.z * 0.5), bounds.size)
+
+static func _woodland_shape(name: String, frame: AABB, data: Array) -> void:
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var colours: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var shade := 0.84 if name == "wood_dark" else (0.93 if name == "wood_fir" else 1.0)
+	var peak := 0.0
+	for i: int in points.size():
+		var p := points[i]
+		var x := 2.0 * p.x / frame.size.x
+		var z := 2.0 * p.z / frame.size.z
+		var height: float
+		var slope: Vector2
+		match name:
+			"wood_fir":
+				height = 1.0 - 0.29 * (x * x + z * z)
+				slope = Vector2(-0.58 * x, -0.58 * z)
+			"wood_mixed":
+				var lobes := 2.0 * x * x - 0.68
+				height = 1.0 - 0.19 * lobes * lobes - 0.055 * x - 0.05 * z * z
+				slope = Vector2(-1.52 * lobes * x - 0.055, -0.10 * z)
+			_:
+				height = 1.0 + 0.045 * x - 0.065 * (x * x + z * z)
+				slope = Vector2(0.045 - 0.13 * x, -0.13 * z)
+		var n := normals[i]
+		n.y /= height
+		n.x -= n.y * p.y * slope.x * 2.0 / frame.size.x
+		n.z -= n.y * p.y * slope.y * 2.0 / frame.size.z
+		normals[i] = n
+		p.y *= height
+		points[i] = p
+		peak = maxf(peak, p.y)
+		colours[i] *= Color(shade, shade, shade)
+	var scale := frame.size.y / peak
+	for i: int in points.size():
+		points[i] *= Vector3(1.0, scale, 1.0)
+		normals[i] = (normals[i] * Vector3(1.0, 1.0 / scale, 1.0)).normalized()
+	data[Mesh.ARRAY_VERTEX] = points
+	data[Mesh.ARRAY_NORMAL] = normals
+	data[Mesh.ARRAY_COLOR] = colours
+
+static func _woodland(name: String, frame: AABB, entry: Dictionary) -> Mesh:
+	var made: Dictionary = FieldFoliage.levels_in(FieldFoliage.DARK_THICKET_FILE, frame, entry, name)
+	if made.is_empty():
+		return null
+	var near: Array = made["near"]
+	var middle: Array = made["mid"]
+	var far: Array = made["far"]
+	var material: Material = made["material"]
+	_woodland_shape(name, frame, middle)
+	_woodland_shape(name, frame, far)
+	if near.is_empty():
+		return with_lod_arrays(middle, [far], material, BUSH_PIXELS_FROM_MIDDLE, level_size(frame.size))
+	_woodland_shape(name, frame, near)
+	return with_lod_arrays(near, [middle, far], material, BUSH_PIXELS, level_size(frame.size))
+
 static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
+	return prepared_clump(name, leaves_of, woodland_entry() if name in WOODLAND else {})
+
+static func prepared_clump(name: String, leaves_of: Dictionary, woods: Dictionary) -> Mesh:
 	var parts: Array = HEDGE_MASSES.get(name, [])
 	if parts.is_empty():
 		return null
@@ -639,6 +729,10 @@ static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
 		if base == null or tone_light(own) > tone_light(base):
 			base = own
 		far = far and leaves.has_meta(FAR)
+	if name in WOODLAND and not woods.is_empty():
+		var mass := _woodland(name, _woodland_frame(parts, leaves_of), woods)
+		if mass != null:
+			return mass
 	var textured: bool = base != null and base.albedo_texture != null
 	var built: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "tangents": PackedFloat32Array(),
 		"uvs": PackedVector2Array(), "colours": PackedColorArray()}
@@ -686,7 +780,7 @@ static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
 
 static func add_part(built: Dictionary, leaves: Mesh, part: Array, base: StandardMaterial3D, textured: bool) -> PackedInt32Array:
 	var arrays: Array = GpuReadback.arrays(leaves, 0)
-	var place := Transform3D(Basis.from_euler(part[3]) * Basis.from_scale(part[2]), part[1])
+	var place := _part_transform(part)
 	var turn: Basis = place.basis.inverse().transposed()
 	var light: float = float(part[4])
 	var own := leaves.surface_get_material(0) as StandardMaterial3D

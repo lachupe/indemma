@@ -18,7 +18,7 @@ class HeldPreload extends BarrierPreload:
 
 	func launch() -> void:
 		var empty: Array[String] = []
-		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], []))
+		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], [], {}))
 
 	func finished() -> bool:
 		return WorkerThreadPool.is_task_completed(_task)
@@ -78,6 +78,56 @@ func cached_count() -> int:
 			count += 1
 	return count
 
+func check_woodland(name: String, leaves: Dictionary) -> void:
+	var original := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(true))
+	var full := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, false))
+	var reduced := NatureMeshes.prepared_clump(name, leaves, NatureMeshes.woodland_entry(false, true))
+	if original == null or full == null or reduced == null:
+		check(false, "%s has all woodland variants" % name)
+		return
+	var reference := original.get_aabb()
+	var counts: Array[int] = []
+	for mesh: Mesh in [full, reduced]:
+		check(mesh.get_surface_count() == 1, "%s uses one woodland material" % name)
+		var arrays := GpuReadback.arrays(mesh, 0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var tables: Array = mesh.get_meta(GpuReadback.WHOLE, [])
+		if tables.is_empty() or not tables[0] is Dictionary:
+			check(false, "%s has authored woodland levels" % name)
+			return
+		var levels: Dictionary = tables[0]
+		var keys: Array = levels.keys()
+		keys.sort()
+		var base: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var draws: Array[PackedInt32Array] = [base]
+		for key: float in keys:
+			var indices: PackedInt32Array = levels[key]
+			draws.append(indices)
+		check_eq(draws.size(), 3 if mesh == full else 2, "%s has a full and reduced ladder" % name)
+		var previous := 0
+		for i: int in draws.size():
+			var order := draws[i]
+			var bounds := AABB(points[order[0]], Vector3.ZERO)
+			var solid := 0
+			for index: int in order:
+				bounds = bounds.expand(points[index])
+				if uv[index].x < -1.5:
+					solid += 1
+			check(solid > 0 and solid < order.size(), "%s level %d keeps the solid core and leaf sprays" % [name, i])
+			check(bounds.position.distance_to(reference.position) < 0.001 and bounds.size.distance_to(reference.size) < 0.001,
+				"%s level %d keeps the original composite footprint and height" % [name, i])
+			check(i == 0 or order.size() < previous, "%s level %d has a smaller draw" % [name, i])
+			previous = order.size()
+			if mesh == full:
+				counts.append(previous / 3)
+			elif counts.size() > i + 1:
+				check_eq(previous / 3, counts[i + 1], "%s reduced starts one level down" % name)
+	var old: PackedInt32Array = GpuReadback.arrays(original, 0)[Mesh.ARRAY_INDEX]
+	if not GraphicsWords.light():
+		check(counts[0] * 3 < old.size(), "%s full costs less than its original stacked crowns" % name)
+	print("%s triangles: %d -> %s" % [name, old.size() / 3, counts])
+
 func run() -> void:
 	await cancellation()
 	# One piece made before: the preload keeps it.
@@ -126,6 +176,8 @@ func run() -> void:
 			var piece: String = part[0]
 			leaves[piece] = NatureMeshes.crown(piece) if piece in NatureKit.HEDGE_CROWNS else NatureMeshes.mesh(piece)
 		check_eq(shape_of(NatureMeshes.clump(name)), shape_of(NatureMeshes.clump_of(name, leaves)), "mass %s: the same" % name)
+		if name in NatureMeshes.WOODLAND:
+			check_woodland(name, leaves)
 	for kind: String in GrowthStems.KINDS:
 		for variant: int in range(GrowthStems.VARIANTS):
 			var key: String = GrowthStems.key_of(kind, variant)
