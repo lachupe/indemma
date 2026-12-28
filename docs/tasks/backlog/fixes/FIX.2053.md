@@ -73,3 +73,7 @@ Picture in bugfix-1226/after-nb4-pics: 37518 has no standing statues. Open: an i
 - remaining: nothing
 - source: bugfix-1226/2052-2053-review.md
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Side finds of the review (2026-12-28), no part of this ticket's acceptance
+
+95998: a forge and its bellows count as two smithies. 3153, 3151, 101764, 113778: one bed, campfire or hearth probably counted twice; the words can be read either way.
