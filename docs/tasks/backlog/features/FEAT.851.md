@@ -12,36 +12,21 @@ verification: {}
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 28 December 2026 requested “Please go on and implement the special buildings and unique props from the study. Add detail to both Harlond and Forlond. Make decisions yourself and push this topic.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Follow studies/grey-havens-2026-12-28 in indemma-knowledge. Preserve MAPEDIT.1579 street layout and FEAT.843 galleries. Use the existing prop catalogue and room readings. The bridge catalogue lists benches but the actual plank span has none. Keep its western sightline and centre free.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Distinguish the two markets and two tailors, supply and fishing trades, lab, pipe lounge, private study, tower and bridge through furnishings specific to their rooms.
+- Preserve doors, walks and stairs, existing unique details and open quay space. No permanent cargo that depends on a visiting ship.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 1654, 1663, 1687, 1737, 1739, 1730, 1762, 1764, 1776, 101443, 17870
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Inspect the rooms after the shared bake. Verify asset references, bounds and imports before handover.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Codex owns the branch feat/havens-props-1228. Verify with two static reviews before Godot.
