@@ -6,7 +6,6 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2115-window-toolbox-1228"
 worktree: "mume3d-bf-2017"
@@ -15,6 +14,8 @@ verification: {"test": "window_move_resize_smoke"}
 topic_plan: "self"
 fast_check: "window_move_resize_smoke"
 deep_check: "none: the smoke drives three screen sizes"
+implementers: ["Bugfixing", "Live session bugs", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "small-fixes-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "3adf3481da88", "verdict": "land", "check": ["window_move_resize_smoke"], "remaining": "two native dialogs (data program, request picture) can be dragged over the column while open", "source": "<storage>/readings/hardening-five-1227/review-2115-2146.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FIX.2115 — A dragged window can cover the toolbox column's buttons
@@ -47,3 +48,15 @@ Implemented: nothing
 Validation: none
 Next action: one owner for the area windows may stand in, for the default and the moved place
 Blockers / unverified: whether the user wants windows kept off the column
+
+## Independent review 2026-12-28 · 3adf3481da88 · small-fixes-review
+
+- reviewer: small-fixes-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 3adf3481da88
+- verdict: land
+- check: window_move_resize_smoke
+- remaining: two native dialogs (data program, request picture) can be dragged over the column while open
+- source: <storage>/readings/hardening-five-1227/review-2115-2146.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
