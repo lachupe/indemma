@@ -1,22 +1,21 @@
 ---
 id: "FIX.2046"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "50ced57ad742", "verdict": "land", "check": ["rules_hash_smoke"], "remaining": "bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up)", "source": "storage/topics/bugfixing-1224b/review-independent-83.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
-worktree: "mume3d-bf-1787"
-stage_note: "Third bake batch, handed to Bake maintenance."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:22Z"}
+landed: "d67747a9cbe6 2026-12-28"
+landed_work: "d67747a9cbe6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "50ced57ad742", "verdict": "land", "check": ["rules_hash_smoke"], "remaining": "bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up)", "source": "storage/topics/bugfixing-1224b/review-independent-83.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d67747a9cbe6 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up); a review of what landed (1 commit(s) with changes after the judged 50ced57ad742) \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of the named rooms"
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black

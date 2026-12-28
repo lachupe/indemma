@@ -1,21 +1,21 @@
 ---
 id: "FIX.1940"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "8197 south has no side fact down"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "dcee646f1d78", "verdict": "land", "check": ["test_side_way.py"], "remaining": "heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)", "source": "bugfix-1226/1940-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:46:49Z"}
+landed: "70cbfd784cc6 2026-12-28"
+landed_work: "70cbfd784cc6"
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "dcee646f1d78", "verdict": "land", "check": ["test_side_way.py"], "remaining": "heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)", "source": "bugfix-1226/1940-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "70cbfd784cc6 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own); a review of what landed (16 commit(s) with changes after the judged dcee646f1d78) \u00b7 planned: measurement \u00b7 8197 south has no side fact down"
 ---
 
 # FIX.1940 — 8197's reading turns a wall going up (cutting off passage south) into a cliff down

@@ -1,22 +1,21 @@
 ---
 id: "FIX.1979"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"test": "The census refuses a side whose rock face is not drawn, as the open strips of FIX.1907, and its new count is reported"}
 topic_plan: "self"
 fast_check: "test_side_closers_census.py"
 deep_check: "quick_gate.sh --landing"
-review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "45873107f7b1", "verdict": "land", "check": ["test_side_closers_census.py"], "remaining": "needs a bake (side_kits.py changed, same output); 7600 east and 7602 south not decided by data", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-1979", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
-branch: "fix/1979-closed-sides-census-1227@45873107f7b10e8b2bfdfad42adbf8a595479b43"
-worktree: "fix-1979-1227-634479"
-stage_note: "reviewed, gated, needs a bake: 13:00 bake of 2026-12-28"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1979-1227-634479", "branch": "fix/1979-closed-sides-census-1227@45873107f7b10e8b2bfdfad42adbf8a595479b43", "started": "2026-12-27T23:51:53Z"}
+landed: "45873107f7b1 2026-12-28"
+landed_work: "45873107f7b1"
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "45873107f7b1", "verdict": "land", "check": ["test_side_closers_census.py"], "remaining": "needs a bake (side_kits.py changed, same output); 7600 east and 7602 south not decided by data", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "45873107f7b1 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: needs a bake (side_kits.py changed, same output); 7600 east and 7602 south not decided by data"
 ---
 
 # FIX.1979 — The census of closed sides counts a rock face from floor heights without checking that one is drawn

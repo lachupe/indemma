@@ -1,21 +1,19 @@
 ---
 id: "MAPEDIT.1122"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "12 map-edit re-fixes: check and finish"
+owner: "unassigned"
 request_id: "6dd11dce85a627f9a40adbf6583e20f5"
 requested_at: "2026-11-20T00:23:09Z"
 covered_by: "FIX.797"
-landed: "0b5f16233bb8 2026-12-19"
 review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "pictures 21921 and 21446 after a bake; boats wait on item:narrow-grey-boat", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-stage: "handed-over"
-branch: "claude/mapedit-refix-check-1227-326b7a"
-worktree: "mapedit-refix-check-1227-326b7a"
-assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "12 map-edit re-fixes: check and finish", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-27T02:56:57Z"}
+landed: "f88dbccdc578 2026-12-28"
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures 21921 and 21446 after a bake; boats wait on item:narrow-grey-boat; a closing verdict (the review of 2026-12-27 by refix-reviewer-1227b says hold); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1122 — this should be elven place

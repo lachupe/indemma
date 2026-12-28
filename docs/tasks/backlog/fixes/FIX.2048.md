@@ -1,21 +1,20 @@
 ---
 id: "FIX.2048"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "list over the whole map before and after"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "7b676cd0cf", "verdict": "land", "check": ["test_built_frames.py"], "source": "<storage>/bugfix-1226/2048-findings.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Sonnet 5.6 session"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:47:50Z"}
+landed: "f05d01afb558 2026-12-28"
+landed_work: "70cbfd784cc6"
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "7b676cd0cf", "verdict": "land", "check": ["test_built_frames.py"], "source": "<storage>/bugfix-1226/2048-findings.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "f05d01afb558 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2048 — Rocks and bushes at the edge of six platforms: a tower top, three tree platforms and two ship decks

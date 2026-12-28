@@ -11,10 +11,9 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "bake_folder_smoke for reload and missing files"
 deep_check: "Compare startup, first room, peak memory and floor answers before and after preparation."
 implementers: ["Performance neighbours"]
-landed: "27223a49f651 2026-12-27"
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "0c9567975b2a", "verdict": "land", "check": ["bake_folder_smoke"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-small-four.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "27223a49f651 2026-12-27"}
+landed: "78297fa66e0d 2026-12-28"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: The timings the acceptance asks for; the measured number \u00b7 planned: measurement \u00b7 Measure people floor loading separately and remove file checks from prepared rooms."
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Measure people floor loading separately and remove file checks from prepared rooms."
 ---
 
 # PERF.291 — Prepare people floors during map loading before the first room

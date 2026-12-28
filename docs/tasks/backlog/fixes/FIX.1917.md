@@ -1,22 +1,21 @@
 ---
 id: "FIX.1917"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f5c15c6285bb", "verdict": "land", "check": ["test_bake_folders.py"], "remaining": "after the third batch's bake: 22026 n, 22027 n/e, 4033, 115519 n/s, 115013 and the ground sides listed in the review; count the changed ground side pieces", "source": "storage/topics/bugfixing-1224b/review-independent-72.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
-worktree: "mume3d-bf-1787"
-stage_note: "Third bake batch, handed to Bake maintenance."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:04:51Z"}
+landed: "8cd0bd8a97d5 2026-12-28"
+landed_work: "d67747a9cbe6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f5c15c6285bb", "verdict": "land", "check": ["test_bake_folders.py"], "remaining": "after the third batch's bake: 22026 n, 22027 n/e, 4033, 115519 n/s, 115013 and the ground sides listed in the review; count the changed ground side pieces", "source": "storage/topics/bugfixing-1224b/review-independent-72.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8cd0bd8a97d5 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the third batch's bake: 22026 n, 22027 n/e, 4033, 115519 n/s, 115013 and the ground sides listed in the review; count the changed ground side pieces; a review of what landed (18 commit(s) with changes after the judged f5c15c6285bb) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of the named rooms"
 ---
 
 # FIX.1917 — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)

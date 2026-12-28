@@ -1,7 +1,7 @@
 ---
 id: "FIX.1987"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,11 @@ verification: {"scenario": "The facade at 104477 looks the same near and far"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "pictures near and far"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eba62df529aa", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "picture after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+landed: "c408b8ab6822 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eba62df529aa", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "picture after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c408b8ab6822 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: picture after the landing; a review of what landed (it judged eba62df529aa, the work is c408b8ab6822); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The facade at 104477 looks the same near and far"
 ---
 
 # FIX.1987 — Forlond wall textures break at distance on Lhun Street

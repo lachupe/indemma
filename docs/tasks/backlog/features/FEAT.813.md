@@ -1,22 +1,21 @@
 ---
 id: "FEAT.813"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Map edits: rock overhang 111518, Animal Pen 8343"
+owner: "unassigned"
 verification: {"scenario": "Pictures of 111518 from the south edge and from the valley 111657 show a rugged slab jutting over a clear drop"}
 topic_plan: "self"
 fast_check: "tests/exact_hand_smoke.gd, tests/test_overlay_check.py"
 deep_check: "pictures of 111518 and 111657 after the next bake"
-review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
-stage: "handed-over"
-branch: "claude/mapedit-rock-1227-6ebb1b"
-worktree: "dreamy-mclean-8271e7"
-stage_note: "0af6d208f8: gate passed, reviewed LAND, handed to Bake (68431a908dfa); pictures after the bake"
-assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:43:10Z"}
+landed: "a1ceafcf52c4 2026-12-28"
+landed_work: "0af6d208f8dc"
+review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1", "landed": "a1ceafcf52c4 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FEAT.813 names MAPEDIT.1342; say whose request it is with task_index.py set FEAT.813 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Pictures of 111518 from the south edge and from the valley 111657 show a rugged slab jutting over a clear drop"
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop

@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "tests/far_levels_smoke.gd"
 deep_check: "tests/far_levels_smoke.gd"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-landed: "5b0bf4c2434e 2026-12-27"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3830c87361fe", "verdict": "land", "check": ["wood_crowns_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "5b0bf4c2434e 2026-12-27"}
+landed: "3656d41d3989 2026-12-28"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 21229, 5862, 98802 looking north: whole trees, no smooth green shape"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 21229, 5862, 98802 looking north: whole trees, no smooth green shape"
 ---
 
 # FIX.2016 — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)

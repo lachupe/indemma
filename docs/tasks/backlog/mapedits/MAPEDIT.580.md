@@ -1,17 +1,17 @@
 ---
 id: "MAPEDIT.580"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "17 orphaned map edits from Mapedits"
-review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_city_fillers.py"], "remaining": "The open question stands and no picture after the bake.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
+owner: "unassigned"
 implementers: ["17 orphaned map edits from Mapedits", "3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "Mapedit orphans", "Mapedits"]
-stage: "handed-over"
-branch: "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "17 orphaned map edits from Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7", "started": "2026-12-27T01:59:00Z"}
+landed: "28b562ca1a86 2026-12-28"
+landed_work: "291312e8e367"
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_city_fillers.py"], "remaining": "The open question stands and no picture after the bake.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "landed": "28b562ca1a86 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: The open question stands and no picture after the bake.; a review of what landed (3 commit(s) with changes after the judged 9b8c5f559c)"
 ---
 
 # MAPEDIT.580 — Ost-in-Edhil: filler buildings in every empty cell of the 3x3 block west of 13303 Cobblestone Street

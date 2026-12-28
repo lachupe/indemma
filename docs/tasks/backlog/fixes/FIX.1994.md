@@ -1,23 +1,22 @@
 ---
 id: "FIX.1994"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Homestead map edits: Ingrove, log walls, floors"
+owner: "unassigned"
 requests: ["200f2cfabd452897a4d94eda4211ecd9", "640ce74567a73f2df7a863bfb1918d5f"]
 verification: {"scenario": "Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."}
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_beorning_walls.py", "test_folk_people.py"], "remaining": "The bake, then the walls inside 9547 and 9569", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-stage: "handed-over"
-branch: "claude/mapedit-homestead-logs-floors-1227@34ae7a2051"
-worktree: "mapedit-homestead-1227-52a89e"
-stage_note: "ready for coordinator"
-assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead map edits: Ingrove, log walls, floors", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-logs-floors-1227@34ae7a2051", "started": "2026-12-27T21:53:51Z"}
+landed: "0b24be15bec7 2026-12-28"
+landed_work: "34ae7a205118"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_beorning_walls.py", "test_folk_people.py"], "remaining": "The bake, then the walls inside 9547 and 9569", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "0b24be15bec7 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: The bake, then the walls inside 9547 and 9569; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps

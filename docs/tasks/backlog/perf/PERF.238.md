@@ -1,22 +1,20 @@
 ---
 id: "PERF.238"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Reduce demand collection time without missing prefabs. Report collection, construction, total loading, pack size, memory and post-Play reads."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "props_smoke and props_secret_exits_smoke with house, bridge, removal and replacement cases."
 deep_check: "full requirement parity by room with overlay and kit changes, then cold and warm starts and first visits."
-stage: "in-progress"
-branch: "perf/demand-1227"
-worktree: "mume3d-demand-1227"
-stage_note: "User approved prop demand and dressing preparation in parallel, plus read-only indexed feature and room sync review."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-demand-1227", "branch": "perf/demand-1227", "started": "2026-12-27T18:46:42Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["prop_prefabs_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+landed: "78297fa66e0d 2026-12-28"
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["prop_prefabs_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "78297fa66e0d 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The timings the acceptance asks for; the measured number \u00b7 planned: measurement \u00b7 Reduce demand collection time without missing prefabs. Report collection, construction, total loading, pack size, memory and post-Play reads."
 ---
 
 # PERF.238 — Resolve prop preload requirements by room before loading

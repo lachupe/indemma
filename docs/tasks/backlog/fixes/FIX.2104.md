@@ -1,22 +1,21 @@
 ---
 id: "FIX.2104"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "117690 shows its house in a picture; small_town_smoke green"}
 topic_plan: "self"
 fast_check: "tests/small_town_smoke.gd"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f1e428f85dc0", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690.", "source": "storage/topics/bugfixing-1224b/review-independent-85.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227v@dd3de27944"
-worktree: "mume3d-bf-2017"
-stage_note: "In the joint bake branch; needs the found refresh, then a picture of 117690 and small_town_smoke green."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1227v@dd3de27944", "started": "2026-12-27T20:10:45Z"}
+landed: "d454f149ad87 2026-12-28"
+landed_work: "dd3de279441b"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f1e428f85dc0", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690.", "source": "storage/topics/bugfixing-1224b/review-independent-85.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d454f149ad87 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690. \u00b7 planned: scenario \u00b7 117690 shows its house in a picture; small_town_smoke green"
 ---
 
 # FIX.2104 — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)

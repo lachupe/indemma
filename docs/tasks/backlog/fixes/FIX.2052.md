@@ -1,20 +1,20 @@
 ---
 id: "FIX.2052"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "whole-map prop list before and after, gains and losses named"}
 topic_plan: "self"
 fast_check: "rule test of the matching or counting"
 deep_check: "landing gate"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:47:35Z"}
+landed: "766fea804ec2 2026-12-28"
+landed_work: "70cbfd784cc6"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 whole-map prop list before and after, gains and losses named"
 ---
 
 # FIX.2052 — Seven rooms draw furniture with the numbers of other items: reread answers are matched by list position

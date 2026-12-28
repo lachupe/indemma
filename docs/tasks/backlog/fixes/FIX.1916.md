@@ -1,21 +1,21 @@
 ---
 id: "FIX.1916"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
-review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "2986aaab7310", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake", "source": "<storage>/bugfix-1226/review-1916-2034.md", "topic": {}, "recorded_by": "de52c945-873b-42b2-9429-6602102e5a67"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:47:21Z"}
+landed: "a51690ca1f99 2026-12-28"
+landed_work: "70cbfd784cc6"
+review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "2986aaab7310", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake", "source": "<storage>/bugfix-1226/review-1916-2034.md", "topic": {}, "recorded_by": "de52c945-873b-42b2-9429-6602102e5a67", "landed": "a51690ca1f99 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake; a review of what landed (53 commit(s) with changes after the judged 2986aaab7310) \u00b7 planned: measurement \u00b7 wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"
 ---
 
 # FIX.1916 — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)

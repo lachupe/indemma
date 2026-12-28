@@ -1,21 +1,21 @@
 ---
 id: "FIX.1901"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "list over the whole map before and after"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "fee30017ebe9", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bare room numbers under other field names are not compared", "source": "subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Sonnet 5.6 session"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:47:58Z"}
+landed: "f05d01afb558 2026-12-28"
+landed_work: "70cbfd784cc6"
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "fee30017ebe9", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bare room numbers under other field names are not compared", "source": "subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "f05d01afb558 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bare room numbers under other field names are not compared; a review of what landed (5 commit(s) with changes after the judged fee30017ebe9) \u00b7 planned: measurement \u00b7 list over the whole map before and after"
 ---
 
 # FIX.1901 — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist

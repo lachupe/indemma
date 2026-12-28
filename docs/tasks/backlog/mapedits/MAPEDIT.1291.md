@@ -1,22 +1,20 @@
 ---
 id: "MAPEDIT.1291"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "12 map-edit re-fixes: check and finish"
+owner: "unassigned"
 request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
 requested_at: "2026-11-28T01:08:17Z"
 covered_by: "FIX.794"
-landed: "d85ed13fc05e 2026-12-21"
-review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "land", "check": ["readable_size_smoke", "catacomb_entrance_smoke"], "source": "review subagent hand-back", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Claude Sonnet (mapedit refix 1227)", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-stage: "handed-over"
-branch: "claude/mapedit-refix-check-1227-326b7a"
-worktree: "mapedit-refix-check-1227-326b7a"
-assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "12 map-edit re-fixes: check and finish", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:08Z"}
-user_word: {"quote": "That foliage leading down - accepten on the spot, looks great", "day": "2026-12-27", "source": "the user in chat with session mapedit refix 1227, about the 13189 picture at f5fb731ccb", "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+landed: "f5fb731ccb28 2026-12-28"
+landed_work: "fc6e82554135"
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "land", "check": ["readable_size_smoke", "catacomb_entrance_smoke"], "source": "review subagent hand-back", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "landed": "f5fb731ccb28 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (2 commit(s) with changes after the judged 448a7147b0); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th

@@ -1,19 +1,19 @@
 ---
 id: "MAPEDIT.742"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "17 orphaned map edits from Mapedits"
+owner: "unassigned"
 request_id: "4a008c93b03cd2c57381990469ddfc5f"
 requested_at: "2026-11-14T16:17:31Z"
-review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_edges_records.py"], "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
-stage: "handed-over"
-branch: "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "17 orphaned map edits from Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7", "started": "2026-12-27T01:59:09Z"}
+landed: "2f210c99424a 2026-12-28"
+landed_work: "291312e8e367"
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_edges_records.py"], "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "landed": "2f210c99424a 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 9b8c5f559c)"
 ---
 
 # MAPEDIT.742 — same thing with the stair E U

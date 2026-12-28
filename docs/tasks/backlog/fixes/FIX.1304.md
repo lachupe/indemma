@@ -1,22 +1,21 @@
 ---
 id: "FIX.1304"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "No small way-in piece or stands:room model floats over its land or sinks past its door's floor", "visual": "Waymarks, cave knobs and the hand stands:room seats (5705, 87, 16444, 16292, 113722) sit on land with no rock plinth"}
 topic_plan: "self"
 fast_check: "Unit tests of entrance_fronts small-piece rows and raised ground on flat, slope, cliff-edge and water-edge fixtures; tests/test_entrance_no_foot.py"
 deep_check: "After the landing bake on the test machine: entrances_smoke, placement_contract_smoke, rules_build_smoke R2, cave_mouths_smoke, and a census of pieces with a rock foot before and after"
 track: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a"
-worktree: "mume3d-bf-1776"
-stage_note: "The work is on main since 25-26 Dec, but no landed commit named the ticket; the third batch will name it, then only review and check are left."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a", "started": "2026-12-27T08:24:33Z"}
+landed: "57018b20d81e 2026-12-28"
+landed_work: "d67747a9cbe6"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1304 names FIX.1293; say whose request it is with task_index.py set FIX.1304 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No small way-in piece or stands:room model floats over its land or sinks past its door's floor"
 ---
 
 # FIX.1304 — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)

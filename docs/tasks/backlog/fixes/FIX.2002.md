@@ -13,10 +13,9 @@ deep_check: "tests/cave_mouths_smoke.gd"
 requests: []
 dropped_requests: ["FIX.1989"]
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-landed: "72297708a486 2026-12-27"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "d8262e9cb12e", "verdict": "land", "check": ["cave_mouths_smoke"], "remaining": "8466 north stays 6 units inside its side (dry, in line), the same before and after; 3157 north still has 10 wet points, older than this change; runtime code only, no bake for this change itself", "source": "storage/topics/bugfixing-1224b/review-independent-54.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "72297708a486 2026-12-27"}
+landed: "e98516c1f13c 2026-12-28"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: 8466 north stays 6 units inside its side (dry, in line), the same before and after; 3157 north still has 10 wet points, older than this change; runtime code only, no bake for this change itself; a review of what landed (it judged d8262e9cb12e, the work is 72297708a486) \u00b7 planned: scenario \u00b7 8466 north and 3157 north: the mouth stands where the way leaves"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 8466 north and 3157 north: the mouth stands where the way leaves"
 ---
 
 # FIX.2002 — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)

@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "the made-up case and the whole-map check"
 deep_check: "picture after the bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-landed: "86b5afda96bb 2026-12-27"
+landed: "57018b20d81e 2026-12-28"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---

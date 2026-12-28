@@ -1,25 +1,24 @@
 ---
 id: "MAPEDIT.1573"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Homestead map edits: Ingrove, log walls, floors"
+owner: "unassigned"
 request_id: "d2f17a0810edbf225ef72c73690fc0c1"
 requested_at: "2026-12-27T00:28:34Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game after the bake", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-stage: "handed-over"
-branch: "claude/mapedit-homestead-logs-floors-1227@34ae7a2051"
-worktree: "mapedit-homestead-1227-52a89e"
-stage_note: "ready for coordinator"
-assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead map edits: Ingrove, log walls, floors", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-logs-floors-1227@34ae7a2051", "started": "2026-12-27T21:53:06Z"}
+landed: "0b24be15bec7 2026-12-28"
+landed_work: "34ae7a205118"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game after the bake", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "landed": "0b24be15bec7 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: View the wall from outside 9548 in game after the bake; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside

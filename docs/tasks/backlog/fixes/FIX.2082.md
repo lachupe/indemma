@@ -1,22 +1,22 @@
 ---
 id: "FIX.2082"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 requests: ["MAPEDIT.1565"]
 verification: {"measurement": "the listed water rooms are laid as water or are named with a reason"}
 topic_plan: "self"
 fast_check: "rule test of the floor terrain"
 deep_check: "landing gate and a picture after the bake"
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4c0443b1483d", "verdict": "land", "check": ["test_rock_floor.py"], "remaining": "the water on the listed rooms after the next bake, with a picture", "source": "bugfix-1226/2082-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:47:09Z"}
+landed: "70cbfd784cc6 2026-12-28"
+landed_work: "70cbfd784cc6"
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4c0443b1483d", "verdict": "land", "check": ["test_rock_floor.py"], "remaining": "the water on the listed rooms after the next bake, with a picture", "source": "bugfix-1226/2082-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "70cbfd784cc6 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the water on the listed rooms after the next bake, with a picture; a review of what landed (16 commit(s) with changes after the judged 4c0443b1483d); the picture check (the request stores a camera) \u00b7 planned: measurement \u00b7 the listed water rooms are laid as water or are named with a reason"
 ---
 
 # FIX.2082 — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water

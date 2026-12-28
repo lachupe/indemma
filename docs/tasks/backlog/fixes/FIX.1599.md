@@ -1,21 +1,21 @@
 ---
 id: "FIX.1599"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "17 orphaned map edits from Mapedits"
+owner: "unassigned"
 verification: {"visual": "the bones at 17755 thin out when zooming out"}
 topic_plan: "self"
 fast_check: "prop_amounts_smoke"
 deep_check: "pictures after the bake"
-review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "The bones at 17755 seen thinning out after the bake.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
-stage: "handed-over"
-branch: "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "17 orphaned map edits from Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7", "started": "2026-12-27T01:59:22Z"}
+landed: "c2202612c5db 2026-12-28"
+landed_work: "291312e8e367"
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "The bones at 17755 seen thinning out after the bake.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "landed": "c2202612c5db 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The bones at 17755 seen thinning out after the bake.; a review of what landed (3 commit(s) with changes after the judged 9b8c5f559c)"
 ---
 
 # FIX.1599 — Hand prop lines cannot carry the amount word, so hand-placed bones never thin out on zooming

@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-landed: "6ac666931253 2026-12-27"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "64d16446fea8", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6ac666931253 2026-12-27"}
+landed: "3656d41d3989 2026-12-28"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
 ---
 
 # FIX.2029 — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)

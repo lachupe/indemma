@@ -1,22 +1,20 @@
 ---
 id: "PERF.280"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Identical live appearance and measured startup cost by phase"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare cold, kept, overlay and kit changes with live appearance keys"
 deep_check: "Measure startup, unique appearance construction, packed bytes, misses and downstream reads"
-stage: "in-progress"
-branch: "perf/looks-1227"
-worktree: "mume3d-looks-1227"
-stage_note: "User chose dressing and prop preparation together, plus room access and sync audit."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-looks-1227", "branch": "perf/looks-1227", "started": "2026-12-27T18:47:16Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["room_tiles_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+landed: "78297fa66e0d 2026-12-28"
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["room_tiles_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "78297fa66e0d 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The timings the acceptance asks for; the measured number \u00b7 planned: measurement \u00b7 Identical live appearance and measured startup cost by phase"
 ---
 
 # PERF.280 — Prepare static dressing appearance inputs in room tiles

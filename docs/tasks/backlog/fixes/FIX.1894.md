@@ -1,7 +1,7 @@
 ---
 id: "FIX.1894"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,11 @@ verification: {"scenario": "whole-map count before and after, red test first", "
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dedea56489c1", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066", "source": "storage/topics/bugfixing-1224b/review-independent-30.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+landed: "57018b20d81e 2026-12-28"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dedea56489c1", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066", "source": "storage/topics/bugfixing-1224b/review-independent-30.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "57018b20d81e 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066; a review of what landed (53 commit(s) with changes after the judged dedea56489c1) \u00b7 planned: scenario \u00b7 whole-map count before and after, red test first"
 ---
 
 # FIX.1894 — A way drawn by a model without a leaf looks open when it is shut

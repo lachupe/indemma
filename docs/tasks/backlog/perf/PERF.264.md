@@ -1,23 +1,21 @@
 ---
 id: "PERF.264"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Measure linked GDExtension clearance including packing with exact ordered fallback parity."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Run crowd_smoke with native clearance enabled and unavailable, compare exact ordered points and final positions."
 deep_check: "Compare fresh and cached combat and crowd layouts with and without native filtering on the same fixtures, then check laptop frame costs separately."
-stage: "handed-over"
-branch: "perf/native-room-1227@77ef088246"
-worktree: "mume3d-native-prod-1227"
-stage_note: "Reviewed production branch. 264 linked samples with zero mismatches. Fresh furnished placement 10.419 to 8.311 ms, combat 6.154 to 4.993 ms. Repeat 531 to 532.5 microseconds. The user's production request supersedes the earlier opt-in trial. No paired end-to-end startup claim. Loading probe reported a worker group at exit."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@77ef088246", "started": "2026-12-27T19:27:57Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-review: {"reviewer": "landcheck", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "77ef08824678", "verdict": "land", "check": ["crowd_smoke", "native_fallback_smoke", "bridge_deck_crowd_smoke"], "measured": "264 linked samples with zero mismatches. Fresh furnished placement 10.419 to 8.311 ms, combat 6.154 to 4.993 ms. Repeat 531 to 532.5 microseconds. The user's production request supersedes the earlier opt-in trial.", "remaining": "No matched startup or laptop timing. Investigate shutdown warning separately.", "source": "storage/topics/crowd-native-1227/prod/landing-review-77ef.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+landed: "cd96a57336ea 2026-12-28"
+review: {"reviewer": "landcheck", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "77ef08824678", "verdict": "land", "check": ["crowd_smoke", "native_fallback_smoke", "bridge_deck_crowd_smoke"], "measured": "264 linked samples with zero mismatches. Fresh furnished placement 10.419 to 8.311 ms, combat 6.154 to 4.993 ms. Repeat 531 to 532.5 microseconds. The user's production request supersedes the earlier opt-in trial.", "remaining": "No matched startup or laptop timing. Investigate shutdown warning separately.", "source": "storage/topics/crowd-native-1227/prod/landing-review-77ef.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "cd96a57336ea 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: No matched startup or laptop timing. Investigate shutdown warning separately. \u00b7 planned: measurement \u00b7 Measure linked GDExtension clearance including packing with exact ordered fallback parity."
 ---
 
 # PERF.264 — Batch crowd and combat clearance in the native room library

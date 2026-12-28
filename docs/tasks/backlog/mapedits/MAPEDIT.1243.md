@@ -1,19 +1,19 @@
 ---
 id: "MAPEDIT.1243"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "17 orphaned map edits from Mapedits"
+owner: "unassigned"
 request_id: "f103ec0a424679bad3811bc9ea748261"
 requested_at: "2026-11-26T21:50:50Z"
-review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 implementers: ["17 orphaned map edits from Mapedits", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
-stage: "handed-over"
-branch: "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "17 orphaned map edits from Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506@ba7ff617707a34f188d30e357562076b5b1240c7", "started": "2026-12-27T01:59:15Z"}
+landed: "c2202612c5db 2026-12-28"
+landed_work: "291312e8e367"
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "landed": "c2202612c5db 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.; a review of what landed (3 commit(s) with changes after the judged 9b8c5f559c)"
 ---
 
 # MAPEDIT.1243 — the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?

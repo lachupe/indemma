@@ -1,20 +1,18 @@
 ---
 id: "MAPEDIT.640"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "12 map-edit re-fixes: check and finish"
+owner: "unassigned"
 request_id: "ba0991f0501921086f750b9b29cada74"
 requested_at: "2026-11-13T20:12:58Z"
-landed: "0b5f16233bb8 2026-12-19"
 review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 118143 looking east after a bake", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-stage: "handed-over"
-branch: "claude/mapedit-refix-check-1227-326b7a"
-worktree: "mapedit-refix-check-1227-326b7a"
-assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "12 map-edit re-fixes: check and finish", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-27T02:56:16Z"}
+landed: "f88dbccdc578 2026-12-28"
+stage: "live"
+stage_note: "Missing to close: the rest of the work: picture 118143 looking east after a bake; a closing verdict (the review of 2026-12-27 by refix-reviewer-1227b says hold); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house

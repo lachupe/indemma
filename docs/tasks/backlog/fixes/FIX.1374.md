@@ -1,22 +1,20 @@
 ---
 id: "FIX.1374"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 verification: {"scenario": "Made-up land beyond the last row of rooms has no flat plate wider than half a cell beside a riser over 1.0"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "8db4b36ffd", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "fix/1374-north-border-hills-1227@8db4b36ffd"
-worktree: "mume3d-fix-1374"
-stage_note: "Landing gate passed; needs bake steps 5, 7, 7c, 7s, 8f"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227@8db4b36ffd", "started": "2026-12-27T09:50:34Z"}
+landed: "8db4b36ffd04 2026-12-28"
+landed_work: "8db4b36ffd04"
+review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "8db4b36ffd", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "landed": "8db4b36ffd04 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms

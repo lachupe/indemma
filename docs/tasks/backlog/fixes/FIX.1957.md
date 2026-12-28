@@ -1,22 +1,21 @@
 ---
 id: "FIX.1957"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "every found way is drawn in its room, counted over all concealing faces"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "536359ad8b25", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "the third batch's gate and landing", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@9f693841486f1ef3ef67176278d89e4af9ab373e"
-worktree: "mume3d-bf-935"
-stage_note: "Reviewed (64: land) at 536359ad8b; in the third batch, waits for its gate and landing. The 90 faces before a model are FIX.2036."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-joint-1227t@9f693841486f1ef3ef67176278d89e4af9ab373e", "started": "2026-12-27T08:46:17Z"}
+landed: "7641b08e185b 2026-12-28"
+landed_work: "d67747a9cbe6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "536359ad8b25", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "the third batch's gate and landing", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "7641b08e185b 2026-12-28"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the third batch's gate and landing; a review of what landed (33 commit(s) with changes after the judged 536359ad8b25) \u00b7 planned: scenario \u00b7 every found way is drawn in its room, counted over all concealing faces"
 ---
 
 # FIX.1957 — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south

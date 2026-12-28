@@ -1,21 +1,20 @@
 ---
 id: "MAPEDIT.1275"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "12 map-edit re-fixes: check and finish"
+owner: "unassigned"
 request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
 covered_by: "FIX.798"
-landed: "369596246582 2026-12-21"
-review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "da5880ab03", "verdict": "land", "check": ["active_area_smoke"], "remaining": "7c and 8t bake, then pictures of 14630 close and zoomed out", "source": "review subagent hand-back", "held_by": ["verify-reviewer-1225"], "answers": "The hold on e728fad3f4 (saplings in the far trees' pool) is met: planted as counted pieces", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Claude Sonnet (mapedit refix 1227)", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-stage: "handed-over"
-branch: "claude/mapedit-1275-saplings-1227"
-worktree: "mapedit-refix-check-1227-326b7a"
-assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "12 map-edit re-fixes: check and finish", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-1275-saplings-1227", "started": "2026-12-27T02:28:01Z"}
+landed: "b75f9d4c5521 2026-12-28"
+landed_work: "f88dbccdc578"
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "da5880ab03", "verdict": "land", "check": ["active_area_smoke"], "remaining": "7c and 8t bake, then pictures of 14630 close and zoomed out", "source": "review subagent hand-back", "held_by": ["verify-reviewer-1225"], "answers": "The hold on e728fad3f4 (saplings in the far trees' pool) is met: planted as counted pieces", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "landed": "b75f9d4c5521 2026-12-28"}
+stage: "shots"
+stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the answer to its open question; the rest of the work: 7c and 8t bake, then pictures of 14630 close and zoomed out; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1275 — too few trees for the forest
