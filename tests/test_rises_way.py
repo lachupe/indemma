@@ -22,7 +22,7 @@ WALL = "The big wall of carved stones to the north lowers slowly."
 AROUND = "The sides of the rock are sheer."
 
 
-def ways(desc, rises, sides=()):
+def ways(desc, rises, sides=(), field="way"):
     rooms = {1: {"name": "River", "desc": desc, "terrain": "FIELD", "exs": {}, "xf": {}}}
     readings = {1: {"rises": rises}}
     with tempfile.TemporaryDirectory() as folder:
@@ -39,7 +39,7 @@ def ways(desc, rises, sides=()):
                 mock.patch.object(room_reading, "load", return_value=rooms), \
                 mock.patch.object(room_reading, "text_hash", return_value="now"):
             facts, _ = sf.facts_for_map("map", os.path.join(folder, "readings"), os.path.join(folder, "none.json"), statements)
-    return {letter: fact["way"] for letter, fact in facts.get("1", {}).items()}
+    return {letter: fact[field] for letter, fact in facts.get("1", {}).items()}
 
 
 class RisesWay(unittest.TestCase):
@@ -47,6 +47,11 @@ class RisesWay(unittest.TestCase):
         row = [["north", "++", "stated", "wall of carved stones"]]
         self.assertEqual(ways(WALL, row, [("north", "down")]), {"n": "down"})
         self.assertEqual(ways(WALL, row), {"n": "up"})
+
+    def test_a_turned_side_does_not_give_the_grade_as_its_reason(self):
+        row = [["north", "++", "stated", "wall of carved stones"]]
+        self.assertNotIn("++", ways(WALL, row, [("north", "down")], "height_why")["n"])
+        self.assertIn("++", ways(WALL, row, field="height_why")["n"])
 
     def test_the_sides_reading_decides_each_of_the_whole_rooms_sides(self):
         row = [["up", "++", "stated", "sides of the rock are sheer"]]

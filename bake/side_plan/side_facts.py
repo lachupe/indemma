@@ -465,7 +465,10 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             h, why = height_of(sentence, 6.0 if sheer else STEEP_RISE) if (sheer or kind == "rock") else (STEEP_RISE, "rises " + grade)
             if kind == "steep" and NUMBER.search(sentence):
                 h, why = height_of(sentence, STEEP_RISE)
-            offer(i, LETTER[side], {"way": way_at(sides_readings.get(i), side, "", "", None, grade), "height": h, "angle": angle, "kind": kind,
+            way = way_at(sides_readings.get(i), side, "", "", None, grade)
+            if why == "rises " + grade and (way == "up") != (grade == "++"):
+                why = "a steep side the sides reading turns " + way
+            offer(i, LETTER[side], {"way": way, "height": h, "angle": angle, "kind": kind,
                                     "source": "rises", "basis": "stated", "quote": quote, "sentence": sentence[:200],
                                     "height_why": why})
             counts["rises %s" % grade] += 1
