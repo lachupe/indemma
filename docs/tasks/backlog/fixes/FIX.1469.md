@@ -10,11 +10,12 @@ verification: {"scenario": "wall plinths, courses and tops at 5616, 119746, 1031
 topic_plan: "self"
 fast_check: "a check of open joints in the wall models"
 deep_check: "landing gate and pictures"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1469-wall-bands-1228"
 worktree: "mume3d-bf-2208"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/1469-wall-bands-1228", "started": "2026-12-28T19:58:01Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a9eb107abf0b", "verdict": "land", "check": ["test_wall_kit_culling.py"], "source": "storage/topics/bugfixing-1224b/review-independent-131.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1469 — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)
@@ -71,3 +72,14 @@ Cause: the mannish wall, wall-half and wall-buttress models held plinth and copi
 ## Decisions and evidence
 
 28 Dec, the user, asked whether our finished set may replace the three unfinished wall models of 24 Dec in the shared store: "Yes, please, replace". One set of eight files for FIX.1469, 1681 and 1922, branch fix/1469-wall-bands-1228.
+
+## Independent review 2026-12-28 · a9eb107abf0b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: a9eb107abf0b
+- verdict: land
+- check: test_wall_kit_culling.py
+- source: storage/topics/bugfixing-1224b/review-independent-131.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
