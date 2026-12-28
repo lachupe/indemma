@@ -43,3 +43,7 @@ The Grey Havens frame uses room.hand_position through tools/place_by_hand.py and
 ## Result and handoff
 
 Study and layout in progress. Shared bake and views pending.
+
+## Note 2026-12-28
+
+Two independent geometry reviews passed the revised plan 94aa2675de. Full width changes include 8 m on Old Ropemaker’s Street, Crab Lane, central Small Cobblestone Street and Shaded Lane, 5 m at Well Passage (1.8 m walking centre with edge lamp) and 6 m at Crab Alley. 28 plots, 21 paving profiles, all 50 same-level pairs meet. Knowledge study 1d6223a, studies/grey-havens-2026-12-28 (200 rooms including attached places). Projected roof and miniature inputs e70c8aeab6 include the vineyard move. Next apply and check layout, refresh model stand-ins, gate and hand to Bake.
