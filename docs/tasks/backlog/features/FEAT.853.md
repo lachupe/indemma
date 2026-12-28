@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player statistics track
+
+Independent HUD proposal. Read CharVitals through the existing session path. Combine positive deltas within 500 ms, then replace the last label for a new burst. Hold two seconds and fade over three. Use the actual XP delta without inferring a kill. No new commands, storage or protocol layer. Check narrow layouts, open stat peek and held inputs. Deferred under FEAT.852. User proposal “Shall we may be add showing latest xp gain in the stat panel right below xp and tp panel? Small number +X xp and slowly fading away? Using their trick”
