@@ -161,3 +161,7 @@ for the user's word on the look.
 ## Question for the user
 
 - On the pictures: the Carrock at full width (recommended now that it can be seen), or half as wide?
+
+## The user's choice, 2026-12-28 (size)
+
+Shown the rock at two thirds of the size on the east bank beside the two earlier trials, the user: "I like the view of the last version the most". Taken as the newest trial: about 22 m long, 13 m thick, 16 m high (model scale 19.9 wide, 21.13 high), joined to the east bank, only its west side in the water. Position in the trial: 5.0 east and 7.0 south of the middle of 8930, foot 1.5 under it (probe/1019-carrock-look-1228 @ 87033a1436, views bank-*). Before, asked about the 27 m one: "Isn't it too big for 27m? Also it stands in the water." To build: the rock as a real place with the steps from 9601, the cave mouth of 22617 and standing on the top at 9606, then a bake and pictures.
