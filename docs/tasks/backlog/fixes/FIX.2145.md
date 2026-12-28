@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "8033 is shown unfound and found without a crash"}
+topic_plan: "self"
+fast_check: "a repeatable run, red first"
+deep_check: "landing gate"
 ---
 
 # FIX.2145 — The game crashes (signal 11, main thread) when room 8033 is shown with its hidden way south unfound
