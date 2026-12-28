@@ -67,3 +67,7 @@ Local perf/prep-1227 at 17a1a535be. 8t captures complete room order and contextu
 - remaining: The timings the acceptance asks for
 - source: <storage>/topics/performance-split-1227/review-bake-five.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Rented machine comparison, 28 December
+
+Collecting two lamp requests per synthetic room across 30,000 rooms took 124.903 ms from individual slots and 8.578 ms from the manifest, including catalogue order validation. Queues matched. No procedural pieces for this name. Real demand mix and trailer I/O await a matching bake. Alternating headless trials on c91f3b692b, warmed medians. These are isolated costs. Full startup and gameplay remain unverified. Method and logs in storage/topics/crowd-native-1227/prod/paired-results-1228.md.
