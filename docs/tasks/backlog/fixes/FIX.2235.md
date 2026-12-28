@@ -10,11 +10,12 @@ verification: {"scenario": "the street face of a covered, unfound way stays plai
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/drawn-face-kept-1228"
 worktree: "mume3d-bf-drawnface"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-drawnface", "branch": "fix/drawn-face-kept-1228", "started": "2026-12-28T22:59:29Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "af65dd863081", "verdict": "land", "check": ["hidden_house_side_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-136.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2235 — A house front shows a secret way from the street once the room behind it was visited
@@ -45,3 +46,14 @@ Findings: storage/topics/bugfixing-1224b/2186-findings.md. Built on fix/2186-ope
 Updated: 2026-12-29 00:05 CET
 Commit: fix/drawn-face-kept-1228 @ af65dd8630
 Next action: review 136, then the next no-bake batch.
+
+## Independent review 2026-12-29 · af65dd863081 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: af65dd863081
+- verdict: land
+- check: hidden_house_side_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-136.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
