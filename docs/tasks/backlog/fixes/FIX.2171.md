@@ -43,3 +43,7 @@ Picture: storage/bugfixing-ten-1228/2152-pics/open-111069-side.png (laptop).
 Updated: 2026-12-28 (CET)
 Implemented: nothing
 Next action: after FIX.2152 has landed, the count of heap leaves
+
+## Decisions and evidence
+
+28 Dec, judged on 2171-sheet.png: not accepted. Opened, one small stone is left of the heap; 12 faces get none. Back at the worker.
