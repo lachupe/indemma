@@ -15,7 +15,7 @@ from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
 from bake.shared import map_seed, paths
-from tools.house_lab import outer_homes
+from tools.house_lab import homes, outer_homes
 
 
 def read_json(*parts: str) -> dict:
@@ -191,6 +191,12 @@ class NamedOuterHomes(unittest.TestCase):
         listed = [space for space, _, _ in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES]
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual(set(read_json("data", "house_kit", "outer", "homes.json")["spaces"]), set(listed))
+
+    def test_the_words_of_a_place_give_its_windows_and_its_paint(self) -> None:
+        spaces = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
+        self.assertEqual([piece["part"] for piece in spaces["space:house-113693"]["placements"]].count("window_pane"), 1)
+        self.assertFalse([piece["key"] for piece in spaces["space:flimsy-hut"]["placements"] if "/window/" in piece["key"]])
+        self.assertEqual(spaces["space:house-11289"]["look"]["paint"], homes.said(homes.table()["said_paint"], "large red barn"))
 
     def test_the_door_leaf_of_every_home_that_shuts_is_no_larger_than_its_doorway(self) -> None:
         spaces = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
