@@ -10,12 +10,12 @@ verification: {"scenario": "117690 shows its house in a picture; small_town_smok
 topic_plan: "self"
 fast_check: "tests/small_town_smoke.gd"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "d454f149ad87 2026-12-28"
 landed_work: "dd3de279441b"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f1e428f85dc0", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690.", "source": "storage/topics/bugfixing-1224b/review-independent-85.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d454f149ad87 2026-12-28"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "d454f149ad87", "verdict": "land", "check": ["masonry_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-85.md", "landed": "d454f149ad87 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690. \u00b7 planned: scenario \u00b7 117690 shows its house in a picture; small_town_smoke green"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged d454f149ad87) \u00b7 planned: scenario \u00b7 117690 shows its house in a picture; small_town_smoke green"
 ---
 
 # FIX.2104 — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)
@@ -82,3 +82,14 @@ On 3f25bb5136 (main 6bd69ee953 + cave exits) small_town_smoke: plot houses 123, 
 ## Decisions and evidence
 
 - 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: holds. 117690 stands as a house again (storage/rented/results/probe-look-nb4-1228-1228-075758-3343818/pics/2104_117690.png); the laptop's bugfix session reports small_town_smoke with 123 plot houses, 0 refused.
+
+## Independent review 2026-12-28 · d454f149ad87 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: d454f149ad87
+- verdict: land
+- check: masonry_rule_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-85.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
