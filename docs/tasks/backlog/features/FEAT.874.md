@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "two minutes of play show no automatic command and no answer to one in the Transcript; with the option off both show"}
+topic_plan: "self"
+fast_check: "console and log settings smokes"
+deep_check: "landing gate"
 ---
 
 # FEAT.874 — Option, on by default: hide the client's automatic commands and their answers in the Transcript
