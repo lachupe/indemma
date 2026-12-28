@@ -60,3 +60,7 @@ Two independent geometry reviews passed the revised plan 94aa2675de. Full width 
 - remaining: Check applied child shop placement against reviewed geometry. Confirm views after shared bake.
 - source: Two static layout reviews in storage/readings/havens1579/review.md and second.md
 - recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
+
+## Note 2026-12-28
+
+Applied 28 plots and 21 street profiles. All 63 centres and sizes matched, including both pet shop rooms. Zero drift, broken ways or clashes. Static review pair at 94aa2675de. Study and plans on private knowledge study/havens-streets-1228 at 55e4df0. Check Well Passage lamp, arch, adjoining roofs and east turn after bake.
