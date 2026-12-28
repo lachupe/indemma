@@ -6,18 +6,20 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "7e350c16e17991bdbc76e9ce4865736b"
 requested_at: "2026-12-27T00:16:00Z"
 verification: {"visual": "Compare the southern descent, valley and house sightline from the captured room and reverse from the bridge"}
 topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "Rivendell full size woods"]
 landed: "31ad12c30dfe 2026-12-28"
-landed_work: "3b52d6851879"
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "House kit Rivendell", "Rivendell full size woods"]
+stage: "in-progress"
+branch: "fix/rv-groves-1228"
+worktree: "mume3d-rv-groves-1228"
+stage_note: "NB5 screenshot 7995 left slope shows apparent unsupported foliage. Diagnose and correct if confirmed."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-groves-1228", "branch": "fix/rv-groves-1228", "started": "2026-12-28T15:10:28Z"}
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s
