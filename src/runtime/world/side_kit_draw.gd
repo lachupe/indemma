@@ -1178,7 +1178,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
-		var hall := not edge_rooms.is_empty() and DwarvenHall.applies(catalogue, edge_rooms[0])
+		var hall := DwarvenHall.fitted_edge(catalogue, edge_rooms)
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():

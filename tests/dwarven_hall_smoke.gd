@@ -8,6 +8,23 @@ const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 var failed: bool = false
 
 
+func check_mixed_site() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": "1", "server_id": "100", "map_position_enu": [0, 0, 0]})
+	catalogue.index_room({"room_id": "2", "server_id": "", "map_position_enu": [1, 0, 0]})
+	catalogue.layout.frames.frame_of["1"] = &"mixed"
+	catalogue.layout.frames.frame_of["2"] = &"mixed"
+	var kit := {"fitted_rooms": {"mixed": [RoomKey.server("100")]}}
+	check(Hall.selected(catalogue, "1", kit), "Fit a named interior in a mixed place")
+	check(not Hall.selected(catalogue, "2", kit), "Keep adjoining natural chambers out")
+	catalogue.layout.frames.frame_of["1"] = &"elsewhere"
+	check(not Hall.selected(catalogue, "1", kit), "Do not follow a room into an unrelated place")
+	kit = {"fitted_rooms": {"mixed": [MapCatalogue.lineage_key("2")]}}
+	check(not Hall.selected(catalogue, "2", kit), "An unchecked map cannot inherit local room keys")
+	catalogue.lineage_state = "same"
+	check(Hall.selected(catalogue, "2", kit), "An unserved room belongs to its map lineage")
+
+
 func check_placement() -> void:
 	var catalogue := MapCatalogue.new()
 	BakedRooms.hold(catalogue, BakedRooms.new())
@@ -22,6 +39,16 @@ func check_placement() -> void:
 	room.doors.append(Grid.SIDES[0])
 	catalogue.layout.frames.frame_of[room.id] = StringName(TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")[0])
 	catalogue.set_meta(BakedEdges.HELD, BakedEdges.new())
+	check(Hall.fitted_edge(catalogue, PackedStringArray([room.id])), "Select the hall's own wall")
+	check(not Hall.fitted_edge(catalogue, PackedStringArray([room.id, "outside"])), "Keep a shared wall in its original material")
+	room.wall_kit = "dwarven_ruined"
+	check(TypedRead.flag(Ceiling.plan_for(room, catalogue, overlay), "dwarven"), "Surviving vaults keep their stonework")
+	room.wall_kit = "dwarven_cut"
+	check(not Hall.fitted(room, catalogue), "Leave cut tunnels alone")
+	room.wall_kit = "dwarven"
+	room.masonry = "natural"
+	check(not Hall.fitted(room, catalogue), "A natural cave in a hall complex stays natural")
+	room.masonry = "worked"
 	var plan := Ceiling.plan_for(room, catalogue, overlay)
 	var turned := posmod(int(plan["turn"]), 4)
 	check(turned in [1, 3] and int(plan["dwarven_openings"]) == (1 << turned), "Turn the door with the ribs")
@@ -48,8 +75,9 @@ func check_placement() -> void:
 
 
 func run() -> void:
+	check_mixed_site()
 	check_placement()
-	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner"]:
+	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
 		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + name)).is_empty(), "Keep " + name)
 	check(Hall.panel_kind(WallKits.kit_path("hewn/wall")).is_empty(), "Keep natural rock")
 	for part: String in Hall.WALLS:

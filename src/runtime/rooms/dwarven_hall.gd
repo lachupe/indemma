@@ -12,12 +12,32 @@ class Column extends MeshInstance3D:
 	var finish: int
 
 
-static func applies(catalogue: MapCatalogue, id: String) -> bool:
-	return catalogue != null and catalogue.layout != null and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
+static func selected(catalogue: MapCatalogue, id: String, kit: Dictionary) -> bool:
+	if catalogue == null or catalogue.layout == null:
+		return false
+	var space := str(catalogue.layout.space_of(id))
+	if space in TypedRead.arr(kit, "fitted_halls"):
+		return true
+	var rooms := TypedRead.dict(kit, "fitted_rooms")
+	if not rooms.has(space):
+		return false
+	var keys := RoomKey.every_key(catalogue, id)
+	for key: String in TypedRead.arr(rooms, space):
+		if key in keys:
+			return true
+	return false
+
+
+static func fitted_edge(catalogue: MapCatalogue, rooms: PackedStringArray) -> bool:
+	var kit := WallKits.row("dwarven")
+	for id: String in rooms:
+		if not selected(catalogue, id, kit):
+			return false
+	return not rooms.is_empty()
 
 
 static func fitted(room: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return room != null and room.wall_kit == "dwarven" and room.masonry == "worked" and applies(catalogue, room.id)
+	return room != null and room.wall_kit in ["dwarven", "dwarven_ruined"] and room.masonry == "worked" and selected(catalogue, room.id, WallKits.row("dwarven"))
 
 
 static func panel_kind(path: String) -> String:

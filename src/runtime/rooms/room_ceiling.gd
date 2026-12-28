@@ -230,7 +230,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var turn: int = even[(seed / VARIANTS) % even.size()]
 	var sides: Array[String] = []
 	var through: Array[bool] = []
-	var fitted := vaulted and view.wall_kit == "dwarven" and DwarvenHall.applies(catalogue, view.id)
+	var fitted := vaulted and DwarvenHall.fitted(view, catalogue)
 	var ruby := fitted and mapped and TypedRead.text(TypedRead.dict(overlay.resolve(catalogue, view.id), "materials"), "floor_look") == "ruby"
 	var openings := 0
 	for m: int in range(4):
