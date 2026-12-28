@@ -458,8 +458,10 @@ func run() -> void:
 			sheet_scroll.get_child(0).get_combined_minimum_size(), sheet_scroll.size])
 	check(window.get_global_rect().end.y >= app.hud.window_floor() - Hud.MARGIN - 1.0,
 		"at 1280x800 the character sheet extends to the bottom floor: %s" % window.get_global_rect())
+	feature.set_process(false)
 	window.show_progress("xp", 999999999999, 888888888888, 0.5, 999)
 	await settle(2)
+	feature.set_process(true)
 	var xp_meter: Meter = window.meters["xp"]
 	check(xp_meter.tooltip_text.contains("999,999,999,999") and xp_meter.figures.custom_minimum_size.x <= 190.5
 		and sheet_scroll.get_child(0).get_combined_minimum_size().x <= sheet_scroll.size.x + 1.0,

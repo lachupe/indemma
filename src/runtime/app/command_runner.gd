@@ -29,6 +29,7 @@ var main_menu: MainMenu
 var room_menu: RoomMenu
 var start_controller: StartController
 var thing_card: ThingCard
+var own_card: OwnCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
@@ -1007,6 +1008,10 @@ func mouse(button: InputEventMouseButton) -> bool:
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
+	if on.is_empty() and button.button_index == MOUSE_BUTTON_LEFT and not looking and own_card != null \
+			and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed) \
+			and object_at(point, false, {}) == OWN_FIGURE:
+		own_card.press(point)
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -1310,6 +1315,8 @@ func zone_at(point: Vector2, looking: bool) -> String:
 func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
+	if figure >= 0 and not looking and own_figure_nearer(figure, point, camera):
+		return OWN_FIGURE
 	if figure >= 0:
 		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
 		var kind: String = "player" if RoomChars.is_player(who) else "mob"
@@ -1370,6 +1377,11 @@ const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
+
+func own_figure_nearer(other: int, point: Vector2, camera: Camera3D) -> bool:
+	if ports.session.gate.in_fight_self() or not own_figure_at(point, camera):
+		return false
+	return FigurePick.score(ports.body.actor, point, camera) < FigurePick.score(ports.session.occupants.view_of(other), point, camera)
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
