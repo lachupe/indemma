@@ -135,8 +135,6 @@ static func take_off(occ: RoomOccupants, id: int, wanted: Dictionary[int, bool])
 	RoomOccupantsDeparture.fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS)
 
 static func restated(occ: RoomOccupants, looked: bool) -> void:
-	if looked:
-		occ.fade_fallen()
 	for id: int in occ.views.keys():
 		if not occ.chars.occupants.has(id):
 			continue

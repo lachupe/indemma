@@ -69,6 +69,10 @@ func run() -> void:
 	await spawned_checks()
 	await fallen_checks()
 	await kill_unlisted_checks()
+	await return_checks()
+	await unseen_checks()
+	await rider_checks()
+	mob_names_checks()
 	await corpse_checks()
 	await ordering_checks()
 	await matched_checks(SmallWorld.HALL, "contents: " + RoomWords.normalize(CHEST_LINE))
@@ -417,9 +421,9 @@ func fallen_checks() -> void:
 	link.receive("Room.Chars.Remove 5")
 	link.receive('MMapper.Combat.Event {"actor":"A rooster","kind":"death","text":"A rooster is dead! R.I.P."}')
 	await settle()
-	check(app.occupants._corpses.size() == 1 and str(app.occupants._corpses[0]["name"]) == "rooster"
-		and (app.occupants._corpses[0]["place"] as Vector3).distance_to(where) < 0.05,
-		"the rooster that died is remembered where it fell: %s" % str(app.occupants._corpses))
+	var kept: Array[RoomCorpses.Corpse] = app.occupants.corpses.here
+	check(kept.size() == 1 and kept[0].name == "rooster" and kept[0].place.distance_to(where) < 0.05 and kept[0].view == fowl,
+		"the rooster that died is remembered where it fell, with its body")
 	var corpse_line: String = "The corpse of a rooster is lying here."
 	feed(room, [chest(0, corpse_line, "corpse", {})])
 	await settle()
@@ -427,8 +431,10 @@ func fallen_checks() -> void:
 	if view.shown.is_empty():
 		return
 	var drawn: Node3D = view.shown[0]["node"]
+	check(drawn == fowl, "and is the rooster itself: nothing takes its place")
 	check(flat_away(drawn.global_position, where) < 0.05,
 		"and lies where the rooster fell, %.2f units away" % flat_away(drawn.global_position, where))
+	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl)) < 0, "and is nobody to be targeted")
 	var plate: Nameplate = view.shown[0].get("label")
 	check(plate != null and plate.title == "corpse of Rooster",
 		"and says whose it is: %s" % (plate.title if plate != null else "nothing"))
@@ -439,14 +445,18 @@ func fallen_checks() -> void:
 		check((view.shown[0]["node"] as Node3D).global_position.distance_to(
 			(view.shown[1]["node"] as Node3D).global_position) > 0.9, "the chest has a place of its own")
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.2).timeout
-	check(not is_instance_valid(fowl) or fowl.is_queued_for_deletion(), "and the rooster's body is gone")
-	check(view.shown.size() == 2 and flat_away((view.shown[0]["node"] as Node3D).global_position, where) < 0.05,
-		"the corpse still lies where the rooster fell")
-	app.occupants._corpses.clear()
+	check(view.shown.size() == 2 and view.shown[0]["node"] == fowl and is_zero_approx(fowl.fade) and fowl.dead,
+		"after its moment the same body lies there still")
 	view.refresh()
 	await settle()
-	check(view.shown.size() == 2 and flat_away((view.shown[0]["node"] as Node3D).global_position, where) < 0.05,
-		"and after the room was laid out afresh, still")
+	check(view.shown.size() == 2 and view.shown[0]["node"] == fowl and flat_away(fowl.global_position, where) < 0.05,
+		"and after the room was laid out afresh")
+	await rested(fowl)
+	check(not fowl.can_process() and fowl.plate.can_process(), "at rest the body is worked no more, its words still are")
+	link.receive('MMapper.Char.Item {"action":"drop","item":"a red apple","text":"You drop a red apple."}')
+	await settle()
+	check(is_instance_valid(fowl) and view.shown.any(func(record: Dictionary) -> bool: return record["node"] == fowl),
+		"a thing dropped beside it leaves it as it is")
 	if not app.occupants.views.has(4):
 		check(false, "the man still stands in the room")
 		return
@@ -481,7 +491,7 @@ func kill_unlisted_checks() -> void:
 	link.receive("Room.Chars.Set []")
 	link.receive('MMapper.Combat.Event {"actor":"A badger","kind":"death","text":"A badger is dead! R.I.P."}')
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.6).timeout
-	check(is_instance_valid(badger) and not badger.is_queued_for_deletion() and badger in app.occupants._fallen
+	check(is_instance_valid(badger) and not badger.is_queued_for_deletion() and app.occupants.corpses.of_view(badger) != null
 		and is_zero_approx(badger.fade), "with no listing after the kill, the badger still lies where it fell")
 	check(is_instance_valid(badger) and flat_away(badger.global_position, where) < 0.05, "and has not moved")
 	feed(room, [chest(0, line, "corpse", {})])
@@ -489,16 +499,179 @@ func kill_unlisted_checks() -> void:
 	var corpses: Array = view.shown.filter(func(record: Dictionary) -> bool: return str(record["line"]) == line)
 	check(corpses.size() == 1, "the listing draws its corpse once: %d" % corpses.size())
 	if corpses.size() == 1:
-		check(flat_away((corpses[0]["node"] as Node3D).global_position, where) < 0.05, "where the badger fell")
-	await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
-	check(not is_instance_valid(badger) or badger.is_queued_for_deletion(), "and the fallen figure gives way to it")
-	var none: Array[Vector3] = []
-	app.occupants.forget_corpses("elsewhere")
-	check(app.occupants.corpse_of(line, none).is_empty(), "in another room no badger's corpse is known")
-	app.occupants.forget_corpses(room)
-	var back: Dictionary = app.occupants.corpse_of(line, none)
-	check(not back.is_empty() and flat_away(Vector3(back["place"]), where) < 0.05,
-		"back in the room, the badger's corpse is known where it fell: %s" % str(back))
+		check(corpses[0]["node"] == badger and flat_away(badger.global_position, where) < 0.05, "the badger itself, where it fell")
+	app.occupants.enter_room("elsewhere")
+	check(not app.occupants.corpses.place_of(line).is_finite(), "in another room no badger's corpse is known")
+	app.occupants.enter_room(room)
+	check(flat_away(app.occupants.corpses.place_of(line), where) < 0.05, "back in the room, the badger's corpse is known where it fell")
+
+func shown_as(line: String) -> Dictionary:
+	for record: Dictionary in view.shown:
+		if str(record["line"]) == line:
+			return record
+	return {}
+
+func rested(figure: EntityView) -> void:
+	await await_until(func() -> bool: return is_instance_valid(figure) and not figure.can_process(), 12.0, "the body to come to rest")
+
+func kill(id: int, name: String, count: int = 1) -> EntityView:
+	link.receive('Room.Chars.Set [{"id":%d,"name":"%s","position":"standing","type":"npc"}]' % [id, name])
+	var figure: EntityView = app.occupants.views.get(id)
+	check(figure != null, "%s is in the room" % name)
+	if figure == null:
+		return null
+	await await_until(func() -> bool: return figure.has_body() and not figure.moving(), 12.0, name + " to come in")
+	for time: int in count:
+		link.receive("Room.Chars.Remove %d" % id)
+	link.receive('MMapper.Combat.Event {"actor":"%s","kind":"death","text":"%s is dead! R.I.P."}' % [name, name])
+	return figure
+
+func return_checks() -> void:
+	var room: String = app.body_view.body_room
+	var away: String = SmallWorld.HALL if room != SmallWorld.HALL else plain_room()
+	for name: String in ["a wild wolf", "a magpie"]:
+		var line: String = "The corpse of %s is lying here." % name
+		var figure: EntityView = await kill(31, name)
+		if figure == null:
+			return
+		feed(room, [chest(0, line, "corpse", {})])
+		await settle()
+		check(shown_as(line).get("node") == figure, "%s: its corpse is its body" % name)
+		await rested(figure)
+		var where: Vector3 = figure.global_position
+		var yaw: float = figure.rotation.y
+		var model: String = str(figure.look.get("model", ""))
+		var roll: float = figure.model.rotation.z
+		var box: AABB = figure.get_meta("extent")
+		await go(away)
+		feed(away, [])
+		await settle()
+		check(view.shown.is_empty(), "%s: nothing of it in the next room" % name)
+		await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.2).timeout
+		link.receive("Room.Chars.Set []")
+		await go(room)
+		feed(room, [chest(0, line, "corpse", {})])
+		await settle()
+		var again: EntityView = shown_as(line).get("node") as EntityView
+		check(again != null, "%s: coming back finds its body" % name)
+		if again == null:
+			return
+		var fell: Array[bool] = [false]
+		await await_until(func() -> bool:
+			fell[0] = fell[0] or again.actions.acting == "die" or again.fader.busy()
+			return again.has_body() and not again.can_process(), 12.0, "the body to be laid down")
+		check(not fell[0], "%s: it does not fall a second time" % name)
+		check(again.dead and again.shown == "die" and str(again.look.get("model", "")) == model, "%s: the same body, dead" % name)
+		check(flat_away(again.global_position, where) < 0.05 and is_equal_approx(again.rotation.y, yaw)
+			and is_equal_approx(again.model.rotation.z, roll), "%s: in the same place and direction" % name)
+		check((again.get_meta("extent") as AABB).size.distance_to(box.size) < 0.15, "%s: and lying the same way: %s, %s" % [name, box, again.get_meta("extent")])
+		feed(room, [])
+		await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
+		check(view.shown.is_empty() and (not is_instance_valid(again) or again.is_queued_for_deletion()), "%s: gone when MUME lists it no more" % name)
+
+func unseen_checks() -> void:
+	var room: String = app.body_view.body_room
+	var names: Array[String] = ["a wild wolf", "an orc", "a magpie", "a cave troll", "Zorbeldane", "*an Orc*"]
+	link.receive('Room.Chars.Set [{"id":51,"name":"a stout hobbit","position":"standing","type":"npc"},{"id":52,"name":"a stout hobbit","position":"standing","type":"npc"}]')
+	var listed: Array = []
+	for name: String in names:
+		listed.append(chest(listed.size(), "The corpse of %s is lying here." % name, "corpse", {}, "%d.corpse" % (listed.size() + 1)))
+	for more: int in 6:
+		listed.append(chest(listed.size(), "The corpse of an orc is lying here.", "corpse", {}, "%d.corpse" % (listed.size() + 1)))
+	listed.append(chest(listed.size(), "A corpse is lying here.", "corpse", {}))
+	listed.append(chest(listed.size(), "The remains of an orc are lying here.", "remains", {}))
+	var began: int = Time.get_ticks_usec()
+	feed(room, listed)
+	view.process_frame_work(0.0)
+	var entering: int = Time.get_ticks_usec() - began
+	check(view.shown.size() == listed.size(), "all are drawn: %d of %d" % [view.shown.size(), listed.size()])
+	var bodies: Array[EntityView] = []
+	for record: Dictionary in view.shown:
+		if record["node"] is EntityView:
+			bodies.append(record["node"])
+	check(bodies.size() == listed.size() - 2, "every one with a name has a body: %d" % bodies.size())
+	var frames: Array[int] = [0]
+	await await_until(func() -> bool:
+		frames[0] += 1
+		return bodies.all(func(body: EntityView) -> bool: return body.has_body() and not body.can_process()), 30.0, "a dozen corpses to lie at rest")
+	began = Time.get_ticks_usec()
+	for turn: int in 200:
+		app.occupants.corpses.tick()
+	print("a dozen corpses nobody saw die: %.2f ms in the listing's frame, at rest after %d frames, then %.4f ms a frame" % [
+		entering / 1000.0, frames[0], (Time.get_ticks_usec() - began) / 200000.0])
+	for at: int in names.size():
+		var living: Dictionary = {"name": names[at], "type": "player" if names[at] == "Zorbeldane" else "npc"}
+		if names[at].begins_with("*"):
+			living.erase("type")
+		var wanted: Dictionary = RoomOccupantsBodies.dressed(app.occupants, living)
+		var body := view.node_of(at) as EntityView
+		check(body != null and body.dead and str(body.look.get("model", "")) == str(wanted.get("model", ""))
+			and is_equal_approx(float(body.look.get("height", 0.0)), float(wanted.get("height", 0.0))),
+			"%s lies as the body the living one has: %s" % [names[at], wanted.get("model", "")])
+	check(not view.node_of(listed.size() - 2) is EntityView and not view.node_of(listed.size() - 1) is EntityView,
+		"a corpse of nobody named and the remains keep their pieces")
+	check(app.occupants.views.size() == 2 and app.room_chars.occupants.size() == 2, "none of the dead is somebody in the room")
+	for id: int in app.occupants.views:
+		var living: EntityView = app.occupants.views[id]
+		for body: EntityView in bodies:
+			check(flat_away(living.bound_for(), body.global_position) > RoomOccupants.CORPSE_CLEARANCE * app.occupants.unit(), "nobody stands on a corpse")
+	var first: EntityView = bodies[0]
+	app.room_menu.show_room_context(aim(first))
+	check(app.room_context.item_count > 0 and item_index(app.room_context, "Butcher") >= 0, "a body has the corpse's menu")
+	app.room_context.hide()
+	link.receive("Room.Chars.Set []")
+	feed(room, [])
+	await settle()
+
+func rider_checks() -> void:
+	var room: String = app.body_view.body_room
+	link.receive('Room.Chars.Set [{"id":61,"name":"a hunting warg","position":"standing","type":"npc"},'
+		+ '{"id":62,"name":"an orc rider","position":"riding","riding":61,"type":"npc"}]')
+	var rider: EntityView = app.occupants.views.get(62)
+	check(rider != null and rider.saddle.mount != null, "a rider sits on its warg")
+	if rider == null:
+		return
+	link.receive("Room.Chars.Remove 62")
+	link.receive('MMapper.Combat.Event {"actor":"An orc rider","kind":"death","text":"An orc rider is dead! R.I.P."}')
+	check(app.occupants.corpses.of_view(rider) != null and rider.saddle.mount == null, "killed in the saddle it falls, and leaves its own body")
+	var line: String = "The corpse of an orc rider is lying here."
+	feed(room, [chest(0, line, "corpse", {})])
+	await settle()
+	check(shown_as(line).get("node") == rider, "which is its corpse")
+	link.receive("Room.Chars.Set []")
+	feed(room, [])
+	await settle()
+
+func mob_names_checks() -> void:
+	var occupants: RoomOccupants = app.occupants
+	var stored: Dictionary = (JsonFile.read("res://data/mobs/mobs.json") as Dictionary)["mobs"]
+	var pieces: PackedStringArray = []
+	var plain: Dictionary[String, int] = {}
+	var plain_names: PackedStringArray = []
+	var apart: PackedStringArray = []
+	var asked: int = 0
+	for key: String in stored:
+		var names: Array = (stored[key] as Dictionary).get("names", [])
+		if names.is_empty() or key.begins_with("line:"):
+			continue
+		asked += 1
+		var name: String = str(names[0])
+		var mob: Dictionary = occupants.corpses.mob_in({"line": "The corpse of %s is lying here." % name})
+		if occupants.corpses.nameless(mob):
+			pieces.append(key)
+			continue
+		var dead: Dictionary = RoomOccupantsBodies.dressed(occupants, mob)
+		var living: Dictionary = RoomOccupantsBodies.dressed(occupants, {"name": name, "type": "npc"})
+		if str(dead.get("model", "")) != str(living.get("model", "")) or dead.get("height") != living.get("height"):
+			apart.append(key)
+		if str(dead.get("archetype", "")).is_empty():
+			var race: String = occupants.database.race_of(MobDatabase.key_of(name))
+			plain[race] = int(plain.get(race, 0)) + 1
+			plain_names.append(key)
+	print("mobs asked: %d; the human piece: %d %s; neutral townsfolk: %d by race %s: %s" % [asked, pieces.size(), pieces, plain_names.size(), plain, ", ".join(plain_names.slice(0, 40))])
+	check(asked > 900, "the mob database was read: %d" % asked)
+	check(pieces.size() <= 2, "almost no mob's corpse is the human piece: %s" % str(pieces))
+	check(apart.is_empty(), "every mob's corpse has the living one's body: %s" % str(apart))
 
 static func flat_away(at: Vector3, where: Vector3) -> float:
 	return Vector2(at.x - where.x, at.z - where.z).length()

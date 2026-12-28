@@ -1,6 +1,5 @@
 extends Node3D
 
-
 const MODELS: String = "res://assets/props/quaternius-items/%s.fbx"
 const ID_LOOK: int = 201
 const ID_OPEN: int = 202
@@ -107,8 +106,6 @@ const FAR_STEPS: Array[int] = [0, 1, -1, 2, -2, 3, -3, 4, -4]
 const BEHIND_DEGREES: float = 100.0
 const AT_FEET: float = 1.0
 const LOOT_SPACING: float = 1.2
-const LABEL_HEIGHT: float = 0.85
-const LABEL_COLOUR := Color(0.76, 0.73, 0.65)
 const NORMALS: Array[Vector3] = [Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 0, 1)]
 
 var ctx: Contexts = null
@@ -118,7 +115,7 @@ var shown_room: String = ""
 var _shown_view: Node3D = null
 var _ground: GroundField = null
 var _ground_version: int = -1
-var _corpse_at: Dictionary = {}
+var _displayed: bool = false
 var _dirty: bool = false
 var _menu_index: int = -1
 var _menu_line: String = ""
@@ -168,15 +165,14 @@ func forget() -> void:
 	clear_shown()
 	shown_room = ""
 	_menu_index = -1
-	_corpse_at.clear()
+	if ctx != null and ctx.session.occupants != null:
+		ctx.session.occupants.corpses.forget()
 	if ctx != null and ctx.session.room_objects != null:
 		ctx.session.room_objects.clear(true)
 
 func _on_contents(_server_id: int, _objects: Array) -> void:
 	_dirty = true
-	var occupants: RoomOccupants = ctx.session.occupants if ctx != null else null
-	if occupants != null and belongs():
-		occupants.contents_listed()
+	_displayed = _displayed or (contents.entered and not contents.from_event)
 
 func _on_event(_event: Dictionary) -> void:
 	pass
@@ -231,18 +227,22 @@ func refresh() -> void:
 	_dirty = false
 	shown_room = ctx.body.room()
 	_shown_view = _listing_view()
+	if ctx.session.occupants == null:
+		return
 	if ctx.ui.combat != null:
 		ctx.ui.combat.acts.corpse_way = listed_corpse
-	var here: String = shown_room + "|"
-	var stale: Array = []
-	for key: String in _corpse_at.keys():
-		if not key.begins_with(here):
-			stale.append(key)
-	for key: Variant in stale:
-		_corpse_at.erase(key)
 	var view: Node3D = _shown_view
+	var objects: Array[Dictionary] = placing_order(contents.objects)
+	var corpses: RoomCorpses = ctx.session.occupants.corpses
+	var lain: Dictionary[int, RoomCorpses.Corpse] = {}
+	if belongs():
+		lain = corpses.listed(objects.filter(is_corpse), _displayed)
+		_displayed = false
 	if view == null:
+		corpses.put_away()
 		return
+	if not corpses.changed.is_connected(refit):
+		corpses.changed.connect(refit)
 	var props: Array[Node3D] = []
 	if view.has_node("Props"):
 		for child: Node in view.get_node("Props").get_children():
@@ -250,16 +250,15 @@ func refresh() -> void:
 				props.append(child)
 	var taken: Array[Vector3] = []
 	var used: Array[Node3D] = []
-	var used_places: Array[Vector3] = []
 	var spawned: int = 0
-	for object: Dictionary in placing_order(contents.objects):
+	for object: Dictionary in objects:
 		var index: int = int(object.get("index", -1))
 		var keyword: String = str(object.get("keyword", "")) if object.get("keyword") != null else ""
 		var line: String = str(object.get("line", ""))
 		var record: Dictionary = {"index": index, "line": line, "keyword": keyword, "room": shown_room,
 			"matched": false, "padlock": null, "hidden": [], "added": []}
-		var corpse: Dictionary = corpse_spot(record, used_places)
-		var prop: Node3D = null if not corpse.is_empty() else FixtureTies.matching_prop(props, used, line)
+		var corpse: RoomCorpses.Corpse = lain.get(index)
+		var prop: Node3D = null if corpse != null else FixtureTies.matching_prop(props, used, line)
 		if prop != null:
 			used.append(prop)
 			record["node"] = prop
@@ -267,28 +266,36 @@ func refresh() -> void:
 			prop.set_meta("observed", true)
 			prop.set_meta("container_index", index)
 		else:
-			var node: Node3D = stand_in(keyword, contents.state_of(index), view)
+			if corpse == null and is_corpse(object):
+				corpse = corpses.from_listing(object)
+			var figure: EntityView = corpses.figure(corpse) if corpse != null else null
+			var node: Node3D = figure if figure != null else stand_in(keyword, contents.state_of(index), view)
 			var spot: Vector3
 			var yaw: float = 0.0
-			if corpse.is_empty():
+			if corpse == null or not corpse.place.is_finite():
 				var slot: Dictionary = loot_slot(view, taken, spawned, props)
 				spawned += 1
 				spot = slot["position"]
 				yaw = float(slot["yaw"])
+				if corpse != null:
+					corpses.lay(corpse, view.to_global(Vector3(spot.x, 0.0, spot.z)), yaw)
 			else:
-				spot = view.to_local(Vector3(corpse["place"]))
-				yaw = float(corpse.get("yaw", 0.0))
-				used_places.append(Vector3(corpse["place"]))
+				spot = view.to_local(corpse.place)
+				yaw = corpse.yaw
 			taken.append(Vector3(spot.x, spot.z, STAND_RADIUS))
 			node.rotation.y = yaw
-			_holder.add_child(node)
-			var extent: AABB = MapProps.extent_of(node)
-			node.set_meta("extent", extent)
-			record["floor_spot"] = spot
-			record["footing_extent"] = extent
-			if corpse.has("title"):
-				record["label"] = words_over(node, str(corpse["title"]))
 			record["node"] = node
+			record["floor_spot"] = spot
+			if figure != null:
+				record["corpse"] = corpse
+				fit_figure(record)
+			else:
+				_holder.add_child(node)
+				var extent: AABB = MapProps.extent_of(node)
+				node.set_meta("extent", extent)
+				record["footing_extent"] = extent
+				if corpse != null and not corpse.title.is_empty():
+					record["label"] = RoomCorpses.words_over(node, corpse.title)
 		shown.append(record)
 		show_state(record, view)
 	shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["index"]) < int(b["index"]))
@@ -298,12 +305,16 @@ func refresh() -> void:
 	spawned = stand_campfires(view, props, taken, spawned)
 	settle_heights()
 	fade()
+	corpses.laid()
+
+static func is_corpse(object: Dictionary) -> bool:
+	return str(object.get("keyword", "")) == "corpse"
 
 func placing_order(objects: Array[Dictionary]) -> Array[Dictionary]:
 	var sorter: FixedObjects = ctx.session.readers.room_objects.fixed
 	var ordered: Array[Dictionary] = objects.filter(func(object: Dictionary) -> bool: return bool(object.get("container", false)))
 	var rank: Callable = func(object: Dictionary) -> String:
-		var passing: bool = str(object.get("keyword", "")) == "corpse" or sorter.taken_by_get_all(object)
+		var passing: bool = is_corpse(object) or sorter.taken_by_get_all(object)
 		return "%d|%s|%06d" % [int(passing), str(object.get("line", "")), int(object.get("index", 0))]
 	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(rank.call(a)) < str(rank.call(b)))
 	return ordered
@@ -386,30 +397,22 @@ func listed_corpse(object: String) -> Vector3:
 			return node.global_position
 	return Vector3.INF
 
-func corpse_spot(record: Dictionary, used: Array[Vector3]) -> Dictionary:
-	if str(record["keyword"]) != "corpse":
-		return {}
-	var occupants: RoomOccupants = ctx.session.occupants if ctx != null else null
-	var spot: Dictionary = occupants.corpse_of(str(record["line"]), used) if occupants != null else {}
-	if spot.is_empty():
-		var kept: Variant = _corpse_at.get(corpse_key(record))
-		if kept is Dictionary and not RoomOccupants.already_taken((kept as Dictionary)["place"], used):
-			spot = kept
-	if not spot.is_empty():
-		_corpse_at[corpse_key(record)] = spot
-	return spot
+func fit_figure(record: Dictionary) -> void:
+	var corpse: RoomCorpses.Corpse = record["corpse"]
+	var figure: EntityView = corpse.view
+	var box: AABB = RoomCorpses.box_of(corpse)
+	record["footing_extent"] = box
+	record["held"] = figure.sizing.held
+	figure.set_meta("extent", AABB(box.position * figure.sizing.held, box.size * figure.sizing.held))
+	RoomCorpses.show_as_thing(figure, corpse.title, box.end.y)
+	record["label"] = figure.plate
 
-static func corpse_key(record: Dictionary) -> String:
-	return "%s|%d|%s" % [str(record["room"]), int(record["index"]), str(record["line"])]
-
-func words_over(node: Node3D, title: String) -> Nameplate:
-	var plate := Nameplate.new()
-	plate.wrap_names(LabelKinds.THINGS)
-	plate.set_colour(LABEL_COLOUR)
-	plate.set_title("corpse of %s" % title)
-	plate.position.y = LABEL_HEIGHT
-	node.add_child(plate)
-	return plate
+func refit(corpse: RoomCorpses.Corpse) -> void:
+	for record: Dictionary in shown:
+		if record.get("corpse") == corpse and record["node"] == corpse.view:
+			fit_figure(record)
+			lay_ring(record, contents.state_of(int(record["index"])).get("empty") == true)
+			stand_on_floor(record)
 
 func clear_shown() -> void:
 	for record: Dictionary in shown:
@@ -428,7 +431,7 @@ func clear_shown() -> void:
 			for hidden: Variant in record["hidden"]:
 				if is_instance_valid(hidden):
 					(hidden as Node3D).visible = true
-		else:
+		elif not node is EntityView:
 			(node as Node).free()
 	shown.clear()
 	_ground = null
@@ -590,15 +593,22 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 			record["padlock"] = padlock
 			if bool(record["matched"]):
 				(record["added"] as Array).append(padlock)
-	var extent: AABB = node.get_meta("extent", AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 0.8, 0.8)))
+	lay_ring(record, state.get("empty") == true)
+	if not record.has("floor_spot"):
+		place_ring(record, node.global_position.y)
+
+func lay_ring(record: Dictionary, empty: bool) -> void:
+	var node: Node3D = record["node"]
+	if is_instance_valid(record.get("ring")):
+		(record["ring"] as Node).free()
+	var extent: AABB = record["footing_extent"] if record.has("corpse") \
+		else node.get_meta("extent", AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 0.8, 0.8)))
 	var reach: float = maxf(extent.size.x, extent.size.z) * 0.5 * maxf(node.scale.x, 0.01)
-	var strength: float = EMPTY_STRENGTH if state.get("empty") == true else RING_STRENGTH
+	var strength: float = EMPTY_STRENGTH if empty else RING_STRENGTH
 	var ring: MeshInstance3D = ring_piece(reach + RING_MARGIN, strength)
 	DrawReach.none(ring)
 	_holder.add_child(ring)
 	record["ring"] = ring
-	if not record.has("floor_spot"):
-		place_ring(record, node.global_position.y)
 
 func place_ring(record: Dictionary, height: float) -> void:
 	var node: Node3D = record["node"]

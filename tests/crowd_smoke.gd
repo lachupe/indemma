@@ -336,7 +336,10 @@ func fallen_after_a_look() -> void:
 	var troll: EntityView = occupants.view_of(22)
 	chars.receive("Room.Info", info)
 	chars.receive("Room.Chars.Set", [{"id": 22, "name": "a troll"}])
-	check(occupants.corpse_points().is_empty(), "a look has the room's own corpses drawn, and the fallen figures go")
+	check(occupants.corpse_points().size() == 2, "a look leaves the dead to the listing that comes with it")
+	occupants.corpses.listed([{"index": 0, "line": "The corpse of a warg is lying here.", "keyword": "corpse"}], true)
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + 0.2).timeout
+	check(occupants.corpse_points().size() == 1 and occupants.corpses.here[0].name == "warg", "and the one it leaves out goes")
 	check(occupants.view_of(22) == troll, "and nobody else is drawn anew")
 	await close(occupants)
 

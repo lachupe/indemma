@@ -518,6 +518,7 @@ var weapons := BodyWeapons.new(self)
 var fader := BodyFade.new(self)
 var sizing := BodyHold.new(self)
 var finish: String = ""
+var look: Dictionary = {}
 ## True while this figure is drawn as a spirit: see BodyMarks.set_spirit().
 var spirit: bool = false
 ## True while a camera looks out through this figure's eyes, and the figure is hidden for it: see
@@ -625,6 +626,7 @@ var affects: Dictionary[String, float] = {}
 ## would otherwise answer (override_clips()); and "accessories", the props it carries or wears,
 ## each a kind or a Dictionary with a "kind" and its params (attach_accessory()).
 func configure_creature(appearance: Dictionary, title: String) -> void:
+	look = appearance
 	var tint: Color = appearance.get("tint", Color(0.55, 0.53, 0.48))
 	var height: float = TypedRead.num(appearance, "height", HEIGHT)
 	_height = height
@@ -737,15 +739,9 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	marks.refresh_overlay()
 	# As faded and as fallen as the old body was.
 	fader.refresh()
-	# The new body shows what the old one was showing, without the way into it: it lies where the
-	# old one fell, rather than falling again.
 	shown = ""
 	if dead or target() == "die":
-		var clip: String = str(action_clips.get("die", clips.get("die", "")))
-		if animator != null and not clip.is_empty():
-			actions.hold(clip, animator.get_animation(clip).length)
-			dead = true
-			shown = "die"
+		fader.lie_still()
 		return
 	if moving():
 		actions.play(_gait if not _gait.is_empty() else "walk")

@@ -104,6 +104,9 @@ func run() -> void:
 func check_bottoms(floor_mesh: MeshInstance3D, items: Array[Node3D]) -> void:
 	var drawn_y: float = (floor_mesh.global_transform * floor_mesh.get_aabb()).position.y
 	for item: Node3D in items:
+		if item is EntityView:
+			check(absf(item.global_position.y - drawn_y) < GAP, "%s lies at %.3f on the drawn floor %.3f" % [item.name, item.global_position.y, drawn_y])
+			continue
 		var bottom: float = INF
 		for child: Node in item.find_children("*", "MeshInstance3D", true, false):
 			var mesh := child as MeshInstance3D
