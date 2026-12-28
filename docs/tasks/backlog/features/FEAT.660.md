@@ -84,3 +84,7 @@ The user saw the two plain orange-brown boxes at Dol Guldur's gate (115477 south
 ## Note 2026-12-25
 
 Part 1 (gate posts, gate beams, BarrierOpening posts, no-box guard) handed over for the 22:00 bake on feat/gate-posts-beams-660-1225 @ 12e5f34620. Two independent reviews (second verdict LAND on c5dc24b152, <storage>/topics/untextured-models-1224/review-posts660.md); landing gate PASSED 5/5 Godot smokes + 41/41 Python modules in 155 s. Left on FEAT.660: limbs (part 2), orc stakes (after assets/house_parts/orc/), and remaining untextured stand-ins.
+
+## Note 2026-12-28
+
+Graphics 28 Dec. User: “I think I also saw one huge oak,may be with a platform, which now stands out through smeared leaves. Can you check?” Confirmed Old East Road 1950 looking south to 118029, 118067. Storage trees794/zoom/oakcheck/shots/platform.png and south.png, Full. Preserve trunk, platform, deck height, ladder and fade. Replace opaque crown across exterior Shell and room/rim paths, judge near and moving LOD. Gate branch 12e5f34620 is missing from main deb2541994. Reconcile side_families, warm_kinds and side_draw before re-gating. See storage/trees794/zoom/plan1228.md.
