@@ -10,12 +10,13 @@ verification: {"test": "Preserve the quoted support for hand placements in 9700,
 topic_plan: "self"
 fast_check: "hut_frontage_smoke and frontage_smoke"
 deep_check: "Check against the shipped map with hut_frontage_smoke and frontage_smoke and compare the affected rooms against deb2541994."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "fix/check-2155-1228"
 worktree: "mume3d-check-2155-1228"
 stage_note: "User approved 28 December. Rented checks only."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-check-2155-1228", "branch": "fix/check-2155-1228", "started": "2026-12-28T09:58:31Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "reviewhut", "model": "gpt-6.3-astra", "day": "2026-12-28", "sha": "d1782f7ee911", "verdict": "land", "check": ["hut_frontage_smoke", "frontage_smoke"], "source": "storage/topics/alpha-checks-1228/review2155.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # FIX.2155 — Hut frontage evidence missing in 9700, 9703 and 11507
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Reproduction and acceptance
 
 Rented host, baked main deb2541994, 28 December. Logs in storage/rented/results/main-1228-091543-134399/tests. User asked “What about those 3 failing checks, have they been addressed?” Coordinator fbddba362437 requested separate tracking after nb4. Confirm against room evidence before changing behaviour. hut_frontage_smoke fails three of 172 checks. In 9700, 9703 and 11507 the item evidence lacks 'a hut beside the room'. Same failures on base 4f55149a15. Trace the source rows and provenance through MapOverlay.room_items. Preserve the supported hut placements, resolve the evidence discrepancy without inventing evidence and rerun hut_frontage_smoke.
+
+## Independent review 2026-12-28 · d1782f7ee911 · reviewhut
+
+- reviewer: reviewhut
+- model: gpt-6.3-astra
+- day: 2026-12-28
+- sha: d1782f7ee911
+- verdict: land
+- check: hut_frontage_smoke, frontage_smoke
+- source: storage/topics/alpha-checks-1228/review2155.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
