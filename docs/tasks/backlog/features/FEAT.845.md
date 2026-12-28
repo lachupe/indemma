@@ -12,10 +12,10 @@ fast_check: "foliage_level_smoke and shrub placement checks"
 deep_check: "Matched wooded barrier, scrub and berry views with primitive counts"
 review: {"reviewer": "sidefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "82aa181aa2d3", "verdict": "land", "check": ["test_side_variants.py", "side_draw_smoke", "barrier_preload_smoke", "cover_plan_smoke", "scrub_levels_smoke"], "source": "<storage>/trees794/zoom/nb42.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Improving visuals track"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/side-woods-nb4-1228"
 worktree: "mume3d-woodnb4-1228"
-stage_note: "82aa181aa2 supersedes af1f16e5a3. 6bd69ee953 merged retaining plots and saplings. 16 Godot and 43 Python modules passed plus 145 side tests. Verify after bake on 116143 W, 2222 E/S, 116170, 2412 and 12195."
+stage_note: "package nb5-1228"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Improving visuals track", "machine": "archalpha", "worktree": "mume3d-woodnb4-1228", "branch": "feat/side-woods-nb4-1228", "started": "2026-12-28T06:45:43Z"}
 ---
 

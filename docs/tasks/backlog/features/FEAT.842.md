@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "a rule test over a place's wall words, named by the plan"
 deep_check: "pictures of the capture rooms after the package's bake"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/elven-village-1585-1228@6e33bcf976"
 worktree: "mume3d-elven-village"
-stage_note: "Gate --landing passed; needs a bake, then elven_roofs planned again and pictures; the user sees the inn 1592 before landing. <storage>/topics/feat-842/handover.md"
+stage_note: "package nb5-1228"
 assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-elven-village", "branch": "feat/elven-village-1585-1228@6e33bcf976", "started": "2026-12-28T03:03:36Z"}
 ---
 

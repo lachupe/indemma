@@ -12,10 +12,10 @@ fast_check: "cover_plan_smoke and foliage_level_smoke"
 deep_check: "Matched game close-ups before and after"
 review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-28", "sha": "8cb3b87a6cd2", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/scenery-ready-1227"
 worktree: "mume3d-sceneryready1227"
-stage_note: "8cb3b87a6c merges ed06893ce5 keeping landed bush cutout and retaining the reviewed scenery vertex tint helper. Inclusive garden, thorn bushes, shrubs, flowers, grass and rocks."
+stage_note: "package nb5-1228"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-sceneryready1227", "branch": "feat/scenery-ready-1227", "started": "2026-12-27T20:54:12Z"}
 ---
 

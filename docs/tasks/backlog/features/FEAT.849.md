@@ -12,9 +12,10 @@ fast_check: "dwarven_hall_smoke"
 deep_check: "wall_kits_smoke, ceilings_smoke and western and distant room views"
 review: {"reviewer": "codex-sites-review-1228", "model": "Codex high", "day": "2026-12-28", "sha": "b86dc4b5cc60", "verdict": "land", "check": ["dwarven_hall_smoke", "wall_kits_smoke", "side_draw_smoke", "ceilings_smoke"], "source": "storage/ered1228/sites/review.md. Independent static review clear for tests. 160 worked records, 33 frames, no Moria. Visual checks pending.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2bbc1-04f9-7e62-a1d6-fc883b73d72b", "Dwarven sites", "dwarf-sites-1228"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/dwarf-sites-1228"
 worktree: "mume3d-ered-1228"
+stage_note: "package nb5-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-ered-1228", "branch": "feat/dwarf-sites-1228", "started": "2026-12-28T09:35:19Z"}
 ---
 

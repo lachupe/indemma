@@ -14,10 +14,10 @@ topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "Rivendell full size woods"]
-stage: "handed-over"
+stage: "baking"
 branch: "integration/rivendell-valley-1228@3b52d68518"
 worktree: "mume3d-rivendell-relief-1227"
-stage_note: "Current main 57462a6cf2 reconciled incl Havens. 24/24 and 49 Python modules gate passed in 503s, sent to Bake 69a0ac665efd. Fresh world and matched views still pending."
+stage_note: "package nb5-1228"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@3b52d68518", "started": "2026-12-28T10:11:21Z"}
 ---
 

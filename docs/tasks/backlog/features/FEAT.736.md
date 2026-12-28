@@ -12,10 +12,10 @@ fast_check: "tests/test_plant_levels.py"
 deep_check: "far_levels_smoke"
 review: {"reviewer": "preloadsecond", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "08613ed34e53", "verdict": "land", "check": ["barrier_preload_smoke", "cover_plan_smoke", "exact_hand_smoke"], "source": "<storage>/trees794/live/preload2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/thorn-rose-736"
 worktree: "mume3d-thorns736"
-stage_note: "Verified 08613ed34e. Gate 11/11, 32 Python modules. Arch game views and 48-room evidence in <storage>/trees794/live. Requires package bake. Contains FEAT.818 @67354a3296. Separate shared ground issue FIX.2051."
+stage_note: "package nb5-1228"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-thorns736", "branch": "feat/thorn-rose-736", "started": "2026-12-27T07:56:35Z"}
 ---
 

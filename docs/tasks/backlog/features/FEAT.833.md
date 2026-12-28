@@ -10,13 +10,13 @@ verification: {"visual": "Natural grass and clear flowers, distinct rock shapes 
 topic_plan: "self"
 fast_check: "Geometry, bounds and distance checks"
 deep_check: "Matched before and after in real rooms and measured triangle budgets"
-stage: "handed-over"
-branch: "feat/scenery-1227"
-worktree: "mume3d-visual1227"
-stage_note: "Scenery, stacked with FIX.2051, FEAT.736 and FEAT.818. Eight real-game pairs at storage/trees794/next/index.html on pre-merge 1c6d585f10. Corrected winding. Rock differences subtle, 3 baseline rooms still loading. No new laptop result for this delta. Recheck garden and LODs in package."
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-visual1227", "branch": "feat/scenery-1227", "started": "2026-12-27T14:30:15Z"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 review: {"reviewer": "sceneryfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "f2002bd43c0a", "verdict": "land", "check": ["cover_plan_smoke", "barrier_preload_smoke", "warm_kinds_smoke", "architecture_smoke"], "source": "<storage>/trees794/next/merge2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+stage: "baking"
+branch: "feat/scenery-1227"
+worktree: "mume3d-visual1227"
+stage_note: "package nb5-1228"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-visual1227", "branch": "feat/scenery-1227", "started": "2026-12-27T14:30:15Z"}
 ---
 
 # FEAT.833 — Refine common rocks, grass, wildflowers and the remaining shrub distance levels
