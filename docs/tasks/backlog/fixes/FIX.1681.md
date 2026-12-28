@@ -121,3 +121,7 @@ FIX.1922 is the same cause at more places; its branch fix/1922-wall-gaps-1226 ca
 ## Question for the user
 
 - May the three unfinished wall models of the other session be replaced in the store with our finished ones?
+
+## Decisions and evidence
+
+28 Dec, the user, asked whether our finished set may replace the three unfinished wall models of 24 Dec in the shared store: "Yes, please, replace". One set of eight files for FIX.1469, 1681 and 1922, branch fix/1469-wall-bands-1228.
