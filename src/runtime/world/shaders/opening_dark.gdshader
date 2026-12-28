@@ -16,6 +16,8 @@ uniform vec3 facing = vec3(0.0, 0.0, -1.0);
 uniform float half_width = 1.3;
 uniform float spring = 2.0;
 uniform float lift = 0.0;
+uniform vec3 cut = vec3(0.0);
+uniform vec3 cut_into = vec3(0.0, 0.0, -1.0);
 uniform vec3 floor_tint : source_color = vec3(0.5);
 uniform vec4 gate = vec4(1.0, 2.5, 0.0, 0.45);
 
@@ -114,7 +116,20 @@ void vertex() {
 	}
 }
 
+bool past_opening(vec3 eye, vec3 spot) {
+	vec3 ray = spot - eye;
+	float run = dot(ray, cut_into);
+	if (cut.x <= 0.0 || run <= 0.0001) {
+		return false;
+	}
+	vec3 hit = spot - ray * ((dot(spot, cut_into) + cut.z) / run);
+	return abs(dot(hit, vec3(-cut_into.z, 0.0, cut_into.x))) > cut.x || hit.y > cut.y;
+}
+
 void fragment() {
+	if (past_opening(from, at)) {
+		discard;
+	}
 	float lit_in = -1.0;
 	float edge = 0.0;
 	float depth = 1.0;
