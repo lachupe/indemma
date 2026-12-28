@@ -3,6 +3,7 @@ extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -82,7 +83,6 @@ static func spaced_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 		slot = find_slot(room, sides, spec, taken, rng, side, toward)
 	return slot
 
-# The neighbouring room predicts the same pavement sites without building its view.
 static func street_lamp_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay, room: MapRoomView, spec: Dictionary,
 		taken: Array[Vector3], preferred: Dictionary, memo: Dictionary) -> Dictionary:
 	var apart := spaced_from(id, catalogue, overlay, "lamp", spec, memo)
@@ -170,10 +170,22 @@ static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
 static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
-	var result: Array[Vector3] = CaveFormations.footprints(room) if scatter else ([] as Array[Vector3])
+	var result: Array[Vector3] = _scatter_taken(room) if scatter else ([] as Array[Vector3])
+	_append_firm(room, result)
+	return result
+
+static func placement_taken(room: MapRoomView, firm: Array[Vector3]) -> Array[Vector3]:
+	var taken := _scatter_taken(room)
+	firm.clear()
+	_append_firm(room, firm)
+	taken.append_array(firm)
+	return taken
+
+static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
+	var result := CaveFormations.footprints(room)
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
-		if not scatter or batch == null or not bool(batch.get_meta("decorative", false)):
+		if batch == null or not bool(batch.get_meta("decorative", false)):
 			continue
 		if bool(batch.get_meta("overhead", false)):
 			continue
@@ -191,6 +203,9 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 			if radius < GROUND_COVER:
 				continue
 			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	return result
+
+static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
 	for plot: Rect2 in RoomTown.alley_plots(room):
 		result.append_array(rect_footprints(plot))
 	for group_name: String in ["Frontage", "TownProps"]:
@@ -208,7 +223,6 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	result.append_array(RoomCliffs.cliff_taken(room))
 	result.append_array(RoomTrees.trunk_taken(room))
 	result.append_array(MallornFlet.taken(room))
-	return result
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var direction: Vector3 = toward_direction(toward)
@@ -836,6 +850,8 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 			candidate["afloat"] = room.id
 			return candidate
 	var found: Array[Dictionary] = moorings(catalogue, room.id)
+	if found.is_empty() and quay(catalogue, room.id):
+		found = moorings_next_door(catalogue, room.id)
 	if found.is_empty():
 		return {}
 	var best: int = int(found[0]["rank"])
@@ -849,6 +865,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var reach: float = rng.randf_range(near, maxf(near, half - length * 0.5 - 0.2))
 	var point: Vector3 = out * (half + MOORED_OUT) + along * reach * (1.0 if rng.randf() < 0.5 else -1.0)
 	var yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
+	point += choice[0].get("shift", Vector3.ZERO) as Vector3
 	return {"position": Vector3(point.x, float(choice[0]["level"]), point.z), "yaw": yaw, "side": -1,
 		"afloat": str(choice[0]["across"])}
 
@@ -870,6 +887,8 @@ class FloatingGrid:
 	var level: float
 	var sampled := {}
 	var wet: Array[Dictionary] = []
+	var group := PackedInt32Array()
+	var parted: Dictionary = {}
 
 	func _init(view: MapRoomView, map: MapCatalogue) -> void:
 		room = view
@@ -887,6 +906,19 @@ class FloatingGrid:
 			origin = middle + Vector2(0.5, 0.5)
 			body_id = int(body["id"])
 			level = float(body["level"]) - placed.origin.y
+
+	func wet_at(point: Vector3) -> bool:
+		if world != null:
+			var surface := world.land.surface
+			if surface != null and group.is_empty():
+				group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
+				parted = WaterSheet.apart(surface.water_steps)
+			var at: Vector3 = placed * point
+			return WaterQuads.drawn_depth(world, at.x, at.z, group, parted) > 0.0
+		if lands != null:
+			var across: Vector3 = placed.basis * point
+			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)
+		return PropLand.on_water(room, catalogue, {"position": point})
 
 static func floating_slot(grid: FloatingGrid, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3],
 		rng: RandomNumberGenerator, toward: String, pinned: Array) -> Dictionary:
@@ -940,8 +972,7 @@ static func float_on_water(grid: FloatingGrid, spec: Dictionary, candidate: Dict
 		for circle: Vector3 in circles:
 			for rim: Vector2 in FLOAT_RIM:
 				var point := Vector3(circle.x + rim.x * circle.z, 0.0, circle.y + rim.y * circle.z)
-				var across := grid.placed.basis * point
-				if not grid.lands.wet_at(grid.frame, grid.origin + Vector2(across.x, -across.z) / Grid.SIZE, grid.body_id):
+				if not grid.wet_at(point):
 					return {}
 	else:
 		level = painted_water_level(grid.room, grid.catalogue, spec, candidate)
@@ -978,12 +1009,43 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 			result.append({"side": side, "rank": rank, "level": level, "across": across})
 			continue
 		var cell: Vector3i = own_cell + Grid.OFFSETS[side]
+		var sea: float = SeaRead.of_room(layout, id)
+		if not is_nan(sea) and layout.beside(id, side).is_empty() and Grid.SIDES[side] in quay_water_sides(catalogue, id):
+			result.append({"side": side, "rank": 2, "level": sea - SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)), "across": ""})
+			continue
 		if not layout.has_land() or layout.frame_of(id) != MapLayout.WORLD or not layout.beside(id, side).is_empty() \
 				or not layout.cell_free(MapLayout.WORLD, cell) or not LandClasses.is_boat_water(LandRead.land_kind(layout, cell)):
 			continue
 		result.append({"side": side, "rank": 2, "level": layout.ground.at_cell(cell) - own, "across": ""})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	return result
+
+static func moorings_next_door(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+	var layout: MapLayout = catalogue.layout
+	var own_cell: Vector3i = layout.cell_of(id)
+	var own: float = RectIndex.units(own_cell).y + layout.ground.room_floor(id)
+	var result: Array[Dictionary] = []
+	for side: int in range(4):
+		for other: String in layout.beside(id, side):
+			if not quay(catalogue, other):
+				continue
+			var other_cell: Vector3i = layout.cell_of(other)
+			var shift: Vector3 = RectIndex.units(other_cell) - RectIndex.units(own_cell)
+			var other_floor: float = RectIndex.units(other_cell).y + layout.ground.room_floor(other)
+			for mooring: Dictionary in moorings(catalogue, other):
+				mooring["level"] = other_floor + float(mooring["level"]) - own
+				mooring["shift"] = Vector3(shift.x, 0.0, shift.z)
+				result.append(mooring)
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	return result
+
+const QUAY_KINDS: Array[String] = ["quay", "pier", "jetty", "dock", "landing"]
+
+static func quay(catalogue: MapCatalogue, id: String) -> bool:
+	return str(BakedRooms.record(catalogue, id, "waterfront").get("kind", "")) in QUAY_KINDS
+
+static func quay_water_sides(catalogue: MapCatalogue, id: String) -> Array:
+	return TypedRead.arr_of(BakedRooms.record(catalogue, id, "waterfront").get("water_sides", [])) if quay(catalogue, id) else []
 
 static func ashore(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, candidate: Dictionary, kinds: Vector4) -> bool:
 	var inputs: Dictionary = GroundField.inputs_of(room)

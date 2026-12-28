@@ -66,10 +66,10 @@ It uses the width remaining between the protected left column and the right inse
 | under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
 | right of the Avatar and Room Info | `GroupFrames`, up to the minimap's left |
 | top right | `TopStrip`, one strip at the window's top and right edge (FEAT.775, FEAT.781), at window heights of 1080 and more no wider than the default minimap. Left to right, with a thin line between the groups: the sound button; the capture record dot and the auto-examine eye (`MarkButton`, `attach_capture_mark()`, ranked; the state is in the icon and said in the tooltip); the FPS field (`FrameStats`: average FPS over the time 99 of 100 frames stay under, both for the last 10 s); the ping field (`PingField`: average ping over packet loss, from `LinkQuality`); the link mark (`LinkStatus`: an icon tinted by the one reading of the link, no words; its tooltip says the reading, the quality and what a click does; a click connects or cancels a waiting connection, and while connected or connecting offers Disconnect; with no link open the reading is what the start window's port look found, and it is hidden while a start window stands, FIX.471), the report flag and the gear (`GearButton`, the game menu) in the corner. Both fields are a `StatField`: one fixed width from the widest text they can hold, so nothing moves as the numbers change; hovering explains them and a click keeps the same words open as a panel until a second click or a click elsewhere. The transcript chip stands to the left of the strip while the full transcript covers the screen. The clock and the moon (`MapClock`) stand in a row of their own right under the minimap, clear of the map (FEAT.826), or under the strip at the right edge when the minimap is off or the large map is open. Hovering the clock gives the time in words; a click opens `ClockCard`: the date and hour, this month's dawn and dusk, the moon's phase and its next rise and set, and the table of months (`data/ui/calendar.json`, from MMapper's clock). What the clock does not know it calls "Not known yet". Nothing stands at the top centre |
-| under the minimap | `Hud.map_row`, right-aligned to the minimap's right edge, tops lined up: the offline world's Time, Weather, Ground and pause buttons and the place picture; it takes no room while empty. The room grid and Find (`EdgeMenu`'s buttons) stand in `Hud.map_tools`, in the minimap's upper right corner, Find right below the gear. Both are hidden with the minimap and under the large map. The minimap has a bottom-left resize grip and its preferred size saved per character |
+| under the minimap | `Hud.map_row`, right-aligned to the minimap's right edge, tops lined up: the offline world's Time, Weather, Ground and pause buttons and the Place button and picture; it takes no room while empty. The room grid and Find (`EdgeMenu`'s buttons) stand in `Hud.map_tools`, in the minimap's upper right corner, Find right below the gear. Both are hidden with the minimap and under the large map. The minimap has a bottom-left resize grip and its preferred size saved per character |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
 | bottom middle | The action block includes followers' orders, the fight line, quick actions and twelve skill and spell cells. The cells split into two rows where needed. |
-| bottom right | `StatusCorner` stacks effects and notices over the Stats header (`Tgt:` and `Door:`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
+| bottom right | `StatusCorner` stacks effects and notices over the Stats header (`target:` and `door:`, the names a player types as `$target` and `$door`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. Its rows may take 28% of the window's width, up to 520 px less the button column (`Hud.corner_room()`), but only what the log and a full-size centred row of twelve action cells leave free; it never gets less than the 22% share. When the fight line and the quick buttons over the cells need more than that leaves, the corner steps back once to the 22% share and stays there until both are gone. |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 | windows | every game window (the popups `WindowPlace` places, the group window, Settings, the log's settings, loot, Room Details) moves by its title or free background and resizes from its right, bottom and corner grips, never under 240 x 140 or its content's least; the place is kept per window in the HUD settings (`hud.windows`) for the next start, and a double-click puts it back (`WindowFrame`, ADR 0491). A moved window stays right of Room Info while that shows. Communications opens in the lower right corner of the window area (`WindowPlace.set_corner()`, `Hud.corner_region()`) The block of group cards is kept there too: a card dragged off the cards moves the block, never over Room Info (a moved block reserves no room, so windows may open over it), a card dropped on another takes its place (kept per character in `group_view.order`), a right click ends the drag, and "Reset place and order" in a card's menu or Reset in the Group window puts both back (ADR 0569) |
@@ -138,6 +138,23 @@ exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-tran
 transcript is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
 three lines keep no header. The command row stays at the bottom in both modes.
+
+**The toolbox column (FEAT.832, FEAT.801).** `SideColumn` stands on the right edge above the system buttons: Who, Where,
+Whois, Comms; Quests, Achievements, News & Help, Maps, Weather; Track, Locate, Scout. Maps opens the news window's
+Viewed & Maps section and sends nothing; the buttons there ask `map`, `map global` and `map global darkness`. Weather
+opens the same section and sends `weather`. A typed `map` or `weather` is read into that section too (`TextReaderState`):
+as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that follows some text of
+the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped, so the next button can ask. A second press on Maps or Weather closes the window.
+
+### Illustrated places
+
+Click **Place** or the picture under the minimap to read about the current place. With the minimap
+hidden, type `#place`. Right-click a known entrance or a room on the map and choose **Place** to
+read without moving. When several places share an approach, the menu distinguishes their directions.
+
+One card can cover a single room, several rooms or an entire instance. Room details still show any
+dedicated interior picture. Where there is no place card, the usual room or regional artwork remains.
+The regional card is still available from the zoomed-out map.
 
 ## Menus and the menu registry
 
@@ -473,7 +490,7 @@ FEAT.367 laid it out on the one bindings list: tabs Bindings, Aliases, Variables
 of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, include:NAME, Core,
 Character). Bindings are grouped by context (Play, While typing in a field, In a window, Everywhere); the fields under
 the table edit the picked row, and its actions are New, Save, Unbind (an empty binding over what is under it), Press…
-(the next key or click is the input) and Reset to shipped (`CommandEngine.reset_binding()`: the Core's and the
+(the next key or click is the input) and Reset to built-in (`CommandEngine.reset_binding()`: the Core's and the
 Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
 table, `KeysFoot` explains how to change the defaults. Settings also offers reset and reload.
 With the developer options off no file name, id or internal word shows in the room details, cards, link status ("Connected",
@@ -517,6 +534,9 @@ The icons at the lower right (`SystemButtons`) have their name and the key bound
 where nothing is bound. (`tests/key_hints_smoke.gd`.)
 
 ## Dialogs and the dialog stack
+
+In Give mode, click a carried stack to give it all or Shift-click to choose an amount. The modifier comes
+from that click so an earlier movement key cannot change the amount.
 
 `DialogStack` keeps the open dialogs in opening order; a dialog joins once with how it closes (`join(node, close,
 is_open)`), and `raise()` moves one shown again to the top. Close dialog closes only the top-most. Joined by
@@ -636,7 +656,16 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
   top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
-  leaving, the room changing or a fight starting.
+  leaving, the room changing or a fight starting. A mount the player leads (a bound `mount` follower of
+  `MMapper.Char.Followers`, never the ridden one) has Abandon (`abandon`); a player who follows has "Abandon NAME"
+  (`drop name`, from `FollowersState.bond_offers()` only while the name is among `players`); both are asked of the action
+  model as `abandon`.
+- **Own card** (`OwnCard`): a left click on the player's own figure in the world (not in first person, not with Space
+  held, never where another figure or a heap's picture is under the pointer) opens a card with two buttons by the
+  present position: standing, Sleep and Rest; resting or sitting, Sleep and Stand; asleep, Wake and Stand (`wake`, then
+  `stand`); riding, Dismount. The buttons change while it is up. It closes on a second click, a click elsewhere, Escape,
+  the camera moving, the room changing or a fight. The words and commands are `AvatarState.card_choices()` and
+  `posture_commands()`, which the avatar's menu at the state word (`UnitFrame`, with Sit besides) reads too.
 - **One list of verbs** (`SubjectVerbs`): `figure()`, `thing()`, `container()`, `keeper()`, `mount()` give entries
   shown by the card, the details dialog and the room menu alike. A keeper's role verbs (Trade, Practise, Rent) come
   first; Rent asks the inn's price, then becomes "Rent now" with a 0.4 s guard (`ThingCard.ARM_GUARD`). Role verbs are
@@ -714,6 +743,17 @@ MMapper has the quiet command, so the answer stays out of the Transcript), and t
 place of its rows, each effect line with the effects column's icon at its left. It stays at least 3 s, goes on the
 release, and at most after 8 s (also for a typed `#peek stat`, which has no key to let go of). The rows are hidden as
 one holder and come back where they stood.
+
+### Spell timers
+
+Hold keypad Enter for the stat text with estimated time left beside each timed effect. Use `#peek timers` for
+a local view without a command to MUME. It also shows stored spells, blind targets, elapsed charm time
+and sanctuary on group members. A timer starts only on evidence of the effect. A late snapshot can show
+an active effect with unknown time. The group's S badge carries an estimate when there is room.
+
+A dashed ring under the avatar bars uses community timing. A solid ring uses the character's own observations.
+The final thirty seconds use the warning colour. A dot after that or an overdue estimate means the usual time
+has passed. MUME's removal or renewal message decides what happens next. Timers never cast spells.
 
 ## Discovery mode
 

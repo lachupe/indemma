@@ -55,6 +55,7 @@ func run() -> void:
 	eye.make_current()
 	await process_frame
 	check_load()
+	check_painting()
 	await check_drawn()
 	await check_budget()
 	eye.free()
@@ -70,6 +71,14 @@ func check_load() -> void:
 	var plain: Texture2D = ResourceLoader.load(PICTURE, "", ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
 	check(plain != null and not plain.has_meta(Stream.DETAIL), "a stopped stream loads no picture")
 	check(loaded != null and plain != null and loaded.get_size() == plain.get_size(), "the small picture keeps the layout size")
+
+func check_painting() -> void:
+	stream = Stream.new()
+	stream.quality = "minimum"
+	var source: Image = Image.create_empty(768, 768, true, Image.FORMAT_RGBA8)
+	var detail: Stream.Detail = detail_of(stream.create_picture(source, false, true))
+	check_eq(detail.near.get_width(), 768, "a painting keeps its whole picture on the smallest preset")
+	check(detail.small.get_width() >= 128, "and can be made out before it sharpens")
 
 func picture(side: int = 256, character: bool = false) -> ImageTexture:
 	if not sources.has(side):

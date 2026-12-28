@@ -49,17 +49,17 @@ func _prepare_mesh(mesh: ArrayMesh) -> void:
 			_track(mesh)
 	_lock.unlock()
 
-static func carry(source: ArrayMesh, result: ArrayMesh) -> void:
+static func carry(source: ArrayMesh, result: ArrayMesh, shadow: ArrayMesh) -> void:
 	if source.has_meta(POLICY):
 		var policy: ShadowMeshes = source.get_meta(POLICY)
-		policy.copy_to(source, result)
+		policy.copy_to(shadow, result)
 	else:
-		result.shadow_mesh = source.shadow_mesh
+		result.shadow_mesh = shadow
 
-func copy_to(source: ArrayMesh, result: ArrayMesh) -> void:
+func copy_to(shadow: ArrayMesh, result: ArrayMesh) -> void:
 	_lock.lock()
-	if not _omit and source.shadow_mesh != null:
-		result.shadow_mesh = source.shadow_mesh
+	if not _omit and shadow != null:
+		result.shadow_mesh = shadow
 		if _mobile:
 			_track(result)
 	_lock.unlock()

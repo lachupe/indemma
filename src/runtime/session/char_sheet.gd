@@ -90,6 +90,7 @@ var doubted: Dictionary = {}
 ## The effects on the character (TODO 8.2): MMapper's own list, or until it comes the one kept here from the
 ## player's affect events and each stat's list. It listens on the same link and is cleared with the sheet.
 var affects := CharAffects.new()
+var timers := SpellTimers.new()
 ## Hunger and thirst as MUME's lines tell them (FIX.188): up on the need lines, down on eating and drinking.
 var needs := CharNeeds.new()
 
@@ -129,6 +130,8 @@ func receive(package: String, payload: Variant) -> void:
 		last_info = now()
 	if fields.has_all(["ob", "db", "pb"]):
 		last_bonuses = now()
+	if part == "stat" and fields.get("affects") is Array and not Protocol.cut_short(fields):
+		timers.reconcile(fields.affects)
 	var stated_keys: Array = fields.keys()
 	var adds: bool = sections.has(part) and (part in MERGED or Protocol.cut_short(fields))
 	if adds and Protocol.cut_short(fields):
@@ -414,6 +417,7 @@ func clear() -> void:
 	_order.clear()
 	doubted.clear()
 	affects.clear()
+	timers.clear()
 	needs.clear()
 	wimpy = -1.0
 	changed.emit("")

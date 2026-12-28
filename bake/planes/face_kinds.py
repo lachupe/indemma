@@ -25,7 +25,7 @@ Each edge's family is edge_kind() of the rooms in its two cells (or one room for
   1. ice words (a glacier, an ice wall)                                                       -> ice
   1b. the land reading's rock (FEAT.289: the compiled room_land row's `rock` of either room, the first read; abrupt_face.ROCK_FACE):
      a stone family (granite, dark rock, slate, grey rock -> rock; limestone, chalk -> chalk; sandstone; ice)  -> that family
-  2. the mountains' country, hard ground: a room of MOUNTAINS, TUNNEL or CAVERN on either side, a fall (deathtrap), a
+  2. the mountains' country, hard ground: a room of MOUNTAINS, TUNNEL or CAVERN on either side, a fall (an undrawn deathtrap), a
      massif's room, a hand's summit (land_hand.json: mountain land with no room, SUMMIT) on the side with no room  -> rock
   2a. the land reading's earth family (clay, peat -> clay; an earth bank -> cut bank)          -> that family
   2b. an ABRUPT face (bake/planes/abrupt_face.py: a hill's closed side to other land, FEAT.226 round 6): its owner's material, the area's
@@ -238,6 +238,7 @@ def load_rooms(world, map_path, side_table=None):
     if world.exists("massifs.json"):
         massif_rooms = {str(r) for r in (world.load("massifs.json").get("rooms") or {})}
     from bake.inputs import regions as regions_
+    from bake.room_rules.room_facts import death_kind
     region_of = regions_.region_of_areas()
     from bake.land import landform_field
     land_rows = landform_field.load(world.folder).rows
@@ -248,7 +249,7 @@ def load_rooms(world, map_path, side_table=None):
         if not core or m is None:
             continue
         own = sides.get(keys.get(int(rid)) or "", {})
-        rooms[rid] = Room(rid, m["terrain"], m["desc"] or "", rr.deathtrap(m), rid in massif_rooms,
+        rooms[rid] = Room(rid, m["terrain"], m["desc"] or "", death_kind.undrawn(rr.deathtrap(m), m.get("name"), m["desc"]), rid in massif_rooms,
                           {d: own[name] for d, name in SIDE_NAME.items() if name in own}, region_of.get(m.get("area") or "", ""),
                           m.get("name") or "", ((land_rows.get(rid) or {}).get("rock") or {}).get("v"))
         cell = (((core[0] + core[1]) // 2) // PER, ((core[2] + core[3]) // 2) // PER)
@@ -257,7 +258,7 @@ def load_rooms(world, map_path, side_table=None):
             cells[cell], area[cell] = rid, size
     box = world.load("world.json")["box"]
     for i, m in mm.items():
-        if rr.deathtrap(m) and m["at"][2] == 0:
+        if death_kind.undrawn(rr.deathtrap(m), m.get("name"), m.get("desc")) and m["at"][2] == 0:
             cell = (m["at"][0] - box["west"], box["north"] - m["at"][1])
             if cell not in cells:
                 rid = str(i)

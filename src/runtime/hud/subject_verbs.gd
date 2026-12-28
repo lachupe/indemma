@@ -122,6 +122,9 @@ static func mount(target: String, driving: bool = true) -> Array[Dictionary]:
 	return [verb(&"lead", "Lead", SEND, "lead " + target, named, hint, &"lead"),
 		verb(&"ride", "Ride", SEND, "ride " + target, named, hint, &"ride")]
 
+static func abandon(driving: bool = true) -> Dictionary:
+	return verb(&"abandon", "Abandon", SEND, "abandon", driving, "the mount stops following you", &"abandon")
+
 static func track_target(target: String) -> String:
 	var word: String = target.strip_edges()
 	if word.is_empty():
@@ -149,7 +152,7 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 	for offer: Dictionary in offers:
 		var kind: String = str(offer["kind"])
 		var bond := verb(StringName(kind), str(offer["label"]), SEND, str(offer["command"]), driving and not bool(offer["waiting"]), "",
-			&"follow" if kind in [FollowersState.FOLLOW, FollowersState.UNFOLLOW] else &"protect")
+			&"follow" if kind in [FollowersState.FOLLOW, FollowersState.UNFOLLOW] else (&"abandon" if kind == FollowersState.ABANDON else &"protect"))
 		bond["offer"] = offer
 		verbs.append(bond)
 	verbs.append(verb(&"group", "Group", SEND, GroupState.room_add_command(target), named, "" if not target.is_empty() else NO_WORD, &"group"))
@@ -198,11 +201,6 @@ static func thing(target: String, driving: bool = true, fixture: Dictionary = {}
 			plain.append(verb(id, LIGHTS[id][0], SEND, str(LIGHTS[id][1]) % target, driving, "", LIGHTS[id][2]))
 	return plain
 
-## A container's verbs (a corpse is one), in the room menu's order: Look in, Examine, then for a corpse Butcher, for
-## one that can be shut Open, Close, Unlock, Pick the lock and Lock, then Get everything, and once it has been looked into (`looked`,
-## RoomContents.looked_into()) a Get for each thing it held. Each is there whatever is known, and off where what is
-## known makes it pointless (`object`'s state as MMapper has it); a Get is off where the listing cannot say which
-## of several namesakes a number would reach (item_target()). `target` is what a command names the container by.
 static func container(object: Dictionary, looked: Dictionary, target: String, classifier: ItemClassifier,
 		driving: bool = true) -> Array[Dictionary]:
 	var state: Variant = object.get("state", {})
@@ -216,7 +214,7 @@ static func container(object: Dictionary, looked: Dictionary, target: String, cl
 		&"unlock": locked == false or open == true,
 		&"pick": locked == false or open == true or known.get("pickproof") == true,
 		&"lock": locked == true or open == true,
-		&"get_all": open == false or known.get("empty") == true or (looked.has("items") and items.is_empty()),
+		&"get_all": open == false or looked.get("complete") == false or known.get("empty") == true or (looked.has("items") and items.is_empty()),
 	}
 	var keyword: String = str(object.get("keyword", "")) if object.get("keyword") != null else ""
 	var named: bool = driving and not target.is_empty()
@@ -246,6 +244,8 @@ static func container(object: Dictionary, looked: Dictionary, target: String, cl
 		late = [&"empty"]
 	for id: StringName in late:
 		var off: bool = id == &"empty" and (open == false or known.get("empty") == true)
+		if id in [&"empty", &"bury"] and looked.get("complete") == false:
+			off = true
 		var last := verb(id, LATE[id][0], SEND, str(LATE[id][1]) % target, named and not off, "" if not target.is_empty() else NO_WORD, LATE[id][2])
 		last["late"] = true
 		verbs.append(last)
@@ -284,13 +284,9 @@ static func get_all_from(container: String, word: String = "") -> String:
 		return ""
 	return "get all%s %s" % ["" if word.is_empty() else "." + word, container]
 
-## What a get names the thing at `i` of a listing by: its keyword, numbered among the things listed that answer to
-## it ("2.scroll"), as MUME counts. Empty where a grouped listing (look in, which may reorder) holds several that
-## answer to it, so a number could reach the wrong one; a separate listing (examine) or one whose layout is not known
-## numbers them. The one rule of the room menu and the inventory window's container tabs (InventoryModel.command_for()).
 static func item_target(looked: Dictionary, i: int, classifier: ItemClassifier) -> String:
 	var items: Array = looked.get("items", [])
-	if i < 0 or i >= items.size() or classifier == null:
+	if i < 0 or i >= items.size() or classifier == null or looked.get("complete") == false or looked.get("closed") == true:
 		return ""
 	var item: Dictionary = items[i]
 	var word: String = classifier.keyword(str(item.get("name", "")), int(item.get("count", 1)))

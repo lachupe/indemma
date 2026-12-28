@@ -29,6 +29,7 @@ var main_menu: MainMenu
 var room_menu: RoomMenu
 var start_controller: StartController
 var thing_card: ThingCard
+var own_card: OwnCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
@@ -74,6 +75,7 @@ var _bound_run: bool = false
 var _bound_about: Dictionary = {}
 var _way_menu: PopupMenu = null
 var _way_commands: Array[String] = []
+var _way_place: Dictionary[String, String] = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -191,9 +193,12 @@ func _init(explorer_ports: Contexts) -> void:
 		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
+	add("coinloot", "#coinloot on|off|status: collect coins from confirmed mob kills this session", func(args: String, _context: Dictionary) -> void:
+		ports.ui.console.write_notice(ground_loot.coins.configure(args)), "Things", "Coin looting")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
+	add("place", "#place: open the current place picture and lore", show_place, "Windows", "Place")
 	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
 	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
@@ -1007,6 +1012,10 @@ func mouse(button: InputEventMouseButton) -> bool:
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
+	if on.is_empty() and button.button_index == MOUSE_BUTTON_LEFT and not looking and own_card != null \
+			and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed) \
+			and object_at(point, false, {}) == OWN_FIGURE:
+		own_card.press(point)
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -1139,10 +1148,34 @@ func examine(args: String, context: Dictionary) -> void:
 		return
 	session_controller.sink.send("examine " + word)
 
-## The right button let go at `point` without a drag, on a figure or a thing of the room: the play context's Binding for
-## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
-## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
-## is taken at the press (mouse()).
+func show_place(args: String, context: Dictionary) -> void:
+	if not args.strip_edges().is_empty():
+		engine.said.emit("#place takes no arguments.", true)
+		return
+	if land_zones == null or ports.ui.hud == null:
+		return
+	var slug: String = ports.ui.hud.place_slug
+	if context.has("place_room"):
+		var catalogue: MapCatalogue = ports.map.catalogue()
+		var room: String = TypedRead.text(context, "place_room")
+		var dir: String = TypedRead.text(context, "place_dir")
+		slug = land_zones.place_for_context_room(catalogue, room) if dir.is_empty() else land_zones.place_for_entrance(catalogue, room, dir)
+		if slug != TypedRead.text(context, "place_slug"):
+			return
+	if slug.is_empty():
+		engine.said.emit("No place card here.", true)
+		return
+	land_zones.open_place_card(slug)
+
+func clear_place_context() -> void:
+	land_zones.place_card.dismiss()
+	ports.ui.hud.show_place_art({})
+	if _way_menu != null:
+		_way_menu.hide()
+		_way_menu.clear()
+		_way_commands.clear()
+		_way_place.clear()
+
 func door_menu() -> PopupMenu:
 	return _way_menu
 
@@ -1174,13 +1207,14 @@ func way(args: String, context: Dictionary) -> void:
 	if sub == "menu":
 		var raw_point: Variant = context.get("point")
 		var menu_point: Vector2 = raw_point if raw_point is Vector2 else ports.ui.viewport().get_mouse_position()
-		_open_way_menu(one, word, dir, state, menu_point)
+		var body: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+		_open_way_menu(one, word, dir, state, menu_point, TypedRead.text(context, "place_room", body))
 		return
 	var verb: String = "close" if state == "open" else "open"
 	var line: String = ("%s %s %s" % [verb, word, dir]).strip_edges()
 	send_line(line)
 
-func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2) -> void:
+func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2, here: String) -> void:
 	if ports.ui.hud == null:
 		return
 	if _way_menu == null or not is_instance_valid(_way_menu):
@@ -1190,6 +1224,7 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 		ports.ui.hud.mount(_way_menu, Hud.Mount.ROOT)
 	_way_menu.clear()
 	_way_commands.clear()
+	_way_place.clear()
 	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
 	var door_row_ui: DoorRow = ports.ui.hud.doors
 	for action: Dictionary in DoorRow.ACTIONS:
@@ -1208,6 +1243,13 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
 	_way_commands.append("#var door=" + full_door)
 	_way_menu.add_item("Set as current door", set_id)
+	var catalogue: MapCatalogue = ports.map.catalogue() if ports.map != null else null
+	if land_zones != null and catalogue != null and not here.is_empty() and not dir.is_empty():
+		var slug: String = land_zones.place_for_entrance(catalogue, here, dir)
+		if not slug.is_empty():
+			_way_place = {"place_room": here, "place_dir": dir, "place_slug": slug}
+			_way_menu.add_item("Place: %s" % land_zones.places.title_of(slug), _way_commands.size())
+			_way_commands.append("#place")
 	WindowPlace.menu_at(_way_menu, point)
 
 func _on_way_menu_item(id: int) -> void:
@@ -1218,7 +1260,7 @@ func _on_way_menu_item(id: int) -> void:
 	var cmd: String = _way_commands[id]
 	if cmd.is_empty():
 		return
-	run_bound(cmd)
+	run_bound(cmd, _way_place if cmd == "#place" else {})
 
 func right_click(point: Vector2) -> bool:
 	var context: Dictionary = {"point": point}
@@ -1310,6 +1352,8 @@ func zone_at(point: Vector2, looking: bool) -> String:
 func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
+	if figure >= 0 and not looking and own_figure_nearer(figure, point, camera):
+		return OWN_FIGURE
 	if figure >= 0:
 		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
 		var kind: String = "player" if RoomChars.is_player(who) else "mob"
@@ -1370,6 +1414,11 @@ const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
+
+func own_figure_nearer(other: int, point: Vector2, camera: Camera3D) -> bool:
+	if ports.session.gate.in_fight_self() or not own_figure_at(point, camera):
+		return false
+	return FigurePick.score(ports.body.actor, point, camera) < FigurePick.score(ports.session.occupants.view_of(other), point, camera)
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 

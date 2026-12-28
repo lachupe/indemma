@@ -2,6 +2,7 @@ extends SceneTree
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 
 const SCHEMA: int = 2
 const ROOMS_DIR: String = "res://src/runtime/rooms"
@@ -52,6 +53,8 @@ func run() -> void:
 		view.build_map_room(catalogue, overlay, id, buildings)
 		RoomMaterials.dress(view, catalogue, overlay)
 		MapProps.build(view, catalogue, overlay)
+		if not named.is_empty():
+			print_log_water(view, catalogue)
 		var rows: Array[Dictionary] = rows_of(view, overlay.room_items(catalogue, id, false))
 		if not rows.is_empty():
 			rooms[key] = rows
@@ -69,6 +72,31 @@ func run() -> void:
 	file.close()
 	print("props_placed_dump: %d rooms in %d ms -> %s" % [rooms.size(), Time.get_ticks_msec() - began, out])
 	quit(0)
+
+static func print_log_water(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var group: Node = view.get_node_or_null("Props")
+	if group == null:
+		return
+	var layout: MapLayout = catalogue.layout
+	var surface := layout.ground.land.surface
+	if surface == null or layout.frame_of(view.id) != MapLayout.WORLD:
+		print("log_water: room %s has no world water sheet" % view.id)
+		return
+	var joined: PackedInt32Array = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
+	var parted: Dictionary = WaterSheet.apart(surface.water_steps)
+	var placed: Transform3D = RectIndex.room_transform(layout, view.id)
+	for child: Node in group.get_children():
+		var holder := child as Node3D
+		if holder == null or str(holder.get_meta("kind", "")) != "log":
+			continue
+		var reach: float = float(holder.get_meta("footprint", 0.5))
+		var depths: PackedStringArray = []
+		for rim: Vector2 in PropSlots.FLOAT_RIM:
+			var world: Vector3 = placed * (holder.position + Vector3(rim.x, 0.0, rim.y) * reach)
+			depths.append("%.2f" % WaterQuads.drawn_depth(layout.ground, world.x, world.z, joined, parted))
+		print("log_water: room %s %s at (%.2f, %.2f) surfaced=%s painted_wet=%s drawn depth centre,rim (0 or less dry): %s" % [view.id,
+			holder.get_meta("name", "log"), holder.position.x, holder.position.z, view.surfaced,
+			PropLand.on_water(view, catalogue, {"position": holder.position}), ", ".join(depths)])
 
 static func default_out() -> String:
 	return ProjectSettings.globalize_path("res://").path_join("../storage/props-placed/props_placed.json.gz").simplify_path()

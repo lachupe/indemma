@@ -58,6 +58,7 @@ The art, music, map and MUME-derived data each keep their own terms, and some ma
 ## Credits
 
 - **MUME** and its builders, **MMapper** and the map contributors.
+- **[Khazdul](https://github.com/Khazdul)** and **[MUME Cockpit](https://github.com/Khazdul/webcockpit)** for inspiration, ideas, proofreading our network code and support.
 - Area paintings by **Freyja**. Music by **Lewis Buckingham** (CC BY-SA 4.0).
 - **ME-DEM** and **ME-GIS** (the Outerra/ME-DEM team): Middle-earth's heights and land.
 - **Kenney** and **Quaternius** (CC0), **KayKit**, **EmacEArt**, **Kevin Iglesias**, **ambientCG**, **mesh2motion**

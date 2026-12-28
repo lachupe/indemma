@@ -124,7 +124,7 @@ static func give_bodies(occ: RoomOccupants) -> void:
 			if looked >= LOOKS_PER_FRAME and occ.is_inside_tree():
 				return
 			looked += 1
-			appearance = dressed(occ, mob)
+			appearance = look_for(occ, entry, mob)
 			entry["model"] = str(appearance.get("model", ""))
 		if occ.rigs.first_use(str(entry["model"])):
 			occ.rigs.want(str(entry["model"]))
@@ -134,8 +134,8 @@ static func give_bodies(occ: RoomOccupants) -> void:
 			return
 		occ._unbodied.remove_at(at)
 		if appearance.is_empty():
-			appearance = dressed(occ, mob)
-		view.rebody(appearance, view.plate.label.text)
+			appearance = look_for(occ, entry, mob)
+		view.rebody(appearance, view.plate.title)
 		note_unnamed(occ, view, mob)
 		occ.catalogue.dress(view, appearance)
 		keep_looks(view, appearance)
@@ -143,6 +143,10 @@ static func give_bodies(occ: RoomOccupants) -> void:
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
 		occ.body_came(view)
 		occ.bodies_new = true
+
+static func look_for(occ: RoomOccupants, entry: Dictionary, mob: Dictionary) -> Dictionary:
+	var kept: Dictionary = entry.get("look", {})
+	return dressed(occ, mob) if kept.is_empty() else kept.duplicate()
 
 static func note_unnamed(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> void:
 	var identity: String = RoomChars.identity(mob)
@@ -202,42 +206,31 @@ static func race_of(occ: RoomOccupants, mob: Dictionary) -> String:
 		return ""
 	return occ.database.race_of(MobDatabase.key_of(str(mob.get("name", ""))))
 
-## Draws again everyone filed under `key`, after a hand changed which body it gets. Only the body
-## is swapped: the figure keeps its place, its facing, the target ring, and whatever it was doing --
-## fighting, casting, lying where it fell.
 static func refresh_appearance(occ: RoomOccupants, key: String) -> void:
-	for id: int in occ.views.keys():
-		var mob: Dictionary = occ.mob_of(id)
-		if MobDatabase.key_of(str(mob.get("name", ""))) != key \
-				and (occ.database == null or occ.database.primary(MobDatabase.key_of(str(mob.get("name", "")))) != key):
-			continue
-		redraw(occ, id, mob)
+	redraw_all(occ, func(mob: Dictionary) -> bool:
+		var filed: String = MobDatabase.key_of(str(mob.get("name", "")))
+		return filed == key or (occ.database != null and occ.database.primary(filed) == key))
 
 static func refresh_player(occ: RoomOccupants, key: String) -> void:
-	for id: int in occ.views.keys():
-		var mob: Dictionary = occ.mob_of(id)
-		if RoomChars.is_player(mob) and PlayerRaces.key_of(str(mob.get("name", ""))) == key:
-			redraw(occ, id, mob)
+	redraw_all(occ, func(mob: Dictionary) -> bool:
+		return RoomChars.is_player(mob) and PlayerRaces.key_of(str(mob.get("name", ""))) == key)
 
-static func redraw(occ: RoomOccupants, id: int, mob: Dictionary) -> void:
-	var appearance: Dictionary = dressed(occ, mob)
-	occ.views[id].rebody(appearance, RoomChars.plate_title(mob))
-	occ.catalogue.dress(occ.views[id], appearance)
-	keep_looks(occ.views[id], appearance)
-	occ.bodies_new = true
-
-## Draws again every spider in the room after Spiders as ladybirds was switched (ProfilesController.switch_spiders()), as
-## refresh_appearance() does: only the body is swapped.
 static func refresh_spiders(occ: RoomOccupants) -> void:
+	redraw_all(occ, func(mob: Dictionary) -> bool: return SpiderComfort.is_spider(occ.database, mob))
+
+static func redraw_all(occ: RoomOccupants, wanted: Callable) -> void:
 	for id: int in occ.views.keys():
 		var mob: Dictionary = occ.mob_of(id)
-		if not SpiderComfort.is_spider(occ.database, mob):
-			continue
-		var appearance: Dictionary = dressed(occ, mob)
-		occ.views[id].rebody(appearance, occ.views[id].plate.label.text)
-		occ.catalogue.dress(occ.views[id], appearance)
-		keep_looks(occ.views[id], appearance)
-		occ.bodies_new = true
+		if wanted.call(mob):
+			redraw(occ, occ.views[id], mob)
+	occ.corpses.redress(wanted)
+
+static func redraw(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> void:
+	var appearance: Dictionary = dressed(occ, mob)
+	view.rebody(appearance, view.plate.title)
+	occ.catalogue.dress(view, appearance)
+	keep_looks(view, appearance)
+	occ.bodies_new = true
 
 static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 	var view: EntityView = occ.views.get(id)

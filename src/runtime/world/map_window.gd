@@ -218,11 +218,13 @@ func _notification(what: int) -> void:
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	RoomFill.end_on(catalogue)
+	if catalogue != map_data:
+		CaveWebSeats.finish_all(catalogue)
 	catalogue = map_data
 	overlay = visual_data
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts, HouseDoor.kept_from)
+	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
 	origin = catalogue.room_table.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
@@ -578,7 +580,7 @@ func look_far(cells: int) -> void:
 	var near := Rect2(middle - reach, reach * 2.0)
 	for level: int in levels_drawn(current):
 		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
-			if layout.deathtrap(candidate):
+			if layout.undrawn(candidate):
 				continue
 			var known := catalogue.drawn(candidate)
 			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
@@ -760,6 +762,7 @@ func _exit_tree() -> void:
 	KitLoad.history().save()
 	if not QuitExit.planned():
 		RoomFill.end_on(catalogue)
+		CaveWebSeats.finish_all(catalogue)
 		plans.queue.drain(false)
 		ladder.drain_faces()
 		QuitClock.mark("the window's plans drained")
@@ -1453,7 +1456,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
-			if candidate != around and not layout.deathtrap(candidate):
+			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
 	return result
 
@@ -1814,7 +1817,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
-	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from)
+	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
 	surround.key = ""
 	aim_far()
 	_spaces_at_once = true

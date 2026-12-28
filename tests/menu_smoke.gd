@@ -164,6 +164,8 @@ static var player_tree: PackedStringArray = [
 	"HUD › Toolbox › Whois…",
 	"HUD › Toolbox › Locate",
 	"HUD › Toolbox › Scout",
+	"HUD › Toolbox › Maps",
+	"HUD › Toolbox › Weather",
 	"HUD › Toolbox › Group",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
@@ -229,6 +231,7 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Settings › Developer › Ground › Frozen water",
 	"Settings › Developer › Ground › Wet ground",
 	"Settings › Developer › Mobs",
+	"Settings › Developer › Shift steps about in the room",
 ]
 
 const BAR_TREE: PackedStringArray = [
@@ -727,8 +730,15 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
 	group_opener.pressed.emit()
 	check(hud.menu.windows.is_open("group") == group_open, "and a second press puts it back")
-	hud.set_toolbox_shown(false)
-	check(not hud.toolbox.visible and hud.strip_reserve() == 0.0 and not bool(hud.settings().get("toolbox", true)), "the toolbox hides and that is kept")
+	var column: MenuRegistry.Entry = registry.find(&"view.toolbox")
+	check(hud.toolbox.visible and column.is_ticked(), "the toolbox column starts shown and ticked")
+	registry.run(&"view.toolbox")
+	check(not hud.toolbox.visible and not column.is_ticked() and hud.strip_reserve() == 0.0
+		and not bool(app.settings.saved().get("toolbox", true)), "Toolbox column hides it, unticked, and that is kept")
+	registry.run(&"view.toolbox")
+	check(hud.toolbox.visible and column.is_ticked() and hud.strip_reserve() > 0.0
+		and bool(app.settings.saved().get("toolbox", false)), "a second time shows it, ticked, and that is kept")
+	registry.run(&"view.toolbox")
 	var hidden_settings: Dictionary = hud.settings()
 	hud.set_toolbox_shown(true)
 	hud.restore_settings(hidden_settings)

@@ -236,7 +236,7 @@ func _gui_input(event: InputEvent) -> void:
 		window.context_for(self)
 		accept_event()
 	elif click.button_index == MOUSE_BUTTON_LEFT:
-		window.select_item(self)
+		window.select_item(self, click.shift_pressed)
 		if window.give_mode():
 			return
 		if click.double_click or role == "equipment":

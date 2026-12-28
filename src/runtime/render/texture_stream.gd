@@ -3,6 +3,7 @@ extends ResourceFormatLoader
 const DETAIL: StringName = &"indemma_texture_detail"
 const LIMITS: Dictionary[String, int] = {"minimum": 128, "low": 256, "medium": 512, "high": 0}
 const BASES: Dictionary[String, int] = {"minimum": 32, "low": 64, "medium": 128, "high": 256}
+const PAINTING_BASE: int = 256
 const FOLDERS: PackedStringArray = ["creatures", "texture_variants", "props", "house_parts", "wallkits", "weapons", "town", "murals"]
 const TARGET: int = 2944 << 20
 const RESERVE: int = 64 << 20
@@ -94,8 +95,7 @@ func _load(path: String, original_path: String, _use_sub_threads: bool, _cache_m
 	var image: Image = ImportedSource.image_file(path)
 	if image == null or not image.has_mipmaps():
 		return ERR_FILE_NOT_FOUND
-	var character: bool = original_path.contains("/creatures/")
-	return create_picture(image, character)
+	return create_picture(image, original_path.contains("/creatures/"), original_path.contains("/murals/"))
 
 static func limited(image: Image, limit: int) -> Image:
 	var width: int = image.get_width()
@@ -109,11 +109,11 @@ static func limited(image: Image, limit: int) -> Image:
 		level += 1
 	return Image.create_from_data(width, height, level < image.get_mipmap_count(), image.get_format(), image.get_data().slice(image.get_mipmap_offset(level)))
 
-func create_picture(image: Image, character: bool) -> ImageTexture:
+func create_picture(image: Image, character: bool, painting: bool = false) -> ImageTexture:
 	var detail := Detail.new()
 	detail.character = character
-	detail.near = image if character else limited(image, LIMITS[quality])
-	detail.small = limited(detail.near, BASES[quality])
+	detail.near = image if character or painting else limited(image, LIMITS[quality])
+	detail.small = limited(detail.near, PAINTING_BASE if painting else BASES[quality])
 	var picture: ImageTexture = ImageTexture.create_from_image(detail.small)
 	picture.set_size_override(image.get_size())
 	picture.set_meta(GpuReadback.HELD_IMAGE, detail.near)

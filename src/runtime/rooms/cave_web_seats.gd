@@ -148,9 +148,10 @@ func failed() -> bool:
 	return FanOut.finished(group) and unread
 
 static func finish_all(catalogue: MapCatalogue) -> void:
-	if catalogue == null:
+	var store: TileStore = TileStore.kept_on(catalogue)
+	if store == null or not store.has_meta(DESK):
 		return
-	var desk: Desk = _desk_of(TileStore.of(catalogue))
+	var desk := store.get_meta(DESK) as Desk
 	for job: CaveWebSeats in desk.running:
 		job.wait_done()
 	desk.running.clear()
@@ -174,6 +175,9 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 	var wished: int = side if side >= 0 else Grid.SIDES.find(toward)
 	var named: int = wished if spans else side
 	var over_stairs: Dictionary = {}
+	var stones: Array[Vector3] = CaveFormations.footprints(room)
+	var things: Array[Vector3] = taken.filter(func(circle: Vector3) -> bool: return not circle in stones)
+	var stony: bool = things.size() < taken.size()
 	var offers: Array[Dictionary] = job.offered(wished, spans, side)
 	if near.is_finite():
 		offers = offers.filter(func(seat: Dictionary) -> bool: return not bool(seat["raised"]))
@@ -198,7 +202,8 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 				position = Vector3(position.x, maxf(position.y, float(seat["sill"])), position.z)
 		if (spans and not raised and _in_a_way(_open_normals(room, named), position, out, half_of(height),
 				Vector2(0.0, deep_of(height)), seat["span"], 0.0)) \
-				or not area.clears_swing(position, radius) or not PropSlots.unoccupied(position, radius, taken):
+				or not area.clears_swing(position, radius) or not PropSlots.unoccupied(position, radius, things) \
+				or (stony and _stone_in(CaveFormations.footprints(room, float(seat["top"]) - height), position, out, height, spans)):
 			continue
 		var slot: Dictionary = {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
 			"hang_top": 0.0 if spans else EYE}
@@ -209,6 +214,18 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 			return slot
 		over_stairs = slot if over_stairs.is_empty() else over_stairs
 	return over_stairs
+
+static func _stone_in(stones: Array[Vector3], at: Vector3, out: Vector3, height: float, spans: bool) -> bool:
+	var half: float = half_of(height) if spans else ObjectVariety.COCOON_HALF
+	var front: float = deep_of(height) if spans else ObjectVariety.COCOON_DEEP
+	var back: float = 0.0 if spans else -ObjectVariety.COCOON_DEEP
+	for stone: Vector3 in stones:
+		var apart := Vector2(stone.x - at.x, stone.y - at.z)
+		var beside: float = maxf(absf(apart.dot(Vector2(out.z, -out.x))) - half, 0.0)
+		var ahead: float = apart.dot(Vector2(out.x, out.z))
+		if Vector2(beside, ahead - clampf(ahead, back, front)).length() < stone.z:
+			return true
+	return false
 
 func offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
 	var tiers: Array[Array] = [[], [], [], []]
@@ -337,12 +354,13 @@ func launch(field: CaveRoomField, store: TileStore, layout: MapLayout, id: Strin
 	unread = true
 	_field = field
 	_store = store
-	_desk = _desk_of(store)
-	_reap(_desk)
+	var desk: Desk = _desk_of(store)
+	_desk = desk
+	_reap(desk)
 	_gather(layout, id)
 	group = FanOut.start(_run, 1, "web seats")
 	if group >= 0:
-		_desk.running.append(self)
+		desk.running.append(self)
 
 func wait_done() -> void:
 	FanOut.wait(group)
