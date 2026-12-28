@@ -174,6 +174,8 @@ func check_scattered_mallorn() -> void:
 				continue
 			check(Palette.is_canopy(worn.shader), "a scattered mallorn's leaves open for the camera")
 			check(is_equal_approx(TypedRead.num_of(worn.get_shader_parameter("alpha_cut")), own.alpha_scissor_threshold), "a scattered mallorn's leaves keep their cut-out")
+	var ahead: Mesh = ModelMeshes.leveled(NatureMeshes.from_scene(KitLoad.scene(NatureMeshes.model_path(MALLORN)), NatureMeshes.making_entry(MALLORN)))
+	check(ahead.has_meta(Palette.CANOPY_CUTOUT), "a mallorn made ahead of its room is marked as leaves too")
 	var crown: Mesh = TreeLeaves.cut(source, true)
 	check(crown != null and Palette.is_leaves(crown, 0), "a crown cut from a mallorn is made of its leaves")
 

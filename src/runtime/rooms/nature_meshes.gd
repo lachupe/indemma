@@ -39,8 +39,6 @@ static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	if found == null and KitLoad.playing() and light_from_own_levels(piece):
 		var standing: Mesh = KitLoad.stand_in_mesh(path)
 		found = _stood(standing, entry, centring_shift(standing) if bool(entry.get("centre", false)) else Vector3.ZERO)
-	if found != null and is_kit_tree(piece):
-		_mark_leaves(found)
 	GpuReadback.charge(mesh_label, GpuReadback.gpu_bytes() - bytes)
 	FrameBudget.end(mesh_label)
 	return found
@@ -98,6 +96,12 @@ static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 	return found
 
 static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
+	var made: Mesh = _made_from(scene, entry, lod_scenes)
+	if made != null and TypedRead.flag(entry, "tree"):
+		_mark_leaves(made)
+	return made
+
+static func _made_from(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary) -> Mesh:
 	if scene == null:
 		return null
 	var full: Mesh = _scene_mesh(scene, entry)
