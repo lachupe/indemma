@@ -6,6 +6,9 @@ const MapSource = preload("res://tests/map_source.gd")
 const WORDS: Array[String] = ["knob", "free_rock", "water_rock"]
 const MOUTH_DEEP: float = 2.5
 const FILLS: float = 0.9
+const FOOT_ABOVE: float = 0.1
+const FOOT_SUNK: float = 0.25
+const CLEAR_EDGE: float = 0.15
 
 var map: MapCatalogue
 var overlay: MapOverlay
@@ -20,6 +23,7 @@ func run() -> void:
 	var shown_unfound: Array[String] = []
 	var not_filled: Array[String] = []
 	var not_shown: Array[String] = []
+	var not_clear: Array[String] = []
 	var tally: Dictionary = {"faces": 0, "hidden": 0}
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
@@ -78,14 +82,20 @@ func run() -> void:
 						var why := unfilled(icon, hung)
 						if not why.is_empty():
 							not_filled.append("%s: %s" % [named, why])
+						WayObject.hold_open(view, true)
+						await process_frame
+						var blocked := uncleared(icon, hung)
+						if not blocked.is_empty():
+							not_clear.append("%s: %s" % [named, blocked])
 				view.free()
 				space.free()
 	policy.configure(map, {}, false)
-	print("knob_way_smoke: %d leaf ways through a standing rock mouth, %d hidden; %d show the mouth before they are found, %d leave it unfilled when found and shut" % [tally["faces"], tally["hidden"], shown_unfound.size(), not_filled.size()])
+	print("knob_way_smoke: %d leaf ways through a standing rock mouth, %d hidden; %d show the mouth before they are found, %d leave it unfilled when found and shut, %d do not clear it when open" % [tally["faces"], tally["hidden"], shown_unfound.size(), not_filled.size(), not_clear.size()])
 	check(tally["hidden"] > 0, "the map has hidden ways through a standing rock mouth")
 	check(shown_unfound.is_empty(), "before it is found no rock mouth shows that a way is there: %d do, e.g. %s" % [shown_unfound.size(), shown_unfound.slice(0, 8)])
 	check(not_shown.is_empty(), "found, the mouth stands: %s" % [not_shown.slice(0, 8)])
 	check(not_filled.is_empty(), "found and shut, the leaf stands in the drawn mouth and fills it: %d do not, e.g. %s" % [not_filled.size(), not_filled.slice(0, 8)])
+	check(not_clear.is_empty(), "open, the leaf stands clear of the opening and stops nobody: %d do not, e.g. %s" % [not_clear.size(), not_clear.slice(0, 8)])
 	end_test(0)
 
 func unfilled(icon: PortalIcon, hung: WayObject) -> String:
@@ -103,10 +113,27 @@ func unfilled(icon: PortalIcon, hung: WayObject) -> String:
 		first = false
 	if first:
 		return "no leaf"
-	var opening: Vector2 = icon.get_meta(MouthFrame.DRAWN_OPENING, Vector2(2.0, 1.8))
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING, Vector2(2.0, 1.8))
 	var deep: float = box.get_center().z
 	if deep < -0.6 or deep > MOUTH_DEEP:
 		return "its middle stands %.2f behind the mouth's front" % deep
-	if box.size.x < opening.x * FILLS or box.end.y < opening.y * FILLS:
-		return "leaf %.2f x %.2f in an opening %.2f x %.2f" % [box.size.x, box.end.y, opening.x, opening.y]
+	var sill: float = TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0))
+	if box.size.x < opening.x * FILLS or box.end.y < sill + opening.y * FILLS:
+		return "leaf %.2f wide up to %.2f in an opening %.2f wide from %.2f to %.2f" % [box.size.x, box.end.y, opening.x, sill, sill + opening.y]
+	if box.position.y > sill + FOOT_ABOVE or box.position.y < sill - opening.y * FOOT_SUNK:
+		return "leaf foot at %.2f, the sill at %.2f" % [box.position.y, sill]
+	return ""
+
+func uncleared(icon: PortalIcon, hung: WayObject) -> String:
+	var half: float = Vector2(icon.get_meta(MouthFrame.FRAME_OPENING, Vector2(2.0, 1.8))).x * 0.5 - CLEAR_EDGE
+	for leaf: MeshInstance3D in WayObject.hung_leaves(hung):
+		var door: Door = Door.of(leaf)
+		var parent := leaf.get_parent() as Node3D
+		var open_box: AABB = icon.global_transform.affine_inverse() * parent.global_transform * door.transform_at(door.open_angle) * leaf.mesh.get_aabb()
+		if open_box.position.x < half and open_box.end.x > -half:
+			return "open it stands from %.2f to %.2f across, the opening to %.2f either side" % [open_box.position.x, open_box.end.x, half + CLEAR_EDGE]
+	for shape: Node in hung.find_children("*", "CollisionShape3D", true, false):
+		var solid := shape as CollisionShape3D
+		if str(solid.get_parent().get_parent().name) == WayObject.LEAF_NODE and not solid.disabled:
+			return "its collider still stands"
 	return ""

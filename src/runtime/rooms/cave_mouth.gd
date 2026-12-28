@@ -240,10 +240,13 @@ const KNOB_MOUTHS: StringName = &"knob_mouths"
 const KNOB_LEAF_IN: float = 1.1
 
 static func knob_stood(icon: PortalIcon) -> void:
-	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.DRAWN_OPENING) or not icon.is_inside_tree():
+	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.FRAME_OPENING) or not icon.is_inside_tree():
 		return
 	icon.add_to_group(KNOB_MOUTHS)
-	icon.get_tree().call_group_flags(SceneTree.GROUP_CALL_DEFERRED, WayObject.GROUP, &"meet_knob")
+	for node: Node in icon.get_tree().get_nodes_in_group(WayObject.GROUP):
+		var way := node as WayObject
+		if way != null:
+			way.meet_knob.call_deferred()
 
 static func knob_of(way: Node, face: Dictionary) -> PortalIcon:
 	if not way.is_inside_tree():
@@ -257,10 +260,10 @@ static func knob_of(way: Node, face: Dictionary) -> PortalIcon:
 
 static func knob_leaf_place(icon: PortalIcon) -> Transform3D:
 	var stood: Transform3D = icon.global_transform
-	return Transform3D(stood.basis.orthonormalized(), stood * Vector3(0.0, 0.0, MouthFrame.FRAME_FRONT + KNOB_LEAF_IN))
+	return Transform3D(stood.basis.orthonormalized(), stood * Vector3(0.0, TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0)), MouthFrame.FRAME_FRONT + KNOB_LEAF_IN))
 
 static func knob_leaf_size(icon: PortalIcon) -> Vector2:
-	var opening: Vector2 = icon.get_meta(MouthFrame.DRAWN_OPENING)
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING)
 	var scale: Vector3 = icon.global_transform.basis.get_scale()
 	return Vector2(opening.x * scale.x, opening.y * scale.y)
 
