@@ -12,36 +12,35 @@ verification: {}
 # FIX.2145 — The game crashes (signal 11, main thread) when room 8033 is shown with its hidden way south unfound
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while taking pictures for FIX.2084 on 27 and 28 Dec: the capture of 8033 looking south, unfound, dies every time.
+Outcome: the piece or call that brings the engine down is named and cured where it arises, for every room it can hit.
+Depends on: none
+Constraints: prove the cause before changing code; no retry, delay or skipped room that only hides it. Not FIX.2129 (a pool thread in tile_store.gd section(); its trace differs).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: chosen with the cause.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The object or call that crashes is named with its proof (the same run with it left out survives, with it in dies).
+- A repeatable run or test fails before the cure and passes after it.
+- 8033 is shown from all four sides, unfound and found, without a crash.
+- A count of the other rooms that carry the same fault.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The failing picture run repeated, a smoke on the cause, the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Three of three known runs died right after the 'rooms_ready' line of 8033 with the same trace: main thread, no GDScript frame, main+4746d59 <- main+4749a9f <- main+3ab74c7 <- main+3ad4a5c <- main+3b1717a <- main+3a9d9bd <- main loop. One of them is the base without FIX.2084's change. Logs, under storage/rented/results/: probe-bf2084base-1227-1227-221204-1795295, fix-2084-dragon-gap-1227-1227-212631-227190, fix-2084-dragon-gap-1227-1227-203142-2993583 (run.log each). Whether the played game dies there too, and whether it needs the unfound way, is not known.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-28 (CET)
+Commit: none
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing
+Validation: none
+Next action: find the crashing object
+Blockers / unverified: none
