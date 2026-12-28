@@ -160,6 +160,8 @@ var floor_inputs: Dictionary = {}
 var floor_laid: bool = false
 var floor_undrawn: bool = false
 var floor_transform: Transform3D = Transform3D.IDENTITY
+var floor_look: ShaderMaterial = null
+var floor_picture: FloorPicture = null
 var side_facts := SideFacts.new()
 var phases: RoomPhases
 var plans: RoomPlans
@@ -175,6 +177,8 @@ const FACE_ROCK := Color(0.64, 0.62, 0.57)
 const FACE_LEAVES := Color(0.33, 0.39, 0.29)
 const FACE_NOTCH: float = 1.3
 const FACE_HORN: float = 0.6
+
+const SHELL_MOUTH: float = 2.0
 
 func land_spans_of(catalogue: MapCatalogue) -> Array:
 	return catalogue.layout.ground.land_spans(id)
@@ -724,7 +728,7 @@ static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: 
 	return openings
 
 static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: String) -> bool:
-	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
+	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far) and layout.beside(room, side).has(far))
 
 static func passes_under(layout: MapLayout, room: String, side: int, far: String) -> bool:
 	if not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(room):
@@ -745,9 +749,25 @@ static func gap_at_line(layout: MapLayout, room: String, side: int, far: String)
 	return 0.0 if bool(step.get("joined", false)) and str(step.get("room", "")) == far else layout.ground.floor_gap(far, room)
 
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float, flight: bool = false) -> bool:
-	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (ChimneyLevels.drop_shown(catalogue, room) or not OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side])) \
+	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and not looks_out(catalogue, room, side) \
 		and (flight or leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
 		or absf(gap_at_line(catalogue.layout, room, side, far)) >= high)
+
+static func looks_out(catalogue: MapCatalogue, room: String, side: int) -> bool:
+	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side], closed_behind)
+
+static func closed_behind(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
+	var side: int = Grid.SIDES.find(direction)
+	if side < 0:
+		return false
+	if SidePieces.shell_drawn(catalogue, id, side) and not shell_ends_open(catalogue, id, side, far):
+		return true
+	if catalogue.drawn(far) and catalogue.layout.beside(id, side).has(far) and catalogue.layout.ground.floor_gap(far, id) >= Grid.LEVEL_HEIGHT:
+		return true
+	var steps: Array[Dictionary] = steps_across(catalogue, id, false)
+	if not steps.is_empty() and bool(steps[side].get("face", false)):
+		return false
+	return not (level_step(catalogue, id, side).get("blind", []) as Array).is_empty()
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
@@ -814,7 +834,11 @@ static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: D
 
 static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var step: Dictionary = {"rise": 0.0}
-	if SidePieces.drawer_of(catalogue, id, side) != "bake":
+	var drawer: String = SidePieces.drawer_of(catalogue, id, side)
+	if drawer == "shell":
+		step["blind"] = shell_blind(catalogue, id, side)
+		step["blind_back"] = shell_depth(catalogue, id, side)
+	if drawer != "bake":
 		return step
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways)
@@ -826,6 +850,39 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	step["openings"] = openings.filter(bare)
 	step["blind"] = blind.filter(bare)
 	return step
+
+static func shell_ends_open(catalogue: MapCatalogue, id: String, side: int, far: String) -> bool:
+	var layout: MapLayout = catalogue.layout
+	return layout.frame_of(far) != layout.frame_of(id) and layout.beside(id, side).is_empty()
+
+static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float:
+	var deepest: float = 0.0
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side:
+			deepest = maxf(deepest, TypedRead.num(TypedRead.dict(face, "window"), "depth"))
+	return deepest
+
+static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
+	var blind: Array[Vector3] = []
+	if WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+		return blind
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		var far: String = str(face.get("far", ""))
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") \
+				or not window.has("at") or not window.has("width") or not layout.room_table.has(far) or not shell_ends_open(catalogue, id, side, far):
+			continue
+		var opening := Vector3(opening_centre(layout, pieces, ways, id, id, side, window), float(window["width"]) * 0.5 + SHELL_MOUTH, float(window.get("height", 0.0)) + SHELL_MOUTH)
+		if dark_behind(catalogue, id, side, far, opening.z):
+			blind.append(opening)
+	return blind
 
 static func room_beside(catalogue: MapCatalogue, id: String, side: int, high: float) -> bool:
 	return catalogue.layout.beside(id, side).any(func(other: String) -> bool:

@@ -91,6 +91,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var grouped: Dictionary[String, int] = {}
 	var spaced_memo: Dictionary = {}
 	var floating_grid: PropSlots.FloatingGrid = null
+	var dry_places := PropLand.DryPlaces.new(room, catalogue)
 	var ground: Color = Color.WHITE
 	for item: Dictionary in items:
 		if item["origin"] == "seeded":
@@ -265,7 +266,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not flank.is_empty():
 			slot = stand.between(slot, spec, toward, flank, taken, firm)
 		if on_host.is_empty() and not measured:
-			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item))
+			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item), dry_places)
 		if kind == "fence" and not slot.is_empty() and not bool(item.get("by_hand", false)) and item["origin"] != "hand" \
 				and StreetDressing.replaces_fence(catalogue, room.id, slot["position"]):
 			FrameBudget.end(&"props.slot")
@@ -398,6 +399,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		holder.set_meta("carries", carries)
 		if not on_host.is_empty():
 			holder.set_meta("on", str(item["on"]))
+			HungOnRock.set_on(holder, hosts[str(item["on"])])
 		holder.set_meta("scenery", seeded)
 		holder.set_meta("movable", place_kind != "span" and not bool(slot.get("portal", false)))
 		taken.append_array(PropSlots.footprints(spec, slot))

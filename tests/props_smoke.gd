@@ -7,6 +7,8 @@ const PropsFlames: GDScript = preload("res://tests/props_flames.gd")
 const PropsOnChecks = preload("res://tests/props_on_checks.gd")
 const PropsRubble: GDScript = preload("res://tests/props_rubble.gd")
 const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
+const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -1216,6 +1218,8 @@ func check_package_one_placement() -> void:
 				check(ra == 0.0 or rb == 0.0 or gap >= ra + rb, "%s and %s in room %s do not overlap" % [a["kind"], b["kind"], id])
 	check_wagon_placement()
 	check_boat_placement()
+	check_log_ashore()
+	check_drawn_level_on_mesh()
 	check_long_prop("75", "mine_cart")
 	check_cauldron_placement()
 	check_long_prop("80", "clothesline")
@@ -1681,7 +1685,8 @@ func check_off_wall_of_a_scaled_room() -> void:
 			for column: int in range(17):
 				field.depths.encode_s8(row * 17 + column, roundi((row - 2.0) * CaveRoomField.DEPTH_STEPS))
 		var room := Node3D.new()
-		CaveRoomField.attach(room, field, stretch)
+		field.stretch = stretch
+		CaveRoomField.attach(room, field)
 		var slot: Dictionary = CaveRoomField.on_wall(room, Vector3.ZERO, Vector3(0.0, 0.0, -1.0), {})
 		var seat: Vector3 = slot["position"]
 		var back: Vector3 = seat - Basis(Vector3.UP, float(slot["yaw"])).z * float(slot["off_wall"])
@@ -2255,6 +2260,115 @@ func check_boat_placement() -> void:
 		check(not "boat_afloat" in kinds_there and not "boat" in kinds_there, "No boat lies on dry land: %s" % str(kinds_there))
 	else:
 		check(false, "The dry fixture room is built")
+
+class Sheet extends "res://src/shared/map/world_surface.gd":
+	var wet: Callable
+	var tilt: float = 0.0
+
+	func reach_at(i: int, j: int) -> int:
+		var under: bool = wet.call(i, j)
+		return 1 if under else 0
+
+	func sheet_height_at(i: int, j: int) -> float:
+		return 1.0 + tilt * (i + 2 * j)
+
+	func water_sheet_at(_i: float, _j: float, _reach: int) -> float:
+		return 1.0
+
+class Slope extends GroundHeight:
+	var slope: float = 0.0
+
+	func at(x: float, z: float, _frame: StringName = MapLayout.WORLD, _storey: int = 0) -> float:
+		return 1.0 + slope * minf(x, z) if slope > 0.0 else 0.0
+
+func log_laid(view: MapRoomView, map: MapCatalogue, item: Dictionary, slot: Dictionary) -> Dictionary:
+	return PropLand.off_water(view, map, [], PropNames.kind_row("log"), [], item, slot, 1, PropLand.DryPlaces.new(view, map))
+
+func check_log_ashore() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, "WATER")
+	BakedFixture.room_rows(map, {"1": {}})
+	var ground := Slope.new()
+	var sheet := Sheet.new()
+	sheet.water_levels = PackedFloat32Array([0.0, 1.0])
+	ground.land.surface = sheet
+	ground.land.source = GroundHeight.Source.FINE
+	ground.land.per = 8
+	map.layout.ground = ground
+	map.layout.places.local["1"] = Vector3i.ZERO
+	var view := MapRoomView.new()
+	view.id = "1"
+	view.surfaced = true
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
+	var spec: Dictionary = PropNames.kind_row("log")
+	var item: Dictionary = {"prop": "log", "where": "near the eroding slope", "evidence": "fallen trees lodged near the bank"}
+	sheet.wet = func(_i: int, j: int) -> bool: return j >= 2 and j <= 5
+	var grid := PropSlots.FloatingGrid.new(view, map)
+	for named: Array in [["north", Vector3(0.0, 0.0, 1.0)], ["south", Vector3(0.0, 0.0, -1.0)], ["north", Vector3(0.0, 0.0, 6.4)]]:
+		var toward: String = named[0]
+		item["prop"] = "log@" + toward
+		var first: Dictionary = {"position": named[1], "yaw": 0.0, "side": -1}
+		var laid: Dictionary = log_laid(view, map, item, first)
+		check(PropLand.dry(grid, spec, laid) and PropSlots.on_named_side(laid, toward),
+			"A log named %s lies on dry ground on that side from %s: %s" % [toward, str(named[1]), str(laid)])
+	sheet.wet = func(_i: int, j: int) -> bool: return j <= 4
+	item["prop"] = "log@north"
+	var covered: Dictionary = {"position": Vector3(0.0, 0.0, -6.0), "yaw": 0.0, "side": -1}
+	grid = PropSlots.FloatingGrid.new(view, map)
+	check(not PropLand.on_water(view, map, covered), "The painted bank calls the north edge dry")
+	var moved: Dictionary = log_laid(view, map, item, covered)
+	check(moved != covered and PropLand.dry(grid, spec, moved), "A log under the drawn water leaves the painted bank for dry ground: %s" % str(moved))
+	for said: String in ["on the river's edge", "on the beach", "at the water's edge"]:
+		check(PropLand.named_ashore({"prop": "log", "where": said}), "These words lay a log ashore: %s" % said)
+	for said: String in ["floating logs on the water", "a large tree wedged along the north bank, dragged into the river", "logs in the stream"]:
+		check(log_laid(view, map, {"prop": "log", "where": said}, covered) == covered, "A log in the water stays there: %s" % said)
+	sheet.wet = func(_i: int, _j: int) -> bool: return true
+	check(log_laid(view, map, item, covered) == covered, "A log in a room with no dry ground keeps its place")
+	sheet.wet = func(i: int, j: int) -> bool: return i < 4 or j < 4
+	ground.slope = 0.2
+	item["prop"] = "log"
+	grid = PropSlots.FloatingGrid.new(view, map)
+	check(grid.wet_at(Vector3(-0.5, 0.0, -0.5)), "A quad with one dry corner still draws water over the land below it")
+	var shallow: Dictionary = {"position": Vector3(0.2, 0.0, 0.2), "yaw": 0.0, "side": -1}
+	var up: Dictionary = log_laid(view, map, item, shallow)
+	var at: Vector3 = up["position"]
+	check(minf(at.x, at.z) >= 1.2 - 0.001, "A log leaves the shore's drawn water for land above it: %s" % str(at))
+	view.free()
+
+func check_drawn_level_on_mesh() -> void:
+	var sheet := Sheet.new()
+	sheet.loaded = true
+	sheet.water_levels = PackedFloat32Array([0.0, 1.0])
+	sheet.water_chunks = {Vector2i.ZERO: PackedInt32Array()}
+	sheet.tilt = 0.05
+	sheet.wet = func(i: int, j: int) -> bool: return i + j <= 6
+	sheet.fine = Image.create_empty(16, 16, false, Image.FORMAT_RF)
+	sheet.fine.fill(Color(0.5, 0.0, 0.0))
+	var reaches := WaterReaches.new()
+	reaches.mode = "sheets"
+	reaches.configure(sheet, MapCatalogue.new(), Vector3i.ZERO)
+	reaches.build_chunk(Vector2i.ZERO)
+	var holder: Node3D = reaches.chunks[Vector2i.ZERO]
+	var drawn := holder.get_node_or_null("Sheets") as MeshInstance3D
+	check(drawn != null, "The shore chunk builds its water")
+	if drawn != null:
+		var arrays: Array = (drawn.mesh as ArrayMesh).surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var group: PackedInt32Array = WaterSheet.groups(sheet.water_levels.size() - 1, sheet.water_steps)
+		var parted: Dictionary = WaterSheet.apart(sheet.water_steps)
+		var apart: float = Grid.SIZE / 8.0
+		for spot: Vector2 in [Vector2(3.25, 3.75), Vector2(3.75, 3.25), Vector2(3.6, 2.7), Vector2(2.3, 3.8), Vector2(1.5, 1.5)]:
+			var from := Vector3(spot.x * apart, 100.0, spot.y * apart)
+			var met: float = NAN
+			for k: int in range(0, indices.size(), 3):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.DOWN, vertices[indices[k]], vertices[indices[k + 1]], vertices[indices[k + 2]])
+				if hit != null:
+					var at: Vector3 = hit
+					met = at.y if is_nan(met) else maxf(met, at.y)
+			var level: float = WaterQuads.drawn_level(sheet, spot, group, parted)
+			check(absf(level - met) < 0.001, "drawn_level() is the built water's height at %s: %.4f, mesh %.4f" % [str(spot), level, met])
+	reaches.free()
 
 func check_real_map(map_path: String) -> void:
 	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)

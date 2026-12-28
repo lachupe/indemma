@@ -5,7 +5,8 @@
     tools/hand_exits_meet.py ROOM ...        only the pairs that touch these map ids
 
 Two rooms met on the map when MMapper's grid has them side by side across the exit (a level exit) or one straight over
-the other (up and down). Where both rooms have a hand line, their lines' rectangles (`at` the middle, `size` the cells)
+the other (up and down). The lines are the hand layer's laid over the Pandora seed's, as the game's load merges them; a line
+in a space the hand rejected is dead. Where both rooms have a line, their lines' rectangles (`at` the middle, `size` the cells)
 and storeys are compared in their frame; where one has none, the line's room is moved from its MMapper cell by its own
 `at` - `was` and the other stays on its cell. The pair is separated when the two stand in one frame and no longer
 meet: not on one storey side by side across that side, or not a storey apart one over the other. Where a hillside is stated on their frame
@@ -23,11 +24,14 @@ from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs.hillside_spec import FLOORS_MEET, Hillside  # noqa: E402
+from bake.layout_py import overlay_schema  # noqa: E402
+from bake.room_rules.room_facts import overlay as room_overlay  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 
 ROOT = store_paths.ROOT
 LAYER = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
+SEED = os.path.join(ROOT, "data", "overlays", "pandora_seed.json")
 WORLD = ""
 BESIDE_GAP = 0.02
 BESIDE_OVERLAP = 0.25
@@ -261,16 +265,29 @@ def load_layer(path: str = LAYER) -> dict:
         return json.load(handle)
 
 
+def over_seed(hand: dict) -> dict:
+    merged = overlay_schema.empty()
+    for part in (room_overlay.read_layer(SEED), hand):
+        room_overlay.layer(merged, part, overlay_schema.GROUPS)
+    rejected = {space for space, entry in merged["spaces"].items() if entry.get("state") == "rejected"}
+    for entry in merged["rooms"].values():
+        if entry.get("local", {}).get("space") in rejected:
+            del entry["local"]
+            if entry.get("size", {}).get("in") == "local":
+                del entry["size"]
+    return merged
+
+
 def shipped(only: set[str] | None = None, layer: dict | None = None) -> list[tuple[str, str, str]]:
-    return separated(map_rooms(), layer if layer is not None else load_layer(), space_members(), only)
+    return separated(map_rooms(), over_seed(layer if layer is not None else load_layer()), space_members(), only)
 
 
 def newly_separated(before: dict, after: dict, only: set[str], rooms: dict[str, Room] | None = None,
                     members: dict[str, set[str]] | None = None) -> list[tuple[str, str, str]]:
     rooms = map_rooms() if rooms is None else rooms
     members = space_members() if members is None else members
-    held = set(separated(rooms, before, members, only))
-    return [item for item in separated(rooms, after, members, only) if item not in held]
+    held = set(separated(rooms, over_seed(before), members, only))
+    return [item for item in separated(rooms, over_seed(after), members, only) if item not in held]
 
 
 def main(arguments: list[str]) -> int:
