@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "mapedit/1582-causeway-shore-1228"
 worktree: "mume3d-mapedit-1582-causeway-1228"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228", "started": "2026-12-28T16:21:48Z"}
+worker_size: "medium"
 ---
 
 # MAPEDIT.1582 — The waterline at the Great Causeway is a ruled straight line
