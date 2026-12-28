@@ -47,9 +47,9 @@ func spans(kinds: Dictionary[float, String]) -> Array:
 		from = to
 	return out
 
-func town(row: Dictionary) -> MapCatalogue:
+func town(row: Dictionary, lane_north: int = 1) -> MapCatalogue:
 	var map := MapCatalogue.new()
-	var plots: Dictionary = {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [1, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
+	var plots: Dictionary = {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [lane_north, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
 	var ways: Dictionary = {} if row.is_empty() else {"home": ["north", "lane"], "lane": ["south", "home"]}
 	var skies: Dictionary = {}
 	for id: String in plots:
@@ -345,7 +345,7 @@ func outside_callers_after_a_visit_inside() -> void:
 	map.layout.frames.spaces[&"house"] = {"display": SpaceSchema.LEGEND_HOME, "legend_house": true, "front": {"to": "home"}}
 	var window := MapWindow.new()
 	window.catalogue = map
-	var plan: Dictionary = {"doors": [{"side": "north", "ways": ["home"]}]}
+	var plan := {"doors": [{"side": "north", "ways": ["home"]}]}
 	var face_of_the_house := PackedStringArray([DOOR_EDGE + " a"])
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
@@ -374,10 +374,10 @@ func outside_callers_after_a_visit_inside() -> void:
 
 func inside_callers_after_a_visit_outside() -> void:
 	var row := way_row("covered", "")
-	var map := town(row)
+	var map := town(row, 3)
 	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.UNDERGROUND}, "lane": {"sky": BakedRooms.ROOFED}, "yard": {"sky": BakedRooms.ROOFED}})
 	map.layout.frames.frame_of["lane"] = &"valley"
-	var facts: Dictionary = {"room": "home", "way": row, "runs": [1], "shut_runs": [2]}
+	var facts := {"room": "home", "way": row, "runs": [1], "shut_runs": [2]}
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, false)
 	check_eq(MapRoomView.shell_blind(map, "home", 0).size(), 1, "with Discovery off, the dark stands behind the way's opening")

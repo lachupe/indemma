@@ -125,9 +125,10 @@ func run() -> void:
 		check(lighting.current[key] == walled[key], "an unfound hidden way looks as a room with no way there: " + key)
 	policy.configure(catalogue, {}, false)
 	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
-	var rows: Dictionary = WayRecords.sides(catalogue)
+	var rows := WayRecords.sides(catalogue)
+	var as_read := rows.duplicate()
 	for pair: Array in WayRecords.sides_of(catalogue, "19"):
-		var row: Dictionary = (rows[str(pair[0])] as Dictionary).duplicate(true)
+		var row := (rows[str(pair[0])] as Dictionary).duplicate(true)
 		for face: Dictionary in row["faces"].values():
 			face["secret"] = true
 			face["covered"] = face["room"] == "19"
@@ -142,6 +143,8 @@ func run() -> void:
 		check(lighting.current[key] == walled[key], "and it looks as a room with no way there: " + key)
 	policy.learn("19", "east")
 	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and found, it leads outdoors")
+	rows.merge(as_read, true)
+	policy.configure(catalogue, {}, false)
 
 	lighting.enter(catalogue, overlay, "22", true)
 	check(OutdoorWays.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
