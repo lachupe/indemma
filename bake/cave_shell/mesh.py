@@ -1940,7 +1940,9 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     these it stopped short of them, and a cut there looked into nothing). The rim leans out over the hollow past the floor's edge. A coarse
     corner more than BED_PAST past the cap's end is drawn back to there (onto_line()), as the cap's are: kept where the grid has it, the bed
     stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back()). Over a built room the cave passes over
-    it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide."""
+    it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide.
+    Under a pit or a chasm it is one basin closed all round (pits.under()): with an open edge down there, a look on the slant ran out under it."""
+    deep, floor = pits.under(f, CX, CY, CF, floor)
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
     at = np.ix_(jx, ix)
     rock = (CF > 0.0) & (M < EDGE_OUT)
@@ -1958,6 +1960,10 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     for _ in range(2):
         p = np.pad(low, 1, mode="edge")
         low = np.minimum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+        p = np.pad(deep, 1, mode="edge")
+        deep = np.logical_or.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+    deep = deep[at]
+    need |= deep[:-1, :-1] | deep[1:, :-1] | deep[:-1, 1:] | deep[1:, 1:]
     low = low - BED_UNDER
     if f.passed:
         p = np.pad(over_passed(f, CX, CY), 1, mode="edge")
@@ -2030,7 +2036,7 @@ def build(f, seed=SEED):
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, top, M, lambda x, y: rock_top(f, x, y, f(x, y), seed)[0])
-    bed = bed_mesh(f, CX, CY, CF, M, top, pits.under(f, CX, CY, water_bed(f, CX, CY, floor)), built, rim)
+    bed = bed_mesh(f, CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built, rim)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed,
              "end": end, "end_high": end_high}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}

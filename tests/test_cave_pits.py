@@ -54,6 +54,12 @@ def bed_over_the_floor(parts, steps=4):
     return out
 
 
+def lowest_open_edge(part):
+    v, tri = part[0], part[-1]
+    edges, count = np.unique(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1), axis=0, return_counts=True)
+    return float(v[edges[count == 1], 1].min())
+
+
 class Pits(unittest.TestCase):
     def test_the_floor_falls_to_the_pits_own_inside_a_steep_side(self):
         p = dug()
@@ -101,7 +107,9 @@ class Pits(unittest.TestCase):
 
     def test_the_rock_cut_away_beside_a_pit_shows_its_bed_and_never_a_hole(self):
         f = StoreyField(dug(), 0)
-        self.assertEqual(holes_under_the_rock(f, mesh.build(f)), [])
+        parts = mesh.build(f)
+        self.assertEqual(holes_under_the_rock(f, parts), [])
+        self.assertGreater(lowest_open_edge(parts["bed"]), -DEPTH / 2.0)
 
     def test_the_built_floor_is_cut_along_the_rim(self):
         p = dug()

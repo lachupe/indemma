@@ -20810,6 +20810,7 @@
    "readers": [
     "bake/cave_shell/field.py",
     "bake/cave_shell/formations.py",
+    "bake/cave_shell/mesh.py:bed_mesh",
     "bake/cave_shell/mesh.py:floor_field",
     "bake/cave_shell/zones.py:floor_mask"
    ],
@@ -20831,6 +20832,7 @@
    "readers": [
     "bake/cave_shell/field.py",
     "bake/cave_shell/mesh.py:massif",
+    "bake/cave_shell/mesh.py:bed_mesh",
     "bake/cave_shell/mesh.py:floor_field",
     "bake/cave_shell/zones.py:floor_mask"
    ],
