@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in pictures of 2482"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2084-dragon-gap-1227"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2084-dragon-gap-1227", "started": "2026-12-27T13:39:59Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e12a4c440693", "verdict": "hold", "check": ["room_skirt_runs_smoke"], "remaining": "The runs kept in the building cache depend on what is found: a door found in play shows open sky again. Then the slivers over the panels.", "source": "storage/topics/bugfixing-1224b/review-independent-97.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2084 — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling
@@ -62,3 +63,16 @@ Cause: covers and door pieces stand on the lower ground of the line, the ceiling
 ## Decisions and evidence
 
 28 Dec, pictures judged at 41f1d298a5: 2482 unfound is a whole wall, the holes over doors are closed (11905, 2482 found): accepted as the first half. Still open: thin slivers of sky over the panel tops beside the door of found 2482 (the second acceptance line), so the first half lands with Root, not Fixes. 8033 has no pictures: FIX.2145.
+
+## Independent review 2026-12-28 · e12a4c440693 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: e12a4c440693
+- verdict: hold
+- check: room_skirt_runs_smoke
+- remaining: The runs kept in the building cache depend on what is found: a door found in play shows open sky again. Then the slivers over the panels.
+- source: storage/topics/bugfixing-1224b/review-independent-97.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
