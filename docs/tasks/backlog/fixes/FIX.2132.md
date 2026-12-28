@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "A wall piece with a thing on it stands off the rock straight out and takes the thing along"}
 topic_plan: "self"
 fast_check: "wall_piece_rock_smoke"
 deep_check: "quick gate landing"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/three-older-faults-1228"
+worktree: "bugfix-lead-1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/three-older-faults-1228", "started": "2026-12-28T00:47:56Z"}
 ---
 
 # FIX.2132 — A table with a lamp on it slides along the cave wall or stays in the rock: the lamp's own circle takes its host's place
