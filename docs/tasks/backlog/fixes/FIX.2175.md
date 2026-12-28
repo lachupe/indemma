@@ -12,17 +12,17 @@ verification: {}
 # FIX.2175 — Three tests leave more objects behind than allowed on main: containers_smoke 77, placement_contract_smoke 63, portal_icons_smoke 130 (limit 50)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by Bugfixing's gates on 27 and 28 Dec 2026, not reported by a player.
+Outcome: what these tests leave behind is freed by its owner; if the running game leaves it too, that is the fault to cure.
+Measured on main: containers_smoke "LEAK 77>50" @ 57462a6cf2 (run main-1228-132359-3910598), placement_contract_smoke "LEAK 63>50" @ 6bd69ee953, portal_icons_smoke 130.
+Constraints: the limit in tests/run_all.sh is not raised and no exception is added. Client only, no bake.
+See FIX.1833 and FIX.1767 (earlier leaks) before starting.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each object left behind is named by class and by the code that made it.
+- The three tests end at or under the limit on main's data, with the limit unchanged.
+- It is said for each cause whether it also grows while playing (rooms entered and left many times).
 
 ## Validation
 
