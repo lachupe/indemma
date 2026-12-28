@@ -340,6 +340,7 @@ var step_lines: PackedStringArray = []
 var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
 var _retire_after_draw: Array[Node3D] = []
+var _on_demand: bool = false
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -1099,7 +1100,7 @@ func _judge() -> void:
 		for id: String in TypedRead.strings(_noted, "sealed"):
 			proven[id] = true
 	if not proven.is_empty():
-		_resume(proven)
+		_resume(proven, note_reason == "match")
 
 static func reusable(saved: Dictionary, now: Dictionary) -> bool:
 	var then: PackedStringArray = TypedRead.strings(saved, "features")
@@ -1143,7 +1144,7 @@ func _proven_now() -> Dictionary:
 			found[id] = _hash_of(id)
 	return found
 
-func _resume(proven: Dictionary[String, bool]) -> void:
+func _resume(proven: Dictionary[String, bool], from_note: bool) -> void:
 	var rest: Array[Dictionary] = []
 	for kind: Dictionary in _queue:
 		var id: String = kind_id(kind)
@@ -1157,23 +1158,29 @@ func _resume(proven: Dictionary[String, bool]) -> void:
 	resumed = true
 	_resumed_whole = rest.is_empty()
 	pass_note.sealed = PackedStringArray(_trusted.keys())
+	if not from_note:
+		_select_replay()
 	_queue = rest
 	var trusted_materials: Array[String] = materials_of(_later, needs)
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick + trusted_materials))
-	print("Shader warm-up: %d kinds were compiled here before and are unchanged, and come after the view; %d are held for." % [
+	print("Shader warm-up: %d unchanged draws after the view, %d held for." % [
 		_later.size(), _queue.size()])
+
+func _select_replay() -> void:
+	var count: int = _later.size()
+	_later = WarmMaterials.replay(_later, RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	var shared: int = count - _later.size()
+	if shared > 0:
+		report_shader("replay", "selected=%d shared=%d" % [_later.size(), shared])
+		total -= shared
 
 func _begin_warm() -> void:
 	warm_start = true
-	var all_later: Array[Dictionary] = []
-	all_later.append_array(_queue)
-	all_later.append_array(_later)
-	_later = WarmMaterials.replay(all_later, RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
-	if _later.size() != all_later.size():
-		report_shader("replay", "selected=%d shared=%d" % [_later.size(), all_later.size() - _later.size()])
-		total = _later.size()
+	_queue.append_array(_later)
+	_later = _queue
 	_queue = []
+	_select_replay()
 	_kick = []
 	cold = false
 	set_done = true
@@ -1257,7 +1264,8 @@ func _make_view() -> void:
 	_view = SubViewport.new()
 	_view.name = "WarmView"
 	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), _view.scaling_3d_scale)
-	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_on_demand = tail and _trusting() and WarmMaterials.shares_layouts(RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _on_demand else SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
 	camera.far = 60.0
@@ -1510,11 +1518,16 @@ func _count_drawn() -> bool:
 		_shown_ids.append(kind_id(kind))
 		_drawn_ids[kind_id(kind)] = true
 		shown += 1
-	return WarmMaterials.unfade(_unfade)
+	var restored := WarmMaterials.unfade(_unfade)
+	if restored and _on_demand:
+		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	return restored
 
 func _reveal(piece: Node3D) -> void:
 	var kind: Dictionary = piece.get_meta(&"warm_kind")
 	report_kind("show", kind, shown + _unfade.size() + 1)
+	if _on_demand and _unfade.is_empty():
+		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	piece.visible = true
 	_unfade.append(piece)
 

@@ -436,7 +436,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (`ShaderCatalogue.scan().digest`), the features compiled, device, view settings, shader cache files, pipeline cache size).
   A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
   (ADR 0242). In that tail on Vulkan Mobile and Forward+, tested layouts with the same shader inputs share the first
-  available draw (WarmMaterials.replay). Cold passes and proof records still use individual kinds.
+  available draw (WarmMaterials.replay). The same grouping applies to unchanged kinds after an update. Recovery
+  from an interrupted pass keeps each noted kind. Cold passes and proof records still use individual kinds.
+  Trusted Vulkan replay requests one initial viewport update, one for each reveal frame and another when
+  Forward+ restores opacity. The viewport can stay idle during pacing and cache checks. The device counter
+  includes other work, surface and specialization requests, and cache hits. It cannot count source misses.
   The text is read and hashed on a worker thread at every start; until it is known the start holds
   (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
   grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
