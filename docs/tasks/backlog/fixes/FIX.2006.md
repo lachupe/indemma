@@ -15,7 +15,7 @@ branch: "fix/2006-trunk-gap-1228"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2006-trunk-gap-1228", "started": "2026-12-28T11:00:31Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "5ff6683d924f", "verdict": "land", "check": ["foliage_clear_rules_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-116.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "ce598bf08a0b", "verdict": "land", "check": ["foliage_clear_rules_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2006 — A tree trunk shows a gap from afar at Lhun Street (104477)
@@ -95,3 +95,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: in fix/bugfixing-nobake-1228h as 5f-squash of 5ff6683d92, plus ce598bf08a (the scaled leaf cone moved into sight_cone.gdshaderinc; meant to change nothing). Rented run at ce598bf08a: 5 of 5, no shader error in the logs. ce598bf08a itself is not reviewed yet.
+
+## Independent review 2026-12-28 · ce598bf08a0b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: ce598bf08a0b
+- verdict: land
+- check: foliage_clear_rules_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-117.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
