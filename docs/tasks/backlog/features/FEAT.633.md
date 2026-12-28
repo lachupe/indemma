@@ -907,3 +907,7 @@ feat/small-places-outsides-1228 @ e3dd3d952f560ab3993f18c96135cb4353cb6485, land
 ## Hobbit cottages parked, 28 Dec
 
 feat/small-places-hobbit-1228 @ 70424c926d passed the gate but is not handed over: bake check standing_house_faults refuses hobbit plans fitted to a room, and the seven would be copies of one model. Details: storage/topics/feat-633/small-rest-1227/REVIEW-OUTSIDES-2.md. The walls branch waits (hold 4cca98e1ac4c) until ten stored outer homes are rebuilt for its smaller doorways.
+
+## Walls branch needs its houses, 28 Dec
+
+feat/small-places-walls-1228 must not land alone: its smaller doorways need 35 new plot designs, one plain design and ten rebuilt outer homes; without them the bake stops. All of it is being built on feat/small-places-walls-homes-1228, which replaces it. Report: storage/topics/feat-633/small-rest-1227/BUILD-OUTSIDES-REPORT.md parts 6 and 7.
