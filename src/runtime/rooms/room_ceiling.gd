@@ -2241,6 +2241,9 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for k: int in range(COURSES + 1):
 			line.append(on_side(side, -half + Grid.SIZE * k / COURSES, edge))
 		face_side(surface, plan, side, line, crown + FACE_OVER, end_colour, uv)
+		if carved and bool(plan.get("painted", false)):
+			surface.set_uv(uv)
+			DwarvenHall.front(surface, side, edge, crown + FACE_OVER)
 	if plain:
 		if hole.has_area():
 			add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)

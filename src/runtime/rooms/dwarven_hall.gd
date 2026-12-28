@@ -5,6 +5,7 @@ const WALLS := ["wall", "wall-half", "wall-half-column", "wall-course", "wall-ha
 const STATIONS: Array[float] = [-4.0, 4.0]
 const PIER_FACE := Grid.SIZE * 0.5 - 1.18
 const PILASTER_WIDTH := 1.05
+const FRONT_PIER := 2.4
 const SHAFT_WIDTH := 1.74
 enum Finish { STONE, MARBLE, THREADED, OBSIDIAN }
 
@@ -151,6 +152,28 @@ static func jambs(plan: Dictionary, side: int) -> bool:
 
 static func full_piers(plan: Dictionary) -> bool:
 	return not bool(plan.get("brackets_only", false)) and not bool(plan.get("painted", false))
+
+
+static func front(tool: SurfaceTool, side: int, edge: float, top: float) -> void:
+	var half := Grid.SIZE * 0.5
+	var normal: Vector3 = RoomCeiling.NORMALS[side]
+	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
+	var thick := normal.abs()
+	var plane := normal * (half - 0.15)
+	var head := edge - 0.6
+	for hand: float in [-1.0, 1.0]:
+		var centre := plane + along * hand * (half - FRONT_PIER * 0.5)
+		block(tool, centre + Vector3.UP * head * 0.5, along * FRONT_PIER + thick * 0.9 + Vector3.UP * head, 0.68)
+		support(tool, centre + normal * 0.45, head, SHAFT_WIDTH, 0.5, true, normal)
+		for tier: int in 3:
+			var reach := 1.4 - tier * 0.45
+			var corbel := plane + along * hand * (half - FRONT_PIER - reach * 0.5) + Vector3.UP * (head - 0.18 - tier * 0.36)
+			block(tool, corbel, along * reach + thick * 0.9 + Vector3.UP * 0.36, 0.93 - tier * 0.08)
+	block(tool, plane + Vector3.UP * (head + 0.35), along * Grid.SIZE + thick * 1.1 + Vector3.UP * 0.7, 0.85)
+	block(tool, plane + Vector3.UP * (top - 0.15), along * Grid.SIZE + thick * 1.2 + Vector3.UP * 0.4, 1.0)
+	for face: Vector3 in [normal, -normal]:
+		for i: int in roundi(Grid.SIZE):
+			lozenge(tool, plane + face * 0.55 + along * (i + 0.5 - half) + Vector3.UP * (head + 0.35), face, 0.45)
 
 
 static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, width: float) -> void:
