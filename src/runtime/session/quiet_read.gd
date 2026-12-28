@@ -28,6 +28,7 @@ const QUEUE_LIMIT: int = 4
 ## How long a reply is waited for before the request is given up here. MMapper answers every request, after at most
 ## eight seconds of waiting for MUME to be idle and four for each page; this is for an answer that never comes.
 const ANSWER_SECONDS: float = 60.0
+const CONTAINER_ANSWER_SECONDS: float = 7.0
 const LEVEL_REQUEST: String = "info MMXP %l %x %X %t %T"
 const BURST_SECONDS: float = 5.0
 const BURST_LIMIT: int = 3
@@ -72,7 +73,10 @@ var _settled_at: float = -INF
 func _init() -> void:
 	name = "QuietRead"
 
+var _dialog_link: MumeLink
+
 func listen(link: MumeLink) -> void:
+	_dialog_link = link
 	var router: PackageRouter = PackageRouter.of(link)
 	router.on(Protocol.MMAPPER_INPUT_REPLY, receive)
 	router.on_session_state(on_session_state)
@@ -122,7 +126,7 @@ func cancel_pending(window: Node) -> void:
 		return
 	var cancelled: Array[Dictionary] = []
 	var sent: Dictionary = out.get("request", {})
-	if sent.get("window") == window:
+	if sent.get("window") == window and not sent.get("container", false):
 		cancelled.append(sent.duplicate())
 		sent["window"] = null
 		sent["auto"] = false
@@ -209,6 +213,45 @@ func waiting_for(text: String, plain_only: bool = false) -> bool:
 func can_bracket() -> bool:
 	return quiet >= 4 and (_recent_reads.size() < 2 or now() - _recent_reads[-2] >= BURST_SECONDS)
 
+func note_slots(count: int) -> void:
+	for _slot: int in count:
+		_recent_reads.append(now())
+		if _recent_reads.size() > BURST_LIMIT:
+			_recent_reads.pop_front()
+
+func ask_dialog(text: String, on_reply: Callable, source: String = "", by_player: bool = false, window: Node = null) -> Way:
+	return ask(text, on_reply, source, "", by_player, window, Callable(), true)
+
+func ask_container(text: String, on_reply: Callable, window: Node, by_player: bool) -> bool:
+	if quiet < 5 or not can_bracket() or not playing or not allowed() or not send_package.is_valid():
+		return false
+	if not text.begins_with("examine ") or text != CommandSink.one_line(text) or not gate_open(text):
+		return false
+	if reading() or not queue.is_empty() or not settled() or waiting_for(text):
+		return false
+	var request: Dictionary = {"text": text, "window": window, "on_reply": on_reply,
+		"source": "" if by_player else AutoCommands.SOURCE_INVENTORY, "said": text,
+		"auto": not by_player, "want_bracket": true, "container": true}
+	if not dispatch(request, false):
+		return false
+	if by_player and gate != null:
+		gate.player_sent(text)
+	return true
+
+func marker_slots(request: Dictionary) -> int:
+	if not request.get("want_bracket", false) or not can_bracket():
+		return 0
+	var text: String = request["text"]
+	if text in ["inventory", "equipment"]:
+		return 2 if request["auto"] and request["source"] == AutoCommands.SOURCE_INVENTORY else 0
+	if quiet < 5 or not gate_open():
+		return 0
+	if text == "stat":
+		return 3 if _recent_reads.is_empty() or now() - _recent_reads.back() >= BURST_SECONDS else 0
+	if text in ["score", "prac"] or text.begins_with("show ") or text.begins_with("examine "):
+		return 2
+	return 0
+
 func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var text: String = request["text"]
 	var mark_sheet: Callable = request.get("mark_sheet", Callable())
@@ -218,10 +261,15 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var limited: bool = bool(request["auto"]) and instant_read(text)
 	if quiet >= 3 and bool(request["auto"]):
 		payload["auto"] = true
-		request.erase("bracket")
-		if request.get("want_bracket", false) and can_bracket() and text in ["inventory", "equipment"] and request["source"] == AutoCommands.SOURCE_INVENTORY:
-			payload["bracket"] = true
-			request["bracket"] = true
+	request.erase("bracket")
+	var slots: int = marker_slots(request)
+	if slots > 0:
+		payload["bracket"] = true
+		request["bracket"] = true
+	if request.get("container", false):
+		if slots == 0:
+			return false
+		payload["container"] = true
 	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
 	if marked:
 		payload["sheet"] = true
@@ -238,10 +286,9 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 			_settled_at = now() + SETTLE_SECONDS
 			end_unsent(request, "refused", "not sent", true)
 		return false
-	for _slot: int in (2 if payload.has("bracket") else (1 if limited else 0)):
-		_recent_reads.append(now())
-		if _recent_reads.size() > BURST_LIMIT:
-			_recent_reads.pop_front()
+	note_slots(slots if slots > 0 else (1 if limited else 0))
+	if _dialog_link != null and slots > 0 and text == "prac":
+		_dialog_link.hold_dialog(id, text)
 	sent_quiet += 1
 	if text in ["info", "stat", "score"]:
 		vital_request.emit(id, text, marked, bool(request["auto"]))
@@ -273,6 +320,16 @@ func finish(reply: Dictionary) -> void:
 	var on_reply: Callable = out.get("on_reply", Callable())
 	var request: Dictionary = out.get("request", {})
 	var processed: bool = request.get("bracket", false) and reply.get("processed") == true and reply.get("text") == request.get("text")
+	var mismatched: bool = reply.get("text") != request.get("text")
+	var incomplete: bool = reply.get("status") == "done" and reply.get("complete", not processed) != true
+	if request.get("bracket", false) and (mismatched or incomplete):
+		reply = {"id": out["id"], "status": "failed", "reason": "unconfirmed reply", "lines": [],
+			"text": request["text"], "processed": processed, "complete": false}
+	if request.get("bracket", false) and reply.get("status") != "done":
+		reply = reply.duplicate()
+		reply["lines"] = []
+	if _dialog_link != null and request.get("text") == "prac":
+		_dialog_link.finish_dialog(out.id, reply.get("status") == "done")
 	out = {}
 	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
@@ -306,6 +363,8 @@ func send_next() -> void:
 
 ## Ends a request here, with a reply of the client's own making.
 func end_unsent(request: Dictionary, status: String, reason: String, tell: bool) -> void:
+	if _dialog_link != null and request.has("id"):
+		_dialog_link.finish_dialog(request.id, false)
 	var reply: Dictionary = {"id": str(request.get("id", "")), "text": str(request["text"]), "status": status, "reason": reason,
 		"lines": [], "paged": false, "complete": false, "local": true}
 	var on_reply: Callable = request.get("on_reply", Callable())
@@ -373,7 +432,9 @@ func tick() -> void:
 			if gate_open(held[index]["text"]):
 				dispatch(held.pop_at(index), true)
 				break
-	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:
+	var pending: Dictionary = out.get("request", {})
+	var timeout: float = CONTAINER_ANSWER_SECONDS if pending.get("container", false) else ANSWER_SECONDS
+	if not out.is_empty() and now() - float(out["at"]) >= timeout:
 		var lost: Dictionary = out
 		out = {}
 		end_unsent(lost, "failed", "no answer", true)

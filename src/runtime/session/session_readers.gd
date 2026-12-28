@@ -64,6 +64,8 @@ var item_classifier: ItemClassifier = null
 var doors: Object = null
 var trade: TradeState = null
 var coin_loot: CoinLoot = CoinLoot.new()
+## The session controller's, made when it asks: a Node it adds to the UI.
+var changed_rooms: ChangedRooms = null
 ## The room a position's MUME id names in the loaded map (MapMatch, ADR 0169).
 var map_match: MapMatch = MapMatch.new()
 ## The clock they share (use_clock()).
@@ -85,6 +87,11 @@ func _init() -> void:
 	HeldNodes.own(self)
 
 ## The whole set, each made here once: the session's composition root.
+func make_changed_rooms() -> ChangedRooms:
+	if changed_rooms == null:
+		changed_rooms = ChangedRooms.new()
+	return changed_rooms
+
 static func build(reactions: Reactions) -> SessionReaders:
 	var readers := SessionReaders.new()
 	readers.room_chars = RoomChars.new()

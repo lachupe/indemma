@@ -184,6 +184,7 @@ class State:
 	extends RefCounted
 
 	var history := History.new()
+	var shadow_meshes := ShadowMeshes.new()
 	var flight: Dictionary[String, int] = {}
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
@@ -224,6 +225,9 @@ static var _s: State = State.new()
 
 static var mode: Mode = Mode.OFFLINE
 static var reader: Reader = Reader.new()
+
+static func shadow_meshes() -> ShadowMeshes:
+	return _s.shadow_meshes
 
 static func history() -> History:
 	return _s.history
@@ -319,6 +323,8 @@ static func _refuse(resolved: String) -> void:
 		push_error("KitLoad: %s asked for while the model reader is closed: KitLoad.open() starts a session's reading" % resolved)
 
 static func open() -> void:
+	if playing():
+		_s.shadow_meshes.configure(RenderPath.method(), GraphicsSettings.live_shadows())
 	reader.open()
 	for resolved: String in _s.failed:
 		if _s.kept.has(resolved) and not _s.held.has(resolved):
@@ -500,6 +506,7 @@ static func _auto_poll() -> void:
 static func poll() -> void:
 	if mode != Mode.PLAY:
 		return
+	_s.shadow_meshes.poll()
 	if _s.ready and not _s.watched.is_empty():
 		FrameBudget.begin(&"kit.poll")
 		_watch(Time.get_ticks_msec())
@@ -572,6 +579,7 @@ static func settle(deliver: bool = true) -> void:
 	_s.fitted.clear()
 
 static func close() -> bool:
+	_s.shadow_meshes.configure("", false)
 	var joined: bool = reader.stop()
 	_s.flight.clear()
 	_s.urgent.clear()
@@ -785,9 +793,13 @@ static func _in_memory(resolved: String) -> Resource:
 		return _s.held[resolved]
 	if _s.flight.has(resolved):
 		return null
-	return ResourceLoader.get_cached_ref(resolved)
+	var cached: Resource = ResourceLoader.get_cached_ref(resolved)
+	if cached != null:
+		_s.shadow_meshes.prepare(cached)
+	return cached
 
 static func _hold(resolved: String, resource: Resource) -> void:
+	_s.shadow_meshes.prepare(resource)
 	_s.held[resolved] = resource
 	_finish_kept(resolved)
 	if not _s.kept.has(resolved):

@@ -74,6 +74,13 @@ func run() -> void:
 				stale.append(variation)
 		check(stale.is_empty(), "assets/ui/hud_theme.tres is the default preset (else run tools/hud_theme_bake.gd): %s differ" % [stale])
 		check(theme.has_stylebox(&"normal", UiTheme.BUTTON_VARIATION), "the theme has the HUD's button")
+		var unseen: Array = []
+		for item: StringName in [&"unchecked", &"unchecked_disabled", &"radio_unchecked", &"radio_unchecked_disabled"]:
+			var mark: Image = theme.get_icon(item, &"PopupMenu").get_image() if theme.has_icon(item, &"PopupMenu") else null
+			var fresh: Image = (UiTheme.unpicked_ring() if item.begins_with("radio") else UiTheme.unticked_mark()).get_image()
+			if mark == null or mark.get_data() != fresh.get_data() or mark.get_pixel(7, 1).get_luminance() * mark.get_pixel(7, 1).a < 0.5:
+				unseen.append(item)
+		check(unseen.is_empty(), "an unticked menu entry shows a light box or ring (else run tools/hud_theme_bake.gd): %s" % [unseen])
 		var unthemed: Array = []
 		for pair: Array in [[&"normal", &"Button"], [&"focus", &"Button"], [&"normal", &"OptionButton"], [&"normal", &"MenuButton"],
 				[&"normal", &"LineEdit"], [&"focus", &"LineEdit"], [&"tab_selected", &"TabBar"], [&"tab_selected", &"TabContainer"],

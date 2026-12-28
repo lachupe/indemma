@@ -216,9 +216,11 @@ class NamedOuterHomes(unittest.TestCase):
                 self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], spaces[space]["way_opening"], strict=True)))
 
     def test_every_stored_plan_is_what_its_look_lays(self) -> None:
+        windows = {space: overrides.get("door_window") for space, _, overrides in outer_homes.OPERABLE_HOMES}
         for space, held in read_json("data", "house_kit", "outer", "homes.json")["spaces"].items():
             with self.subTest(space):
                 laid = json.loads(json.dumps(homes.laid(homes.Look.from_saved(held["look"]), held["look"]["seed"], held["door_side"])))
+                laid = outer_homes.with_door_window(laid, windows.get(space))
                 if held["leaf_kind"] == "none":
                     laid["placements"] = [piece for piece in laid["placements"] if piece["part"] != "door_leaf"]
                 self.assertEqual(laid, {name: held[name] for name in laid})

@@ -511,7 +511,7 @@
   },
   {
    "id": "room.daylight",
-   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room; in an instanced frame every room with daylight, from words, roof or window, is by day at least as light as a window makes it",
    "stage": "game runtime",
    "owner": "src/runtime/render/map_lighting.gd:own_daylight",
    "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
@@ -1060,7 +1060,7 @@
   },
   {
    "id": "room_chunks.ready",
-   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes; each baked room's floor mesh and laid dressing buffers (ReadyDressing, per room and tree kit and dial) made once and kept, all at Loading when the performance switch prepare_world is on (the fill then takes most of each frame until the start settles, a small slice after), else when the room first asks; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
+   "sees": "RoomFill reads room_tiles.bin on workers in distance order. Auto prepares nearby floor meshes and dressing within the RAM allowance and retains distant tile bytes for later use. Explicit prepare_world selects all or on demand. Tree kit, dial and landscape feature settings identify reusable dressing. RoomTiles.usable_row checks player knowledge.",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_fill.gd:RoomFill",
    "record": "data/world/room_tiles.bin",
@@ -1195,7 +1195,7 @@
   },
   {
    "id": "performance.switches",
-   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, words and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
+   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, estimated cost or unknown marker, dependency and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
    "stage": "game runtime",
    "owner": "src/runtime/render/performance_switches.gd:PerformanceSwitches",
    "record": "",
@@ -2552,6 +2552,25 @@
    "state": "settled"
   },
   {
+   "id": "cave.shaft_bottom",
+   "sees": "where a shaft with no room under it ends: on the floor the shafts joined to it fall onto, ice lit from beneath, its rock lighter towards it",
+   "stage": "6 game",
+   "owner": "src/shared/map/storey_read.gd:joined_bottoms",
+   "record": "StoreyRead.shaft_ends(): cell to its top and its floor",
+   "readers": [
+    "src/runtime/world/shaft_bottom.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/storeys_below_smoke.gd",
+    "tests/chasm_smoke.gd"
+   ],
+   "drawn_check": "tests/chasm_smoke.gd (from the rim a line down each open cell meets the ice)",
+   "ticket": "FIX.639",
+   "state": "settled"
+  },
+  {
    "id": "cave.blind_end_dark",
    "sees": "a cave way that ends blind, with nothing drawn across its side, ends in the shell's unlit dark, seen from inside the way only; an unfound hidden way shows nothing, since only its own patch holds its end",
    "stage": "cave shell",
@@ -3885,7 +3904,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327); the model owns the leaf only: a covered face whose cover continues a wall (a course's stones, a kit's wall: WayObject.closes_wall()) has that cover until the find, on the model's own face too, and after it nothing but the way's name; a cover that is the leaf itself (cover.of leaf, no wall on the line) is the model's and is not drawn on its face (FIX.1539)",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327); the model owns the leaf only: a covered face whose cover continues a wall (a course's stones, a kit's wall: WayObject.closes_wall()) has that cover until the find, on the model's own face too, and after it nothing but the way's name; a cover that is the leaf itself (cover.of leaf, no wall on the line) is the model's and is not drawn on its face (FIX.1539); where the way is drawn as a free-standing rock mouth (the bake's mouth word knob, free_rock or water_rock), the mouth stands with what fills the way: not drawn while the cover shows, and the found leaf stands in the mouth, sized to its opening, not on the side line behind the rock (CaveMouth.knob_of(), FIX.2152)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -5312,7 +5331,8 @@
    "owner": "src/runtime/features/finds_share.gd:read_answer",
    "record": "services/requests-worker/src/index.js json()/fail(): every answer {ok, ...fields, error?}, application/json, a throw too",
    "readers": [
-    "src/runtime/features/finds_share.gd"
+    "src/runtime/features/finds_share.gd",
+    "src/runtime/features/look_exchange.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -7180,7 +7200,7 @@
   },
   {
    "id": "collector.mode",
-   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects); off without the player's consent (FindsShare.consent_changed), in the menu of the eye in the top strip and in Game › Examine automatically",
    "stage": "6 game",
    "owner": "src/runtime/features/collector.gd:set_mode",
    "record": "map-loader.json collect {mode, last, kinds}",
@@ -7208,7 +7228,7 @@
   },
   {
    "id": "corpse.body",
-   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody",
+   "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody; at rest its drawn size far off (RoomCorpses.hold_resting())",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_corpses.gd:figure",
    "record": "",
@@ -10200,7 +10220,7 @@
   },
   {
    "id": "memory.room_budget",
-   "sees": "how many rooms the game keeps built: the constructed-rooms cache, 4-8 GB sized from the memory free at start (MemoryBudget.caches(), ADR 0404), lowered by a by-hand INDEMMA_ROOM_BUDGET_GB or a preset's cache_max_mb but never under 4 GB by a preset (a lower value is raised and the start line says so), under the available-memory rules; the game's own swap counts as low water (ADR 0244 item 2); the models cache has no size: every model is kept (ADR 0404 as amended)",
+   "sees": "The room cache follows available RAM above low water and explicit limits. Room capacity grows with free RAM. Model sources stay preloaded.",
    "stage": "game runtime",
    "owner": "src/runtime/world/memory_budget.gd:plan",
    "record": "",
@@ -10215,7 +10235,7 @@
     "tests/frame_cache_smoke.gd",
     "tests/launcher_graphics_smoke.gd"
    ],
-   "drawn_check": "tests/frame_cache_smoke.gd (the rooms cache between 4 and 8 GB and at most a quarter of what is free; under 14 GB of RAM is under the requirement; the start line names the rooms cache and that every model is kept; own swap over the mark gives low)",
+   "drawn_check": "tests/frame_cache_smoke.gd covers host pressure, growth above 8 GiB, explicit limits and unpinned eviction.",
    "ticket": "PERF.127",
    "state": "settled"
   },
@@ -10258,6 +10278,56 @@
    ],
    "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model, every shipped model file but a texture variant, and every body made_for, notables, mobs, zone_models and races name; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
    "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "model.texture_stream",
+   "sees": "Which mip levels stay on the GPU, how the device and host budgets govern admission, and when visible characters can reclaim scenery memory.",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/texture_stream.gd:advance",
+   "record": "",
+   "readers": [
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/texture_stream_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/texture_stream_smoke.gd Check preset tier, first frame and movement counters, character promotion and no file reads after Play.",
+   "ticket": "PERF.278",
+   "state": "settled"
+  },
+  {
+   "id": "model.shadow_mesh",
+   "sees": "Mobile drops dedicated shadow geometry when sun shadows are off. Re-enabling shadows uses the ordinary model without another read. Other renderers keep their imported depth geometry.",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/shadow_meshes.gd:configure",
+   "record": "",
+   "readers": [
+    "src/runtime/render/kit_load.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/core/gpu_readback.gd",
+    "src/runtime/render/far_levels.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.shadow_mesh\\s*=(?!=)",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/shadow_meshes.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/kit_load_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_load_smoke.gd mobile_shadow_meshes() checks cached scenes by renderer, live release including copies and re-enabling with the original surface and no model read",
+   "ticket": "PERF.277",
    "state": "settled"
   },
   {
@@ -11754,7 +11824,7 @@
   },
   {
    "id": "house.roof_state",
-   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words (the hand word unknown writes no roof for the game and changes no drawn house), and a house takes the worst state of its rooms. A timber ceiling the game builds over a room leaves a few ragged gaps when holed and everything past a broken edge when half; a stone ceiling stays whole. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none; a room whose own words say its roof is whole or nothing takes the state from its read row of what the words outside say of that house (`house_words` of data/overlays/readings.json)",
+   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words (the hand word unknown writes no roof for the game and changes no drawn house), and a house takes the worst state of its rooms. A timber ceiling the game builds over a room leaves a few ragged gaps when holed and everything past a broken edge when half; a stone ceiling (vault or hewn) breaks stone by stone instead, along a ragged edge that shows its thickness, its ribs broken back to stumps, with a few fallen stones in the corners below the gap. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none; a room whose own words say its roof is whole or nothing takes the state from its read row of what the words outside say of that house (`house_words` of data/overlays/readings.json)",
    "stage": "bake (the buildings' roof facts and the plot houses' designs) and the house generator",
    "owner": "bake/room_rules/side_records/kit_house.py:roof_state",
    "record": "data/world/edges.json.gz#houses (the design's roof mark), data/world/layout.var buildings.keys, data/house_kit/fornost_crowns.json, and per room data/world/rooms.json.gz rooms.*.roof_state (twin rooms.var; written by kit_house.roof_fact for a room whose sky and look_sky are roofed, empty otherwise and in a world baked before FIX.1680, where the game reads it as unknown)",
@@ -11764,6 +11834,7 @@
     "bake/room_rules/side_records/kit_house.py:roof_fact",
     "src/runtime/rooms/map_room_view.gd:takes_shade",
     "src/runtime/rooms/room_ceiling.gd:left_out",
+    "src/runtime/rooms/room_ceiling.gd:broken_stone",
     "src/runtime/rooms/room_ceiling.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
@@ -14287,7 +14358,7 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322; earth walls with spikes/stakes take Breastwork_Timber_Stakes, or, where the words say how far the spikes stand into the air (battlements.stake_height(), kept as `spike_height` and `spike_words`), the town ring's palisade run (city_ring.MODULE) that high over the walk, earth walls without spikes take earth-wall-crest), a watch platform's low timber rail where the room's own words name a rail or tied leather strips (watch_platform from room_fact), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",
@@ -15007,7 +15078,7 @@
   },
   {
    "id": "start.pick",
-   "sees": "the renderer and the graphics preset a machine's first start comes up on, and the renderer Auto means afterwards: one rough table (data/render/adapter_rules.json) over what can be asked of the machine (the adapter's name and kind, the memory, the OS), fragile rows first, then careful ones, then strong ones (the top preset), Forward+ with the middle preset where no row matches; picked by the launcher before the first start, or by the game where it starts without the launcher, written once and marked with the row, never over a player's choice; the launcher's Graphics panel names the pick and its row in one line; [indemma] adapter_rule = \"off\" in the renderer file turns it off",
+   "sees": "the renderer and the graphics preset a machine's first start comes up on, and the renderer Auto means afterwards: one rough table (data/render/adapter_rules.json) over what can be asked of the machine (the adapter family, type and dedicated capacity, CPU threads, host RAM and OS), fragile rows first, then careful ones, then strong ones (the top preset), Forward+ with the middle preset where no row matches; picked by the launcher before the first start, with one hardware check for an untouched Auto preview in the game and a mark for later starts, never over a player's choice; the launcher's Graphics panel names the pick and its row in one line; [indemma] adapter_rule = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_pick.gd:pick",
    "record": "data/render/adapter_rules.json",
@@ -15968,17 +16039,19 @@
   },
   {
    "id": "room.card_people_rows",
-   "sees": "which of the room's characters get a row on the room card: a mount ridden by another has none unless it fights the player (the rider's row says it)",
+   "sees": "which of the room's characters get a row on the room card: in the classic view a mount ridden by another has none unless it fights the player (the rider's row says it); in the modern view everyone has one, and neighbours that read alike share it (RoomRows.may_fold())",
    "stage": "game runtime",
    "owner": "src/runtime/hud/info_bar.gd:ridden_by_another",
    "record": "not kept: from RoomChars at each show_present_entries()",
    "readers": [
-    "src/runtime/hud/info_bar.gd"
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/hud/room_rows.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/room_card_smoke.gd"
+    "tests/room_card_smoke.gd",
+    "tests/room_rows_smoke.gd"
    ],
    "drawn_check": "tests/room_card_smoke.gd (a steed another rides has no row, the rider and the player's own mount have theirs; one that fights the player is listed)",
    "ticket": "FIX.1016",
@@ -16871,7 +16944,7 @@
   },
   {
    "id": "ui.window_rect",
-   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen; a double-click puts it back; the block of group cards is kept the same way (dragged by a card, put back from its menu or the Group window's Reset)",
+   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen and left of the toolbox column while that shows (Hud.window_right()); a double-click puts it back; the block of group cards is kept the same way (dragged by a card, put back from its menu or the Group window's Reset)",
    "stage": "game runtime",
    "owner": "src/runtime/hud/window_frame.gd:settle",
    "record": "the Hud's window_rects, saved as hud.windows in the user settings",
@@ -20707,7 +20780,7 @@
   },
   {
    "id": "side.rock_wall",
-   "sees": "who draws the side between a built room and a cave shell's room of the same frame, where the side step laid a kit wall there: the side's own kit pieces, closed or with their doorway, once and with a face to each room, so a door hangs in the opening made for it; the shell's rock stands behind them. A mouth into a room under the open sky stays the shell's, so does a side of a watery built room, and so does a side into another frame, whose own frame draws it. A face that names no palette of its own wears the cave room's rock colour (SidePieces.cave_rock, TileStore.rock_of), as the shell and a boulder door do",
+   "sees": "who draws the side between a built room and a cave shell's room of the same frame, where the side step laid a kit wall there: the side's own kit pieces, closed or with their doorway, once and with a face to each room, so a door hangs in the opening made for it; the shell's rock stands behind them. A mouth into a room under the open sky stays the shell's, so does a side of a watery built room, and so does a side into another frame, whose own frame draws it. A face that names no palette of its own wears the cave room's rock colour (SidePieces.cave_rock, TileStore.rock_of), as the shell and a boulder door do. A cave kit's piece (the natural pack, whose picture is flat colours) wears that colour on the cave's rock skin where it is turned to the cave room, and keeps its own look where it is turned to the built room; a gate, seen from both rooms, wears the rock whichever way it is turned (SideKitDraw.cave_faces)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/side_pieces.gd:rock_wall",
    "record": "none stored; read from data/world/side_pieces.bin (the side's kit flag, `entrances`) and the cave shell's rooms (data/world/cave_shell.bin)",
@@ -20958,6 +21031,51 @@
     "tests/test_cave_domes.py"
    ],
    "drawn_check": "tests/test_cave_domes.py (the built ceiling of a hall is measured: its height, its open smoke hole and the rock round it)",
+   "ticket": "FEAT.776",
+   "state": "open"
+  },
+  {
+   "id": "cave.pit",
+   "sees": "where a pit is sunk in a cave room's floor, how wide and how deep: its steep sides, its broken rim, the floor below and the walk kept round it",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.pits, set by bake/cave_shell/pits.py pits_of; what stands in the room reads the drawn floor",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/formations.py",
+    "bake/cave_shell/mesh.py:bed_mesh",
+    "bake/cave_shell/mesh.py:floor_field",
+    "bake/cave_shell/zones.py:floor_mask"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_pits.py"
+   ],
+   "drawn_check": "tests/test_cave_pits.py (the built floor of a pit is measured: its depth, its sides, its broken rim and the whole walk round it)",
+   "ticket": "FEAT.776",
+   "state": "open"
+  },
+  {
+   "id": "cave.chasm",
+   "sees": "where the ground beside cave rooms falls away into the dark: which sides of which rooms, how far out and how deep, the broken lip and the sheer rock round it",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.pits, set by bake/cave_shell/chasms.py chasms_of; nobody can walk into it, it is no way",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py:massif",
+    "bake/cave_shell/mesh.py:bed_mesh",
+    "bake/cave_shell/mesh.py:floor_field",
+    "bake/cave_shell/surface.py:at",
+    "bake/cave_shell/zones.py:floor_mask"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_chasms.py"
+   ],
+   "drawn_check": "tests/test_cave_chasms.py (the built rock beside made-up rooms is measured: the drop, the black bed, the sheer walls, the lip and the walk before it)",
    "ticket": "FEAT.776",
    "state": "open"
   },
@@ -21456,6 +21574,26 @@
    ],
    "drawn_check": "tests/player_bodies_smoke.gd (the body drawn for each seen player, before and after a restart)",
    "ticket": "FIX.2059",
+   "state": "settled"
+  },
+  {
+   "id": "player.look",
+   "sees": "which avatar and body another player is drawn with: the avatar that player's Indemma gave the project's server or named in the group tell of the Introduce myself button (the newer of the two), unless the race known of the player (player.race) cannot have it; without one, the portrait is the catalogue's first match for race, sex and class and the body is player.race's",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/player_looks.gd:avatar_of",
+   "record": "user://play/looks.json (told), GET /v1/looks of services/requests-worker (given)",
+   "readers": [
+    "src/runtime/hud/group_frames.gd:show_member",
+    "src/runtime/world/room_occupants_bodies.gd:own_appearance"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/player_looks_smoke.gd",
+    "tests/look_exchange_smoke.gd"
+   ],
+   "drawn_check": "tests/player_looks_smoke.gd (the portrait and the body drawn before and after a greeting, a damaged one and one of the wrong race)",
+   "ticket": "FEAT.866",
    "state": "settled"
   },
   {

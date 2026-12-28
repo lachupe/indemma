@@ -166,18 +166,17 @@ def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "le
             yield replace(first, length=length, shift=shift)
 
 
-def chosen(site: Site, kind: str, text: str, world: World, depth: float | None = None) -> homes.Look:
-    def deep(sides: tuple[str, ...]) -> Iterator[homes.Look]:
-        for look in looks(kind, site.space, text, sides, facing=site.side):
-            yield replace(look, depth=depth) if depth else look
-
+def chosen(site: Site, kind: str, text: str, world: World, *, depth: float | None = None) -> homes.Look:
     why = []
-    for at, plain in enumerate(deep(("back", "left", "right"))):
+    for at, plain in enumerate(looks(kind, site.space, text, facing=site.side)):
+        if depth is not None:
+            plain = replace(plain, depth=depth)
         found = problem(site, plain, world)
         if found:
             why.append(found)
             continue
-        look = next(look for i, look in enumerate(deep(open_sides(site, plain, world))) if i == at)
+        look = next(look for i, look in enumerate(looks(kind, site.space, text, open_sides(site, plain, world), facing=site.side)) if i == at)
+        look = replace(look, depth=plain.depth)
         return replace(look, porch=False) if look.porch and porch_problem(site, world) else look
     raise ValueError(f"{site.space}: no {kind} fits its site: {', '.join(sorted(set(why)))}")
 

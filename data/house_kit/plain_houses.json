@@ -17,6 +17,11 @@
  "peoples": {"dunlending": {"hut": "roundhouse", "cottage": "roundhouse", "cabin": "hall", "farmhouse": "hall", "barn": "byre"}},
  "looks": {"cabin": "cabin", "cottage": "cottage", "farm": "farmhouse", "barn": "barn", "inn": "farmhouse", "shelter": "hut", "ruined_house": "hut", "tower_mannish": "tower", "hobbit_house": "cottage"},
  "walls": {
+  "elven_ash": {"infill": "plaster", "paint": "lime", "elven": {"frame": "c8b487", "shutter": "4f7772", "place": "space:the-grey-havens"}},
+  "elven_breeze": {"infill": "plaster", "paint": "whitewash", "elven": {"frame": "d9d4bb", "shutter": "789681", "place": "space:the-grey-havens", "unglazed": true}},
+  "elven_ship": {"infill": "plank", "paint": "weathered", "elven": {"frame": "d1c6a5", "shutter": "476c76", "place": "space:the-grey-havens"}},
+  "elven_wood": {"infill": "plank", "paint": "weathered", "elven": {"frame": "efdbb3", "shutter": "718168", "place": "space:elven-village-2"}},
+  "elven_timber": {"infill": "plank", "paint": "weathered", "elven": {"frame": "9b8768", "shutter": "786246", "place": "space:elven-village-2", "window_side": "east"}},
   "plank": {"infill": "plank", "paint": "weathered"},
   "limewash": {"infill": "plaster", "paint": "lime"},
   "daub": {"infill": "clay", "paint": ""},

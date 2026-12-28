@@ -100,11 +100,11 @@ class HomeSiteTest(unittest.TestCase):
 
     def test_a_depth_of_our_choice_is_the_depth_the_site_is_tried_with(self):
         site = site_at("south")
-        self.assertEqual(home_site.chosen(site, "cabin", "", FLAT, 7.2).depth, 7.2)
+        self.assertEqual(home_site.chosen(site, "cabin", "", FLAT, depth=7.2).depth, 7.2)
         bank = self.world(site, ground=lambda along, out: 1.0 if out < -6.0 else 0.0)
         self.assertLess(home_site.chosen(site, "cabin", "", bank).depth, 6.0)
         with self.assertRaisesRegex(ValueError, "over the floor"):
-            home_site.chosen(site, "cabin", "", bank, 7.2)
+            home_site.chosen(site, "cabin", "", bank, depth=7.2)
 
     def test_a_chimney_of_our_choice_stands_on_a_gable(self):
         hipped = replace(self.look, ends=("half", "half"), chimney="ridge")

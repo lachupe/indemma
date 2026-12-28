@@ -199,8 +199,31 @@ def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
             "ruined": ruined(world, rooms), "cells": cells or len(rooms)}
 
 
+def kit_rooms(world):
+    kit = set(world.plot_rooms)
+    for crowns in (world.bree, world.fornost, world.room_crowns):
+        for anchor, crown in crowns.items():
+            kit.update(crown["rooms"])
+            if not crown.get("upper_rooms"):
+                continue
+            cluster = world.clusters.get(anchor, {})
+            cells = dict(zip(cluster.get("rooms", ()), cluster.get("cells", ()), strict=True))
+            if len(cells) != 2 or crown["rooms"] != [anchor] or anchor not in cells or not any(p["key"].startswith("s1/") for p in crown["placements"]):
+                continue
+            x, y, level = cells[anchor]
+            for room in crown["upper_rooms"]:
+                exits = world.rooms[room]["exits"]
+                if world.rooms[room]["sky"] != "roofed" or str(exits.get("down", {}).get("target")) != anchor:
+                    continue
+                if any(exits.get(side, {}).get("target") for side in ("north", "east", "south", "west")):
+                    continue
+                if room in cells and tuple(cells[room]) == (x, y, level + 1):
+                    kit.add(room)
+    return kit
+
+
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = kit_rooms(world)
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
@@ -293,7 +316,8 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if display == "legendhome":
         if not facts.get("lh"):
             return ""
-        return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
+        planned = space in world.outer or str((record.get("front") or {}).get("to", "")) in world.homes
+        return "kit_portal" if planned else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
     if space in world.town_fronts:
@@ -419,7 +443,7 @@ def risen(now, record):
 
 
 def roofed_off_kit(world):
-    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = kit_rooms(world)
     kit |= {room for space in world.outer.values() if space.get("way") for room in space["rooms"]}
     return sorted((room for room, facts in world.rooms.items() if facts["sky"] == "roofed" and room not in kit), key=int)
 

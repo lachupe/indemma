@@ -38,9 +38,10 @@ EARTH_WALL_WORDS = ("wall", "walls", "bulwark", "bulwarks")
 RAIL_WORDS = ("balcony", "balconies", "balustrade", "balustrades", "railing", "railings")
 RAIL_OWN_WORDS = ("iron", "steel", "bronze", "wood", "wooden", "oak")
 WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost")
-WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "hides")
+WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "posts", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
                 "tree", "branches", "leaves")
+ABOVE_BATTLEMENTS = re.compile(r"\babove\s+(?:the\s+)?(?:\w+\s+)?battlements?\b", re.I)
 PLACE_STEPS = 6
 REGION_STEPS = 6
 SMIAL_REGIONS = ("shire",)
@@ -323,7 +324,8 @@ def watch_platform(w, rid):
     if terrain(w, rid) != "INDOORS":
         return False
     said = text(w, rid).lower()
-    if not words.names_word(said, WATCH_WORDS) or not words.names_word(said, WATCH_TIMBER) or words.names_word(said, WATCH_CLOSED):
+    closed_check = ABOVE_BATTLEMENTS.sub("", said)
+    if not words.names_word(said, WATCH_WORDS) or not words.names_word(said, WATCH_TIMBER) or words.names_word(closed_check, WATCH_CLOSED):
         return False
     return w.sky.look_sky(rid) == sky_mod.OPEN and not w.catalogue.undrawn(rid)
 
