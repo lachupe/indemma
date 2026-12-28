@@ -6084,6 +6084,257 @@
 				"shire_ruined": {}
 			},
 			"pieces": [{"procedural": "frontage_house", "dz": 1.1}]
+		},
+		"camp_shed_plank_mannish": {
+			"_comment": "By hand only (FEAT.883): a small plank shed with a door in each long wall. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 3.5,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "m1123_shed_small_mannish",
+					"height": 3.0
+				}
+			]
+		},
+		"camp_shed_one_door": {
+			"_comment": "By hand only (FEAT.883): a small plank shed with one door. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 3.5,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "houses_small_shed",
+					"height": 3.2
+				}
+			]
+		},
+		"camp_cabin_fallen": {
+			"_comment": "By hand only (FEAT.883): a cabin with its roof fallen in. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 4.5,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "houses_ruined_cabin",
+					"height": 3.2
+				}
+			]
+		},
+		"camp_carcass_bones": {
+			"_comment": "By hand only (FEAT.883): an animal picked to the bones: two sets of ribs and a skull. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 1.2,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "dungeon_rib_bones_a",
+					"height": 0.25
+				},
+				{
+					"piece": "dungeon_rib_bones_b",
+					"height": 0.22,
+					"dx": 0.5,
+					"dz": 0.1,
+					"yaw": 0.4
+				},
+				{
+					"piece": "dungeon_skull_small",
+					"height": 0.22,
+					"dx": -0.55,
+					"yaw": 1.9
+				}
+			]
+		},
+		"camp_rock_shoulder": {
+			"_comment": "By hand only (FEAT.883): a rounded rock outcrop. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 4.0,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "next_rock_outcrop_rounded_flank",
+					"height": 2.8
+				}
+			]
+		},
+		"camp_stakes_wall": {
+			"_comment": "By hand only (FEAT.883): a short length of old stake wall. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 2.8,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "rustic_palisade_wall",
+					"height": 2.2
+				}
+			]
+		},
+		"camp_stakes_broken": {
+			"_comment": "By hand only (FEAT.883): a broken length of stake wall. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 2.4,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "rustic_palisade_broken",
+					"height": 2.0
+				}
+			]
+		},
+		"camp_stakes_corner": {
+			"_comment": "By hand only (FEAT.883): a cluster of sharpened stakes. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 1.7,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "rustic_palisade_corner",
+					"height": 2.2
+				}
+			]
+		},
+		"camp_weapons_broken": {
+			"_comment": "By hand only (FEAT.883): a small heap of broken weapons. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 1.6,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "town_weapon_heap",
+					"height": 0.65
+				}
+			]
+		},
+		"camp_heap_heads": {
+			"_comment": "By hand only (FEAT.883): a wide heap of bones with skulls heaped on it. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 2.0,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "single_bones_heap",
+					"height": 0.9
+				},
+				{
+					"piece": "decor_skull",
+					"height": 0.26,
+					"dy": 0.72,
+					"yaw": 0.3
+				},
+				{
+					"piece": "decor_skull",
+					"height": 0.26,
+					"dx": 0.34,
+					"dy": 0.56,
+					"dz": 0.2,
+					"yaw": 2.0
+				},
+				{
+					"piece": "decor_skull",
+					"height": 0.26,
+					"dx": -0.36,
+					"dy": 0.54,
+					"dz": 0.14,
+					"yaw": 4.4
+				},
+				{
+					"piece": "dungeon_skull_human",
+					"height": 0.25,
+					"dx": 0.08,
+					"dy": 0.55,
+					"dz": -0.36,
+					"yaw": 3.3
+				},
+				{
+					"piece": "dungeon_skull_human",
+					"height": 0.24,
+					"dx": 0.82,
+					"dz": -0.5,
+					"yaw": 1.1
+				},
+				{
+					"piece": "decor_skull",
+					"height": 0.24,
+					"dx": -0.75,
+					"dz": 0.66,
+					"yaw": 5.6
+				}
+			]
+		},
+		"camp_hall_burned": {
+			"_comment": "By hand only (FEAT.883): a burned-out long hall, open to the sky. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 4.2,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "desolation_models_house_burned_shell_dunlending",
+					"height": 2.6
+				}
+			]
+		},
+		"camp_timbers_charred": {
+			"_comment": "By hand only (FEAT.883): a heap of burned roof timbers. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 3.0,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "desolation_models_charred_beams_heap",
+					"height": 1.15
+				}
+			]
+		},
+		"camp_barn_collapsed": {
+			"_comment": "By hand only (FEAT.883): a timber barn with its roof fallen in. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 3.8,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "desolation_models_barn_collapsed_timber",
+					"height": 2.4
+				}
+			]
+		},
+		"camp_shelter_logs": {
+			"_comment": "By hand only (FEAT.883): a lean-to shelter of logs and growth. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 4.5,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "mapedit_models_shelter_leaning_logs_woodsman",
+					"height": 2.3
+				}
+			]
+		},
+		"camp_offal_small": {
+			"_comment": "By hand only (FEAT.883): a small heap of the remains of little animals. Stood by a room's `hand` list (data/overlays/layout_hand.json).",
+			"place": "quadrant",
+			"footprint": 1.2,
+			"max": 8,
+			"pieces": [
+				{
+					"piece": "dungeon_bone_pile",
+					"height": 0.4
+				},
+				{
+					"piece": "dungeon_skull_small",
+					"height": 0.2,
+					"dx": 0.5,
+					"dz": 0.15,
+					"yaw": 2.2
+				},
+				{
+					"piece": "dungeon_skull_small",
+					"height": 0.17,
+					"dx": -0.45,
+					"dz": -0.2,
+					"yaw": 5.0
+				}
+			]
 		}
 	},
 	"rules": [

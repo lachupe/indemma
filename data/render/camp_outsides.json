@@ -1,0 +1,45 @@
+{
+	"space:blackened-outpost": {
+		"icon": "town",
+		"pieces": [
+			{"piece": "orc_palisade_run", "at": [-6.39, -7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-3.33, -7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [3.33, -7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [6.39, -7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-6.39, 7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-3.33, 7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [3.33, 7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [6.39, 7.7], "turn": 0, "size": [3.06, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-7.7, -6.06], "turn": 90, "size": [2.84, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-7.7, -3.22], "turn": 90, "size": [2.84, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-7.7, 3.22], "turn": 90, "size": [2.84, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-7.7, 6.06], "turn": 90, "size": [2.84, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [7.7, -5.61], "turn": 90, "size": [3.74, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [7.7, -1.87], "turn": 90, "size": [3.74, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [7.7, 1.87], "turn": 90, "size": [3.74, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [7.7, 5.61], "turn": 90, "size": [3.74, 2.4, 0.44]},
+			{"piece": "m1121_gate_palisade", "at": [-1.8, -6.58], "turn": 90, "size": [1.8, 2.8, 0.3]},
+			{"piece": "m1121_gate_palisade", "at": [-1.8, 6.58], "turn": 90, "size": [1.8, 2.8, 0.3]},
+			{"piece": "m1121_gate_palisade", "at": [1.8, -6.58], "turn": 90, "size": [1.8, 2.8, 0.3]},
+			{"piece": "m1121_gate_palisade", "at": [1.8, 6.58], "turn": 90, "size": [1.8, 2.8, 0.3]},
+			{"piece": "m1121_gate_palisade", "at": [-6.58, -1.8], "turn": 0, "size": [1.8, 2.8, 0.3]},
+			{"piece": "m1121_gate_palisade", "at": [-6.58, 1.8], "turn": 0, "size": [1.8, 2.8, 0.3]},
+			{"piece": "houses_orc_log_house", "at": [4.5, 3.9], "turn": 270, "size": [6.08, 2.8, 3.8]},
+			{"piece": "houses_orc_log_house", "at": [4.6, -4.5], "turn": 0, "size": [5.21, 2.4, 3.26]}
+		]
+	},
+	"space:hidden-orkish-outpost": {
+		"icon": "house",
+		"pieces": [
+			{"piece": "orc_palisade_run", "at": [-1.74, -3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [1.73, -3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-1.74, 3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [1.73, 3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-3.25, -1.51], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-3.25, 1.52], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [3.25, -1.51], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [3.25, 1.52], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "houses_orc_log_house", "at": [0.0, 0.6], "turn": 0, "size": [5.65, 2.6, 3.53]}
+		]
+	}
+}

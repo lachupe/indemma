@@ -88,6 +88,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	name = "Portal_" + kind
 	set_meta("space", str(space))
 	set_meta("origin", origin); set_meta(INSIDE_ROW, bool(record.get(INSIDE_ROW, false)))
+	if CampOutside.stand(self, record):
+		refresh_extent()
+		return
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
 	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var across: float = size.y if quarter else size.x

@@ -3882,6 +3882,15 @@
 		"mume:12995468": {
 			"local": {"at": [350.0, -35.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -24.0, 1.0]}
 		},
+		"mume:12999277": {
+			"hand": [
+				{"anchor": "floor", "at": [-2.9, -2.9], "evidence": "FEAT.883, Camp on the hills 15104, its words: \"a pile of severed heads\"; \"smashed burnt huts\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 0.98, "pieces": ["single_bones_heap", "decor_skull", "decor_skull", "decor_skull", "dungeon_skull_human", "dungeon_skull_human", "decor_skull"], "prop": "camp_heap_heads", "tint": "none"},
+				{"anchor": "floor", "at": [4.8, 4.8], "evidence": "FEAT.883, Camp on the hills 15104, its words: \"a pile of severed heads\"; \"smashed burnt huts\". The choice and the spot are ours. Undo: drop this line", "facing": 225, "height": 2.6, "pieces": ["desolation_models_house_burned_shell_dunlending"], "prop": "camp_hall_burned", "tint": "none"},
+				{"anchor": "floor", "at": [-4.6, 4.6], "evidence": "FEAT.883, Camp on the hills 15104, its words: \"a pile of severed heads\"; \"smashed burnt huts\". The choice and the spot are ours. Undo: drop this line", "facing": 160, "height": 1.15, "pieces": ["desolation_models_charred_beams_heap"], "prop": "camp_timbers_charred", "tint": "none"},
+				{"anchor": "floor", "at": [4.4, -4.2], "evidence": "FEAT.883, Camp on the hills 15104, its words: \"a pile of severed heads\"; \"smashed burnt huts\". The choice and the spot are ours. Undo: drop this line", "facing": 40, "height": 0.862, "pieces": ["desolation_models_charred_beams_heap"], "prop": "camp_timbers_charred", "tint": "none"}
+			],
+			"suppress": ["ruins"]
+		},
 		"mume:12999802": {
 			"region": "goblin_caves"
 		},
@@ -5368,6 +5377,13 @@
 		"mume:14627220": {
 			"local": {"at": [393.0, -29.0, -2.0], "evidence": "8013 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -29.0, -2.0]}
 		},
+		"mume:14633929": {
+			"hand": [
+				{"anchor": "floor", "at": [4.6, 5.0], "evidence": "FEAT.883, Old fishing camp 8954, its words: \"three small sheds around a campfire site\". The choice and the spot are ours. Undo: drop this line", "facing": 315, "height": 3.0, "pieces": ["m1123_shed_small_mannish"], "prop": "camp_shed_plank_mannish", "tint": "none"},
+				{"anchor": "floor", "at": [4.7, -4.8], "evidence": "FEAT.883, Old fishing camp 8954, its words: \"three small sheds around a campfire site\". The choice and the spot are ours. Undo: drop this line", "facing": 45, "height": 2.61, "pieces": ["m1123_shed_small_mannish"], "prop": "camp_shed_plank_mannish", "tint": "none"},
+				{"anchor": "floor", "at": [-4.6, 5.0], "evidence": "FEAT.883, Old fishing camp 8954, its words: \"three small sheds around a campfire site\". The choice and the spot are ours. Undo: drop this line", "facing": 135, "height": 3.2, "pieces": ["houses_small_shed"], "prop": "camp_shed_one_door", "tint": "none"}
+			]
+		},
 		"mume:14636891": {
 			"position": {"at": [601.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Between Cliff and Bark 111826 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -83.0, 0.0]}
 		},
@@ -5537,6 +5553,14 @@
 		},
 		"mume:14809304": {
 			"position": {"at": [310.0, -175.0, -1.0], "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [312.0, -170.0, 0.0]}
+		},
+		"mume:14809961": {
+			"hand": [
+				{"anchor": "floor", "at": [4.8, 4.8], "evidence": "FEAT.883, Camp on the hills 15105, its words: \"destroyed huts and burnt fences\". The choice and the spot are ours. Undo: drop this line", "facing": 225, "height": 2.4, "pieces": ["desolation_models_barn_collapsed_timber"], "prop": "camp_barn_collapsed", "tint": "none"},
+				{"anchor": "floor", "at": [-4.6, -4.8], "evidence": "FEAT.883, Camp on the hills 15105, its words: \"destroyed huts and burnt fences\". The choice and the spot are ours. Undo: drop this line", "facing": 45, "height": 1.8, "pieces": ["desolation_models_barn_collapsed_timber"], "prop": "camp_barn_collapsed", "tint": "none"},
+				{"anchor": "floor", "at": [-4.6, 4.6], "evidence": "FEAT.883, Camp on the hills 15105, its words: \"destroyed huts and burnt fences\". The choice and the spot are ours. Undo: drop this line", "facing": 100, "height": 1.15, "pieces": ["desolation_models_charred_beams_heap"], "prop": "camp_timbers_charred", "tint": "none"}
+			],
+			"suppress": ["ruins"]
 		},
 		"mume:14818248": {
 			"local": {"at": [398.0, -26.75, -2.0], "evidence": "8020 Vineyards: 399.5, -28.5, 1x1 -> 397.5, -28.5, 1x3.5 (cells x, y south-west corner, width x depth). With the fields block; the Entrance Hall 99001 west of it and the steep path 101335 north of it follow. It reaches north to the steep path, the foot of the east climb of the hillside. \"On a steep slope near the valley ridge\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "origin": "hand", "space": "space:rivendell-2", "was": [403.0, -28.0, -2.0]},
@@ -6362,6 +6386,13 @@
 		"mume:15605219": {
 			"elevation": 9.2,
 			"local": {"at": [449.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9320), its words: \"The hall rises to a crescendo on all sides.\". today x 448.5 y -92.5 1x1 storey 0 floor 0; after x 448.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [449.0, -92.0, 0.0]}
+		},
+		"mume:15605691": {
+			"hand": [
+				{"anchor": "floor", "at": [-4.2, 3.8], "evidence": "FEAT.883, Old camp 4597, its words: \"shelter from old logs and grass\"; \"remains of small animals in a heap behind the shelter\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 2.3, "pieces": ["mapedit_models_shelter_leaning_logs_woodsman"], "prop": "camp_shelter_logs", "tint": "none"},
+				{"anchor": "floor", "at": [-4.2, 6.8], "evidence": "FEAT.883, Old camp 4597, its words: \"shelter from old logs and grass\"; \"remains of small animals in a heap behind the shelter\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 0.4, "pieces": ["dungeon_bone_pile", "dungeon_skull_small", "dungeon_skull_small"], "prop": "camp_offal_small", "tint": "none"}
+			],
+			"suppress": ["tent", "bones"]
 		},
 		"mume:15614459": {
 			"local": {"at": [603.0, -58.0, -2.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fungal Cavern (112162), its words: \"numerous shrubs are visible outside the cavern entrance to the east\", Lumbering Oaks (112161): \"The undergrowth has been flattened and trampled in the western part of the forest, at the feet of steep cliffs\". today x 610.5 y -60.5 1x1 storey -2 floor 0; after x 602.5 y -58.5 1x1 storey -2 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [611.0, -60.0, -2.0]},
@@ -12244,6 +12275,14 @@
 			"local": {"at": [604.0, -58.0, -4.0], "evidence": "FEAT.776 room scale: its words: \"The floor of this hallway is level and worn smooth\". today x 603.5 y -58.5 1x1 storey -5. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [612.0, -60.0, -4.0]},
 			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
 		},
+		"mume:7116218": {
+			"hand": [
+				{"anchor": "floor", "at": [4.75, 4.75], "evidence": "FEAT.883, Old camp in a rocky gorge 116681, its words: \"a caved-in wooden shack\"; \"skeletonised animal carcasses\". The choice and the spot are ours. Undo: drop this line", "facing": 225, "height": 3.2, "pieces": ["houses_ruined_cabin"], "prop": "camp_cabin_fallen", "tint": "none"},
+				{"anchor": "floor", "at": [3.4, -3.6], "evidence": "FEAT.883, Old camp in a rocky gorge 116681, its words: \"a caved-in wooden shack\"; \"skeletonised animal carcasses\". The choice and the spot are ours. Undo: drop this line", "facing": 150, "height": 0.25, "pieces": ["dungeon_rib_bones_a", "dungeon_rib_bones_b", "dungeon_skull_small"], "prop": "camp_carcass_bones", "tint": "none"},
+				{"anchor": "floor", "at": [-4.4, 3.2], "evidence": "FEAT.883, Old camp in a rocky gorge 116681, its words: \"a caved-in wooden shack\"; \"skeletonised animal carcasses\". The choice and the spot are ours. Undo: drop this line", "facing": 250, "height": 0.2, "pieces": ["dungeon_rib_bones_a", "dungeon_rib_bones_b", "dungeon_skull_small"], "prop": "camp_carcass_bones", "tint": "none"}
+			],
+			"suppress": ["tent", "barrel", "clothesline"]
+		},
 		"mume:7117922": {
 			"local": {"at": [354.0, -24.5, -1.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -13.0, -1.0]}
 		},
@@ -14874,6 +14913,20 @@
 			"note": "MAPEDIT.159 (the user, 2026-10-28, at Kizdin Crafts 1: \"Why is this room using stair with ruined look? This is a fully normal dwarven city, alive and kicking\"): the way up to Kizdin Crafts 69 (a slope in a city, stone) drew stair_flight_weathered, a broken-edged ruin, because pick_model() takes any of the untagged 'anywhere' flights by a hash of the room and direction when the words name none; the hand names the intact stair_flight_sandstone, the flight the other end (69, down) already draws, so the two ends agree and no ruin stands in a living dwarven hall. A hand fix for this one room, no new rule. Undo: drop this line (way_models up of mume:9982930) and the room draws as the hash picks (tools/place_by_hand/mapedit159_kizdin_stair.json) (tools/place_by_hand.py, mapedit159_kizdin_stair)",
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"},
 			"way_models": {"up": "stair_flight_sandstone"}
+		},
+		"mume:9983410": {
+			"hand": [
+				{"anchor": "floor", "at": [0.0, 5.2], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 2.8, "pieces": ["next_rock_outcrop_rounded_flank"], "prop": "camp_rock_shoulder", "tint": "none"},
+				{"anchor": "floor", "at": [-2.6, -4.6], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 2.2, "pieces": ["rustic_palisade_wall"], "prop": "camp_stakes_wall", "tint": "none"},
+				{"anchor": "floor", "at": [0.4, -5.1], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 2.0, "pieces": ["rustic_palisade_broken"], "prop": "camp_stakes_broken", "tint": "none"},
+				{"anchor": "floor", "at": [3.2, -4.4], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 170, "height": 2.2, "pieces": ["rustic_palisade_wall"], "prop": "camp_stakes_wall", "tint": "none"},
+				{"anchor": "floor", "at": [-5.0, -3.0], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 135, "height": 2.2, "pieces": ["rustic_palisade_corner"], "prop": "camp_stakes_corner", "tint": "none"},
+				{"anchor": "floor", "at": [5.2, -2.8], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 225, "height": 2.2, "pieces": ["rustic_palisade_corner"], "prop": "camp_stakes_corner", "tint": "none"},
+				{"anchor": "floor", "at": [-4.6, 3.2], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 135, "height": 2.0, "pieces": ["rustic_palisade_broken"], "prop": "camp_stakes_broken", "tint": "none"},
+				{"anchor": "floor", "at": [4.6, 3.0], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 225, "height": 2.2, "pieces": ["rustic_palisade_wall"], "prop": "camp_stakes_wall", "tint": "none"},
+				{"anchor": "floor", "at": [-2.4, -2.6], "evidence": "FEAT.883, Old camp in the mountains 112281, its words: \"one rocky area\"; \"wooden walls and spikes showing disuse\"; \"bones and broken weapons\". The choice and the spot are ours. Undo: drop this line", "facing": 200, "height": 0.65, "pieces": ["town_weapon_heap"], "prop": "camp_weapons_broken", "tint": "none"}
+			],
+			"suppress": ["palisade"]
 		},
 		"mume:9991446": {
 			"house_inside": true,
