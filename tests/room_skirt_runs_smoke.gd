@@ -42,7 +42,7 @@ func faced(map: MapCatalogue, overlay: MapOverlay) -> bool:
 	view.bake_sides = RoomBuild.new(map, overlay).bake_sides("home")
 	var plan := RoomCeiling.plan_for(view, map, overlay)
 	view.free()
-	return (plan["run_skirts"][0] as Array).any(func(run: Vector3) -> bool: return run.x < 0.0 and run.y > 0.0 and run.z < 3.0)
+	return (plan["run_skirts"][Grid.SIDES.find("north")] as Array).any(func(run: Vector3) -> bool: return run.x < 0.0 and run.y > 0.0 and run.z < 3.0)
 
 func found_in_play() -> void:
 	var map := town(way_row("covered", "covered"))
