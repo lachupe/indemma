@@ -67,3 +67,7 @@ User 2026-12-28 on headroom and swap asked whether the 4.2 GiB and 2.1 GiB start
 ## Rendered evidence
 
 c4aa8a0b61 on rented 9950x, 7/7 focused checks passed uncached (run 022748-2529445). Mobile Full 1280x800 offline 5-step route run 025616-3068331. Godot peak 2795 MiB, Vulkan sample 2994 MiB process usage (16 GiB class, not the laptop). Buffers 1805 MiB, base textures 855 MiB. Visible player 256 to 2048 in one frame, worst streaming tick 3596 us. Forcing target zero evicted 28 scenery entries, 31.18 MiB to zero and resumed, character detail stayed 3.25 MiB. No model reads after Play. Four late steps, worst 1076 ms, no claim of stall-free movement or 4 GiB hardware guarantee. Awaiting parent PERF.278.
+
+## Handoff / resume
+
+Pushed verified 0044ee38760108aee35d57b5e646e9fc77cad536 merging nb4. Arch gate 10/10 passed 210 s indemma-gate-3098728. Handover check passed after store refresh. HOLD per dedfdb2e20ef, parent PERF.278 pending Full hang and timings, coordinator informed. Await final streaming SHA before handover. If changed integrate and gate new tip. Contains perf/vram-mobile-1227.
