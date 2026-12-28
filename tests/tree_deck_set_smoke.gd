@@ -34,7 +34,82 @@ func run() -> void:
 			check_eq(view.find_children("FletRail*", "", true, false).size(), 0, "a flet with no word of a rail has none in %s" % areas[i])
 		view.free()
 	check_words()
+	check_outer_landmarks()
 	end_test(0)
+
+func check_outer_landmarks() -> void:
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var keys: Array[String] = ["mume:2401953", "mume:11888925", "mume:230283", "mume:925688"]
+	for i: int in keys.size():
+		LayoutOrder.add_room(map, str(i + 1), Vector3i(i * 4, 0, 0), "FIELD", {}, {"area": "the Lorien Surroundings"})
+		map.room_table.set_server(str(i + 1), RoomKey.server_id_of(keys[i]))
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up woodland's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up woodland's edges are baked")
+
+	var flet: MapRoomView = aloft_view(map, overlay, "1")
+	check(not flet.find_children("FletRail*", "", true, false).is_empty(), "the flet with a rail of its own wears it")
+	check(flet.has_node(^"Chime0"), "and hangs its chimes")
+	flet.free()
+
+	var ringed: MapRoomView = aloft_view(map, overlay, "2")
+	RoomTrees.build_tree(ringed, map)
+	check(ringed.has_node(NodePath(str(RoomTrees.TREE_NODE) + "/Ring")), "the crown flet's trunk has its ring of boards")
+	ringed.free()
+
+	var curtained: MapRoomView = aloft_view(map, overlay, "3")
+	check(curtained.has_node(^"Hall"), "the reed curtain hangs on its flet")
+	check(StandClear.is_free(StandClear.solids(curtained), Vector3(-2.1, TreeDeck.TOP, -6.8)), "a body passes through the reed curtain")
+	curtained.free()
+
+	var whole := MapRoomView.new()
+	root.add_child(whole)
+	whole.build_map_room(map, overlay, "4")
+	check(whole.has_node(^"Shrine"), "the built room stands the shrine")
+	check_eq(whole.find_children("Shrine*", "", true, false).size(), 26, "with its floor, panes, columns and rail spans apart")
+	with_shrine_props(overlay, "4")
+	MapProps.build(whole, map, overlay)
+	var altars: int = 0
+	for node: Node in whole.find_children("*", "Node3D", true, false):
+		var kind: String = str(node.get_meta("kind", ""))
+		check(kind != "column" and kind != "fence_run", "the shrine's own parts stand for the room's %s" % kind)
+		if kind == "altar":
+			altars += 1
+			var at: Vector3 = (node as Node3D).global_position
+			check(Vector2(at.x, at.z).length() < 1.0, "the altar stands in the middle: %s" % at)
+	check_eq(altars, 1, "the altar is stood")
+	whole.free()
+
+	var bare := MapRoomView.new()
+	bare.id = "4"
+	root.add_child(bare)
+	MallornFlet.build_ground(bare, map)
+	var boxes: Array[AABB] = StandClear.solids(bare)
+	for step: int in range(3, 19):
+		check(StandClear.is_free(boxes, Vector3(step * 0.5, 0.0, 0.0)), "the east way into the shrine is open at %.1f" % (step * 0.5))
+	for eighth: int in range(8):
+		for radius: float in [0.0, 2.0, 4.0]:
+			var at := Vector3.RIGHT.rotated(Vector3.UP, TAU * eighth / 8.0) * radius
+			check(StandClear.is_free(boxes, at), "a body stands inside the shrine at %s" % at)
+	var column := Vector3(6.3, 0.0, 0.0).rotated(Vector3.UP, -deg_to_rad(15.0))
+	check(not StandClear.is_free(boxes, column), "and not inside a column")
+	bare.free()
+
+func aloft_view(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	RoomTrees.build_deck(view, map)
+	if view.has_node(NodePath(RoomTrees.TREE_NODE)):
+		view.get_node(NodePath(RoomTrees.TREE_NODE)).free()
+	return view
+
+func with_shrine_props(overlay: MapOverlay, id: String) -> void:
+	var props: Array = []
+	for prop: String in ["column", "fence_run", "altar"]:
+		props.append({"prop": prop, "origin": "words", "evidence": "test"})
+	overlay.set_room_entry(id, {"props": props})
 
 func check_tree(view: MapRoomView, area: String) -> void:
 	var tree := view.get_node_or_null(NodePath(RoomTrees.TREE_NODE)) as Node3D

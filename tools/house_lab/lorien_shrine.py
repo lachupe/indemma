@@ -68,24 +68,46 @@ def arch(first, last):
     return left, right
 
 
+def white(rng):
+    return pale(rng, 0.97, 0.015)
+
+
 def shrine(name):
+    """The arches and branches over head, from column head to column head."""
     made = Fine(name)
     rng = made.rng
-    white = lambda light=0.97: pale(rng, light, 0.015)
     angles = column_angles()
     for turn in angles:
-        x, _, z = around(turn, CIRCLE)
-        made.round([((x, y, z), r, [1.0] * 8) for y, r in ((0.0, 0.25), (0.18, 0.23), (0.3, 0.15), (1.5, 0.13), (2.55, 0.1), (SPRING, 0.15), (2.86, 0.08))], white(), BASE, 4.0, 8)
-        made.curve([around(turn, CIRCLE, SPRING), around(turn, CIRCLE, 3.5), around(turn, CIRCLE + 0.08, 4.35), around(turn, CIRCLE + 0.02, 5.1)], [0.075, 0.05, 0.035, 0.012], white(), BASE, 4.0, 6)
+        made.curve([around(turn, CIRCLE, SPRING), around(turn, CIRCLE, 3.5), around(turn, CIRCLE + 0.08, 4.35), around(turn, CIRCLE + 0.02, 5.1)], [0.075, 0.05, 0.035, 0.012], white(rng), BASE, 4.0, 6)
     for first in angles:
         last = first + 360.0 / COLUMNS
         for half in arch(first, last):
-            made.curve(half, [0.065] * 4, white(), BASE, 4.0, 6)
+            made.curve(half, [0.065] * 4, white(rng), BASE, 4.0, 6)
             made.curve([p + np.array((0.0, 0.075, 0.0)) for p in half], [0.012] * 4, silver(rng), OUTER, 0.4, 4)
         for start, way in ((first, 1.0), (last, -1.0)):
-            made.curve([around(start, CIRCLE, 4.3), around(start + way * 6.0, CIRCLE, 4.85), around(start + way * 14.6, CIRCLE, 5.0)], [0.028, 0.02, 0.012], white(), BASE, 4.0, 5)
-    railing(made, [tuple(around(turn, CIRCLE)[[0, 2]]) for turn in np.arange(EAST_GAP, 361.0 - EAST_GAP, 7.5)], inset=0.0)
-    for turn in angles:
+            made.curve([around(start, CIRCLE, 4.3), around(start + way * 6.0, CIRCLE, 4.85), around(start + way * 14.6, CIRCLE, 5.0)], [0.028, 0.02, 0.012], white(rng), BASE, 4.0, 5)
+    return made
+
+
+def column(name):
+    """One column, at the angle 0; data/props/aloft_tree.json turns a copy to each place."""
+    made = Fine(name)
+    x, _, z = around(0.0, CIRCLE)
+    made.round([((x, y, z), r, [1.0] * 8) for y, r in ((0.0, 0.25), (0.18, 0.23), (0.3, 0.15), (1.5, 0.13), (2.55, 0.1), (SPRING, 0.15), (2.86, 0.08))], white(made.rng), BASE, 4.0, 8)
+    return made
+
+
+def rail(name):
+    """The railing of one span, its middle at the angle 0."""
+    made = Fine(name)
+    half = 180.0 / COLUMNS
+    railing(made, [tuple(around(turn, CIRCLE)[[0, 2]]) for turn in np.arange(-half, half + 1.0, half / 2)], inset=0.0)
+    return made
+
+
+def floor(name):
+    made = Fine(name)
+    for turn in column_angles():
         last = turn + 360.0 / COLUMNS
         paving(made, [tuple(around(a, r)[[0, 2]]) for a, r in ((turn, PAVED_FROM), (turn, CIRCLE), (last, CIRCLE), (last, PAVED_FROM))], lambda row, x, z: None, level=PAVED_AT)
     return made
@@ -144,7 +166,7 @@ def glazed(blob):
     return struct.pack("<III", 0x46546C67, 2, 12 + len(chunks)) + chunks
 
 
-PARTS = {"reed-curtain": (reed_curtain, REEDS), "shrine": (shrine, STONE), "shrine-panes": (panes, GLASS), "crown-ring": (ring, "lorien_flet")}
+PARTS = {"reed-curtain": (reed_curtain, REEDS), "shrine": (shrine, STONE), "shrine-column": (column, STONE), "shrine-rail": (rail, STONE), "shrine-floor": (floor, STONE), "shrine-panes": (panes, GLASS), "crown-ring": (ring, "lorien_flet")}
 
 
 def main():

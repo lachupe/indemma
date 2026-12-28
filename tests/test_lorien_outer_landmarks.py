@@ -22,7 +22,7 @@ class LorienOuterLandmarksTest(unittest.TestCase):
     def test_each_dressed_flet_is_a_kept_one_with_a_rail_the_deck_can_build(self):
         aloft = json.loads((ROOT / "data/props/aloft_tree.json").read_text(encoding="utf-8"))
         keys = _room_keys(set(DRESSED))
-        self.assertLessEqual(set(aloft["kept_flets"]), {keys[room] for room in DRESSED})
+        self.assertEqual(set(aloft["kept_flets"]), {keys[room] for room in DRESSED})
         for key, row in aloft["kept_flets"].items():
             self.assertLessEqual(set(row), {"rail", "chimes"}, key)
             self.assertIn(row["rail"], {"low", "chain", "screen"}, key)
