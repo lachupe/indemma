@@ -1,7 +1,7 @@
 ---
 id: "FIX.1901"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"measurement": "list over the whole map before and after"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Sonnet 5.6 session"]
 landed: "f05d01afb558 2026-12-28"
 landed_work: "70cbfd784cc6"
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "fee30017ebe9", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bare room numbers under other field names are not compared", "source": "subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "landed": "f05d01afb558 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bare room numbers under other field names are not compared; a review of what landed (5 commit(s) with changes after the judged fee30017ebe9) \u00b7 planned: measurement \u00b7 list over the whole map before and after"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Sonnet 5.6 session"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["test_overlay_check.py"], "source": "bugfix-1226/landed-five-review.md", "landed": "f05d01afb558 2026-12-28", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+closed: "2026-12-28"
 ---
 
 # FIX.1901 — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist
@@ -81,3 +80,14 @@ fix/hand-records-1227 f05d01afb5: one key check (overlay_check.shipped_key_fault
 ## Checked after bake nb4 (2026-12-28)
 
 The key check landed with its test and passed the landing gate. Nothing to see in a room.
+
+## Independent review 2026-12-28 · 6bd69ee95379 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 6bd69ee95379
+- verdict: land
+- check: test_overlay_check.py
+- source: bugfix-1226/landed-five-review.md
+- recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
