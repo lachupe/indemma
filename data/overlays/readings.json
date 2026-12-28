@@ -3,6 +3,28 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:16271220": {
+			"curated": true,
+			"suppress": ["column", "altar"],
+			"hand": [
+				{"prop": "column", "pieces": ["alkarambar_column"], "anchor": "floor", "at": [-3.9, -5.4], "facing": 180.0, "height": 7.53, "tint": "none", "evidence": "by hand: MAPEDIT.530, “beneath the towering white marble columns”. Two rows flank the aisle, clear of the west crossway."},
+				{"prop": "column", "pieces": ["alkarambar_column"], "anchor": "floor", "at": [-3.9, -1.95], "facing": 180.0, "height": 7.98, "tint": "none", "evidence": "by hand: MAPEDIT.530, “beneath the towering white marble columns”. Two rows flank the aisle, clear of the west crossway."},
+				{"prop": "column", "pieces": ["alkarambar_column"], "anchor": "floor", "at": [-3.9, 3.7], "facing": 180.0, "height": 7.8, "tint": "none", "evidence": "by hand: MAPEDIT.530, “beneath the towering white marble columns”. Two rows flank the aisle, clear of the west crossway."},
+				{"prop": "column", "pieces": ["alkarambar_column"], "anchor": "floor", "at": [3.9, -5.4], "facing": 180.0, "height": 7.53, "tint": "none", "evidence": "by hand: MAPEDIT.530, “beneath the towering white marble columns”. Two rows flank the aisle, clear of the west crossway."},
+				{"prop": "column", "pieces": ["alkarambar_column"], "anchor": "floor", "at": [3.9, -1.95], "facing": 180.0, "height": 7.98, "tint": "none", "evidence": "by hand: MAPEDIT.530, “beneath the towering white marble columns”. Two rows flank the aisle, clear of the west crossway."},
+				{"prop": "column", "pieces": ["alkarambar_column"], "anchor": "floor", "at": [3.9, 3.7], "facing": 180.0, "height": 7.8, "tint": "none", "evidence": "by hand: MAPEDIT.530, “beneath the towering white marble columns”. Two rows flank the aisle, clear of the west crossway."},
+				{"prop": "altar", "pieces": ["alkarambar_pedestal"], "anchor": "floor", "at": [0.0, 6.35], "facing": 180.0, "height": 1.51, "tint": "none", "evidence": "by hand: MAPEDIT.530, “a stone pedestal standing at the base of the northern wall”."}
+			]
+		},
+		"mume:2304897": {
+			"curated": true,
+			"suppress": ["wall_relief"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["alkarambar_inscription"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.33, "up": 1.8, "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "by hand: MAPEDIT.530, “patterns of elven runes carved upon the walls”."},
+				{"prop": "wall_relief", "pieces": ["alkarambar_inscription"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.33, "up": 1.8, "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "by hand: MAPEDIT.530, “patterns of elven runes carved upon the walls”."},
+				{"prop": "wall_relief", "pieces": ["alkarambar_lancet"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.33, "up": 0.87, "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: MAPEDIT.530, “A narrow window looks out upon the precipitous drop”. The outer cell is in the west wall."}
+			]
+		},
 		"mume:11568071": {"way_stands": {"east": {"stands": ""}}},
 		"mume:7180177": {"way_stands": {"south": {"stands": "the hobbit burrow", "quote": "A small hobbit burrow lies just to the south", "opening": false}}},
 		"mume:6275827": {"way_stands": {"east": {"stands": "the bar", "quote": "To the east is a bar", "opening": false}}},
