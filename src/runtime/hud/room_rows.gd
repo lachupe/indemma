@@ -10,20 +10,20 @@ const LYING_STATES: PackedStringArray = ["incapacitated", "stunned", "mortally",
 const POSTURES: PackedStringArray = ["resting", "sleeping", "sitting", "lying"]
 const PLAIN_FLAGS: PackedStringArray = ["opponent"]
 
-static var _fight := RegEx.create_from_string("(?i),?\\s+(?:trying to fight|fighting)\\s+((?-i:you\\b|YOU\\b|You\\b|an? |the |\\*|\\p{Lu})[^,.()!]*)")
-static var _ending := RegEx.create_from_string("(?:\\s*\\([^()]*\\))*[.!]?\\s*$")
-static var _article := RegEx.create_from_string("(?i)^(?:an?|the|some)\\s+")
-static var _star := RegEx.create_from_string("(?i)\\*(?:an? |the )?[^*]*$")
-static var _wields := RegEx.create_from_string(",\\s+wielding\\s+([^,]+?)(?:,|(?=\\s*\\()|(?=\\.?$))")
-static var _rides := RegEx.create_from_string(",?\\s+riding\\s+([^,.()]+)")
-static var _here := RegEx.create_from_string("(?<!who)(?<!that)(?<!which),?\\s+(?:(?:is|are)\\s+(?:(standing|lying|resting|sleeping|sitting)\\s+)?|stands?\\s+)here\\b,?")
-static var _laid_here := RegEx.create_from_string("\\s+(?:(?:is|are)\\s+(?:lying\\s+|standing\\s+)?|stands?\\s+|lies?\\s+|(?:has|have) been (?:left|placed|set|dropped)\\s+|is mounted\\s+)here\\b,?")
-static var _stands_at := RegEx.create_from_string("\\s+(?:stands?|lies?)(?=\\s+(?:in|on|at|against|by|near|beside)\\s)")
-static var _marks := RegEx.create_from_string("(?i)\\s*\\((glowing|red aura|shrouded|shrouded and glowing|hidden|invisible|linkless)\\)")
-static var _corpse := RegEx.create_from_string("(?i)^((?:corpse|remains|skeleton) of )(?:an? |the )?")
+const FIGHT: String = "(?i),?\\s+(?:trying to fight|fighting)\\s+((?-i:you\\b|YOU\\b|You\\b|an? |the |\\*|\\p{Lu})[^()!]*?)(?=,\\s+(?:riding|wielding|ridden by)\\s|\\s*(?:\\([^()]*\\)\\s*)*[.!]?\\s*$)"
+const ENDING: String = "(?:\\s*\\([^()]*\\))*[.!]?\\s*$"
+const ARTICLE: String = "(?i)^(?:an?|the|some)\\s+"
+const STAR: String = "(?i)\\*(?:an? |the )?[^*]*$"
+const WIELDS: String = ",\\s+wielding\\s+([^()]+?)(?:,(?=\\s+(?:is|are|stands?|sits?|lies|rests|sleeps|riding|fighting|trying|ridden)\\b)|(?=\\s*\\()|(?=\\.?$))"
+const RIDES: String = ",?\\s+riding\\s+([^()]+?)(?=,\\s+(?:fighting|trying|wielding|is)\\b|\\s*\\(|\\.?$)"
+const HERE: String = "(?<!who)(?<!that)(?<!which),?\\s+(?:(?:is|are)\\s+(?:(standing|lying|resting|sleeping|sitting)\\s+)?|stands?\\s+)here\\b,?"
+const LAID_HERE: String = "\\s+(?:(?:is|are)\\s+(?:lying\\s+|standing\\s+)?|stands?\\s+|lies?\\s+|(?:has|have) been (?:left|placed|set|dropped)\\s+|is mounted\\s+)here\\b,?"
+const STANDS_AT: String = "\\s+(?:stands?|lies?)(?=\\s+(?:in|on|at|against|by|near|beside)\\s)"
+const MARKS: String = "(?i)\\s*\\((glowing|red aura|shrouded|shrouded and glowing|hidden|invisible|linkless)\\)"
+const CORPSE: String = "(?i)^((?:corpse|remains|skeleton) of )(?:an? |the )?"
 
 static func fight_clause(line: String) -> RegExMatch:
-	return _fight.search(line)
+	return WordLists.compiled(FIGHT).search(line)
 
 static func foe_said(mob: Dictionary) -> String:
 	if RoomChars.fights_you(mob):
@@ -45,7 +45,7 @@ static func live_sentence(mob: Dictionary) -> String:
 	if foe.is_empty():
 		return line
 	if clause == null:
-		var ending: RegExMatch = _ending.search(line)
+		var ending: RegExMatch = WordLists.compiled(ENDING).search(line)
 		return line.left(ending.get_start()) + ", fighting " + foe + line.substr(ending.get_start())
 	if same_name(clause.get_string(1), foe):
 		return line
@@ -56,10 +56,12 @@ static func same_name(said: String, known: String) -> bool:
 	var other: String = RoomChars.plain_name(known)
 	if one == "you" or other == "you":
 		return one == other
-	return one == other or one.contains(other) or other.contains(one)
+	var ones: String = " %s " % one
+	var others: String = " %s " % other
+	return ones.contains(others) or others.contains(ones)
 
 static func bare(words: String) -> String:
-	return _article.sub(words.strip_edges(), "")
+	return WordLists.compiled(ARTICLE).sub(words.strip_edges(), "")
 
 static func subject_of(line: String, named: String) -> PackedStringArray:
 	var whole: String = line.trim_suffix(".")
@@ -69,13 +71,13 @@ static func subject_of(line: String, named: String) -> PackedStringArray:
 	var before: String = whole.left(at)
 	var after: String = whole.substr(at + named.length())
 	var subject: String = whole.substr(at, named.length())
-	var star: RegExMatch = _star.search(before)
+	var star: RegExMatch = WordLists.compiled(STAR).search(before)
 	var close: int = after.find("*")
 	if star != null and close >= 0:
 		subject = before.substr(star.get_start()) + subject + after.left(close + 1)
 		before = before.left(star.get_start())
 		after = after.substr(close + 1)
-	return [_article.sub(before, ""), subject, after]
+	return [WordLists.compiled(ARTICLE).sub(before, ""), subject, after]
 
 static func clean(words: String) -> String:
 	return words.strip_edges().trim_prefix(",").trim_suffix(",").strip_edges()
@@ -92,19 +94,20 @@ static func person(mob: Dictionary) -> Dictionary:
 	var split: PackedStringArray = subject_of(line, named) if not line.is_empty() else PackedStringArray(["", named, ""])
 	var word: String = TypedRead.text(row, "word")
 	row["word"] = "" if word in RoomChars.name_words(mob) else word
+	row["alone"] = stands_alone(mob, line)
 	if split[1].is_empty():
 		row["runs"] = [[split[2], colour, false], [row["tail"], dim, false]]
 		return row
 	var rest: String = split[2]
 	var states: PackedStringArray = []
-	for found: RegExMatch in _marks.search_all(rest):
+	for found: RegExMatch in WordLists.compiled(MARKS).search_all(rest):
 		states.append(found.get_string(1).to_lower())
-	rest = _marks.sub(rest, "", true)
+	rest = WordLists.compiled(MARKS).sub(rest, "", true)
 	for flag: Variant in TypedRead.arr(mob, "flags"):
 		if str(flag) not in PLAIN_FLAGS and str(flag) not in states:
 			states.append(str(flag))
 	var weapon: String = RoomChars.weapon(mob)
-	var held: RegExMatch = _wields.search(rest)
+	var held: RegExMatch = WordLists.compiled(WIELDS).search(rest)
 	if held != null:
 		if weapon.is_empty() and not RoomChars.unarmed(mob):
 			weapon = held.get_string(1)
@@ -115,13 +118,13 @@ static func person(mob: Dictionary) -> Dictionary:
 		foe = YOU if clause.get_string(1).strip_edges().to_lower() == "you" else bare(clause.get_string(1))
 		rest = rest.left(clause.get_start()) + rest.substr(clause.get_end())
 	var mount: String = TypedRead.text(mob, "mount_name")
-	var ride: RegExMatch = _rides.search(rest)
+	var ride: RegExMatch = WordLists.compiled(RIDES).search(rest)
 	if ride != null:
 		mount = bare(ride.get_string(1))
 		rest = rest.left(ride.get_start()) + rest.substr(ride.get_end())
 	var posture: String = ""
 	var head: String = ""
-	var here: RegExMatch = _here.search(rest)
+	var here: RegExMatch = WordLists.compiled(HERE).search(rest)
 	if here != null:
 		head = clean(rest.left(here.get_start()))
 		posture = here.get_string(1)
@@ -148,9 +151,15 @@ static func person(mob: Dictionary) -> Dictionary:
 	var foe_id: Variant = mob.get("fighting")
 	if foe_id is int or foe_id is float:
 		row["foe"] = TypedRead.int_val(foe_id)
-	row["alone"] = attacker or RoomChars.is_player(mob) or RoomChars.in_combat(mob) or not foe.is_empty() or not mount.is_empty() \
-		or not rider.is_empty() or not role.is_empty() or not RoomChars.labels_of(mob).is_empty()
 	return row
+
+static func stands_alone(mob: Dictionary, line: String) -> bool:
+	if RoomChars.is_player(mob) or RoomChars.in_combat(mob) or not RoomChars.labels_of(mob).is_empty():
+		return true
+	for key: String in ["mount_name", "rider_name", "role"]:
+		if not TypedRead.text(mob, key).is_empty():
+			return true
+	return fight_clause(line) != null or WordLists.compiled(RIDES).search(line) != null
 
 static func posture_of(mob: Dictionary, said: String, flavour: String) -> String:
 	var position: String = TypedRead.text(mob, "position").strip_edges().to_lower()
@@ -186,7 +195,7 @@ static func folded(rows: Array[Dictionary], apart: Dictionary) -> Array[Dictiona
 	for row: Dictionary in rows:
 		row["members"] = [row["key"]]
 		var last: Dictionary = kept[-1] if not kept.is_empty() else {}
-		if not last.is_empty() and may_fold(last, apart) and may_fold(row, apart) and words_of(last) == words_of(row):
+		if not last.is_empty() and may_fold(last, apart) and may_fold(row, apart) and alike(last, row):
 			var members: Array = last["members"]
 			members.append(row["key"])
 			last["times"] = TypedRead.int_of(last, "times", 1) + TypedRead.int_of(row, "times", 1)
@@ -198,6 +207,9 @@ static func folded(rows: Array[Dictionary], apart: Dictionary) -> Array[Dictiona
 			var runs: Array = row["runs"]
 			runs.insert(mini(2, runs.size()), [" ×%d" % times, HudStyle.ink(null, &"title"), false, UNFOLD])
 	return kept
+
+static func alike(one: Dictionary, other: Dictionary) -> bool:
+	return one.get("colour") == other.get("colour") and words_of(one) == words_of(other)
 
 static func may_fold(row: Dictionary, apart: Dictionary) -> bool:
 	return not TypedRead.flag(row, "alone") and not apart.has(row["key"])
@@ -227,11 +239,11 @@ static func thing(object: Dictionary, place: int) -> Dictionary:
 	var split: PackedStringArray = subject_of(line, named) if not line.is_empty() else PackedStringArray(["", named, ""])
 	if split[1].is_empty():
 		split = PackedStringArray(["", split[2], ""])
-	var corpse: RegExMatch = _corpse.search(split[1])
+	var corpse: RegExMatch = WordLists.compiled(CORPSE).search(split[1])
 	if corpse != null:
 		split[0] += corpse.get_string(1)
 		split[1] = split[1].substr(corpse.get_end())
-	var rest: String = _stands_at.sub(_laid_here.sub(split[2], ""), "")
+	var rest: String = WordLists.compiled(STANDS_AT).sub(WordLists.compiled(LAID_HERE).sub(split[2], ""), "")
 	var runs: Array = [[split[0], dim, false], [split[1], plain, true]]
 	add(runs, " ", clean(rest), dim)
 	add(runs, " · ", TypedRead.text(row, "state"), plain)

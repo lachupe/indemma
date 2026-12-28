@@ -109,6 +109,8 @@ func light_row(ports: Contexts, hud: Hud) -> bool:
 		marks.set_hover(material)
 	material.set_shader_parameter("rim_color", color_for(ports, hud, "mob", context))
 	_resting.drop()
+	zone = ""
+	_set_hand_cursor(false)
 	pill.visible = false
 	return true
 

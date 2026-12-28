@@ -20,8 +20,6 @@ const BAR_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
 const ATTACKER_PULSE := Color(0.72, 0.16, 0.12, 0.42)
 const PULSE_SECONDS: float = 0.7
 const MARKS_WIDTH: float = 22.0
-const CHOSEN_COLOUR := Color(0.25, 0.58, 1.0)
-const TARGET_COLOUR := Color(0.92, 0.16, 0.12)
 const SETTLE_MSEC: int = 400
 const ATTACK_MARK: String = "!"
 
@@ -37,6 +35,7 @@ var prose_font: Font = null
 var font_size: int = HudStyle.SMALL_SIZE
 var wrap: bool = false
 
+var _just_unfolded: bool = false
 var _laid: Array[Dictionary] = []
 var _laid_width: float = -1.0
 var _drawn_width: float = -1.0
@@ -216,9 +215,11 @@ func _gui_input(event: InputEvent) -> void:
 			var index: int = row_at(press.position)
 			if index >= 0:
 				accept_event()
-				if settling():
+				if settling() or (press.double_click and _just_unfolded):
 					return
+				_just_unfolded = false
 				if press.button_index == MOUSE_BUTTON_LEFT and fold_rect(index).has_point(press.position):
+					_just_unfolded = true
 					unfold_pressed.emit(TypedRead.arr(rows[index], "members"))
 					return
 				row_pressed.emit(rows[index].get("kind", &""), rows[index].get("key"), press)
@@ -573,9 +574,9 @@ func draw_marks(face: Font, row: Dictionary, top: float, baseline: float) -> voi
 	var centre := Vector2(left + 13.0, top + line_height() * 0.5)
 	var key: Variant = row.get("key")
 	if target != null and same_key(key, target):
-		draw_circle(centre, 2.5, TARGET_COLOUR, true, -1.0, true)
+		draw_circle(centre, 2.5, HudStyle.ink(null, &"danger"), true, -1.0, true)
 	if picked != null and same_key(key, picked):
-		draw_circle(centre, 4.5, CHOSEN_COLOUR, false, 1.5, true)
+		draw_circle(centre, 4.5, HudStyle.ink(null, &"mana").lightened(0.4), false, 1.5, true)
 
 func draw_out_of_sight(face: Font, baseline: float) -> void:
 	var out: Vector2i = attackers_out_of_sight()

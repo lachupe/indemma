@@ -33,6 +33,11 @@ func sentences() -> void:
 		"a changed opponent replaces the old one")
 	check_eq(RoomRows.live_sentence({"desc": "A big orc is here, fighting Gandalf the Grey.", "fighting": 7, "fighting_said": "Gandalf"}),
 		"A big orc is here, fighting Gandalf the Grey.", "a fuller name for the same opponent stays")
+	var wolf: String = "A guard is here, fighting a huge, black wolf (x)."
+	check_eq(RoomRows.live_sentence({"desc": wolf, "fighting": null}), "A guard is here (x).", "an opponent's name with a comma leaves whole")
+	check_eq(RoomRows.live_sentence({"desc": wolf, "fighting": "you"}), "A guard is here, fighting YOU (x).", "and is replaced whole")
+	check_eq(RoomRows.live_sentence({"desc": "A guard is here, fighting a woman.", "fighting": 7, "fighting_said": "a man"}),
+		"A guard is here, fighting a man.", "a name inside another word is another name")
 	check_eq(RoomRows.live_sentence({"desc": "A dog is here, fighting for scraps.", "fighting": null}), "A dog is here, fighting for scraps.",
 		"words that name no opponent are no fight")
 
@@ -53,6 +58,8 @@ func people_lines() -> void:
 		[mob(12, "a scout", "A scout is standing here.", {"position": "resting", "weapon": "a stiletto"}), "scout (stiletto) resting"],
 		[mob(13, "a scout", ""), "scout"],
 		[mob(14, "*an Orc*", "*an Orc* is here, riding a hungry warg, fighting a big orc.", {"type": "enemy"}), "*an Orc* on hungry warg → big orc"],
+		[mob(16, "a guard", "A guard is here fighting a huge, black wolf."), "guard → huge, black wolf"],
+		[mob(17, "*an Orc*", "*an Orc*, wielding the huge, black mace, is here, riding a huge, black warg.", {"type": "enemy"}), "*an Orc* (huge, black mace) on huge, black warg"],
 		[mob(15, "an eagle", "An eagle is sitting here, trying to fight a scout.", {"position": "sitting"}), "eagle sitting → scout"],
 	]
 	for case: Array in cases:
@@ -89,6 +96,14 @@ func folding() -> void:
 	check_eq(TypedRead.text(rows[1], "word"), "banana", "and shows its label")
 	var elves: Array[Dictionary] = [mob(1, "*an Elf*", "*an Elf* is here.", {"type": "enemy"}), mob(2, "*an Elf*", "*an Elf* is here.", {"type": "enemy"})]
 	check_eq(RoomRows.people(elves, {}).size(), 2, "players never fold")
+	var strange: String = "Somebody waves at you."
+	var alike: Array[Dictionary] = [mob(1, "a scout", strange, {"fighting": "you"}), mob(2, "a scout", strange, {"fighting": "you"})]
+	check_eq(RoomRows.people(alike, {}).size(), 2, "attackers never fold, even in a line without their name")
+	for one: Dictionary in alike:
+		one.erase("fighting")
+	check_eq(RoomRows.people(alike, {}).size(), 1, "calm ones do")
+	alike[0]["other_side"] = true
+	check_eq(RoomRows.people(alike, {}).size(), 2, "one of another side stands apart")
 
 func thing(index: int, line: String, named: String, more: Dictionary = {}) -> Dictionary:
 	var made: Dictionary = {"index": index, "line": line, "name": named, "count": 1, "container": false, "target": named, "state": {}}
@@ -110,12 +125,13 @@ func things_lines() -> void:
 		"wooden chest in the corner · locked · holds map of Bree, scrolls ×3"], "things in MUME's order, neighbours alike as one")
 	check_eq(keys(rows), [0, 2, 3, 4], "each row keeps its first object")
 
-func press_at(list: RoomList, point: Vector2) -> void:
+func press_at(list: RoomList, point: Vector2, twice: bool = false) -> void:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
-	press.position = point
-	list._gui_input(press)
+	press.double_click = twice
+	press.position = list.get_global_transform_with_canvas() * point
+	root.push_input(press, true)
 
 func card() -> void:
 	var info := InfoBar.new()
@@ -142,6 +158,8 @@ func card() -> void:
 	press_at(list, list.fold_rect(2).get_center())
 	check_eq(pressed, [2], "a press on the count sends nothing")
 	check_eq(keys(list.rows), [1, 2, 3, 4, 5, 6], "and unfolds")
+	press_at(list, list.row_rect(2).get_center(), true)
+	check_eq(pressed, [2], "the second half of a double click on it sends nothing either")
 	var time: Array[int] = [1000]
 	list.clock = func() -> int: return time[0]
 	list.point_at(list.row_rect(2).get_center())
@@ -167,6 +185,7 @@ func card() -> void:
 	info.set_classical_peek(false)
 	var ways: Array[Dictionary] = [{"direction": "east", "flags": PackedStringArray()}, {"direction": "down", "flags": PackedStringArray(["deathtrap"])}]
 	info.show_exits(ways)
+	info.set_notices_shown(false)
 	check(info.confirm_way("east"), "a plain way goes at once")
 	check(not info.confirm_way("down") and info.notice.visible, "a death trap asks first")
 	check(info.confirm_way("down"), "and goes at the second click")

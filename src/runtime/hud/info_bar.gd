@@ -587,7 +587,7 @@ func confirm_way(direction: String) -> bool:
 		return true
 	_deadly_way = direction
 	_deadly_left = DEATHTRAP_SECONDS
-	show_notice("%s is a death trap. Click again to go." % direction.capitalize(), DEATHTRAP_SECONDS)
+	show_notice("%s is a death trap. Click again to go." % direction.capitalize(), DEATHTRAP_SECONDS, true)
 	return false
 
 func set_autoresize(on: bool) -> void:
@@ -1237,8 +1237,8 @@ func exits_text() -> String:
 			shown.append(line.get_parsed_text())
 	return "\n".join(shown)
 
-func show_notice(text: String, seconds: float = NOTICE_SECONDS) -> void:
-	if not show_notices and not text.is_empty():
+func show_notice(text: String, seconds: float = NOTICE_SECONDS, always: bool = false) -> void:
+	if not show_notices and not always and not text.is_empty():
 		return
 	notice.text = text
 	notice.visible = not text.is_empty()
