@@ -12,17 +12,16 @@ verification: {}
 # FIX.2195 — The Transcript shows the whole answer of the client's own info read when the war fame has no number (unknown at war)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28, with a picture of the Transcript: "Transcript logs info fully. This needs to be fixed".
+Outcome: the answer to a marked read of the client's own never reaches the Transcript, and its figures reach the character sheet.
+Cause (read in the code, not yet run): indemma-libs mumetext/src/mumetext/MarkedInfo.cpp, parse(): the war fame must match "words (number)". MUME answers "unknown at war" for a character without fame, so parse() returns nothing, append() never closes the answer, QuietCapture releases the lines as other text, and the sheet gets no figures.
+Follow-up of FEAT.819 and FEAT.838 (another session's, landed in the library).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- "unknown at war" (no number) is read as the war fame; the 14 fields of the pictured answer reach the sheet.
+- A line that carries the read's own marker is held back from the Transcript even when a field cannot be read; ordinary traffic between its lines still shows. A failed read stays a failed read and is not repeated faster.
+- Tests red before the cure: the wrapped two-line answer of the picture, and one with an unreadable field.
 
 ## Validation
 
