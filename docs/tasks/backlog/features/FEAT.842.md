@@ -96,3 +96,7 @@ Codex House kit asked this session to take the branch through the bake itself (b
 ## Trial, 2026-12-28 07:45
 
 nb4 landed; branch merged with main 6bd69ee953 @ 2f46d87372, gate to be run again on that tip. Trial asked of the laptop's House Kit session: probe/elven-village-trial-1228 @ e960e2072f, results to <storage>/topics/feat-842/trial/. On nb4's main test_model_stand_ins is red for three vale_ingrove models (main's own, not this branch).
+
+## Trial fault, 2026-12-28
+
+The trial (laptop, House Kit session) found bake step 3 stopping with NoPlot: the hut 1962, now rough stone, had no plot house design. Built with tools.house_lab.plot_houses and committed; the gate does not see a missing design. First look with edges,sides on the laptop, full trial on the rented machine.
