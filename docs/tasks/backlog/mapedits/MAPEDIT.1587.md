@@ -18,7 +18,8 @@ Rooms / stable keys: 104152 to 104122 above the Bruinen, 8002 to 7999 and 8044 t
 Expected result: Follow ADR 0586 and the room words. Keep the two pine slopes and the narrow white terrace stair readable from either end. Maintain the west home door and all neighbour exits.
 
 ## Acceptance
-Compare the actual pending bake inputs with the census. Keep existing side-by-side paths where correct. Separate unsupported stacked ways without breaking the house or hillside.
+- Compare the actual pending bake inputs with the census. Keep existing side-by-side paths where correct.
+- Separate unsupported stacked ways without breaking the house or hillside.
 
 ## Validation
 Capture rooms: 104152, 104122, 8002, 7999, 8044, 8003 after bake. Check geometry, reverse paths and approaches before handover.
