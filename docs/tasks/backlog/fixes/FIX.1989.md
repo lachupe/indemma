@@ -141,3 +141,7 @@ North at 1384 is a known open exit to 100528. The hand row for space:within-a-ro
 ## Audit against git 2026-12-27
 
 Checked against git: 601f7ec112 (fix/bugfixing-joint-1227s) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Second bake batch, in Bake maintenance's combined bake.
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main 6bd69ee953 (baked), looked at by the Bugfixing main session: does NOT hold: 1384 north shows no opening and no label (storage/rented/results/probe-look-nb4-1228-1228-083508-3888879/pics/1384n.png). Back in work.
