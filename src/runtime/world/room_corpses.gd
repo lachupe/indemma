@@ -37,6 +37,7 @@ var _left: Dictionary[String, Array] = {}
 var _awake: Array[Corpse] = []
 var _kept_off: Array[Vector3] = []
 var _entered: bool = false
+var _held_for: Array = []
 
 func _init(people: RoomOccupants) -> void:
 	occ = people
@@ -55,6 +56,7 @@ func enter(next: String) -> bool:
 	room = next
 	_kept_off.clear()
 	_entered = true
+	_held_for.clear()
 	return true
 
 func forget() -> void:
@@ -276,6 +278,22 @@ func tick() -> void:
 				or Time.get_ticks_msec() - corpse.fell_at > int(RoomOccupants.DEAD_LINGER_SECONDS * 1000.0)):
 			_awake.remove_at(at)
 			_rest(corpse)
+	_hold_resting()
+
+func _hold_resting() -> void:
+	if here.is_empty() or not occ.is_inside_tree():
+		return
+	var camera: Camera3D = occ.get_viewport().get_camera_3d()
+	var seen: Array = [LabelKinds.live.held_at] + LabelKinds.view_of(camera)
+	if seen == _held_for:
+		return
+	_held_for = seen
+	for corpse: Corpse in here:
+		var view: EntityView = corpse.body()
+		if view != null and view.is_inside_tree() and not view.can_process():
+			var factor: float = ReadableSize.factor(camera, view.global_position)
+			if not is_equal_approx(view.sizing.held, factor):
+				view.sizing.to(factor)
 
 func _measure(corpse: Corpse) -> void:
 	if corpse.body() != null:
