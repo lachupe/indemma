@@ -29,6 +29,8 @@ Constraints: ADR 0087, 0186, 0190, 0456. Room masonry remains with room.masonry.
 
 ## Validation
 
+Capture rooms: 31, 25, 97313, 97325
+
 dwarven_hall_smoke, ceilings_smoke, ceiling_halls_smoke and layout checks. Review and gate before handoff. Confirm views after shared bake.
 
 ## Handoff / resume
