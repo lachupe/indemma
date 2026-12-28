@@ -56,3 +56,7 @@ Codex owns feat/havens-street-fit-1228.
 ## Note 2026-12-28
 
 Applied reviewed fields only, 0 drift, 0 lost or clashing lines, broken exits or unbound spaces. Verified 10 rendered views at c24c1c90b2 using nb5, including 1670, 1642/1703 and 1684/1759. Checked map application at f644639eb4. Remaining check after shared bake is street fronts at 1615, 1657, 1688, 1744/5 and 1767.
+
+## Note 2026-12-28
+
+Resume plan landed on indemma-knowledge main @ 0d413a5 studies/grey-havens-2026-12-28/follow-up.md and post-bake.views (23 cameras). Coordinator accepted both branches via 770b517e04aa / 2bd1c7efc942. Disk space may delay. Check baked main includes f644639eb4 and 748e698f84, warm_kinds_smoke green, then take one street-level series and show the user. No new spend or duplicate bake.
