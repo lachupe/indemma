@@ -1,7 +1,7 @@
 ---
 id: "FIX.2121"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,13 +10,12 @@ verification: {"test": "auto_gate_smoke, character_sheet_smoke and quiet_read_sm
 topic_plan: "self"
 fast_check: "quiet_read_smoke"
 deep_check: "auto_gate_smoke, character_sheet_smoke"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 landed: "762cf4b330e9 2026-12-27"
 landed_work: "cc0ffcd5b97a"
-review: {"reviewer": "fight-refusal-review", "model": "Opus 5.6", "day": "2026-12-27", "sha": "762cf4b330e9", "verdict": "land", "check": ["auto_gate_smoke", "character_sheet_smoke", "quiet_read_smoke"], "source": "<storage>/readings/fight-refusal-1227/review.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "762cf4b330e9 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (10 commit(s) with changes after the judged 762cf4b330e9)"
 track: "Bugfixing"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["quiet_read_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "762cf4b330e9 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.2121 — A read refused because of a fight waits and goes later, and never stops the open sheet
@@ -69,3 +68,14 @@ Found by the coordinator's review of fix/client-reads-joint-1227 on 2026-12-27. 
 - check: auto_gate_smoke, character_sheet_smoke, quiet_read_smoke
 - source: <storage>/readings/fight-refusal-1227/review.md
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Independent review 2026-12-28 · 1b3a1ecfb6bd · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1b3a1ecfb6bd
+- verdict: land
+- check: quiet_read_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-111.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
