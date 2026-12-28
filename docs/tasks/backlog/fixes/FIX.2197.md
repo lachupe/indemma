@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Covers
+
+Blue Mountains, 2026-12-28. Reporter 86c4c606. | Room | Request | Picture | | --- | --- | --- | | Dum Khazdul (97325) | Hmm, not fixed. Dom Khazdul is still ripped | <keep>/finds/request-pictures/0e6f48e96803042646f82c7808a8ca6e.webp | | Gabil Felak (61) | tops of the mountains are also coverred | <keep>/finds/request-pictures/49979c07402739c6f64b1da9ab6f440d.webp | | Kizdin Crafts (69) | ceiling here as well | <keep>/finds/request-pictures/f906e676f24ae959f016b79aa4054b1e.webp | The westward 97325 picture also shows cut pillars. The eastward fixture on FIX.2181 still shows a wedge after the floor correction. Check the same obstruction in 61 facing the model bm_zirakzigil and 69 looking upward. Preserve shadowed headroom, the lower landing and the exit to the west.
