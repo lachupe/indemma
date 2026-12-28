@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No closed side goes against an answer of the sides reading, counted over the map"}
+topic_plan: "self"
+fast_check: "the new regression test"
+deep_check: "landing gate"
 ---
 
 # FIX.2150 — Side facts from a reading's rises rows never ask the sides reading: five closed sides go against it
