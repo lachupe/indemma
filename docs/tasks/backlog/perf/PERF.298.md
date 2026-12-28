@@ -10,11 +10,12 @@ verification: {"measurement": "Intel Mobile paired cold and warm runs with peak 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "no_early_open_smoke, shader_warmup_smoke, warmup_default_smoke"
 deep_check: "Inspect laptop timing, quiet barriers and memory after short waits"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
 branch: "perf/cold-mobile-1228"
 worktree: "mume3d-cold-mobile-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cold-mobile-1228", "branch": "perf/cold-mobile-1228", "started": "2026-12-28T03:03:46Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+review: {"reviewer": "Codex GPT-6 /root/review298", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "6623b22fb0cc", "verdict": "land", "check": ["warmup_default_smoke"], "measured": "Intel Mobile paired held pass 388.162 to 214.891 s, 575/575 each, peak +33 MiB, 0 DRAW requests, warm restart matched. One pair with unequal free memory. Gate 7/7 plus 12 Python modules.", "source": "storage/perf/cold-mobile-1228/review.md and storage/topics/laptop-1228/RESULTS.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.298 — Enable measured two-round waits between Intel Mobile cold shader batches
@@ -36,3 +37,15 @@ Fact and owner: start.batch_through, src/runtime/render/compile_wait.gd:through
 ## Validation
 
 Laptop trial and deterministic startup tests.
+
+## Independent review 2026-12-28 · 6623b22fb0cc · Codex GPT-6 /root/review298
+
+- reviewer: Codex GPT-6 /root/review298
+- model: Codex GPT-6 high
+- day: 2026-12-28
+- sha: 6623b22fb0cc
+- verdict: land
+- check: warmup_default_smoke
+- measured: Intel Mobile paired held pass 388.162 to 214.891 s, 575/575 each, peak +33 MiB, 0 DRAW requests, warm restart matched. One pair with unequal free memory. Gate 7/7 plus 12 Python modules.
+- source: storage/perf/cold-mobile-1228/review.md and storage/topics/laptop-1228/RESULTS.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
