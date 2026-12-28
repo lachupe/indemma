@@ -10,13 +10,13 @@ verification: {"visual": "Picture of 12132 with the reported camera after the ba
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review and picture"
-stage: "in-progress"
-branch: "mapedit/1582-causeway-shore-1228"
-worktree: "mume3d-mapedit-1582-causeway-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228", "started": "2026-12-28T16:21:48Z"}
 worker_size: "medium"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "2bd164dc39e6", "verdict": "land", "check": ["test_bridges_under.py"], "source": "<storage>/mapedits-1227/ten/review-1582.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "handed-over"
+branch: "mapedit/1582-causeway-shore-1228@2bd164dc39e6e22db8e5cd443f59759b775ccaa0"
+worktree: "mume3d-mapedit-1582-causeway-1228"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1582-causeway-1228", "branch": "mapedit/1582-causeway-shore-1228@2bd164dc39e6e22db8e5cd443f59759b775ccaa0", "started": "2026-12-28T16:56:50Z"}
 ---
 
 # MAPEDIT.1582 — The waterline at the Great Causeway is a ruled straight line
