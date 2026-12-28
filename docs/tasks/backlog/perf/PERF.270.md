@@ -56,3 +56,7 @@ At f06e58b422 LoadingPanel.gone only needs a live error flag while the Ready mes
 ## Alpha follow-up
 
 User approved the loading linger optimization in parallel on perf/alpha-270-1228. Keep timings open and existing measurements separate. No tests or bakes on Arch.
+
+## Alpha handoff, 28 December
+
+Sent perf/alpha-post-nb4-1228 @ d28f36fa37 for landing after nb4, board 889a625c45df. Independent static review LAND. Rented 12 Python modules passed, 15/18 Godot passed including props_smoke (70506), startup_monitor_smoke (2800) and wave5_ux_smoke (60). Three extra failures in hut_frontage, murals and feature_dressing have byte-identical diagnostics on unmodified 4f55149a15. See storage/topics/crowd-native-1227/prod/alpha-runtime-1228.md. Timings remain open.
