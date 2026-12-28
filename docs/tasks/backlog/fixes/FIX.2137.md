@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+Whole-map hung_ways_smoke green at 20a9306d9d. Webs against main ed06893ce5: 14861 0 to 1, 101930 2 to 3, 115712 3 to 4, 116712 3 to 4, 120058 1 to 2, 120056 5 to 4 (not looked into; a web now counts at its true width beside a stone). No picture taken. Known limit: the web's height is taken from its own floor, not the stone's, so on a slope it can be a little off.
