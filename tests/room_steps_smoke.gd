@@ -37,10 +37,10 @@ func run() -> void:
 	var steps: RoomSteps = app.input_controller.steps
 	check(not steps.on, "off as shipped")
 	await stand(LANE)
-	var from: Vector3 = app.actor.position
-	await hold(KEY_D, 20)
+	await hold(KEY_D, 2)
 	await let_go(KEY_D)
-	check(app.body_view.body_room == LANE and app.actor.position.is_equal_approx(from), "off, Shift and a letter do nothing")
+	await await_until(func() -> bool: return app.body_view.body_room != LANE, 2.0, "off, Shift and D take a step")
+	check(app.body_view.body_room == EAST_OF_LANE and not steps.about, "off, Shift and a letter take the step they always took")
 	steps.set_on(true)
 	await stays_in(steps)
 	await leaves_by_the_near_way(steps)

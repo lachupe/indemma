@@ -41,11 +41,11 @@ func takes(key: InputEventKey, keyboard_owner: String) -> bool:
 	if not on or not key.shift_pressed or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
 		return false
 	var bindings: InputBindings = ports.ui.hud.bindings
-	if bindings.binds(InputBindings.PLAY, key):
-		return false
-	var plain: InputEventKey = key.duplicate()
-	plain.shift_pressed = false
-	var command: String = InputBindings.normal(bindings.command_for(InputBindings.PLAY, plain))
+	var asked: InputEventKey = key
+	if not bindings.binds(InputBindings.PLAY, key):
+		asked = key.duplicate()
+		asked.shift_pressed = false
+	var command: String = InputBindings.normal(bindings.command_for(InputBindings.PLAY, asked))
 	if not WAYS.has(command) or not (about or free_to_start()):
 		return false
 	if presses.held.is_empty():
