@@ -71,3 +71,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-113.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec, 5ff6683d92 (dead trees are wood) accepted by Bugfixing on 2006-sheet-dead-tree.png, in review 116. Living trees whose trunk and leaves are one surface (about 116,600) keep the wide cone and are outside this ticket.
