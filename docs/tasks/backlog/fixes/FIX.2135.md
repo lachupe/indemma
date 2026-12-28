@@ -12,10 +12,10 @@ fast_check: "inventory_model_smoke"
 deep_check: "inventory_actions_smoke"
 review: {"reviewer": "reviewhighbags", "model": "Codex high", "day": "2026-12-28", "sha": "ad2488b70e", "verdict": "land", "check": ["inventory_model_smoke", "room_contents_smoke", "inventory_actions_smoke"], "source": "storage/readings/indemma-info/bags2.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "codex-inventory"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/coin-loot-1227@4990a64130"
 worktree: "mume3d-coin"
-stage_note: "Merged 6a2070b584. Validated container and score handling, give click and simulated movement. Arch landing gate passed including all 20 suites."
+stage_note: "package nb4f-1228"
 assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-coin", "branch": "feat/coin-loot-1227@4990a64130", "started": "2026-12-28T09:28:55Z"}
 ---
 

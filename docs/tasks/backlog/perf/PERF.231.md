@@ -12,10 +12,10 @@ fast_check: "Fixture proves inherited and empty runs use separate application ca
 deep_check: "Two launches per condition, identical build, device, route, settings and controlled driver cache. Record acceptance, file growth, misses, copy time, memory and replay."
 review: {"reviewer": "Codex GPT-6 /root/retention", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "0c5febb8384c", "verdict": "land", "measured": "0.4.3 to 0.5.0 Mobile held 92.745 to 28.622 s, 73 to 25 misses, 575/575 matching IDs. Both restarts matched 450 cases, 0 misses. +19.9 MiB retained. Five runs.", "source": "storage/perf/replay-1228/review231.md, results.md and docs/perf/cache-retention-2026-12-28.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "docs/retention-1228@0c5febb8384cb514f7813399ffa71858313200ba"
 worktree: "mume3d-retention-docs-1228"
-stage_note: "Independent LAND. Compared five launches across two tags and matched input digests. Documentation only."
+stage_note: "package nb4f-1228"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-retention-docs-1228", "branch": "docs/retention-1228@0c5febb8384cb514f7813399ffa71858313200ba", "started": "2026-12-28T09:33:44Z"}
 ---
 
