@@ -75,3 +75,7 @@ From room 774 (mine gate room), looking north through the doorway: a near-black 
 ## Decisions and evidence
 
 28 Dec: before and after pictures accepted (774 north: the black hill is lit rock). Own commits cherry-picked to fix/bugfixing-nobake-1228c @ 01b4ab4b00. Review 92: LAND. The joint branch is not gated yet; it waits for FIX.1956 and FIX.2012 so that one gate serves all.
+
+## Decisions and evidence
+
+- 2026-12-28, pictures of main deb2541994, looked at by the Bugfixing main session: 774 north at night holds: the opening is dark, no bright hill (storage/rented/results/probe-look-nb4c-1228-1228-095540-670942/pics/2003_774n_night.png). A great cavern with a mouth by day is still to be looked at.
