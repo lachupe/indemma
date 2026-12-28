@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "the named smokes guard what they guarded and are green"}
+topic_plan: "self"
+fast_check: "face_rows_smoke, redhorn_pass_smoke, variance_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2212 — Map tests left behind by decided changes: face_rows, redhorn_pass, variance (two checks), bridge_deck_crowd
