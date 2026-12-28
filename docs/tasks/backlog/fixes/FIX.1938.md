@@ -13,39 +13,22 @@ requests: ["FEAT.776"]
 # FIX.1938 — Rock round a hidden way up or down in a cave passage opens only once the way is found
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split from FIX.1909 (123225 up); the user, 2026-12-28: "Yes, start it", under the wish "Cave exits that leave outdoor should show outdoor."
+Outcome: the rock, floor and ceiling round every hidden way up or down of a cave shell room are closed until the way is found and open once it is.
+Depends on: FIX.1909 (branch fix/1909-cave-ends-1228: the opening onto the sky)
+Constraints: ADR 0504 (an unfound way shows nothing), ADR 0011. Built rooms and the room window are FIX.2147, FIX.2148 and FIX.2159, not here.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: cave.hidden_way_rock, owner bake/cave_shell/secrets.py (the patch shown on discovery)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Before it is found, no hidden way up or down opens any rock, floor or ceiling, in every cave shell room of the map (count: 0).
+- Once it is found, or with Discovery off, the hollow reaches its spot and its hole is cut; 123225 up shows the sky.
+- Hidden level ways and shown ways beside it keep working, and no seam stands round a patch.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+test_cave_shell_ways.py, test_cave_way_widths.py, test_cave_shell.py, test_cave_shell_census.py, test_cave_shell_split.py; a count over every hidden way of the map; pictures of 123225 after the bake.
 
 ## Where it stands
 
