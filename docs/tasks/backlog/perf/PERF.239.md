@@ -54,3 +54,7 @@ Filed 2026-12-26 CET for later work. No implementation or verification yet. Star
 - remaining: No matched startup or laptop timing. Investigate shutdown warning separately.
 - source: storage/topics/crowd-native-1227/prod/landing-review-77ef.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Note 2026-12-28
+
+Laptop 2026-12-28, main 6bd69ee953, 3 warm Mobile starts, no errors: whole package settles about 20 s sooner. Open: fill.room_tiles in the first-view frame rose from 1.5-1.9 to 2.0-2.7 s, cause unknown. storage/topics/laptop-1228/RESULTS.md
