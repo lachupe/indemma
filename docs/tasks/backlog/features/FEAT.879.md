@@ -55,3 +55,7 @@ Implemented: architectural plan. Standalone trial in progress in `<storage>/mori
 Validation: paper review only. No game trial.
 Next action: review the west approach and all returns before a client worktree.
 Blockers / unverified: real clearance, stopping positions and arrows.
+
+## Note 2026-12-28
+
+Claude built and independently reviewed the western fork as an offline WebGL study in <storage>/moria-atlas-1228/fork/ (index.html, README.md, Moria-fork.zip). Supersedes in-progress note. 23 checks pass including returns and guardroom. Next Claude client worker: read docs/plan/moria-junctions.md and fork/README.md. Sweep real shells at 95073 (0.1 spare) and 38025/38026 (0.2) before modelling. Compare 3.5 vault vs reroute. No client placement, Godot run or arrow repair yet. Keep open.
