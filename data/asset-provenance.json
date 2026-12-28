@@ -34139,6 +34139,23 @@
 			]
 		},
 		{
+			"id": "small-towns-hobbiton-1228",
+			"name": "Pre-built Hobbiton Hill miniature icon",
+			"author": "modelled by the project with tools/house_lab/hobbiton_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) modelled from the lanes, road and holes of Hobbiton Hill and painted from the baked land under it. Remake: python3 tools/house_lab/hobbiton_small.py"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",

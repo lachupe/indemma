@@ -18403,6 +18403,34 @@
 			"kit": "harlond-h2-1226",
 			"item": 18,
 			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
+		},
+
+		"hobbiton_small": {
+			"path": "res://assets/house_parts/small_towns/hobbiton.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/hobbiton_LOD1.glb",
+				"res://assets/house_parts/small_towns/hobbiton_LOD2.glb"
+			],
+			"width": 15.0,
+			"depth": 15.0,
+			"height": 3.7365,
+			"whole": {
+				"width": 14.94,
+				"height": 3.7365,
+				"depth": 14.9109
+			},
+			"centre": false,
+			"kit": "small-towns-hobbiton-1228",
+			"item": 1,
+			"what": "Hobbiton Hill miniature from its real lanes: the road winding up a green terraced hill, round doors in its sides, vineyards and vegetable beds, the forge, the old grange, an animal pen, hedges and trees, on its own ground",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
 		}
 	}
 }
