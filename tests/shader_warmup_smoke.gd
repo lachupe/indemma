@@ -131,6 +131,7 @@ func run() -> void:
 	shipped_list()
 	replay_layouts()
 	replay_inputs()
+	replay_marker()
 	pieces()
 	shader_text()
 	await pass_spreads()
@@ -142,6 +143,29 @@ func run() -> void:
 		print("  SKIPPED: the walk in the game, checked only off screen (xvfb) with --warm-up=on")
 	print("shader_warmup_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func replay_marker() -> void:
+	for mode: String in ["warm", "resumed", "cold", "final", "trace", "let in"]:
+		var warm := ShaderWarmup.new()
+		warm._wait = CompileWait.new()
+		warm.tail = true
+		warm.warm_start = mode in ["warm", "final", "trace"]
+		warm.trace = mode == "trace"
+		warm.resumed = mode in ["resumed", "let in"]
+		warm.let_in_pressed = mode == "let in"
+		warm._mark(ShaderWarmup.Stage.REVEAL, 2, mode == "final")
+		warm._drawn_now = true
+		warm._advance(16.0)
+		warm._drawn_now = false
+		warm._advance(16.0)
+		check(warm.stage == ShaderWarmup.Stage.MARK and warm._marker_wait == 1, "%s still needs a second draw" % mode)
+		warm._drawn_now = true
+		warm._advance(16.0)
+		var overlap: bool = mode in ["warm", "resumed"]
+		var expected: int = ShaderWarmup.Stage.REVEAL if overlap else ShaderWarmup.Stage.MARK
+		check(warm.stage == expected and warm._marker_wait == 0 and not warm._wait.begun(),
+			"%s leaves on the second draw only between trusted batches" % mode)
+		warm.free()
 
 func shader_text() -> void:
 	var shipped: String = ShaderCatalogue.scan().digest

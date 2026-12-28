@@ -1597,11 +1597,13 @@ func _advance(frame_ms: float) -> void:
 				_bind_ms = maxf(_bind_ms, frame_ms)
 				if _marker_wait > 0:
 					_paced("bound", int(frame_ms))
-			if _marker_wait > 0:
-				if _drawn_now:
-					_marker_wait -= 1
-			elif _overlaps():
+			var pending: bool = _marker_wait > 0
+			if pending and _drawn_now:
+				_marker_wait -= 1
+			if _marker_wait == 0 and _overlaps():
 				stage = _after_mark
+			elif pending:
+				return
 			elif not _wait.begun():
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
