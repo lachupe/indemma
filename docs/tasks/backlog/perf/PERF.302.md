@@ -14,36 +14,26 @@ deep_check: "Mobile Minimum and Laptop route with a shared RAM budget and visibl
 # PERF.302 — Reduce startup reads and preparation on shared-memory machines while preserving nearby models
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user on 28 December 2026
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Let's go ahead with all four. Please align with the other session. Let's aim for comfortable performance on 16 GB RAM with integrated graphics, keeping visible characters at Medium and avoiding loading stalls.
+
+Build on PERF.292 and PERF.278. Keep ADRs 0469, 0573 and 0575. Owners are model.texture_stream in TextureStream and performance.switches in PerformanceSwitches.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Read only the required scenery mip levels where supported and preserve character and painting detail.
+- Avoid preparation for disabled effects while preserving live controls and explicit choices.
+- Scale room preparation on shared RAM and keep nearby rooms and models ready.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use texture_stream_smoke and a rendered Minimum and Laptop route. Check the visible player, model reads after Play and movement times.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The user asked whether graphics changes still work. Keep live controls and existing restart indications.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implementation in progress.
