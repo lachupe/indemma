@@ -9,26 +9,22 @@ owner: "unassigned"
 verification: {}
 ---
 
-# FIX.2137 — Room 14861 draws no cobweb: hung_ways_smoke red on main since the release bake of 2026-12-27
+# FIX.2137 — Room 14861 draws no cobweb: hung_ways_smoke red on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen by the session Bugfixing Ten 1227 while testing FIX.2131 to 2133 on 2026-12-28.
+Outcome: the cave room 14861 draws the cobweb its words name, or the test says why its rock no longer holds one.
+Evidence: hung_ways_smoke fails the same two checks ("Every web the words name hangs at least once where the rock holds one", "No cave room whose rock holds a web draws none") on plain main ed06893ce5 (storage/rented/results/probe-main-hung-ways-1228-1228-020136-2066685 on arch), on d0814097f3 and on cc520f8ed9. Last seen green: fix/wall-pieces-rock-1927-1227 on 2026-12-27 at 17:28 (fix-wall-pieces-rock-1927-1227-1227-163253-3657841).
+Cause: not known. To look at first, unproven: the release bake 8e37c15069 (2026-12-27 20:51), which may have moved the rock or the stairwell. FIX.1755 notes that 14861 has only one seat, in the stairwell.
+The landing gate does not run this test, so it stays green.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- hung_ways_smoke is green on main; the commit that turned it red is named.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+hung_ways_smoke
 
 ## Decisions and evidence
 
