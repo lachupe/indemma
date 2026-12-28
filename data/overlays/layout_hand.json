@@ -2383,6 +2383,18 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:14912194": {
+			"sky": "open",
+			"note": "FEAT.633 (2026-12-26): 18806 North Tower: \"unobstructed view of the land for many miles... thick leather strips are tied about the tower's posts\"; open timber watch platform like 18817."
+		},
+		"mume:4112836": {
+			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "worn", "how": {"walls": "stated", "floor": "implied", "roof": "stated", "state": "stated"}, "evidence": "FEAT.633 (18814 Mess Hall / 18810): \"a small hut has been crafted out of an assortment of spare wood\"; \"irregular shaped gaps in every wall... shoddy patching of holes in the roof\""},
+			"note": "FEAT.633 (2026-12-26): 18814 Mess Hall is a hasty wooden hut, not canvas."
+		},
+		"mume:3295923": {
+			"boundaries": {"west": "stone"},
+			"note": "FEAT.633 (2026-12-26): 18812 South Fort Courtyard (\"four earthen walls surround a sienna dirt courtyard\"); closes the west side with the room's earth wall look instead of thicket."
+		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
