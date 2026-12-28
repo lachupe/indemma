@@ -11,6 +11,7 @@ verification: {"scenario": "the acceptance lines hold"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "26562840836f", "verdict": "land", "check": ["fill_facts_wait_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-118.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2140 — A cave room resized in the editor can keep its old rock face: the kept face's key has no room size
@@ -37,3 +38,14 @@ Review: storage/bugfixing-ten-1227/review-2007.md, the point on the editor.
 Updated: 2026-12-28 14:05 (CET), handed to the session Bugfixing
 Commit: none, no code
 Next action: pick up; no bake expected
+
+## Independent review 2026-12-28 · 26562840836f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 26562840836f
+- verdict: land
+- check: fill_facts_wait_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-118.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
