@@ -4,7 +4,8 @@ extends Node
 const DIALOGS: StringName = &"one_dialog"
 const TELL_PROMPT: String = "#prompt -pick=tellers -value=%s tell: tell $0"
 const WHOIS_COMMAND: String = "whois $0"
-const WHOIS_PROMPT: String = "#prompt -pick=tellers -only whois: " + WHOIS_COMMAND
+const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: " + WHOIS_COMMAND
+const WEATHER: String = "weather"
 const TOOLBOX_PATH: String = "HUD/Toolbox"
 const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
 	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
@@ -25,7 +26,7 @@ var _hunting_info: Dictionary = {}
 var _viewed_by: StringName = &""
 var _waiting_ask: String = ""
 var _waited: float = 0.0
-var _inputs := HudInputs.new(&"hud.text_dialogs")
+var inputs := HudInputs.new(&"hud.text_dialogs")
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -43,19 +44,27 @@ func _wait_step(delta: float) -> bool:
 		_forget_waiting()
 	elif not _reply_awaited(_waiting_ask):
 		var command: String = _waiting_ask
-		_forget_waiting()
-		if command != "weather" or is_viewed_on(&"toolbox.weather"):
+		_waiting_ask = ""
+		_show_queued()
+		if command != WEATHER or is_viewed_on(&"toolbox.weather"):
 			_send(command)
 	return not _waiting_ask.is_empty()
 
 func _forget_waiting() -> void:
+	var weather: bool = _waiting_ask == WEATHER
 	_waiting_ask = ""
-	_waited = 0.0
+	_show_queued()
+	if weather and is_viewed_on(&"toolbox.weather"):
+		global_reader.select_section("viewed", {}, false)
+
+func _show_queued() -> void:
+	if ctx != null and ctx.session.readers != null and ctx.session.readers.skill_intel != null:
+		ctx.session.readers.skill_intel.queued_tab = _waiting_ask.get_slice(" ", 0)
 
 func _ready() -> void:
 	if ctx == null:
 		return
-	add_child(_inputs, false, Node.INTERNAL_MODE_FRONT)
+	add_child(inputs, false, Node.INTERNAL_MODE_FRONT)
 	var readers: SessionReaders = ctx.session.readers
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed
@@ -214,8 +223,8 @@ func press_viewed(id: StringName, command: String) -> void:
 		return
 	open_news_section("viewed")
 	_viewed_by = id
-	if not command.is_empty():
-		_send(command)
+	if not command.is_empty() and (_send(command) or _waiting_ask == command):
+		global_reader.pane.show_empty(PeoplePage.ASKING)
 
 func is_intel_on(tab: String) -> bool:
 	return is_intel_open() and skill_intel.active_tab == tab
@@ -224,8 +233,13 @@ func press_intel(tab: String, command: String) -> void:
 	if is_intel_on(tab):
 		skill_intel.close()
 		return
+	_forget_waiting()
 	open_intel(tab)
 	if not command.is_empty():
+		_ask(tab, command)
+
+func _ask(tab: String, command: String) -> void:
+	if not (command in WAITS and ctx.session.readers.skill_intel.asking(tab)):
 		_send(command)
 
 func press_whois() -> void:
@@ -235,12 +249,13 @@ func press_whois() -> void:
 			prompt.cancel()
 		skill_intel.close()
 		return
+	_forget_waiting()
 	open_intel("whois")
 	_ask_whois()
 
 func _ask_whois() -> void:
 	if ctx != null:
-		ctx.commands.run(WHOIS_PROMPT)
+		ctx.commands.pick_name("whois", WHOIS_COMMAND, func(named: String) -> void: _send("whois " + named.strip_edges()))
 
 func ensure_global_reader() -> GlobalReaderWindow:
 	if global_reader != null:
@@ -251,7 +266,8 @@ func ensure_global_reader() -> GlobalReaderWindow:
 	global_reader.command_requested.connect(_send)
 	global_reader.closed.connect(func() -> void:
 		_viewed_by = &""
-		_forget_waiting())
+		if _waiting_ask == WEATHER:
+			_forget_waiting())
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_popup(global_reader)
 		DialogStack.join(global_reader, global_reader.close)
@@ -308,7 +324,9 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	skill_intel.command_requested.connect(_send)
 	skill_intel.tell_requested.connect(_tell)
 	skill_intel.whois_requested.connect(_ask_whois)
-	skill_intel.closed.connect(_forget_waiting)
+	skill_intel.closed.connect(func() -> void:
+		if _waiting_ask != WEATHER:
+			_forget_waiting())
 	skill_intel.tab_pressed.connect(_on_tab_pressed)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:
@@ -335,7 +353,7 @@ func _on_tab_pressed(tab: String) -> void:
 		return
 	for ask: Array in ASKS:
 		if ask[2] == tab:
-			_send(str(ask[3]))
+			_ask(tab, str(ask[3]))
 
 func is_news_open() -> bool:
 	return global_reader != null and global_reader.visible
@@ -464,7 +482,8 @@ func _try_send(cmd: String) -> bool:
 		if cmd.get_slice(" ", 0) in WAITS:
 			_waiting_ask = cmd
 			_waited = 0.0
-			_inputs.animate(_wait_step)
+			_show_queued()
+			inputs.animate(_wait_step)
 		else:
 			ctx.ui.flash("Wait for the current reply before sending another command.")
 		return false

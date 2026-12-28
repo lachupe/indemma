@@ -12,6 +12,7 @@ var source: String = ""
 var unasked: String = ""
 var own_name: Callable = Callable()
 var ask_button := Button.new()
+var _told: String = ""
 var note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var rows := VBoxContainer.new()
 var whois_view := RichTextLabel.new()
@@ -30,7 +31,8 @@ func _init(command: String, words: String, hint: String) -> void:
 	ask_button.pressed.connect(func() -> void: command_requested.emit(source))
 	head.add_child(ask_button)
 	unasked = "Press Refresh: " + hint.to_lower()
-	note.text = unasked
+	_told = unasked
+	note.text = _told
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(note)
@@ -56,7 +58,8 @@ func show_people(list: PlayerList) -> void:
 	for child: Node in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
-	note.text = unasked if list == null else list.note
+	_told = unasked if list == null else list.note
+	note.text = _told
 	if list == null:
 		return
 	var own: String = str(own_name.call()).to_lower() if own_name.is_valid() else ""
@@ -65,8 +68,7 @@ func show_people(list: PlayerList) -> void:
 
 func set_asking(on: bool) -> void:
 	HudStyle.pending(ask_button, on)
-	if note.text in [unasked, ASKING]:
-		note.text = ASKING if on else unasked
+	note.text = ASKING if on else _told
 
 func show_whois(lines: PackedStringArray, card: WhoisCard) -> void:
 	whois_view.visible = card != null or not lines.is_empty()

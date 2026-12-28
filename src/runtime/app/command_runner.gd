@@ -190,7 +190,7 @@ func _init(explorer_ports: Contexts) -> void:
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
 	add("prompt", "#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was"
 		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
-		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0; -only: the box alone, a pick runs it", ask, "Text", "Prompt")
+		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("label", "#label [WORD]: gives the figure WORD names (the clicked one) a new random label", label_figure, "Things", "Label")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
@@ -876,7 +876,6 @@ func ask(args: String, context: Dictionary) -> void:
 	var initial: String = ""
 	var pick_var: String = ""
 	var picking: bool = false
-	var only_pick: bool = false
 	while head.size() > 1 and head[0].begins_with("-"):
 		var option: String = head[0]
 		head.remove_at(0)
@@ -885,14 +884,15 @@ func ask(args: String, context: Dictionary) -> void:
 		elif option.begins_with("-pick="):
 			pick_var = option.trim_prefix("-pick=").trim_prefix("$").trim_prefix("{").trim_suffix("}")
 			picking = true
-		elif option == "-only":
-			only_pick = true
 		else:
-			engine.said.emit("#prompt: %s is no option (-value=WORD, -pick=VAR, -only)" % option, true)
+			engine.said.emit("#prompt: %s is no option (-value=WORD, -pick=VAR)" % option, true)
 			return
 	var options: PackedStringArray = list_of(engine.value_of(pick_var, context)) if picking else PackedStringArray()
 	prompt.ask(engine.substitute(" ".join(head), context, false), CommandEngine.unbrace(args.substr(colon + 1).strip_edges()),
-		initial, Callable(), options, picking, only_pick)
+		initial, Callable(), options, picking)
+
+func pick_name(label: String, command: String, taker: Callable) -> void:
+	prompt.ask(label, command, "", taker, list_of(engine.value_of(CommandEngine.TELLERS, {})), true, true)
 
 func opened_value(written: String, context: Dictionary) -> String:
 	var known: Dictionary = context.duplicate()

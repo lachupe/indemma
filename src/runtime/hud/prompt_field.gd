@@ -152,16 +152,20 @@ static func filter_candidates(candidates: PackedStringArray, query: String) -> P
 	var needle: String = query.strip_edges().to_lower()
 	if needle.is_empty():
 		return candidates.duplicate()
+	var exact: PackedStringArray = []
 	var prefix: PackedStringArray = []
 	var middle: PackedStringArray = []
 	for option: String in candidates:
 		var folded: String = option.to_lower()
-		if folded.begins_with(needle):
+		if folded == needle:
+			exact.append(option)
+		elif folded.begins_with(needle):
 			prefix.append(option)
 		elif folded.contains(needle):
 			middle.append(option)
-	prefix.append_array(middle)
-	return prefix
+	exact.append_array(prefix)
+	exact.append_array(middle)
+	return exact
 
 func selected_pick() -> String:
 	if selected_index >= 0 and selected_index < filtered_picks.size():
@@ -201,8 +205,12 @@ func _hide_pick_list() -> void:
 
 func _update_filtered(show_list: bool) -> void:
 	filtered_picks = filter_candidates(picks, pick.text)
-	selected_index = 0 if not filtered_picks.is_empty() else -1
+	selected_index = 0 if not filtered_picks.is_empty() and (not _only_pick or _completes(filtered_picks[0])) else -1
 	_rebuild_pick_list(show_list)
+
+func _completes(option: String) -> bool:
+	var typed: String = pick.text.strip_edges().to_lower()
+	return not typed.is_empty() and option.to_lower().begins_with(typed)
 
 func _rebuild_pick_list(show_list: bool) -> void:
 	for child: Node in pick_list_box.get_children():
@@ -248,7 +256,7 @@ func _on_pick_gui_input(event: InputEvent) -> void:
 		pick.accept_event()
 	elif event.is_action_pressed("ui_up", true):
 		if not filtered_picks.is_empty():
-			selected_index = clampi(selected_index - 1, 0, filtered_picks.size() - 1)
+			selected_index = clampi(selected_index - 1, -1 if _only_pick else 0, filtered_picks.size() - 1)
 			_rebuild_pick_list(true)
 		pick.accept_event()
 

@@ -62,6 +62,12 @@ var _mode: String = "":
 		if was != value:
 			asking_changed.emit()
 var _asked_tab: String = ""
+var queued_tab: String = "":
+	set(value):
+		var was: String = queued_tab
+		queued_tab = value
+		if was != value:
+			asking_changed.emit()
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
 
@@ -104,6 +110,7 @@ func forget() -> void:
 	_card_is_old = false
 	quests_lines.clear()
 	achievements_lines.clear()
+	queued_tab = ""
 	_mode = ""
 	_mode_arg = ""
 	_buf.clear()
@@ -128,7 +135,7 @@ func awaiting_reply() -> bool:
 	return not _mode.is_empty()
 
 func asking(tab: String) -> bool:
-	return awaiting_reply() and _asked_tab == tab
+	return queued_tab == tab or (awaiting_reply() and _asked_tab == tab)
 
 func scouting() -> String:
 	return _mode_arg if _mode == "scout" else ""

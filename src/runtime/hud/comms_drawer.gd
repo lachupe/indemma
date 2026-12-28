@@ -298,12 +298,14 @@ func bind(source: CommsFeed) -> void:
 	feed = source
 	if feed == null:
 		return
-	feed.message_added.connect(func(_entry: Dictionary) -> void:
+	feed.message_added.connect(func(entry: Dictionary) -> void:
 		if not visible:
 			_sync_controls()
 			return
 		if scroll_locked:
-			_new_below += 1
+			var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter)
+			if not rows.is_empty() and is_same(rows.back(), entry):
+				_new_below += 1
 			_sync_controls()
 		else:
 			rebuild())

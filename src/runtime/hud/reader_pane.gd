@@ -268,6 +268,7 @@ func show_empty(message: String) -> void:
 	_nav_position_hint = ""
 	doc_meta.visible = false
 	doc_meta.text = ""
+	_render_body()
 	body_label.custom_minimum_size.x = 0.0
 	see_also_box.visible = false
 	copy_button.disabled = true

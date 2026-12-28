@@ -9,6 +9,7 @@ signal whois_requested
 signal tab_pressed(tab: String)
 
 const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout custom"]
+const LOCATE_HINT: String = "Cast Locate life with or without a name, Locate object with one"
 const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
 	"track": "Track",
@@ -55,7 +56,7 @@ var pursue_button := Button.new()
 
 var locate_page := VBoxContainer.new()
 var locate_rows_box := VBoxContainer.new()
-var locate_empty := HudStyle.text("Cast Locate life with or without a name, Locate object with one", HudStyle.SMALL_SIZE, &"text_dim")
+var locate_empty := HudStyle.text(LOCATE_HINT, HudStyle.SMALL_SIZE, &"text_dim")
 var locate_name := LineEdit.new()
 var locate_object_button := Button.new()
 var locate_life_button := Button.new()
@@ -140,7 +141,7 @@ func _init() -> void:
 	_build_custom_page()
 
 	repaint()
-	select_tab("track")
+	show_tab("track")
 
 func _build_track_page() -> void:
 	track_page.name = "TrackPage"
@@ -184,7 +185,7 @@ func _build_locate_page() -> void:
 	body_holder.add_child(locate_page)
 
 	locate_name.placeholder_text = "Player or object name…"
-	locate_name.text_changed.connect(func(value: String) -> void: locate_object_button.disabled = value.strip_edges().is_empty())
+	locate_name.text_changed.connect(func(_value: String) -> void: _sync_locate())
 	locate_page.add_child(locate_name)
 
 	var tools := HFlowContainer.new()
@@ -231,6 +232,14 @@ func _build_locate_page() -> void:
 
 	locate_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	locate_rows_box.add_child(locate_empty)
+
+func _sync_locate() -> void:
+	var asking: bool = state != null and state.asking("locate")
+	HudStyle.pending(locate_life_button, asking)
+	HudStyle.pending(locate_object_button, asking)
+	if not asking:
+		locate_object_button.disabled = locate_name.text.strip_edges().is_empty()
+	locate_empty.text = PeoplePage.ASKING if asking else LOCATE_HINT
 
 func _locate(life: bool) -> void:
 	var target: String = locate_name.text.strip_edges()
@@ -391,15 +400,8 @@ func close() -> void:
 	visible = false
 	closed.emit()
 
-func select_tab(tab: String) -> void:
-	if not tab in TABS:
-		return
-	if tab != active_tab and state != null and state.awaiting_reply():
-		state.dismissed = true
-	show_tab(tab)
-
 func press_tab(tab: String) -> void:
-	select_tab(tab)
+	show_tab(tab)
 	tab_pressed.emit(tab)
 
 func answered(tab: String) -> bool:
@@ -419,6 +421,9 @@ func _sync_asking() -> void:
 		if _lines_of(tab).is_empty():
 			_rebuild_text(tab)
 	HudStyle.pending(track_room_button, state.asking("track"))
+	for direction: String in scout_buttons:
+		HudStyle.pending(scout_buttons[direction], state.asking("scout"))
+	_sync_locate()
 	_rebuild_scout()
 
 static func group_of(tab: String) -> PackedStringArray:
