@@ -6,15 +6,11 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of one face per cover kind"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2036-found-door-on-model-1227"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/2036-found-door-on-model-1227", "started": "2026-12-27T09:59:49Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "18f04219bcb3", "verdict": "land", "check": ["test_way_stands.py"], "remaining": "After the bake: test_no_unfound_way_is_unnamed_without_a_row runs; look at the eight new fronts. Second half (door seats) follows.", "source": "storage/topics/bugfixing-1224b/review-independent-87.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
