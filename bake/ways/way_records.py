@@ -416,6 +416,7 @@ YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 MADE_LEAVES = YARD_BOARDS + ("iron_gate", "portcullis", "palisade_gate", "furniture")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
+HOUSE_FRAME = "house"
 YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
 FREE_FRAME = "posts"
@@ -507,6 +508,10 @@ def yard_gate(row, leaf):
 
 def drawn_by_house(row, faces, f):
     return str(row.get("drawer", "")).startswith("model:") and any(str(face.get("wall", "")) == "kit" for other, face in faces.items() if other != f)
+
+
+def house_door(frame, leaf):
+    return isinstance(frame, dict) and frame.get("piece") == HOUSE_FRAME and leaf.get("kind") != "field_gate"
 
 
 def yard_face_gates(row, faces, leaf):
@@ -613,8 +618,9 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
+        house = isinstance(leaf, dict) and house_door(ans.get("frame") or row.get("frame"), leaf)
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
-            or ans.get("opening")
+            or (None if house else ans.get("opening"))
         if taken:
             cut = square["opening"]
             leaf.pop("plain", None)
@@ -632,9 +638,9 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
-        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
+        if isinstance(leaf, dict) and not house and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
             yard_gate(row, leaf)
-        elif isinstance(leaf, dict):
+        elif isinstance(leaf, dict) and not house:
             yard_face_gates(row, faces, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))

@@ -143,6 +143,32 @@ class DoorLeafFitTest(unittest.TestCase):
                 self.assertEqual(self.walled("model:space:paddock", "course:" + course, "land"), low)
                 self.assertEqual(self.walled("model:space:garden", "course:" + course, "none"), low)
 
+    def farm_front(self, leaf, frame_piece):
+        size = [2.4, 3.2]
+        row = {
+            "key": "40:west|41:east",
+            "drawer": "model:space:yard",
+            "kind": "portal",
+            "leaf": {"kind": leaf, "material": "timber", "size": list(size), "opening": {"width": size[0], "height": size[1], "depth": 0.6, "shape": "square"}},
+            "opening": {"width": size[0], "height": size[1], "depth": 0.6, "shape": "square"},
+            "frame": {"kind": "portal", "file": "farm", "piece": frame_piece},
+            "faces": {
+                "a": {"room": "40", "dir": "west", "frame": "world", "window": {"at": [-8.0, 0.0], "width": size[0], "height": size[1]}},
+                "b": {"room": "41", "dir": "east", "frame": "space:yard", "window": {"at": [8.0, 0.0], "width": size[0], "height": size[1]}},
+            },
+            "by": {"leaf": "EdgeWays.door()"},
+        }
+        doc = {"sides": {"schema": 1, "rows": {row["key"]: row}}}
+        way_records.set_walls(doc, {row["key"]: {"faces": {"a": {"wall": "course:fence", "depth": 0.6}, "b": {"wall": "course:drystone_wall", "depth": 0.6}},
+                                                 "opening": {"width": 2.4, "height": 1.6, "shape": "open"}, "hinge": "a"}})
+        heights = {row["opening"]["height"], row["leaf"]["size"][1], row["faces"]["a"]["window"]["height"], row["faces"]["b"]["window"]["height"]}
+        return row["leaf"]["kind"], heights
+
+    def test_a_house_door_between_two_yard_walls_is_not_cut_down_to_a_field_gate(self):
+        self.assertEqual(self.farm_front("plank", way_records.HOUSE_FRAME), ("plank", {3.2}))
+        self.assertEqual(self.farm_front("field_gate", way_records.HOUSE_FRAME), ("field_gate", {way_records.FIELD_GATE_H}))
+        self.assertEqual(self.farm_front("plank", "course"), ("field_gate", {way_records.FIELD_GATE_H}))
+
 
 if __name__ == "__main__":
     unittest.main()
