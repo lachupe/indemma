@@ -12,9 +12,9 @@ covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Ten map edits 1227", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "in-progress"
-branch: "mapedit/1159-1227"
-worktree: "mume3d-mapedit-1159-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1159-1227", "branch": "mapedit/1159-1227", "started": "2026-12-27T22:25:24Z"}
+branch: "mapedit/1159-peaks-1228"
+worktree: "mume3d-mapedit-1159-1228"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1159-1228", "branch": "mapedit/1159-peaks-1228", "started": "2026-12-28T20:33:46Z"}
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
