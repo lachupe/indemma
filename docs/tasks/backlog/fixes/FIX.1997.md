@@ -85,3 +85,7 @@ Main da3e28cd31 holds 10ffdaaec3: 9 of the 24 census rooms cured. Left: 15 rooms
 - remaining: A part, the ticket stays open: 37498 east (open shaft in sight) and 111354 (open land all round, no wall for a dark); rooms one behind a mouth are FIX.2047
 - source: <storage>/bugfix-1226/1909-rest-review.md
 - recorded_by: 10f7a42d-e84c-480f-badb-09d29d66b32d
+
+## Left after e307059c87 (part)
+
+37498 east (open shaft in sight, keeps the mixed sky) and 111354 west (open land all round, no wall for a dark to stand behind).
