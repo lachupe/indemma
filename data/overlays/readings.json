@@ -9075,6 +9075,7 @@
 			]
 		},
 		"mume:10552122": {
+			"materials": {"evidence": "FEAT.753: room words (115914): \"Jagged marks on the walls and ceiling show that the original tunnel has been widened\". Everything else as the readings had it: reading (Y.21): abandoned (stated) \"appears to have been prematurely halted\"; roof stone (region, its area: 4 rooms say stone, 0 wood). Undo: drop this line.", "how": {"roof": "region", "state": "stated", "walls": "stated"}, "roof": "stone", "state": "abandoned", "walls": "hewn_rock"},
 			"hand": [
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [7.6, 2.0], "facing": 186.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Mined Tunnel (115914): \"Debris and broken mining equipment lie discarded in neat piles\": broken mining equipment. Undo: drop this line"},
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [2.0, -5.6], "facing": 270.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Mined Tunnel (115914): \"Debris and broken mining equipment lie discarded in neat piles\": broken mining equipment. Undo: drop this line"},
