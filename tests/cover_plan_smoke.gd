@@ -2498,6 +2498,10 @@ func check_bushes() -> void:
 		var limits: Array = budgets[family] as Array
 		var made: Mesh = NatureMeshes.from_scene(scene, entry)
 		foliage_check(made, piece, entry, source_box, bool(entry.get("reduced", false)), limits)
+		if piece in ModelGrowth.GROWTH_STEMS or piece == ModelGrowth.GROWTH_BRAMBLE:
+			var prepared := NatureMeshes.making_entry(piece)
+			var material := prepared[FIELD.MATERIAL] as StandardMaterial3D
+			check(is_equal_approx(float(prepared[FIELD.SHARE]), PlantColours.share_of(material)), "%s prepares its own leaf tint for twig compensation" % piece)
 		if piece == "urgent_forest_edge_thicket_dark":
 			check(FIELD.is_field_source(path.get_file()), "the rounded dark thicket uses shared field foliage levels")
 			check(FIELD.leaf_colour(entry).get_luminance() < FIELD.LEAF_COLOUR.get_luminance(),

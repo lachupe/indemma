@@ -79,7 +79,7 @@ static func levels_in(basename: String, frame: AABB, entry: Dictionary, seed_nam
 	var material: StandardMaterial3D = entry[MATERIAL] as StandardMaterial3D if entry.has(MATERIAL) else material_of(entry)
 	var dry: bool = _dry(entry)
 	var leaf: Color = leaf_colour(entry)
-	var share: float = float(entry[SHARE]) if entry.has(SHARE) else bush_share()
+	var share: float = float(entry[SHARE]) if entry.has(SHARE) else bush_share(str(entry.get("path", "")))
 	var reduced: bool = bool(entry.get("reduced", false)) or bool(entry.get("light", false))
 	var cards: bool = material.has_meta(Palette.BUSH_CARDS)
 	var near: Array = []
@@ -133,8 +133,9 @@ static func levels_in(basename: String, frame: AABB, entry: Dictionary, seed_nam
 		far = sprays["far"]
 	return {"near": near, "mid": mid, "far": far, "material": material, "height": frame.size.y}
 
-static func bush_share() -> float:
-	return PlantColours.share_at(BUSH_MODEL)
+static func bush_share(path: String = "") -> float:
+	var file := path.get_file()
+	return PlantColours.share_at(path if file in CANE_FILES or file == THORN_WALL_FILE else BUSH_MODEL)
 
 static func is_field_source(basename: String) -> bool:
 	return basename == TUSSOCK_FILE or basename == LARGE_TUFT_FILE or uses_sprays(basename)
