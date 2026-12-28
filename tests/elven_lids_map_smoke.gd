@@ -266,6 +266,16 @@ func legend_thresholds(map: MapCatalogue) -> void:
 		check(not InsideOnly.shows(leaf, pair[0], pair[2]), "The back of the door is hidden from %s" % pair[2])
 		leaf.free()
 
+func wall_covering(catalogue: MapCatalogue, building: Dictionary) -> String:
+	var looks: Array = (building["rooms"] as Array).map(
+		func(room: Variant) -> String: return BakedRooms.word(catalogue, str(room), "wall_look"))
+	if looks.all(func(look: String) -> bool: return look in [BakedRooms.CANVAS, BakedRooms.LEATHER]):
+		return "cloth"
+	if looks.all(func(look: String) -> bool: return look == BakedRooms.LOGS) \
+			and str((building.get("roof", {}) as Dictionary).get("elven_roof", "")).is_empty():
+		return "thatch"
+	return ""
+
 func run() -> void:
 	var probe := MapRoof.new()
 	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
@@ -325,11 +335,14 @@ func run() -> void:
 		roof.build(building, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
 		if roof.anchor_id in ["8047", "8058", "105252"]:
 			check_seat(roof, building)
-		if roof.covering != "elven" and roof.covering != "turf":
+		var walled := wall_covering(laid.catalogue, building)
+		var slated: bool = roof.covering == "elven" and not walled.is_empty() and not roof.covered_cells.is_empty() \
+				and HouseKitRoofs.over(roof).is_empty()
+		if slated or roof.covering not in ["elven", "turf", walled]:
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
 		var stable := RoomKey.of(laid.catalogue, MapRoof.place_of(building, laid.catalogue), RoomKey.Purpose.PORTABLE)
-		if specific.has(stable) and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
+		if specific.has(stable) and roof.covering != walled and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
 			check_eq(roof.kit, specific[stable], "An unplanned roof keeps its room's own kit at " + stable)
 		if roof.elven_look in ["weathered_shingle", "slate"] and not roof.kit.is_empty():
 			old_lids += 1
