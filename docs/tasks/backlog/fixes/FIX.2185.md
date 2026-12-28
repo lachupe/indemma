@@ -10,12 +10,13 @@ verification: {"scenario": "Supported gallery faces, visible painted entrance ar
 topic_plan: "self"
 fast_check: "focused geometry regression"
 deep_check: "verify both approaches, stair and gallery from above"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-gallery-1228"
 worktree: "mume3d-rv-gallery-1228"
 stage_note: "Investigate NB5 walk/06-house.png slab and stair exposure from 8036. Preserve painted entry 8037, sightline and stairs. Fix confirmed issues."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-gallery-1228", "branch": "fix/rv-gallery-1228", "started": "2026-12-28T15:11:50Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "6cdf1e836c", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check two stair bays against the gallery approach after landing.", "source": "storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2185 — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-28
 
 Capture rooms: 8036, 8037, 8050. Evidence storage/topics/rivendell-final-1228/walk/06-house.png
+
+## Independent review 2026-12-28 · 6cdf1e836c · review_bays and review_bays_fresh
+
+- reviewer: review_bays and review_bays_fresh
+- model: Codex
+- day: 2026-12-28
+- sha: 6cdf1e836c
+- verdict: land
+- check: elven_lids_map_smoke
+- remaining: Check two stair bays against the gallery approach after landing.
+- source: storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
