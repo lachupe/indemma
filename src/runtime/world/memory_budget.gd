@@ -49,7 +49,7 @@ static func ceiling_bytes(from_env: String = "", lower_mb: Variant = 0) -> int:
 	return ceiling
 
 static func plan(physical: int, available: int, amount: Variant = "", ceiling: int = -1, held: int = 0,
-		own_swap: int = -1) -> Dictionary:
+		own_swap: int = -1, previous_pool: int = 0) -> Dictionary:
 	if ceiling < 0:
 		ceiling = ceiling_bytes()
 	if available < 0:
@@ -64,7 +64,11 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 		share = int(physical * (percent / 100.0))
 	var mark: int = low_water(physical)
 	var low: bool = available >= 0 and (available <= mark or (own_swap > mark and available < 2 * mark))
-	var half: int = maxi(0, available + maxi(held, 0) - mark) >> 1 if available >= 0 else -1
+	var pool: int = maxi(0, available + maxi(held, 0) - mark) if available >= 0 else -1
+	var half: int = pool >> 1
+	var loan: int = 0
+	if not low and own_swap <= mark and previous_pool > 0 and half > mark and held > 0:
+		loan = mini(mini(pool, previous_pool) >> 2, mini(held >> 1, half - mark))
 	var bytes: int = ceiling
 	var limit: String = BY_CEILING
 	if share < 0 and half < 0:
@@ -73,8 +77,8 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 	if share >= 0 and share < bytes:
 		bytes = share
 		limit = BY_SHARE
-	if half >= 0 and half < bytes:
-		bytes = half
+	if half >= 0 and half + loan < bytes:
+		bytes = half + loan
 		limit = BY_AVAILABLE
 	if low:
 		bytes = 0
@@ -82,7 +86,7 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 	@warning_ignore("integer_division")
 	var rooms: int = bytes / ROOM_BYTES
 	return {"bytes": bytes, "held": maxi(held, 0), "limit": limit, "share": share, "percent": percent,
-		"by_hand": not set_to.is_empty(), "ceiling": ceiling, "half": half, "low": low, "rooms": rooms,
+		"by_hand": not set_to.is_empty(), "ceiling": ceiling, "half": half, "pool": pool if not low and own_swap <= mark else 0, "loan": loan, "low": low, "rooms": rooms,
 		"own_swap": own_swap, "under": physical > 0 and physical < REQUIRED_BYTES}
 
 static func low_water(physical: int) -> int:
@@ -124,7 +128,7 @@ static func ceiling_set() -> Variant:
 			return argument.trim_prefix(CEILING_ARGUMENT)
 	return ProjectSettings.get_setting(CEILING_SETTING, 0)
 
-static func read(held_rooms: int = 0, environment: Dictionary = {}) -> Dictionary:
+static func read(held_rooms: int = 0, environment: Dictionary = {}, previous_pool: int = 0) -> Dictionary:
 	var physical: int = int(OS.get_memory_info().get("physical", -1))
 	var available: Dictionary = available_bytes()
 	var adapter: int = RenderingServer.get_video_adapter_type()
@@ -137,7 +141,7 @@ static func read(held_rooms: int = 0, environment: Dictionary = {}) -> Dictionar
 	var ceiling: int = ceiling_bytes(from_env, ceiling_set())
 	var free_ram: int = int(available["bytes"])
 	var facts: Dictionary = plan(physical, free_ram, amount_set(), ceiling, held,
-		(swapped << 20) if swapped >= 0 else -1)
+		(swapped << 20) if swapped >= 0 else -1, previous_pool)
 	facts.merge({"own": own, "physical": physical, "available": free_ram, "source": str(available["source"]),
 		"adapter": adapter, "shared": shares_memory(adapter), "entries": entries_for(int(facts["rooms"])),
 		"video_used": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))})
@@ -161,6 +165,9 @@ static func words(facts: Dictionary) -> String:
 		others.append(setting)
 	if half >= 0:
 		others.append("half of available plus held rooms above low water is %s GB" % gigabytes(half))
+		var loan: int = TypedRead.int_of(facts, "loan")
+		if loan > 0:
+			others.append("up to %s GB spare" % gigabytes(loan))
 	if capped != NO_CEILING:
 		others.append("ceiling %s GB" % gigabytes(capped))
 	var low_words: String = ""

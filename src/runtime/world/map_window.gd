@@ -228,6 +228,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	resting_pool.flush_resting()
 	reach_preload.restart()
 	if follow_memory:
+		_previous_pool = 0
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
 	refresh(first)
@@ -1117,6 +1118,7 @@ func take_down() -> void:
 	local_spaces.spaces_waiting.clear()
 
 var follow_memory: bool = true
+var _previous_pool: int = 0
 var _budget_wait: float = 0.0
 var _budget_told: int = -1
 var _free_fast: bool = false
@@ -1136,7 +1138,8 @@ func follow_budget() -> void:
 func follow_budget_now() -> void:
 	_budget_wait = MemoryBudget.REFRESH_SECONDS
 	var held_now: int = cache.rooms_held + cache.reserved_rooms
-	var facts: Dictionary = MemoryBudget.read(held_now)
+	var facts: Dictionary = MemoryBudget.read(held_now, {}, _previous_pool)
+	_previous_pool = TypedRead.int_of(facts, "pool")
 	var done: Dictionary = MemoryBudget.apply(cache, facts)
 	_free_fast = bool(done["low"])
 	reach_preload.note_memory(facts, done)

@@ -198,6 +198,9 @@ Every five seconds `MemoryBudget.read()` budgets half of available RAM plus the 
 of retained rooms after reserving the larger of 1.5 GiB and 5% of physical RAM. It adds back only
 retained rooms. Other allocations, including shared GPU memory, already affect available RAM.
 At or below that reserve the cache releases unpinned entries. Heavy swap near the reserve also triggers release.
+As rooms fill, they can borrow up to a further quarter of the smaller surplus seen over two
+samples. The loan is bounded by half the existing room estimate and leaves another reserve
+above low water. A large swap footprint suspends borrowing. Swap never adds to capacity.
 
 The RAM share defaults to half of physical RAM. Set it in `indemma/memory/cache_ram_mb` or with
 `--cache-ram=` in MiB or as a percentage. The smallest applicable limit wins, including

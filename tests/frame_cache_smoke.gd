@@ -393,6 +393,14 @@ func check_budget_by_machine() -> void:
 	for setting: String in ["", "100%", "65536"]:
 		check(int(MemoryBudget.plan(128 * gb, 100 * gb, setting)["bytes"]) == free_pool, "large room budget still protects the shared pool with setting %s" % setting)
 	var integrated_pool: int = (10 * gb - MemoryBudget.low_water(32 * gb)) >> 1
+	var before: Dictionary = MemoryBudget.plan(32 * gb, 10 * gb)
+	var prior: int = before["pool"]
+	var free_now: int = 10 * gb - integrated_pool
+	var lent: Dictionary = MemoryBudget.plan(32 * gb, free_now, "", -1, integrated_pool, 0, prior)
+	check(int(lent["bytes"]) == integrated_pool + (prior >> 2), "spare capacity across two samples allows about 6.3 GiB when the cache fills")
+	check(int(MemoryBudget.plan(32 * gb, free_now, "", -1, integrated_pool, 3 * gb, prior)["loan"]) == 0, "large swap blocks borrowing")
+	check(int(MemoryBudget.plan(32 * gb, free_now, "", gb, integrated_pool, 0, prior)["bytes"]) == gb, "borrowing respects an explicit ceiling")
+	check(int(MemoryBudget.plan(32 * gb, gb, "", -1, integrated_pool, 0, prior)["bytes"]) == 0, "pressure recalls the loan")
 	check(int(MemoryBudget.plan(32 * gb, 10 * gb)["bytes"]) == integrated_pool, "32 GiB with 10 GiB available holds half the surplus for other allocations")
 	check(int(MemoryBudget.plan(32 * gb, 8 * gb, "", -1, 2 * gb)["bytes"]) == integrated_pool, "the same pool with 2 GiB of rooms already held does not shrink as it fills")
 	var small: Dictionary = MemoryBudget.plan(16 * gb, 7 * gb)
