@@ -31,6 +31,7 @@ static func fixture(t, view: MapRoomView) -> void:
 	var top: AABB = table.transform * MapProps.extent_of(table)
 	var box: AABB = lamp.transform * MapProps.extent_of(lamp)
 	t.check(str(lamp.get_meta("on", "")) == "table", "The lantern is marked as standing on the table")
+	t.check(lamp.has_meta(HungOnRock.HOST) and lamp.get_meta(HungOnRock.HOST) == table, "The table carries its lantern where the rock moves it")
 	t.check(box.get_center().x >= top.position.x and box.get_center().x <= top.end.x and box.get_center().z >= top.position.z
 		and box.get_center().z <= top.end.z and absf(box.position.y - top.end.y) < 0.05,
 		"The lantern stands on the table's top: %s on %s" % [box, top])
