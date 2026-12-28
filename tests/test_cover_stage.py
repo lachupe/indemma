@@ -72,7 +72,8 @@ class OwnCover(unittest.TestCase):
         self.assertEqual((shrubs["stand"], shrubs["under"], shrubs["under_basis"]), ("deep", "patches", "hand"))
         bare = cs.growth_of(None, "FIELD", None, hand(bare=True))
         self.assertEqual((bare["stand"], bare["under"], bare["bare"]), ("none", "none", True))
-        for bad in ({}, {"trees": "lots"}, {"under": "high"}, {"bare": True, "trees": "open"},
+        self.assertTrue(hand(ground="heath", lush=True)["lush"])
+        for bad in ({"lush": True}, {"ground": "gravel", "lush": True}, {"ground": "heath", "lush": 1}, {}, {"trees": "lots"}, {"under": "high"}, {"bare": True, "trees": "open"},
                     {"bare": True, "request": ""}, {"under": "whole", "rid": "2"}, {"trees": "none", "rid": "99"}):
             with self.assertRaises(ValueError):
                 hand(**bad)
@@ -281,6 +282,17 @@ class Regional(unittest.TestCase):
                 owner[(x, y)] = rid
                 records[rid] = odd.get(rid, rec(kind))
         return owner, records
+
+    def test_lush_ground_overrides_a_weak_fill_but_stops_at_the_area_line(self):
+        owner = {(0, 0): "a", (1, 0): "b", (2, 0): "c"}
+        records = {"a": rec("tall_grass", basis="neighbours"), "b": rec("gravel"), "c": rec("gravel")}
+        meta = {r: {"area": "moor" if r != "c" else "quarry"} for r in records}
+        before = cs.regional(owner, records, (1, 3), meta)
+        records["a"]["lush"] = True
+        after = cs.regional(owner, records, (1, 3), meta)
+        self.assertEqual(before[0, 0][0][0], "gravel")
+        self.assertEqual(after[0, 0][0][0], "tall_grass")
+        self.assertEqual(before[2, 0], after[2, 0])
 
     def test_a_lone_room_lies_in_its_neighbours_region(self):
         owner, records = self.field_of("heath", **{"3,3": rec("sand")})

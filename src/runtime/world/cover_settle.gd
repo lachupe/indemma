@@ -788,9 +788,13 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		if b < roundi(heads * share + 0.49):
 			var colour: Color = PlantColours.calmed(head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
 			var r: float = float(spec.get("head_r", 0.05))
-			var up := Vector3.UP
-			_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
-				top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03, (out * 0.3 + up).normalized(), colour, colour)
+			if bool(spec.get("petals", false)):
+				_flower_head(buf, top + Vector3.UP * 0.02, r, colour, out, side)
+			else:
+				var up := Vector3.UP
+				_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
+					top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03,
+					(out * 0.3 + up).normalized(), colour, colour)
 	for l: int in range(roundi(int(spec.get("leaves", 0)) * share + 0.49)):
 		var angle: float = ValueHash.cell(l, variant, 68) * TAU
 		var at_l: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * spread * 0.4 * ValueHash.cell(l, variant, 69) + Vector3.UP * lerpf(0.4, 0.9, ValueHash.cell(l, variant, 70))
@@ -809,6 +813,17 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	arrays[Mesh.ARRAY_COLOR] = PackedColorArray(buf[2])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
 	return arrays
+
+static func _flower_head(buf: Array, centre: Vector3, radius: float, colour: Color, out: Vector3, side: Vector3) -> void:
+	var petal_up: Vector3 = Vector3.UP * 0.5 - out * 0.866
+	var normal: Vector3 = petal_up.cross(side).normalized()
+	for petal: int in range(5):
+		var angle: float = float(petal) * TAU / 5.0
+		var radial: Vector3 = side * cos(angle) + petal_up * sin(angle)
+		var tangent: Vector3 = side * -sin(angle) + petal_up * cos(angle)
+		var left: Vector3 = centre + radial * radius * 0.78 - tangent * radius * 0.52
+		var right: Vector3 = centre + radial * radius * 0.78 + tangent * radius * 0.52
+		_blade(buf, centre, right, left, normal, colour, colour)
 
 static func wheat_counts(spec: Dictionary, variant: int) -> Dictionary:
 	var raw_share: float = CoverPlan.VARIANTS[clampi(variant, 0, CoverPlan.VARIANTS.size() - 1)]
@@ -1011,7 +1026,7 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var tall: float = lerpf(low, 1.0, sqrt(ValueHash.cell(b, tall_count + salt, 63)))
 		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(b, tall_count + salt, 64))
 		var bend: float = lean * vary * tall
-		var bow: float = (ValueHash.cell(b, tall_count + salt, 65) - 0.5) * 0.18 * tall
+		var bow: float = (ValueHash.cell(b, tall_count + salt, 65) - 0.5) * 0.3 * tall
 		var paired: Array[Color] = _lush_colours(blade_colours, hue, dry, b, tall_count + salt, 66)
 		var shade: float = lerpf(0.78, 0.98, ValueHash.cell(b, tall_count + salt, 88))
 		var c_foot: Color = paired[0]
@@ -1039,7 +1054,7 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var tall: float = lerpf(under_low, under_high, ValueHash.cell(u, under + salt, 63))
 		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(u, under + salt, 64))
 		var bend: float = lean * 0.85 * vary * tall
-		var bow: float = (ValueHash.cell(u, under + salt, 65) - 0.5) * 0.2 * tall
+		var bow: float = (ValueHash.cell(u, under + salt, 65) - 0.5) * 0.32 * tall
 		var paired: Array[Color] = _lush_colours(blade_colours, hue, dry * 0.75, u, under + salt, 84)
 		var shade: float = lerpf(0.78, 0.98, ValueHash.cell(u, under + salt, 88))
 		var c_foot: Color = paired[0].lerp(paired[1], 0.14)

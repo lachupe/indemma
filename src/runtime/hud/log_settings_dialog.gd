@@ -137,8 +137,10 @@ func fill_switches(quick: bool) -> void:
 	check(quick, "always_times", "Always show times", console.always_times, func(on: bool) -> void: console.set_view_setting("always_times", on))
 	check(quick, "echo_in_log", "Your own commands in Log", console.echo_in_log, func(on: bool) -> void:
 		console.set_view_setting("echo_in_log", on))
-	check(quick, "auto", "Automatic commands in Log", console.auto_shown(), func(on: bool) -> void:
-		console.set_auto_shown("", on)
+	check(quick, "transcript_auto", "Automatic commands in Transcript", console.auto_filter.transcript_shown(), func(on: bool) -> void:
+		console.auto_filter.set_transcript_shown(on))
+	check(quick, "auto", "Automatic commands in Log", console.auto_filter.shown(), func(on: bool) -> void:
+		console.auto_filter.set_shown("", on)
 		if not quick:
 			refresh())
 
@@ -157,10 +159,10 @@ func fill_both() -> void:
 
 func fill_log() -> void:
 	section("Automatic commands by source")
-	var all_shown: bool = console.auto_shown()
+	var all_shown: bool = console.auto_filter.shown()
 	for source: String in AutoCommands.SOURCES:
-		var box: CheckBox = check(false, "auto:" + source, source.left(1).to_upper() + source.substr(1), console.auto_shown(source),
-			func(on: bool) -> void: console.set_auto_shown(source, on), 1)
+		var box: CheckBox = check(false, "auto:" + source, source.left(1).to_upper() + source.substr(1), console.auto_filter.shown(source),
+			func(on: bool) -> void: console.auto_filter.set_shown(source, on), 1)
 		box.disabled = not all_shown
 		SettingsWindow.row_of(box).set_enabled(all_shown)
 

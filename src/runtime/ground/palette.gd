@@ -97,6 +97,7 @@ const DETAIL_PAVING: int = 5
 const DETAIL_PLASTER: int = 6
 const DETAIL_TIMBER: int = 7
 const DETAIL_MASONRY: int = 8
+const DETAIL_ASHLAR: int = 9
 ## The Nature Kit's flat materials that are stone, and the packs whose colour map is stone, which
 ## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
 const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
@@ -415,24 +416,28 @@ const CROWN_ROUNDNESS: float = 0.55
 ## woodBark, woodBarkDark, woodBirch; a model's trunk or log).
 const NOT_LEAVES: Array[String] = ["wood", "bark", "trunk", "log", "stem", "branch", "_defaultmat"]
 
-## Whether surface `surface` of `mesh` holds leaves rather than wood (NOT_LEAVES, by its material's name; an unnamed one is
-## taken as leaves: a bush or a clump of leaves is one surface).
+## Whether surface `surface` of `mesh` holds leaves rather than wood: wood by its material's name (NOT_LEAVES), or because the
+## colour table lists its model as wood (PlantColours.wood(): a dead tree is one surface under any name). An unnamed one is
+## otherwise taken as leaves: a bush or a clump of leaves is one surface.
 static func is_leaves(mesh: Mesh, surface: int) -> bool:
 	var own: Material = mesh.surface_get_material(surface) if mesh != null and surface < mesh.get_surface_count() else null
 	var name: String = own.resource_name.to_lower() if own != null else ""
 	for word: String in NOT_LEAVES:
 		if word in name:
 			return false
-	return true
+	return not PlantColours.wood(own as StandardMaterial3D)
 
 ## `material` as the leaves of surface `surface` of `mesh` (FEAT.382 A): a leaves' or crowns' twin (canopy(), foliage()) whose
 ## normals lean out from the middle of that surface's bounds, so the crown lights as one rounded mass, and whose leaves let a
-## little sun through (palette_canopy.gdshader's backlight). Wood (is_leaves()) and any other material come back as they are.
+## little sun through (palette_canopy.gdshader's backlight). Wood (is_leaves()) keeps its own normals and takes the cone at
+## a prop's width; any other material comes back as it is.
 ## One per material and crown middle, shared, so the trees of a kind still batch.
 static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 	var twin := material as ShaderMaterial
-	if twin == null or twin.shader != CANOPY_SHADER or mesh == null or not is_leaves(mesh, surface):
+	if twin == null or twin.shader != CANOPY_SHADER or mesh == null:
 		return material
+	if not is_leaves(mesh, surface):
+		return _woody(twin)
 	var box: AABB = GpuReadback.surface_box(mesh, surface)
 	var middle: Vector3 = box.get_center()
 	# Kept on the twin it copies, by the crown's middle.
@@ -449,6 +454,15 @@ static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 		# lowest quarter.
 		copy.set_shader_parameter("crown_floor", Vector2(middle.y, box.position.y + box.size.y * 0.25))
 	twin.set_meta(key, copy)
+	return copy
+
+static func _woody(leaves: ShaderMaterial) -> ShaderMaterial:
+	var key: String = "%d|wood" % leaves.get_instance_id()
+	if _canopies.has(key):
+		return _canopies[key]
+	var copy := leaves.duplicate() as ShaderMaterial
+	copy.set_shader_parameter("cone_share", SightCone.Props.RADIUS / SightCone.RADIUS)
+	_canopies[key] = copy
 	return copy
 
 static func both(material: ShaderMaterial) -> ShaderMaterial:

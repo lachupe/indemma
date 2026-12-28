@@ -905,6 +905,24 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.941 and MAPEDIT.91 (Animal Pen 8343): \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides\": a fence with its gate on the north side, where the bake laid 13 thickets and the two gate posts. Undo: drop this line"
+  },
+  "orkish-outpost-logs": {
+   "kind": "fence",
+   "sides": [
+    "112256 east"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.660, Orkish Outpost 112256: the palisade is built from pikes and sharpened stakes. A wooden gate reinforced with metal bands opens to the east. Keep its opening and stand the scorched logs beside it.",
+   "model": "orc_palisade_run"
+  },
+  "hidden-orkish-outpost-logs": {
+   "kind": "fence",
+   "sides": [
+    "114113 south"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.660, Hidden Orkish Outpost 114113: thick sharp logs tied with vines form the southern palisade. Keep the latched wooden gate and stand the scorched logs beside it.",
+   "model": "orc_palisade_run"
   }
  }
 }

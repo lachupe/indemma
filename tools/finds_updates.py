@@ -2,13 +2,17 @@
 """Play updates (FEAT.417): review them against the repo's data and apply the taken ones. Used through tools/finds.py
 (`updates`, `apply-updates`); the contract is in docs/tasks/backlog/features/FEAT.417.md.
 
-An `update` record carries payload {store: items|exits|mobs, key, entry}: the entry (or the parts the client owns) of one
+An `update` record carries payload {store: items|exits|mobs|rooms, key, entry}: the entry (or the parts the client owns) of one
 key in the section of the file that owns the store. `pull` stores them in keep/finds/remote/records/<date>.jsonl like every
 find; here they are read back, never from the Worker. Newest per (store, key, install) counts; a record with a later
 `taken` or `dropped` line in the log is decided.
 
 Apply = deep merge of `entry` into the file's entry at `key` (dictionaries merged, leaves and lists replaced; a new key is
 added in sorted place). The files keep their layout: one space indent, keys in file order, UTF-8, a final newline.
+
+The store `rooms` (FEAT.867) is the map seed, data/map: an entry holds the name, description, area or terrain MUME gives
+now, and is written into the seed's room of that key. A room the seed lacks is only shown (its exits name the neighbours);
+it has no place on the map, so it is never written here.
 """
 from __future__ import annotations
 
@@ -25,9 +29,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 import finds  # noqa: E402
 
+from bake.shared import map_seed  # noqa: E402
+
 TEMPLATE = ROOT / "tools/finds/updates.html"
 STORES = {"items": ("data/items/items.json", "items"), "exits": ("data/world/exits.json", "exits"),
-          "mobs": ("data/mobs/mobs.json", "mobs")}
+          "mobs": ("data/mobs/mobs.json", "mobs"), "rooms": ("data/map", "")}
+ROOM_FIELDS = ("name", "description", "area", "terrain")
 DECIDED = ("taken", "dropped")
 MISSING = object()
 
@@ -111,7 +118,61 @@ def field_diff(current, entry, prefix: str = "") -> list[dict]:
     return rows
 
 
+def room_table(seed) -> dict:
+    return {room.key: {tag: room.first(tag) for tag in ROOM_FIELDS if room.first(tag) is not None} for room in seed.rooms}
+
+
+def room_text(current, entry: dict) -> dict:
+    """`entry` as the seed writes it: only its texts, a description ending with the line break the seed keeps, and a text
+    that differs from the seed's only in white space as the seed has it."""
+    have = current if isinstance(current, dict) else {}
+    out = {}
+    for tag in ROOM_FIELDS:
+        if not isinstance(entry.get(tag), str) or not entry[tag].strip():
+            continue
+        text = entry[tag].strip() + "\n" if tag == "description" else " ".join(entry[tag].split())
+        out[tag] = have[tag] if " ".join(have.get(tag, "").split()) == " ".join(text.split()) else text
+    if current is MISSING and isinstance(entry.get("exits"), dict):
+        out["exits"] = entry["exits"]
+    return out
+
+
+def room_place(items: list, tag: str) -> int:
+    """Where a room without a line `tag` gets it: MMapper's order (docs/current/map-seed.md)."""
+    after = {"name": ("id",), "area": ("id", "name", "fingerprint")}.get(tag)
+    if after:
+        return max((at + 1 for at, (have, _) in enumerate(items) if have in after), default=0)
+    before = ("coord", "mobflag", "loadflag", "exit", "description", "contents", "note") if tag == "terrain" else ("contents", "note")
+    return next((at for at, (have, _) in enumerate(items) if have in before), len(items))
+
+
+def apply_rooms(results: list[dict], root: Path, write: bool) -> tuple[list[str], list[dict]]:
+    """(lines saying what changes, the results the seed can hold)."""
+    folder = root / STORES["rooms"][0]
+    seed = map_seed.read(folder)
+    by_key, lines, held = {room.key: room for room in seed.rooms}, [], []
+    for result in results:
+        room = by_key.get(result["key"])
+        if room is None:
+            lines.append(f"rooms {result['key']}: NOT WRITTEN, the map has no such room; draw it on the map first")
+            continue
+        held.append(result)
+        current = {tag: room.first(tag) for tag in ROOM_FIELDS if room.first(tag) is not None}
+        changed = {tag: text for tag, text in room_text(current, result["entry"]).items() if current.get(tag) != text}
+        if not changed:
+            continue
+        room.items = [(tag, changed.pop(tag)) if tag in changed else (tag, value) for tag, value in room.items]
+        for tag, text in changed.items():
+            room.items.insert(room_place(room.items, tag), (tag, text))
+        lines.append(f"rooms {result['key']}: changed " + ", ".join(tag for tag in ROOM_FIELDS if room.first(tag) != current.get(tag)))
+    if write and lines:
+        map_seed.write(folder, seed)
+    return lines, held
+
+
 def load_section(root: Path, store: str) -> dict:
+    if store == "rooms":
+        return room_table(map_seed.read(root / STORES[store][0]))
     name, section = STORES[store]
     return json.loads((root / name).read_text())[section]
 
@@ -127,11 +188,12 @@ def build_rows(records: list[dict], root: Path, store: str | None = None) -> tup
             continue
         section = sections.setdefault(payload["store"], load_section(root, payload["store"]))
         current = section.get(payload["key"], MISSING)
-        diff = field_diff(None if current is MISSING else current, payload["entry"])
-        if current is not MISSING and (deep_merge(current, payload["entry"]) == current or only_volatile(diff)):
+        entry = room_text(current, payload["entry"]) if payload["store"] == "rooms" else payload["entry"]
+        diff = field_diff(None if current is MISSING else current, entry)
+        if current is not MISSING and (deep_merge(current, entry) == current or only_volatile(diff)):
             same.append(record["id"])
             continue
-        rows.append({"id": record["id"], "store": payload["store"], "key": payload["key"], "entry": payload["entry"],
+        rows.append({"id": record["id"], "store": payload["store"], "key": payload["key"], "entry": entry,
                      "state": "new key" if current is MISSING else "changed",
                      "diff": diff,
                      "install": record.get("install_id", "")[:8], "client_version": record.get("client_version", ""),
@@ -224,7 +286,10 @@ def apply_decisions(decisions: dict, root: Path, write: bool) -> tuple[list[str]
     """(lines saying what changes, the taken results). With write, the files are rewritten (only if something changed)."""
     taken = [r for r in decisions.get("results", []) if r.get("verdict") == "take"]
     taken.sort(key=lambda r: r["id"])
-    lines, files = [], {}
+    rooms = [r for r in taken if r["store"] == "rooms"]
+    lines, held = apply_rooms(rooms, root, write) if rooms else ([], [])
+    taken = [r for r in taken if r["store"] != "rooms"]
+    files = {}
     for result in taken:
         store, key = result["store"], result["key"]
         if store not in STORES or not isinstance(result.get("entry"), dict) or not key:
@@ -246,7 +311,7 @@ def apply_decisions(decisions: dict, root: Path, write: bool) -> tuple[list[str]
             path = root / name
             if dump(data) != path.read_text():
                 path.write_text(dump(data))
-    return lines, taken
+    return lines, taken + held
 
 
 def on_fresh_branch(root: Path) -> str:

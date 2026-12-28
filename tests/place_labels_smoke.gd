@@ -221,11 +221,9 @@ func culling_checks() -> void:
 func way(map: MapCatalogue, from: String, direction: String, to: String) -> void:
 	map.room_table.set_exit(from, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [to]})
 
-## The entrance arrows: the main way into a space with a cave, door, gate or town icon, not a house's; none into a place the
-## game does not reveal; drawn only once both its rooms are discovered and the way in is known.
 func entrance_checks() -> void:
 	var map := MapCatalogue.new()
-	for id: String in ["1", "2", "3", "10", "20", "30"]:
+	for id: String in ["1", "2", "3", "4", "5", "10", "20", "30", "40"]:
 		add_room(map, id, Vector3i(int(id), 0, 0))
 	way(map, "1", "east", "10")
 	way(map, "10", "west", "1")
@@ -233,18 +231,25 @@ func entrance_checks() -> void:
 	way(map, "20", "south", "2")
 	way(map, "3", "south", "30")
 	way(map, "30", "north", "3")
+	way(map, "4", "north", "5")
+	way(map, "5", "south", "4")
+	way(map, "40", "south", "4")
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave": {"name": "A Cave", "rooms": ["10"], "front": "1 east"},
 		"house": {"name": "A House", "rooms": ["20"], "front": "2 north"},
 		"lost": {"name": "Lost", "rooms": ["30"], "front": "3 south"},
+		"valley": {"name": "Valley", "rooms": ["40"], "front": "4 north", "into": "40"},
 	}))
 	map.layout.space(&"cave")["icon"] = "cave"
 	map.layout.space(&"house")["icon"] = "house"
 	map.layout.space(&"lost")["icon"] = "gate"
 	map.layout.space(&"lost")["found"] = {"rule": "special", "family": "special"}
+	map.layout.space(&"valley")["icon"] = "town"
+	check(map.layout.front_way(&"valley").get("to") == "40" and map.layout.front_portal(&"valley").is_empty()
+		and map.room_table.leads("4", "north") == ["5"], "north stays outside the valley even though its front faces the moors")
 	var found: Array[Dictionary] = PlaceLabels.entrances(map)
 	var said: Array = found.map(func(e: Dictionary) -> String: return "%s %s %s" % [e["room"], e["dir"], e["to"]])
-	check(said == ["1 east 10"], "a cave's way in has an arrow, a house's and a hidden place's none: %s" % str(said))
+	check(said == ["1 east 10"], "only the cave has an arrow, excluding the house, hidden place and outbound valley front: %s" % str(said))
 	var known: Callable = func(_id: StringName) -> bool: return true
 	if not found.is_empty():
 		check(PlaceLabels.entrance_shown(found[0], func(_room: String) -> bool: return true, known), "shown with both rooms discovered")

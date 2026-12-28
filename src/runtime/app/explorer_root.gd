@@ -57,13 +57,29 @@ static func add_features(explorer: MapExplorer) -> void:
 			explorer.profiles.set_field_now(chosen, field, value)
 		else:
 			ProfileStore.put_field(chosen, field, value)
-	explorer.add_feature(live_capture)
 	var share := FindsShare.new()
+	live_capture.allowed = false
+	live_capture.ask_consent = share.open_program
+	explorer.collector.allowed = false
+	explorer.collector.ask_consent = share.open_program
+	share.consent_changed.connect(live_capture.set_allowed)
+	share.consent_changed.connect(explorer.collector.set_allowed)
+	explorer.session_controller.changed_rooms.allowed = false
+	share.consent_changed.connect(explorer.session_controller.changed_rooms.set_allowed)
+	explorer.add_feature(live_capture)
 	explorer.session_controller.mapedit_requests.send = share.queue_request
 	explorer.session_controller.mapedit_requests.errors = explorer.error_ring
 	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
+	share.listen_store("rooms", explorer.session_controller.changed_rooms.learned, func() -> String: return explorer.session_controller.changed_rooms.base_version)
+	var exchange := LookExchange.new()
+	exchange.share = share
+	exchange.looks = explorer.occupants.looks
+	exchange.own_look = explorer.session_controller.own_look
+	share.exchange = exchange
+	share.consent_changed.connect(exchange.consent)
+	share.add_child(exchange)
 	explorer.add_feature(share)
 	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
 	explorer.guide.answer_question = share.answer_offer

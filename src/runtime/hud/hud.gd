@@ -315,9 +315,7 @@ func _ready() -> void:
 	var hint_of: Callable = func(command: String) -> String: return menu.bindings.hint(command) if menu.bindings != null else ""
 	system.bind(menu.registry, hint_of)
 	toolbox.bind(menu.registry, hint_of)
-	group.group_button.bind(menu.registry, hint_of)
 	system.refreshed.connect(toolbox.refresh)
-	system.refreshed.connect(group.group_button.refresh)
 	menu.registry.developer_changed.connect(func(on: bool) -> void:
 		if console != null:
 			console.side_status.visible = on)
@@ -398,6 +396,9 @@ func _ready() -> void:
 	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
 	add_overlay(info.details_host)
+	laid_out.connect(func() -> void:
+		if info.details.visible:
+			info.details.place_beside(info.get_global_rect()))
 	add_overlay(HoverCard.new())
 
 func build_pregame_bar() -> void:
@@ -659,6 +660,9 @@ func strip_reserve() -> float:
 
 func right_edge(size: Vector2) -> float:
 	return size.x - EDGE_PAD - strip_reserve()
+
+func window_right() -> float:
+	return right_edge(screen) if strip_reserve() > 0.0 else screen.x
 
 func refresh_console() -> void:
 	if console == null:
@@ -1011,7 +1015,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
-	var group_left: float = awareness_right + REGION_GAP + GroupButton.ROOM
+	var group_left: float = awareness_right + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_strip.get_rect().end.y + EDGE_PAD
 	var band_bottom: float = bars_top - margin
@@ -1019,10 +1023,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		var lowered: float = below_line(group_top) - group_top
 		group_top += lowered
 		band_bottom = minf(maxf(map_corner.end.y, frame.get_rect().end.y) + lowered, band_bottom)
-	var top_row: Rect2 = top_strip.get_rect()
-	var row_free: bool = group.view.across() and WindowPlace.top_band() <= 0.0 and top_row.size.y >= SystemButtons.SIDE \
-		and minf(top_row.position.x, transcript_chip.position.x if transcript_chip.visible else INF) >= group_left
-	group.place(Vector2(group_left, group_top), group_width, band_bottom, top_row.position.y if row_free else group_top)
+	group.place(Vector2(group_left, group_top), group_width, band_bottom)
 	group.visible = frame.visible and group_shown
 
 	var side_top: float = under_map() + margin
@@ -1239,7 +1240,7 @@ func group_rect() -> Rect2:
 	return union
 
 func group_band() -> Rect2:
-	return group_rect() if group.at_home() and not group.button_in_top_row() else Rect2()
+	return group_rect() if group.at_home() else Rect2()
 
 func window_area(_wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return sheet_region(Vector2(screen.x - strip_reserve(), window_floor()), window_left(), window_top(over_roster))

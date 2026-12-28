@@ -400,6 +400,10 @@ static func add_beams(holder: Node3D, label: String, beams: Array[Transform3D], 
 	course.set_meta("opaque_material", material)
 	holder.add_child(course)
 
+static func append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
+	_append_box(tool, size, xform)
+
+
 static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
 	var hx: float = size.x * 0.5
 	var hy: float = size.y * 0.5
@@ -482,6 +486,10 @@ static func _emit_uv_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 	tool.set_normal(n)
 	tool.set_uv(Vector2(1.0, 0.0))
 	tool.add_vertex(c)
+
+
+static func emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+	_emit_quad(tool, a, b, c, d, n)
 
 
 static func _emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
@@ -799,7 +807,8 @@ class Panes:
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()

@@ -43,6 +43,10 @@ const ELVEN_LOOKS: Dictionary = {
 }
 const PAVILION_LOOK: String = "dark_wood"
 
+const CLOTH_COVERING: String = "cloth"
+const CLOTH_LOOKS: Array[String] = [BakedRooms.CANVAS, BakedRooms.LEATHER]
+const CLOTH_RISE: float = 2.7
+
 const ELVEN_LOOKS_PATH: String = "res://data/house_kit/elven_looks.json"
 
 const COURSED_KIT: Dictionary = {
@@ -69,7 +73,7 @@ const LID_KITS: Dictionary = {
 		"own_colour": true, "saturation": 0.7,
 		"span": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"end": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
-		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73},
+		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73, "eave_y": 0.093},
 	},
 }
 const KIT_SHADE: float = 0.2
@@ -99,6 +103,7 @@ func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
+var cloth_look: String = ""
 var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
@@ -137,6 +142,9 @@ var _anchor_cell := Vector3i.ZERO
 func read(cluster: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
 	drawn_with = SidePieces.taken_off_with(map_catalogue, rooms)
+	for room: String in TypedRead.arr(cluster, "cutaway_rooms"):
+		if not drawn_with.has(room):
+			drawn_with.append(room)
 	roof_facts = cluster.get("roof", {})
 	cells.assign(cluster["cells"])
 	name = "Roof_" + str(cluster["anchor"])
@@ -210,16 +218,26 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	elif HouseKitCrown.build(self, anchor_id):
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
-	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
-		if covering == "elven":
-			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
-		elif covering == "stone":
-			build_stone_roof(covered, present, eaves, anchor, look)
-		else:
-			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
-		add_domes(covered, anchor, look)
+	else:
+		cover_from_walls()
+		if covering == CLOTH_COVERING:
+			build_cloth_roof(covered, present, anchor, ridge_x, look)
+		elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
+			if covering == "elven":
+				build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
+			elif covering == "stone":
+				build_stone_roof(covered, present, eaves, anchor, look)
+			else:
+				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
+			add_domes(covered, anchor, look)
+	darken_secret_front(covered, catalogue)
 	refresh_extent()
 	draft = null
+
+func darken_secret_front(covered: Array[Vector3i], catalogue: MapCatalogue) -> void:
+	var front: Array = BuildingIndex.front_of(roof_facts, covered)
+	if not front.is_empty():
+		SecretDark.hang(self, catalogue, str(front[2]), Grid.SIDES[(TypedRead.int_val(front[1]) + 2) % 4])
 
 func lid_kit() -> String:
 	if covering == "elven":
@@ -707,6 +725,9 @@ func seat_on_plan(building: RoomBuild) -> void:
 		var relief := building.layout.ground.relief(room)
 		var heights := PackedFloat32Array()
 		for side: int in facts.size():
+			if TypedRead.flag(facts[side], "railing"):
+				heights.append(0.0)
+				continue
 			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
 			var post: float = maxf(TypedRead.num(facts[side], "top") - building.own_top_by_bake(room, side), 0.0) if not facts[side].has("storey_top") else 0.0
 			heights.append((top - post) / own_tall if RoomFaces.full_wall(facts[side], true) else 0.0)
@@ -924,12 +945,13 @@ static func slate_tone(look_name: String) -> Color:
 
 static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 	var piece: String = str(entry["piece"])
-	var frame: Dictionary = {"fix": Transform3D.IDENTITY,
-		"size": Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))}
+	var shape := Basis.IDENTITY
+	var size := Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))
+	var foot := Vector3.ZERO
 	var lean: float = float(entry.get("lean", 0.0))
 	if str(entry.get("ridge", "x")) != "x" or lean != 0.0:
 		var turn := Basis(Vector3.UP, PI / 2.0) if str(entry.get("ridge", "x")) == "z" else Basis.IDENTITY
-		var shape := Basis(Vector3(1.0, -lean, 0.0), Vector3.UP, Vector3.BACK) * turn
+		shape = Basis(Vector3(1.0, -lean, 0.0), Vector3.UP, Vector3.BACK) * turn
 		var low := Vector3(INF, INF, INF)
 		var high := -low
 		for surface: int in range(mesh.get_surface_count()):
@@ -937,8 +959,10 @@ static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 				var at: Vector3 = shape * vertex
 				low = low.min(at)
 				high = high.max(at)
-		frame = {"fix": Transform3D(shape, -Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)), "size": high - low}
-	return frame
+		size = high - low
+		foot = Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
+	var bearing_plane := foot + Vector3.UP * TypedRead.num(entry, "eave_y")
+	return {"fix": Transform3D(shape, -bearing_plane), "size": size}
 
 func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -971,6 +995,27 @@ func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapO
 			break
 	var span: Vector2 = COVERINGS[covering]["rise"]
 	rise = snappedf(rng.randf_range(span.x, span.y), 0.05)
+
+func cover_from_walls() -> void:
+	if map_catalogue == null or covering == "stone" or rooms.is_empty():
+		return
+	var looks: Array[String] = []
+	for room: String in rooms:
+		looks.append(BakedRooms.word(map_catalogue, room, "wall_look") if map_catalogue.room_table.has(room) else "")
+	if looks.all(func(word: String) -> bool: return word in CLOTH_LOOKS):
+		covering = CLOTH_COVERING
+		cloth_look = looks[maxi(rooms.find(anchor_id), 0)]
+		rise = CLOTH_RISE
+	elif covering == "elven" and str(roof_facts.get("elven_roof", "")).is_empty() \
+			and looks.all(func(word: String) -> bool: return word == BakedRooms.LOGS):
+		covering = "thatch"
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("roof:" + anchor_id).hash()
+		var span: Vector2 = COVERINGS[covering]["rise"]
+		rise = snappedf(rng.randf_range(span.x, span.y), 0.05)
+	else:
+		return
+	elven_look = ""
 
 func covering_material(look: Dictionary, source: StandardMaterial3D) -> ShaderMaterial:
 	var kind: Dictionary = covering_kind()
@@ -1369,6 +1414,28 @@ func build_plain_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		add_surface(gables, Palette.both(Palette.shade(null, look.get("gable", Color(0.58, 0.53, 0.45)) as Color, 1.0, 0.0,
 			Palette.DETAIL_NONE)), "Gables")
 	add_chimney(cells, anchor, ridge_x, eaves)
+
+func build_cloth_roof(cells: Array, present: Dictionary[Vector3i, bool], anchor: Vector3i, ridge_x: bool,
+		look: Dictionary) -> void:
+	var slopes := SurfaceTool.new()
+	var gables := SurfaceTool.new()
+	for surface: SurfaceTool in [slopes, gables]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var along_step := Vector3i(1, 0, 0) if ridge_x else Vector3i(0, 1, 0)
+	var any_gable: bool = false
+	for cell: Vector3i in cells:
+		var ends: Array[float] = []
+		for end: float in [-1.0, 1.0]:
+			if not present.has(cell + along_step * int(end)):
+				ends.append(end)
+		any_gable = any_gable or not ends.is_empty()
+		WallPieces.build_cloth_lid(slopes, gables, cloth_look, offset(cell - anchor) + Vector3.UP * base, cell, ridge_x,
+			rise, ends)
+	var cloth: ShaderMaterial = Palette.both(WallPieces.material(cloth_look,
+		look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", 1.0))))
+	add_surface(slopes, cloth, "Slopes")
+	if any_gable:
+		add_surface(gables, cloth, "Gables")
 
 const DOME_SHARE: float = 0.8
 const DOME_RISE: float = 0.55

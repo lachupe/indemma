@@ -6,6 +6,7 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
+const TREE_SHELVES: StringName = &"tree_shelves"
 const GROUND_COVER: float = 0.4
 const GROUND_COVER_KINDS: Array[String] = ["grass", "grass_large", "reed", "stones", "scree", "slab_grass"]
 const ACCENT_INSET: float = 0.45
@@ -281,6 +282,10 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 		var point := Vector3(circle.x, 0.0, circle.y)
 		if not fits_floor(point, circle.z) or CaveRoomField.in_rock(room, point, circle.z):
 			return false
+		if spec.has(TREE_SHELVES):
+			for shelf: Rect2 in spec[TREE_SHELVES]:
+				if shelf.grow(circle.z).has_point(Vector2(point.x, point.z)):
+					return false
 		if off_stand and Vector2(point.x - area.stand.x, point.z - area.stand.z).length() < circle.z + NamedTrees.STAND_CLEAR:
 			return false
 		if not clear_lane(area, point, circle.z, lane_ok):
@@ -385,8 +390,18 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
 			continue
-		if place == "wall" and not clear_of_opening(room, sides, candidate, radius):
-			continue
+		if place == "wall":
+			var wall := int(candidate.get("side", -1))
+			if wall >= 0 and room != null and wall < room.normals.size():
+				var normal := room.normals[wall]
+				var tangent := Vector3(-normal.z, 0.0, normal.x)
+				var at: Vector3 = candidate["position"]
+				var along := at.dot(tangent)
+				var shifted := beside_pier(room, wall, along, radius)
+				if shifted != along:
+					candidate = candidate.merged({"position": at + tangent * (shifted - along)}, true)
+			if not clear_of_opening(room, sides, candidate, radius):
+				continue
 		if not deck.is_empty() and over_air(room, deck, candidate, radius, place):
 			continue
 		if place == "wall" and way_through(room, int(candidate.get("side", -1))):
@@ -488,12 +503,27 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 		return true
 	var normal: Vector3 = room.normals[side] if room != null and side < room.normals.size() else Vector3.ZERO
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var along := (slot["position"] as Vector3).dot(tangent)
+	if beside_pier(room, side, along, radius) != along:
+		return false
 	var facts := RoomBuild.side(room, side)
 	if TypedRead.flag(facts, "walled") and not TypedRead.flag(facts, "outside_model") and not TypedRead.arr(facts, "stretches").is_empty():
-		var along := (slot["position"] as Vector3).dot(tangent)
 		return RoomBuild.wall_run(facts, along - radius, along + radius)
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
 	return beside_opening(sides, slot, normal, radius, WIDE_OPENING_HALF if wide else OPENING_HALF)
+
+static func beside_pier(room: MapRoomView, side: int, offset: float, radius: float) -> float:
+	if room == null or side < 0 or side >= room.built_facts.wall_parts.size():
+		return offset
+	for part: Dictionary in room.built_facts.wall_parts[side]:
+		if part.get("kind") != "pier":
+			continue
+		var lo := float(part["from"])
+		var hi := float(part["to"])
+		if offset + radius > lo and offset - radius < hi:
+			var gap := maxf(radius, 0.75) + 0.2
+			return lo - gap if lo > 0 else hi + gap
+	return offset
 
 static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 	var side: int = 0

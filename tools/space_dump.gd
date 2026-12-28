@@ -105,8 +105,8 @@ func _initialize() -> void:
 				if target == id or layout.space_of(target) != space:
 					continue
 				var jump: bool = plain and ExitLines.jump(layout, id, direction, target)
-				var way: Dictionary = {"to": SpaceRead.key_of(layout, target), "jump": jump, "stub": jump and FarWays.leaves_storey(layout, id, target),
-					"line": jump and not FarWays.leaves_storey(layout, id, target)}
+				var stub: bool = jump and FarWays.leaves_storey(layout, id, direction, target)
+				var way: Dictionary = {"to": SpaceRead.key_of(layout, target), "jump": jump, "stub": stub, "line": jump and not stub}
 				if direction in MapLayout.VERTICAL:
 					way["stacked"] = WayRules.stacked(layout, id, target, direction)
 				else:

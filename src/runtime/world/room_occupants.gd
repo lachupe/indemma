@@ -174,6 +174,7 @@ var catalogue: CreatureCatalogue = CreatureCatalogue.load_default()
 ## The built bodies of figures gone, kept for the next of their model, and the models made ready ahead (RigPool).
 var rigs := RigPool.new()
 var races := PlayerRaces.new()
+var looks := PlayerLooks.new()
 ## The models of the zones the body is in or near, made ready ahead, and each figure drawn filed under its zone
 ## (ZonePreload). It does nothing until the game opens it (MapExplorer: zones.open()).
 var zones := ZonePreload.new()
@@ -183,7 +184,11 @@ func _init() -> void:
 	zones.rigs = rigs
 	races.catalogue = catalogue
 	add_child(races)
+	looks.races = races
+	add_child(looks)
 	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
+	looks.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
+	looks.shared_changed.connect(func(names: Dictionary) -> void: RoomOccupantsBodies.refresh_looks(self, names))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:
@@ -1147,10 +1152,6 @@ const BODY_SHARE: float = 0.22
 func view_of(id: int) -> EntityView:
 	return views.get(id)
 
-## A click at `screen`: the character there (figure_at()), or -1, said to have been clicked (figure_clicked),
-## which for one of the player's own is a click on its frame (GroupFrames.click_figure()). The explorer's click
-## does not come through here: InputController asks figure_at() and says the click itself (select_figure(), which
-## the room card's rows call too, and which makes the figure the fight's target and opens its card).
 func pick(screen: Vector2, camera: Camera3D, reach: float = 42.0) -> int:
 	var id: int = figure_at(screen, camera, reach)
 	if id >= 0:

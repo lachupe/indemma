@@ -7,6 +7,7 @@
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 #ifdef PALETTE_LEAF_CARDS
 uniform float alpha_cut = 0.5;
+uniform float veil = 0.0;
 uniform float cut_y = 1.0e6;
 uniform bool from_above = false;
 #else
@@ -14,6 +15,7 @@ uniform bool from_above = true;
 #endif
 uniform vec3 through = vec3(0.0);
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
+uniform float cone_share = 1.0;
 
 global uniform float canopy_open;
 global uniform float water_light;
@@ -53,13 +55,13 @@ void fragment() {
 	float opening_pixel = pixel_width(opening);
 	float lens_pixel = pixel_width(lens);
 #ifdef PALETTE_LEAF_CARDS
-	if (world.y > cut_y) {
+	if (world.y > cut_y || leaves_out(veil, lens, lens_pixel)) {
 		discard;
 	}
 #endif
 	if (in_storey_room(world)
 			|| leaves_out(open_amount(world), opening, opening_pixel)
-			|| leaves_out(max(sight_amount(world), foliage_amount(world) * (1.0 - in_the_way)), lens, lens_pixel)) {
+			|| leaves_out(max(sight_amount(world), foliage_share_amount(world, cone_share) * (1.0 - in_the_way)), lens, lens_pixel)) {
 		discard;
 	}
 #ifdef PALETTE_BUSH_CARDS

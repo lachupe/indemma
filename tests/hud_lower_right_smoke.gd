@@ -22,6 +22,14 @@ func affect(told: AffectsFeed, what: String, phase: String) -> void:
 		"refresh": told.refresh(what)
 		"down": told.down(what)
 
+func under_pointer(point: Vector2) -> Control:
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_final_transform() * point
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	await settle(2)
+	return root.gui_get_hovered_control()
+
 func words(notices: EffectNotices) -> Array:
 	return notices.lines.map(func(line: Dictionary) -> String: return EffectNotices.words_of(line))
 
@@ -92,6 +100,8 @@ func run() -> void:
 	var row: Vector2 = Vector2(4.0, notices.size.y - 4.0)
 	check(notices.line_at(row) == notices.lines.size() - 1 and notices._get_tooltip(row).begins_with("Strength\nStronger"),
 		"a notice's tooltip names the effect and what it does: %s" % notices._get_tooltip(row))
+	check(await under_pointer(notices.global_position + row) == notices, "a line on show takes the pointer")
+	check(await under_pointer(notices.global_position + Vector2(4.0, 4.0)) != notices, "the empty room above it lets the pointer through")
 	affects.take_package({"affects": [{"name": "wound", "source": "stat", "severity": "deep", "location": "left foot", "state": "poorly bound"},
 		{"name": "wound", "source": "stat", "location": "right arm", "dirty": true, "bandaged": false}, {"name": "bleeding", "since": 100.0}]})
 	var wounds: Array = affects.list().filter(func(entry: Dictionary) -> bool: return entry["name"] == "wound")
@@ -217,9 +227,16 @@ func run() -> void:
 	check(line.color.is_equal_approx(HudStyle.ink(line, &"text")) and line.get_global_rect().position.x - before.end.x >= HudStyle.GAP_ROW
 		and after.position.x - line.get_global_rect().end.x >= HudStyle.GAP_ROW,
 		"the divider is as light as the icons and stands clear of both groups: %s in %s..%s" % [line.get_global_rect(), before, after])
-	check(hud.system.position.y > purse_rect.end.y and purse_rect.position.y > progress_rect.end.y and progress_rect.position.y > hud.stats.get_rect().end.y
-		and hud.stats.position.y > hud.mode_row.get_rect().end.y,
-		"bottom up: system strip, XP gain and purse, bars, OB/DB/PB/Arm, modes")
+	for pair: Array in [["Divider2", "Scout", "Quests"], ["Divider1", "Weather", "Who"]]:
+		var lying := hud.toolbox.get_node("%s/Line" % pair[0]) as ColorRect
+		var above: Rect2 = (hud.toolbox.get_node(str(pair[1])) as Button).get_global_rect()
+		var below: Rect2 = (hud.toolbox.get_node(str(pair[2])) as Button).get_global_rect()
+		var drawn: Rect2 = lying.get_global_rect()
+		check(lying.color.is_equal_approx(HudStyle.ink(lying, &"text")) and drawn.size.x > drawn.size.y and drawn.position.y - above.end.y >= HudStyle.GAP_ROW
+			and below.position.y - drawn.end.y >= HudStyle.GAP_ROW, "the column's divider lies clear between %s and %s: %s" % [pair[1], pair[2], drawn])
+	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y
+		and progress_rect.position.y > hud.stats.position.y,
+		"bottom up: system strip, modes+purse, XP/TP bars, OB/DB/PB/Arm")
 	check(hud.mode_row.get_parent() == hud.status_corner.rows and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
 	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
 	# notices stand over those rows (FIX.750).

@@ -12,6 +12,7 @@ signal held_connect_cancelled
 var ports: Contexts
 var step_cautions: StepCautions
 var map_match: MapMatch
+var changed_rooms: ChangedRooms = null
 var readers: SessionReaders
 var console: ConsolePanel
 var hud: Hud
@@ -56,6 +57,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	ports = session_ports
 	step_cautions = StepCautions.new(session_ports)
 	readers = session_readers
+	changed_rooms = readers.make_changed_rooms()
 	auto_commands.clock = func() -> int: return readers.clock.msec()
 	skills = readers.skills
 	quiet = readers.quiet
@@ -144,6 +146,12 @@ func setup_link() -> void:
 	occupants.bind(room_chars)
 	occupants.races.persist = ports.persist()
 	occupants.races.load_file()
+	occupants.looks.persist = ports.persist()
+	occupants.looks.load_file()
+	hud.group.looks = occupants.looks
+	occupants.looks.own_name = func() -> String: return ports.session.vitals.character if ports.session.vitals != null else ""
+	occupants.looks.changed.connect(func(_key: String) -> void: hud.group.refresh())
+	occupants.looks.shared_changed.connect(func(_names: Dictionary) -> void: hud.group.refresh())
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
@@ -155,6 +163,10 @@ func setup_link() -> void:
 	unknown_rooms.load_file()
 	ports.ui.add_node(unknown_rooms)
 	map_match.unknown_rooms = unknown_rooms
+	changed_rooms.persist = ports.persist()
+	changed_rooms.load_file()
+	ports.ui.add_node(changed_rooms)
+	changed_rooms.listen(ports.session.link_now(), func() -> MapCatalogue: return null if ports.map.loading() else ports.map.catalogue())
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)
@@ -210,6 +222,7 @@ func setup_link() -> void:
 	ports.ui.add_node(avatar_state)
 	avatar_state.listen(ports.session.link_now())
 	hud.bind_avatar(avatar_state)
+	ports.ui.console.posture.bind(avatar_state)
 	hud.notices.follow_moments(readers.char_moments)
 	hud.status_corner.follow_moments(readers.char_moments)
 	ports.ui.add_node(quiet)
@@ -248,6 +261,7 @@ func setup_link() -> void:
 	auto_commands.write = console.write_auto
 	sink.auto_commands = auto_commands
 	quiet.note = sink.note_auto
+	quiet.answer = console.write_auto_answer
 	var auto_gate: SessionGate = ports.session.gate
 	auto_gate.clock = func() -> float: return readers.clock.seconds()
 	auto_gate.answered_source = func() -> bool:
@@ -425,7 +439,7 @@ func setup_link() -> void:
 			if readers != null:
 				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
-				commands.engine.hear_output(readable, go_ahead)
+				commands.engine.hear_output(readable, go_ahead, ports.session.link_now().terminal_places)
 		FrameBudget.end(&"session.terminal")
 	)
 	if commands != null:
@@ -479,7 +493,7 @@ func setup_gags() -> void:
 	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
 		console.write_notice("Saved: %s" % ", ".join(lines))
 		log_settings.refresh_rules())
-	console.auto_filter_changed.connect(ports.ui.remember_settings)
+	console.auto_filter.chosen.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
 	console.link_clicked.connect(_on_console_link)
 	hud.mount(log_menu, Hud.Mount.ROOT)
@@ -563,6 +577,8 @@ func setup_group_window() -> void:
 	group_window.frames_shown = func() -> bool: return hud.group_shown
 	group_window.set_frames_shown = hud.set_group_shown
 	group_window.put_cards_back = hud.group.put_back
+	group_window.greeting = own_greeting
+	group_window.introduce = introduce_myself
 	hud.mount(group_window, Hud.Mount.OVERLAY, group_window.close)
 	hud.laid_out.connect(func() -> void:
 		if group_window.visible:
@@ -902,6 +918,23 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	if commands != null:
 		commands.note_candidate(LastTeller.teller(speaker), LastTeller.Tier.SEEN)
 	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
+	occupants.looks.hear(LastTeller.teller(speaker), TypedRead.text(fields, "text"))
+
+func own_greeting() -> String:
+	return occupants.looks.greeting(occupants.looks.avatars.avatar_for(ports.session.profile())) if group.has_players() else ""
+
+func own_look() -> Dictionary:
+	var profile: Dictionary = ports.session.profile()
+	var named: String = PlayerRaces.key_of(ports.session.vitals.character) if ports.session.vitals != null else ""
+	if named.is_empty() or not ports.session.gate.in_game or PlayerRaces.key_of(str(profile.get("name", ""))) != named:
+		return {}
+	var avatar: String = occupants.looks.avatars.avatar_for(profile)
+	return {"name": named, "avatar": avatar} if not avatar.is_empty() else {}
+
+func introduce_myself() -> void:
+	var words: String = own_greeting()
+	if not words.is_empty():
+		sink.send("gtell " + words)
 
 func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
 	if named.is_empty():
@@ -1117,6 +1150,7 @@ func install_sink() -> void:
 	var ui: Contexts.UiContext = ports.ui
 	sink.link_source = session.link_now
 	sink.echo = func(text: String) -> void: screen.echo(text)
+	sink.echo_auto = func(text: String) -> void: screen.echo_auto(text)
 	sink.notice = func(text: String, color: String) -> void: screen.write_notice(text, color)
 	sink.remote_echo = session.remote_echo
 	sink.link_wait = link_wait_words
