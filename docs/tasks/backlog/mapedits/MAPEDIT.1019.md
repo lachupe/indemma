@@ -5,14 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
 request_id: "acc070f17580a3870d5c908fc4c00aed"
 requested_at: "2026-11-18T23:46:05Z"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
 stage: "in-progress"
 branch: "mapedit/1019-carrock-1228"
 worktree: "mume3d-mapedit-1019-carrock-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1019-carrock-1228", "branch": "mapedit/1019-carrock-1228", "started": "2026-12-28T12:50:43Z"}
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1019-carrock-1228", "branch": "mapedit/1019-carrock-1228", "started": "2026-12-28T12:50:43Z"}
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
