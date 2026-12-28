@@ -10,12 +10,13 @@ verification: {"scenario": "The guard reports a hand placement too close to a se
 topic_plan: "self"
 fast_check: "the guard's own test"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/bugfixing-ten-all-1228"
-worktree: "bugfix-lead-1227"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-all-1228", "started": "2026-12-28T02:10:20Z"}
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 review: {"reviewer": "Opus reviewer (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "2c94b1479a3d", "verdict": "land", "check": ["test_hand_exits_meet.py"], "source": "storage/bugfixing-ten-1227/review-1950.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "handed-over"
+branch: "fix/bugfixing-ten-nobake-1228@782faabb88"
+worktree: "bugfix-lead-1227"
+stage_note: "ready for the coordinator, no bake"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-nobake-1228@782faabb88", "started": "2026-12-28T04:03:45Z"}
 ---
 
 # FIX.1950 — The separation guard of hand placements does not read the seed layer
