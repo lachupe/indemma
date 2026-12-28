@@ -15,36 +15,25 @@ deep_check: "Inspect both approaches on the installed hillside"
 # FIX.2239 — Rivendell pine trail lacks the root steps between 8044 and 8003
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request from House kit chat, 28 December 2026. “Keep going on the three outdoor stair connections in Rivendell, please. Can we still get them into tomorrow's bake?”
+Outcome. Make the steep root steps between 8044 and 8003 visible on their hillside. Retain the existing exits, arrow cues and travel.
+Depends on MAPEDIT.1587 for the installed hillside check. Respect ADR 0586.
+Fact and owner. way.mouth in src/runtime/rooms/way_mouth.gd opening remains unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Draw roots across the trail only where the text describes root steps. No duplicate geometry or floating ends.
+- Preserve all other paths and both directions of travel.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 8044, 8003
+Check way_placement_smoke and inspect both approaches after bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read data/map/rooms/008.txt. Both ends describe roots and branches as steps. The slope renders no treads. See storage/topics/rv-outdoor-28/roots.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+First pass on the trail dressing. No separate bake.
