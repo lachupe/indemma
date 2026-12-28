@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "look_exchange_smoke: the portrait and body of a player on the server's list are drawn without a tell"}
+topic_plan: "self"
+fast_check: "look_exchange_smoke"
+deep_check: "two clients against a local Worker"
 ---
 
 # FEAT.872 — Players who use Indemma see each other's chosen avatar without a tell
