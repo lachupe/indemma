@@ -327,10 +327,10 @@ func run() -> void:
 		print("input routing: no clipboard, so Ctrl+V is not sent to the search field, only asked about")
 	console.input.text = ""
 
-	# FEAT.58: the mouse buttons on a figure are bindings, left = target, right = the details dialog; a right press
+	# FEAT.58: the mouse buttons on a figure are bindings, left = examine, right = the target; a right press
 	# waits for its release (the view's orbit), and a press where no figure stands stays the view's own.
-	check(app.commands.mouse_binding("Right on mob") == [true, "#examine $mob"] and app.commands.mouse_binding("Right on player") == [true, "#examine $player"]
-		and app.commands.mouse_binding("Left on mob")[1] == "#select $mob", "shipped: Right on a mob or a player is #examine, Left on a mob selects")
+	check(app.commands.mouse_binding("Right on mob") == [true, "#target $mob"] and app.commands.mouse_binding("Right on player") == [true, "#target $player"]
+		and app.commands.mouse_binding("Left on mob")[1] == "#select $mob", "shipped: Right on a mob or a player is #target, Left on a mob selects")
 	check(app.commands.mouse_binding("Right") == [false, ""], "a bare Right stays the view's own")
 	var right := InputEventMouseButton.new()
 	right.button_index = MOUSE_BUTTON_RIGHT

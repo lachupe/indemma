@@ -77,9 +77,11 @@ static func room_chars_update(id: int, fields: Dictionary) -> Array:
 # -- MMapper's packages, one per make* builder -----------------------------------------------------------------
 
 ## makeTerminalOutput(): the text, always ansi, utf-8, with its source and whether a go-ahead ended it.
-static func terminal_output(text: String, source: String = "mud", go_ahead: bool = false) -> Array:
-	return frame(Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": text, "format": "ansi", "encoding": "utf-8",
-		"source": source, "goAhead": go_ahead})
+static func terminal_output(text: String, source: String = "mud", go_ahead: bool = false, places: Array = []) -> Array:
+	var payload: Dictionary = {"text": text, "format": "ansi", "encoding": "utf-8", "source": source, "goAhead": go_ahead}
+	if not places.is_empty():
+		payload["xml"] = places
+	return frame(Protocol.MMAPPER_TERMINAL_OUTPUT, payload)
 
 ## makeSessionState(): all of its always-present keys (`packages` among them; `{"packages": null}` erases it, as an old MMapper has none), from `fields` over the quiet defaults (a session of a
 ## driving frontend, upstream connected, in the game); `login` and `rememberUnavailable` only when given. The core
