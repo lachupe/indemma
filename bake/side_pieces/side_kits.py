@@ -1116,9 +1116,7 @@ def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
         said, high = faces["a"].get("spike_height"), min(high, bl.MOST)
         if said:
             from bake.side_pieces import city_ring
-            stakes = city_ring.MODULE[city_ring.PALISADE][0]
-            PROPS.setdefault(stakes, 1.0)
-            file, high = "../" + stakes, said + PARAPET_SINK
+            file, high = "../" + city_ring.stakes_file(), said + PARAPET_SINK
         return run(P, g, file, high, look, yaw, ground, gaps, "battlement", faces)
     crest = next((f["crest"] for f in faces.values() if f.get("crest")), "")
     if crest:
