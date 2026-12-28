@@ -148,3 +148,7 @@ Change (branch claude/mapedit-havens-1227-118c91): 1695, 101436, 101438, 101437,
 ## Pictures after the bake, 2026-12-28
 
 The west way of 1694 is a wooden gate in the hedge to the legend home, the old garden stack is gone. A house wall stands close behind the gate. home1563, home1563o. arch storage/rented/results/main-1228-083721-3955778 (main deb2541994)
+
+## Note 2026-12-28
+
+Legend home at 1694 works in the pictures of main deb2541994, but a house wall stands close behind the gate. LEFT: the user's look, asked on 12-28, no answer yet. (note from the session 'Mapedit tickets from Cloudflare', which the user archives today; no session follows this up)
