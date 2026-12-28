@@ -1666,6 +1666,7 @@
     "res://assets/props/meshy-from-images/Crops_Wheat_Patch.glb": ["block",[-0.5,0.0,-0.5],[1.0,0.6643,1.0],"225ff1c4311a8139"],
     "res://assets/props/meshy-from-images/Mailbox_Pigeonholes.glb": ["block",[-0.5,0.0,-0.2129],[1.0,1.0,0.4258],"47db35a879be28d8"],
     "res://assets/props/meshy-from-images/Pool_Rock_Rim.glb": ["rock",[-0.5,0.0,-0.4563],[1.0,0.3296,0.9126],"c897f2f4ebb4b171"],
+    "res://assets/props/meshy-gems/Carrock.glb": ["block",[-9.1195,0.0,-9.4887],[18.2389,16.9932,18.9774],"c0c7db5d0b98bf2e"],
     "res://assets/props/meshy-generated/Bed_Box.glb": ["block",[-0.3188,0.0,-0.5],[0.6376,0.5183,1.0],"987f120b82810f88"],
     "res://assets/props/meshy-generated/Bench_Plank.glb": ["deck",[-0.5,0.0,-0.1376],[1.0,0.301,0.2753],"974d1385043c304a"],
     "res://assets/props/meshy-generated/Cage_Wooden_Bars.glb": ["block",[-0.4446,0.0,-0.4203],[0.8892,1.0,0.8406],"d15d9a73fb358382"],

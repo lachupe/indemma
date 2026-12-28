@@ -37476,6 +37476,35 @@
 					"sha256": "4d1e2e93aae971d2f5bdabdfcc36c4a624c744800adf45096b16ede862bbab12"
 				}
 			]
+		},
+		{
+			"id": "gem-models",
+			"name": "Meshy AI: gem models, one whole special place each",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"added": "2026-11-22",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"imported": "assets/props/meshy-gems",
+			"files": [
+				{
+					"path": "assets/props/meshy-gems/Carrock.glb",
+					"bytes": 1317404,
+					"sha256": "c0c7db5d0b98bf2ef13ade8fcd505a7d35de104e421784f6445cd1e028843850"
+				},
+				{
+					"path": "assets/props/meshy-gems/Carrock_Image_0.jpg",
+					"bytes": 644611,
+					"sha256": "6c8bc26fa43ffc52dd6878b2120284684d297cb2978d0ee174efe7bdc91364a2"
+				}
+			],
+			"notes": [
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/gem-models.json."
+			]
 		}
 	],
 	"_staged": {
