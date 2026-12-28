@@ -39,6 +39,11 @@ class Sources extends RefCounted:
 	## NotableMobs.notables: each notable by key, with the stable keys of its `rooms`.
 	var notables: Dictionary = {}
 
+const RAW_WHILE_DISCOVERING: String = "Shown with Discovery off."
+const BARE_ID_LENGTH: int = 3
+const ID_LEADS: Array[String] = ["(", "[", "room ", "rooms ", "anchor ", "to ", "into ", "at ", "with ", "from ",
+	"north ", "east ", "south ", "west ", "up ", "down ", "house-"]
+
 ## The directions in the order the exits are listed.
 const ORDER: Array[String] = ["north", "east", "south", "west", "up", "down"]
 ## Longest a value is shown before it is cut.
@@ -176,8 +181,14 @@ static func build(sources: Sources, id: String) -> Dictionary:
 	sections.append(edges(sources, id))
 	sections.append(provenance(sources, id))
 	sections.append(live(sources, id))
+	var behind: PackedStringArray = unfound_rooms(catalogue, id)
+	var keys: PackedStringArray = []
+	for far: String in behind:
+		keys.append(OverlayKeys.stable_key(catalogue, far))
 	var kept: Array = []
 	for section: Dictionary in sections:
+		if not behind.is_empty():
+			section["rows"] = (section["rows"] as Array).filter(func(row: Dictionary) -> bool: return not names_room(row, behind, keys))
 		if not (section["rows"] as Array).is_empty():
 			kept.append(section)
 	result["sections"] = kept
@@ -468,14 +479,41 @@ static func unfound_rooms(catalogue: MapCatalogue, id: String) -> PackedStringAr
 			only.append(far)
 	return only
 
-static func names_any(text: String, ids: PackedStringArray) -> bool:
+static func names_room(row: Dictionary, ids: PackedStringArray, keys: PackedStringArray) -> bool:
+	var text: String = ("%s | %s | %s | %s" % [row["label"], row["value"], row.get("why", ""), row.get("source", "")]).to_lower()
+	for key: String in keys:
+		if text.contains(key):
+			return true
 	for id: String in ids:
-		var at: int = text.find(id)
-		while at >= 0:
-			if not text.substr(maxi(at - 1, 0), mini(at, 1)).is_valid_int() and not text.substr(at + id.length(), 1).is_valid_int():
-				return true
-			at = text.find(id, at + 1)
+		if names_number(text, id):
+			return true
 	return false
+
+static func names_number(text: String, id: String) -> bool:
+	var at: int = text.find(id)
+	while at >= 0:
+		if whole_number(text, at, id.length()) and (id.length() >= BARE_ID_LENGTH or written_as_id(text.left(at))):
+			return true
+		at = text.find(id, at + 1)
+	return false
+
+static func whole_number(text: String, at: int, length: int) -> bool:
+	if at > 0 and (text[at - 1] == "." or text[at - 1].is_valid_int()):
+		return false
+	var rest: String = text.substr(at + length, 2)
+	return rest.is_empty() or not (rest[0].is_valid_int() or (rest.length() > 1 and rest[0] == "." and rest[1].is_valid_int()))
+
+static func written_as_id(before: String) -> bool:
+	var head: String = before
+	while head.ends_with(", "):
+		var listed: String = head.trim_suffix(", ")
+		var from: int = listed.length()
+		while from > 0 and listed[from - 1].is_valid_int():
+			from -= 1
+		if from == listed.length():
+			break
+		head = listed.left(from)
+	return ID_LEADS.any(func(lead: String) -> bool: return head.ends_with(lead))
 
 static func placement(sources: Sources, id: String) -> Dictionary:
 	var layout: MapLayout = layout_of(sources)
@@ -555,10 +593,6 @@ static func height(sources: Sources, id: String) -> Dictionary:
 		add(found, "Hand override", str(entry["elevation"]), "hand",
 			"the overlay's `elevation`; for a room of the world the bake takes it as a step and the editor shows it read-only: use a height statement")
 	story_rows(found, layout, id, sources.story)
-	var behind: PackedStringArray = unfound_rooms(sources.catalogue, id)
-	if not behind.is_empty():
-		found["rows"] = (found["rows"] as Array).filter(func(row: Dictionary) -> bool:
-			return not names_any("%s | %s" % [row["value"], row.get("why", "")], behind))
 	return found
 
 ## The bake's story for a room (HeightStory, SPEC sections 4 and 5), the developer's Height section: the floor it baked and where the
@@ -796,9 +830,15 @@ static func edge_closure_word(closure: Dictionary, path: String) -> String:
 static func land_path(layout: MapLayout, id: String) -> String:
 	return "land" if not id.is_empty() and layout != null and layout.ground != null and layout.ground.land_holds(id) else "bands"
 
+static func said_while_discovering(catalogue: MapCatalogue, found: Dictionary) -> bool:
+	if not DiscoveryPolicy.of(catalogue).enabled:
+		return false
+	add(found, str(found["title"]), RAW_WHILE_DISCOVERING)
+	return true
+
 static func overlay_section(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Overlay", true)
-	if sources.overlay == null or not unfound_ways(sources.catalogue, id).is_empty():
+	if sources.overlay == null or said_while_discovering(sources.catalogue, found):
 		return found
 	var entry: Dictionary = sources.overlay.room_entry(id)
 	var keys: Array = entry.keys()
@@ -811,7 +851,7 @@ static func overlay_section(sources: Sources, id: String) -> Dictionary:
 ## layer and why it won over the others listed.
 static func provenance(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Sources", true)
-	if sources.overlay == null or not sources.overlay.has_method("field_sources") or not unfound_ways(sources.catalogue, id).is_empty():
+	if sources.overlay == null or not sources.overlay.has_method("field_sources") or said_while_discovering(sources.catalogue, found):
 		return found
 	var given: Variant = sources.overlay.call("field_sources", id)
 	if not given is Dictionary:
