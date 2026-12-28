@@ -16,8 +16,7 @@ extends "res://tests/test_support.gd"
 #   - a hand's group spot wins for the group's players, and only for them;
 #   - a follower that fights walks to its foe and comes back to its place; one leaving the room, or the group,
 #     frees its place and moves nobody else;
-#   - a click on a follower's figure is a click on its line (orders go to it; again, to all), a click on a
-#     member's figure picks them, a click on anyone else is nobody's;
+#   - a click on a follower's figure picks it for orders (again: all), a click on anyone else changes nothing;
 #   - the marks: a ring for a player of the group and for a follower, the wider one for the follower picked,
 #     gone when it is no longer the player's.
 #
@@ -428,12 +427,11 @@ func clicks_and_marks() -> void:
 	check([column.picked, director.targets.selected] == by_figure and bond(WOLF) == EntityView.Bond.PICKED, "a click on its line does what the click on its figure did: %s" % [by_figure])
 	column.click_follower(31)
 	check(column.picked == 0 and bond(WOLF) == EntityView.Bond.FOLLOWER, "and again, what the second did")
-	# A member's figure: the member picked, as by their frame.
+	director.targets.select(ORC)
+	var picked_before: int = column.picked
 	occupants.figure_clicked.emit(GANDALF)
-	var by_member_figure: int = director.targets.selected
-	director.targets.select(-1)
-	column.pick_member(2)
-	check(by_member_figure == GANDALF and director.targets.selected == GANDALF and column.picked == 0, "a click on a member's figure picks them, as their frame does")
+	check(director.targets.selected == ORC and column.picked == picked_before and not column.click_figure(GANDALF),
+		"a click on a member's figure changes neither the target nor the orders")
 	# The eagle picked, then an orc clicked: the orc is the target, the eagle still the one.
 	occupants.figure_clicked.emit(EAGLE)
 	director.targets.select(EAGLE)

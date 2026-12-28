@@ -11,12 +11,13 @@ import math
 import os
 import re
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import space, tight_ways, tone, trunk_hollow, ways
+from bake.cave_shell import chasms, pits, space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
@@ -187,6 +188,7 @@ class Room:
     named_growth: tuple = ()
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
     tight: bool = False
+    broad: bool = False
     small: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
@@ -285,6 +287,7 @@ class Place:
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
     domes: list = field(default_factory=list)
+    pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
 
     def open_over(self, storey):
@@ -826,7 +829,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     table, names = sources(edges_path, map_path)
     with open(pilot_path) as handle:
         pilot = json.load(handle)
-    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path),
+    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
@@ -848,7 +851,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
            "trunks": table["frames"][frame].get("trunks") or {},
-           "tight": {k: run["tight"][k] for k in keys if k in run["tight"]},
+           "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
            "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
@@ -863,6 +866,18 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
 
 def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     return load_from(frame_inputs(frame, edges_path, map_path, pilot_path, ways))
+
+
+def lines_by_room(place):
+    """{room: the straight pieces ((x, y), (x, y)) of the walking lines through it}: its level ways, as the shell walks them."""
+    out = collections.defaultdict(list)
+    for a, b, _way, path in place.links:
+        for k in (a, b):
+            out[k] += pairwise(path)
+    for k, step in [(k, step) for k, step, _way, _far in place.stubs] + [(k, step) for k, step, _side, _far in place.secrets]:
+        path = way_leg(place.rooms[k], step)
+        out[k] += pairwise(path)
+    return out
 
 
 def load_from(inputs) -> Place:
@@ -883,7 +898,9 @@ def load_from(inputs) -> Place:
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
-        room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False)
+        said = inputs["spans"].get(k)
+        room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False) or (room.chamber and said == tight_ways.SMALL)
+        room.broad = said == tight_ways.BROAD and not (room.tight or room.chamber)
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():
         rooms[k].tree = tree
@@ -940,6 +957,9 @@ def load_from(inputs) -> Place:
     trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
+    lines = lines_by_room(place)
+    place.pits = pits.pits_of(rooms, lines, {k for k, *_ in place.vertical}, pilot.get("pits", {})) \
+        + chasms.chasms_of(rooms, lines, pilot.get("chasms", []))
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]

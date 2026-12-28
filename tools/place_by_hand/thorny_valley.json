@@ -1,0 +1,23 @@
+{
+	"name": "hand-20261228-thorny-valley",
+	"who": "the user, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:108026",
+			"frame": "space:a-space-in-the-old-forest-road-2",
+			"at": [553, -72, 0],
+			"fields": {
+				"elevation": -2.4,
+				"climb": {
+					"rise": 2.4,
+					"kind": "slope",
+					"origin": "hand",
+					"evidence": "FIX.2227: \"The valley goes up a steep slope to the south\" (108026). Undo: drop this line (spec hand-20261228-thorny-valley)"
+				}
+			},
+			"evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"The valley goes up a steep slope to the south\" (108026), so the valley lies north of the ground above it, 2.4 m down. The depth is the one the words rule gave the valley already"
+		}
+	],
+	"spaces": {},
+	"watch": [108023, 108025, 109192, 109264]
+}

@@ -580,7 +580,7 @@ static func build_post_button(row: Dictionary, selected_post: int) -> Button:
 	var is_sel: bool = num == selected_post
 	var btn := Button.new()
 	HudStyle.window_button(btn, "%s%s#%d %s" % [indent_prefix, marker, num, str(row.get("title", ""))], &"primary" if is_sel else &"")
-	if archived and not is_sel:
+	if (archived or (seen and not unread)) and not is_sel:
 		HudStyle.tint(btn, &"text_dim")
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.clip_text = true
