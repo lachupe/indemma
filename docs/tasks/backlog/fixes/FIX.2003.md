@@ -71,3 +71,7 @@ From room 774 (mine gate room), looking north through the doorway: a near-black 
 - remaining: By day, one great cavern with a mouth: the apron may show a seam beside the now lit hill. 774 at night, and one roofed room that sees outside.
 - source: storage/topics/bugfixing-1224b/review-independent-92.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+28 Dec: before and after pictures accepted (774 north: the black hill is lit rock). Own commits cherry-picked to fix/bugfixing-nobake-1228c @ 01b4ab4b00. Review 92: LAND. The joint branch is not gated yet; it waits for FIX.1956 and FIX.2012 so that one gate serves all.
