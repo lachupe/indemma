@@ -15,7 +15,7 @@ branch: "fix/2057-side-words-1227"
 worktree: "mume3d-bf-2029"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/2057-side-words-1227", "started": "2026-12-27T18:03:15Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "daf4c1501ad2", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "The join with edge_named() of FIX.2048 (its own look and gate), the bake, then a look at 115013, 11336 west and 116797 north.", "source": "storage/topics/bugfixing-1224b/review-independent-94.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "2998efb3ba98", "verdict": "land", "check": ["test_built_frames.py"], "remaining": "the bake; pictures of 115013, 11336 west, 116797 north", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
@@ -80,4 +80,16 @@ Blockers / unverified: <explicit, or none>
 - remaining: The join with edge_named() of FIX.2048 (its own look and gate), the bake, then a look at 115013, 11336 west and 116797 north.
 - source: storage/topics/bugfixing-1224b/review-independent-94.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-28 · 2998efb3ba98 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 2998efb3ba98
+- verdict: land
+- check: test_built_frames.py
+- remaining: the bake; pictures of 115013, 11336 west, 116797 north
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
