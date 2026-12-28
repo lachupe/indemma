@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "Shop carried rows, container identity and marked dialog replies agree with observed game state"}
+topic_plan: "docs/plan/dialog-reads.md"
+fast_check: "quiet_read_smoke, trade_windows_smoke, inventory_actions_smoke"
+deep_check: "Compare captured MUME traffic and panel state on the paired build"
 ---
 
 # FEAT.869 — Verify marked dialog reads and shop inventory in a live MUME session
