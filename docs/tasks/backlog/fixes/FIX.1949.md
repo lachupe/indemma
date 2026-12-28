@@ -1,7 +1,7 @@
 ---
 id: "FIX.1949"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -11,12 +11,11 @@ verification: {"scenario": "a silent roofed room with a visible window has soft 
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 10360 and 12035 by day and night"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
 landed: "c1478e733bc4 2026-12-28"
 landed_work: "c1478e733bc4"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7bd329665f", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Landing; sunlit rooms being dimmer is a ticket of its own.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c1478e733bc4 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Landing; sunlit rooms being dimmer is a ticket of its own.; a review of what landed (it judged 7bd329665f, the work is c1478e733bc4) \u00b7 planned: scenario \u00b7 a silent roofed room with a visible window has soft daylight by day, none by night, the same with and without its hidden ways found"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "57462a6cf268", "verdict": "land", "check": ["lighting_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "landed": "c1478e733bc4 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-28"
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it
@@ -103,3 +102,14 @@ The user on 27 Dec, shown the strengths: "Looks good to me, no opinion on the 4 
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
 
 Answered by the user on 27 Dec 2026, shown four strengths with 0.6 as the default: "Looks good to me, no opinion on the 4 presented strengths, really". So 0.6 stays. The user had agreed to window light on the footing that it is weaker than in a room whose words say it is sunlit; at 0.6 it is stronger (0.524 against 0.38 at noon), so a follow-up ticket lifts the sunlit rooms to at least that.
+
+## Independent review 2026-12-28 · 57462a6cf268 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 57462a6cf268
+- verdict: land
+- check: lighting_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-105.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
