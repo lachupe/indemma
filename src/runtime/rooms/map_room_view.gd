@@ -424,6 +424,12 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	end_build()
 
 func end_build() -> void:
+	if not built_facts.wall_parts.is_empty() and CeilingScript.DwarvenHall.fitted(self, _catalogue):
+		var vault := CeilingScript.plan_for(self, _catalogue, _overlay)
+		for side: int in built_facts.wall_parts.size():
+			var piers := CeilingScript.DwarvenHall.piers(vault, side)
+			if not piers.is_empty():
+				built_facts.wall_parts[side] = built_facts.wall_parts[side] + piers
 	build_shade()
 	soil = {}
 	room_sink = null

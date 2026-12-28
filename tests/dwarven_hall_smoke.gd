@@ -10,7 +10,9 @@ var failed: bool = false
 
 func check_placement() -> void:
 	var catalogue := MapCatalogue.new()
+	BakedRooms.hold(catalogue, BakedRooms.new())
 	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return {}
 	var room := MapRoomView.new()
 	room.id = "hall"
 	room.masonry = "worked"
@@ -23,6 +25,11 @@ func check_placement() -> void:
 	var plan := Ceiling.plan_for(room, catalogue, overlay)
 	var turned := posmod(int(plan["turn"]), 4)
 	check(turned in [1, 3] and int(plan["dwarven_openings"]) == (1 << turned), "Turn the door with the ribs")
+	room.built_facts.wall_parts.assign([[], [], [], []])
+	room._catalogue = catalogue
+	room._overlay = overlay
+	room.end_build()
+	check(PropWallArt.wall_parts(room, 0).is_empty() and PropWallArt.wall_parts(room, 2).size() == 2, "Reserve solid piers when dressing the completed shell")
 	for offset: float in [0.0, 5.0]:
 		var holder := Node3D.new()
 		holder.position = Vector3(offset, 0.1, 0.0)
