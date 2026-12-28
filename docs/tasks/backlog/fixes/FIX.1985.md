@@ -12,7 +12,6 @@ fast_check: "a unit test on the rule"
 deep_check: "views before and after"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6507f5d6bf39", "verdict": "hold", "check": ["instance_floors_smoke"], "remaining": "the stone face stands one cell further back in the same doorway; the count sees only the first cell; no hidden/found test; no measured gather time; 111188 not shown open", "source": "storage/topics/bugfixing-1224b/review-independent-55.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-blocked_on: "user"
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
