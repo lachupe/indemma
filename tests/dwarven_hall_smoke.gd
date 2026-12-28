@@ -86,7 +86,18 @@ func check_placement() -> void:
 	room.free()
 
 
+func check_vault_span() -> void:
+	var west := Rect2(-2.5, 0, 2.5, 2)
+	var east := Rect2(0, 0, 2, 2)
+	check(Ceiling.same_span(west, east, 2) and Ceiling.same_span(east, west, 0), "Unequal bay lengths meet across a full arch")
+	check(Ceiling.same_span(east, Rect2(0, 2, 2, 3), 1), "North-facing bays compare their width")
+	check(not Ceiling.same_span(west, Rect2(0, 0, 2, 3), 2), "Keep the panel over a partial opening")
+	check(not Ceiling.same_span(west, Rect2(0, 0.5, 2, 2), 2), "Keep the panel at an offset")
+	check(not Ceiling.same_span(west, Rect2(1, 0, 2, 2), 2), "Do not span a gap")
+
+
 func run() -> void:
+	check_vault_span()
 	check_mixed_site()
 	check_placement()
 	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:

@@ -195,7 +195,8 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 				room_through[side] = not bool(outline.get("domed", false)) and not bool(theirs.get("domed", false)) \
 					and str(theirs["kind"]) in [HEWN, VAULT] and int(theirs["axis"]) == int(outline["axis"]) \
 					and is_equal_approx(float(theirs["rise"]), rise) and is_equal_approx(float(theirs["edge"]), edge) \
-					and str(theirs.get("hall_id", "")) == hall_id and drawn_alike(catalogue, view.id, beyond, side)
+					and str(theirs.get("hall_id", "")) == hall_id \
+					and drawn_alike(catalogue, view.id, beyond, side, not hall_id.is_empty() and theirs["sides"][(side + 2) % 4] == OPEN)
 			else:
 				room_through[side] = str(theirs["kind"]) == TIMBER and int(theirs.get("beams", -1)) == beams \
 					and is_equal_approx(float(theirs["edge"]), edge) and drawn_alike(catalogue, view.id, beyond, side)
@@ -275,11 +276,20 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
 
-static func drawn_alike(catalogue: MapCatalogue, id: String, beyond: String, side: int) -> bool:
+static func same_span(a: Rect2, b: Rect2, side: int) -> bool:
+	var opposite := (side + 2) % 4
+	return is_equal_approx(RectIndex.side_line(a, side), RectIndex.side_line(b, opposite)) \
+		and aligned(a, b, side) and aligned(b, a, opposite)
+
+static func drawn_alike(catalogue: MapCatalogue, id: String, beyond: String, side: int, shared_vault: bool = false) -> bool:
 	var layout: MapLayout = catalogue.layout
+	var a := layout.rect_of(id)
+	var b := layout.rect_of(beyond)
+	if not a.size.is_equal_approx(b.size):
+		if not shared_vault or not same_span(a, b, side) or not DwarvenHall.fitted_edge(catalogue, PackedStringArray([id, beyond])):
+			return false
 	return is_equal_approx(MapLayout.room_scale(layout, id), MapLayout.room_scale(layout, beyond)) \
-		and layout.rect_of(id).size.is_equal_approx(layout.rect_of(beyond).size) \
-		and aligned(layout.rect_of(id), layout.rect_of(beyond), side) \
+		and aligned(a, b, side) \
 		and absf(floor_of(catalogue, id) - floor_of(catalogue, beyond)) <= SEAM_LEAST
 
 static func skirt_start(top: float, meets: float, lift: float, reaches_wall: bool, lower: float) -> float:
