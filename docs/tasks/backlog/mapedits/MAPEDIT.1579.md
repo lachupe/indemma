@@ -64,3 +64,7 @@ Two independent geometry reviews passed the revised plan 94aa2675de. Full width 
 ## Note 2026-12-28
 
 Applied 28 plots and 21 street profiles. All 63 centres and sizes matched, including both pet shop rooms. Zero drift, broken ways or clashes. Static review pair at 94aa2675de. Study and plans on private knowledge study/havens-streets-1228 at 55e4df0. Check Well Passage lamp, arch, adjoining roofs and east turn after bake.
+
+## Note 2026-12-28
+
+Reviewed 12 eye-level views on landed a3dc2e22ee, knowledge study/havens-streets-1228 studies/grey-havens-2026-12-28/street-review/index.html. All 28 baked plots match. Well Passage still wider than an arm span, Crab Alley lacks opposite windows, Valinor spiral stair appears disconnected from tower in view 1643 towards 1642. Shaded Lane roots intrude. Central Street and Forlond forecourt fit. No movement test. Props remain deferred.
