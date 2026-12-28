@@ -852,7 +852,7 @@ func seat_on(height: float, lowest: float) -> void:
 	if fits_wall_top and window_panes != null:
 		moving.append(window_panes)
 	for glow: Node3D in glows:
-		if glow.name.begins_with(ChimneySmoke.LABEL) and glow.get_parent() in [self, get_node_or_null("HouseKitCrown")]:
+		if ChimneySmoke.is_smoke(glow as MeshInstance3D) and glow.get_parent() in [self, get_node_or_null("HouseKitCrown")]:
 			moving.append(glow)
 	for part: Node3D in moving:
 		part.position.y += amount

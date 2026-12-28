@@ -89,11 +89,14 @@ func reseated() -> void:
 	roof.rooms.assign(["3887"])
 	roof.fits_wall_top = true
 	roof.covering = "town"
-	var plan: Dictionary = {"placements": [{"part": "chimney", "origin": [2.0, 8.0, 0.0], "size": [1.2, 6.0, 1.2], "layer": "roof"}]}
+	var plan: Dictionary = {"placements": [{"part": "chimney", "origin": [2.0, 8.0, 0.0], "size": [1.2, 6.0, 1.2], "layer": "roof"},
+		{"part": "chimney", "origin": [-4.0, 8.0, 0.0], "size": [1.2, 6.0, 1.2], "layer": "roof"}]}
 	roof.glows.append_array(ChimneySmoke.of_plan(roof, plan, Transform3D.IDENTITY, ChimneySmoke.Hearth.HOME, "a"))
-	var before := roof.glows[0].position.y
+	check(roof.glows.size() == 2, "both stacks smoke: %d" % roof.glows.size())
+	var before := roof.glows.map(func(glow: Node3D) -> float: return glow.position.y)
 	roof.seat_on(roof.base + 1.5, roof.base)
-	check(is_equal_approx(roof.glows[0].position.y, before + 1.5), "smoke rises with a crown set on taller walls: %.2f" % (roof.glows[0].position.y - before))
+	for i: int in roof.glows.size():
+		check(is_equal_approx(roof.glows[i].position.y, float(before[i]) + 1.5), "smoke %d rises with a crown set on taller walls" % i)
 	roof.free()
 
 func hills() -> void:

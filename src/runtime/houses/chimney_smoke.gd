@@ -138,7 +138,7 @@ static func rise(holder: Node3D, at: Vector3, hearth: Hearth, seed_key: String) 
 
 
 static func is_smoke(node: MeshInstance3D) -> bool:
-	return node.mesh != null and node.mesh == _plume
+	return node != null and node.mesh != null and node.mesh == _plume
 
 
 static func plume() -> ArrayMesh:
