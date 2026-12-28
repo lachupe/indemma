@@ -12,13 +12,13 @@ verification: {"visual": "Identify the south entrance as the main house from 105
 topic_plan: "self"
 fast_check: "tests.test_side_frames"
 deep_check: "Inspect the arch, stair and landing from 105225 and 105227 on the combined world."
-stage: "in-progress"
+review: {"reviewer": "arch_review and arch_fresh", "model": "Codex", "day": "2026-12-28", "sha": "9d70848e95", "verdict": "land", "check": ["test_rivendell_interiors.py"], "remaining": "Visual acceptance after bake containing 9d70848e95. Inspect both approaches and saved high view for duplicate trim on fade and western shell gap.", "source": "storage/topics/rivendell-final-1228/review.md and review2.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
 branch: "fix/rv-arch-1228"
 worktree: "mume3d-rv-arch-1228"
-stage_note: "Verify remaining defects against NB5, fix only demonstrated issues and capture after landing."
+stage_note: "Both reviews and landing gate passed. Queue after NB5. Must verify high angle and both approaches on next bake containing 9d70848e95."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-arch-1228", "branch": "fix/rv-arch-1228", "started": "2026-12-28T12:36:04Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-review: {"reviewer": "arch_review and arch_fresh", "model": "Codex", "day": "2026-12-28", "sha": "9d70848e95", "verdict": "land", "check": ["test_rivendell_interiors.py"], "remaining": "Visual acceptance after bake containing 9d70848e95. Inspect both approaches and saved high view for duplicate trim on fade and western shell gap.", "source": "storage/topics/rivendell-final-1228/review.md and review2.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1570 — For example this exit south is the entrance to the main house
