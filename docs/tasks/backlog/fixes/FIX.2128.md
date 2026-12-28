@@ -10,12 +10,12 @@ verification: {"scenario": "The strip's dividers have the icons' colour and stan
 topic_plan: "self"
 fast_check: "hud_lower_right_smoke"
 deep_check: "landing gate and a picture"
-stage: "in-progress"
-branch: "fix/icon-separators-1228"
-worktree: "mume3d-icon-separators-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-icon-separators-1228", "branch": "fix/icon-separators-1228", "started": "2026-12-27T23:50:46Z"}
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 review: {"reviewer": "Review FIX.2123 release buttons", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "048d7525ac08", "verdict": "land", "check": ["hud_lower_right_smoke"], "source": "<storage>/mapedits-1227/ten/review-2128.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "handed-over"
+branch: "fix/icon-separators-1228@048d7525ac0888ce9a777126027603a73c357f86"
+worktree: "mume3d-icon-separators-1228"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-icon-separators-1228", "branch": "fix/icon-separators-1228@048d7525ac0888ce9a777126027603a73c357f86", "started": "2026-12-28T01:11:44Z"}
 ---
 
 # FIX.2128 — The lines between the lower-right icon groups do not read as separators
