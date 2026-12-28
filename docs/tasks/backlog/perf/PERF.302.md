@@ -43,3 +43,7 @@ The user asked whether graphics changes still work. Keep live controls and exist
 ## Handoff / resume
 
 Implementation in progress.
+
+## Rendered evidence
+
+Rendered c7de62bf6f Mobile 1280x800, storage/rented/results/perf-shared-start-1228-1228-124949-3696379. Simulated 16 GiB texture budget and 2.5 GiB available, launcher Auto skip of whole preparation, 435/3102 tiles prepared. Minimum/Laptop/Full peaks 1791/1807/2392 MiB Godot, RSS 12173/12297/14353 MiB, skipped 924953984/851643456/0 bytes. Medium 2048 in two frames and zero model reads after Play for all three. Peak replacement 711/705/1009 us by character check, 4/5 late settles, no frame >250ms during tour. Not an Intel test. No real swap so physical pressure verdict remains open. Merged release worker safety 084584f5c2 after this run. Independent reviews review302.md and review302high.md in storage/topics/gpu-buffers-1227, corrected test key and comments.
