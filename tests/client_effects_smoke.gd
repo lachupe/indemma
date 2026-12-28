@@ -399,6 +399,8 @@ func tool_rows() -> Dictionary[String, Array]:
 			{"line": "#drive", "holds": func() -> bool: return said == [GameHands.ABOUT]}],
 		"loadmap": [{"line": "#loadmap %s" % ROOT, "bad": true, "holds": func() -> bool: return picked.is_empty()},
 			{"line": "#loadmap res://data/map", "holds": func() -> bool: return picked == ["res://data/map"]}],
+		"coinloot": [{"line": "#coinloot on", "holds": func() -> bool: return app.ground_loot.coins.enabled},
+			{"line": "#coinloot off", "holds": func() -> bool: return not app.ground_loot.coins.enabled}],
 		"collect": [{"line": "#collect on", "before": func() -> void: consent(false),
 			"holds": func() -> bool: return not app.collector.active() and not capture_of().enabled},
 			{"line": "#collect on", "before": func() -> void:
