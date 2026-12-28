@@ -14,11 +14,12 @@ verification: {"visual": "the user's view, before and after, shows the acceptanc
 topic_plan: "self"
 fast_check: "map-edit checks"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "mapedit/1583-pond-hall-1228"
 worktree: "mume3d-bf-1583"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:59Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "38e6029b305b", "verdict": "hold", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-141.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # MAPEDIT.1585 — The archway is not dwarven and does not fit the doorway
@@ -131,3 +132,15 @@ The west opening joins 69 to 68. Fit the angular dwarven surround to the cut and
 ## Decisions and evidence
 
 28 Dec, agreed with the Blue Mountains session (board e03fa375419b): gate-wide on the fitted dwarven side, 69 west included; the clear opening is kept; natural/natural and look-only faces keep the rock arch; Moria is excluded (by their message, on the user's word).
+
+## Independent review 2026-12-29 · 38e6029b305b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 38e6029b305b
+- verdict: hold
+- check: test_gate_of_its_wall.py
+- source: storage/topics/bugfixing-1224b/review-independent-141.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
