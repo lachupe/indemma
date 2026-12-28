@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Supported gallery faces, visible painted entrance arch and clear stair, checked in both directions"}
+topic_plan: "self"
+fast_check: "focused geometry regression"
+deep_check: "verify both approaches, stair and gallery from above"
 ---
 
 # FIX.2185 — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036
