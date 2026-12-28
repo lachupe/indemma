@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+28 Dec, cause: the refresh of the sky readings (913345397d, FIX.1664, 24 Dec, the user's answer B: let the regeneration erase four sky readings) took 'underground' off 7973 Cold Entryway. So the hallway is no longer a cave but a rule for closed rooms takes 7972 to 7979, the Rock Face with them. That contradicts the user's word of 8 Oct: 'Rock Face (7972) one cell west'. Dry runs: A, give 7973 its underground sky again: only this place changes, 7972 stands outside. B, change the rule: 47 other places change, dropped. Recommendation A, asked of the user because it takes back one of the four rooms of 24 Dec. Then: found refresh and a bake. storage/topics/bugfixing-1224b/2205-findings.md.
