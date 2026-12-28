@@ -61,10 +61,6 @@ Blockers / unverified: <explicit, or none>
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
 
-## Question for the user
-
-- What should you see through an open door that leads into another part of the city, before you walk through: the ground one step behind the door as now, or a dark closed passage?
-
 ## Note 2026-12-28
 
 2026-12-28 user decision for what appears through the open double door into a separately drawn room before crossing: “A short passage that fades into shadow”. Preserve normal room visibility where the room actually draws and keep hidden exits undiscovered. Applies to the ledge above the Bruinen.
