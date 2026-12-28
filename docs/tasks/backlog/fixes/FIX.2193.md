@@ -11,11 +11,12 @@ verification: {"scenario": "both rose rows of the garden stand free of the thick
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2193-rose-rows-1228"
 worktree: "mume3d-bf-2192"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2192", "branch": "fix/2193-rose-rows-1228", "started": "2026-12-28T18:34:02Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "193ec101726b", "verdict": "hold", "check": ["side_fill_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-127.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2193 — Rose Garden 116170: the south row of roses is buried in the thicket on the garden's side
@@ -35,3 +36,15 @@ Capture rooms: 116170
 ## Decisions and evidence
 
 <storage>/trees794/eight/c_rose.jpg and post/garden_wide.jpg. FIX.2051 is confirmed by the same picture: grass between the rows, no crops across the fence.
+
+## Independent review 2026-12-28 · 193ec101726b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 193ec101726b
+- verdict: hold
+- check: side_fill_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-127.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
