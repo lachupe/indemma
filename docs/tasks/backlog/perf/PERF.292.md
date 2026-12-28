@@ -37,13 +37,16 @@ Depends on PERF.278. Keep ADR 0469 preload and ADR 0573 character priority. Fact
 - Scale the target with active card capacity and current headroom. Fall back safely on missing readings. Let scenery borrow unused space and yield to visible Medium characters and growing buffer and render allocations.
 - On integrated systems use available host RAM and protect the room cache low water mark. Exercise 16 GiB and 32 GiB with 10 GiB available. Keep CPU images for restoration without late model reads.
 
+- Use the existing Auto table for device generation, dedicated capacity, threads and RAM. Preserve manual choices and handle a different active adapter. Temporary preparation recommendations must recover.
+- Recalculate room capacity from available RAM and headroom, allow growth above 8 GiB and shrink under pressure. Track cost drivers for every preset and lighting row and mark unavailable measurements.
+
 ## Validation
 
-Check texture_stream_smoke and rendered Mobile measurements with active budget and actor detail. Compare constrained and recovered memory. Actual 4 GB and integrated hardware remain required for a hardware support claim.
+Check texture_stream_smoke, start_pick_smoke, launcher_graphics_smoke, graphics_settings_smoke, frame_cache_smoke and rendered Mobile measurements with active budget and actor detail. Compare constrained and recovered memory. Actual 4 GB and integrated hardware remain required for a hardware support claim.
 
 ## Decisions and evidence
 
-Use live demand and headroom for categories, with measured peaks to verify. No change to preset caps, geometry or room cache eviction.
+Use live demand and headroom for categories, with measured peaks to verify. The subsequent cache decision in ADR 0575 replaces fixed room limits with a live RAM share. Preset texture caps and geometry stay unchanged.
 
 ## Handoff / resume
 
