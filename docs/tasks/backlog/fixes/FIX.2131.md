@@ -12,23 +12,17 @@ verification: {}
 # FIX.2131 — Walking from one shop straight into another keeps the first keeper's Mend and Resize buttons in the inventory
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.1951, 2100 and 2111 on 2026-12-28 (storage/bugfixing-ten-1227/review.md on the laptop); the user the same day: "File and fix. Write the tickets, then fix all three here, with review and tests"
+Outcome: the inventory's action bar follows the keeper: walked from one shop straight into another, it shows the verbs of the shop one stands in.
+Cause: the window rebuilds the bar only when "in a shop" turns on or off; between two shops it stays on.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A dented sword selected at a weaponsmith shows Mend; walked straight into a general shop, Mend is gone and Offer and Sell stay; at an armourer a carried shield shows Resize, and at the weaponsmith it does not.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+inventory_actions_smoke (check_next_shop)
 
 ## Decisions and evidence
 

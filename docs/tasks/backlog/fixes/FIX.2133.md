@@ -12,23 +12,17 @@ verification: {}
 # FIX.2133 — sdraw group says a nested miniature's footprint does not hold it when it does (tools/edit/ops_groups.gd)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.1951, 2100 and 2111 on 2026-12-28 (storage/bugfixing-ten-1227/review.md on the laptop); the user the same day: "File and fix. Write the tickets, then fix all three here, with review and tests"
+Outcome: `sdraw group` says a nested miniature loses its shape only when it does, with the size it will really be drawn at, and writes no scale it does not need.
+Cause: nested_footprint() hands fitted_basis() a size in cells and that divides it by Grid.SIZE again.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The size the tool foresees for the Small Street in Hobbiton's square equals the size the new layout draws it at, and the message names that size.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_moves_smoke with --map (parked, named by hand)
 
 ## Decisions and evidence
 

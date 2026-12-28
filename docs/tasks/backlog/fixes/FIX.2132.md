@@ -12,23 +12,18 @@ verification: {}
 # FIX.2132 — A table with a lamp on it slides along the cave wall or stays in the rock: the lamp's own circle takes its host's place
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.1951, 2100 and 2111 on 2026-12-28 (storage/bugfixing-ten-1227/review.md on the laptop); the user the same day: "File and fix. Write the tickets, then fix all three here, with review and tests"
+Outcome: a wall piece the cave rock pushes out takes its place with what stands on it; only other things in the room can refuse it.
+Cause: HungSeat._others() leaves out the piece's own floor circles but not those of the things set on it (FIX.2100), so a table finds its own lamp in the way, slides along the wall or stays in the rock.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A wall piece with a thing set on it, before a bulge, stands off the rock straight out, as it does without the thing; the thing goes with it, held by hand or not.
+- A thing of its own in that place still sends the piece along the wall.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+wall_piece_rock_smoke (check_own_guest_is_no_neighbour); hung_rock_smoke and props_smoke stay green
 
 ## Decisions and evidence
 
