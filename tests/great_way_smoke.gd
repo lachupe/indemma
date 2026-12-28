@@ -19,6 +19,7 @@ const BODY := 0.4
 const LANE := 0.013
 const BODY_HIGH := 1.9
 const GUARD_HIGH := 0.6
+const GUARD_MOST := 1.2
 const ARCH_FOOT := 0.6
 const LINE_LIMIT := 0.025
 const STRETCH := Vector2(0.6, 1.6)
@@ -409,7 +410,10 @@ func _check_guarded(tag: String, way: _GreatWay.Way, soup: Soup) -> void:
 			for hand: float in [-1.0, 1.0]:
 				var edge := section.centre + section.side * hand * (section.hw + 0.22)
 				edge.y = high + GUARD_HIGH * 0.5
-				if soup.vertical(edge, Vector3.UP).is_empty() or soup.vertical(edge, Vector3.UP)[0] - high < GUARD_HIGH - 0.05:
+				var lowest := INF
+				for y: float in soup.vertical(edge, Vector3.UP):
+					lowest = minf(lowest, y)
+				if lowest - high < GUARD_HIGH - 0.05 or lowest - high > GUARD_MOST:
 					open.append("s %.2f hand %d" % [s, int(hand)])
 		s += 0.1
 	_none(open, tag + ": every open drop beside the road has a rail")
