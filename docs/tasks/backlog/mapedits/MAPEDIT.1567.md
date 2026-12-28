@@ -15,10 +15,10 @@ fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "Rivendell full size woods"]
 stage: "handed-over"
-branch: "integration/rivendell-valley-1228@2a0a26a42a"
-worktree: "mume3d-rivendell-stone-1227"
-stage_note: "Bake 13:00 requested via 6e914cda7876. Landing gate 24/24 and 49 Python modules on nb4 candidate, needs fresh world and matched views."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-stone-1227", "branch": "integration/rivendell-valley-1228@2a0a26a42a", "started": "2026-12-28T06:13:10Z"}
+branch: "integration/rivendell-valley-1228@78b483e4bb"
+worktree: "mume3d-rivendell-relief-1227"
+stage_note: "Final gate on nb4 main 6bd69ee953 passed 24/24, 49 Python modules, 419 s. Sent to Bake for 13:00, fresh world and matched views still pending."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-relief-1227", "branch": "integration/rivendell-valley-1228@78b483e4bb", "started": "2026-12-28T07:48:21Z"}
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s
