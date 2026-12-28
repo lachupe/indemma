@@ -77,3 +77,7 @@ fix/hand-records-1227 f05d01afb5: one key check (overlay_check.shipped_key_fault
 - remaining: bare room numbers under other field names are not compared
 - source: subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Checked after bake nb4 (2026-12-28)
+
+The key check landed with its test and passed the landing gate. Nothing to see in a room.
