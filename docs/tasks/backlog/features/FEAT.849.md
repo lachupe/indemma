@@ -50,3 +50,7 @@ Survey current baked room records, layout frames and the room seed. Scope by the
 ## Handoff / resume
 
 Started 28 December 2026. Branch feat/dwarf-sites-1228 from FEAT.844 at 50b1bb4d6d. Independent review, gate and visual check outstanding.
+
+## Implementation
+
+28 December 2026. Branch feat/dwarf-sites-1228 from c0a5c2fc75, commit b86dc4b5cc. Selected 160 worked interiors in 33 additional spaces using the baked layout, room kit records, side meshes and room text. Ten coherent frames and 23 with explicit portable room keys. Shared panels require both faces. Moria, the gate, its uncertain approach, natural rooms and the Blue Mountains mines remain outside. See <storage>/ered1228/sites/coverage.md and evidence.md. Independent review, gate and whole-room views pending with Dwarven Kit lead.
