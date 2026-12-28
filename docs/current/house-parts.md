@@ -370,6 +370,13 @@ A windowed bay left beside a way stays a half panel, and a room under the rock k
 fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake. The plain bay (`wall-plain`) wears the plaster of the windowed
 bay (`wall`), laid by `tools/meshy/shared_plaster.py`, so the joint between the two falls on one tone.
 
+**Ost-in-Edhil.** The surface shops and citadel use the ruined elven kits on individual faces
+(`tools/place_by_hand/feat860_edhil_ruins.json`). Their carved stone bays, piers and pointed arches survive among
+cracked walls and empty window openings. The market keeps more broken stone than the rotunda and gallery.
+The battered rotunda entrance and the breached west face of the emporium have a 2.8 m opening.
+Shared walls and the windowless council chamber have solid bays. Applying these choices by side keeps them
+out of the vote for the halls below and leaves the existing white tile and open ruins alone.
+
 ## Ceilings
 
 A roofed room of worked stone gets boards on joists only where something says house. `RoomCeiling.timber_frame` asks in this order, with the
