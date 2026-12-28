@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Split from FIX.1909, whose branch is already handed over for landing. The user, on a picture of 100528 from above: 'Whats up with all the blue around it?'. Asked whether the blue round caves should go away seen from above (recommended: yes), the user, 2026-12-28: 'yes, improve terrain. Also squares are not so nice'. Read as: no sky colour round the rock from the raised camera; the land outside a way must not lie there as flat, hard-edged squares, but read as terrain or not be seen from above; the look out through the opening stays. Cause: the sky is one background for the whole room (MapLighting.target(), way_out). Earlier choice that still holds for the look out: 'Simple view / Keep today's sky and flat plain at the exits, only with the right light and weather'. Picture on arch: storage/rented/results/mapedit-1132-1227-1228-074907-3181020/pics/passage.png. No code yet. Build it on fix/1938-hidden-cave-ways-1228 or after that has landed; whether it needs a bake is not known.
