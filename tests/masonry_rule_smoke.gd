@@ -50,6 +50,7 @@ func run() -> void:
 	check_cut_in_rock()
 	check_halls_and_ways()
 	check_drawer()
+	check_own_rock()
 	check_said_built()
 	check_hollow()
 	print("Masonry rule smoke: " + ("FAILED" if failed else "ok"))
@@ -84,6 +85,33 @@ func check_said_built() -> void:
 	for terrain: String in ["TUNNEL", "CAVERN", "INDOORS"]:
 		var got: Dictionary = MasonryRule.drawer({"hewn": false}, terrain, "Dusty Passage", laid, true, true, "", "natural", "", true)
 		check(str(got["drawer"]) == MasonryRule.BUILDER, "A room said to be built is never the shell's: " + terrain)
+
+func rocked(name: String, description: String, walls: String, how: String = "stated", kit: String = "", family: String = "natural",
+		under_rock: bool = true) -> String:
+	var patch: Dictionary = {"materials": {"walls": walls, "how": {"walls": how}}}
+	var rock: String = MasonryRule.own_rock(patch, "INDOORS", name, description, under_rock, kit, family)
+	var got: Dictionary = MasonryRule.drawer({"hewn": false}, "INDOORS", name, description, under_rock, false, kit, family, "", false, rock)
+	return "built" if str(got["drawer"]) == MasonryRule.BUILDER else str(got["finish"])
+
+func check_own_rock() -> void:
+	check(rocked("The Watery Chute", "A narrow watery tunnel.", "living_rock") == "natural", "Walls said to be living rock are the cave's, whatever the name")
+	check(rocked("End of the Ledge", "A shelf of limestone.", "living_rock", "implied", "", "natural", false) == "natural",
+		"Living rock the room implies is the cave's under a roof too")
+	check(rocked("The Troll-Home", "This cave is hollowed out below the hole above.", "", "", "mannish", "worked") == "natural",
+		"A room its own words call a cave is rock, whatever kit its building lends it")
+	check(rocked("End of a Fissure", "A great fissure narrows to a crack.", "hewn_rock", "building", "mannish", "worked") == "natural",
+		"A room named a fissure does not take the next room's hewn walls")
+	check(rocked("The Long Passageway", "Roughly hewn is this passage.", "hewn_rock", "stated", "mannish", "worked") == "rough",
+		"A passage its words call rough hewn is rough rock")
+	check(rocked("The Sacked Chamber", "The floor is in the most part roughly hewn.", "hewn_rock", "building", "mannish", "worked") == "built",
+		"A rough hewn floor says nothing of the walls")
+	check(rocked("At a Nexus", "To the south a rough-hewn passage leads away.", "hewn_rock", "stated", "dwarven", "worked") == "built",
+		"A rough hewn neighbour is not this room")
+	check(rocked("Fissure Hall", "Walls of dressed stone.", "dressed_stone", "stated", "mannish", "worked") == "built",
+		"Walls the room states stand over its name")
+	check(rocked("Chasm Trail", "The trail winds down into the dark.", "", "", "dwarven", "worked") == "built", "A chasm is no walls of rock")
+	check(rocked("Mine Shaft", "One of the shafts in this cave complex.", "", "", "dwarven", "worked") == "built", "A room in a cave complex is no cave")
+	check(rocked("Cellar", "Far from any cave, a tidy room.", "", "", "mannish", "worked") == "built", "A mention of a cave is no cave")
 
 func check_hollow() -> void:
 	var cases: Array = TypedRead.arr(TypedRead.dict_of(JsonFile.read("res://tests/fixtures/parity/room_hollow.json")), "cases")

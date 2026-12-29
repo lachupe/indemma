@@ -97,11 +97,29 @@ static func said_built(patch: Dictionary, terrain: String, name: String, descrip
 	return how is Dictionary and str((how as Dictionary).get("walls", "")) in MaterialRule.OWN_WORDS \
 			and str((materials as Dictionary).get("walls", "")) in LAID_WALLS and _has("masonry_rule.LAID_WORDS", description)
 
+const ROOM_SAID: Array[String] = ["stated", "desc", "implied"]
+
+static func own_rock(patch: Dictionary, terrain: String, name: String, description: String, under_rock: bool, kit: String, family: String) -> String:
+	if terrain != "INDOORS":
+		return ""
+	var materials: Dictionary = TypedRead.dict_of(patch.get("materials"))
+	var walls: String = str(materials.get("walls", ""))
+	var said: bool = str(TypedRead.dict_of(materials.get("how")).get("walls", "")) in ROOM_SAID
+	var named: bool = _has("masonry_rule.ROCK_NAME", name)
+	var rock: bool = said and walls == "living_rock" and kit.is_empty() and family == "natural"
+	if under_rock and not said and (named or _has("masonry_rule.SAYS_CAVE", description)):
+		rock = true
+	if rock:
+		return "rough" if _has("masonry_rule.HAND_WORKED", name) else "natural"
+	return "rough" if under_rock and said and walls == "hewn_rock" and _has("masonry_rule.SAYS_ROUGH_HEWN", description) else ""
+
 static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, up_a_tree: bool, kit: String,
-		family: String, look: String = "", said_a_building: bool = false) -> Dictionary:
+		family: String, look: String = "", said_a_building: bool = false, rock: String = "") -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
 	if said_a_building or kit.begins_with(HOUSE_FINISH):
 		return built
+	if not rock.is_empty():
+		return {"drawer": SHELL, "finish": rock}
 	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
 	var city_cave: bool = terrain == "CITY" and under_rock and _has("masonry_rule.INDOOR_CAVE", name) \
