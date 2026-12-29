@@ -391,7 +391,7 @@ func roof_stale(key: String) -> bool:
 		return true
 	if bool(roofs[key].get_meta("over_drawn", false)) == (level + 1 <= top_storey()):
 		return false
-	return (window.buildings.building(key).get("capped", []) as Array).has(true)
+	return (window.buildings.building(key).get("capped", []) as Array).has(true) or lid_cluster(key).is_empty()
 
 func resident(key: String) -> bool:
 	for room: Variant in window.buildings.building(key).get("rooms", []):
