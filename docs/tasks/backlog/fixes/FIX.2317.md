@@ -58,3 +58,7 @@ See storage/topics/rv-outdoor-28/elven-review.md and the room description. Keep 
 - check: test_fountain_water.py, meshy_looks_smoke
 - source: storage/topics/rv-outdoor-28/ulmo-review.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Gate replacement 2026-12-29
+
+User approved “Yes, replace the obsolete gate”. Stopped rv-ulmo-gate29 at 9345926161 after inherited lint failures. Only rv-ulmo-map-gate29 on e198203bbb with the corrected base is the landing candidate. rv-ulmo-handoff29 verifies the exact tip and gate before requesting landing.
