@@ -5,16 +5,19 @@ status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A holed or half gone roof shows the sky inside"}
 topic_plan: "self"
 fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
 landed: "9af70f2a067b 2026-12-28"
-landed_work: "e4b5771269a6"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1b3a1ecfb6bd", "verdict": "land", "check": ["roofless_ceiling_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-111.md", "landed": "9af70f2a067b 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 closed: "2026-12-28"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
+worktree: "mume3d-bf-1776"
+stage_note: "trial bake and gate passed on the same tree; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:01:17Z"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
