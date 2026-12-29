@@ -438,7 +438,9 @@ class Placed(unittest.TestCase):
         down = dict(rs.linked(up, "winding"), way="winding")
         for direction, end in (("up", up), ("down", down)):
             self.assertEqual(ws.size_of(end), (12.0, 12.0))
-            self.assertAlmostEqual(ws.in_room(direction, end, ws.mouth(end))[0], 2.5)
+            frame = RoomFrame((0, 0), (2, 1))
+            self.assertAlmostEqual(ws.in_room(direction, end, ws.mouth(end), frame=frame)[0], -1.25)
+            self.assertEqual(tuple(round(float(x), 4) for x in ws.stairwell_rect(direction, end, frame=frame)), (-13.5, -6.0, 12.0, 12.0))
             self.assertIsNotNone(way_encode.encode(direction, end).get("arrive_off"))
         self.assertNotIn("size", placed_ways.by_hand("exit:up", {"way": "ladder"}, hand))
 

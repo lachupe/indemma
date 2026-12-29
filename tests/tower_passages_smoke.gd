@@ -67,14 +67,21 @@ func check_installed() -> void:
 		var piece := TypedRead.dict(looks, name)
 		if not TypedRead.flag(piece, "tower_passages") or NatureMeshes.mesh(TypedRead.text(piece, "piece")) == null:
 			continue
-		var view := room_with([0, 2, 3])
+		var exits: Array[int] = [0, 2, 3]
+		var bearing := 180.0
+		if name == "bm_barazinbar":
+			exits = [0]
+			bearing = 270.0
+		elif name == "bm_bundushathur":
+			exits = [2, 3]
+		var view := room_with(exits)
 		var holder := Node3D.new()
-		holder.rotation.y = Compass.yaw_of(270.0)
+		holder.rotation.y = Compass.yaw_of(bearing)
 		MapProps.dress(holder, spec, name, {"position": Vector3.ZERO}, view, false)
 		var whole := geometry(holder)
-		for side: int in [0, 2, 3]:
+		for side: int in exits:
 			check_lane(whole, view.normals[side])
-		check(holder.find_children("*", "MeshInstance3D", true, false).size() == 4, "%s has three lined passages" % name)
+		check(holder.find_children("*", "MeshInstance3D", true, false).size() == exits.size() + 1, "%s has each mapped passage lined" % name)
 		holder.free()
 		view.free()
 
