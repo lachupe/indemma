@@ -6,6 +6,20 @@
 
 The user chose junctions first, the eight-room east shift and selective inner instances. The order below is the architectural lead's recommendation. Dimensions are measured starting points for Claude to challenge. Approval of the direction does not make the paper geometry safe to ship. This sequence replaces the earlier bridge-first and Halls-of-Fire-first trials. Keep the remaining [regional work](moria-design.md#order-of-work) in view.
 
+## Work order · 29 December 2026
+
+The Moria architect in Codex owns the overall plan, room placement, route sections, the choice of architectural forms and visual review. Claude implements each bounded Moria task from that plan and returns the evidence. The Dwarven Kit session owns precise shared parts, their dimensions and their use in other dwarven places. Moria uses the shared profiles. Send a measured request to the kit owner when a needed piece is missing.
+
+| Work | Next evidence | Decision |
+|---|---|---|
+| Stone reference | Claude compares the same corner with continuous granite and large fitted slabs under the same light using the kit plate | Review surface and scale before rebuilding the fork and Gate |
+| Crossroads and Long Stair | Claude tests the candidate below in plan, section and a common 3D cutaway | Keep a real fork in the walk distinct from an overpass. Reject any unproved shortcuts |
+| Western fork and Hwain’s Way | Keep the ramp and landing. Expose the falling road before darkness and roughen the fracture faces. Fit the avenue to the lower return | Check both directions, including footing and the entrance to the hall |
+| Durin’s Gate | Fit the approved material study to the hall, stair and plaza trial | Review approach and return with the same camera |
+| Wider layout | Carry the eight-room east shift through the crossing checks. Keep the principal routes together | Review internal instances individually against the view each would remove |
+
+The Long Stair drawing is a feasibility study in parallel with the material reference. The delivery sequence below still applies to map work.
+
 ## Topic acceptance
 
 - Preserve every room identity, exit direction, guard, key, fall, one-way and discovery condition, including the three ways outside this frame. A shared view never implies an extra route. A dark opening must not suggest a hidden one.

@@ -128,7 +128,7 @@ Carving is sparse. Large stone fields stay quiet.
 Never repeat an emblem along wall tops, capitals, rails or lintels. Plain rooms stay plain, such as the guardroom 34375 and the little ornamented Narrow Way 34346 with its flat faces and right angles.
 
 **Guardians.** They are carved sculpture. Use the sculpted dwarven statues, with a readable helm, face, beard, shoulders, grip and weapon at the High view.
-A great guardian stands 70 to 80 per cent of the local vault height and belongs to the architecture. A pair shares silhouette, grip and weapon weight.
+Size a guardian against its opening. A recessed figure may fill 70 to 80 per cent of its niche. On a freestanding landing use the available width, bridge clearance and sightlines. Test the fork at 6.8 metres and the Gate at 8.6 metres before scaling either figure. A pair shares silhouette, grip and weapon weight.
 
 **The window of 34356.** Its place is not agreed. The wall above the Doors of Durin is closed stone, inside and out
 ([0590](../adr/0590-the-doors-of-durin-have-no-window-above-them.md)).
@@ -207,4 +207,4 @@ Use the identical normal High game view, the same figure, hour and lamps for eve
   by its shadow. If it does not, propose wider flutes for the great piers.
 - **Support.** State which finish settings the stage used and whether the game's own shader holds them or only the stage's material.
 
-The user sees this reference before any broader rebuild. For the western fork, compare the four earlier cameras and one from the junction looking east.
+For the floor trial compare continuous grey granite with large fitted granite slabs. Keep the stone, light, framing and wear identical. The slab option is a local study pending a look. Keep the worked walls continuous. The user sees this reference before any broader rebuild. For the western fork, compare the four earlier cameras and one from the junction looking east.
