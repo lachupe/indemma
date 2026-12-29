@@ -579,6 +579,9 @@ func clear() -> void:
 func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
+func tiles_waiting() -> bool:
+	return visible and (not _wanted.is_empty() or not _steps.is_empty())
+
 func building() -> bool:
 	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and not _fill.posed.is_empty())))
 

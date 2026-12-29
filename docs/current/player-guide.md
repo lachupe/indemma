@@ -56,7 +56,7 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
 Scrolling back splits the view: history above, live lines below; Escape joins them.
-Click the gear beside the command line to switch **Full screen transcript**, room descriptions, boards and viewed texts,
+Click the gear beside the command line to switch **Full screen transcript**, **Auto-resize Log**, **Auto-resize Transcript**, room descriptions, boards and viewed texts,
 timestamps, or the Log’s own and automatic commands on or off. Choose **More settings…** for text size, backgrounds
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
@@ -167,8 +167,8 @@ A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
 
 ## Cards and keepers
 
-The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow, Protect and the
-friend marks for people. Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
+The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow and Protect.
+Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
 role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at an inn, which asks the price and then reads
 **Rent now**.
 

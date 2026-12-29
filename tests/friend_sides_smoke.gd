@@ -65,41 +65,39 @@ func run() -> void:
 	# The verdicts.
 	var orc_guard: Dictionary = {"name": "A fortress guard", "kind": "creature", "type": "npc", "flags": []}
 	orc_guard.merge(guard)
-	var as_shadow: Dictionary = FriendRules.judge(orc_guard, friends.rules, "shadow", {})
+	var as_shadow: Dictionary = FriendRules.judge(orc_guard, friends.rules, "shadow")
 	check(as_shadow["verdict"] == FriendRules.ANGER and as_shadow["reason"] == "the Dark Tower's garrison",
 		"to a player of the Shadow the Dark Tower's guard is not to be angered, and the reason is the garrison: %s" % as_shadow)
-	var as_free: Dictionary = FriendRules.judge(orc_guard, friends.rules, "free", {})
+	var as_free: Dictionary = FriendRules.judge(orc_guard, friends.rules, "free")
 	check(as_free["verdict"] == "" and as_free["reason"] == "other side", "to a player of the Free Peoples it is a target, guard or not: %s" % as_free)
-	check(FriendRules.judge(orc_guard, friends.rules, "", {})["verdict"] == FriendRules.ANGER, "with the player's side unknown the careful verdict stands")
+	check(FriendRules.judge(orc_guard, friends.rules, "")["verdict"] == FriendRules.ANGER, "with the player's side unknown the careful verdict stands")
 	var bree: Dictionary = {"name": "A Bree guard", "kind": "creature", "type": "npc"}
 	bree.merge(friends.sides_of(bree))
-	check(FriendRules.judge(bree, friends.rules, "free", {}) == {"verdict": FriendRules.ANGER, "reason": "Bree's watch", "title": RoomChars.title({"name": "A Bree guard"})}
-		and FriendRules.judge(bree, friends.rules, "shadow", {})["verdict"] == "", "a free town's watch: not to be angered by the Free, a target to the Shadow")
+	check(FriendRules.judge(bree, friends.rules, "free") == {"verdict": FriendRules.ANGER, "reason": "Bree's watch", "title": RoomChars.title({"name": "A Bree guard"})}
+		and FriendRules.judge(bree, friends.rules, "shadow")["verdict"] == "", "a free town's watch: not to be angered by the Free, a target to the Shadow")
 	var snaga: Dictionary = {"name": "A snaga", "kind": "creature", "type": "npc"}
 	snaga.merge(friends.sides_of(snaga))
-	check(FriendRules.judge(snaga, friends.rules, "shadow", {}) == {"verdict": FriendRules.FRIEND, "reason": "your side", "title": RoomChars.title({"name": "A snaga"})}
-		and FriendRules.judge(snaga, friends.rules, "free", {})["verdict"] == "", "an own-side mob with no crowd behind it is a friend; the other side's a target")
+	check(FriendRules.judge(snaga, friends.rules, "shadow") == {"verdict": FriendRules.FRIEND, "reason": "your side", "title": RoomChars.title({"name": "A snaga"})}
+		and FriendRules.judge(snaga, friends.rules, "free")["verdict"] == "", "an own-side mob with no crowd behind it is a friend; the other side's a target")
 	var wolf: Dictionary = {"name": "A grey wolf", "kind": "creature", "type": "npc"}
 	wolf.merge(friends.sides_of(wolf))
-	check(FriendRules.judge(wolf, friends.rules, "free", {})["verdict"] == "" and FriendRules.judge(wolf, friends.rules, "shadow", {})["verdict"] == "",
+	check(FriendRules.judge(wolf, friends.rules, "free")["verdict"] == "" and FriendRules.judge(wolf, friends.rules, "shadow")["verdict"] == "",
 		"a neutral mob is nobody's friend")
-	# The order: the fight, the hand list and the group still come first.
+	# The order: the fight and the group still come first.
 	var fighting: Dictionary = orc_guard.duplicate()
 	fighting["engaged"] = true
-	check(FriendRules.judge(fighting, friends.rules, "shadow", {})["verdict"] == "", "the one already fighting the player is neither, garrison or not")
-	check(FriendRules.judge(orc_guard, friends.rules, "shadow", {FriendRules.hand_key("A fortress guard"): FriendRules.FOE})["verdict"] == "",
-		"the hand list's word comes before the database's")
+	check(FriendRules.judge(fighting, friends.rules, "shadow")["verdict"] == "", "the one already fighting the player is neither, garrison or not")
 	var pet: Dictionary = wolf.duplicate()
 	pet["kind"] = "follower"
-	check(FriendRules.judge(pet, friends.rules, "free", {})["verdict"] == FriendRules.FRIEND, "a follower is a friend whatever the database says of its kind")
+	check(FriendRules.judge(pet, friends.rules, "free")["verdict"] == FriendRules.FRIEND, "a follower is a friend whatever the database says of its kind")
 	# The fallback: a mob the database says nothing of is judged by its name, as before.
 	var tower: Dictionary = {"name": "a man of the Tower guard", "kind": "creature", "type": "npc"}
 	tower.merge(friends.sides_of(tower))
-	check(friends.sides_of(tower).is_empty() and FriendRules.judge(tower, friends.rules, "free", {})["verdict"] == FriendRules.ANGER,
+	check(friends.sides_of(tower).is_empty() and FriendRules.judge(tower, friends.rules, "free")["verdict"] == FriendRules.ANGER,
 		"a mob the database says nothing of is still judged by the words of its name")
 	# The database's word overrides the name's: a "guard" of the other side is no reason to hold back.
 	var named: Dictionary = {"name": "a man of the Tower guard", "kind": "creature", "type": "npc", "side": "shadow"}
-	check(FriendRules.judge(named, friends.rules, "free", {})["verdict"] == "", "and where the database names the other side, the name's 'guard' does not spare it")
+	check(FriendRules.judge(named, friends.rules, "free")["verdict"] == "", "and where the database names the other side, the name's 'guard' does not spare it")
 	var chars := RoomChars.new()
 	chars.apply_set([
 		{"id": 10, "name": "A Bree guard", "type": "npc"}, {"id": 11, "name": "A fortress guard", "type": "npc"},
@@ -119,9 +117,6 @@ func run() -> void:
 	check(friends.verdict_of(chars, null, 10)["verdict"] == FriendRules.ANGER and friends.whose(chars, null, 10) == FriendRules.Whose.OURS,
 		"a guard of our own side who is not to be angered is still of our side")
 	check(friends.whose(chars, null, 99) == FriendRules.Whose.NOBODYS, "nobody in the room is nobody's")
-	friends.hand[FriendRules.hand_key("A pedlar")] = FriendRules.FOE
-	check(friends.whose(chars, null, 17) == FriendRules.Whose.ENEMYS, "a marked foe is the other side's")
-	friends.hand.clear()
 	friends.set_side("shadow")
 	check(friends.whose(chars, null, 12) == FriendRules.Whose.OURS and friends.whose(chars, null, 11) == FriendRules.Whose.OURS
 		and friends.whose(chars, null, 10) == FriendRules.Whose.ENEMYS and friends.whose(chars, null, 16) == FriendRules.Whose.OURS

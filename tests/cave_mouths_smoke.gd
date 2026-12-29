@@ -212,19 +212,25 @@ func abutment_opening_rule() -> void:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	CaveMouth.build_abutment_opening(icon, BridgeAbutment.DEPTH)
-	var stones: Array[MeshInstance3D] = labelled(icon, "Abutment")
 	var darks: Array[MeshInstance3D] = labelled(icon, "Opening")
-	check(stones.size() == 1 and darks.size() == 1, "The abutment's opening has its stone and its dark: %d, %d" % [stones.size(), darks.size()])
-	if stones.size() == 1 and darks.size() == 1:
-		var stone: AABB = stones[0].transform * stones[0].mesh.get_aabb()
+	check(labelled(icon, "Abutment").is_empty() and darks.size() == 1, "The opening is its own shape on the face, with no stone set round it: %d pieces" % icon.pieces.size())
+	if darks.size() == 1:
 		var dark: AABB = darks[0].transform * darks[0].mesh.get_aabb()
 		var front: float = float(icon.get_meta("mouth_front", NAN))
-		check(is_equal_approx(front, BridgeAbutment.DEPTH) and absf(stone.end.z - front) < 0.01,
-			"The opening's stone reaches back to the side line (mouth_front %.2f, its back %.2f)" % [front, stone.end.z])
-		check(dark.end.z <= stone.position.z and dark.position.z >= stone.position.z - 0.1 and absf(front - dark.position.z - BridgeAbutment.DEPTH) < 0.1,
-			"The dark stands on the abutment's face, never out in the water: %s on %s" % [dark, stone])
-		check(dark.position.y < 0.0 and dark.end.y < stone.end.y and dark.position.x > stone.position.x and dark.end.x < stone.end.x,
-			"The dark goes under the water and stays inside the stone: %s in %s" % [dark, stone])
+		check(is_equal_approx(front, BridgeAbutment.DEPTH) and absf(dark.position.z) < 0.1,
+			"The dark stands on the face, never out in the water, mouth_front behind it to the side line: %s, %.2f" % [dark, front])
+		check(dark.position.y < 0.0, "The dark goes under the water: %s" % dark)
+		var drawn := darks[0].material_override as ShaderMaterial
+		check(drawn != null and drawn.get_shader_parameter("shape") == OpeningDark.PASSAGE, "The open way is the short passage fading into shadow (FIX.1985)")
+		if drawn != null and drawn.get_shader_parameter("gate") != null:
+			var gate: Vector4 = drawn.get_shader_parameter("gate")
+			var spring: float = gate.y - gate.x
+			var outside: Array[Vector3] = []
+			for point: Vector3 in darks[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var high: float = point.y - gate.z
+				if absf(point.x) > gate.x + 0.001 or high < -0.001 or (high > spring and Vector2(point.x, high - spring).length() > gate.x + 0.001):
+					outside.append(point)
+			check(outside.is_empty(), "The passage fills the whole outline, no flat black round it: %s" % [outside])
 	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \
 		and labelled(icon, "Knob").is_empty(), "The abutment's opening is stood at the water (knob_on_land()) and draws no rock at the waterline")
 	icon.free()
@@ -493,10 +499,24 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return "its sill %.2f off the land %.2f at its front" % [sill, ground]
 	return ""
 
+static func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING)
+	var placed: Transform3D = front.transform * icon.transform
+	var face: float = ModelFooting.bounds(icon).position.z
+	for piece: MeshInstance3D in icon.pieces:
+		if str(piece.name).begins_with("Opening"):
+			face = (piece.transform * piece.mesh.get_aabb()).position.z
+	var sill: float = TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0))
+	for across: float in [-0.35, 0.0, 0.35]:
+		var at: Vector3 = placed * Vector3(across * opening.x, 0.0, face - 0.3)
+		if layout.ground.at(at.x, at.z) > (placed * Vector3(0.0, sill + opening.y * 0.25, 0.0)).y:
+			return true
+	return false
+
 const WATERLINE_NEAR: float = 0.35
 const LEDGE_DRY: float = 0.1
 
-func cave_way(map: MapCatalogue, record: Dictionary, way: Dictionary) -> bool:
+static func cave_way(map: MapCatalogue, record: Dictionary, way: Dictionary) -> bool:
 	if bool(way.get("front", false)):
 		return str(CaveMouth.front_shown(map, record).get("icon", "")) == "cave"
 	var layout: MapLayout = map.layout
@@ -656,6 +676,8 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	var layout: MapLayout = map.layout
 	var bad: Array[String] = []
 	var looks: Dictionary = {}
+	var under_land: Array[String] = []
+	var knobs_seen: int = 0
 	for id: String in map.room_table.ids():
 		for way: Dictionary in layout.portals_from(id):
 			if str(way.get("look", "")) != "model":
@@ -700,6 +722,10 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					or (drawn == CaveMouth.INSET and (icon.has_meta("frame_model") or not labelled(icon, "Mouth").is_empty()))
 				if drawn != look or not marked:
 					bad.append("%s: %s decided, %s drawn (its mark %s)" % [key, look, drawn, marked])
+				if icon.has_meta(CaveMouth.KNOB) and icon.has_meta(MouthFrame.FRAME_OPENING) and layout.has_land():
+					knobs_seen += 1
+					if buried(layout, stood, icon):
+						under_land.append(key)
 				if drawn == CaveMouth.ABUTMENT:
 					var front: float = float(icon.get_meta("mouth_front", NAN))
 					var face: float = BridgeFace.over(map, id, CaveMouth.abutment_size(map, id, str(way["dir"])))
@@ -714,6 +740,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				bad.append("%s: expected %s, got %s without a mouth decision" % [key, look, icon.kind])
 			stood.free()
 	print("Cave ways by mouth: %s" % [looks])
+	print("Rock mouths with land over the lowest quarter of the opening: %d of %d: %s" % [under_land.size(), knobs_seen, under_land])
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
 
 const SUBMERGED_SEEN: float = 1.0

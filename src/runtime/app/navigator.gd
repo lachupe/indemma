@@ -350,9 +350,20 @@ func room_key(id: String) -> String:
 func room_dressed(id: String) -> void:
 	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return
+	if step_clear(id):
+		return
 	var occupants: RoomOccupants = ports.session.occupants
 	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != ports.map.window().view_of(id):
 		place_people(id)
+
+func step_clear(id: String) -> bool:
+	var view: MapRoomView = ports.map.window().view_of(id)
+	var actor: EntityView = ports.body.actor
+	if view == null or view.bridge or StandClear.is_free(StandClear.solids(view), actor.bound_for()):
+		return false
+	actor.move_to(walker.player_spot(id, ports.body.came_from()), RoomOccupants.WALK_SECONDS)
+	place_people(id)
+	return true
 
 ## Stands the room's crowd where the room's layout says: ahead of the player, facing them, or in
 ## the ring around the mobs' spot where a hand has placed that; anyone with a role on the role's

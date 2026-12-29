@@ -45,15 +45,27 @@ static func follow_ground_fine() -> void:
 
 static func _ask(material: ShaderMaterial) -> void:
 	var name: String = material.get_meta(ASKED)
-	var pack: Dictionary = TypedRead.dict(table(), "pack")
-	var folder: String = "res://%s/" % TypedRead.text(pack, "folder")
-	var pictures: Dictionary[String, String] = {MAP: folder + name + ".webp"}
-	for field: String in PACKED:
-		pictures[field] = folder + TypedRead.text(pack, PACKED[field])
+	var pictures: Dictionary[String, String] = pictures_of(name)
 	var values: Dictionary[String, Variant] = numbers(name)
 	var whole: int = values.size() + pictures.size()
 	for field: String in pictures:
 		KitLoad.late(pictures[field], _arrived.bind(material, values, field, whole))
+
+static func pictures_of(name: String) -> Dictionary[String, String]:
+	var pack: Dictionary = TypedRead.dict(table(), "pack")
+	var folder: String = "res://%s/" % TypedRead.text(pack, "folder")
+	var out: Dictionary[String, String] = {MAP: folder + name + ".webp"}
+	for field: String in PACKED:
+		out[field] = folder + TypedRead.text(pack, PACKED[field])
+	return out
+
+static func pictures() -> PackedStringArray:
+	var out := PackedStringArray()
+	for name: String in TypedRead.dict(table(), "maps"):
+		for path: String in pictures_of(name).values():
+			if not path in out:
+				out.append(path)
+	return out
 
 static func _arrived(picture: Resource, material: ShaderMaterial, values: Dictionary[String, Variant], field: String, whole: int) -> void:
 	if picture == null:

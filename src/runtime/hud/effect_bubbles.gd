@@ -65,15 +65,16 @@ func current() -> Dictionary:
 		if from == "MUME's lines" and stat.get("condition") is Array and stat_age >= 0.0 and stat_age <= StatsBar.STALE \
 				and sheet.now() - stat_age > needs_at(key):
 			said = -1
+		var aged: String = ""
 		if said < 0:
 			said = 0 if from == "MUME's lines" else said
 			for word: String in EFFECTS[key][1]:
 				if word in stat_words:
 					said = 1
-					from = "your last stat, %s ago" % StatsBar.span(stat_age)
+					aged = " (from your last stat, %s ago)" % StatsBar.span(stat_age)
 					break
 		if said == 1:
-			found[key] = "%s (from %s)" % [EFFECTS[key][0], from]
+			found[key] = "%s%s" % [EFFECTS[key][0], aged]
 	return found
 
 func shown() -> Array:

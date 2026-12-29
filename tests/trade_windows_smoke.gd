@@ -802,6 +802,11 @@ func bare_explorer() -> void:
 		and inn.rent_button.get_meta(HudStyle.ROLE, &"") == &"", "before the price, Offer is the primary")
 	inn.offer_button.pressed.emit()
 	check(last_request().get("action") == "inn.offer", "Offer asks for the quote")
+	var sorry: String = "An elven innkeeper tells you 'I am sorry, but you can't rent now.'"
+	finish("failed", {"reason": "timeout", "unanswered": false, "text": [sorry]})
+	check(inn.inn_receipt.state == ActionReceipt.REFUSED and inn.inn_receipt.text == "Offer: " + sorry,
+		"an answer MMapper does not read is shown in the innkeeper's words, not as never sent: %s" % inn.inn_receipt.text)
+	inn.offer_button.pressed.emit()
 	feed("MMapper.Inn.Offer", {"keeper": "the innkeeper", "perDayCopper": 24594,
 		"perDayText": "12 gold coins, 5 silver pennies, and 94 copper pennies",
 		"lastsText": "You have enough money for at least five years!"})

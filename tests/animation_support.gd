@@ -13,7 +13,6 @@ const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fi
 const GOBLIN: String = "res://assets/creatures/meshy/Goblin_Scout_Meshy.glb"
 const WIZARD: String = "res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
 const DWARF: String = "res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-const NECROMANCER: String = "res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
 const CHILD: String = "res://assets/creatures/meshy/Man_Child_Meshy.glb"
 const TRAVELLER: String = "res://assets/creatures/quaternius/people/Traveller_Female.glb"
 const WOMAN: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
@@ -218,12 +217,9 @@ func floor_check(path: String) -> void:
 			"standing":
 				check(head > standing * 0.9, "gets up standing: " + label)
 				check(absf(low) < 0.03, "on its feet on the floor: " + label)
-			"sitting":
+			"sitting", "resting":
 				check(hips < 0.1 and head > 0.28 and head < standing * 0.75, "sits on the ground: " + label)
 				check(low < 0.03, "not hovering: " + label)
 				check(torso > -0.065, "not sunk into the floor: " + label)
-			"resting":
-				check(hips < 0.2 and head < standing * 0.7, "reclines: " + label)
-				check(low < (0.06 if path == NECROMANCER else 0.04) and low > -0.04, "on the floor: " + label)
 	view.free()
 	await process_frame

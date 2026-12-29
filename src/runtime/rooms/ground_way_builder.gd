@@ -110,29 +110,32 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 			else:
 				steps(st, points, width)
 		"ladder", "ledge":
+			var whole: bool = false
 			for part: Array in parts(points, faces):
 				match str(part[0]):
 					"climb":
+						if whole:
+							continue
+						whole = not stages.is_empty() or piece == "ledge" and course.size() >= 2
+						var ahead: Vector3 = ahead_of(points, int(part[1]), int(part[2]))
 						if piece == "ledge" and course.size() >= 2:
 							ledge(rough, course, legs)
 							roughed = true
 						elif look in ["holds", "crack", "scramble", "rope", "iron"]:
 							var up: Array = stages if not stages.is_empty() else climb_stages(points, int(part[1]), int(part[2]))
-							stages = []
 							roughed = true
 							if look == "scramble":
-								scramble_on(rough, up)
+								scramble_on(rough, up, ahead)
 							elif rock != null:
-								holds_on(rough, up, 0.42 if look in ["holds", "crack"] else 0.85)
+								holds_on(rough, up, 0.42 if look in ["holds", "crack"] else 0.85, ahead)
 							if look == "crack":
-								crack_on(rough, st, up)
+								crack_on(rough, st, up, ahead)
 							elif look == "rope":
-								rope_on(wood, up, m)
+								rope_on(wood, up, m, ahead)
 							elif look == "iron":
-								iron_on(wood, up)
+								iron_on(wood, up, ahead)
 						elif not stages.is_empty():
-							climb_on(st, stages, m)
-							stages = []
+							climb_on(st, stages, m, ahead)
 						else:
 							climb(st, points, int(part[1]), int(part[2]), m)
 					_:
@@ -609,34 +612,54 @@ static func lean_for(face: PackedVector3Array, from: int, to: int, out: Vector2)
 		lean = maxf(lean, (point_out + FACE_CLEAR - line_out) / (1.0 - f))
 	return lean
 
-## The climb up the face of the profile from point `first` to `last`: the ladders of climb_stages(), and under the foot of each but
-## the lowest a stone ledge on the face, reaching out to the ladder's foot. The ladders into `m`, the rooms' timber (ladder()).
+static func ahead_of(points: PackedVector3Array, first: int, last: int) -> Vector3:
+	var level := Vector3(points[last].x - points[first].x, 0.0, points[last].z - points[first].z)
+	if points[last].y < points[first].y:
+		level = -level
+	return level.normalized() if level.length() > 0.01 else Vector3.FORWARD
+
+static func into_cliff(stages: Array, k: int, ahead: Vector3 = Vector3.FORWARD) -> Vector3:
+	var into: Vector3 = ahead
+	var best: int = 2 * stages.size()
+	for j: int in range(stages.size()):
+		var up: Vector3 = stages[j][1] - stages[j][0]
+		var level := Vector3(up.x, 0.0, up.z)
+		if level.length() <= 0.01:
+			continue
+		var cost: int = absi(j - k)
+		for i: int in range(mini(j, k), maxi(j, k)):
+			if not (stages[i][1] as Vector3).is_equal_approx(stages[i + 1][0]):
+				cost += stages.size()
+				break
+		if cost < best:
+			best = cost
+			into = level.normalized()
+	return into
+
 static func climb(st: SurfaceTool, points: PackedVector3Array, first: int, last: int, m: RoomWaysBuilder.Mesher) -> void:
 	var stages: Array = climb_stages(points, first, last)
+	var ahead: Vector3 = ahead_of(points, first, last)
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
-		ladder(m, foot, top)
+		var into: Vector3 = into_cliff(stages, k, ahead)
+		ladder(m, foot, top, into)
 		if k > 0:
-			# The ledge this ladder stands on: from the face at the joint (the stage below's top) out past its foot.
 			var joint: Vector3 = stages[k - 1][1]
 			var out := Vector3(foot.x - joint.x, 0.0, foot.z - joint.z)
-			var along: Vector3 = out.normalized() if out.length() > 0.01 else Vector3.FORWARD
+			var along: Vector3 = -into
 			var depth: float = out.length() + LEDGE_SIZE.z
 			box(st, joint + along * (depth * 0.5 - 0.15) + Vector3.DOWN * (LEDGE_SIZE.y * 0.5), along,
 				Vector3(LEDGE_SIZE.x, LEDGE_SIZE.y, depth + 0.3), STONE.darkened(0.08))
 
-## The ladders of stages on the land (GroundWays.land_stages()): each from its foot to its top, a stone ledge on the face under each
-## joint, as climb() lays them.
-static func climb_on(st: SurfaceTool, stages: Array, m: RoomWaysBuilder.Mesher) -> void:
+static func climb_on(st: SurfaceTool, stages: Array, m: RoomWaysBuilder.Mesher, ahead: Vector3 = Vector3.FORWARD) -> void:
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
-		ladder(m, foot, top)
+		var into: Vector3 = into_cliff(stages, k, ahead)
+		ladder(m, foot, top, into)
 		if k > 0:
-			var below: Vector3 = stages[k - 1][0]
-			var out := Vector3(below.x - foot.x, 0.0, below.z - foot.z)
-			var along: Vector3 = out.normalized() if out.length() > 0.01 else Vector3.FORWARD
+			var along: Vector3 = -into
 			box(st, foot + along * (LEDGE_SIZE.z * 0.5 - 0.15) + Vector3.DOWN * (LEDGE_SIZE.y * 0.5), along,
 				Vector3(LEDGE_SIZE.x, LEDGE_SIZE.y, LEDGE_SIZE.z + 0.3), STONE.darkened(0.08))
 
@@ -649,9 +672,7 @@ const HOLD_INTO: float = 0.05
 const HOLD_REST: float = 1.5
 const IRON := Color(0.42, 0.3, 0.22)
 
-## Handholds and footholds up each stage: knobs of rock every `every` units up the climb's line, left and right of it in turn and
-## pressed into the face; a broad knob, a resting ledge, where two stages meet. Into the rock's own mesh (build()'s "Rock").
-static func holds_on(st: SurfaceTool, stages: Array, every: float) -> void:
+static func holds_on(st: SurfaceTool, stages: Array, every: float, ahead: Vector3 = Vector3.FORWARD) -> void:
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
@@ -660,8 +681,7 @@ static func holds_on(st: SurfaceTool, stages: Array, every: float) -> void:
 		if length < 0.2:
 			continue
 		var axis: Vector3 = up / length
-		var level := Vector3(up.x, 0.0, up.z)
-		var into: Vector3 = level.normalized() if level.length() > 0.01 else Vector3.FORWARD
+		var into: Vector3 = into_cliff(stages, k, ahead)
 		var across: Vector3 = into.cross(Vector3.UP).normalized()
 		var yaw: float = atan2(into.x, into.z)
 		var count: int = maxi(int(length / every), 1)
@@ -680,7 +700,7 @@ static func holds_on(st: SurfaceTool, stages: Array, every: float) -> void:
 ## A cleft up each stage (FEAT.103 "crack"): two cheeks of rock standing out of the face either side of the climb's line, and a dark
 ## slot between them behind the holds (in the plain mesh, its colour its own).
 const CRACK_DARK := Color(0.09, 0.08, 0.08)
-static func crack_on(rock: SurfaceTool, st: SurfaceTool, stages: Array) -> void:
+static func crack_on(rock: SurfaceTool, st: SurfaceTool, stages: Array, ahead: Vector3 = Vector3.FORWARD) -> void:
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
@@ -688,8 +708,7 @@ static func crack_on(rock: SurfaceTool, st: SurfaceTool, stages: Array) -> void:
 		var length: float = up.length()
 		if length < 0.4:
 			continue
-		var level := Vector3(up.x, 0.0, up.z)
-		var into: Vector3 = level.normalized() if level.length() > 0.01 else Vector3.FORWARD
+		var into: Vector3 = into_cliff(stages, k, ahead)
 		var across: Vector3 = into.cross(Vector3.UP).normalized()
 		var yaw: float = atan2(into.x, into.z)
 		var pieces: int = maxi(int(length / 1.2), 1)
@@ -698,12 +717,9 @@ static func crack_on(rock: SurfaceTool, st: SurfaceTool, stages: Array) -> void:
 			for sign: float in [-1.0, 1.0]:
 				lump(rock, at + across * sign * lerpf(0.55, 0.7, noise(at, 50.0 + sign)), Vector3(0.35, length / pieces * 1.15, 0.6),
 					yaw + (noise(at, 52.0 + sign) - 0.5) * 0.3, Color.WHITE * lerpf(0.72, 0.85, noise(at, 54.0 + sign)))
-		# The slot: a thin dark slab just behind the line, the height of the stage.
 		box(st, foot.lerp(top, 0.5) + into * 0.3, into, Vector3(0.7, length, 0.08), CRACK_DARK)
 
-## Rocks stacked against a low face (FEAT.103 "scramble"): up each stage's line a rock for every rise of about 0.6, each standing out
-## of the face as far as the line leans, so a climber's hands and feet find them; into the rock's own mesh.
-static func scramble_on(st: SurfaceTool, stages: Array) -> void:
+static func scramble_on(st: SurfaceTool, stages: Array, ahead: Vector3 = Vector3.FORWARD) -> void:
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
@@ -711,8 +727,7 @@ static func scramble_on(st: SurfaceTool, stages: Array) -> void:
 		var length: float = up.length()
 		if length < 0.2:
 			continue
-		var level := Vector3(up.x, 0.0, up.z)
-		var into: Vector3 = level.normalized() if level.length() > 0.01 else Vector3.FORWARD
+		var into: Vector3 = into_cliff(stages, k, ahead)
 		var across: Vector3 = into.cross(Vector3.UP).normalized()
 		var yaw: float = atan2(into.x, into.z)
 		var count: int = maxi(int(ceilf(absf(up.y) / 0.6)), 1)
@@ -722,15 +737,11 @@ static func scramble_on(st: SurfaceTool, stages: Array) -> void:
 			lump(st, at + across * (noise(at, 63.0) - 0.5) * 0.5 + into * 0.15, size, yaw + (noise(at, 64.0) - 0.5) * 1.2,
 				Color.WHITE * lerpf(0.78, 0.93, noise(at, 65.0)))
 
-## A rope fixed down the climb: from an iron pin at the top of the whole climb down each stage's line to its foot, a pin at every joint.
-## The rope is the rooms' knotted rope (RoomWaysBuilder.Mesher.rope(), into `m`); the iron pins into `st`.
-static func rope_on(st: SurfaceTool, stages: Array, m: RoomWaysBuilder.Mesher) -> void:
+static func rope_on(st: SurfaceTool, stages: Array, m: RoomWaysBuilder.Mesher, ahead: Vector3 = Vector3.FORWARD) -> void:
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
-		var level := Vector3(top.x - foot.x, 0.0, top.z - foot.z)
-		var into: Vector3 = level.normalized() if level.length() > 0.01 else Vector3.FORWARD
-		# The rope hangs a hand off the face, sagging a little out between its pins.
+		var into: Vector3 = into_cliff(stages, k, ahead)
 		var middle: Vector3 = foot.lerp(top, 0.5) - into * 0.08
 		m.rope(top, middle)
 		m.rope(middle, foot)
@@ -740,8 +751,7 @@ static func rope_on(st: SurfaceTool, stages: Array, m: RoomWaysBuilder.Mesher) -
 		var head: Vector3 = stages[stages.size() - 1][1]
 		bar(st, head, head + Vector3.UP * 0.55, 0.09, IRON)
 
-## Iron rungs (staples) driven into the rock up each stage's line every RUNG_EVERY * 1.2: a bar across and its two legs into the face.
-static func iron_on(st: SurfaceTool, stages: Array) -> void:
+static func iron_on(st: SurfaceTool, stages: Array, ahead: Vector3 = Vector3.FORWARD) -> void:
 	for k: int in range(stages.size()):
 		var foot: Vector3 = stages[k][0]
 		var top: Vector3 = stages[k][1]
@@ -750,8 +760,7 @@ static func iron_on(st: SurfaceTool, stages: Array) -> void:
 		if length < 0.2:
 			continue
 		var axis: Vector3 = up / length
-		var level := Vector3(up.x, 0.0, up.z)
-		var into: Vector3 = level.normalized() if level.length() > 0.01 else Vector3.FORWARD
+		var into: Vector3 = into_cliff(stages, k, ahead)
 		var across: Vector3 = into.cross(Vector3.UP).normalized()
 		var count: int = maxi(int(length / (RUNG_EVERY * 1.2)), 1)
 		for i: int in range(1, count + 1):
@@ -788,14 +797,11 @@ static func boulder_steps(st: SurfaceTool, points: PackedVector3Array, width: fl
 		middle.y = top - body * 0.5
 		lump(st, middle, size, yaw + (noise(middle, 43.0) - 0.5) * 0.6, Color.WHITE * lerpf(0.8, 0.95, noise(middle, 44.0)))
 
-## A ladder from `foot` to `top`, standing OVER_TOP past the top: the rooms' one timber ladder (RoomWaysBuilder.Mesher.ladder(),
-## WayPalette's wood, ARCH.15), turned across the face it climbs.
-static func ladder(m: RoomWaysBuilder.Mesher, foot: Vector3, top: Vector3) -> void:
+static func ladder(m: RoomWaysBuilder.Mesher, foot: Vector3, top: Vector3, into: Vector3) -> void:
 	var up: Vector3 = top - foot
 	if up.length() < 0.2:
 		return
-	var level := Vector3(up.x, 0.0, up.z)
-	var across: Vector3 = (level.normalized().cross(Vector3.UP) if level.length() > 0.01 else Vector3.RIGHT).normalized()
+	var across: Vector3 = into.cross(Vector3.UP).normalized()
 	m.ladder(foot, top, RAIL_APART, OVER_TOP, across)
 
 ## A box of `size` (width across, height, depth along) at `centre`, its depth along `along` (level).

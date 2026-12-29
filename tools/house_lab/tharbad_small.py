@@ -780,7 +780,8 @@ def add_ground(mesh: MeshBuilder, town: dict, gem: dict, patch: np.ndarray, lod:
     xs, zs = (np.array([spot[k] for spot in outline]) for k in (0, 1))
     apart = GROUND_STEP[lod]
     small_ground.lay(mesh, *(np.linspace(row.min(), row.max(), math.ceil(np.ptp(row) / apart) + 1) for row in (xs, zs)), lambda _x, _z: GROUND,
-                     lambda x, z: min(small_streets.within(outline, x, z) - 0.1, dry(gem["waterway"], x, -z) - 0.3), lambda _x, _z: GROUND,
+                     lambda x, z: min(small_streets.within(outline, x, z) - 0.1, dry(gem["waterway"], x, -z) - 0.3,
+                                   max(SENTRY[0] - x, x - SENTRY[2], SENTRY[1] + z, -z - SENTRY[3])), lambda _x, _z: GROUND,
                      lambda x, z: tone_at(town, gem, patch, x, z))
 
 

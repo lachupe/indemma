@@ -972,6 +972,7 @@ func check_bounded_containers() -> void:
 	var clock := SessionClock.frozen_at(100000.0)
 	var original: Callable = quiet.clock
 	quiet.clock = clock.seconds
+	quiet.stop()
 	quiet.quiet = 5
 	quiet.playing = true
 	quiet.set_process(false)
@@ -1039,6 +1040,9 @@ func check_nothing_worn() -> void:
 			asked.append("inventory")
 			carry([thing("a pair of leather boots"), thing("a long sword"), thing("a loaf of bread")])
 			continue
+		if quiet.out.get("text", "") in ["look", "examine"]:
+			answer_quiet("done", [])
+			continue
 		if not inventory.operations.active:
 			break
 		var command: String = inventory.operations.command
@@ -1100,6 +1104,8 @@ func drain() -> void:
 			answer(inventory.operations.command, "observed", [])
 		elif quiet.out.get("text", "") == "inventory":
 			carry(items.inventory.duplicate(true))
+		elif quiet.out.get("text", "") in ["look", "examine"]:
+			answer_quiet("done", [])
 		await settle(2)
 		if not inventory.operations.active and lap > 1:
 			return

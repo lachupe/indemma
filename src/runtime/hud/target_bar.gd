@@ -14,7 +14,6 @@ const ASSIST_TEXT: String = "Assist"
 const SAVE_TEXT: String = "Rescue"
 const SAVE_HOLD: float = 1.0
 const HEALTH_SIZE := Vector2(84, 13)
-const OWN_HEALTH_SIZE := Vector2(64, 13)
 const AWAIT_SECONDS: float = 5.0
 const WAITING_ALPHA: float = 0.45
 
@@ -139,8 +138,11 @@ func _init() -> void:
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.name = "OwnHealth"
 	own_health.levels = true
+	own_health.plated = false
+	own_health.centred = true
+	own_health.segments = TargetMarker.SEGMENTS
 	own_health.configure_token(&"hp", "")
-	own_health.custom_minimum_size = OWN_HEALTH_SIZE
+	own_health.custom_minimum_size = HEALTH_SIZE
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.visible = false

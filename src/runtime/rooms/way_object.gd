@@ -19,6 +19,7 @@ const LEAF_DEPTH: float = 0.12
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
+const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
@@ -1736,7 +1737,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:
-		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y))
+		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
 
 func hang_own_gate(node: Node3D, hung: Dictionary) -> void:

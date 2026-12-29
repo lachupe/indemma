@@ -230,6 +230,8 @@ func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 			receipt.note("%s: cancelled." % what)
 		"refused" when TradeState.is_unsupported(op):
 			receipt.refused("%s: not yet — MMapper does not do it yet." % what)
+		"failed" when not TradeState.unread_answer(op).is_empty():
+			receipt.refused("%s: %s" % [what, TradeState.unread_answer(op)])
 		_:
 			var why: String = TradeState.why(op)
 			var line: String = "%s: %s%s" % [what, how, (" — " + why) if not why.is_empty() else "."]
