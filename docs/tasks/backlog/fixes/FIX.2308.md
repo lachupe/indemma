@@ -12,17 +12,17 @@ verification: {}
 # FIX.2308 — A cave's way out opens on flat plain squares, not on the real land round its mouth
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-28, on cave 100528 (FIX.2176): "yes, improve terrain. Also squares are not so nice".
+Outcome: round a cave's mouth the player sees the land that really lies there, baked, in place of a flat plain square.
+Depends on: FIX.2176 (the view from above, no bake)
+Constraints: needs a bake. The user on the look out of an exit: "Keep today's sky and flat plain at the exits, only with the right light and weather": ask before the look out changes
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 100528 and two more caves with a way out, no flat square shows round the rock.
+- The spaces and squares concerned are counted (321 way-out squares in 286 all-rock spaces, 2026-12-29).
 
 ## Validation
 
