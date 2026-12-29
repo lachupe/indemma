@@ -167,6 +167,18 @@ class StreetStair(unittest.TestCase):
                 self.assertEqual(way_receipts.way("stairs", direction, {"stair_relief": ground}, {}, {})[0], "taken")
                 self.assertEqual(way_receipts.way("stairs", back, {"stair_relief": ground}, {}, {})[0], "moved")
 
+    def test_a_street_stair_does_not_harden_natural_ground(self):
+        for terrain in ("FIELD", "WATER"):
+            rooms = {"a": room("a", 0, 0, terrain, {"north": "b"}), "b": room("b", 0, 1, "CITY", {"south": "a"}, 1)}
+            view, layout = laid(rooms, {}, {"a": {"ways": {"north": "stairs"}}})
+            self.assertFalse(relief(view, layout, "a"))
+
+    def test_a_shallow_indoor_ramp_cannot_satisfy_a_stair_request(self):
+        from bake.ways import way_receipts
+        view, layout = pair("INDOORS", "INDOORS", 2.0)
+        record = {"stair_relief": relief(view, layout, "a")}
+        self.assertEqual(way_receipts.way("stairs", "east", record, {}, {})[0], "moved")
+
     def test_no_invented_crossing(self):
         for x, level, asked in ((1, 0, True), (2, 1, True), (1, -1, True), (1, 1, False)):
             rooms = {"a": room("a", 0, 0, "CITY", {"east": "b"}), "b": room("b", x, 0, "CITY", {"west": "a"}, level)}

@@ -3135,7 +3135,7 @@
   },
   {
    "id": "floor.built",
-   "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (HouseApproaches.standing() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
+   "sees": "whether a room's floor is built (a city street carrying a hand-placed stair over a storey change, or indoors with no water and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (HouseApproaches.standing() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
    "stage": "3 layout",
    "owner": "bake/layout_py/built_floor.py:built",
    "record": "the ground record's relief `rl`, bit BUILT_AT of its land number; `hr`, the same relief with the ramps of its secret ways behind",
@@ -18096,7 +18096,7 @@
   },
   {
    "id": "way.material",
-   "sees": "what a way up or down is made of: the said material (wood, stone, iron) nearest the words naming its kind, among the sentences of that kind in RoomWays' order; else what its rooms are built of (walls of stone or rock, or no walls and a masonry: stone; timber: wood); then the kind's rule (a ladder or trapdoor is wood, a rope rope, a tree bark, unsaid stairs wood in a house and stone elsewhere) (MAPEDIT.1430, MAPEDIT.1433)",
+   "sees": "what a way up or down is made of: a vine when the climb names the vine as its support, otherwise the said material (wood, stone, iron) nearest the words naming its kind, among the sentences of that kind in RoomWays' order; else what its rooms are built of (walls of stone or rock, or no walls and a masonry: stone; timber: wood); then the kind's rule (a ladder or trapdoor is wood, a rope rope, a tree bark, unsaid stairs wood in a house and stone elsewhere) (MAPEDIT.1430, MAPEDIT.1433)",
    "stage": "3l",
    "owner": "bake/ways/kinds.py:material_for",
    "record": "step 3l `layout_room` pieces `ways` {up|down: {material}}; data/world/ways.json.gz#ends `way`",

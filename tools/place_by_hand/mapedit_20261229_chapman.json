@@ -77,6 +77,20 @@
     }
    },
    "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"exit S needs a bit more love. Some stair or so\". Step down south from 11578 on the north side of the lower lane, clear of the east way to the docks. Undo: drop this line"
+  },
+  {
+   "room": "map:11580",
+   "frame": "space:tharbad",
+   "at": [
+    214,
+    -190.25,
+    1
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1589 (2026-12-29): the words call this a small, dimly lit room. Keep the workshop over the lane, with its corridor to the east and the same hatch. Set the north wall back four metres south of the vine to clear the climb between the lane and its roof. Undo: drop this line"
   }
  ]
 }

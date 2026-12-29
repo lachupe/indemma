@@ -36,7 +36,7 @@ def way(asked, direction, room, ends, paths):
     if direction in SIDES and asked == "stairs":
         relief = room.get("stair_relief", [])
         for k in range(rh.LIFT_AT + 10, len(relief) - 5, 6):
-            if relief[k] >= rh.RAMP_CODE and int(relief[k]) % rh.ABUTMENT_CODE == SIDES.index(direction):
+            if relief[k] >= rh.RAMP_CODE and int(relief[k]) % rh.ABUTMENT_CODE == SIDES.index(direction) and rh.stair_gap(relief[k + 3]):
                 return TAKEN
         return "moved", "no stair rises to the %s" % direction
     end = ends.get(direction)

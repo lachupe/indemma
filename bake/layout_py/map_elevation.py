@@ -225,7 +225,7 @@ def street_stairs(view, layout, rid):
         if not rect_index.stair_across(layout, rid, other, side) or rect_index.rects_overlap(rect, far):
             continue
         gap = ground_choice.stand_height(layout, other) - ground_choice.stand_height(layout, rid)
-        if gap <= rm.RAMP_REACH * 0.5 + 0.0005:
+        if not rm.stair_gap(gap):
             continue
         axis = side % 2
         span = rect_index.overlap_along(rect, far, side)
