@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## 29 December: joined with FIX.2246
+
+feat/missing-house-parts-1229 @ df9db6ece4 carries both works. Model on nb10: 6,834 old visible sides, 3,150 gone, 3,684 left (dwarven 3,127 of all kinds, natural cave faces 552, 5 single ones). Not rendered or baked yet.
