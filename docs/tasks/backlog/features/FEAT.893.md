@@ -10,11 +10,12 @@ verification: {"visual": "Extend the valley leaf, star and lancet motifs to arch
 topic_plan: "self"
 fast_check: "tests.test_rivendell_parts"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "feat/rv-arches-29"
 worktree: "mume3d-rv-arches-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-arches-29", "branch": "feat/rv-arches-29", "started": "2026-12-29T09:30:47Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "stonefirst and stonehigh", "model": "Codex", "day": "2026-12-29", "sha": "c8e0764eb1db", "verdict": "land", "check": ["test_rivendell_parts.py"], "remaining": "Check leaf and star gates from both directions.", "source": "storage/topics/rv-outdoor-28/stonehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FEAT.893 — Give Rivendell arches distinct Elven relief and variation
@@ -32,3 +33,15 @@ Extend the valley leaf, star and lancet motifs to arches while preserving the or
 
 Capture rooms: 8036, 8037, 8050, 101335, 101336
 Check tests.test_rivendell_parts and the walk after bake.
+
+## Independent review 2026-12-29 · c8e0764eb1db · stonefirst and stonehigh
+
+- reviewer: stonefirst and stonehigh
+- model: Codex
+- day: 2026-12-29
+- sha: c8e0764eb1db
+- verdict: land
+- check: test_rivendell_parts.py
+- remaining: Check leaf and star gates from both directions.
+- source: storage/topics/rv-outdoor-28/stonehigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
