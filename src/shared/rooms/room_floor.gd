@@ -21,6 +21,7 @@ var road_data: Dictionary = {}
 var ground_across := PackedColorArray()
 var sides_known: Array[Dictionary] = []
 var down_hole := Rect2()
+var open_over_water: bool = false
 var down_round: bool = false
 var facts := RoomGroundFacts.new()
 var metas: Dictionary = {}
@@ -56,6 +57,7 @@ func read() -> void:
 	if not bridge:
 		ground_across = layout.ground.cell_grounds(id)
 	sides_known = KnownWays.side_facts(catalogue, id, knowledge)
+	open_over_water = TypedRead.flag(patch, "open_over_water")
 	var down_anchor: Dictionary = down_hole_anchor(patch)
 	down_hole = Rect2() if down_anchor.is_empty() else RoomSpots.hole_rect(down_anchor)
 	down_round = not down_anchor.is_empty() and WayShape.round_hole(down_anchor)
@@ -314,6 +316,12 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 	var holes: Array[Rect2] = []
 	if height == 0.0:
 		holes = inner_floors(catalogue, id, knowledge)
+		if open_over_water:
+			var frame: StringName = layout.frame_of(id)
+			var street := layout.rect_in(id, frame)
+			for below: String in layout.taken_by(street, frame, layout.storey_of(id) - 1):
+				if BakedRooms.water_terrain(catalogue, below) in Vocab.terrain("water"):
+					holes.append(water_cut(street, layout.rect_in(below, frame)))
 		if down_hole.has_area():
 			holes.append(down_hole)
 	if height == 0.0 and not relief.is_empty():
@@ -642,6 +650,13 @@ static func floor_around(hole: Rect2) -> Array[Rect2]:
 		if piece.size.x > 0.0001 and piece.size.y > 0.0001:
 			result.append(piece)
 	return result
+
+static func water_cut(street: Rect2, water: Rect2) -> Rect2:
+	var span := street.intersection(water)
+	var offset := span.get_center() - street.get_center()
+	var centre := Vector2(offset.x, -offset.y) / street.size * Grid.SIZE
+	var size := span.size / street.size * Grid.SIZE
+	return Rect2(centre - size * 0.5, size)
 
 static func floor_without(holes: Array[Rect2]) -> Array[Rect2]:
 	var parts: Array[Rect2] = [Rect2(-8, -8, 16, 16)]
