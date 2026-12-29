@@ -117,7 +117,9 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The reveal (the inner side of the opening) of the north door in 117660 shows one surface, with no stripes of a second one through it.
+- The door frame does not flicker while the camera turns.
+- The same fault is counted over all house doors of the same kind, and none is left or each is named.
 
 ## Processing and acceptance
 

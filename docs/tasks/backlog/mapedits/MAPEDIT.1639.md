@@ -116,7 +116,9 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The default rug (`vis612_woven_rug_floor`, Woven_Rug_Floor.glb) has no two upward sheets closer than 0.002 of its length above one another anywhere on its surface; today 69 % of the surface has them under 0.001.
+- It looks the same in a still picture: same outline, border and pattern.
+- In 117660 the rug does not flicker while the camera turns.
 
 ## Processing and acceptance
 
