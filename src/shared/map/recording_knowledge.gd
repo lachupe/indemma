@@ -33,8 +33,8 @@ func note(ask: Array) -> void:
 
 static func key_of(ask: Array) -> String:
 	match int(ask[0]):
-		UNKNOWN:
-			return "%d|%s|%s" % [UNKNOWN, ask[3], ask[2]]
+		UNKNOWN, HIDDEN:
+			return "%d|%s|%s" % [ask[0], ask[3], ask[2]]
 		SHOWN:
 			return "%d|%s|%s|%s" % [SHOWN, ask[3], ask[4], ask[2]]
 	return "%d|%s" % [SEES, ask[3]]
@@ -56,6 +56,8 @@ static func same(known: WayKnowledge, map: MapCatalogue, kind: int, answer: bool
 	match kind:
 		UNKNOWN:
 			return known.way_unknown(map, id, direction) == answer
+		HIDDEN:
+			return known.way_hidden(map, id, direction) == answer
 		SHOWN:
 			return known.way_shown(map, id, to, direction) == answer
 		SEES:

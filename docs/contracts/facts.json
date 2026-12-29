@@ -2993,6 +2993,7 @@
     "src/runtime/profile/known_exits.gd",
     "src/shared/rooms/dressing_site.gd",
     "src/shared/rooms/room_floor.gd",
+    "src/runtime/rooms/room_tiles.gd",
     "src/runtime/world/exit_lines.gd",
     "src/runtime/features/room_dossier.gd",
     "bake/room_tiles/room_emit.gd"
