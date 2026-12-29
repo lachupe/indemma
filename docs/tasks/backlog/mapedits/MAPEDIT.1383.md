@@ -5,11 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "bd41b2c41028103e60b6abe26f1af824"
 requested_at: "2026-12-08T21:15:51Z"
 landed: "62ba87491e16 2026-12-09"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "Mapedit orphans", "Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit orphans", "Mapedits", "Ten map edits 1227", "db435289-2b2c-4487-84a3-18a69660c81f"]
+stage: "in-progress"
+branch: "mapedit/last-1229"
+worktree: "mume3d-last-mapedits-1229"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T14:49:57Z"}
 ---
 
 # MAPEDIT.1383 — and what is this set of walls? Thick, double. whitish
