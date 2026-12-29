@@ -21701,32 +21701,6 @@
    "state": "settled"
   },
   {
-   "id": "floor.wall_level",
-   "sees": "whether a built room's floor runs level up to a side or banks up in front of it: it runs level where an unbroken wall of the side stands from the room's floor over the whole rise (a gate is allowed only where the side has a ramp, which stays); a side whose way stays open through a gate or a hole in the wall keeps its bank",
-   "stage": "7s side pieces",
-   "owner": "bake/side_pieces/wall_cover.py:table",
-   "record": "side_pieces.bin header `wall_cover`: \"room:side\" -> [how high the courses stand over the room's floor in cm, 0 none, 1 wall or gate over the whole side, 2 wall over the whole side]; step 8 alone lays the floor level. 6w and 8s run without this table, so that no new step reads 7s (bake rule 2.6): way_heights.lowest_ground stands the feet of holes, ladders and stairs on the floor before levelling. That gives the same height while no such foot stands where levelling moves the floor (tests/test_built_floor.py counts them)",
-   "readers": [
-    "bake/layout/transform_layout.py",
-    "bake/layout_py/ground_records.py",
-    "bake/shared/relief_height.py",
-    "src/runtime/rooms/side_pieces.gd",
-    "src/runtime/rooms/room_build.gd",
-    "src/runtime/rooms/room_faces.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_wall_cover.py",
-    "tests/test_built_floor.py",
-    "tests/built_floor_smoke.gd",
-    "tests/face_rows_smoke.gd"
-   ],
-   "drawn_check": "tests/test_wall_cover.py (the floor's lift is gone before a wall that holds the drop, and stays before a short wall, a gate without ramp or no wall); not looked at in a picture before the bake",
-   "ticket": "FIX.1937",
-   "state": "open"
-  },
-  {
    "id": "cave.field_stretch",
    "sees": "a resized cave room's rock faces and hung things follow its shell's floor and walls at the room's own size",
    "stage": "runtime props",

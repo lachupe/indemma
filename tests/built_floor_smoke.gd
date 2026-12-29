@@ -17,7 +17,6 @@ func run() -> void:
 	steps_where_steep()
 	steps_drawn()
 	secret_side()
-	building_side()
 	print("Built floor smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -177,11 +176,7 @@ func secret_side() -> void:
 	other.append_array(PackedFloat32Array([ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE + 1.0, -8.0, 8.0, 2.3, 0.0, 0.0]))
 	var both: PackedFloat32Array = other.duplicate()
 	both.append_array(found.slice(ReliefMaths.LIFT_AT + 10))
-	var levelled: PackedFloat32Array = level_but_one(1)
-	var opened: PackedFloat32Array = levelled.duplicate()
-	opened.append_array(ramped(4.6).slice(ReliefMaths.LIFT_AT + 10))
-	for said: Array in [["a level room", PackedFloat32Array(), found], ["a room with an open ramp north", other, both],
-			["a room with a side levelled to its wall", levelled, opened]]:
+	for said: Array in [["a level room", PackedFloat32Array(), found], ["a room with an open ramp north", other, both]]:
 		var bare: PackedFloat32Array = said[1]
 		var map: MapCatalogue = secret_town(bare, said[2])
 		var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
@@ -203,21 +198,7 @@ func found_floor(what: String, relief: PackedFloat32Array, want: PackedFloat32Ar
 	check(flights.size() == 1 and flights[0].side == 2, "%s: steps in the opening" % what)
 	for z: float in [-3.0, 0.0, 3.0] as Array[float]:
 		check(absf(walked(relief, Vector2(8.0, z)) - 4.6) < 0.0001, "%s: the ramp meets the upper floor at %.1f" % [what, z])
-	check(absf(ReliefMaths.side_lift(relief, ReliefMaths.LIFT_AT, 2, 0.0) - 4.6) < 0.0001, "%s: the ramp is read before the plain side" % what)
 	check(absf(walked(relief, Vector2.ZERO)) < 0.0001, "%s: the room's middle stays level" % what)
-
-func level_but_one(level: int) -> PackedFloat32Array:
-	var relief: PackedFloat32Array = ramped(0.0).slice(0, ReliefMaths.LIFT_AT + 10)
-	relief.append_array(PackedFloat32Array([ReliefMaths.STRAIGHT_CODE + level, -8.0, 8.0, 0.0, 0.0, 0.0]))
-	for side: int in 4:
-		if side != level:
-			relief.append_array(PackedFloat32Array([side, -8.0, 8.0, 0.0, 0.0, 0.0]))
-	return relief
-
-func building_side() -> void:
-	var relief: PackedFloat32Array = ReliefMaths.with_side(level_but_one(1), 2, 1.5)
-	check(is_equal_approx(ReliefMaths.side_lift(relief, ReliefMaths.LIFT_AT, 2, 0.0), 1.5), "A way into a building lifts a side that had its own plain row")
-	check(is_zero_approx(ReliefMaths.side_lift(relief, ReliefMaths.LIFT_AT, 1, 0.0)), "A levelled side stays level")
 
 func walked(relief: PackedFloat32Array, at: Vector2) -> float:
 	return GroundHeight.room_drawn_at(relief, PackedFloat32Array(), at)

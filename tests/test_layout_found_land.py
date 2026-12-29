@@ -21,7 +21,6 @@ from bake.layout_py import godot_values as gv  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector3i  # noqa: E402
 from bake.layout_rooms import solve  # noqa: E402
 from bake.shared import game_file, godot_bytes  # noqa: E402
-from bake.side_pieces import side_pieces_file  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 
@@ -67,20 +66,13 @@ class TheStep(unittest.TestCase):
             return lambda *given, **_named: done.append((name, given)) or result
         with mock.patch.object(way_records, "game_ends", return_value={}), mock.patch.object(land_input, "of_step", return_value=land), \
                 mock.patch.object(solve, "lay_out", side_effect=step("laid out", made)), \
-                mock.patch.object(side_pieces_file, "read_header", return_value={"wall_cover": {"1:west": [460, 2]}}), \
                 mock.patch.object(transform_layout, "baked", side_effect=step("records", "the state")), \
                 mock.patch.object(overlay_bake, "write", side_effect=step("overlay", None)):
             state = transform_layout.produce("map", "in", "out", {}, {}, {}, (), "project", framed={"1": 4})
         self.assertEqual(state, "the state")
-        self.assertEqual(made.state.layout.props, {"framed_sides": {"1": 4}, "wall_cover": {"1:west": [460, 2]}})
+        self.assertEqual(made.state.layout.props, {"framed_sides": {"1": 4}})
         self.assertEqual(done, [("laid out", ("map", {}, {}, solve.PROPS_LAYER, "project", land)), ("records", (made,)),
                                 ("overlay", ("the layers", "the map", "out", solve.PROPS_LAYER))])
-
-    def test_step_8_refuses_side_pieces_without_the_wall_table(self):
-        with mock.patch.object(way_records, "game_ends", return_value={}), \
-                mock.patch.object(side_pieces_file, "read_header", return_value={"schema": 4}), \
-                self.assertRaisesRegex(transform_layout.NoLandHere, "wall_cover.*rebake"):
-            transform_layout.produce("unused.mm2", "in", "out", {}, {}, {}, (), framed={})
 
     def test_step_8_refuses_missing_way_records(self):
         with tempfile.TemporaryDirectory() as folder:

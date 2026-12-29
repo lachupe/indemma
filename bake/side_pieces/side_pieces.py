@@ -48,7 +48,6 @@ from bake.side_plan import side_hand
 from bake.side_pieces import closer_band
 from bake.side_pieces import crown_cells
 from bake.side_pieces import side_open
-from bake.side_pieces import wall_cover
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import mouth_opening
@@ -2529,7 +2528,6 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     ground.drawn = piece_footing.rooms_at({rid: sf.world_row(r, 0) for rid, r in world["rooms"].items() if rid not in off}, 0)
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs)
-    result["wall_faces"] = wall_cover.faces_of(world["rooms"], edges)
     result["way_through"] = through
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
     told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}

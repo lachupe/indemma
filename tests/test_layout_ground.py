@@ -36,7 +36,7 @@ def made(rooms, frame=FRAME, elevation=None, bake_folder=""):
         cells.setdefault(Vector3i(p[0], p[1], p[2]), []).append(rid)
     obj = GodotObject
     layout = obj("MapLayout", {
-        "rooms": rooms, "cells": cells, "_world_cells": {} if frame else cells, "paths_drawn": False, "wall_cover": {},
+        "rooms": rooms, "cells": cells, "_world_cells": {} if frame else cells, "paths_drawn": False,
         "version": 0, "surface_version": 0, "elevation_version": 0,
         "frames": obj("LayoutFrames", {"spaces": {}, "frame_of": dict.fromkeys(rooms, frame) if frame else {},
                                        "cells": {frame: cells} if frame else {}, "chain": {}, "groups": {}, "group_of": {},

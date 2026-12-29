@@ -100,14 +100,11 @@ func face_starts_where_the_wall_ends(map: MapCatalogue, window: MapWindow) -> vo
 func walls_hold_drops() -> void:
 	var whole: Array = [{"from": -8.0, "to": 8.0, "kind": "wall", "face": 7.6}]
 	var stacked: Dictionary = {"walled": true, "outside_model": false, "stretches": whole,
-		"heights": [Vector2(-4.6, 0.0), Vector2(0.0, 4.0)] as Array[Vector2], "cover": [400, SidePieces.COVER_WALL]}
+		"heights": [Vector2(-4.6, 0.0), Vector2(0.0, 4.0)] as Array[Vector2]}
 	check(RoomFaces.wall_holds_drop(stacked, -4.6), "a wall with a lower course holds the drop below its room: no second face stands there")
 	check(RoomFaces.wall_holds_drop(stacked, 4.0), "a wall as high as the land holds the drop above its room")
 	check(not RoomFaces.wall_holds_drop(stacked, -9.2), "a lower course that ends above the lower floor leaves the face")
 	check(not RoomFaces.wall_holds_drop(stacked, 5.0), "a wall lower than the land leaves the face")
-	var gated: Dictionary = stacked.duplicate()
-	gated["cover"] = [400, 1]
-	check(not RoomFaces.wall_holds_drop(gated, 4.0), "a wall the bake found broken by a gate leaves the face above its room")
 	var gapped: Dictionary = stacked.duplicate()
 	gapped["heights"] = [Vector2(-9.2, -5.2), Vector2(-4.05, 4.0)] as Array[Vector2]
 	check(not RoomFaces.wall_holds_drop(gapped, -9.2), "a gap between two courses leaves the face")

@@ -9,7 +9,7 @@ class Reveals:
 
 class Doorway:
 	var row: Dictionary
-	var side: int
+	var at: int
 	var height: float
 
 var _catalogue: MapCatalogue
@@ -91,7 +91,7 @@ func _index_doorway(sockets: Dictionary, id: String, row: Dictionary, face: Dict
 	var socket: Vector2 = sockets[id]
 	var doorway := Doorway.new()
 	doorway.row = row
-	doorway.side = (side + 2) % 4
+	doorway.at = ReliefMaths.LIFT_AT + 1 + (side + 2) % 4
 	doorway.height = socket.x - SpaceRead.floor_in_frame(layout, far, layout.frame_of(far))
 	if not _doorways.has(far):
 		_doorways[far] = []
@@ -129,7 +129,7 @@ func _relief_of(room: String) -> PackedFloat32Array:
 			if relief.size() < ReliefMaths.LIFT_AT + 9:
 				relief.resize(ReliefMaths.LIFT_AT + 9)
 				relief[2] = -1.0
-		relief = ReliefMaths.with_side(relief, doorway.side, doorway.height)
+		relief[doorway.at] = doorway.height
 	var ramps := _found_ramps(room) if _ramped.has(room) else PackedFloat32Array()
 	if ramps.is_empty():
 		return relief

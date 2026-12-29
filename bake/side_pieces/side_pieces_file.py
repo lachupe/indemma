@@ -16,7 +16,6 @@ import struct
 import numpy as np
 
 SCHEMA = 4
-WALL_COVER = "wall_cover"
 RECORD = np.dtype([("variant", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
                    ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
                    ("mesh", "<u2")])
@@ -28,12 +27,6 @@ class OldSidePieces(ValueError):
     def __init__(self, message, schema=None):
         super().__init__(message)
         self.schema = schema
-
-
-def wall_cover(head: dict) -> dict:
-    if not isinstance(head.get(WALL_COVER), dict):
-        raise OldSidePieces("side_pieces.bin has no `%s` table (FIX.1937 added it): rebake it" % WALL_COVER, head.get("schema"))
-    return head[WALL_COVER]
 
 
 def _raw(path: str) -> bytes:

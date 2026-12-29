@@ -9,7 +9,6 @@ from bake.edges import edge_pieces
 from bake.layout import baked_layout, layout_rows, room_rows
 from bake.shared import game_file
 from bake.shared.common import PROJECT
-from bake.side_pieces import side_pieces_file
 
 NAME = baked_layout.WRITER
 KINDS = baked_layout.KINDS
@@ -49,14 +48,9 @@ def produce(map_path, input_dir, out, props, people, front, shell, project=PROJE
         raise NoLandHere("found land: %s" % error) from error
     if ends is None:
         raise NoLandHere("found land: no way records in %s" % input_dir)
-    try:
-        cover = side_pieces_file.wall_cover(side_pieces_file.read_header(os.path.join(input_dir, "side_pieces.bin")))
-    except (OSError, side_pieces_file.OldSidePieces) as error:
-        raise NoLandHere("walls: %s" % error) from error
     land = land_input.of_step(MODE, input_dir, ends=ends, people=people, front=front, shell=shell)
     made = solve.lay_out(map_path, land.people, props, solve.PROPS_LAYER, project, land)
     ml.put(made.state.layout, "framed_sides", framed)
-    ml.put(made.state.layout, "wall_cover", cover)
     state = baked(made)
     overlay_bake.write(made.state.overlay, made.state.catalogue, out, solve.PROPS_LAYER)
     return state
