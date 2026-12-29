@@ -143,3 +143,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Review 2: library fix/question-1651-1229@74114b8842 LAND; client fix/question-card-1651-1229@5eb503d3d6 HOLD: the client's own timed commands (coins, news, people, shop first step) pass its gate while a question is open. Being corrected. Order: library on the libs' main, native rebuild, then client.
+
+## Note 2026-12-29
+
+Client reviewed LAND at ab7f325f27; joined in integration/reports-client-1230 (with one more line: a held-back gift is not called sent). Needs indemma-libs fix/question-1651-1229@74114b8842 on the libs' main and a native rebuild first.
