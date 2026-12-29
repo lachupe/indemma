@@ -1,0 +1,115 @@
+---
+id: "MAPEDIT.1625"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c8fd39dccde30e1b3bb0d4cdc01d266d"
+requested_at: "2026-12-29T10:46:42Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1625 — this does NOT work. is this city kit or ours already. See the gaps? Is this PRE bake?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "97313",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "97313"
+  },
+  "created_at": "2026-12-29T10:46:42Z",
+  "description": "this does NOT work. is this city kit or ours already. See the gaps? Is this PRE bake?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 107476,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 335.9,
+      "looking_down_degrees": -2.6,
+      "position": [
+        -60,
+        -4.58,
+        142
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "c8fd39dccde30e1b3bb0d4cdc01d266d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          22.25,
+          -43.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          2.5,
+          2
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          22,
+          -44,
+          -1.33333337306976
+        ]
+      },
+      "key": "mume:11304743",
+      "map_id": "97313",
+      "mmapper_cell": [
+        22,
+        -41,
+        0
+      ],
+      "name": "Dum Khazdul"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T10:46:48.401Z"
+  }
+}
+```
+
+## What the picture shows
+
+Looking up the sloping floor, the left side is open to a long black void over a low wall. Ahead a cut-off pillar hangs above the floor, with another dark wedge beneath a pale horizontal wall section. Check the ramp profile against both ends of the side wall.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (Codex); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1625.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

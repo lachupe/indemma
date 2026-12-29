@@ -1,0 +1,115 @@
+---
+id: "MAPEDIT.1628"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "a333e7c9d374e946357262b1bf147d65"
+requested_at: "2026-12-29T10:48:25Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1628 — The actual entrance gate to the blue mountains could be bigger and fancier
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "77",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "77"
+  },
+  "created_at": "2026-12-29T10:48:25Z",
+  "description": "The actual entrance gate to the blue mountains could be bigger and fancier",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 140112,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 104,
+      "looking_down_degrees": -0.5,
+      "position": [
+        64,
+        1.55,
+        157
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "a333e7c9d374e946357262b1bf147d65",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          30,
+          -45
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          30,
+          -45,
+          0
+        ]
+      },
+      "key": "mume:4207078",
+      "map_id": "77",
+      "mmapper_cell": [
+        30,
+        -45,
+        0
+      ],
+      "name": "Entrance Hall"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T10:48:31.863Z"
+  }
+}
+```
+
+## What the picture shows
+
+The east door is a narrow brown rectangle with a small carved head above it. A pale rectangular wall insert surrounds it. The paired torches and helmeted guards are almost as prominent as the gate. The hall and columns dwarf the opening.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (Codex); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1628.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

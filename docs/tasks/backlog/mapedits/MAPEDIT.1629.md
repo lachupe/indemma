@@ -1,0 +1,115 @@
+---
+id: "MAPEDIT.1629"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c6aea88be448b57794f7380b896acdae"
+requested_at: "2026-12-29T10:49:20Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1629 — this looks strange as well, opened up up there. Is this room also under the open sky? should this ro
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "85",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "85"
+  },
+  "created_at": "2026-12-29T10:49:20Z",
+  "description": "this looks strange as well, opened up up there. Is this room also under the open sky? should this room actually be OUT in the east then??",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 129908,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 273.1,
+      "looking_down_degrees": -30.5,
+      "position": [
+        80,
+        1.55,
+        160
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "c6aea88be448b57794f7380b896acdae",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          31,
+          -45
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          31,
+          -45,
+          0
+        ]
+      },
+      "key": "mume:1817127",
+      "map_id": "85",
+      "mmapper_cell": [
+        31,
+        -45,
+        0
+      ],
+      "name": "An Inlaid Stone Walkway"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T10:49:27.165Z"
+  }
+}
+```
+
+## What the picture shows
+
+Upward view through a bright blue sky gap. A whole neighbouring ceiling with square recesses and multiple pale upper piers appears suspended above the top edge of the gate wall. The opening exposes the back of the hall. Check the ceiling and the transition between 77, 85 and 86.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (Codex); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1629.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

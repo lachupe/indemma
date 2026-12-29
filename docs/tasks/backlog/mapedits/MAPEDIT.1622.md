@@ -1,0 +1,115 @@
+---
+id: "MAPEDIT.1622"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "12ac9f36c064ad2f13d2ecad6a06c2da"
+requested_at: "2026-12-29T10:44:59Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1622 — This is still the same cavern or cave kit!!!
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "63",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "63"
+  },
+  "created_at": "2026-12-29T10:44:59Z",
+  "description": "This is still the same cavern or cave kit!!!",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 116366,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 161.1,
+      "looking_down_degrees": -1.5,
+      "position": [
+        8,
+        -7.65,
+        82
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "12ac9f36c064ad2f13d2ecad6a06c2da",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          26.5,
+          -40.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          2,
+          2
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          26,
+          -41,
+          -2
+        ]
+      },
+      "key": "mume:15268459",
+      "map_id": "63",
+      "mmapper_cell": [
+        24,
+        -38,
+        0
+      ],
+      "name": "Gabil Felak"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T10:45:05.409Z"
+  }
+}
+```
+
+## What the picture shows
+
+From floor level a broad rough brown floor meets a low perimeter of repeated blunt brown posts, narrow protrusions and planar brown walls. The whole top of the image beyond that rim is black. Compare wall model and floor finish to the rough cavern and smooth floor in the words.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (Codex); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1622.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
