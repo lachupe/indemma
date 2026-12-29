@@ -16,7 +16,7 @@ branch: "fix/2210-framed-paving-1228"
 worktree: "mume3d-bf-2210"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2210", "branch": "fix/2210-framed-paving-1228", "started": "2026-12-28T18:33:37Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "8582a36c6547", "verdict": "hold", "check": ["room_materials_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-133.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "8582a36c6547", "verdict": "land", "check": ["room_materials_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-133.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2210 — Five framed doorways, most in the Grey Havens, where the paving does not run on
@@ -66,4 +66,16 @@ Blockers / unverified: <explicit, or none>
 - check: room_materials_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-133.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-29 · 8582a36c6547 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 8582a36c6547
+- verdict: land
+- check: room_materials_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-133.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
