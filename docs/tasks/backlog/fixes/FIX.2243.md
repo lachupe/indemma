@@ -11,11 +11,12 @@ verification: {"scenario": "a long walk through Bree and a shell cave prints no 
 topic_plan: "self"
 fast_check: "a count of slot holders, red before the cure"
 deep_check: "landing gate and before/after pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2243-shader-slots-1229"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2243-shader-slots-1229", "started": "2026-12-29T01:23:54Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "3804f2a6807f", "verdict": "land", "check": ["shader_compile_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-149.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2243 — The table for per-object shader values overflows: endless instance_buffer_pos errors in the console, and cuts, lamps and house shades go wrong
@@ -53,3 +54,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 3804f2a6807f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 3804f2a6807f
+- verdict: land
+- check: shader_compile_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-149.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
