@@ -2583,7 +2583,7 @@
     "bake/cave_shell/step.py",
     "bake/cave_shell/zones.py",
     "bake/tools/cave_shell_census.py",
-    "src/shared/map/shaft_outline.gd",
+    "src/runtime/rooms/shaft_outline.gd",
     "src/runtime/rooms/room_cliffs.gd",
     "src/runtime/rooms/shaft_liner.gd",
     "src/runtime/world/shaft_bottom.gd"

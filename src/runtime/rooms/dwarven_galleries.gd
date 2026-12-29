@@ -33,13 +33,30 @@ static func build(ceiling: MeshInstance3D, room: MapRoomView, catalogue: MapCata
 		var walk := MeshInstance3D.new()
 		walk.name = "ApartmentGallery%d" % side
 		walk.mesh = mesh
-		walk.set_surface_override_material(0, Hall.stone())
-		if mesh.get_surface_count() > 1:
-			walk.set_surface_override_material(1, MaterialLibrary.standard(Color("d28b44"), 1.0, 0, 0.0, Color("ffac51"), 0.48))
+		dress(walk)
 		var tangent := (ends[1] - ends[0]) / Grid.SIZE
 		walk.transform = Transform3D(Basis(tangent / along, Vector3.UP, -ends[2] / deep), ends[0].lerp(ends[1], 0.5))
 		DrawReach.none(walk)
 		ceiling.add_child(walk)
+
+
+static func dress(walk: MeshInstance3D) -> void:
+	walk.set_surface_override_material(0, Hall.stone())
+	if walk.mesh.get_surface_count() > 1:
+		walk.set_surface_override_material(1, MaterialLibrary.standard(Color("d28b44"), 1.0, 0, 0.0, Color("ffac51"), 0.48))
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var stone := SurfaceTool.new()
+	var panes := SurfaceTool.new()
+	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	panes.begin(Mesh.PRIMITIVE_TRIANGLES)
+	apartment(stone, panes, Vector3.ZERO, BAY, 1.0, true)
+	var walk := MeshInstance3D.new()
+	walk.mesh = GpuReadback.made(stone)
+	GpuReadback.made(panes, walk.mesh as ArrayMesh)
+	dress(walk)
+	return [{"piece": walk}]
 
 
 static func stretches(plan: Dictionary, side: int) -> Array[Vector2]:

@@ -95,6 +95,8 @@ class TownRoomParts(unittest.TestCase):
         if line["anchor"] == "wall":
             run, out = (line["along"] - 0.5) * CELL_UNITS, CELL_UNITS / 2 - line["off"]
             east, north, facing = {"north": (run, out, 180.0), "south": (run, -out, 0.0), "east": (out, -run, 270.0), "west": (-out, -run, 90.0)}[line["side"]]
+            # PropPlan places the anchor in a 16 m cell; the room then scales the position, not the model.
+            east, north = np.array((east, north)) * self.cells[room]
         else:
             east, north = np.array(line["at"]) * self.cells[room]
             facing = line["facing"]

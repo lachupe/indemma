@@ -9395,7 +9395,7 @@
 			"wall_kit": "bree_stone"
 		},
 		"mume:3747059": {
-			"local": {"at": [389.75, -29.75, -2.0], "evidence": "MAPEDIT.1587 (the user, 2026-12-28). Move the ledge half a cell south to meet the narrow stair at the edge of terrace 104122. Keep the house north and above, the statues east and the Hall of Mirrors door west. Undo: drop this line and restore the local line from rivendell_plan_2_observatory.json. (The user, 2026-12-28, MAPEDIT.1587, outdoor stair connections in Rivendell.) (tools/place_by_hand.py, mapedit-1587-rivendell-ledge)", "origin": "hand", "space": "space:rivendell-2", "was": [383.0, -6.0, -2.0]},
+			"local": {"at": [389.75, -29.75, -2.0], "evidence": "MAPEDIT.1587 (the user, 2026-12-28). Move the ledge half a cell south to meet the narrow stair at the edge of terrace 104122. Keep the house north and above, the statues east and the Hall of Mirrors door west. Undo: drop this line and restore the local line from rivendell_plan_2_observatory.json. (The user, 2026-12-28, MAPEDIT.1587, outdoor stair connections in Rivendell.) (tools/place_by_hand.py, hand-mapedit.1587-rivendell-ledge)", "origin": "hand", "space": "space:rivendell-2", "was": [383.0, -6.0, -2.0]},
 			"side_kinds": {"south": {"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side", "kind": "railing", "make": "rivendell_rail"}},
 			"size": {"cells": [0.5, 0.5], "evidence": "104152 High above the Bruinen; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
 		},

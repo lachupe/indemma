@@ -78,7 +78,11 @@ class Rule(unittest.TestCase):
     def test_a_walk_without_facts_takes_the_kit_of_its_place(self):
         world, edges = fort(facts=False)
         self.assertEqual({bl.with_facts(world, e)["kit_a"]["face_kit"] for e in edges}, {"numenorean"})
-        frames = {place: {"rooms": {"w": []}} for place, row in wall_kits.part("places").items() if isinstance(row, str)}
+        named = {place: row for place, row in wall_kits.part("places").items() if isinstance(row, str)}
+        # A row that only restyles faces (the dwarven homes and halls) stands in for no people's kit.
+        faces_only = {place for place, row in named.items() if not wall_kits.stands_for(row)}
+        self.assertEqual(bl.placed_kits({place: {"rooms": {"w": []}} for place in faces_only}), {})
+        frames = {place: {"rooms": {"w": []}} for place in named if place not in faces_only}
         self.assertTrue(frames)
         for place, frame in frames.items():
             world["placed"] = bl.placed_kits({place: frame})
