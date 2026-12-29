@@ -14,6 +14,8 @@ verification: {"visual": "Walking east and west, the figure stays near the middl
 topic_plan: "self"
 fast_check: "travel_zoom_smoke"
 deep_check: "combat_smoke"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-cam.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1686 — when moving west or east, the camera allows the char to run ahead, and almost reach the border. So I
@@ -138,3 +140,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 FEAT.900 (smooth camera with a forward lead, handed over 29 Dec) changes this; after it lands run east and west from 6241 and judge the running ahead and the zooming out again.
+
+## Independent review 2026-12-29 · 44de256e4b93 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 44de256e4b93
+- verdict: land
+- check: travel_zoom_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-cam.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
