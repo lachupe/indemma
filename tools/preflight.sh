@@ -4,7 +4,8 @@
 # and its bake: a red that needs no bake fails the package in about a minute (s1126a, 2026-11-26: two such reds cost two resumes and a
 # rebake). It runs on the tree as it stands; anyone may run it by hand.
 #
-#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [--rehearsal=warn] [SPEC ...]
+#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [--rehearsal=warn] [--since=SHA] [--owe=FILE] [SPEC ...]
+#   tools/preflight.sh --owed=FILE [--out=DIR] [--map=PATH] [--rehearsal=warn]     (docs/manual/landing.md, "Checks owed")
 #
 # Together, in about the slowest module's time:
 #   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
@@ -39,7 +40,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
-out="" map="" dry=0 specs=() sides_warn=0 rehearsal_warn=0
+out="" map="" dry=0 specs=() sides_warn=0 rehearsal_warn=0 since="" owe="" owed=""
 for argument in "$@"; do
   case "$argument" in
     --out=*) out="${argument#--out=}" ;;
@@ -47,15 +48,41 @@ for argument in "$@"; do
     --dry-run) dry=1 ;;
     --sides-probe=warn) sides_warn=1 ;;
     --rehearsal=warn) rehearsal_warn=1 ;;
+    --since=*) since="${argument#--since=}" ;;
+    --owe=*) owe="${argument#--owe=}" ;;
+    --owed=*) owed="${argument#--owed=}" ;;
     -*) echo "preflight.sh: unknown argument $argument" >&2; exit 5 ;;
     *) [[ -f "$argument" ]] || { echo "preflight.sh: no spec $argument" >&2; exit 5; }; specs+=("$argument") ;;
   esac
 done
+[[ -z "$since" || -n "$owe" ]] || { echo "preflight.sh: --since=SHA goes with --owe=FILE" >&2; exit 5; }
+[[ -z "$owed" || -z "$since$owe${specs[*]+"${specs[*]}"}" ]] || { echo "preflight.sh: --owed=FILE goes with no SPEC, --since or --owe" >&2; exit 5; }
 began=$(date +%s)
-needs="$(python3 -m bake.needs ${map:+"--map=$map"} 2>&1)"; bake_follows=$?
-tier=(); (( bake_follows == 0 )) || tier=(--bake)
-mapfile -t modules < <(python3 tools/preflight.py modules "${tier[@]}")
-(( ${#modules[@]} )) || { echo "preflight: FAILED: the preflight tier is empty (tools/preflight.py modules --why)"; exit 1; }
+modules=() needs="" bake_follows=0 guards=1 map_bound=1 rehearse=0 narrow=0 tier=()
+owed_of() { sed -n "s/^$1 //p" "$owed"; }
+if [[ -n "$owed" ]]; then
+  [[ -s "$owed" ]] || { echo "preflight: PASSED: nothing owed"; exit 0; }
+  guards=0
+  grep -qx map-bound "$owed" || map_bound=0
+  ! grep -qx rehearsal "$owed" || rehearse=1
+  while IFS= read -r module; do [[ ! -f "tests/$module" ]] || modules+=("$module"); done < <(owed_of python)
+  while IFS= read -r s; do [[ ! -f "$s" ]] || specs+=("$s"); done < <(owed_of spec)
+else
+  needs="$(python3 -m bake.needs ${map:+"--map=$map"} 2>&1)"; bake_follows=$?
+  (( bake_follows == 0 )) || tier=(--bake) rehearse=1
+  mapfile -t modules < <(python3 tools/preflight.py modules "${tier[@]}")
+fi
+tier_size=${#modules[@]} concerned=()
+if [[ -n "$since" ]] && ! git diff --name-only -z "$since" -- > /dev/null 2>&1; then
+  echo "preflight: $since is no commit here: the whole preflight runs"; since=""
+fi
+if [[ -n "$since" ]]; then
+  mapfile -d '' -t changed < <(git diff --no-renames --name-only -z "$since" --)
+  said="$(python3 tools/preflight.py concerned --bake -- "${changed[@]}")" || { echo "preflight: FAILED: tools/preflight.py concerned"; exit 1; }
+  mapfile -t concerned < <(grep . <<< "$said")
+  (( bake_follows == 0 )) || narrow=1
+fi
+(( ${#modules[@]} )) || [[ -n "$owed" ]] || { echo "preflight: FAILED: the preflight tier is empty (tools/preflight.py modules --why)"; exit 1; }
 if (( dry )); then
   echo "preflight: dry run, nothing run:"
   echo "preflight:   1. ${#modules[@]} Python modules of the preflight tier (tools/preflight.py modules ${tier[*]}) through tools/py_tests.sh"
@@ -69,36 +96,58 @@ if (( dry )); then
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
 mkdir -p "$out" || exit 5
+owe_these() { printf '%s\n' "$@" | grep . | sort -u > "$owe.new" && mv -f "$owe.new" "$owe" || { echo "preflight: FAILED: cannot write what is owed ($owe)"; exit 1; }; }
+if (( narrow )); then
+  owe_these "${modules[@]/#/python }" "${specs[@]/#/spec }" map-bound rehearsal
+  modules=("${concerned[@]+"${concerned[@]}"}") rehearse=0
+  mapfile -t specs < <(printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep -Fx -f <(printf '%s\n' "${changed[@]}" | grep .))
+  echo "preflight: ${#changed[@]} files changed since ${since:0:10}, when it passed: ${#modules[@]} of $tier_size Python modules and ${#specs[@]} specs before the bake; every module and spec, the map-bound check and the rehearsal are owed before the landing ($owe)"
+elif [[ -n "$since" && -s "$owe" ]]; then
+  mapfile -t still < "$owe"
+  owe_these "${still[@]}" "${concerned[@]/#/python }"
+fi
 rm -rf "$out/parts.txt" "$out/sides"
 part() { python3 tools/part_cache.py run "preflight.$1" "--log=$out/$1.log" "--said=$out/parts.txt" "${@:2}"; }
-status=0 specs_code=0 noslot=()
-tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
-python_pid=$!
+status=0 specs_code=0 noslot=() left=()
+rm -rf "$out/python"
+: > "$out/python-runner.log"
+python_pid=""
+if (( ${#modules[@]} )); then
+  tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
+  python_pid=$!
+fi
 sides_pid="" rehearsal_pid=""
 trap '[[ -z "$rehearsal_pid" ]] || kill "$rehearsal_pid" 2>/dev/null' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 printf '%s\n' "$needs" > "$out/needs.log"
-if (( bake_follows == 0 )); then
+if [[ -n "$owed" ]]; then :
+elif (( bake_follows == 0 )); then
   echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
+elif (( narrow )); then
+  echo "preflight: sides: the bake that goes on runs the side rules itself: probe not run"
 else
   part sides "--own=$out/sides" -- nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" 2> "$out/sides-runner.log" &
   sides_pid=$!
+fi
+if (( rehearse )); then
   nice -n "$NICE" python3 tools/rehearsal.py > "$out/rehearsal.log" 2>&1 &
   rehearsal_pid=$!
 fi
-if part input-guards -- python3 tools/input_guards.py ${map:+"--map=$map"}; then
+if (( ! guards )); then :
+elif part input-guards -- python3 tools/input_guards.py ${map:+"--map=$map"}; then
   echo "preflight: $(tail -n 1 "$out/input-guards.log")"
 else
   status=1
   echo "preflight: FAILED: the bake's input guards ($out/input-guards.log); the bake would stop on:"
   sed 's/^/preflight:   /' "$out/input-guards.log"
 fi
-if part map-bound -- python3 tools/preflight.py map-bound ${map:+"--map=$map"}; then
+if (( ! map_bound )); then :
+elif part map-bound -- python3 tools/preflight.py map-bound ${map:+"--map=$map"}; then
   echo "preflight: $(tail -n 1 "$out/map-bound.log")"
 else
-  status=1
+  status=1 left+=(map-bound)
   echo "preflight: FAILED: map-bound files ($out/map-bound.log):"
   sed 's/^/preflight:   /' "$out/map-bound.log"
 fi
@@ -108,7 +157,7 @@ if (( ${#specs[@]} )); then
   specs_code=$?
 fi
 if (( specs_code == 75 )); then
-  noslot+=("place_by_hand check")
+  noslot+=("place_by_hand check") left+=("${specs[@]/#/spec }")
   echo "preflight: NO SLOT: the place_by_hand check got none, the specs are not checked ($out/specs-check.log)"
 fi
 for s in "${specs[@]+"${specs[@]}"}"; do
@@ -116,12 +165,12 @@ for s in "${specs[@]+"${specs[@]}"}"; do
   log="$out/check-$(basename "$s" .json).log"
   [[ -f "$log" ]] || log="$out/specs-check.log"
   if ! grep -qE '^stale, lost and clashing lines(,| and) exits that do not meet' "$log"; then
-    status=1; echo "preflight: FAILED: place_by_hand check $s did not finish ($log):"; tail -n 4 "$log" | sed 's/^/preflight:   /'; continue
+    status=1 left+=("spec $s"); echo "preflight: FAILED: place_by_hand check $s did not finish ($log):"; tail -n 4 "$log" | sed 's/^/preflight:   /'; continue
   fi
   bad="$(grep -cE '^ +(STALE|LOST OR CLASH) ' "$log")"
   meet="$(grep -c ': do not meet$' "$log")"
   if (( bad )); then
-    status=1; echo "preflight: FAILED: $s: $bad stale, lost or clashing hand lines ($log):"
+    status=1 left+=("spec $s"); echo "preflight: FAILED: $s: $bad stale, lost or clashing hand lines ($log):"
     grep -E '^ +(STALE|LOST OR CLASH) ' "$log" | sed 's/^ */preflight:   /'
   else
     echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
@@ -129,7 +178,7 @@ for s in "${specs[@]+"${specs[@]}"}"; do
 done
 unbound="$(cat "$out"/check-*.log 2>/dev/null | grep '^UNBOUND hand space ' | sort -u)"
 if [[ -n "$unbound" ]]; then
-  status=1; echo "preflight: FAILED: $(wc -l <<< "$unbound") hand spaces of the layers bind no room of the map, so they are not drawn:"
+  status=1 left+=("${specs[@]/#/spec }"); echo "preflight: FAILED: $(wc -l <<< "$unbound") hand spaces of the layers bind no room of the map, so they are not drawn:"
   sed 's/^/preflight:   /' <<< "$unbound"
 fi
 sides_code=0 sides_not_run="" sides_layout=""
@@ -174,17 +223,23 @@ elif (( rehearsal_warn )); then
   echo "preflight: WARN: REHEARSAL FAILED, held as a warning (--rehearsal=warn, the coordinator's override; $out/rehearsal.log):"
   rehearsal_lines
 else
-  status=1
+  status=1 left+=(rehearsal)
   echo "preflight: FAILED: the rehearsal bake ($out/rehearsal.log):"
   rehearsal_lines
 fi
 python_code=0
-wait "$python_pid" || python_code=$?
+[[ -z "$python_pid" ]] || wait "$python_pid" || python_code=$?
+if (( python_code )); then
+  mapfile -t unproved < <(cat "$out/python/failed.txt" "$out/python/noslot.txt" 2>/dev/null)
+  (( ${#unproved[@]} )) || unproved=("${modules[@]}")
+  left+=("${unproved[@]/#/python }")
+fi
 if [[ -s "$out/python/noslot.txt" ]]; then
   noslot+=("python")
   echo "preflight: NO SLOT: python ($(sed 's/\.py$//' "$out/python/noslot.txt" | paste -sd ' ')); the logs are in $out/python"
 fi
-if (( python_code == 75 )); then [[ -s "$out/python/noslot.txt" ]] || { noslot+=("python"); echo "preflight: NO SLOT: python, no module named; the logs are in $out/python"; }
+if [[ -z "$python_pid" ]]; then echo "preflight: python: no module to run"
+elif (( python_code == 75 )); then [[ -s "$out/python/noslot.txt" ]] || { noslot+=("python"); echo "preflight: NO SLOT: python, no module named; the logs are in $out/python"; }
 elif (( python_code == 0 )); then
   skipped=0
   [[ ! -s "$out/python/skipped.txt" ]] || skipped=$(wc -l < "$out/python/skipped.txt")
@@ -207,6 +262,11 @@ fi
 } | sort > "$out/all-parts.txt"
 sed 's/^/part: /' "$out/all-parts.txt"
 echo "preflight: parts: $(grep -c '^[^ ]* asked' "$out/all-parts.txt") asked, $(grep -c '^[^ ]* held from ' "$out/all-parts.txt") held (each by name in this log, 'part: ')"
+if [[ -n "$owed" ]]; then
+  if (( ${#left[@]} )); then owe="$owed"; owe_these "${left[@]}"; echo "preflight: still owed: $(wc -l < "$owed") parts ($owed)"
+  else rm -f "$owed"; fi
+elif [[ -n "$owe" ]] && (( bake_follows && ! narrow && status == 0 && ! ${#noslot[@]} )); then rm -f "$owe"
+fi
 wall=$(( $(date +%s) - began ))
 notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_said:+; $rehearsal_said}"
 if (( status == 0 && ${#noslot[@]} )); then
