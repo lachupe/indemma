@@ -57,7 +57,16 @@ static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) 
 	if not piece.has_meta(name):
 		return false
 	var before: Variant = piece.get_meta(name)
-	return typeof(before) == typeof(value) and before == value and _stands(piece, held_of(piece))
+	return _same(before, value) and _stands(piece, held_of(piece))
+
+static func _same(before: Variant, value: Variant) -> bool:
+	if typeof(before) != typeof(value):
+		return false
+	if before is float:
+		var was: float = before
+		var wanted: float = value
+		return is_equal_approx(was, wanted)
+	return before == value
 
 static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
 	for held: StringName in [&"opaque_material", &"faded_material"]:

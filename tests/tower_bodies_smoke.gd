@@ -5,7 +5,7 @@ const ABOVE: String = "5045"
 const HOST: String = "3855"
 const CHAPEL: String = "17858"
 const BESIDE_CHAPEL: String = "17857"
-const BELOW: Array[String] = ["17860", "14411", "115506", "116945"]
+const BELOW: Array[String] = ["17860", "14411", "18807", "116945"]
 
 var failed: bool = false
 
