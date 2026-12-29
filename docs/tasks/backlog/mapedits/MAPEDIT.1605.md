@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f5c7008b6533fe5a03f21c8337cb7b6c"
 requested_at: "2026-12-29T00:06:07Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "The hidden door 5132 east, once found, is a wooden board, not a stone slab; unfound it stays hidden."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1605 — exit east is a board, not stone
