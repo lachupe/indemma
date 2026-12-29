@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1611.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- No blue square of ground north of 5944; the house stands where the request says.
