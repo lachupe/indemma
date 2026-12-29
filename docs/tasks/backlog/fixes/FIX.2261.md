@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Rule, need and order
 
 fix/open-tower-tops-1229: five tower tops (11450, 14035, 14351, 116130, 116945) are baked open by their words. Need: a room open to the sky but dark on the roof even by day, with the surrounding lands still visible. 75960: 'some magical force has managed to cloak the roof in darkness, even in the full light of day. oddly enough, you can still see the surrounding lands.' No existing rule draws this, so 75960 stays roofed and dark until one does. Before the bake: found.json has no sky entry for these rooms, so tools/found_refresh.sh runs first. After the bake the client's unceiled list can go, except for 75960.
+
+## HOLD: waits for the user
+
+Do NOT merge or land fix/open-tower-tops-1229 @ 5582ade838. It drops 4 over_skies rows (11450, 14035, 116130, 116945) in data/world/readings/places_accept.json and edits place-apply/PUSH2-lines.tsv. House kit ordered this by mistake: data/world is not written by this session, and the rows were accepted in earlier batches, which the worker traces to the user's 'Just apply it all' / 'Apply them' (2026-10-09/10). Asked the user whether these tops are open. On yes: the owner of those files or the coordinator takes the change. On no: the four rows stay and only 14351 is opened. Not in main, integration/house-kit-bake-1229a or feat/tower-bodies-1229.
