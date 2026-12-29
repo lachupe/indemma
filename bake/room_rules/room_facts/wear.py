@@ -34,6 +34,7 @@ WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
 PLACE_STONES = ("dressed_stone", "marble")
 THING_STATES = ("worn", "neglected")
+SENTENCE_END = r"(?<=[.!?])\s+"
 ROCK_WALLS = ("hewn_rock", "living_rock")
 BORROWED_WALLS = re.compile(r'walls \w+ \(building\) as (.+?), (\d+) steps? away, (.+?: "[^"]*")')
 WALL_MATERIALS = {"timber": "wood", "earth": "earth", "rough_stone": "stone"}
@@ -230,9 +231,19 @@ def state_of(w, room):
     state = str(materials.get("state") or "")
     if state in THING_STATES:
         quoted = re.search(r'\b%s \(\w+\) "([^"]*)"' % state, str(materials.get("evidence", "")))
-        if quoted and not words.rx("material_rule.STATE_ON_WALLS").search(quoted.group(1)):
+        if quoted and not damage_said(w, room, quoted.group(1)):
             return ""
     return state
+
+
+def damage_said(w, room, quote):
+    """True where the quoted words tell of damage (room_words STATE_ON_WALLS), or the room's sentence they are cut from says the wall or its
+    boards are damaged (WALL_SAID_DAMAGED)."""
+    if words.rx("material_rule.STATE_ON_WALLS").search(quote):
+        return True
+    told = " ".join(str(w.catalogue.field(room, "description", "")).split())
+    said = words.rx("material_rule.WALL_SAID_DAMAGED")
+    return any(said.search(sentence) for sentence in re.split(SENTENCE_END, told) if quote in sentence)
 
 
 def lender(w, rid):

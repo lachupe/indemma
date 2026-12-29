@@ -1,7 +1,8 @@
 import unittest
+from types import SimpleNamespace
 
 from bake.room_rules import wall_kits
-from bake.room_rules.room_facts import words
+from bake.room_rules.room_facts import wear, words
 
 
 class StateWords(unittest.TestCase):
@@ -16,6 +17,17 @@ class StateWords(unittest.TestCase):
                      "dusty, cobweb-covered paintings", "decaying rope", "Small and cracked cobblestones", "shabby grass pallet"):
             with self.subTest(said=said):
                 self.assertFalse(words.rx("material_rule.STATE_ON_WALLS").search(said))
+
+    def test_a_short_quote_is_judged_by_what_its_sentence_says_of_the_walls(self):
+        def told(description):
+            return SimpleNamespace(catalogue=SimpleNamespace(field=lambda room, key, fallback: description))
+
+        for description, shows in (("Mud has been tramped in here, and the planks in the walls are largely warped.", True),
+                                   ("Mud has been tramped in here. The walls are sound.", False),
+                                   ("Mud has been tramped in here, and old cots line the walls.", False),
+                                   ("Mud has been tramped into the well-worn floor between plain walls.", False)):
+            with self.subTest(description=description):
+                self.assertEqual(wear.damage_said(told(description), "1", "Mud has been"), shows)
 
 
 def current_kits():
