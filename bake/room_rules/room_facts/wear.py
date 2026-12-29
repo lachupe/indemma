@@ -269,6 +269,8 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     theirs, material = building_wear(w, rid)
     if not theirs or finish_kit(theirs) or wall_family(theirs) == wall_family(alone[0]) or material_class(house_walls(w, rid)) not in ("", material):
         return alone
+    if "rock" in wall_family(theirs) and re.search("board|timber|log", alone[0]):
+        return alone
     return wall_kits.state_form(theirs, state_of(w, rid)), alone[1], alone[2]
 
 
