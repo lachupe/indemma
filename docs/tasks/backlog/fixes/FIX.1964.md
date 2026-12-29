@@ -6,7 +6,7 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1542"]
-owner: "unassigned"
+owner: "Hardening"
 request_id: "93ed7dcc56b684fcb4857097427fdb10"
 requested_at: "2026-12-26T21:39:42Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
@@ -14,7 +14,12 @@ topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e6980df74617", "verdict": "hold", "check": ["door_leaf_kits_smoke"], "remaining": "shots of 123232 north at bias 0.1 and 0.3 with FIX.1987 and without LEAF_LOD_BIAS", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
+stage: "in-progress"
+branch: "fix/1964-msaa-choice-1229"
+worktree: "mume3d-h1964"
+stage_note: "29 Dec: MSAA as one more choice of the Anti-aliasing row"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h1964", "branch": "fix/1964-msaa-choice-1229", "started": "2026-12-29T14:10:20Z"}
 ---
 
 # FIX.1964 — door flickers
