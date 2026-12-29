@@ -7,22 +7,22 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2338 — Lamps hang below and columns stop short of the ceiling in rough-cut cave rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by the House kit partner by reading (HKP-P4D-1, storage/topics/house-kit-proofread-1229/findings.md); not reported by a player. Cause confirmed in the code by Bugfixing.
+Outcome: RoomCeiling.height_over() (src/runtime/rooms/room_ceiling.gd:144) gives the drawn height of a CUT ceiling. Today it knows ROCK, HEWN and VAULT only and returns the flat edge height, while mesh_for() draws CUT with the same rock vault as ROCK.
+Counted by the finder, to be measured again: 1,122 rooms with a CUT ceiling, 57 of them with a column, chandelier, lamp or hearth.
+Depends on: none
+Constraints: client only, no bake expected
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a CUT room height_over() equals the drawn ceiling at the same point, for hanging lamps and for columns.
+- No thing goes through the ceiling, and rooms of the other kinds do not change.
 
 ## Validation
 
