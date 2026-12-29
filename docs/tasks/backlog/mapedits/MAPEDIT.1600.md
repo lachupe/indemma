@@ -13,48 +13,19 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+2026-12-29 user “Ok, keep minas part of the fornost instance, but layout it properly, as the texts suggest - outside of the east wall, over the bridge etc”. Earlier “So, A and just the city? With the walls, terrain if needed, but keep changes internal”. Supersedes FIX.52’s nested instance for Minas Brethil. ADR 0496 keeps ruins and Old Castle separate. No overworld river or icon change.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Enter from 116913 east under the city arch, along the stone-walled path 116914 to wooden bridge 116915, north to beech gate 116916 and into 3764. All in Fornost Erain, castle beyond the east wall. No portal jump, no extra exits, no shifted city or courtyard. Retain the stacked gate and views from 3779, the separate hall and the earlier MAPEDIT.601 courtyard decision.
+- Check every room transferred, its local measurements, parent bindings and old portal removal. Keep exterior art unchanged. The bridge span, local water, path dressing and entrance are one visible route. Verify actual geometry before marking complete.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 116913, 116914, 116915, 116916, 3764, 3769, 3779, 3890
 
-## Edit and acceptance
+Use test_specs_apply.py, space_dump, room_fingerprint and layout checks on the route and nearby rooms, then a visual after package.
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
+## Evidence and decisions
 
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+The 18 December Fornost study layout section 2.8 and streets section N. Lead design uses the existing east and north exits and a turn before the northbound span. Castle and town remain at their drawn locations in one shared frame. See storage/fornost-city29/minas-cells.md and minas.svg.
