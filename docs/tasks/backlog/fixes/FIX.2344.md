@@ -14,10 +14,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "0e0866752eea", "verdict": "land", "check": ["way_builder_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-167.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229s@fb5ff023634ff5a2f6e86b77fecb7e0d34cd4fec"
+branch: "fix/bugfixing-nobake-1229t@41fbf87789459e0956abcbbca2514f3ace7e2286"
 worktree: "mume3d-bf-2342"
-stage_note: "No bake. Reviewed LAND (162, 163, 166-169). Landing gate: only reds the base has too (six smokes, five Python modules)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2342", "branch": "fix/bugfixing-nobake-1229s@fb5ff023634ff5a2f6e86b77fecb7e0d34cd4fec", "started": "2026-12-29T19:24:02Z"}
+stage_note: "Merged with integration/nonbake-1229g @ 45c13bd529."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2342", "branch": "fix/bugfixing-nobake-1229t@41fbf87789459e0956abcbbca2514f3ace7e2286", "started": "2026-12-29T19:29:36Z"}
 ---
 
 # FIX.2344 — Holds, ropes and cracks of tall climbs turn away from the cliff in their middle part
