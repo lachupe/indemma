@@ -376,7 +376,7 @@ static func _watch(now: int) -> void:
 	watch_reads(due)
 
 static func _load_here(resolved: String) -> Resource:
-	if Threads.main():
+	if Threads.main() or WorkerThreadPool.get_caller_group_id() != -1:
 		return ResourceLoader.load(resolved)
 	var kept: Resource = ResourceLoader.get_cached_ref(resolved)
 	if kept != null:
