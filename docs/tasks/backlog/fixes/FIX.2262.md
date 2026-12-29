@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What is wrong
+
+The rope model (1079) is drawn for ways up and down in about 1050 rooms (upper bound; arrow-only ways not taken out): hole up 283, climb down 376, hole down 341, climb up 79. It also stands where the words name rock or rubble, for example 119134, 'a pile of rubble that rises up to the crack'; 68 such ways in 65 rooms were read as rock. Needed: a rubble slope and a rock face with worked holds. Reuse a ready model from keep/meshy first; no paid generation without the user's yes.
