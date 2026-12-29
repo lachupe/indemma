@@ -2,7 +2,7 @@ class_name CaveSecretDraw
 extends Node3D
 ## A cave's hidden ways (bake/cave_shell/secrets.py). The shell's tiles hold them as rock; each end has its own small patch, loaded and shown only
 ## when DiscoveryPolicy lets the character know the way, with the rock under it cut away. With Discovery off every way shows. Ways whose patches
-## lie over each other have a joint one, shown in place of theirs once all of them are known.
+## lie over each other have a joint one, shown in place of theirs once all of them are known (drawn()).
 
 ## The patches open at once, nearest the player, and how far they are looked for.
 const MOST: int = 32
@@ -28,7 +28,7 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 	_state = state.duplicate(true)
 	var rows: Dictionary = (draw.file.frames.get(frame, {}) as Dictionary).get("secrets", {})
 	var open: Array = []
-	for key: String in CaveSecretFaces.drawn(rows, func(way: String) -> bool: return CaveSecretFaces.known(window.catalogue, way)):
+	for key: String in drawn(rows, func(way: String) -> bool: return CaveSecretFaces.known(window.catalogue, way)):
 		var row: Dictionary = rows[key]
 		if int(row["storey"]) in storeys:
 			var rect: Array = row["rect"]
@@ -71,22 +71,40 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 		_built[id].visible = shown.has(id)
 	draw.set_secret_cuts(cuts, cut_storeys)
 
+## The patches of `rows` that show the ways `known`(way) says: a joint one in place of its ways' own, the one of the most ways first
+## (bake/cave_shell/secrets.py drawn()).
+static func drawn(rows: Dictionary, known: Callable) -> Array[String]:
+	var keys: Array = rows.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return ways_of(rows, a).size() > ways_of(rows, b).size())
+	var out: Array[String] = []
+	var held: Dictionary[String, bool] = {}
+	for key: String in keys:
+		var ways: Array = ways_of(rows, key)
+		if ways.all(func(way: String) -> bool: return not held.has(way) and bool(known.call(way))):
+			out.append(key)
+			for way: String in ways:
+				held[way] = true
+	return out
+
 ## The patches that stand for the drawn patch `key`: itself once `built`(key) says so, until then those of its ways that are, so an opening
 ## already shown stays open while the joint patch loads.
 static func standing_for(rows: Dictionary, key: String, built: Callable) -> Array[String]:
 	if bool(built.call(key)):
 		return [key] as Array[String]
-	var whole: Array = CaveSecretFaces.ways_of(rows, key)
+	var whole: Array = ways_of(rows, key)
 	var made: Dictionary = {}
 	for other: String in rows:
-		if bool(built.call(other)) and CaveSecretFaces.ways_of(rows, other).all(func(way: String) -> bool: return whole.has(way)):
+		if bool(built.call(other)) and ways_of(rows, other).all(func(way: String) -> bool: return whole.has(way)):
 			made[other] = rows[other]
-	return CaveSecretFaces.drawn(made, func(_way: String) -> bool: return true)
+	return drawn(made, func(_way: String) -> bool: return true)
+
+static func ways_of(rows: Dictionary, key: String) -> Array:
+	return (rows[key] as Dictionary).get("ways", [key])
 
 ## [[the other end's key, its `end`]] of the patch's ways that end at another room's rock.
 static func ends_of(rows: Dictionary, key: String) -> Array:
 	var out: Array = []
-	for way: String in CaveSecretFaces.ways_of(rows, key):
+	for way: String in ways_of(rows, key):
 		var row: Dictionary = rows.get(way, {})
 		if row.has("end"):
 			out.append(["%s:%s" % [row["other"], row.get("back", "")], row["end"]])

@@ -832,14 +832,17 @@ func walk_ground(point: Vector3, view: EntityView) -> float:
 			return to_local(Vector3(at.x, height, at.z)).y
 	return point.y
 
-var _ground_state: Array = []
+var _ground_version: int = -1
+var _ground_opened: Array[Array] = []
 
 func settle_heights() -> void:
+	var version: int = ground_field().shaped_version()
 	var drawn_room: MapRoomView = ground_view if is_instance_valid(ground_view) else null
-	var state: Array = [ground_field().shaped_version(), CaveRoomField.openings_of(drawn_room)]
-	if state == _ground_state:
+	var opened: Array[Array] = CaveRoomField.openings_of(drawn_room)
+	if version == _ground_version and is_same(opened, _ground_opened):
 		return
-	_ground_state = state
+	_ground_version = version
+	_ground_opened = opened
 	var own: EntityView = own_mount_view()
 	for id: int in views:
 		var view: EntityView = views[id]

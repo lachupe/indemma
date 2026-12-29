@@ -5,34 +5,101 @@ const Shell = preload("res://tests/tile_store_smoke.gd")
 
 const OVER_CUT := Vector3(1.5, 0.0, 0.5)
 const BESIDE_CUT := Vector3(1.5, 0.0, 1.8)
+const OVER_LADDER := Vector3(2.5, 0.0, 0.5)
 
 var failed: bool = false
+var map: MapCatalogue
+var file: TileStore
 
 func run() -> void:
 	var path: String = test_path("open_floor.bin")
 	Shell.write(path, Shell.shell_file(ramp_tile(), Shell.fields_of(7, 3, 3)))
-	var file: TileStore = TileStore.read(path)
-	var storeys: Dictionary = file.frames["space:a"]["storeys"]
-	file.frames["space:a"]["secrets"] = {"7:down": {"storey": 0, "rect": [0.0, 0.0, 4.0, 1.0], "block": storeys["0"]["0,0"], "other": "8"}}
-	var map: MapCatalogue = cave_map()
+	file = TileStore.read(path)
+	map = cave_map()
 	map.set_meta(&"cave_shells", file)
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
-	policy.configure(map, {}, true)
-	var view := MapRoomView.new()
-	view.id = "7"
-	root.add_child(view)
-	RoomBuild.begin(view, map, null)
+	cut_keyed_from_the_upper_room()
+	cut_keyed_from_the_lower_room()
+	joint_decided_by_each_way()
+	end_test(1 if failed else 0)
+
+func cut_keyed_from_the_upper_room() -> void:
+	var view: MapRoomView = build({"7:down": cut("8", 0.0, 4.0)})
 	check(CaveRoomField.of(view) != null, "the room has its cave field")
-	check(policy.way_unknown(map, "7", "down"), "the way down is not found")
 	var unfound: float = DrawnGround.in_room(view, OVER_CUT)
 	check(is_zero_approx(unfound), "while the way is not found the floor over its cut is whole (%s)" % unfound)
-	policy.learn("7", "down")
+	DiscoveryPolicy.of(map).learn("7", "down")
 	var found: float = DrawnGround.in_room(view, OVER_CUT)
 	check(absf(found + 1.5) < 0.05, "once the way is found the height over its cut is the ramp's (%s)" % found)
 	var beside: float = DrawnGround.in_room(view, BESIDE_CUT)
 	check(is_zero_approx(beside), "beside the cut the height is the floor's (%s)" % beside)
 	view.queue_free()
-	end_test(1 if failed else 0)
+
+func cut_keyed_from_the_lower_room() -> void:
+	var view: MapRoomView = build({"8:up": cut("7", 0.0, 4.0)})
+	var window := MapWindow.new()
+	window.views["7"] = view
+	var contexts := Contexts.new()
+	contexts.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return null, func() -> MapWindow: return window)
+	var walker := Walker.new(contexts)
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.ground = GroundField.new(map, null, {"7": view})
+	occupants.ground_view = view
+	var figure := EntityView.new()
+	occupants.add_child(figure)
+	figure.position = OVER_CUT
+	occupants.views[1] = figure
+	occupants.settle_heights()
+	check(is_zero_approx(figure.position.y), "a figure stands on the whole floor while the way is not found (%s)" % figure.position.y)
+	var raised := Vector3(0.0, 0.7, 0.0)
+	check(walker.on_drawn_ground(OVER_CUT + raised, "7").is_equal_approx(OVER_CUT + raised), "the walker keeps its height over an unfound cut")
+	DiscoveryPolicy.of(map).learn("8", "up")
+	var found: float = DrawnGround.in_room(view, OVER_CUT)
+	check(absf(found + 1.5) < 0.05, "a cut keyed from the lower room opens in the upper room's floor (%s)" % found)
+	occupants.settle_heights()
+	check(absf(figure.position.y + 1.5) < 0.05, "a figure already there is stood again when the way is found (%s)" % figure.position.y)
+	var over: float = walker.on_drawn_ground(OVER_CUT, "7").y
+	check(absf(over + 1.5) < 0.05, "the walker over the cut stands on the ramp (%s)" % over)
+	var beside: float = walker.on_drawn_ground(BESIDE_CUT + raised, "7").y
+	check(absf(beside - 0.7) < 0.001, "the walker beside the cut keeps its height (%s)" % beside)
+	var left: float = walker.on_drawn_ground(BESIDE_CUT - raised, "7").y
+	check(is_zero_approx(left), "the walker leaving the cut is back on the room's level (%s)" % left)
+	occupants.free()
+	window.free()
+	view.queue_free()
+
+func joint_decided_by_each_way() -> void:
+	var joint: Dictionary = cut("", 0.0, 4.0)
+	joint["ways"] = ["8:up", "9:up"]
+	var view: MapRoomView = build({"8:up": cut("7", 0.0, 2.0), "9:up": cut("7", 2.0, 4.0), "8:up+9:up": joint})
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.learn("9", "up")
+	var ladder: float = DrawnGround.in_room(view, OVER_LADDER)
+	check(is_zero_approx(ladder), "a found ladder keeps the closed floor's height (%s)" % ladder)
+	var unfound: float = DrawnGround.in_room(view, OVER_CUT)
+	check(is_zero_approx(unfound), "the other way of the joint stays whole until it is found (%s)" % unfound)
+	policy.learn("8", "up")
+	var found: float = DrawnGround.in_room(view, OVER_CUT)
+	check(absf(found + 1.5) < 0.05, "the walked way of a joint opens its cut (%s)" % found)
+	var still: float = DrawnGround.in_room(view, OVER_LADDER)
+	check(is_zero_approx(still), "the joint does not open the ladder's part (%s)" % still)
+	view.queue_free()
+
+func build(secrets: Dictionary) -> MapRoomView:
+	file.frames["space:a"]["secrets"] = secrets
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	for way: String in secrets:
+		if not (secrets[way] as Dictionary).has("ways"):
+			check(DiscoveryPolicy.of(map).way_unknown(map, way.get_slice(":", 0), way.get_slice(":", 1)), "%s is not found" % way)
+	var view := MapRoomView.new()
+	view.id = "7"
+	root.add_child(view)
+	RoomBuild.begin(view, map, null)
+	return view
+
+func cut(other: String, from: float, to: float) -> Dictionary:
+	var storeys: Dictionary = file.frames["space:a"]["storeys"]
+	return {"storey": 0, "rect": [from, 0.0, to, 1.0], "block": storeys["0"]["0,0"], "other": other}
 
 func ramp_tile() -> PackedByteArray:
 	var out: PackedByteArray = Shell.batch(4, [0, 1, 2, 0, 2, 3] as Array[int], 0)
@@ -51,9 +118,21 @@ func ramp_tile() -> PackedByteArray:
 	return out
 
 func cave_map() -> MapCatalogue:
-	var map := MapCatalogue.new()
-	map.index_room({"room_id": "7", "server_id": "", "name": "Room 7", "attributes": {}, "map_position_enu": [0, 0, 0],
+	var out := MapCatalogue.new()
+	add_room(out, "7", [0, 0, 0], "down", "8")
+	add_room(out, "8", [0, 0, -1], "up", "7")
+	add_room(out, "9", [1, 0, -1], "up", "7")
+	var hidden: Dictionary = {"secret": true, "seamless": false, "delayed": false, "label": ""}
+	BakedFixture.edge_rows(out, {"exit_doors": {"7:down": hidden, "8:up": hidden, "9:up": hidden}})
+	var records := WayRecords.new()
+	records.rooms = {"7": {"down": way_record("steps")}, "8": {"up": way_record("steps")}, "9": {"up": way_record("ladder")}}
+	out.set_meta(WayRecords.HELD, records)
+	return out
+
+func add_room(out: MapCatalogue, id: String, cell: Array[int], direction: String, target: String) -> void:
+	out.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": cell,
 		"fields": {"terrain": ["TUNNEL"], "description": [""]},
-		"exits": {"down": {"flags": ["DOOR", "EXIT"], "outgoing": ["8"], "door_name": "", "door_flags": ["HIDDEN"], "fields": {}}}})
-	BakedFixture.edge_rows(map, {"exit_doors": {"7:down": {"secret": true, "seamless": false, "delayed": false, "label": ""}}})
-	return map
+		"exits": {direction: {"flags": ["DOOR", "EXIT"], "outgoing": [target], "door_name": "", "door_flags": ["HIDDEN"], "fields": {}}}})
+
+func way_record(piece: String) -> Dictionary:
+	return {"at": [4.0, 4.0], "place": JSON.from_native({"ground_way": {"piece": piece}})}
