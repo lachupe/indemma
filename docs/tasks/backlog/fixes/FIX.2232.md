@@ -12,23 +12,17 @@ verification: {}
 # FIX.2232 — The chains in the troll cave 118890 hang half a metre inside the rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The shared props test found the Wall of Crude Chains with shackles behind the cave surface. This blocks the Blue Mountains handover. Preserve the existing clearances for all wall props.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The backs of the shackles in room 118890 meet the rock within the existing wall tolerance.
+- The lamp in the Glittering Caves in room 784 stays within the same tolerance.
+- Keep the existing prop tests and all checks for clear doorways.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run props_smoke on the changed code and the combined landing gate. Compare both sites against the measurements below.
 
 ## Decisions and evidence
 
@@ -49,7 +43,3 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 props_smoke is red on main 53af619a02 and on 73a015a387 (FIX.2182, the dwarven pier rule): shackles of 118890 hang at -0.48 and -0.59 off the rock. On its parent 08830d8261 these two pass, but the lamp of 784 (Glittering Caves) fails at -0.31. So the seat of hung things in shell caves shifts with the slot order; look at HungOnRock and the slot chosen, not at the piers (the cave has none). Runs: storage/rented/results/probe-hk-props-*.
-
-## Validation
-
-props_smoke checks the seat of shackles in 118890 and the lamp of 784 within the existing wall clearances.
