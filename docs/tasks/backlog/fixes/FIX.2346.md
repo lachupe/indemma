@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Both openings show a lit passage edge fading into shadow"}
+topic_plan: "self"
+fast_check: "a smoke or picture red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2346 — Two open ways into the rock under bridges are flat black (11595 north, 1384 north)
