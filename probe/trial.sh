@@ -4,11 +4,10 @@ export PATH=/workspace/trial-bin:/workspace/venv/bin:$PATH GODOT_SLOTS=4 WORKTRE
 export CMAKE_PREFIX_PATH=/workspace/qt BAKE_LOCK=/workspace/storage/bake.lock MUME_BAKE_STORE=/workspace/scratch/fix-2151-store/pieces.sqlite
 mkdir -p "$(dirname "$MUME_BAKE_STORE")"
 say() { echo "trial: $(date +%H:%M:%S) $*"; }
-restore() { git checkout -q -- bake/inputs/landform_facts.py data/overlays/found.json data/overlays/readings_sides.json data/model_doors.json data/model_skins.json; }
+restore() { git checkout -q -- bake/inputs/landform_facts.py data/overlays/found.json data/overlays/readings_sides.json; }
 trap restore EXIT
 say "started at $(git rev-parse HEAD)"
 python3 -m bake.far.far_levels --machine || exit 1
-python3 tools/model_doors.py > "$out/model_doors.log" 2>&1 || { say "model doors failed"; exit 1; }
 if ! python3 -m bake.layout_py.found_fresh --map="$PWD/data/map"; then
   say "found refresh"
   tools/found_refresh.sh --map="$PWD/data/map" > "$out/found_refresh.log" 2>&1 || { say "found refresh failed"; exit 1; }
