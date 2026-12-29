@@ -10,11 +10,12 @@ verification: {"visual": "The discovered climb between pond and tunnel has a dry
 topic_plan: "self"
 fast_check: "Exercise mixed ground and shell landing, both discovery states, and existing cave passage control."
 deep_check: "Compare actual floor triangles with the endpoint and approach and inspect both views."
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
 branch: "fix/fornost-landing-2252"
 worktree: "mume3d-fornost-2252"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252", "started": "2026-12-29T03:03:41Z"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "Fornost landing independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "57b436bab0e6", "verdict": "hold", "check": ["test_cave_ground_landing.py"], "remaining": "Actor height field still reads 1.31875 m at the arrow while the visible floor is 0.03125 m. Align terrain sampling and verify.", "source": "storage/fornost-city29/landing-review.md", "holders": ["Fornost landing independent reviewer"], "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
@@ -41,3 +42,16 @@ Fact and owner: cave.hidden_way_rock in bake/cave_shell/secrets.py, with the gro
 Capture rooms: 4020, 3852
 
 Compare triangle support at the endpoint and along the walk to the chamber with the undiscovered and discovered views. Check an existing two-cave passage and an outdoor climb as controls.
+
+## Independent review 2026-12-29 · 57b436bab0e6 · Fornost landing independent reviewer
+
+- reviewer: Fornost landing independent reviewer
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 57b436bab0e6
+- verdict: hold
+- check: test_cave_ground_landing.py
+- remaining: Actor height field still reads 1.31875 m at the arrow while the visible floor is 0.03125 m. Align terrain sampling and verify.
+- source: storage/fornost-city29/landing-review.md
+- holders: Fornost landing independent reviewer
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
