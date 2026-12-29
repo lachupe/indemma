@@ -348,7 +348,8 @@ static func over_shader(material: ShaderMaterial) -> Shader:
 		return RELIEF_SHADER
 	if not material.has_meta(OVER_SHADER):
 		return null
-	return material.get_meta(OVER_SHADER) as Shader
+	var over: Shader = material.get_meta(OVER_SHADER)
+	return over
 
 static func lies_over(material: ShaderMaterial) -> bool:
 	return fades(material) or (material != null and over_shader(material) != null)
