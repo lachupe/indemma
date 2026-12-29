@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f294e35ac270d9e232f07d3fe8fdf28d"
 requested_at: "2026-12-29T15:54:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "A creature that dies is at once named as a corpse and loses its target rings"}
+topic_plan: "self"
+fast_check: "combat_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1750 — after targets died, they ar estill marked red
