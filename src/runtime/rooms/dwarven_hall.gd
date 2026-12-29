@@ -82,6 +82,41 @@ static func return_wall(tool: SurfaceTool, ends: Array[Vector3], bottom: float, 
 			support(tool, foot, tall, 0.74, 0.48, true, -across)
 
 
+static func landing_arch(tool: SurfaceTool, ends: Array[Vector3], runs: Array, head: float, uv: Vector2) -> void:
+	var half := Grid.SIZE * 0.5
+	var low := -half
+	var high := half
+	for run: Vector3 in runs:
+		if run.z >= 0.0:
+			return
+		if is_equal_approx(run.x, -half):
+			low = run.y
+		elif is_equal_approx(run.y, half):
+			high = run.x
+		else:
+			return
+	var span := high - low
+	var cut := minf(span * 0.21, head - 3.75)
+	if runs.is_empty() or span < 4.0 or cut < 0.7:
+		return
+	var along := (ends[1] - ends[0]) / Grid.SIZE
+	var inward := -ends[2]
+	var centre := (ends[0] + ends[1]) * 0.5 + Vector3.UP * head
+	tool.set_uv(uv)
+	block(tool, centre + along * ((low + high) * 0.5) + inward * 0.24, along.abs() * (span + 0.36) + inward.abs() * 0.72 + Vector3.UP * 0.38, 0.94)
+	for left: bool in [true, false]:
+		var shoulder := centre + along * (low if left else high)
+		var toward := along if left else -along
+		var front := shoulder + inward * 0.54
+		var foot := front - Vector3.UP * cut
+		var tip := front + toward * cut
+		var back := inward * 0.64
+		RoomCeiling.triangle(tool, front, foot, tip, inward, Color(0.82, 0.82, 0.82), uv)
+		RoomCeiling.triangle(tool, front - back, foot - back, tip - back, -inward, Color(0.76, 0.76, 0.76), uv)
+		RoomCeiling.quad(tool, foot, tip, tip - back, foot - back, toward - Vector3.UP, Color(0.66, 0.66, 0.66), uv)
+		block(tool, foot - back * 0.5, along.abs() * 0.56 + inward.abs() * 0.8 + Vector3.UP * 0.26, 0.9)
+
+
 static func panel(bounds: AABB, pilaster: bool) -> Mesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

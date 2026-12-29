@@ -63,6 +63,7 @@
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
 	"leaves": {
+		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [1.4, 3.45, 0.3], "pair": true},
 		"iron_gate": {"file": "mannish/gate-leaf-iron", "size": [1.32, 2.8, 0.12], "pair": true},
 		"timber_gate": {"file": "timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
@@ -115,9 +116,17 @@
 			"detail_share": 0.2,
 			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"},
 			"own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
-			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"named_leaves": [{"has": ["great doors of wrought iron"], "leaf": "dwarven_great_gate"}, {"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
 			"course": {"wall": "../house_parts/dwarven/wall-course", "wall_half": "../house_parts/dwarven/wall-half-course"},
 			"rough": true
+		},
+		"dwarven_great_gate": {
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate-wide"},
+			"own_leaf": {"leaf": "dwarven_great_gate"}
 		},
 		"dwarven_hall_ruined": {
 			"return_walls": true,
@@ -137,7 +146,7 @@
 			"dir": "hewn",
 			"base": "natural",
 			"stone": "rock",
-			"leaf": "base",
+			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
 			"files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
 			"detail_share": 0.3
 		},
@@ -145,7 +154,7 @@
 			"dir": "hewn",
 			"base": "natural",
 			"stone": "hewn",
-			"leaf": "base",
+			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
 			"files": {"wall": "../house_parts/dwarven/hewn-wall", "wall_half": "../house_parts/dwarven/hewn-wall-half", "wall_detail": "../house_parts/dwarven/hewn-wall-band", "gate": "../house_parts/dwarven/gate-hewn", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
 			"detail_share": 0.3
 		},

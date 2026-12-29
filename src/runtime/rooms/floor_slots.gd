@@ -23,7 +23,7 @@ const FLOOR_MATERIALS: Dictionary[int, String] = {0: "paving", 1: "planks", 2: "
 const EARTH_WEIGHTS: Vector3 = Vector3(1.0, 0.0, 0.0)
 const GRAVEL_WEIGHTS: Vector3 = Vector3(0.0, 1.0, 0.0)
 const PAVED_WEIGHTS: Vector3 = Vector3(0.0, 0.0, 1.0)
-const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered"]
+const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered", &"smooth_rock"]
 const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"wall_runs", &"wall_feet", &"entry_centres",
 	&"entry_half_widths", &"street_widths", &"kept_sides", &"street_bend", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
@@ -152,7 +152,10 @@ static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Diction
 	var own: Vector3 = own_weights(terrain, kind, culture)
 	var street: bool = is_street(terrain, kind, culture)
 	var weathered: bool = TypedRead.flag(inputs, "weathered")
-	var first: Dictionary = slot(worn_row(own_material(terrain, kind, culture), weathered, data_table), ground, own, 1.0 if stone else 0.0, data_table)
+	var surface: String = own_material(terrain, kind, culture)
+	if stone and surface == "rock" and TypedRead.flag(inputs, FloorLook.SMOOTH_ROCK):
+		surface = FloorLook.SMOOTH_ROCK
+	var first: Dictionary = slot(worn_row(surface, weathered, data_table), ground, own, 1.0 if stone else 0.0, data_table)
 	var made: Array[Dictionary] = [first]
 	var grounds: bool = picture != null and (picture.flags & GROUNDS_FLAG) != 0
 	for index: int in range(1, SLOTS):
