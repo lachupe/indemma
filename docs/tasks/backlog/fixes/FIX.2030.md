@@ -116,3 +116,7 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 - remaining: the wall cut to the gate's height waits for a bake (fix/2030-gate-cut-1228)
 - source: storage/topics/bugfixing-1224b/review-independent-117.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec, the user: "All the house kits and town tickets assign to house kit track." Handed from Bugfixing to the House kit track. Earlier work: branch fix/bugfixing-joint-1228a; read the notes above before starting anew.
