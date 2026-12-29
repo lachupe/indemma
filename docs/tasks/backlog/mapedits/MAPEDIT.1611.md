@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1611.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Finished on fix/hk-caravanserai-1611@b6462f0520 but never handed over; not in integration/nonbake-1229g nor integration/bake-1229-1300. The Hardening session has it reviewed and joins it to its next client batch.
