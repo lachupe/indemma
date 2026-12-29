@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "The recorded wire shows no line of a hidden command"}
+topic_plan: "self"
+fast_check: "a smoke red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2293 — With hidden auto commands switched off, the level check shows its raw answer (MMXP and numbers), not readable words
