@@ -207,10 +207,18 @@ func run() -> void:
 		texts.append((label as Label).text)
 	var all: String = " | ".join(texts)
 	# FIX.817: name, class and level, race, last on and status in the list; where, rent and profile in the pane.
-	check(all.contains("Azazello") and all.contains("100") and all.contains("7 mo") and all.contains("retired") and not all.contains("DolGldr"),
-		"Azazello's row: name, level, last on, retired: %s" % all)
-	check(all.contains("Warrior 40") and all.contains("● in the game") and all.contains("Orc"),
-		"Gjurza's class and level and race, marked in the game")
+	check(all.contains("Azazello") and all.contains("100") and all.contains("7 mo") and all.contains("free") and all.contains("retired") and not all.contains("DolGldr"),
+		"Azazello's row: name, level, last on, rent, retired: %s" % all)
+	check(all.contains("Warrior 40") and all.contains("● in the game") and all.contains("Orc") and all.contains("9 mo"),
+		"Gjurza's class and level, race and rent, marked in the game")
+	var gjurza_row: ListRow = (screen.get("row_panels") as Dictionary)["Gjurza"]
+	var status_col: int = AccountScreenScript.COLUMN_TITLES.size() - 1
+	check((screen.get("list_head") as ListRow.Head).columns.any(func(col: Dictionary) -> bool: return str(col.get("title", "")) == "Rent")
+		and (gjurza_row.cells()[4] as Label).text == "9 mo"
+		and (gjurza_row.cells()[status_col] as Label).text == "● in the game"
+		and (gjurza_row.cells()[status_col] as Label).get_theme_color("font_color") == HudStyle.ink(gjurza_row, AccountScreenScript.PLAYING)
+		and (gjurza_row.cells()[4] as Label).get_theme_color("font_color") != HudStyle.ink(gjurza_row, AccountScreenScript.PLAYING),
+		"Rent has its own column and Status keeps the tint on the last column")
 	var order: Array = (screen.get("row_panels") as Dictionary).keys()
 	check(order == ["Porien", "Azazello", "Gjurza"] and ((screen.get("row_panels") as Dictionary)["Azazello"] as ListRow).state != &"text_dim",
 		"MUME's order kept, its \"retired\" neither sorted last nor dimmed (a rent state, 2026-12-03): %s" % [order])
@@ -342,7 +350,24 @@ func run() -> void:
 	check(not screen.visible, "it hides when the character is in the game")
 	state("menu")
 	await settle()
-	check(screen.visible and sent_count("list") == 1, "back at the menu it shows the kept list without asking again")
+	check(screen.visible and rows.get_child_count() == 3 and sent_count("list") == 2,
+		"back at the menu it keeps the rows visible and asks MUME for a fresh `list`: %s" % [link.sent])
+	var updated: Dictionary = {"account": "dmitry", "chars": [
+		{"name": "Porien", "lvl": "Mc", "logon": "8 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
+		{"name": "Azazello", "race": "orc", "lvl": "100", "level": 100, "logon": "1 days", "playing": false, "area": "DolGldr",
+			"rent": "8 mths", "delete": "13 days"},
+		{"name": "Gjurza", "race": "orc", "lvl": "W40", "class": "W", "level": 40, "playing": false, "rent": "9 mths",
+			"delete": "never"},
+	]}
+	link.feed([["MMapper.Account.Chars", updated]])
+	await settle()
+	var az_row: ListRow = (screen.get("row_panels") as Dictionary)["Azazello"]
+	screen.call("select", "Azazello")
+	var az_details: String = str(screen.call("details_text"))
+	check((az_row.cells()[4] as Label).text == "8 mo" and not (az_row.cells()[status_col] as Label).text.contains("retired")
+		and az_details.contains("Rent: 8 mths") and az_details.contains("Delete: in 13 days"),
+		"the refreshed list updates rent and clears retired: row='%s'/'%s' details='%s'" % [
+			(az_row.cells()[4] as Label).text, (az_row.cells()[status_col] as Label).text, az_details])
 
 	# -- A rent, and a quit: MUME stays at its account menu (FIX.145) --
 	state("playing")
@@ -352,9 +377,8 @@ func run() -> void:
 	await settle()
 	check(screen.visible, "the character select comes up after a rent (MMapper keeps saying `rented` at the menu: %s)"
 		% screen.game)
-	check(sent_count("list") == 1 and rows.get_child_count() == 3,
-		"with the rows it has, and no `list` asked for again: %s" % [link.sent])
-	# Escape puts it away until MUME is at its menu again; a fresh rent is a menu anew.
+	check(sent_count("list") == 3 and rows.get_child_count() == 3,
+		"with the rows it has, and a fresh `list` asked for after playing: %s" % [link.sent])
 	press(KEY_ESCAPE)
 	await settle()
 	check(not screen.visible, "Escape puts it away at the rented menu too")
@@ -362,11 +386,19 @@ func run() -> void:
 	await settle()
 	state("rented")
 	await settle()
-	check(screen.visible and not bool(screen.get("dismissed")),
-		"a rent after a dismissal (playing -> rented) is a menu anew, and the window comes back with it")
+	check(screen.visible and not bool(screen.get("dismissed")) and sent_count("list") == 4,
+		"a rent after a dismissal (playing -> rented) is a menu anew, and asks for a fresh `list`: %s" % [link.sent])
 	state("quit")
 	await settle()
-	check(screen.visible, "and after a quit MUME is at its menu, so it stays up: %s" % screen.game)
+	check(screen.visible and sent_count("list") == 4,
+		"and after a quit while already at the menu it stays up without sending another `list`: %s" % screen.game)
+	link.feed([["Char.Name", {"name": "Azazello"}]])
+	await settle()
+	check(not screen.visible, "Char.Name entering play hides it")
+	state("rented")
+	await settle()
+	check(screen.visible and sent_count("list") == 5,
+		"returning to rented after Char.Name play asks for a fresh `list`: %s" % [link.sent])
 	state("playing")
 	await settle()
 	check(not screen.visible, "a character playing again hides it: %s" % screen.game)
@@ -375,7 +407,10 @@ func run() -> void:
 	state("", "disconnected")
 	await settle()
 	check(not screen.visible and rows.get_child_count() == 0, "MUME gone: the account is forgotten")
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	await settle()
 	state("menu")
 	await settle()
-	check(sent_count("list") == 2, "and at the next menu `list` goes once more: %s" % [link.sent])
+	check(sent_count("list") == 6,
+		"replayed Account.Chars before the menu does not block asking MUME for a fresh `list`: %s" % [link.sent])
 	end_test(0)
