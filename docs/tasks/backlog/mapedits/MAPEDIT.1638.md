@@ -140,3 +140,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1638.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Hardening, from the picture (the machine reading above misses it): seen from the road, the timber frame of the house west of 117076 stands but its plaster fields are gone, with ragged edges, so you look through the wall at ceiling, floor and furniture. Not proven whether the fields had not loaded yet, were faded for the camera, or are missing in the model. The game showed 18 fps. Compare FIX.2247 (fading of house walls).
