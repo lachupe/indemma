@@ -1553,8 +1553,7 @@ static func plan_foot_depth(src: Dictionary) -> float:
 			continue
 		var origin := _as_vec3(row.get("origin"))
 		var size := _as_vec3(row.get("size"))
-		if origin.y + size.y * 0.5 <= 0.05:
-			deep = maxf(deep, size.y * 0.5 - origin.y)
+		deep = maxf(deep, size.y * 0.5 - origin.y)
 	return deep
 
 
@@ -1562,7 +1561,28 @@ static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
 	for child: Node in icon.get_children():
 		if child is MeshInstance3D and Placement.is_foot(child) and child.has_meta(PLAN_FOOT_META):
 			var node := child as MeshInstance3D
-			node.scale.y = maxf(1.0, depth / _as_float(node.get_meta(PLAN_FOOT_META)))
+			var built := _as_float(node.get_meta(PLAN_FOOT_META))
+			if depth > built:
+				node.mesh = _deepened(node.mesh as ArrayMesh, depth / built)
+				node.set_meta(PLAN_FOOT_META, depth)
+
+
+static func _deepened(built: ArrayMesh, factor: float) -> ArrayMesh:
+	var made := ArrayMesh.new()
+	for surface: int in built.get_surface_count():
+		var arrays := GpuReadback.arrays(built, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in points.size():
+			if points[i].y < 0.0:
+				points[i].y *= factor
+		arrays[Mesh.ARRAY_VERTEX] = points
+		var levels := GpuReadback.held_levels(built, surface)
+		if levels.is_empty():
+			GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		else:
+			GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+	ModelMeshes.mark(made, KitLoad.paths_of(built))
+	return made
 
 
 static func _place_props(icon: PortalIcon, src: Dictionary) -> void:

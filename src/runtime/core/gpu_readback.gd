@@ -691,6 +691,10 @@ static func shadow_for(source: ArrayMesh, drawn: PackedInt32Array) -> ArrayMesh:
 			return null
 	return shadow
 
+static func held_levels(mesh: ArrayMesh, surface: int) -> Dictionary:
+	var whole: Array = _entries(mesh, WHOLE)
+	return (whole[surface] as Dictionary).duplicate() if surface < whole.size() and whole[surface] is Dictionary else {}
+
 static func level_counts(mesh: ArrayMesh) -> PackedInt32Array:
 	var surfaces: int = mesh.get_surface_count()
 	var whole: Array = _entries(mesh, WHOLE)

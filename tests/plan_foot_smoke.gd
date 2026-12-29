@@ -13,6 +13,10 @@ class Entering:
 	var entry: Dictionary = {"room": "5567", "dir": "east"}
 	var catalogue: Variant = null
 
+	func _init(door: String = "") -> void:
+		if door != "":
+			entry = {"room": door.get_slice(":", 0), "dir": door.get_slice(":", 1)}
+
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
@@ -62,16 +66,18 @@ func every_plinth() -> void:
 		if not rows.any(func(row: Dictionary) -> bool: return TypedRead.text(row, "part") == "plinth"):
 			continue
 		seen += 1
-		var way := Entering.new()
+		var way := Entering.new(id.get_slice("|", 1) if id.contains("|") else "")
 		var icon := PortalIcon.new()
 		way.add_child(icon)
 		check(HouseKitCrown.build_portal(icon, id.get_slice("|", 0)), id + " stands as its plan")
 		var stood := foot_points(icon)
+		var built: int = icon.get_children().filter(func(child: Node) -> bool: return Placement.is_foot(child)).size()
+		var drawn := foot_levels(icon)
 		var box: AABB = ModelFooting.bounds(icon)
 		ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
 		ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
 		var feet: Array[Node] = icon.get_children().filter(func(child: Node) -> bool: return Placement.is_foot(child))
-		check(feet.size() == 1, "%s: its plinth is its one foot, no crag under it: %d" % [id, feet.size()])
+		check(built > 0 and feet.size() == built, "%s: its plinth is its foot, no crag under it: %d, built %d" % [id, feet.size(), built])
 		var sunk := foot_points(icon)
 		var moved: int = 0
 		var astray: int = 0
@@ -84,6 +90,7 @@ func every_plinth() -> void:
 				astray += int(absf(to.x - from.x) > 0.001 or absf(to.z - from.z) > 0.001 or to.y > from.y + 0.001)
 		check(moved == 0, "%s: what stands above the floor stays where it was built: %d corners moved" % [id, moved])
 		check(astray == 0 and sunk.size() >= stood.size(), "%s: what lies under the floor only goes down: %d astray" % [id, astray])
+		check(foot_levels(icon).slice(0, drawn.size()) == drawn, "%s: the foot keeps its distance levels: %s, then %s" % [id, drawn, foot_levels(icon).slice(0, drawn.size())])
 		check(lowest(icon) <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "%s: the foot reaches the lowest land: %.2f" % [id, lowest(icon)])
 		way.free()
 	check(seen > 0, "some plan stands on a plinth of its own")
@@ -95,6 +102,13 @@ func foot_points(icon: PortalIcon) -> PackedVector3Array:
 			var node := child as MeshInstance3D
 			for surface: int in node.mesh.get_surface_count():
 				found.append_array(node.transform * (GpuReadback.arrays(node.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	return found
+
+func foot_levels(icon: PortalIcon) -> Array:
+	var found: Array = []
+	for child: Node in icon.get_children():
+		if child is MeshInstance3D and Placement.is_foot(child):
+			found.append(GpuReadback.level_counts((child as MeshInstance3D).mesh as ArrayMesh))
 	return found
 
 func lowest(icon: PortalIcon) -> float:
