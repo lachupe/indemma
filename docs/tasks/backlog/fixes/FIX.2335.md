@@ -7,22 +7,25 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2335 — A look typed right after an unanswered automatic examine is hidden from the Transcript
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.2290 (review 162), 2026-12-29.
+Outcome: a room display the player asked for always shows, also when the automatic examine before it was refused or never answered.
+Two sequences lose it, both only within the 5 s of the automatic read (indemma-libs fix/2290-quiet-room-1229 @ 1af68f39c3):
+- the automatic examine is never answered and the player types look (QuietCapture.cpp:453, :561; CommandRunner.cpp:1159);
+- blind: an arrival line comes before the refusal in one block, sight returns, the player types look (QuietCapture.cpp:438, :562).
+Map, events and MMapper's log still get the display. Library ticket (indemma-libs).
+Depends on: FIX.2290
+Constraints: the cure must not bring FIX.2290 back when a look is typed right after ours.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both sequences show the typed look once and whole.
+- FIX.2290's own test (TestQuietRoom) stays green.
 
 ## Validation
 
