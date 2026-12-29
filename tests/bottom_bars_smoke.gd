@@ -374,6 +374,14 @@ func run() -> void:
 	check(not hud.cell_row.vertical and hud.extra_buttons.row_count() == 1
 		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
 		"restoring 1600x900 returns action cells to single row at %.1f" % hud.skill_buttons.cell_side)
+	hud.extra_buttons.load_entries([cmds[0]])
+	await settle(2)
+	hud.layout()
+	await settle(2)
+	var spells_at: Rect2 = hud.spell_buttons.get_global_rect()
+	var extras_at: Rect2 = hud.extra_buttons.get_global_rect()
+	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0,
+		"a thirteenth button stands in the same line as the twelve cells while there is room: %s after %s" % [extras_at, spells_at])
 	hud.extra_buttons.load_entries([])
 	await settle(2)
 	hud.layout()

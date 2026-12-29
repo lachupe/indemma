@@ -90,6 +90,7 @@ var fight_row := VBoxContainer.new()
 var selected_row := BoxContainer.new()
 var corner_yields: bool = false
 var cell_row := BoxContainer.new()
+var cell_lines := BoxContainer.new()
 var skill_buttons := ActionButtons.new("skills")
 var target := TargetBar.new()
 var spell_buttons := ActionButtons.new("spells")
@@ -231,11 +232,17 @@ func _init() -> void:
 	fight_row.add_child(selected_row)
 	selected_row.add_child(target)
 	selected_row.move_child(target, 0)
-	fight_row.add_child(cell_row)
+	cell_lines.name = "CellLines"
+	cell_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell_lines.vertical = true
+	cell_lines.add_theme_constant_override("separation", int(ActionButtons.CELL_GAP))
+	cell_lines.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fight_row.add_child(cell_lines)
+	cell_lines.add_child(cell_row)
 	cell_row.add_child(skill_buttons)
 	cell_row.add_child(spell_buttons)
 	extra_buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	fight_row.add_child(extra_buttons)
+	cell_lines.add_child(extra_buttons)
 	skill_buttons.use_cells(CELLS_EACH, icons)
 	spell_buttons.use_cells(CELLS_EACH, icons)
 	extra_buttons.use_cells(ActionButtons.EXTRAS_PLACES, icons)
@@ -1226,7 +1233,7 @@ static func sheet_region(size: Vector2, left_edge: float, top: float) -> Rect2:
 
 func action_rest_top() -> float:
 	var rows: float = 2.0 if cell_row.vertical else 1.0
-	if extra_buttons.visible:
+	if extra_buttons.visible and cell_lines.vertical:
 		rows += float(extra_buttons.row_count())
 	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
@@ -1392,6 +1399,7 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 				var half_fit: float = floorf((room - float(maxi(half_cells - 1, 0)) * chosen_gap) / float(maxi(half_cells, 1)))
 				chosen_side = clampf(half_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
 		cell_row.add_theme_constant_override("separation", int(chosen_gap))
+		cell_lines.add_theme_constant_override("separation", int(chosen_gap))
 		for row: ActionButtons in [skill_buttons, spell_buttons, extra_buttons]:
 			row.set_cell_size(chosen_side, chosen_gap)
 	skill_buttons.set_wrap_columns(0)
@@ -1407,9 +1415,13 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 			extra_buttons.set_wrap_columns(0)
 	else:
 		extra_buttons.set_wrap_columns(0)
-	var cells: float = cell_row.get_combined_minimum_size().x if cell_row.visible else 0.0
-	if extra_buttons.visible:
-		cells = maxf(cells, extra_buttons.get_combined_minimum_size().x)
+	var one_line: bool = false
+	if cell_row.visible and not cell_row.vertical and extra_buttons.visible:
+		var line_cells: int = total_cells + extra_buttons.cell_children().size()
+		one_line = float(line_cells) * chosen_side + float(maxi(line_cells - 1, 0)) * chosen_gap <= room
+	cell_lines.vertical = not one_line
+	cell_lines.visible = cell_row.visible or extra_buttons.visible
+	var cells: float = cell_lines.get_combined_minimum_size().x if cell_lines.visible else 0.0
 	var line: float = target.full_width() if target.visible else 0.0
 	var gap: float = float(selected_row.get_theme_constant("separation"))
 	var wanted: float = line
