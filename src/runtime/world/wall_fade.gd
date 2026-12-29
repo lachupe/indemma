@@ -41,6 +41,7 @@ var _cuts_for: Array = []
 var _decks_for: Array = []
 var _decks: Array[String] = []
 const STAIR_REACH: float = 1.0
+const STAIR_KEEP: float = 0.4
 const STOREY_UNCUT: float = PieceSurfaces.STOREY_UNCUT
 const STOREY_CUT_MARGIN: float = 0.05
 
@@ -68,6 +69,7 @@ var _fade_frame: int = 0
 var _fade_focus := Vector3.ZERO
 var _roofs_for: Array = []
 var _spaces_for: Array[int] = []
+var _stairs_for: Array[int] = []
 
 ## Counts the changes of `_fade_key`: a room whose Chamber.fade_pass matches has been looked at.
 var _fade_pass: int = 0
@@ -238,41 +240,44 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	window.budget.open(MapWindow.WALLS_SURROUND)
 	window.surround.update_view(camera, focus, window.transparent_walls)
 	window.chimney_shaft.see_past(camera, focus, window.transparent_walls)
-	see_past_stairs(camera, focus, window.transparent_walls)
+	var stairs_for: Array[int] = [_fade_pass, window.current.hash(), window.views_serial, Chamber.late_pieces]
+	if stairs_for != _stairs_for:
+		_stairs_for = stairs_for
+		see_past_stairs(camera, focus, window.transparent_walls)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_TOOLTIP)
 	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)
 	window.budget.close()
 
 static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
-	var eye: Vector3 = camera.get_camera_transform().origin
+	var view: Transform3D = camera.get_camera_transform()
+	var aside: Vector3 = view.basis.x.normalized() * STAIR_KEEP
+	var slack: Array[Vector3] = [aside, -aside, Vector3.UP * STAIR_KEEP, Vector3.DOWN * STAIR_KEEP]
 	for node: Node in camera.get_tree().get_nodes_in_group(RoomWaysBuilder.STAIR_MODELS):
 		if not node is MeshInstance3D:
 			continue
 		var stair: MeshInstance3D = node
 		var in_way: bool = see_through and stair.mesh != null and stair.is_visible_in_tree()
 		if in_way:
-			var box: AABB = (stair.global_transform * stair.mesh.get_aabb()).grow(STAIR_REACH)
-			in_way = box.intersects_segment(eye, focus) != null and SightCone.Model.covers_figure([stair], eye, focus)
+			var points: Array[Vector3] = [focus]
+			if stair.has_meta(PieceSurfaces.IN_WAY):
+				for shift: Vector3 in slack:
+					points.append(focus + shift)
+			in_way = stair_covers(stair, view.origin, points)
 		fade_stair(stair, in_way)
 
+static func stair_covers(stair: MeshInstance3D, eye: Vector3, points: Array[Vector3]) -> bool:
+	var box: AABB = (stair.global_transform * stair.mesh.get_aabb()).grow(STAIR_REACH)
+	for point: Vector3 in points:
+		if box.intersects_segment(eye, point) != null and SightCone.Model.covers_figure([stair], eye, point):
+			return true
+	return false
+
 static func fade_stair(stair: MeshInstance3D, faded: bool) -> void:
-	var was_faded: bool = stair.get_meta("faded", false)
-	if was_faded == faded:
-		return
-	stair.set_meta("faded", faded)
 	if faded:
-		var worn: Array[Material] = []
-		for surface: int in range(stair.mesh.get_surface_count()):
-			worn.append(stair.get_surface_override_material(surface))
-			var look: Material = stair.get_active_material(surface)
-			if look != null:
-				stair.set_surface_override_material(surface, Chamber.translucent_copy(look))
-		stair.set_meta("worn", worn)
-		return
-	var kept: Array[Material] = stair.get_meta("worn")
-	for surface: int in range(kept.size()):
-		stair.set_surface_override_material(surface, kept[surface])
+		PieceSurfaces.claim(stair, PieceSurfaces.IN_WAY, true)
+	elif stair.has_meta(PieceSurfaces.IN_WAY):
+		PieceSurfaces.claim(stair, PieceSurfaces.IN_WAY, null)
 
 func fade_reach(camera: Camera3D) -> float:
 	if not window.transparent_walls:
@@ -532,6 +537,9 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 		if box.end.y <= cut_y:
 			PieceSurfaces.clear_storey_cut(piece)
 			continue
+		if PieceSurfaces.is_stair(piece):
+			PieceSurfaces.claim(piece, PieceSurfaces.CUT_AT, cut_y)
+			continue
 		if is_cut_applied(piece, cut_y):
 			continue
 		if piece.has_meta("storey_cut_materials") or piece.has_meta("storey_faded"):
@@ -683,13 +691,17 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 		if first == null:
 			first = single.get_active_material(0) if single != null else batch.multimesh.mesh.surface_get_material(0)
 		var own := first as ShaderMaterial
-		if on and own != null and not Palette.lies_over(own):
+		var stair: bool = single != null and PieceSurfaces.is_stair(single)
+		if on and not stair and own != null and not Palette.lies_over(own):
 			continue
 		if not on:
 			var was: Array = piece.get_meta("solid_materials")
-			piece.material_override = was[0]
-			for index: int in range(mini(was.size() - 1, surfaces)):
-				single.set_surface_override_material(index, was[index + 1])
+			if stair:
+				PieceSurfaces.claim(single, PieceSurfaces.DECK, null)
+			else:
+				piece.material_override = was[0]
+				for index: int in range(mini(was.size() - 1, surfaces)):
+					single.set_surface_override_material(index, was[index + 1])
 			piece.remove_meta("solid_materials")
 			if piece.has_meta("solid_shadow"):
 				DrawReach.put_back(piece, piece.get_meta("solid_shadow"))
@@ -701,6 +713,9 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 		piece.set_meta("solid_materials", kept)
 		piece.set_meta("solid_shadow", int(piece.cast_shadow))
 		DrawReach.none(piece)
+		if stair:
+			PieceSurfaces.claim(single, PieceSurfaces.DECK, opacity)
+			continue
 		if piece.material_override != null or single == null:
 			if first != null:
 				piece.material_override = over_head(first, opacity)

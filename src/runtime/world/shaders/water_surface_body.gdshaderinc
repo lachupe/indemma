@@ -159,15 +159,15 @@ void fragment() {
 		color = mix(color, CAUSTIC, light * 0.5);
 		alpha = max(alpha, light * 0.4);
 	}
-	if (body > 0.5) {
-		alpha = FRONT_FACING ? mix(0.9, 0.97, fresnel) : 0.6;
-	}
 	vec3 eye = CAMERA_POSITION_WORLD;
 	vec3 towards = focus_point - eye;
 	float t = clamp(dot(world_point - eye, towards) / max(dot(towards, towards), 0.0001), 0.0, 1.0);
 	float off = length(world_point - (eye + towards * t));
 	float under = smoothstep(0.2, 0.6, world_point.y - (focus_point.y - 0.8));
 	alpha *= mix(1.0, mix(0.15, 1.0, smoothstep(2.5, 7.0, off)), under);
+	if (body > 0.5) {
+		alpha = FRONT_FACING ? mix(0.9, 0.97, fresnel) : 0.6;
+	}
 	ALBEDO = to_output(color);
 	EMISSION = mirrored.rgb * mirror;
 	ALPHA = alpha;

@@ -2,8 +2,69 @@ class_name PieceSurfaces
 extends RefCounted
 
 const STOREY_UNCUT: float = 1.0e6
+const CUT_AT: StringName = &"storey_cut_y"
+const DECK: StringName = &"deck_opacity"
+const IN_WAY: StringName = &"faded"
+const BASE: StringName = &"claimed_base"
+const WORN: StringName = &"claimed_worn"
+
+static func is_stair(piece: Node) -> bool:
+	return piece.is_in_group(RoomWaysBuilder.STAIR_MODELS)
+
+static func claim(stair: MeshInstance3D, name: StringName, value: Variant) -> void:
+	if value != null:
+		stair.set_meta(name, value)
+	elif stair.has_meta(name):
+		stair.remove_meta(name)
+	var before: Array = stair.get_meta(BASE, [])
+	var ours: Array = stair.get_meta(WORN, [])
+	var claimed: bool = stair.has_meta(CUT_AT) or stair.has_meta(DECK) or stair.has_meta(IN_WAY)
+	var base: Array[Material] = []
+	var put: Array[Material] = []
+	for surface: int in range(stair.get_surface_override_material_count()):
+		var own: Material = stair.get_surface_override_material(surface)
+		if surface < ours.size() and own == ours[surface]:
+			own = before[surface]
+		var shown: Material = claimed_look(stair, own if own != null else stair.mesh.surface_get_material(surface)) if claimed else null
+		if shown == null or shown == stair.mesh.surface_get_material(surface):
+			shown = own
+		base.append(own)
+		put.append(shown)
+		stair.set_surface_override_material(surface, shown)
+	var cut_y: float = stair.get_meta(CUT_AT, STOREY_UNCUT)
+	stair.set_instance_shader_parameter(&"cut_y", cut_y)
+	if claimed:
+		stair.set_meta(BASE, base)
+		stair.set_meta(WORN, put)
+		return
+	if stair.has_meta(BASE):
+		stair.remove_meta(BASE)
+		stair.remove_meta(WORN)
+
+static func claimed_look(stair: MeshInstance3D, look: Material) -> Material:
+	if look == null:
+		return null
+	var shown: Material = look
+	var faint: bool = false
+	if stair.has_meta(DECK):
+		if look is StandardMaterial3D or Palette.lies_over(look as ShaderMaterial):
+			var opacity: float = stair.get_meta(DECK)
+			shown = WallFade.over_head(look, opacity)
+			faint = true
+	elif stair.has_meta(IN_WAY):
+		shown = Chamber.translucent_copy(look)
+		faint = true
+	if not stair.has_meta(CUT_AT) or faint or WallFade.is_fade_material(shown):
+		return shown
+	var shaded := shown as ShaderMaterial
+	var cut_y: float = stair.get_meta(CUT_AT)
+	return Palette.cut(shaded, cut_y) if Palette.cuts(shaded) else Chamber.translucent_copy(shown)
 
 static func clear_storey_cut(piece: MeshInstance3D) -> void:
+	if is_stair(piece):
+		if piece.has_meta(CUT_AT):
+			claim(piece, CUT_AT, null)
+		return
 	if piece.has_meta("storey_cut_materials"):
 		var kept: Array = piece.get_meta("storey_cut_materials")
 		if Palette.is_cut(piece.material_override):

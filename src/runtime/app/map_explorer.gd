@@ -915,7 +915,7 @@ func process_frame_work(delta: float) -> void:
 		if not is_equal_approx(opening, _canopy_open):
 			_canopy_open = opening
 			RenderingServer.global_shader_parameter_set("canopy_open", opening)
-		camera_controller.sight.send(camera, cut_at, camera_controller.view_scale(), first_person)
+		camera_controller.sight.send(camera, cut_at, camera_controller.view_scale(), first_person, rig.third)
 		horizon_view.set_enabled(first_person)
 		horizon_view.update_light(lighting)
 		weather_view.follow(actor.global_position if actor.visible else focus)

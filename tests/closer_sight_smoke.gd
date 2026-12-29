@@ -10,6 +10,7 @@ func run() -> void:
 	rng.seed = 314
 	materials()
 	cone(rng)
+	loose_copies()
 	side_meshes()
 	print("closer_sight_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -30,6 +31,7 @@ func cone(rng: RandomNumberGenerator) -> void:
 	var kept_closer: int = 0
 	var cleared_tree: int = 0
 	var cases: int = 0
+	var in_prop_cone: int = 0
 	for case: int in range(400):
 		var scale: float = 1.0 if case % 4 != 0 else rng.randf_range(0.4, 1.0)
 		var turn: float = rng.randf_range(0.0, TAU)
@@ -38,15 +40,31 @@ func cone(rng: RandomNumberGenerator) -> void:
 		var figure: Vector3 = SightCone.figure(feet, scale)
 		var eye: Vector3 = figure + Vector3(sin(turn) * cos(tilt), sin(tilt), cos(turn) * cos(tilt)) * rng.randf_range(12.0, 140.0) * scale
 		var radius: float = SightCone.radius(scale, false)
+		var props: float = SightCone.Props.radius_for(scale, false)
 		var point: Vector3 = figure.lerp(eye, rng.randf_range(0.1, 0.8))
 		cases += 1
-		var closer: float = SightCone.left_out(eye, figure, radius, point, Palette.FADE_OPACITY)
+		if is_equal_approx(SightCone.Props.amount(eye, figure, props, point), 1.0):
+			in_prop_cone += 1
+		var closer: float = SightCone.left_out(eye, figure, radius, props, point, Palette.FADE_OPACITY)
 		if is_equal_approx(1.0 - closer, Palette.FADE_OPACITY):
 			kept_closer += 1
-		if is_equal_approx(SightCone.left_out(eye, figure, radius, point, 0.0), 1.0):
+		if is_equal_approx(SightCone.left_out(eye, figure, radius, props, point, 0.0), 1.0):
 			cleared_tree += 1
+	check(in_prop_cone == cases, "Every case is also wholly inside the props' cone (%d of %d)" % [in_prop_cone, cases])
 	check(kept_closer == cases, "A closing leaf between the eye and the figure is drawn at the walls' opacity, never left out (%d of %d)" % [kept_closer, cases])
 	check(cleared_tree == cases, "A leaf that closes nothing between the eye and the figure is still left out (%d of %d)" % [cleared_tree, cases])
+
+func loose_copies() -> void:
+	var plain: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_ROCK)
+	var loose: ShaderMaterial = Palette.loose(plain)
+	check(loose != plain and loose.get_shader_parameter("stands_free") == true, "A free-standing prop's material is a copy of its own, marked")
+	check(plain.get_shader_parameter("stands_free") != true, "What walls are drawn with stays unmarked")
+	check(Palette.loose(plain) == loose and Palette.loose(loose) == loose, "One marked copy per material")
+	check(Palette.faded(loose).get_shader_parameter("stands_free") == true, "The mark stays on the see-through twin")
+	var leaves: ShaderMaterial = Palette.foliage(plain)
+	check(Palette.loose(leaves) == leaves, "Leaves keep their own rule")
+	check(SightCone.Props.free_standing(Vector3(1.0, 3.0, 1.0)), "A pillar stands free")
+	check(not SightCone.Props.free_standing(Vector3(4.0, 3.0, 0.4)), "A stretch of wall does not")
 
 func side_meshes() -> void:
 	check(SideDraw.shape_of("thicket" + SideDraw.VARIANT + "0" + SideDraw.CLOSING).ends_with(SideDraw.CLOSING),

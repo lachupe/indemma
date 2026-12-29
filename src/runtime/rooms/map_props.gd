@@ -917,7 +917,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		child.free()
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.material_override = room.kit_material(mesh)
+	node.material_override = Palette.loose(room.kit_material(mesh))
 	node.scale = Vector3(0.85, 1.0, 0.85)
 	node.position = Vector3(-mesh.get_aabb().get_center().x * 0.85, -mesh.get_aabb().position.y, -mesh.get_aabb().get_center().z * 0.85)
 	holder.add_child(node)
@@ -942,7 +942,7 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 	for piece: Array in CaveKit.pillar_stack(parts, height):
 		var node := MeshInstance3D.new()
 		node.mesh = piece[0]
-		node.material_override = room.kit_material(node.mesh)
+		node.material_override = Palette.loose(room.kit_material(node.mesh))
 		node.scale = Vector3(0.85, float(piece[2]), 0.85)
 		node.position = Vector3(-middle.x * 0.85, float(piece[1]), -middle.z * 0.85)
 		holder.add_child(node)
@@ -1467,6 +1467,11 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
 				else Palette.shade(source, PlantColours.lean(source, tint, RegionTint.of(room.region)), saturation))
+		if not of_walls and SightCone.Props.free_standing(mesh.get_aabb().size * node.scale):
+			for surface: int in range(mesh.get_surface_count()):
+				var worn := node.get_surface_override_material(surface) as ShaderMaterial
+				if worn != null:
+					node.set_surface_override_material(surface, Palette.loose(worn))
 	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()

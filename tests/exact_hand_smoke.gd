@@ -150,7 +150,7 @@ func check_overhang() -> void:
 	for rock: Color in [Color.TRANSPARENT, Color8(93, 96, 100)]:
 		view.built_facts.land_rock = rock
 		var drawn: MeshInstance3D = MapProps.kit_piece({"piece": "overhang_rock_ledge"}, view)
-		check(drawn != null and drawn.get_surface_override_material(0) == LandRock.skin_of(rock),
+		check(drawn != null and drawn.get_surface_override_material(0) in [LandRock.skin_of(rock), Palette.loose(LandRock.skin_of(rock))],
 			"the overhanging ledge is drawn in the land's own rock, colour %s" % rock)
 		if drawn != null:
 			drawn.free()

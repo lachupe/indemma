@@ -107,12 +107,15 @@ const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
-	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic"]
+	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic", "stands_free"]
 ## The see-through twins (faded()), by the source material's instance id and the opacity.
 const OVER_COPIES: StringName = &"over_copies"
 const OVER_SHADER: StringName = &"over_shader"
 
 static var _faded: Dictionary[String, ShaderMaterial] = {}
+const LOOSE: StringName = &"loose"
+
+static var _loose: Dictionary[int, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
@@ -342,6 +345,25 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	for name: String in SHARED_PARAMETERS:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	return copy
+
+static func loose(material: ShaderMaterial) -> ShaderMaterial:
+	if material == null or not is_palette(material.shader) or is_canopy(material.shader) or material.has_meta(LOOSE):
+		return material
+	var key: int = material.get_instance_id()
+	if not _loose.has(key):
+		var copy: ShaderMaterial = material.duplicate() as ShaderMaterial
+		if copy.has_meta(OVER_COPIES):
+			copy.remove_meta(OVER_COPIES)
+		copy.set_shader_parameter("stands_free", true)
+		copy.set_meta(LOOSE, true)
+		_loose[key] = copy
+	return _loose[key]
+
+static func loosen(mesh: Mesh) -> void:
+	for surface: int in range(mesh.get_surface_count()):
+		var own := mesh.surface_get_material(surface) as ShaderMaterial
+		if own != null:
+			mesh.surface_set_material(surface, loose(own))
 
 static func over_shader(material: ShaderMaterial) -> Shader:
 	if material.shader == RELIEF_SHADER:

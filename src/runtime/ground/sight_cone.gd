@@ -16,12 +16,18 @@ class Props:
 	const RADIUS: float = 1.6
 	const CORE: float = 0.75
 	const SPARE: float = 0.35
+	const LOOSE_WIDEST: float = 3.0
+	const LOOSE_SLENDER: float = 2.5
 
 	static func radius_for(scale: float, first_person: bool) -> float:
 		return 0.0 if first_person else RADIUS * scale
 
 	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
+
+	static func free_standing(size: Vector3) -> bool:
+		var widest: float = maxf(absf(size.x), absf(size.z))
+		return widest <= LOOSE_WIDEST and widest <= LOOSE_SLENDER * minf(absf(size.x), absf(size.z))
 
 class Model:
 	const MARGIN: float = 0.3
@@ -172,8 +178,8 @@ static func cone_amount(eye: Vector3, target: Vector3, width: float, point: Vect
 static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 	return cone_amount(eye, target, width, point, CORE)
 
-static func left_out(eye: Vector3, target: Vector3, width: float, point: Vector3, in_the_way: float) -> float:
-	return amount(eye, target, width, point) * (1.0 - in_the_way)
+static func left_out(eye: Vector3, target: Vector3, width: float, prop_width: float, point: Vector3, in_the_way: float) -> float:
+	return maxf(Props.amount(eye, target, prop_width, point), amount(eye, target, width, point)) * (1.0 - in_the_way)
 
 static func plate_step(height: float) -> float:
 	return ceilf(height / PLATE_STEP - 0.001) * PLATE_STEP
@@ -224,8 +230,12 @@ static func covers_span(eye: Vector3, target: Vector3, width: float, from: Vecto
 var _line := Vector4(INF, INF, INF, INF)
 var _figure := Vector3(INF, INF, INF)
 var _foliage := Vector4(INF, INF, INF, INF)
+var _all: bool = false
 
-func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool) -> void:
+func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third_person: bool) -> void:
+	if third_person != _all:
+		_all = third_person
+		RenderingServer.global_shader_parameter_set("sight_all", third_person)
 	var eye: Vector3 = camera.global_position + camera.global_basis.x * camera.h_offset + camera.global_basis.y * camera.v_offset
 	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(scale, first_person))
 	if not line.is_equal_approx(_line):

@@ -370,7 +370,7 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 func cleared_at(shaded: ShaderMaterial, code: String, at: Vector3, eye: Vector3, feet: Vector3, scale: float) -> float:
 	var figure: Vector3 = SightCone.figure(feet, scale)
 	var amount: float = 0.0
-	if code.contains("palette_opaque.gdshaderinc") or code.contains("palette_canopy_body") or code.contains("sight_cleared(") or code.contains("sight_amount("):
+	if code.contains("palette_canopy_body") or (code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("prop_amount(")) and takes_holes(shaded):
 		amount = SightCone.Props.amount(eye, figure, SightCone.Props.radius_for(scale, false), at)
 	if code.contains("palette_canopy_body"):
 		amount = maxf(amount, SightCone.cone_amount(eye, figure, SightCone.radius(scale, false), at, 0.6))
@@ -382,6 +382,10 @@ func cleared_at(shaded: ShaderMaterial, code: String, at: Vector3, eye: Vector3,
 			var width: float = radius
 			amount = maxf(amount, rock_amount(eye, centre, width, at))
 	return amount
+
+func takes_holes(shaded: ShaderMaterial) -> bool:
+	var stands: Variant = shaded.get_shader_parameter("stands_free")
+	return app.rig.third or stands is bool and TypedRead.flag_of(stands)
 
 func rock_amount(eye: Vector3, focus: Vector3, radius: float, at: Vector3) -> float:
 	var line: Vector3 = focus - eye
@@ -438,7 +442,7 @@ func shader_says(piece: GeometryInstance3D, material: Material, at: Vector3, eye
 		said.append("house_cutaway %s, oval share %.2f" % [state, kept_share(at, eye, feet, scale)])
 	if material is ShaderMaterial and (material as ShaderMaterial).shader != null:
 		var code: String = (material as ShaderMaterial).shader.code
-		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("sight_amount("):
+		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("prop_amount("):
 			var tilt: float = asin(clampf(app.rig.camera.global_basis.z.y, -1.0, 1.0))
 			var radius: float = SightCone.Props.radius_for(scale, false)
 			said.append("sight amount %.2f radius %.2f tilt %.2f" % [SightCone.Props.amount(eye, SightCone.figure(feet, scale), radius, at), radius, tilt])

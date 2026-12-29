@@ -105,7 +105,7 @@ const PILLAR_BATCHES: Array[String] = ["CavePillarFeet", "CavePillars", "CavePil
 static func batch(room: MapRoomView, label: String, mesh: Mesh, placements: Array[Transform3D]) -> void:
 	if placements.is_empty():
 		return
-	var material: ShaderMaterial = room.kit_material(mesh)
+	var material: ShaderMaterial = Palette.loose(room.kit_material(mesh))
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = mesh
