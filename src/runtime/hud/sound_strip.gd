@@ -6,6 +6,7 @@ signal settings_requested
 const STEP: float = 0.05
 const SLIDER_WIDTH: float = 136.0
 const READOUT_WIDTH: float = 44.0
+const TOGGLE_GUARD_MS: int = 300
 const CHANNELS: Array[Array] = [
 	[SoundSettings.MUSIC_ON, SoundSettings.MUSIC, "Music", "Each area's own music"],
 	[SoundSettings.AMBIENCE_ON, SoundSettings.AMBIENCE, "Ambience", "The sound of the land and the room"],
@@ -23,6 +24,8 @@ var ticks: Dictionary[StringName, CheckBox] = {}
 var sliders: Dictionary[StringName, HSlider] = {}
 var readouts: Dictionary[StringName, Label] = {}
 var _percent := HudStyle.text("100%", HudStyle.TINY_SIZE, &"text_dim")
+var _popup_closed_ms: int = -1000
+var _closing_self: bool = false
 
 func _init() -> void:
 	name = "SoundStrip"
@@ -37,6 +40,7 @@ func _init() -> void:
 	add_child(volume_button)
 	volume_popup.name = "VolumePopup"
 	volume_popup.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	volume_popup.popup_hide.connect(_on_popup_hidden)
 	var pop_panel := PanelContainer.new()
 	HudStyle.window_ground(pop_panel, 10.0)
 	volume_popup.add_child(pop_panel)
@@ -80,7 +84,9 @@ func _init() -> void:
 	grid.add_child(_percent)
 	readouts[SoundSettings.MASTER] = _percent
 	for row: Array in CHANNELS:
-		add_channel(grid, row[0], row[1], str(row[2]), str(row[3]))
+		var on_key: StringName = row[0]
+		var level_key: StringName = row[1]
+		add_channel(grid, on_key, level_key, str(row[2]), str(row[3]))
 	pop_col.add_child(HudStyle.rule())
 	settings_button.name = "SoundSettingsButton"
 	HudStyle.window_button(settings_button, "Sound settings…", &"", open_settings)
@@ -141,8 +147,20 @@ func store_level(key: StringName) -> void:
 	if settings != null:
 		settings.store(key)
 
-func open_settings() -> void:
+func hide_popup() -> void:
+	_closing_self = true
+	_popup_closed_ms = -1000
 	volume_popup.hide()
+	_closing_self = false
+
+func _on_popup_hidden() -> void:
+	if _closing_self:
+		return
+	if volume_button.is_inside_tree() and volume_button.get_global_rect().has_point(volume_button.get_global_mouse_position()):
+		_popup_closed_ms = Time.get_ticks_msec()
+
+func open_settings() -> void:
+	hide_popup()
 	settings_requested.emit()
 
 func show_state() -> void:
@@ -182,7 +200,10 @@ func wheel(event: InputEvent) -> void:
 
 func open_volume() -> void:
 	if volume_popup.visible:
-		volume_popup.hide()
+		hide_popup()
+		return
+	if Time.get_ticks_msec() - _popup_closed_ms < TOGGLE_GUARD_MS:
+		_popup_closed_ms = -1000
 		return
 	volume_popup.reset_size()
 	var wanted: Vector2i = Vector2i(volume_popup.get_contents_minimum_size().ceil())
