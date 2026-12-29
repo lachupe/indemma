@@ -38,6 +38,7 @@ const ROOM: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 const WINDOW_MS: int = 4000
 const STEADY_STEPS: int = 2
 const MAX_SIZE: float = 45.0
+const THIRD_PERSON_MAX_SIZE: float = 98.0 * 0.7
 ## The furthest out in a place drawn apart under rock (`under_rock`), as a camera size, scaled for a
 ## miniature as MAX_SIZE is. The user chose it from captures of Moria and a cave at the world's cap.
 const ROCK_MAX_SIZE: float = 40.0
@@ -307,7 +308,8 @@ func place_limit(place: Rect2) -> float:
 func paced_size(fitting: float, limit: float) -> float:
 	if by_hand():
 		return minf(chosen * room_scale, limit * past_limit)
-	return minf(minf(fitting, MAX_SIZE * room_scale), limit)
+	var furthest: float = MAX_SIZE if is_inf(most_size) else THIRD_PERSON_MAX_SIZE
+	return minf(minf(fitting, furthest * room_scale), limit)
 
 ## The camera size that frames the ground covered, and where the view should look to frame it, or
 ## an empty dictionary while the character is not moving steadily.

@@ -543,7 +543,7 @@ func wheel_checks(base: float) -> void:
 	zoom = route_zoom()
 	zoom.choose(30.0, INF)
 	zoom.most_size = 54.0
-	check(absf(strides(zoom, 36.0, EAST, 250, 590000, 0, 16)[-1] - ROUTE_MOST) < 0.05, "the high view's size on the move is not third person's")
+	check(absf(strides(zoom, 36.0, EAST, 250, 590000, 0, 16)[-1] - 54.0) < 0.05, "the high view's size on the move is not third person's")
 
 	zoom = route_zoom()
 	zoom.choose(12.0, INF)
