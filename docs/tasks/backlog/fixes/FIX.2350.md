@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2350 — Things hung from a cave-shell ceiling are measured against a ceiling the player does not see
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while curing FIX.2338, measured 2026-12-29 (storage/topics/bugfixing-1224b/2338-findings.md); not reported by a player.
+Outcome: lamps, columns and chimneys in rooms drawn by the baked cave shell meet the rock of the shell.
+Depends on: FIX.2338
+Constraints: these rooms hide their own ceiling; the baked shell is what is seen. hung_on_rock.gd seats some hung meshes on the shell again: look first at what still uses height_over() there.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pictures of 109555 and 111213 show whether a lamp or column ends in the air or in the rock; without a visible fault the ticket is closed.
+- Told minus shell, median, with FIX.2338 / before it: 105602 -0.16 / -0.51, 109555 +0.74 / +0.39, 110037 +0.23 / -0.56, 111213 +0.41 / -0.43.
 
 ## Validation
 
