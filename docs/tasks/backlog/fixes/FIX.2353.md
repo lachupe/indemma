@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI track"
 verification: {"live": "News -> Viewed & Maps shows Warlords and Explorers buttons that open each honour roll"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke.gd checks Warlords and Explorers quick buttons"
 deep_check: "none: two constant entries in VIEWED_QUICK_ACTIONS; live MUME click confirms both honour rolls render"
+implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
+stage: "handed-over"
+branch: "fix/viewed-warlords-explorers-1229"
+worktree: "mume3d"
+stage_note: "Ready to land @ bf2568aaf07f60888f412ec7f9509194d98fbf67 (no-bake)."
+assignment: {"session": "92f36bc5-a2f5-4678-a4f7-544817fe9a28", "name": "UX & UI track", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/viewed-warlords-explorers-1229", "started": "2026-12-29T19:38:55Z"}
 ---
 
 # FIX.2353 — News/Viewed quick actions: add Warlords (view warlords) and Explorers (view explorers)
