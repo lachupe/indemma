@@ -34,11 +34,14 @@ func run() -> void:
 	check(RoomFaces.in_piece({"face": true}, Vector2(4.0, 4.0)) == {"face": true}, "a side without openings is left as it is")
 	overlapping()
 	jambs()
+	stair_heads()
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if result.error.is_empty():
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
+		var climbed: Dictionary = (MapRoomView.steps_of(result.catalogue, result.overlay, "5425", false, false)[0] as Array[Dictionary])[0]
+		check((climbed.get("stairs", []) as Array).size() == 1, "the small stair from 5426 is known to the rock face it climbs: %s" % [climbed.get("stairs", [])])
 		crossing_ways(result.catalogue, result.overlay)
 		undrawn_way(result.catalogue.layout)
 		var policy: DiscoveryPolicy = DiscoveryPolicy.of(result.catalogue)
@@ -1061,3 +1064,23 @@ func passages(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	policy.configure(catalogue, {}, false)
 	check(told.is_empty() and not opened.is_empty(), "an unfound way shows no passage, only once found does it (%d told, %d found of %d): %s" % [told.size(), opened.size(), concealed.size(), ", ".join(told)])
 	print("PASSAGE built=%d first=%s opened=%s" % [built, str(first), ", ".join(opened)])
+
+func stair_heads() -> void:
+	var side: int = 0
+	var plane: Vector3 = FaceInput.NORMALS[side] * Grid.SIZE / 2
+	var step: Dictionary = {"rise": -RISE, "ground": -RISE, "face": true, "ledge": true}
+	var bare: FaceRows = RoomFaces.face_rows(FaceInput.new(), side, plane, step)
+	check(over_stair(bare) > 0, "without a stair the crest runs along the whole face")
+	step["stairs"] = [Vector3(0.0, HALF, 0.0)] as Array[Vector3]
+	var stair: FaceRows = RoomFaces.face_rows(FaceInput.new(), side, plane, step)
+	check(over_stair(stair) == 0, "no crest stands at the head of a stair: %d points" % over_stair(stair))
+	check((stair.rocks[3] as Array).size() == 1, "the loose rocks are told of the stair")
+	var kept: Array[Vector3] = [Vector3(-HALF, HALF, 0.0)]
+	check(FaceDressing.on_stair(kept, 2.0, 1.0) and not FaceDressing.on_stair(kept, 2.5, 1.0), "a rock keeps its own half width clear of a stair")
+
+func over_stair(rows: FaceRows) -> int:
+	var found: int = 0
+	for point: Vector3 in rows.arrays[Mesh.ARRAY_VERTEX]:
+		if absf(point.z) < 1.1 and point.y > 0.01:
+			found += 1
+	return found
