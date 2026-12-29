@@ -10,11 +10,12 @@ verification: {"scenario": "Show the stacked stair supports below the distant ob
 topic_plan: "self"
 fast_check: "elven_lids_map_smoke"
 deep_check: "Compare arch from the valley and bridge after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-far-gallery-29"
 worktree: "mume3d-rv-stone-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stone-29", "branch": "fix/rv-far-gallery-29", "started": "2026-12-29T11:24:45Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "galleryreview and galleryhigh", "model": "Codex", "day": "2026-12-29", "sha": "b3040224521e", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check the valley and bridge transition after combined import and bake.", "source": "storage/topics/rv-outdoor-28/galhigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2304 — Keep the main house galleries under the observatory at valley distance
@@ -30,3 +31,15 @@ Arch e3aeca3945e6 confirms no distant arcade. At 6.5 cells the roof can remain b
 ## Validation
 
 Check normal first person from 7996 and 8035. Keep map mode and distant houses in other frames unchanged.
+
+## Independent review 2026-12-29 · b3040224521e · galleryreview and galleryhigh
+
+- reviewer: galleryreview and galleryhigh
+- model: Codex
+- day: 2026-12-29
+- sha: b3040224521e
+- verdict: land
+- check: elven_lids_map_smoke
+- remaining: Check the valley and bridge transition after combined import and bake.
+- source: storage/topics/rv-outdoor-28/galhigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
