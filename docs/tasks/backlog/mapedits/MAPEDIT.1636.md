@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "Offset the crossing east per Plank-study.png, with 10 m of 1.8 m boards on muddy banks across 8 m of water, open east tracks and narrow northern approach above the lane."}
 topic_plan: "self"
 fast_check: "Compare solved layout, water and route geometry"
 deep_check: "Inspect full approaches after package bake"
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-plank-29"
+worktree: "mume3d-tharbad-plank-29"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-plank-29", "branch": "mapedit/tharbad-plank-29", "started": "2026-12-29T13:53:10Z"}
 ---
 
 # MAPEDIT.1636 — Tharbad short eastern planks and lower channel
