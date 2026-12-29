@@ -12,17 +12,18 @@ verification: {}
 # FIX.2310 — Hobbit holes of a Shire village seen from outside turn their backs to the green: the round doors face the hedge
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P3F-1, storage/topics/house-kit-proofread-1229/findings.md), confirmed by reading: TownModel.village() turns +Z to the green, SmialModel and Smial.build() have their door at -Z.
+Outcome: every hobbit hole round the green shows it its round door.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A check that each lot's door direction points at the green, red before.
+- A picture of one Shire village from outside, before and after.
+- Villages of plain houses look as before.
 
 ## Validation
 
