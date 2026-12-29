@@ -31,7 +31,7 @@ const STOP: String = ("If you change your mind\n" +
 	"What was already sent stays until you ask us in a ticket to delete it. A public ticket may stay in the history of our pages.")
 const PRIVATE: String = ("What stays on your computer\n" +
 	"Your password, the players you meet and what you say or hear are never sent, unless they show in a picture you allow.\n" +
-	"While you share anything, the dot at the top right can keep a log of your play on this computer, up to 1 GB, chat and tells included. It is never sent.\n" +
+	"While you share anything, Capture in Settings › Profiles & Data can keep a log of your play on this computer, up to 1 GB, chat and tells included. It is never sent.\n" +
 	"A performance report goes only when you choose Send report and confirm it, whatever you ticked.")
 const CHOICES: Array[Array] = [
 	[FindsShare.TICKETS, "Share my tickets and bug reports", TICKETS_WORDS],

@@ -50,8 +50,7 @@ extends Node
 #
 # Only with the player's consent (`allowed`, the data collection program; the user, 2026-12-28: "No consent given, no
 # capture"). With it on by default, and the profile's own choice (Settings › Data and logs › Capture everything MUME sends;
-# "capture" in its preferences: a profile that said false stays off). The icon in the top strip shows the state; a click
-# opens its menu: On, then what is kept (KINDS; FEAT.865).
+# "capture" in its preferences: a profile that said false stays off).
 # tools/capture_review.py reads what was captured (`--all` for the all-log).
 #
 # Session logs (FEAT.39; the user, 2026-10-15, after Powwow's dated logs: "logging might be interesting, also for
