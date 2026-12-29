@@ -17638,6 +17638,26 @@
    "state": "settled"
   },
   {
+   "id": "water.cave_stream",
+   "sees": "the shallows in an otherwise dry cave shell, their surface and current, with the outlet into a discovery patch visible only when both faces are known",
+   "stage": "room rendering",
+   "owner": "src/runtime/rooms/cave_stream.gd:lay",
+   "record": "data/props/cave_streams.json gives each course in its frame and storey. Consecutive runs share a cross section over the sampled shell floor. The same triangles draw the water and give its local height.",
+   "readers": [
+    "src/runtime/rooms/room_build.gd:begin",
+    "src/runtime/rooms/ground_field.gd:surface",
+    "src/runtime/rooms/ground_field.gd:water_at"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cave_stream_smoke.gd"
+   ],
+   "drawn_check": "tests/cave_stream_smoke.gd checks shader directions and origins, shared edges, dry rock and landing, discovery and the shallow surface over the walking floor",
+   "ticket": "FIX.2269",
+   "state": "settled"
+  },
+  {
    "id": "water.frame_current",
    "sees": "how rapidly a current moves on an instance river and where its surface breaks into whitewater below a fall or in rapids",
    "stage": "world rendering",

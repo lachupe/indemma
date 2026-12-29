@@ -1,33 +1,6 @@
 class_name GroundField
 extends RefCounted
 
-# The one surface query of R.3 (docs/current/ground-and-ways.md, "The surface query", package P1): what a figure, a prop or an item stands on at a
-# point of the world, and whether that is water. surface(x, z, y_hint) gives
-#   ground_y  the drawn ground there in world space: the room's floor as its mesh draws it (ShapedRooms.surface_room():
-#             the shaped rooms' kept grid, DrawnGround.in_room(); a deck over a river where that is nearer the
-#             hint), a level room's floor, or outside every room the land as drawn (LandHeight, the CPU copy of
-#             world_terrain's land_height());
-#   water_y   the water's surface there, NAN where none is painted. Water in a room is painted on its floor (the river
-#             dipped under the land, a creek's run, a pool), so where there is water it stands at the ground;
-#   kind      LAND, BANK (dry ground of a room of water: a pool's or a creek's bank, a river course's painted bank),
-#             SHALLOW (water waded: shallows, a creek's run or a pool, the edge of a river's channel), OPEN (water
-#             swum in), DECK (a bridge's deck), UNDER_DECK (swum in under a bridge's deck);
-#   room      the room's id, "" on the land.
-# Where the water is painted is worked out from the same inputs the floor's shader paints from -- the uniforms of the
-# floor's own material (course, pool, map_origin, room_scale, cell_grounds, ...) -- by a copy of the shader's math
-# (water_margin(): the pool_margin() and course_reach() of the water floors' old shader, now drawn offline into the floor
-# pictures' shore); tests/ground_field_smoke.gd holds the copy to its constants and formula.
-#
-# The copy is the river branch of the shader's fragment() whole (river_margin()): the bank along a side the land lies
-# across or a side kept straight (a quay, a wall), a quay's corner, the shore of a lake or a wide river off a course
-# (water_shore(), water_field_through(), the marsh's soak by marsh_near()), a pool or a creek's run, a stream's funnel, and
-# on a course its channel (course_reach()) narrowed as rapids (water_rapids(), RAPIDS_NARROW), opening out at its mouth
-# into wide water and stopping short of a marsh (MOUTH_REACH, MOUTH_FADE). Until 2026-10-04 it was the pool and the
-# course's channel alone: rapids were read up to 15 % wider than painted, a mouth's water as bank, and a lake's shore as
-# open water throughout.
-#
-# Main thread only: it reads the built room views.
-
 const LAND: String = "land"
 const BANK: String = "bank"
 const SHALLOW: String = "shallow"
@@ -89,9 +62,6 @@ func _init(map: MapCatalogue = null, land_height: LandHeight = null, room_views:
 	views = room_views
 	sea = sea_query
 
-## What stands at the world's point (x, z), on the floor nearest the height `y_hint` (see the file's head). With `water`
-## false the kind of water is not worked out (a room's ground is LAND or DECK then): what only wants the height, a figure
-## stood on the ground each frame of its walk, is spared the copy of the shader's paint.
 func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionary:
 	var point := Vector3(x, y_hint, z)
 	var found: Dictionary = shaped.surface_room(point) if shaped != null else {}
@@ -100,14 +70,9 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 	if room == null:
 		room = level_room(point)
 		if room != null and (room.roof_walk != null or room.surfaced or CaveRoomField.of(room) != null) and not room.bridge:
-			# A room the land holds is stood on the land under the point (DrawnGround.in_room(): the land it kept), not
-			# on its level: where the land slopes across the room, figures off its middle floated or sank (BUGHUNT 1.2).
-			# A cave's room, on its shell's floor (DrawnGround.in_room() reads it, FEAT.212), not on its level: what lay on
-			# the floor of a cave stood up to half a metre in or over the rock drawn (FIX.829).
 			var on: Vector3 = room.global_transform.affine_inverse() * point
 			ground = (room.global_transform * Vector3(on.x, DrawnGround.in_room(room, on), on.z)).y
 		elif room != null:
-			# A bridge's own view is walked at its deck, arched where its banks cannot rise (BridgeArch).
 			ground = room.global_position.y + floor_offset(room) + (DrawnGround.deck_lift(room, point) if room.bridge else 0.0)
 	if room == null:
 		var at_sea: Dictionary = sea_at(x, z)
@@ -122,7 +87,13 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 	if not water:
 		return result
 	var local: Vector3 = room.global_transform.affine_inverse() * point
-	var kind: String = water_at(room, Vector2(local.x, local.z) * RoomGroundFacts.of(room).relief_scale)
+	var at := Vector2(local.x, local.z)
+	var stream := CaveStream.water_y(room, at)
+	if not is_nan(stream):
+		result["kind"] = SHALLOW
+		result["water_y"] = (room.global_transform * Vector3(at.x, stream, at.y)).y
+		return result
+	var kind := _floor_water_at(room, at * RoomGroundFacts.of(room).relief_scale)
 	result["kind"] = kind
 	if kind in [SHALLOW, OPEN, UNDER_DECK]:
 		result["water_y"] = ground
@@ -168,6 +139,11 @@ func stand_y(x: float, z: float, y_hint: float, otherwise: float, reach: float =
 	return otherwise if is_nan(y) else y
 
 func water_at(room: MapRoomView, at: Vector2) -> String:
+	if room.has_meta(CaveStream.META) and not is_nan(CaveStream.water_y(room, at / RoomGroundFacts.of(room).relief_scale)):
+		return SHALLOW
+	return _floor_water_at(room, at)
+
+func _floor_water_at(room: MapRoomView, at: Vector2) -> String:
 	var inputs: Dictionary = inputs_of(room)
 	if not inputs.has("pool") and room.has_meta("pool"):
 		inputs["pool"] = room.get_meta("pool")
