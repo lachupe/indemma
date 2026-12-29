@@ -113,7 +113,7 @@ func drawn_in_steps(path: String, plan: Dictionary) -> void:
 	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
 	var roof := MapRoof.new()
 	root.add_child(roof)
-	roof.draft = HouseDraft.new(path, targets, true)
+	roof.draft = HouseDraft.planned(roof, path, targets)
 	await laid_in_steps(roof.draft)
 	var meshes: Array = roof.draft.pour.meshes.values()
 	var began := Time.get_ticks_usec()
