@@ -10,6 +10,7 @@ request_id: "e11d28fcf0e9e0de1ef4ebe0f1905383"
 requested_at: "2026-12-29T01:07:21Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "House kit track"
 ---
 
 # MAPEDIT.1725 — erm, it looked much much better on the screenshots. Is it before the bake?

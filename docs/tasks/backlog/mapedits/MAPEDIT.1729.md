@@ -10,6 +10,7 @@ request_id: "701dd4156be1013ea4e9dba27e71ff8a"
 requested_at: "2026-12-29T01:09:26Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "House kit track"
 ---
 
 # MAPEDIT.1729 — The wall is exactly 1S of me, there should be no gap

@@ -10,6 +10,7 @@ request_id: "59351507c781b4605833c3592c1d472a"
 requested_at: "2026-12-29T01:08:56Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "House kit track"
 ---
 
 # MAPEDIT.1728 — Oww, this is way too high!

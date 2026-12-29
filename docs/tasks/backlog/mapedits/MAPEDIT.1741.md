@@ -10,6 +10,7 @@ request_id: "861e4320b24607d9e3f9e6119139c3a5"
 requested_at: "2026-12-29T01:14:31Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "House kit track"
 ---
 
 # MAPEDIT.1741 — no exit east as well, a wall
