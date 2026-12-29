@@ -11,12 +11,12 @@ verification: {"scenario": "Windows opened on top of each other now step aside s
 topic_plan: "self"
 fast_check: "window_place_popup_smoke"
 deep_check: "none"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["window_place_popup_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 stage: "handed-over"
 branch: "fix/reports-all-1229@03246b54fe921cd0c31b2eb1cbe9394c8e279772"
 worktree: "mume3d-hs-map"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@03246b54fe921cd0c31b2eb1cbe9394c8e279772", "started": "2026-12-29T18:17:23Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["window_place_popup_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2322 — Inventory, Skills and Trophies stack directly on top of one another
@@ -63,6 +63,17 @@ Found in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153). InventoryWi
 - reviewer: indemma-reviewer
 - day: 2026-12-29
 - sha: 03246b54fe92
+- verdict: land
+- check: window_place_popup_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-all.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-29 · 130edb333136 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 130edb333136
 - verdict: land
 - check: window_place_popup_smoke
 - remaining: none
