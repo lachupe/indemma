@@ -78,3 +78,7 @@ Capture lines: `mouth:15690:side:south`, `m1402:9211:side:south`, `m1403:9093:si
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3. Open: side_compose.py:1111 lays a course at every open way of a miniature (about 200 doorless ways), and way_object.gd:277 hangs a full-size leaf at a small cave hole (35 of 76). 9211 south is drawn in the data. 15690 north needs a picture.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Release-world census and pictures never done.. A fault seen again becomes a new ticket.
