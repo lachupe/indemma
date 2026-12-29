@@ -45,12 +45,17 @@ func cancel(owner: StringName) -> void:
 	if _turn == owner:
 		_turn = &""
 
-func offer(owner: StringName, priority: int, left: int) -> int:
+func due() -> bool:
+	return _turn != &""
+
+func offer(owner: StringName, priority: int, left: int, least: int = 0) -> int:
 	if _turn != &"" and owner != _turn:
 		if _protected and priority != FIRST_PRIORITY:
 			left = 0
 		else:
 			left = maxi(0, left - TypedRead.int_of(_cost, _turn, MIN_TURN))
+	elif _turn != &"":
+		left = maxi(left, least)
 	if priority >= 0:
 		if left > 0:
 			cancel(owner)
