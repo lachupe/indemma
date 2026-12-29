@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d58dc9c626a77b0f72682e035dd4d958"
 requested_at: "2026-12-28T17:29:24Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In Slots & Quick you can edit what a slot runs, choose its icon and set its key"}
+topic_plan: "self"
+fast_check: "client_settings_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1673 — What are all this switch key45454 in the holds section here? Is this part of the global config too?
