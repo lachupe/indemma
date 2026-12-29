@@ -5072,6 +5072,18 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Dining Hall of the Crown (102616, fornost), a building: proofreading class A1 (I1), \"roaring fire warms the room\"; roofed and indoors."
 		},
+		"mume:15798492": {
+			"curated": true,
+			"suppress": ["flowers", "herbs", "fountain"],
+			"hand": [
+				{"prop": "flowers", "pieces": ["vale_flower_bed"], "anchor": "floor", "at": [0.8, 6.5], "facing": 180.0, "height": 0.43, "tint": "none", "evidence": "FIX.2268, Tranquil Garden 119733: \"the scent of delicate flowers and herbs\", a bed along the north wall. Undo: drop this line."},
+				{"prop": "flowers", "pieces": ["vale_flower_bed"], "anchor": "floor", "at": [-0.8, -6.5], "facing": 0.0, "height": 0.43, "tint": "none", "evidence": "FIX.2268, Tranquil Garden 119733: \"the scent of delicate flowers and herbs\", a bed along the south wall. Undo: drop this line."},
+				{"prop": "herbs", "pieces": ["rustic_planter_herbs"], "anchor": "floor", "at": [-2.4, -4.45], "facing": 180.0, "height": 0.64, "tint": "none", "evidence": "FIX.2268, Tranquil Garden 119733: \"the scent of delicate flowers and herbs\", a planted box before the south bed. Undo: drop this line."},
+				{"prop": "herbs", "pieces": ["rustic_planter_herbs"], "anchor": "floor", "at": [0.6, -4.45], "facing": 180.0, "height": 0.64, "tint": "none", "evidence": "FIX.2268, Tranquil Garden 119733: \"the scent of delicate flowers and herbs\", a planted box before the south bed. Undo: drop this line."},
+				{"prop": "herbs", "pieces": ["rustic_planter_herbs"], "anchor": "floor", "at": [3.6, -4.45], "facing": 180.0, "height": 0.64, "tint": "none", "evidence": "FIX.2268, Tranquil Garden 119733: \"the scent of delicate flowers and herbs\", a planted box before the south bed. Undo: drop this line."},
+				{"prop": "fountain:grey_stone", "pieces": ["ks2_fountain_grey_stone_town"], "anchor": "floor", "at": [0.0, 4.35], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FIX.2268, Tranquil Garden 119733: \"a peaceful sound of gently running water\", a decorative basin before the north bed. Undo: drop this line."}
+			]
+		},
 		"mume:1588398": {
 			"add": ["bridge@north"],
 			"curated": true,
