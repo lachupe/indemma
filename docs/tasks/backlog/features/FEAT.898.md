@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## User direction
 
 This is one of the central places for all players, safe room where they can rest, chat and prepare for battles. This should be quite perfect, honestly. And the room should likely provide more space for players too. I like the concept, but possibly the playable area should be a bit more next to the staircase? Yes, let Claude implement it. Resolve the pier issue and let me see the Crossroads from all four approaches and from the gathering area itself, with 12, 24 and 36 players, some resting. Normal game camera.
+
+## Crossroads crowd study, 29 December
+
+Preview only 4f02d1a4fc. 225 smoke checks, 15 High captures in storage/moria-long-stair-1229/shots/c3. Compare trial/Crossroads.html. Moved north pier pair clears both rim views. At 36 retain 3 m aisle, but stacked labels, tight groups, partial small stair framing and eye-level road blind stretch remain. World files supplemented locally from main. Do not land before map integration and review fixes.
