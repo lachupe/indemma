@@ -11900,7 +11900,7 @@
     "src/runtime/rooms/map_room_view.gd:takes_shade",
     "src/runtime/rooms/room_ceiling.gd:left_out",
     "src/runtime/rooms/room_ceiling.gd:broken_stone",
-    "src/runtime/rooms/room_ceiling.gd:roofless",
+    "src/runtime/map/building_index.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",
