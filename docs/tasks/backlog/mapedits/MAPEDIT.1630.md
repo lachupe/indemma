@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-bank-29"
-worktree: "mume3d-tharbad-bank-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-bank-29", "branch": "mapedit/tharbad-bank-29", "started": "2026-12-29T11:25:19Z"}
+stage: "handed-over"
+branch: "mapedit/tharbad-inn-29"
+worktree: "mume3d-tharbad-inn-29"
+stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Stable threshold and roof, market, planks, final miniature and loading bounds."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T11:47:21Z"}
 ---
 
 # MAPEDIT.1630 — Tharbad — Move the stable onto the Greyflood bank
