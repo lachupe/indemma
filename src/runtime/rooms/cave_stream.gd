@@ -129,11 +129,16 @@ static func water_y(view: MapRoomView, at: Vector2) -> float:
 		return NAN
 	var streams: Array[CaveStream] = view.get_meta(META)
 	for stream: CaveStream in streams:
-		if not stream.visible:
-			continue
-		var faces := stream._faces
-		for i: int in range(0, faces.size(), 3):
-			var height := GroundHeight._in_triangle(faces[i], faces[i + 1], faces[i + 2], at)
-			if not is_nan(height) and height > CaveRoomField.of(view).floor_at(at.x, at.y):
-				return height
+		var height := stream.surface_y(at)
+		if not is_nan(height) and height > CaveRoomField.of(view).floor_at(at.x, at.y):
+			return height
+	return NAN
+
+func surface_y(at: Vector2) -> float:
+	if not visible:
+		return NAN
+	for i: int in range(0, _faces.size(), 3):
+		var height := GroundHeight._in_triangle(_faces[i], _faces[i + 1], _faces[i + 2], at)
+		if not is_nan(height):
+			return height
 	return NAN
