@@ -25,7 +25,7 @@ func run() -> void:
 		end_test(1)
 		return
 	catalogue = loaded.catalogue
-	overlay = loaded.overlay
+	overlay = loaded.overlay.snapshot()
 	layout = loaded.layout
 	var own: StringName = state_own_wood(shipped)
 	check(not own.is_empty(), "A space takes the smoke's own wood")
