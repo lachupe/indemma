@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and evidence
+
+Request: the user, 2026-12-29: "towers, old layout ... unfinished readings ... Old layout still being in use"; reports that night at 5046 ("just some hanging floors, there is no building around") and 17860. Measured counts, cause and split: storage/topics/old-kits-1229/PLAN.md (census.py, visible.py, OLD-KITS.tsv).
