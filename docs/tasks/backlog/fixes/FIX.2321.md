@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Live test 2026-12-29
 
 Found in laptop live test 2026-12-29 (board ba18de5198b0). With Inventory open and nothing carried or worn, client repeats inventory and bare examine every ~5.4 s. Confirmed in src/runtime/hud/inventory.gd:857-888 and 1661: poll_visible() calls request_inventory_poll() and request_ground() (room_query()) every STALE_MS = 5000 ms while idle_ms < IDLE_PAUSE_MS (300000). Overlaps FIX.2290 (Bugfixing, auto-examine appearing in Transcript).
+
+## Decisions and evidence
+
+29 Dec: the same fault as FIX.2290 (the client's own examine for the ground list); cured there: client 13cd8ce2c8 in fix/bugfixing-nobake-1229q and indemma-libs fix/quiet-rest-1229 @ 0a6c00395f, both needed. The question itself stays every 5 s, only its answer no longer shows.
