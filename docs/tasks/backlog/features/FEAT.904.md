@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "views of the converted places and the 177 sides on the baked world"}
+topic_plan: "self"
+fast_check: "recount.py: 0 sides on wallkits"
+deep_check: "walk into ten of the homes: roof off inside, door at the way"
 ---
 
 # FEAT.904 — Small houses: the last single homes, huts, ruins and low walls take our own kit
@@ -21,8 +24,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The recount of the baked world shows 0 sides on an old wall model, low walls included.
+- Every place in the four lists has a house of our kit or a written reason why not.
+- In ten of the homes walked into, the door stands at the way and the roof is off inside.
 
 ## Validation
 
