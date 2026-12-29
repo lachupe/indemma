@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1671"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "69583677ac0e47dea1dd3b8fa7f6759e"
 requested_at: "2026-12-28T17:24:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1670"
 ---
 
 # MAPEDIT.1671 — same about ping. Just most crucial info
@@ -127,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1671.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1670
+
+The same ping dialog
