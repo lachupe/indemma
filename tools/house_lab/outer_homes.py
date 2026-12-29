@@ -40,7 +40,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-438", "hut", {}),
     ("space:an-old-decaying-farmhouse", "cabin", {}),
     ("space:house-113070", "barn", {}),
-    ("space:house-112678", "cabin", {"depth": 7.2, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
+    ("space:house-112678", "cabin", {"depth": 6.9, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
     ("space:house-108540", "barn", {"window_sides": ("left", "back"), "note": "from outside it may look like a place where someone lives; shuttered windows are our way to show that"}),
     ("space:house-113683", "barn", {}),
     ("space:house-11106", "barn", {"fallen": "west", "note": "one side has collapsed, as its words say; that it is the west side, which has no way, is our choice"}),
