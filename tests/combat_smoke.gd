@@ -699,7 +699,7 @@ func director_checks() -> void:
 	# Char.Vitals says how the player stands, and the figure follows it when MUME's word changes --
 	# not on every message, which would undo a bash the text reported a moment before.
 	vitals.receive("Char.Vitals", {"position": "resting"})
-	check(actor.target() == "rest", "resting reclines the player's figure, apart from sitting")
+	check(actor.target() == "rest", "resting sits the player's figure down")
 	vitals.receive("Char.Vitals", {"position": "standing"})
 	check(actor._pose == "idle", "and standing gets it up")
 	feed.bash.emit({"kind": "bash", "actor": "the one-eyed orc", "target": "you"})

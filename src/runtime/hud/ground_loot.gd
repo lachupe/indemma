@@ -19,6 +19,7 @@ extends Node
 # The explorer binds it (bind()) and asks loot_at() for the click's thing (CommandRunner.thing_at()).
 
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 const REST_SECONDS: float = HoverCard.REST_SECONDS
 const OFFSET := HoverCard.OFFSET
@@ -157,15 +158,13 @@ func send_get(command: String) -> bool:
 	_look_in = LOOK_AFTER
 	return true
 
-## The room looked at again, quietly where MMapper can (its MMapper.Room.Contents then replaces the rows), else not
-## at all: a typed look would print the room into the terminal by itself.
 func look_again() -> void:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	if reader == null or reader.quiet < 1:
 		# No quiet look: the take is judged on the listing MMapper sends of itself, if any, a while after it.
 		_settle_in = SETTLE_AFTER * 3.0
 		return
-	if reader.ask("look", func(_reply: Variant) -> void: _settle_in = SETTLE_AFTER, AutoCommands.SOURCE_LOOT) == QuietRead.Way.NONE:
+	if reader.ask(RoomContentsScript.READ_COMMAND, func(_reply: Variant) -> void: _settle_in = SETTLE_AFTER, AutoCommands.SOURCE_LOOT) == QuietRead.Way.NONE:
 		_settle_in = SETTLE_AFTER * 3.0
 
 ## The one item card for a row (ItemTooltip.for_item()), with what players wrote down and what examining it showed.
@@ -202,7 +201,7 @@ func try_coins() -> void:
 		return
 	if not coins.looking:
 		coins.begin_look()
-		if not ctx.commands.send_auto("look", AutoCommands.SOURCE_LOOT):
+		if not ctx.commands.send_auto(RoomContentsScript.READ_COMMAND, AutoCommands.SOURCE_LOOT):
 			coins.cancel()
 	elif not coins.command.is_empty():
 		var command: String = coins.command

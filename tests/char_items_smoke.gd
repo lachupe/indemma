@@ -66,6 +66,7 @@ func run() -> void:
 	others_checks()
 	accessor_checks()
 	doubt_checks()
+	eaten_checks()
 	word_checks()
 	asking_checks()
 	marker_checks()
@@ -262,6 +263,21 @@ func words_of(items: CharItems) -> Array[String]:
 	for i: int in range(items.inventory.size()):
 		words.append(items.carried_word(items.inventory, i))
 	return words
+
+func eaten_checks() -> void:
+	var items: CharItems = carrying(["an onion", "a long sword", "a red onion"])
+	var used: Array[String] = []
+	items.item_used_up.connect(func(named: String) -> void: used.append(named))
+	items.on_command({"id": "e1", "command": "eat 2.onion", "action": "eat", "status": "pending"})
+	items.on_command({"id": "e1", "status": "observed"})
+	check(names_of(items) == ["an onion", "a long sword"] and used == ["a red onion"] and items.carried_doubted,
+		"what MUME says was eaten leaves the list at once: %s" % [names_of(items)])
+	items.on_command({"id": "e2", "command": "eat onion", "action": "eat", "status": "refused"})
+	items.on_command({"id": "e3", "command": "eat onion", "action": "eat", "status": "unknown"})
+	check(names_of(items) == ["an onion", "a long sword"], "without MUME's line nothing leaves: %s" % [names_of(items)])
+	items.on_command({"id": "e4", "command": "eat onion", "action": "eat", "status": "ambiguous", "successes": 1})
+	check(names_of(items) == ["a long sword"], "the line counts though another command crossed it: %s" % [names_of(items)])
+	items.free()
 
 func doubt_checks() -> void:
 	var names: Array[String] = ["a great helm", "a long sword"]

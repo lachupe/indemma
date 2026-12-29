@@ -410,6 +410,9 @@ func bind(items: CharItemsScript) -> void:
 		_equipment_dirty = false
 		refresh_if_open())
 	items.inventory_cut.connect(func() -> void: _carried_cut = true)
+	items.item_used_up.connect(func(named: String) -> void:
+		model.apply_event({"action": "eat", "item": named})
+		refresh_if_open())
 	items.inventory_changed.connect(func(listed: Array) -> void:
 		_carried_cut = false
 		model.set_inventory(listed)
@@ -961,9 +964,8 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	window.say("Waiting for MUME…" if confirmed_mode else "")
 	return true
 
-## Asks MUME what is in a tab's container, and sends the answer to that tab.
 func room_query() -> String:
-	return "examine" if separate_room_queries else "look"
+	return RoomContentsScript.READ_COMMAND if separate_room_queries else "look"
 
 func container_query(selector: String) -> String:
 	return ("examine " if confirmed_mode else "look in ") + selector

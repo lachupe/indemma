@@ -154,7 +154,7 @@ func singular(word: String) -> String:
 		return word
 	if word.ends_with("ies"):
 		return word.left(word.length() - 3) + "y"
-	for ending: String in ["ches", "shes", "sses", "xes"]:
+	for ending: String in ["ches", "shes", "sses", "xes", "toes"]:
 		if word.ends_with(ending):
 			return word.left(word.length() - 2)
 	if word.ends_with("s") and not word.ends_with("ss") and not word.ends_with("us"):
