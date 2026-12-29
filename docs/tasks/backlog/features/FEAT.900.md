@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "world/camera"
 renamed_from: []
-owner: "unassigned"
+owner: "Camera 900"
 verification: {"scenario": "Wheel zoom eases smoothly, at_rest waits on zoom and lead, pace-smoothed follow cuts 4 Hz ripple, Reduce camera movement disables automatic camera motion"}
 topic_plan: "self"
 fast_check: "travel_zoom_smoke,view_modes_smoke,menu_smoke"
 deep_check: "map_smoke,body_scale_smoke,first_person_smoke,third_person_camera_smoke"
+implementers: ["Camera 900"]
+stage: "in-progress"
+branch: "feat/camera-smoothness-1229"
+worktree: "mume3d-cam-smooth"
+stage_note: "Implementing Fable-reviewed camera smoothness suite"
+assignment: {"session": "Camera 900", "name": "Camera 900", "machine": "archalpha", "worktree": "mume3d-cam-smooth", "branch": "feat/camera-smoothness-1229", "started": "2026-12-29T15:22:25Z"}
 ---
 
 # FEAT.900 — Camera smoothness: explicit wheel zoom, at_rest coverage, pace-smoothed follow, and Reduce camera movement
