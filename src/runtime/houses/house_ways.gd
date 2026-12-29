@@ -30,7 +30,7 @@ static func house_rooms(plan: Dictionary) -> Array:
 
 static func painted_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> Dictionary:
 	var part := TypedRead.dict(plan, PAINTED)
-	return part if TypedRead.text(part, "side") == side and catalogue.house_shut(house_rooms(plan)) else {}
+	return part if TypedRead.text(part, "side") == side and HouseDoor.house_shut(catalogue, house_rooms(plan)) else {}
 
 static func known_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> Array[String]:
 	var known: Array[String] = []
@@ -38,7 +38,7 @@ static func known_on(catalogue: MapCatalogue, plan: Dictionary, side: String) ->
 		if TypedRead.text(part, "side") != side:
 			continue
 		for room: String in TypedRead.arr(part, "ways"):
-			if not known.has(room) and not WayRecords.side_concealed(catalogue, room, side):
+			if not known.has(room) and not HouseDoor.kept_from_outside(catalogue, room, side):
 				known.append(room)
 	return known
 

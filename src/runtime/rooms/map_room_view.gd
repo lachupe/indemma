@@ -914,7 +914,7 @@ static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float
 
 static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
 	var blind: Array[Vector3] = []
-	if WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return blind
 	var layout: MapLayout = catalogue.layout
 	var rows: Dictionary = WayRecords.sides(catalogue)
