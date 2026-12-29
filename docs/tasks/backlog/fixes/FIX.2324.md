@@ -11,11 +11,12 @@ verification: {"scenario": "window_light_smoke green"}
 topic_plan: "self"
 fast_check: "window_light_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2324-window-lit-alike-1229"
 worktree: "mume3d-bf-2251"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2324-window-lit-alike-1229", "started": "2026-12-29T13:07:41Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "82b5ef52d556", "verdict": "hold", "check": ["window_light_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-158.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2324 — One window of the house at 117693 is lit unevenly: window_light_smoke is red on main
@@ -54,3 +55,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 82b5ef52d556 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 82b5ef52d556
+- verdict: hold
+- check: window_light_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-158.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
