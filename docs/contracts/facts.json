@@ -22212,6 +22212,25 @@
    "state": "settled"
   },
   {
+   "id": "way.leaf_seat",
+   "sees": "which face of a way between two rooms hangs its leaf: the hinge face, in its room's view or on the front of its unknown house; with Discovery on, while neither stands, the other face of the same frame, never both (MAPEDIT.1768)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/way_object.gd:stands_in_for_hinge",
+   "record": "data/world/ways.json.gz#sides rows[].leaf.hinge",
+   "readers": [
+    "src/runtime/rooms/way_object.gd:reseat",
+    "src/runtime/world/house_fronts.gd:doors_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/gate_unknown_beyond_smoke.gd"
+   ],
+   "drawn_check": "tests/gate_unknown_beyond_smoke.gd (one way hangs the leaves from either side, from the street of an unknown house and through the handover)",
+   "ticket": "MAPEDIT.1768",
+   "state": "settled"
+  },
+  {
    "id": "way.leaf_surround",
    "sees": "a door leaf seated in a building's own doorway is drawn without the surround its model has round the boards",
    "stage": "assets",
