@@ -197,6 +197,8 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 	if look.size() > 1 and float(look[1]) >= 0.0:
 		patch["saturation"] = float(look[1])
 	var colours: Array = Palette.for_room(patch)
+	if look.size() > 4 and str(look[4]) == NATURAL_STONE:
+		return RockSkin.shared(colours[0], NATURAL_STONE)
 	var path: String = TypedRead.text(facts, "path")
 	if not _even_paths.has(path):
 		_even_paths[path] = WallKits.even_file(path)

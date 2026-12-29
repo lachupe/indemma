@@ -261,7 +261,7 @@ func setup_link() -> void:
 	auto_commands.write = console.write_auto
 	sink.auto_commands = auto_commands
 	quiet.note = sink.note_auto
-	quiet.answer = console.write_auto_answer
+	quiet.answer = console.write_auto_answer.bind(vitals)
 	var auto_gate: SessionGate = ports.session.gate
 	auto_gate.clock = func() -> float: return readers.clock.seconds()
 	auto_gate.answered_source = func() -> bool:

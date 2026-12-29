@@ -18,6 +18,7 @@ class Held:
 
 
 func run() -> void:
+	late_kit_house()
 	late_parts()
 	late_house()
 	check_wall_faces()
@@ -34,7 +35,45 @@ func run() -> void:
 	unknown()
 	bays_round_ways()
 	hung_signs()
+	shared_shapes()
 	end_test()
+
+
+func shared_shapes() -> void:
+	var files: Array[String] = ["window"]
+	for spec: Dictionary in TypedRead.dict(HouseKitParts.table(), "pieces").values():
+		if spec.has("hides") or spec.has("far"):
+			for file: String in TypedRead.arr(spec, "files"):
+				files.append(file)
+	var hides := {"back": ["stud"], "ends": ["stud"]}
+	for file: String in files:
+		for shape: Dictionary in HouseKitParts.shapes(file):
+			var keys := shape.keys()
+			var bared := HouseKitParts.bare(shape, hides, "stud")
+			var outward := HouseKitParts.facing_out(shape)
+			check(shape.keys() == keys and shape.is_read_only(), "%s: a shape handed out is never changed: %s, then %s" % [file, keys, shape.keys()])
+			for field: String in ["index", "bold", "core"]:
+				check(bared[field] == HouseKitParts.in_sight(shape, field, true, true), "%s: the bared %s holds the faces in sight" % [file, field])
+			var fresh := shape.duplicate()
+			fresh.erase("outward")
+			check(outward == HouseKitParts.facing_out(fresh), file + ": the faces looking out are the shape's own")
+	HouseKitParts.file_mesh("beam-a").remove_meta(HouseKitParts.SHAPES)
+	var got: Array[Array] = []
+	var lock := Mutex.new()
+	var tasks: Array[int] = []
+	for i: int in 8:
+		tasks.append(Workers.start(func() -> void:
+			var rows := HouseKitParts.shapes("beam-a")
+			lock.lock()
+			got.append(rows)
+			lock.unlock(), null, true, "House parts test"))
+	var own := HouseKitParts.shapes("beam-a")
+	for task: int in tasks:
+		Workers.wait(task)
+		Workers.forget(task)
+	check(not own.is_empty() and got.size() == tasks.size(), "every thread reads the part")
+	for rows: Array in got:
+		check(rows.size() == own.size() and is_same(rows[0], own[0]), "every thread is handed the one kept shape")
 
 
 func check_wall_faces() -> void:
@@ -138,6 +177,75 @@ func named_roof(catalogue: MapCatalogue, model: String) -> MapRoof:
 
 func smial_pieces(roof: MapRoof) -> Array:
 	return roof.labels.filter(func(label: String) -> bool: return label == "Turf" or label in MapRoof.FRONT_PARTS)
+
+
+func late_kit_house() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.layout = MapLayout.new(catalogue)
+	catalogue.layout.take_grounds({"7": {}})
+	var plan := "res://data/house_kit/hobbit/stone-cottage.json"
+	var spaces: Array[String] = ["space:house-110144", "space:old-watchtower"]
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := Held.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var early: Array[Node3D] = []
+	for space: String in spaces:
+		var icon := PortalIcon.new()
+		check(HouseKitCrown.build_portal(icon, space), "A kit house whose parts are still being read is not one without a kit house: " + space)
+		check(not ModelMeshes.under(icon).is_empty(), "It says which files it waits for: " + space)
+		early.append(icon)
+	var bare := named_roof(catalogue, plan)
+	check(ModelMeshes.under(bare).size() > 1, "A house drawn from a plan waits for its walls and roof, not for its door alone")
+	early.append(bare)
+	reader.done = true
+	var built: Array[Node3D] = []
+	for space: String in spaces:
+		built.append(renewed_until_whole(kit_front.bind(space)))
+	built.append(renewed_until_whole(named_roof.bind(catalogue, plan)))
+	for node: Node3D in early:
+		node.free()
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	for i: int in built.size():
+		var name_of: String = spaces[i] if i < spaces.size() else plan
+		check(built[i] != null, "Renewed as its files arrive, the house ends with nothing to wait for: " + name_of)
+		if built[i] == null:
+			continue
+		var at_once: Node3D = kit_front(spaces[i]) if i < spaces.size() else named_roof(catalogue, plan)
+		check(MapProps.extent_of(built[i]).is_equal_approx(MapProps.extent_of(at_once)) and drawn_pieces(built[i]) == drawn_pieces(at_once),
+			"And it is the house built with every part in from the start: " + name_of)
+		at_once.free()
+		built[i].free()
+
+
+func kit_front(space: String) -> PortalIcon:
+	var icon := PortalIcon.new()
+	HouseKitCrown.build_portal(icon, space)
+	return icon
+
+
+func drawn_pieces(node: Node3D) -> int:
+	return node.find_children("*", "GeometryInstance3D", true, false).size()
+
+
+func renewed_until_whole(build: Callable) -> Node3D:
+	for turn: int in 8:
+		var node: Node3D = build.call()
+		var waits := ModelMeshes.under(node)
+		if waits.is_empty():
+			return node
+		node.free()
+		var arrived: Array[bool] = []
+		KitLoad.when_in(waits, func() -> void: arrived.append(true))
+		for i: int in 10000:
+			if not arrived.is_empty():
+				break
+			KitLoad.poll()
+		if arrived.is_empty():
+			return null
+	return null
 
 
 func late_house() -> void:

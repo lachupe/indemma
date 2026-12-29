@@ -42,8 +42,10 @@ static func scene(shape: String) -> PackedScene:
 	return packed
 
 static func paint(body: Node, tint: Color) -> void:
-	for node: Node in body.find_children("*", "GeometryInstance3D", true, false):
-		(node as GeometryInstance3D).set_instance_shader_parameter(TINT, tint)
+	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		var own: Material = drawn.material_override if drawn.material_override != null else drawn.mesh.surface_get_material(0)
+		drawn.material_override = Palette.with_values(own as ShaderMaterial, {TINT: tint})
 
 static func _make(shape: String) -> Mesh:
 	var rng := RandomNumberGenerator.new()
