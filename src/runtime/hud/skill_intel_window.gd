@@ -70,8 +70,8 @@ var scout_view := RichTextLabel.new()
 var scout_buttons: Dictionary[String, Button] = {}
 
 var people_pages: Dictionary[String, PeoplePage] = {
-	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
-	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where", "List the players in your zone or group"),
+	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who"),
+	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where"),
 }
 
 var text_pages: Dictionary[String, VBoxContainer] = {}

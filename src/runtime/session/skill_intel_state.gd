@@ -53,6 +53,7 @@ var dismissed: bool = false
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
 var _asked_at: float = 0.0
+var _last_asked: Dictionary[String, float] = {}
 var _mode: String = "":
 	set(value):
 		var was: String = _mode
@@ -105,6 +106,7 @@ func _still_asked(asked: String) -> bool:
 func forget() -> void:
 	dismissed = false
 	_asked_at = 0.0
+	_last_asked.clear()
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -153,6 +155,9 @@ func _drop_unanswered() -> void:
 		_whois_asked.clear()
 		_mode = ""
 
+func since_asked(tab: String) -> float:
+	return float(wait_clock.call()) - _last_asked[tab] if _last_asked.has(tab) else INF
+
 func asking(tab: String) -> bool:
 	return queued_tab == tab or (awaiting_reply() and _asked_tab == tab)
 
@@ -172,6 +177,7 @@ func note_command(raw_command: String, from_dialog: bool = false) -> void:
 	_buf.clear()
 	_asked_at = float(wait_clock.call())
 	_asked_tab = hit.tab
+	_last_asked[hit.tab] = _asked_at
 	if hit.mode != "whois":
 		_whois_asked.clear()
 	match hit.mode:

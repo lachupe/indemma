@@ -9,37 +9,26 @@ const WHOIS_HEIGHT: float = 84.0
 const WHOIS_WIDTH: float = 180.0
 const SIDE_BY_SIDE: float = 460.0
 const ASKING: String = "Asking MUME…"
+const UNASKED: String = "Not listed yet"
 
 var source: String = ""
-var unasked: String = ""
 var own_name: Callable = Callable()
-var ask_button := Button.new()
-var _told: String = ""
+var _told: String = UNASKED
+var _drawn: String = ""
 var note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var rows := VBoxContainer.new()
 var body := BoxContainer.new()
 var whois_view := RichTextLabel.new()
 
-func _init(command: String, words: String, hint: String) -> void:
+func _init(command: String, words: String) -> void:
 	source = command
 	name = words + "Page"
 	visible = false
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	add_child(head)
-	HudStyle.window_button(ask_button, "Refresh", &"primary")
-	ask_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ask_button.tooltip_text = hint
-	ask_button.pressed.connect(func() -> void: command_requested.emit(source))
-	head.add_child(ask_button)
-	unasked = "Press Refresh: " + hint.to_lower()
-	_told = unasked
 	note.text = _told
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	head.add_child(note)
+	add_child(note)
 	body.name = "Body"
 	body.vertical = true
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -68,20 +57,26 @@ func _init(command: String, words: String, hint: String) -> void:
 	body.add_child(whois_view)
 
 func show_people(list: PlayerList) -> void:
+	_told = UNASKED if list == null else list.note
+	note.text = _told
+	var own: String = str(own_name.call()).to_lower() if own_name.is_valid() else ""
+	var drawn: String = ""
+	if list != null:
+		for person: PlayerList.Person in list.people:
+			drawn += "|".join([person.name, person.mark, person.about, person.state, str(person.name.to_lower() == own)]) + "\n"
+	if drawn == _drawn:
+		return
+	_drawn = drawn
 	for child: Node in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
-	_told = unasked if list == null else list.note
-	note.text = _told
 	if list == null:
 		return
-	var own: String = str(own_name.call()).to_lower() if own_name.is_valid() else ""
 	for person: PlayerList.Person in list.people:
 		rows.add_child(_row(person, person.name.to_lower() == own))
 
 func set_asking(on: bool) -> void:
-	HudStyle.pending(ask_button, on)
-	note.text = ASKING if on else _told
+	note.text = ASKING if on and rows.get_child_count() == 0 else _told
 
 func show_whois(lines: PackedStringArray, card: WhoisCard) -> void:
 	whois_view.visible = card != null or not lines.is_empty()
@@ -134,7 +129,8 @@ func _row(person: PlayerList.Person, own: bool) -> HBoxContainer:
 static func _row_button(words: String, tip: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.name = words
-	HudStyle.exit_pill(button, words)
+	HudStyle.bare_button(button, words, HudStyle.TINY_SIZE)
+	HudStyle.tint(button, &"title")
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.tooltip_text = tip
 	button.pressed.connect(action)
