@@ -70,8 +70,8 @@ grep -v '^  ' "$out/posts.txt" | head -n 14
 rm -rf "$out/in" "$out/count/frames" "$out/count/world"
 say "pictures"
 MUME_WORLD_FINE="$out/world" timeout 900 tools/batch_captures.sh "$out/pics" fp --views=none '#hour 13' '#doors shut' \
-  '#view farm-eyes:588209:eyes:270' '#view farm-orbit:588209:orbit:45:50:30' \
-  '#view grass-115023:115023:eyes:0' '#view grass-4748:4748:eyes:0' > "$out/pics.log" 2>&1
+  '#view chute-trial:34378:eyes:270' '#view top-trial:34341:eyes:90' \
+  '#view in-101639:101639:eyes:0' '#view in-106417:106417:eyes:270' '#view in-2227:2227:eyes:0' > "$out/pics.log" 2>&1
 say "pictures exit $?"; ls "$out/pics"
 if [[ -f "$out/plots.names" ]]; then
   say "rooms of the built designs"
