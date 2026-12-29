@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: after the bake: 16357 falls north and south; 110496 e, 112845 s, 114089 e fall; 101673 n and w rise; 117822 n no drop
 - source: storage/bugfixing-ten-1227/review-2150.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Note 2026-12-29
+
+nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 111495:south to 6.5/2.1; the side-reading half landed. Needs a new cure for the land half.
