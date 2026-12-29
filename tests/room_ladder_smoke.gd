@@ -28,6 +28,8 @@ func run() -> void:
 	check_side_rebuild(window)
 	check_build_now(window)
 	check_ahead_apart(window)
+	check_lay_order(window, Vector2i(6, -6), false)
+	check_lay_order(window, Vector2i(0, 6), true)
 	await check_slow_frames(window)
 	set_word("")
 	window.queue_free()
@@ -53,6 +55,45 @@ func check_ahead_apart(window: MapWindow) -> void:
 	check(window.filled(), "and does not hold back that the place is built")
 	check(not window.ladder_waiting() and not window.scene_waiting(), "nor does it take the window's turn or slow the frames")
 	window.ladder.drop_all()
+
+func check_lay_order(window: MapWindow, spot: Vector2i, behind: bool) -> void:
+	window.settle_now()
+	window.resting_pool.flush_resting()
+	var body: String = at(spot)
+	var before: Dictionary[String, bool] = {}
+	for id: String in window.views:
+		before[id] = true
+	var said: String = "in the background's turn" if behind else "in the step"
+	window.refresh(body)
+	while window.ladder._build_piece(false):
+		pass
+	var limit: int = Time.get_ticks_msec() + 30000
+	while window.plans.ready.size() < window.plans.waiting.size() and Time.get_ticks_msec() < limit:
+		OS.delay_msec(1)
+		window.plans.poll()
+	check(window.plans.ready.size() > 1 and laid_rung(window, body) < RoomRung.SHELL,
+		"every queued room's plan has come in and none is laid yet (%s): %d" % [said, window.plans.ready.size()])
+	var early: Array[String] = []
+	for turn: int in range(4000):
+		if laid_rung(window, body) == RoomRung.PROPS:
+			break
+		if behind:
+			window.ladder.step_background(Time.get_ticks_usec() + 1000)
+		else:
+			window.ladder.step(Time.get_ticks_usec() + 1000)
+		if laid_rung(window, body) < RoomRung.PROPS:
+			for id: String in window.desired:
+				if id != body and not before.has(id) and laid_rung(window, id) >= RoomRung.SHELL and not id in early:
+					early.append(id)
+	check_eq(laid_rung(window, body), RoomRung.PROPS, "the body's room is built through its rungs (%s)" % said)
+	check(early.is_empty(), "nearest first (ADR 0476): no farther room's plan is laid while the body's room has its props to go (%s): %s" % [said, early.slice(0, 6)])
+	window.ladder.settle()
+
+func laid_rung(window: MapWindow, id: String) -> int:
+	var view: MapRoomView = window.views.get(id)
+	if view == null:
+		view = window.resting_pool.resting.get(id)
+	return view.rung if view != null else RoomRung.NONE
 
 func room_to_build_ahead(window: MapWindow) -> String:
 	for id: String in cells.values():
