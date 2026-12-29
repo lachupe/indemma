@@ -13,13 +13,13 @@ verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e6980df74617", "verdict": "hold", "check": ["door_leaf_kits_smoke"], "remaining": "shots of 123232 north at bias 0.1 and 0.3 with FIX.1987 and without LEAF_LOD_BIAS", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
 stage: "in-progress"
 branch: "fix/1964-msaa-choice-1229"
 worktree: "mume3d-h1964"
 stage_note: "29 Dec: MSAA as one more choice of the Anti-aliasing row"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h1964", "branch": "fix/1964-msaa-choice-1229", "started": "2026-12-29T14:10:20Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "cbc94e9bf552", "verdict": "land", "check": ["graphics_settings_smoke"], "remaining": "gate; a picture of water under MSAA; two small MSAA faults noted: grey single-pixel specks at the hedge of 123232, a thin light line under the storey beams at 117089", "source": "storage/tmp/hardening/review-1964.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "edge_trial order; the note on stutter; cost measured; the HOLD of 2026-12-27 judged another attempt (e6980df746), not in this branch", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.1964 — door flickers
@@ -182,3 +182,16 @@ The user, 2026-12-29, asked whether to add an edge-smoothing option (MSAA, off b
 ## Note 2026-12-29
 
 Frame cost, 2026-12-29, RTX 3060 Ti, 1920x1080, Forward+, tip cbc94e9bf5, SMAA against MSAA 4x, graphics card time per frame: 123232 3.98 -> 4.27 ms, 117089 5.01 -> 5.45 ms, 118141 10.2 -> 11.4 ms, so 7 to 12 % more. One full pair; the repeated SMAA run agreed within 0.03 ms in the first two rooms, then the second round was cut off before 118141 and before its MSAA run. Not measured on a weaker card. Results: storage/tmp/hardening/1964cost.
+
+## Independent review 2026-12-29 · cbc94e9bf552 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: cbc94e9bf552
+- verdict: land
+- check: graphics_settings_smoke
+- remaining: gate; a picture of water under MSAA; two small MSAA faults noted: grey single-pixel specks at the hedge of 123232, a thin light line under the storey beams at 117089
+- source: storage/tmp/hardening/review-1964.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- answers: edge_trial order; the note on stutter; cost measured; the HOLD of 2026-12-27 judged another attempt (e6980df746), not in this branch
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
