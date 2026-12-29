@@ -68,3 +68,7 @@ Merged 53af619a02 and house-kit-bake-1228e in c4252dcf98. Both stair smoke suite
 ## Note 2026-12-28
 
 Final handoff 9b82fa0c6d5f at 23:42 replaces a48cae2afb18. Tip 29522c7dcd includes 114d9c226d and acb377a72b, clean merge with 748e698f84. Gate passed 525 s, test_havens_small_landmarks awaits bake.
+
+## Note 2026-12-29
+
+nb10 00cbffb4b0 landed street fixes and props. Baked audit found all 36 legacy pieces inside 17870 alone. Follow-up ec62abf7ca, 2 reviews, no drift and gate passed in 411s, handed to coordinator. After next bake verify side_pieces.bin has zero legacy paths and inspect vault/foyer/observatory.
