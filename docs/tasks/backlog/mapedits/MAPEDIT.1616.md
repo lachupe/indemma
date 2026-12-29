@@ -135,3 +135,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1616.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Picture check 2026-12-29
+
+Not seen on main 7faf72b0cd nor on mapedit/last-1229 (pictures v113524, e113524, e113524e of 2026-12-29): floor, walls and roof of the cave are drawn, from above, from the request's direction and from inside. The request's picture has no floor. Cause of that picture not known; to be looked at again in the released build.
