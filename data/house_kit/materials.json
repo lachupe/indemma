@@ -96,7 +96,6 @@
   "pieces": {
     "old_stone": {"base": {"material": "ashlar", "colour": "d6cfc2"}},
     "fornost_ashlar": {"base": {"material": "ashlar", "colour": "dbd8ce"}, "outer": {"material": "wrought_iron"}},
-    "rivendell_stone": {"base": {"material": "white_stone", "colour": "ede2c9"}, "frame": {"material": "white_stone", "colour": "f4ecd8"}},
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
     "town_paint": {"base": {"material": "white_plaster", "colour": "ffffff"}, "outer": {"material": "plank"}, "frame": {"material": "timber"}},
     "town_rock": {"base": {"material": "smooth_rock"}},
