@@ -32,7 +32,7 @@ class FakeApp extends Node:
 		announced.append(mode)
 
 const CHEST: String = "A wooden chest stands in the corner."
-const CORPSE: String = "The corpse of a giant rat is lying here."
+const STATUE: String = "The statue of a giant rat stands here."
 const TORCH: String = "A large torch lies here among the dust."
 
 var failed: bool = false
@@ -105,6 +105,7 @@ func run() -> void:
 	capture_checks()
 	aside_checks()
 	collision_checks()
+	private_words_checks()
 	typed_checks()
 	file_checks()
 	mistaken_checks()
@@ -130,13 +131,13 @@ func room_checks() -> void:
 	chars.apply_set([{"id": 1, "name": "a giant rat", "type": "npc"}, {"id": 2, "name": "*Gandalf*", "type": "neutral"}])
 	package("Room.Info", {"id": 100, "exits": {"n": {"id": 101}, "e": {"id": 102, "name": "gate", "flags": ["door", "closed"]}}})
 	package("MMapper.Room.Contents", {"serverId": 100, "seen": true, "entered": true, "objects": [object(0, CHEST, "chest"),
-		object(1, CORPSE), object(2, TORCH), object(3, CHEST, "chest")]})
+		object(1, STATUE), object(2, TORCH), object(3, CHEST, "chest")]})
 	package("MMapper.Char.Equipment", {"owner": "you", "items": [{"slot": "wielded", "label": "wielded",
 		"name": "an engraved broadsword", "count": 1, "condition": null, "flags": [], "text": "<wielded> an engraved broadsword"}]})
 	package("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [{"name": "a sturdy chain mail hauberk",
 		"count": 1, "condition": null, "flags": [], "text": "a sturdy chain mail hauberk"}]})
 	collector.rebuild()
-	var wanted: PackedStringArray = ["examine rat", "look north", "look east", "examine chest", "examine corpse", "examine torch"]
+	var wanted: PackedStringArray = ["examine rat", "look north", "look east", "examine chest", "examine statue", "examine torch"]
 	check(collector.commands() == wanted, "Creatures, then exits, then objects, each once, the player never, the carried things not yet: %s" % str(collector.commands()))
 	check(collector.status_text() == "collecting: 6 waiting", "The status line counts them: " + collector.status_text())
 	# A hidden exit the player found is never looked along by the collector (MUME's rules, docs/current/session-and-protocol.md, "Place actions and doors").
@@ -163,8 +164,8 @@ func room_checks() -> void:
 	check(app.sent.back() == "examine chest", "then the first object")
 	answer("A sturdy chest of dark oak, bound in iron.")
 	tick()
-	check(app.sent.back() == "examine corpse", "then the corpse, by its head noun")
-	answer("The corpse of a rat, already stiff.")
+	check(app.sent.back() == "examine statue", "then the statue, by its head noun")
+	answer("A rat of white stone, its nose worn.")
 	tick()
 	check(app.sent.back() == "examine torch", "then the torch")
 	answer("You do not see that here.")
@@ -424,20 +425,49 @@ func mistaken_checks() -> void:
 		check(left.get("mume:4242926", {}) == kept and left.has("mume:7"), "without them, everything else kept: %s" % str(left))
 		store.free()
 
+func private_words_checks() -> void:
+	package("Room.Info", {"id": 510, "exits": {}})
+	chars.apply_set([])
+	package("MMapper.Room.Contents", {"serverId": 510, "objects": [object(0, "The corpse of Somebody is lying here."),
+		object(1, "Somebody the Man is standing here (linkless).")]})
+	collector.rebuild()
+	check(collector.commands().is_empty(), "nobody's corpse and no linkless player is examined: %s" % str(collector.commands()))
+	var store := ItemDatabase.new()
+	store.persist = false
+	store.record_object("The corpse of Somebody is lying here.", "mume:1", "corpse", "examine corpse", "A pale face.")
+	store.record_object("A large board is mounted here.", "mume:1", "board", "examine board",
+		"General board - 2 messages (out of 38)\n20097#: News (Somebody)\n- 21842#: More (Another)")
+	store.record_object("A guard is here.", "mume:1", "guard", "examine guard", "A tall man.\nThe guard is in an excellent condition.")
+	for state: String in ["An elf has a few scratches.", "An elf has some big nasty scratches.", "An elf looks pretty hurt.", "An elf is in very bad shape.", "An elf is using:"]:
+		store.record_object("An elf stands here.", "mume:1", "elf", "examine elf", "Fair and tall.\n%s\n<wielded> a longsword" % state)
+	store.record_object("Somebody is here.", "mume:1", "me", "examine me", "OB: 20%, DB: 26%, PB: 22%, Armour: 19%.")
+	store.record_item("a leather pouch", "", "pouch", "examine pouch", "In a leather pouch (carried):\na ring")
+	check(store.entries.is_empty(), "corpses, boards, the living, a score and mere contents are not kept: %s" % str(store.entries.keys()))
+	store.record_object("A wooden chest stands here.", "mume:1", "chest", "examine chest", "A chest of oak.\nIn a wooden chest (here):\na golden ring")
+	check_eq(str(store.entries["line:a wooden chest stands here"]["description"]), "A chest of oak.", "of a chest its looks are kept, not what lies in it")
+	store.record_item("a green cloak", "about body", "cloak", "examine cloak", "It is in good shape, sewn with care.")
+	store.record_item("a long blade", "", "blade", "examine blade", "The blade is in good condition and has some fine scratches near the hilt.")
+	check(store.known("green cloak") and store.known("long blade"), "an item's own words are kept")
+	store.free()
+	var older: Dictionary = {"line:somebody is here (linkless)": {"description": "Tall."}, "line:a chest is here": {"description": "Oak.\nIn a chest (here):\na ring"},
+		"line:a well is here": {"description": "Deep."}}
+	check(JsonStore.drop_mistaken("items", older) == 2 and older.keys() == ["line:a chest is here", "line:a well is here"]
+		and older["line:a chest is here"]["description"] == "Oak.", "what an older client kept is cleaned: %s" % str(older))
+
 ## A word guessed from an object's line that a creature answers to is not used.
 func collision_checks() -> void:
 	db.record_examined("giant rat", "examine rat", "rat", "A big grey rat, its whiskers twitching.")
 	chars.apply_set([{"id": 20, "name": "a giant rat", "type": "npc"}])
 	package("Room.Info", {"id": 500, "exits": {}})
-	package("MMapper.Room.Contents", {"serverId": 500, "objects": [object(0, "The corpse of a rotting rat lies here.")]})
+	package("MMapper.Room.Contents", {"serverId": 500, "objects": [object(0, "The statue of a rotting rat lies here.")]})
 	var words: PackedStringArray = collector.object_words(collector.objects[0])
-	check(words[0] == "corpse", "The corpse is named by its head noun first: %s" % str(words))
+	check(words[0] == "statue", "The statue is named by its head noun first: %s" % str(words))
 	collector.rebuild()
-	check(collector.commands() == PackedStringArray(["examine corpse"]), "and never by the rat: %s" % str(collector.commands()))
-	answer_next("examine corpse", "A rat, rotting.")
+	check(collector.commands() == PackedStringArray(["examine statue"]), "and never by the rat: %s" % str(collector.commands()))
+	answer_next("examine statue", "A rat, carved.")
 	check(str(db.entry("giant rat").get("description", "")) == "A big grey rat, its whiskers twitching.", "The creature's description is untouched")
-	check(str(collector.items.entries.get(ItemDatabase.object_key("The corpse of a rotting rat lies here."), {}).get("description", "")) == "A rat, rotting.",
-		"and the corpse's is filed as the corpse's")
+	check(str(collector.items.entries.get(ItemDatabase.object_key("The statue of a rotting rat lies here."), {}).get("description", "")) == "A rat, carved.",
+		"and the statue's is filed as the statue's")
 	check(Collector.subject_of("[ 2] There are two small (glowing) stones here.") == "two small stones", "A line's naming part: %s" % Collector.subject_of("[ 2] There are two small (glowing) stones here."))
 	# Every word used up: given up for the session.
 	package("Room.Info", {"id": 501, "exits": {}})

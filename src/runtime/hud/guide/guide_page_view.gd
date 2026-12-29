@@ -6,7 +6,7 @@ signal back_pressed
 signal close_pressed
 signal dot_pressed(index: int)
 signal choice_pressed(group: int, index: int)
-signal answered(join: bool)
+signal answered(shares: Dictionary[String, bool])
 
 const FULL := Vector2(1920.0, 1080.0)
 const COMPACT := Vector2(720.0, 1080.0)
@@ -97,8 +97,10 @@ var where_line: Label = HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var back_button := Button.new()
 var next_button := Button.new()
 var close_button := Button.new()
-var not_now_button := Button.new()
-var join_button := Button.new()
+var nothing_button := Button.new()
+var everything_button := Button.new()
+var chosen_button := Button.new()
+var ticks: Dictionary[String, CheckBox] = {}
 var dots := Dots.new()
 var settings: Array[GuideSetting] = []
 var previews := HBoxContainer.new()
@@ -154,12 +156,15 @@ func _init() -> void:
 	close_button.pressed.connect(func() -> void: close_pressed.emit())
 	HudStyle.window_button(back_button, "‹ Back", &"", func() -> void: back_pressed.emit())
 	HudStyle.window_button(next_button, "Next ›", &"primary", func() -> void: next_pressed.emit())
-	HudStyle.window_button(not_now_button, "Not now", &"", func() -> void: answered.emit(false))
-	HudStyle.window_button(join_button, "Join", &"", func() -> void: answered.emit(true))
-	var widest: float = maxf(not_now_button.get_combined_minimum_size().x, join_button.get_combined_minimum_size().x)
-	for button: Button in [not_now_button, join_button]:
+	HudStyle.window_button(nothing_button, DataProgramDialog.NOTHING, &"", func() -> void: answered.emit(DataProgramDialog.all_of(false)))
+	HudStyle.window_button(everything_button, DataProgramDialog.EVERYTHING, &"", func() -> void: answered.emit(DataProgramDialog.all_of(true)))
+	HudStyle.window_button(chosen_button, DataProgramDialog.CHOSEN, &"", func() -> void: answered.emit(ticked()))
+	var widest: float = 0.0
+	for button: Button in answer_buttons():
+		widest = maxf(widest, button.get_combined_minimum_size().x)
+	for button: Button in answer_buttons():
 		button.custom_minimum_size.x = widest
-	for button: Button in [close_button, back_button, not_now_button, join_button, next_button]:
+	for button: Button in [close_button, back_button, nothing_button, everything_button, chosen_button, next_button]:
 		row.add_child(button)
 	dots.picked.connect(func(index: int) -> void: dot_pressed.emit(index))
 	content.add_child(dots)
@@ -188,8 +193,8 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 	back_button.visible = bool(model.get("back", false)) and not _question
 	next_button.visible = bool(model.get("next", false)) and not _question
 	next_button.text = str(model.get("next_words", "Next ›"))
-	not_now_button.visible = _question
-	join_button.visible = _question
+	for button: Button in answer_buttons():
+		button.visible = _question
 	row.visible = _question or close_button.visible or back_button.visible or next_button.visible or setting_box.get_child_count() > 0
 	dots.marks.assign(model.get("dots", []))
 	dots.clickable = bool(model.get("dots_click", false))
@@ -204,6 +209,17 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 		_fade.tween_property(content, "modulate:a", 1.0, FADE_SECONDS)
 	else:
 		content.modulate.a = 1.0
+
+
+func answer_buttons() -> Array[Button]:
+	return [nothing_button, everything_button, chosen_button]
+
+
+func ticked() -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for part: String in ticks:
+		out[part] = ticks[part].button_pressed
+	return out
 
 
 func refresh_setting() -> void:
@@ -251,9 +267,16 @@ func _fill_words(parts: Variant) -> void:
 	for old: Node in words.get_children():
 		old.queue_free()
 		words.remove_child(old)
+	ticks.clear()
 	for part: Variant in parts:
 		var pair: Array = part
-		if not str(pair[0]).is_empty():
+		if pair.size() > 2:
+			var tick := CheckBox.new()
+			tick.text = str(pair[0])
+			tick.focus_mode = Control.FOCUS_NONE
+			words.add_child(tick)
+			ticks[str(pair[2])] = tick
+		elif not str(pair[0]).is_empty():
 			var heading := Label.new()
 			heading.text = str(pair[0]).to_upper()
 			heading.add_theme_color_override("font_color", LogoScreen.ACCENT)
@@ -426,10 +449,12 @@ func _layout_question(area: Rect2, place: Callable, k: float) -> void:
 	var left: float = area.position.x + pic_w + 48.0
 	var words_w: float = area.position.x + area.size.x - left
 	words.add_theme_constant_override("separation", roundi(8.0 * k))
-	for label: Node in words.get_children():
-		var size_now: float = WORDS_HEADING if (label as Label).has_meta(&"heading") else WORDS_SIZE
-		(label as Label).add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
-		(label as Label).custom_minimum_size.x = roundf((words_w - 16.0) * k)
+	for said: Node in words.get_children():
+		var control: Control = said
+		var size_now: float = WORDS_HEADING if control.has_meta(&"heading") else WORDS_SIZE
+		control.add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
+		if control is Label:
+			control.custom_minimum_size.x = roundf((words_w - 16.0) * k)
 	place.call(words_scroll, Rect2(left, area.position.y, words_w, area.size.y))
 	words_scroll.visible = words.get_child_count() > 0
 

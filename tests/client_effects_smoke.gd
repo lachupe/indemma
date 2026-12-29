@@ -371,6 +371,12 @@ func thing_rows() -> Dictionary[String, Array]:
 			"sends": ["label orc quernbil"], "holds": func() -> bool: return app.combat.targets.label_waiting()},
 			{"line": "#label unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
+		"label": [{"line": "#label orc", "before": func() -> void: app.combat.targets.label_words = PackedStringArray(["qix"]), "sends": ["label orc qix"],
+			"holds": func() -> bool:
+				var asked: bool = app.combat.targets.label_pending.get("id", -1) == ORC and app.combat.targets.label_waiting()
+				app.combat.targets.label_pending = {}
+				return asked},
+			{"line": "#label unicorn", "bad": true}],
 		"rescue": [{"line": "#rescue sam", "sends": ["rescue sam"]}],
 		"pk": [{"line": "#pk on", "holds": func() -> bool: return app.session_controller.readers.pk_switch.active()},
 			{"line": "#pk status", "holds": func() -> bool: return said.size() == 1 and said[0].contains("PK mode on")},
@@ -414,7 +420,9 @@ func tool_rows() -> Dictionary[String, Array]:
 	}
 
 func consent(given: bool) -> void:
-	(app.find_children("*", "FindsShare", true, false)[0] as FindsShare).consent_changed.emit(given)
+	var share: FindsShare = app.find_children("*", "FindsShare", true, false)[0]
+	share.shares = DataProgramDialog.all_of(given)
+	share.consent_changed.emit()
 
 func capture_of() -> LiveCapture:
 	return app.find_children("*", "LiveCapture", true, false)[0]

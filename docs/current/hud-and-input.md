@@ -182,7 +182,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | Path | Shown by |
 |---|---|
 | `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Client Settings…, Keymap…, Guide…, Log off…, Exit Indemma |
-| `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves program membership unchanged. |
+| `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves the sharing choices unchanged. |
 | `Settings/<tab>` | `SettingsWindow` categories in five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data); then, below a line and last, Developer |
 | `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (Props in this room…), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | Opens the full dialog directly, sharing values with the command gear popup. |
@@ -630,8 +630,8 @@ a page with its own lines too shows the picture left and the lines right in the 
   holds it until `walk_ended`); Next, Enter and the right arrow go on, Back and the left arrow go back. A page's settings
   (`settings`, a list) are the game's own: each it names registry entries (`choices`: a submenu's radio entries; `check`: one tick shown as two
   words; `tick`: one tick), shows what is chosen and writes through `MenuRegistry.run()`, at once. The data question
-  page shows `DataProgramDialog`'s words with Not now and Join, the same size and role, neither focused; Enter, the
-  arrows, Next and Back do nothing there; the answer goes through `FindsShare.answer_offer()` and is asked once per
+  page shows `DataProgramDialog`'s words and three ticks, with Share nothing, Share everything and Share what I ticked, the same size and role, none focused; Enter, the
+  arrows, Next and Back do nothing there; the answer goes through `FindsShare.set_shares()` and is asked once per
   install (an answered install's walk leaves it out). The page reached is kept (Settings section `guide`), so an
   interrupted walk resumes there. No guide opens in a start that restarts for its renderer (`MapExplorer.restarting`),
   nor in a test or tool run.

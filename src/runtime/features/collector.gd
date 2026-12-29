@@ -38,7 +38,7 @@ extends Node
 # - one look at a time, and only once MUME has answered everything sent before it;
 # - a few seconds between looks;
 # - never while a player of the other side stands in the room (enemy_near());
-# - only while the player agreed to the data collection program (`allowed`, FEAT.865);
+# - only while the player shares what play discovers (`allowed`, FEAT.865);
 # - each target at most once a session, answered or not; a look MUME did not see ("You do not see
 #   that here.") is not filed, and the object's next word is tried, up to NOUNS_PER_LINE; a look in
 #   the dark is not counted, and is asked again on a later visit;
@@ -105,7 +105,7 @@ var player_quiet_ms: int = 2000
 var mode: String = CAREFUL
 ## The mode a click on Disabled brings back: never DISABLED.
 var last_mode: String = CAREFUL
-## Whether the player agreed to the data collection program (FindsShare.consent_changed): without it no look goes out.
+## Whether the player shares what play discovers (FindsShare.consent_changed): without it no look goes out.
 var allowed: bool = true
 ## Opens the program's page; what a click does while `allowed` is false.
 var ask_consent: Callable = Callable()
@@ -646,7 +646,7 @@ func object_targets() -> Array[Dictionary]:
 	for object: Dictionary in objects:
 		var key: String = ItemDatabase.object_key(str(object["line"]))
 		var id: String = "object|" + key
-		if key.is_empty() or listed.has(key) or items.known(key) or not wanted(id):
+		if ThingWords.of_somebody(key) or key.is_empty() or listed.has(key) or items.known(key) or not wanted(id):
 			continue
 		listed[key] = true
 		var left: PackedStringArray = words_left(id, object_words(object))
@@ -676,8 +676,8 @@ func words_left(id: String, words: PackedStringArray) -> PackedStringArray:
 	return left
 
 ## The words to try for an object, best first, at most NOUNS_PER_LINE: MMapper's own keyword for a
-## container, the head noun of the part of the line that names the object ("corpse" for "The corpse
-## of a giant rat is lying here."), then that part's other words from the last.
+## container, the head noun of the part of the line that names the object ("statue" for "The statue
+## of a giant rat stands here."), then that part's other words from the last.
 func object_words(object: Dictionary) -> PackedStringArray:
 	var words := PackedStringArray()
 	var keyword: Variant = object.get("keyword")
@@ -1113,6 +1113,6 @@ func command(text: String) -> String:
 func report() -> String:
 	var state: String = "on (%s), %d waiting" % [pill_text(), queue.size()] if active() else "off"
 	if not allowed:
-		state = "off until you join the data collection program (Settings, Profiles & Data)"
+		state = "off until you share what you discover (Settings, Profiles & Data, Data collection program)"
 	return "Collecting is %s: %d looks sent this session; filed %d exits, %d objects, %d items, %d mobs." % [
 		state, sent, filed["exit"], filed["object"], filed["item"], filed["mob"]]

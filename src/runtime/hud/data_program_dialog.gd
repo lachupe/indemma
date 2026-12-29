@@ -3,117 +3,111 @@ extends AcceptDialog
 
 const TITLE: String = "Data collection program"
 const MENU_WORDS: String = "Data collection program…"
-const ASK: String = "Please, participate in our data collection program."
-const ICONS: String = ("The two icons\n" +
-	"Two icons at the top right work only once you join. A click on one opens its menu: on or off, and what it may do.\n" +
-	"  • Capture (the dot) keeps a log of your play on this computer, up to 1 GB: MUME's text, chat and tells included, " +
-	"the commands you send and the game data. It is not sent anywhere. Your password is never written.\n" +
-	"  • Auto-examine (the eye) looks by itself at exits, doors, creatures and things Indemma has no description of. " +
-	"Example: it sends \"examine chest\". It never looks at players, and it waits during fights and while an enemy player is near.")
-const SENT: String = ("What is sent\n" +
-	"  • What you learn as you play: descriptions of creatures, items and exits, with the number of the room and the day, " +
-	"without your character's name, with Indemma's version and the time. Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
-	"  • Rooms you walk through whose name, description, area or terrain differ from our map, or that our map lacks, with " +
-	"the exits you saw there. Example: room 643920 is now called \"A Burnt Yard\".\n" +
-	"  • The avatar of the character you play, with a scrambled form of its name, so that other players who joined " +
-	"see you with it. Who knows or guesses your name can check it. The list holds no time and no " +
-	"place. In return Indemma fetches the whole list, so our server never learns whom you meet.\n" +
-	"  • Requests you write with #createticket: your words, the rooms, your character's name, Indemma's version and your " +
-	"contact if you gave one. Example: \"The bridge should be north of the inn.\"\n" +
-	"  • A picture of your whole screen with a request, only if you allow it. Your chat can be read in it.\n" +
-	"  • With a bug ticket also the game's errors, versions, screen size and scale, and your system: operating system, " +
-	"processor, memory, graphics card and driver. Example: \"Linux, 32 GB, Radeon 780M\". No user or computer name, " +
-	"folder or address of your computer.\n" +
-	"  • A performance report, only when you choose Send report. It asks each time and works without joining.")
-const WHERE: String = ("Where it goes, and who can read it\n" +
-	"  • It goes to the Indemma project's server, which runs at Cloudflare, under a random number for this installation. " +
-	"To stop abuse the server keeps a scrambled form of your internet address for about two days.\n" +
-	"  • The project then keeps it on its own computers, with no time limit.\n" +
-	"  • Accepted requests become public tickets at github.com/lachupe/indemma: your words, the rooms, a short form of the " +
-	"random number and a written description of your picture. The picture itself, your character's name and your contact " +
-	"are not added, but a name you write or show in the picture can appear.\n" +
-	"  • An AI service reads your request and picture to help with the work.\n" +
-	"  • What you learned about creatures, items, exits and rooms is checked and can become part of the game for everyone.")
-const WHEN: String = ("When\n" +
-	"Nothing in this list is sent before you join, except a performance report you confirm yourself. You can leave at any time " +
-	"in Settings › Profiles & Data: both icons stop, what still waits to be sent is deleted, and your avatar is taken off our server. The logs on your computer stay until you delete them. Everything else that was sent stays with the " +
-	"project; ask us with a request to delete it. A public ticket may stay in the history of the project's pages.")
-const PRIVATE: String = ("What stays private\n" +
-	"Without joining, all of this stays on your computer: what you looked at yourself and rooms our map lacks.\n" +
-	"Always only on your computer: the races of players you met and the game's own log.\n" +
-	"Never sent: your password, your log, the players you met, and what you say or hear, unless it shows in a picture you allowed.")
-## The page's parts in reading order, each a heading and its words; the guide shows the same.
-const PARTS: Array[String] = [ICONS, SENT, WHERE, WHEN, PRIVATE]
-const WORDS_HEIGHT: float = 300.0
-const CONTACT_ASK: String = "How can we reach you with questions or feedback about your requests? (optional)"
+const INTRO: String = ("Indemma grows with what its players find. You decide what you share: tick what you like, or nothing. " +
+	"You can change it at any time under Settings, Profiles & Data, Data collection program.")
+const WORLD_WORDS: String = ("Collected while you play: what MUME writes about creatures, objects, exits and the items you carry or wear, and rooms " +
+	"that differ from our map or are missing on it.\n" +
+	"Sent: that text, the item's name and where it is worn, the room's number, the time and Indemma's version. Never your character's name.\n" +
+	"Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
+	"To find more, Indemma also examines new things by itself, but never players, and not during fights. The eye at the top right turns that off.")
+const TICKETS_WORDS: String = ("Sent only when you write one with #createticket: your words, the rooms, your character's name, Indemma's version and a contact, if you give one on the settings page.\n" +
+	"A bug report also carries the game's recent errors and your system, for example \"Linux, 32 GB, Radeon 780M\".\n" +
+	"A picture of your whole screen goes along only if you allow it. Your chat can be read in it.\n" +
+	"An AI service reads the ticket and the picture. Accepted tickets are public at github.com/lachupe/indemma: your words, the rooms, a " +
+	"description of the picture, the first 8 signs of your installation's random number and, in a bug report, the errors and your system. " +
+	"Not public: the picture, your character's name and your contact, unless you write or show them.")
+const LOOK_WORDS: String = ("Sent: the avatar of the character you play and a scrambled form of its name, no place and no time.\n" +
+	"Example: \"dwarf with a red beard\" and \"9f3c07…\" in place of the name.\n" +
+	"Players who share theirs see you with your avatar, and you see them with theirs. Someone who knows or guesses your character's name can check it against the list.")
+const WHERE: String = ("Where it goes\n" +
+	"To the Indemma project's server at Cloudflare, under a random number for this installation. The server keeps a scrambled form of your " +
+	"internet address for about two days, against abuse. The project keeps the rest with no time limit. What you discover can become part of the game for everyone.")
+const STOP: String = ("If you change your mind\n" +
+	"Untick it under Settings, Profiles & Data, Data collection program. What still waits to be sent is deleted, and your avatar is taken off the server. " +
+	"What was already sent stays until you ask us in a ticket to delete it. A public ticket may stay in the history of our pages.")
+const PRIVATE: String = ("What stays on your computer\n" +
+	"Your password, the players you meet and what you say or hear are never sent, unless they show in a picture you allow.\n" +
+	"While you share anything, the dot at the top right can keep a log of your play on this computer, up to 1 GB, chat and tells included. It is never sent.\n" +
+	"A performance report goes only when you choose Send report and confirm it, whatever you ticked.")
+const CHOICES: Array[Array] = [
+	[FindsShare.WORLD, "Share what I discover", WORLD_WORDS],
+	[FindsShare.TICKETS, "Share my tickets and bug reports", TICKETS_WORDS],
+	[FindsShare.LOOK, "Share my avatar with other players", LOOK_WORDS],
+]
+const FACTS: Array[String] = [WHERE, STOP, PRIVATE]
+const NOTHING: String = "Share nothing"
+const EVERYTHING: String = "Share everything"
+const CHOSEN: String = "Share what I ticked"
+const WORDS_HEIGHT: float = 460.0
+const CONTACT_ASK: String = "How can we reach you about your tickets? (optional)"
 const CONTACT_HINT: String = "Discord name, email or MUME character name"
 const CONTACT_PROMISE: String = "Only the Indemma project sees it. It is not published, and you can change or clear it here at any time."
 const CONTACT_LIMIT: int = 80
-const IN: String = "You are in the program. Thank you!"
-## While in: how to opt out (the user, 2026-12-02: "why leave? There should be an option to opt-out from the data
-## capture"): the button says Opt out, and this line says what it does.
-const OPT_OUT_LINE: String = "To opt out of data collection, press Opt out below: both icons stop, what waits to be sent is deleted, and your avatar is taken off our server."
-const OPT_OUT_WORD: String = "Opt out"
-const OUT: String = "You are not in the program."
 
-## Called with true for Join, false for Opt out; Not now and Save and stay in call `answered`.
 var choose: Callable = Callable()
-## Called once the dialog is closed by any button (FindsShare remembers that the banner was shown).
 var answered: Callable = Callable()
 var contact_given: Callable = Callable()
-var words := Label.new()
 var scroll := ScrollContainer.new()
+var ticks: Dictionary[String, CheckBox] = {}
 var contact := LineEdit.new()
+var nothing_button: Button = null
+var everything_button: Button = null
 var _wrapped: Array[Label] = []
-var _joined: bool = false
-var _not_now: Button = null
 
 func _init() -> void:
 	title = TITLE
 	exclusive = false
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(600.0, WORDS_HEIGHT)
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(words)
-	column.add_child(scroll)
-	var ask := Label.new()
-	ask.text = CONTACT_ASK
-	column.add_child(ask)
-	contact.name = "Contact"
-	contact.placeholder_text = CONTACT_HINT
-	contact.max_length = CONTACT_LIMIT
-	column.add_child(contact)
-	var promise := Label.new()
-	promise.text = CONTACT_PROMISE
-	column.add_child(promise)
-	_wrapped = [words, ask, promise]
-	for label: Label in _wrapped:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size.x = 580.0
-	add_child(column)
-	_not_now = add_cancel_button("Not now")
-	confirmed.connect(func() -> void:
-		_give_contact("" if _joined else contact.text)
-		if choose.is_valid():
-			choose.call(not _joined)
-		_closed())
-	canceled.connect(func() -> void:
-		if _joined:
-			_give_contact(contact.text)
-		_closed())
+	scroll.custom_minimum_size = Vector2(580.0, WORDS_HEIGHT)
+	scroll.add_child(column)
+	add_child(scroll)
+	_say(column, INTRO)
+	for choice: Array in CHOICES:
+		var part: String = choice[0]
+		var tick := CheckBox.new()
+		tick.name = part.capitalize()
+		tick.text = choice[1]
+		column.add_child(HudStyle.rule())
+		column.add_child(tick)
+		ticks[part] = tick
+		var words: String = choice[2]
+		_say(column, words)
+		if part == FindsShare.TICKETS:
+			_say(column, CONTACT_ASK)
+			contact.name = "Contact"
+			contact.placeholder_text = CONTACT_HINT
+			contact.max_length = CONTACT_LIMIT
+			column.add_child(contact)
+			_say(column, CONTACT_PROMISE)
+			tick.toggled.connect(func(on: bool) -> void: contact.editable = on)
+	column.add_child(HudStyle.rule())
+	for fact: String in FACTS:
+		column.add_child(HudStyle.text(fact.get_slice("\n", 0), HudStyle.BODY_SIZE, &"accent"))
+		_say(column, fact.substr(fact.find("\n") + 1))
+	ok_button_text = CHOSEN
+	nothing_button = add_button(NOTHING)
+	everything_button = add_button(EVERYTHING)
+	nothing_button.pressed.connect(_choose_all.bind(false))
+	everything_button.pressed.connect(_choose_all.bind(true))
+	confirmed.connect(_give)
+	canceled.connect(_closed)
 
-## Shows the program's words and the button the state calls for: Join while out, Opt out while in.
-func open(joined: bool, known_contact: String = "") -> void:
-	_joined = joined
+static func all_of(on: bool) -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for choice: Array in CHOICES:
+		var part: String = choice[0]
+		out[part] = on
+	return out
+
+func open(shares: Dictionary[String, bool], known_contact: String = "") -> void:
+	for part: String in ticks:
+		ticks[part].button_pressed = shares.get(part, false)
+	contact.editable = ticks[FindsShare.TICKETS].button_pressed
 	contact.text = known_contact
-	words.text = "\n\n".join(PackedStringArray([IN if joined else OUT + " " + ASK] + PARTS))
 	scroll.scroll_vertical = 0
-	if joined:
-		words.text += "\n\n" + OPT_OUT_LINE
-	ok_button_text = OPT_OUT_WORD if joined else "Join"
-	_not_now.text = "Save and stay in" if joined else "Not now"
 	for label: Label in _wrapped:
 		label.reset_size()
 		label.update_minimum_size()
@@ -124,10 +118,33 @@ func close() -> void:
 	hide()
 	_closed()
 
-func _give_contact(text: String) -> void:
+func chosen() -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for part: String in ticks:
+		out[part] = ticks[part].button_pressed
+	return out
+
+func _choose_all(on: bool) -> void:
+	for part: String in ticks:
+		ticks[part].button_pressed = on
+	hide()
+	_give()
+
+func _give() -> void:
 	if contact_given.is_valid():
-		contact_given.call(text.strip_edges())
+		contact_given.call(contact.text.strip_edges() if ticks[FindsShare.TICKETS].button_pressed else "")
+	if choose.is_valid():
+		choose.call(chosen())
+	_closed()
 
 func _closed() -> void:
 	if answered.is_valid():
 		answered.call()
+
+func _say(column: VBoxContainer, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 560.0
+	column.add_child(label)
+	_wrapped.append(label)

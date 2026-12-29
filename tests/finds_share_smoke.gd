@@ -14,6 +14,35 @@ func request(id: String) -> Dictionary:
 	return {"schema_version": 1, "request_id": id, "created_at": "2026-11-07T10:00:00Z", "description": "move this room",
 		"map": {"source": "fixture.xml", "name": "fixture.xml", "sha256": "a".repeat(64)}, "rooms": [], "context": {}}
 
+func only(part: String) -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = DataProgramDialog.all_of(false)
+	out[part] = true
+	return out
+
+func kinds(share: FindsShare) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for path: String in share.outbox():
+		out.append(str(JsonFile.read(path)["kind"]))
+	out.sort()
+	return out
+
+func part_taken_back(share: FindsShare, one: Dictionary) -> void:
+	share.queue_request(one)
+	share.queue_update("mobs", "an orc", {"text": "x"}, "")
+	check(kinds(share) == PackedStringArray(["request", "update"]), "everything shared: a ticket and a find wait")
+	share.shares[FindsShare.WORLD] = false
+	check(share.shared_batch().size() == 1, "only the kinds shared go out")
+	share.set_shares(only(FindsShare.TICKETS))
+	check(kinds(share) == PackedStringArray(["request"]), "finds taken back: the waiting find is deleted, the ticket still goes")
+	share.queue_request(one)
+	share.set_shares(DataProgramDialog.all_of(true))
+	share.queue_update("mobs", "an orc", {"text": "x"}, "")
+	share.set_shares(only(FindsShare.WORLD))
+	check(kinds(share) == PackedStringArray(["update"]) and share.contact.is_empty(), "tickets taken back: the ticket and the contact are deleted, the find still goes")
+	share.set_shares(only(FindsShare.LOOK))
+	check(share.outbox().is_empty() and share.enabled, "the avatar alone: nothing waits, the program is still on")
+	share.set_shares(DataProgramDialog.all_of(true))
+
 func run() -> void:
 	var root: String = OS.get_user_data_dir().path_join("finds_share_smoke_%d" % Time.get_ticks_usec())
 	var share := FindsShare.new()
@@ -26,8 +55,8 @@ func run() -> void:
 	check(share.should_offer() and not share.offer_on_start and FindsShare.scripted(), "a fresh install is offered the program, never in a headless run or under a --script main loop")
 	offer_after_login(root + "-offer")
 	var waiting: Dictionary = share.queue_request(request(first))
-	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("join"),
-		"out of the program a request is held, nothing is queued, and the player is asked to join")
+	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("tick"),
+		"without tickets shared a request is held, nothing is queued, and the player is asked")
 	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
 	check(share.contact.is_empty(), "Not now keeps no contact")
@@ -39,35 +68,43 @@ func run() -> void:
 	check(later.asked and not later.should_offer(), "the banner's answer is kept over a restart")
 	later.free()
 	share.queue_request(request(first))
-	share.dialog.open(share.enabled)
-	check(share.dialog.ok_button_text == "Join" and share.dialog.words.text.contains(DataProgramDialog.ASK), "out: the dialog asks to join")
-	check(share.dialog.words.text.begins_with(DataProgramDialog.OUT) and share.dialog.words.text.find("What is sent") < share.dialog.words.text.find("When\n")
-		and share.dialog.words.text.find("When\n") < share.dialog.words.text.find("What stays private"),
-		"out: the state first, then What is sent, When, What stays private (FEAT.438)")
+	share.open_program()
+	check(share.dialog.chosen() == DataProgramDialog.all_of(false) and not share.dialog.contact.editable, "a new player's three choices start off")
+	share.dialog.ticks[FindsShare.TICKETS].button_pressed = true
+	check(share.dialog.contact.editable, "the contact goes with tickets")
 	share.dialog.contact.text = " frodo@shire.example "
 	share.dialog.confirmed.emit()
-	check(share.enabled and share.held.is_empty() and share.outbox().size() == 1, "Join turns sharing on and sends the held request")
+	check(share.shares == only(FindsShare.TICKETS) and share.held.is_empty() and share.outbox().size() == 1, "tickets alone ticked: only they are shared, and the held request goes")
+	check(not share.queue_update("mobs", "an orc", {"text": "x"}, "") and share.outbox().size() == 1, "and what play discovers is not queued")
 	var reachable: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(share.outbox()[0]))
-	check_eq(str(reachable["payload"]["contact"]), "frodo@shire.example", "the contact given with Join goes with the request that waited for it")
+	check_eq(str(reachable["payload"]["contact"]), "frodo@shire.example", "the contact given goes with the request that waited for it")
 	share.open_program()
 	check_eq(share.dialog.contact.text, "frodo@shire.example", "the form shows the contact it keeps")
 	share.dialog.contact.text = "Frodo"
-	share.dialog.canceled.emit()
+	share.dialog.confirmed.emit()
 	var kept := FindsShare.new()
 	kept.root = root
 	kept.load_config()
-	check(share.enabled and kept.contact == "Frodo", "staying in keeps the changed contact over a restart")
+	check(kept.shares == only(FindsShare.TICKETS) and kept.contact == "Frodo", "the choices and the changed contact are kept over a restart")
 	kept.free()
 	share.open_program()
-	check(share.dialog.ok_button_text == "Opt out" and share.dialog.words.text.begins_with(DataProgramDialog.IN)
-		and share.dialog.words.text.ends_with(DataProgramDialog.OPT_OUT_LINE), "in: the state first, and the dialog offers Opt out and says what it does")
+	check(share.dialog.chosen() == only(FindsShare.TICKETS), "the page shows what is shared now")
 	var consents: Array[bool] = []
-	share.consent_changed.connect(func(given: bool) -> void: consents.append(given))
-	share.dialog.confirmed.emit()
-	check(not share.enabled and share.contact.is_empty(), "Leave turns sharing off and forgets the contact")
-	check(share.outbox().is_empty(), "Leave deletes what waited to be sent: %s" % str(share.outbox()))
-	share.set_joined(true)
-	check(consents == ([false, true] as Array[bool]), "Leave and Join each say so to the capture and the auto-examine: %s" % str(consents))
+	share.consent_changed.connect(func() -> void: consents.append(share.enabled))
+	share.dialog.nothing_button.pressed.emit()
+	check(not share.enabled and share.contact.is_empty(), "Share nothing turns sharing off and forgets the contact")
+	check(share.outbox().is_empty(), "Share nothing deletes what waited to be sent: %s" % str(share.outbox()))
+	share.set_shares(DataProgramDialog.all_of(true))
+	check(consents == ([false, true] as Array[bool]), "each choice says so to the capture and the auto-examine: %s" % str(consents))
+	share.queue_update("items", "line:somebody is here (linkless)", {"description": "Tall."}, "")
+	share.queue_update("items", "line:a well is here", {"description": "Deep."}, "")
+	share.set_shares(DataProgramDialog.all_of(true))
+	var left: PackedStringArray = []
+	for path: String in share.outbox():
+		left.append(FileAccess.get_file_as_string(path))
+	check(left.size() == 1 and left[0].contains("a well is here"), "an older client's record of another player is deleted, not sent: %s" % str(left))
+	share.leave(PackedStringArray(share.outbox()), {})
+	part_taken_back(share, request("3".repeat(32)))
 	var agreed := FileAccess.get_file_as_string(root.path_join("install.cfg"))
 	var older := FindsShare.new()
 	older.root = root + "-older"
@@ -146,7 +183,7 @@ class EngineErrors extends Logger:
 func answers(folder: String) -> void:
 	var share := FindsShare.new()
 	share.root = folder
-	share.enabled = true
+	share.shares = DataProgramDialog.all_of(true)
 	share.install_id = "e".repeat(32)
 	share.token = "t"
 	var json: PackedStringArray = ["Content-Type: application/json"]
