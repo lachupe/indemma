@@ -84,12 +84,12 @@ static func _first_mesh(path: String, named: String) -> Mesh:
 	return from_scene(KitLoad.scene(path), named)
 
 static func _add_preload(entries: Array[Array], seen: Dictionary[String, bool], key: String, path: String, named: String = "*") -> void:
-	if not path.is_empty() and not seen.has(key) and ResourceLoader.exists(path):
+	if not path.is_empty() and not seen.has(key) and not _retired_file(path) and ResourceLoader.exists(path):
 		seen[key] = true
 		entries.append([key, path, named])
 
-static func _retired_file(own: Variant) -> bool:
-	var file := WallKits.kit_file(str(own))
+static func _retired_file(path: String) -> bool:
+	var file := path.simplify_path().trim_prefix("res://assets/")
 	if file.begins_with(WallKits.FOLDER):
 		return not file.begins_with("wallkits/eaves/") and not file.begins_with("wallkits/low_walls/")
 	return file.begins_with("cavekit/") or file.begins_with("dungeonkit/")
@@ -103,10 +103,7 @@ static func preload_entries() -> Array[Array]:
 			_add_preload(entries, seen, FILE_KEY + path, path)
 	for kit: String in WallKits.kits():
 		var held: Dictionary = WallKits.row(kit)
-		var files := TypedRead.dict(held, "files")
-		if files.values().any(_retired_file):
-			continue
-		for piece: String in files:
+		for piece: String in TypedRead.dict_of(held.get("files", {})):
 			var path: String = WallKits.path_of(kit, piece)
 			_add_preload(entries, seen, FILE_KEY + path, path)
 		for list: Variant in TypedRead.dict_of(held.get("variants", {})).values():
