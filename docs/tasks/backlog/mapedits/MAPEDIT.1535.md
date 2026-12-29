@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1535"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,6 +14,8 @@ fast_check: "tests/test_edges_portals.py"
 deep_check: "user looks at the landed bake"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "b290d4af3e", "verdict": "land", "check": ["test_edges_portals.py"], "remaining": "bake; pictures 15279 east, 8896 north", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+user_word: {"quote": "Waiting on you: may 530, 1132 and 1535 be closed? Yes", "day": "2026-12-29", "source": "chat with the session Ten map edits 1227", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1535 — Entrance to the east is still missing
@@ -172,3 +174,9 @@ Reviewed as landed (<storage>/topics/mapedits-1226/review-landed-1227.md): the d
 ## Side question settled 2026-12-27
 
 The gate at 8896 north (FIX.1981) is right: it is the one map exit's own gate, not a second entrance.
+
+## Closed by the user, 2026-12-29
+
+> Waiting on you: may 530, 1132 and 1535 be closed? Yes
+
+Source: chat with the session Ten map edits 1227. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.

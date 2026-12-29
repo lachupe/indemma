@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1132"
 kind: "mapedit"
-status: "blocked"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 landed: "1f09259e0763 2026-12-28"
 landed_work: "b3bb09b5544b"
 review: {"reviewer": "Review 1132 game half", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "da22b6734232", "verdict": "land", "check": ["door_leaf_fit_smoke", "test_edges_sides.py"], "source": "<storage>/mapedits-1227/ten/review-1132-client.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "1f09259e0763 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: finished work (status blocked)"
+user_word: {"quote": "Waiting on you: may 530, 1132 and 1535 be closed? Yes", "day": "2026-12-29", "source": "chat with the session Ten map edits 1227", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1132 — this white boulder does NOT look like an exit
@@ -129,3 +129,9 @@ Looked into today; it waits on FIX.1351 (a round-boulder door). NOT fixed: 10890
 ## Picture check 2026-12-29
 
 Picture check on main 7faf72b0cd, 2026-12-29: the exit is now a rounded boulder hung with vines against a rock face, with its name over it; the white boulder is gone. Waits for the user's look.
+
+## Closed by the user, 2026-12-29
+
+> Waiting on you: may 530, 1132 and 1535 be closed? Yes
+
+Source: chat with the session Ten map edits 1227. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.

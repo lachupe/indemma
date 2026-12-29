@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.530"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "eregion"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "920c6d17-8ad0-4929-8bcc-
 landed: "afd13fdd763e 2026-12-29"
 landed_work: "c6f6669b6688"
 review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_alkarambar.py", "test_house_parts.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "afd13fdd763e 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Visual verification on the next baked world remains pending."
+user_word: {"quote": "Waiting on you: may 530, 1132 and 1535 be closed? Yes", "day": "2026-12-29", "source": "chat with the session Ten map edits 1227", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south
@@ -164,3 +164,9 @@ Approval from House Kit b37bd60271ea. New 6-column marble portico, paired 2.8 m 
 ## Picture check 2026-12-29
 
 Picture check on main 7faf72b0cd, 2026-12-29 (offline captures at 12343, 12344, 12345): the temple model stands at the entrance with its double door; 12344 and 12345 are one inside place of two joined rooms, entered from 12343, with a labelled way south back out. What the ticket asked for is there. Waits only for the user's look.
+
+## Closed by the user, 2026-12-29
+
+> Waiting on you: may 530, 1132 and 1535 be closed? Yes
+
+Source: chat with the session Ten map edits 1227. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.
