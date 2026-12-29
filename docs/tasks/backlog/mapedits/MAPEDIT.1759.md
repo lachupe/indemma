@@ -164,3 +164,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: none
 - source: storage/tmp/hardening/review-all.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-29
+
+Follow-up fix/log-size-key-1229@8014963ee7: the Log's automatic size was saved under log_auto, the key of the Log's automatic commands; now log_autosize. settings_sections, log_settings, hud_resize, auto_transcript, quiet_looks passed on the rented machine. Asked of Orga for tonight's landing.
