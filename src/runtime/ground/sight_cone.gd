@@ -80,8 +80,8 @@ class House:
 	const TALL: float = 1.08
 	const CLEAR: float = 0.9
 	const SOLID: float = 1.2
-	const CLEAR_SQUARED: float = 0.81
 	const SOLID_SQUARED: float = 1.44
+	const FAINT: float = 0.24
 
 class Land:
 	const RADIUS: float = 4.0

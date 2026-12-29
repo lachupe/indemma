@@ -622,10 +622,10 @@ class Pour:
 	func _init(shown: bool = false) -> void:
 		only_shown = shown
 
-	func key_of(kind: String, colour: String) -> String:
-		var key := kind + "|" + colour
+	func key_of(kind: String, colour: String, stands: bool = false) -> String:
+		var key := kind + "|" + colour + ("|stands" if stands else "")
 		if not kinds.has(key):
-			kinds[key] = PackedStringArray([kind, colour])
+			kinds[key] = PackedStringArray([kind, colour, "stands"] if stands else [kind, colour])
 		return key
 
 	func material_of(key: String) -> Material:
@@ -633,8 +633,8 @@ class Pour:
 			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
 		return materials[key]
 
-	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:
-		var key := key_of(kind, colour)
+	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools, stands: bool = false) -> SurfaceTool:
+		var key := key_of(kind, colour, stands)
 		if not held.has(key):
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -644,8 +644,8 @@ class Pour:
 			held[key] = tool
 		return held[key]
 
-	func lay(laid: HouseKitParts.Laid) -> void:
-		var key := key_of(laid.material, laid.colour)
+	func lay(laid: HouseKitParts.Laid, stands: bool = false) -> void:
+		var key := key_of(laid.material, laid.colour, stands)
 		if not parts.has(key):
 			parts[key] = []
 		parts[key].append(laid)
@@ -672,6 +672,8 @@ class Pour:
 			node.mesh = mesh
 			node.material_override = material_of(key)
 			node.set_meta("opaque_material", material_of(key))
+			if kinds[key].size() > 2:
+				node.set_meta(MapRoof.STANDS_WALL, true)
 			DrawReach.cast(node)
 			made.append(node)
 		return made
@@ -838,8 +840,9 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		body.lanterns.append(at + shift)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
-		var held_by := TypedRead.text(TypedRead.dict_of(placements[laid.rows[0]]), "part")
-		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid)
+		var row := TypedRead.dict_of(placements[laid.rows[0]])
+		var held_by := TypedRead.text(row, "part")
+		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid, curtain_wall(src, row))
 	for at: int in placements.size():
 		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
@@ -870,10 +873,11 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		var held := pour.tools
 		var colour := str(p.get("colour", ""))
 		var pose := Transform3D(Basis.from_euler(rot), pos)
+		var stands := curtain_wall(src, p)
 		if filled.taken.has(at):
 			if filled.taken[at] == HouseKitParts.Level.RELIEF:
-				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
-				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
+				_append_relief(pour.tool_of(mat_name, colour, pour.middle, stands), sz, pose, true)
+				_append_relief(pour.tool_of(mat_name, colour, pour.far, stands), sz, pose, false)
 				continue
 			if filled.taken[at] == HouseKitParts.Level.FORM:
 				continue
@@ -884,7 +888,11 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 				held = pour.only_near
 			elif level == TypedRead.int_of(levels, "middle"):
 				held = pour.near_middle
-		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)
+		_emit_piece(pour.tool_of(mat_name, colour, held, stands), p, part, kind, sz, pose, stock)
+
+
+static func curtain_wall(src: Dictionary, piece: Dictionary) -> bool:
+	return TypedRead.text(src, "family") == "castle" and TypedRead.text(piece, "layer") in ["wall", "walls"]
 
 
 static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, sides: bool) -> void:
@@ -1178,6 +1186,7 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece["material"] = finish
 				piece.erase("colour")
 	holder.add_child(house)
+	house.add_to_group(MapRoof.STANDING_HOUSE)
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 
 
