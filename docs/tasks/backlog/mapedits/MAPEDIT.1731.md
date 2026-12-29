@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1731.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Closed on the user's word, 2026-12-29: the garden's north wall stays; the map gives 119733 an exit east only.
