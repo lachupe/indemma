@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "UX & UI track"
 ---
 
 # FIX.2322 — Inventory, Skills and Trophies stack directly on top of one another
