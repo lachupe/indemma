@@ -20,7 +20,7 @@ BEHIND = 0.004
 FRONT = tuple((y, DEEP - BEHIND + z * 2 * DEEP / R.DEEP) for y, z in (*R.FOOT, *R.HEAD))
 TONES = ((1.0, 1.0), (0.86, 1.0), (1.0, 1.0), (1.0, 1.0), (1.0, 0.8), (0.8, 0.8), (0.8, 1.0), (1.0, 1.0))
 FOOT, FRIEZE = len(R.FOOT) - 1, len(R.FOOT) + R.HEAD_FIELD
-BOW, BOW_LONG = (0.3, 0.786), 760
+BOW_LONG = 760
 
 LEAF, THICK = 0.82, 0.06
 STILE, SUNK, BEVEL = 0.11, 0.034, 0.022
@@ -81,7 +81,29 @@ def ring(solid):
             solid.pictured(*([(s, (point, (kind, across, s - low))) for s, point in row if low <= s <= high] for across, row in ((1.0, left), (0.0, right))))
 
 
-def field(solid):
+def faceted(solid, outline, peak, z):
+    for i, (a, b) in enumerate(pairwise([*outline, outline[0]])):
+        shade = 0.68 if i % 2 else 0.85
+        solid.face(((*a, z), (*b, z), peak), (shade, shade, 1.0))
+
+
+def leaf_spray(solid, z):
+    def point(angle, length, across=0):
+        dx, dy = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        return 1.53 + length * dx + across * dy, 2.93 + length * dy - across * dx
+
+    outline = []
+    leaves = ((-70, 0.54, 0.07), (-35, 0.61, 0.083), (0, 0.69, 0.098), (35, 0.61, 0.083), (70, 0.54, 0.07), (180, 0.29, 0.06))
+    for (angle, length, half), valley in zip(leaves, (-125, -52.5, -17.5, 17.5, 52.5, 125), strict=True):
+        ridge = length * 0.58
+        outline.extend((point(valley, 0.085), point(angle, ridge, -half), point(angle, length), point(angle, ridge, half)))
+    for i, (angle, length, half) in enumerate(leaves):
+        leaf = [(1.53, 2.93), *outline[4 * i:4 * i + 4], outline[(4 * i + 4) % len(outline)]]
+        faceted(solid, leaf, (*point(angle, length * 0.58), z + half), z)
+    return [outline]
+
+
+def field(solid, relief):
     edge = [ringed(s, WIDE) for s in (-1.0, *outer_shares())]
     apex = edge[-1][1]
     marks = [float(x) for x in range(1, math.ceil(END))]
@@ -105,13 +127,14 @@ def field(solid):
             else:
                 paint = None
             below, above = ([(x, y) for x in marks] if y in lined and not cuts else [] for y in (low, high))
-            solid.fill([*below, *right, *above[::-1], *left[::-1]], place, paint=paint)
+            holes = relief(solid, z0) if i == FOOT and relief else ()
+            solid.fill([*below, *right, *above[::-1], *left[::-1]], place, holes, paint=paint)
 
 
-def doorway():
+def doorway(relief):
     face, back = C.Solid(wide=2 * END), C.Solid(wide=2 * END)
     ring(face)
-    field(face)
+    field(face, relief)
     corners = [CLEAR, CLEAR + WIDE, END]
     for i, ((low, z0), (high, z1)) in enumerate(pairwise(FRONT[:FOOT + 1])):
         tops = corners if i == FOOT - 1 else [CLEAR, END]
@@ -135,25 +158,36 @@ def doorway():
     return back
 
 
-def bow(gate, finish):
+def bow(finish, repeats):
     wide = round((RING[CHANNEL + 1][0] - RING[CHANNEL][0]) * 540)
     if finish.waves:
         return R.waves(finish, wide, BOW_LONG, 1, 17, False)
-    shares = 1.0 - (np.arange(BOW_LONG) + 0.5) / BOW_LONG
-    inner, outer = (np.array([E.Pointed(*E.CARVED[name]).at(s) for s in shares])[:, None, :] for name in ("inner", "outer"))
-    rim = np.interp(shares, *E.RIM)[:, None, None]
-    across = np.linspace(BOW[1], BOW[0], wide)[None, :, None] * rim
-    spots = inner + (outer - inner) * across
-    return R.whitened(E.taken(gate, spots[..., 0], spots[..., 1]), finish)
+    y, x = np.mgrid[:BOW_LONG, :wide]
+    across = np.abs(2 * (x + 0.5) / wide - 1)
+    along = np.abs(2 * ((y + 0.5) * repeats / BOW_LONG % 1) - 1)
+    arch = np.abs(across - 0.78 * (1 - along ** 2))
+    lancet = np.interp(arch, (0, 0.09, 0.17, 0.24), (1.05, 0.91, 0.55, 0.68))
+    leaf = np.interp(across + along * 0.62, (0, 0.31, 0.42), (1.05, 0.84, 0.55))
+    return np.maximum(lancet, leaf)[..., None] * finish.white
 
 
-def stone_sheet(gate, finish, carved, fine=150):
+def stone_sheet(gate, finish, carved, fine=150, repeats=6):
     sheet = G.Sheet()
     for kind in carved:
-        sheet.put(kind, bow(gate, finish) if kind == "bow" else R.carving(gate, finish, kind), R.CUT)
+        sheet.put(kind, bow(finish, repeats) if kind == "bow" else R.carving(gate, finish, kind), R.CUT)
     sheet.put("stone", R.stone(gate, finish, round(C.WIDE * fine), round(C.HIGH * fine)), R.ROUGH)
     sheet.put("stone-shade", R.shade(finish.white))
     return sheet
+
+
+def gate_sheet(gate, finish, repeats=6):
+    sheet = stone_sheet(gate, finish, ("vine", "bow", "frieze"), repeats=repeats)
+    sheet.waves = finish.waves
+    return sheet
+
+
+def gate_frame(part):
+    C.laid(part, doorway(None if part.sheet.waves else leaf_spray))
 
 
 def bent(inset, low, steps=STEPS):
@@ -389,7 +423,7 @@ def head_sheet(gate, finish):
 
 
 PARTS = {"corner": (corner, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))),
-         "gate": (lambda part: C.laid(part, doorway()), lambda gate, finish: stone_sheet(gate, finish, ("vine", "bow", "frieze"))),
+         "gate": (gate_frame, gate_sheet),
          "door-leaf": (lambda part: C.laid(part, leaf_solids()), leaf_sheet),
          "pillar-foot": (pillar_foot, lambda gate, finish: pillar_sheet(gate, finish, ROOTS)),
          "pillar-shaft": (pillar_shaft, lambda gate, finish: pillar_sheet(gate, finish, STEM)),
