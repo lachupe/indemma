@@ -121,7 +121,15 @@ func connected_cascade() -> void:
 	var map := MapCatalogue.new()
 	var entries: Dictionary[String, Dictionary] = {"1": upper, "2": lower, "3": lower.merged({"cascade": "other"}, true)}
 	var sources := Waterfalls.cascade_sources(entries, map.layout)
-	check(sources.size() == 1 and sources.get("2") == "1", "Only the named lower fall draws the upper cataract with it")
+	check(sources.size() == 1 and sources.get("2") == "1", "Only the named lower fall joins the upper cataract")
+	var policy := DiscoveryPolicy.new()
+	policy.enabled = true
+	policy.visited["1"] = true
+	check(Waterfalls.cascade_rooms(["1"], sources, policy) == ["1"], "The upper view does not reveal the undiscovered lower reach")
+	policy.visited["2"] = true
+	check(Waterfalls.cascade_rooms(["1"], sources, policy) == ["1", "2"], "The mapped cascade stays joined from above")
+	check(Waterfalls.cascade_rooms(["2"], sources, policy) == ["2", "1"], "The mapped cascade stays joined from below")
+	check(Waterfalls.cascade_rooms(["1", "2"], sources, policy).size() == 2, "Overlapping views do not double the water")
 	var foot := Vector3(44.0, 3.8, -48.0)
 	var lip := Vector3(0.0, 2.0, 0.0)
 	upper["profile"] = PackedVector3Array([foot + Vector3.UP * 36.0, foot])

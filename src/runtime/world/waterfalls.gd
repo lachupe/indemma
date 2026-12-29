@@ -123,6 +123,18 @@ static func cascade_sources(entries: Dictionary[String, Dictionary], layout: Map
 			sources[id] = source
 	return sources
 
+static func cascade_rooms(desired: Array[String], sources: Dictionary[String, String], policy: DiscoveryPolicy) -> Array[String]:
+	var rooms: Array[String] = desired.duplicate()
+	for lower: String in sources:
+		var upper: String = sources[lower]
+		if not policy.mapped(lower) or not policy.mapped(upper):
+			continue
+		if lower in desired and upper not in rooms:
+			rooms.append(upper)
+		elif upper in desired and lower not in rooms:
+			rooms.append(lower)
+	return rooms
+
 func stale(window: MapWindow) -> bool:
 	if _seen.differs(window):
 		return true
@@ -169,12 +181,8 @@ func rebuild() -> void:
 			kept[shape_key(fall, node.has_node("Spray"))] = node
 	falls.clear()
 	skipped.clear()
-	_rooms.clear()
 	_partners.clear()
-	_rooms.assign(_fall_rooms)
-	for id: String in _fall_rooms:
-		if _sources.has(id) and policy.mapped(id) and _sources[id] not in _rooms:
-			_rooms.append(_sources[id])
+	_rooms = cascade_rooms(_fall_rooms, _sources, policy)
 	var field := FigureWalk.over_rooms(window)
 	var by_pair: Dictionary[String, Dictionary] = {}
 	var found: Array[Dictionary] = []
@@ -477,7 +485,8 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	if not opening and not window.catalogue.known_targets(id, Grid.SIDES[side]).is_empty():
 		return {"why": "a way leaves by that side"}
 	var shown_opening := opening and not DiscoveryPolicy.of(window.catalogue).way_unknown(window.catalogue, id, Grid.SIDES[side])
-	if not window.views.has(id) and not (entry.has("basin") and entry.has("cascade")):
+	var on_sheet := is_water(window.catalogue, id) and FrameLandFile.sheet_room(window.catalogue.layout, id)
+	if not window.views.has(id) and not (entry.has("cascade") and (entry.has("basin") or (on_sheet and _sources.has(id)))):
 		return {"why": "not built in detail"}
 	var placed: Transform3D = window.placement(id)
 	var normal: Vector3 = NORMALS[side]
@@ -490,7 +499,7 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	var scale: float = window.drawn_scale(id)
 	var half: float = Grid.SIZE * 0.5
 	var shift: Vector3 = along * hand_shift(entry, side)
-	var sheet: bool = is_water(window.catalogue, id) and FrameLandFile.sheet_room(window.catalogue.layout, id)
+	var sheet: bool = on_sheet
 	var basin := TypedRead.num(entry, "basin") * scale
 	var foot := Vector3(NAN, NAN, NAN)
 	if basin > 0.0:
