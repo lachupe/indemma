@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "window_light_smoke green"}
 topic_plan: "self"
 fast_check: "window_light_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2324-window-lit-alike-1229"
+worktree: "mume3d-bf-2251"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2324-window-lit-alike-1229", "started": "2026-12-29T13:07:41Z"}
 ---
 
 # FIX.2324 — One window of the house at 117693 is lit unevenly: window_light_smoke is red on main
