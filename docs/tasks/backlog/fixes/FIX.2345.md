@@ -5,14 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 track: "Hardening"
-implementers: ["hardening-send"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f6b1fe156ebd", "verdict": "land", "check": ["finds_share_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-2345.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 verification: {"test": "with learned finds waiting, a new report is in the first batch sent"}
 topic_plan: "self"
 fast_check: "finds_share_smoke"
 deep_check: "none"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-send"]
+stage: "handed-over"
+branch: "fix/reports-send-1229@8cd4fd5105198087f22002f0ba77875dbe895398"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-send-1229@8cd4fd5105198087f22002f0ba77875dbe895398", "started": "2026-12-29T17:57:19Z"}
 ---
 
 # FIX.2345 — A player's own reports wait behind the game's learned notes and hit their hourly limit; the message calls the server busy
