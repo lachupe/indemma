@@ -24,7 +24,7 @@ assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixi
 Request: found 2026-12-29 by the Cockpit tickets session on the real wire format in a stand-in (client main 7faf72b0cd, library bb92635); the user on the same subject: "We need an option (on default) to hide the actual auto commands and their responses in transcript."
 Outcome: a command the client sends by itself is hidden together with its whole answer, the room name and exits of examine included.
 Depends on: none
-Constraints: client only, no bake
+Constraints: no bake; needs indemma-libs (the answer of a room display carries no mark, 2026-12-29)
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
