@@ -235,6 +235,23 @@ class Laid(unittest.TestCase):
                 self.assertIn("house_parts/old_stone/battlement", p.mesh, text)
                 self.assertEqual(p.mesh.endswith("-ruined"), worn, (text, p.mesh))
 
+    def test_an_elven_builders_walk_without_facts_wears_no_stone_of_men(self):
+        for culture, worn, name, piece in (("elven", "rivendell_house", "Southern Battlements", "elven"), ("silvan", "", "Southern Battlements", "elven"),
+                                           ("elven", "elven_ruined", "Rampart's End", "numenorean_ruined"), ("elven", "", "Broken Rampart", "numenorean_ruined"),
+                                           ("numenorean", "numenorean", "Southern Battlements", "kept")):
+            world, edges = fort(name=name, facts=False)
+            side_open.mark_rooms(world["rooms"], {"w": sp.room_mark({"culture": culture, "kit": worn})})
+            facts = bl.with_facts(world, edges[1])["kit_a"]
+            self.assertEqual(bl.piece_of(facts["face_kit"], False), bl.PIECES[piece], (culture, worn, name))
+
+    def test_a_roof_whose_words_name_crenels_takes_its_elven_builders_run(self):
+        for culture, piece in (("silvan", "elven"), ("mannish", "kept")):
+            world, edges = fort(name="The Great Green Wall", facts=False)
+            world["rooms"]["w"].update(built=True, culture=culture, text="Large crenellations blend in with the wall.")
+            out, named = bl.roof_edge(world, edges[1])
+            self.assertTrue(named)
+            self.assertEqual((out["kit_a"]["battlement"], bl.piece_of(out["kit_a"]["face_kit"], False)), (bl.RUN, bl.PIECES[piece]), culture)
+
     def test_every_run_model_is_installed(self):
         import os
         for file, high, depth in bl.PIECES.values():

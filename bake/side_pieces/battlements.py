@@ -27,6 +27,7 @@ CLOSED_KINDS = ("closed", "void")
 SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
 PROPS = "../props/"
+ELVEN = ("elven", "silvan")
 
 PIECES = {
     "old_stone": ("../house_parts/old_stone/battlement", 1.38, 1.0),
@@ -145,6 +146,13 @@ def stake_height(text):
     return (round(FEET[said.group(1).lower()] * FOOT, 1), said.group(0)) if said else (0.0, "")
 
 
+def people_of(room):
+    """The people's kit of a face of `room` the edge bake gave no kit facts: the elven one of an elven builder, ruined as the room wears it, else the plain one."""
+    if room.get("culture") not in ELVEN:
+        return PLAIN_FACTS["kit"]
+    return "elven_ruined" if str(room.get("wear_kit") or "").endswith("_ruined") else "elven"
+
+
 def with_facts(world, e):
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
@@ -169,8 +177,11 @@ def with_facts(world, e):
             high, said = stake_height(room_rec.get("text")) if earth_kit == "earth_stakes" else (0.0, "")
             if high:
                 facts["spike_height"], facts["spike_words"] = high, said
-        elif not e.get("kit_" + k) and RUINED_NAME.search(room_rec.get("name") or ""):
-            facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
+        elif not e.get("kit_" + k):
+            kit = people_of(room_rec)
+            if RUINED_NAME.search(room_rec.get("name") or ""):
+                kit = kit.removesuffix("_ruined") + "_ruined"
+            facts["kit"] = facts["face_kit"] = kit
         if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
         if (how == RUN and not earth_walk and WORN_OWN.search(" ".join((room_rec.get("text") or "").split()))
@@ -226,13 +237,13 @@ def edge_named(text, side):
     return min(((order.index(what), what, sentence) for what, _, sentence in mine), default=(None, None, ""))[1:]
 
 
-def material(world, rid):
+def material(world, rid, kit=PLAIN_FACTS["kit"]):
     for e in sorted(world.get("storey_edges") or (), key=lambda d: d["key"]):
         for k in ("a", "b"):
             if e.get(k) == rid and e.get("kit_" + k):
                 return dict(e["kit_" + k])
     facts = dict(PLAIN_FACTS)
-    facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(facts["kit"], facts["kit"])
+    facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(kit, kit)
     return facts
 
 
@@ -269,5 +280,6 @@ def roof_edge(world, e):
         k = so.face_letter(e, rid)
         what, sentence = edge_named(room.get("text"), side)
         named = named or what is not None
-        out["kit_" + k] = edge_facts(dict(e.get("kit_" + k) or material(world, rid)), what, sentence, room)
+        own = people_of(room) if what == "run" else PLAIN_FACTS["kit"]
+        out["kit_" + k] = edge_facts(dict(e.get("kit_" + k) or material(world, rid, own)), what, sentence, room)
     return out, named
