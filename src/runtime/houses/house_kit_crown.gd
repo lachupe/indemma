@@ -1419,6 +1419,8 @@ static func plan_parts(plan: Dictionary, pour: Pour) -> Array[Array]:
 		if TypedRead.text(row, "part") == "door_leaf":
 			var turn := Basis(Vector3.UP, deg_to_rad(_as_float(row.get("yaw"))))
 			made.append_array(leaf_parts(plan, row, _as_vec3(row.get("size")), Transform3D(turn, _as_vec3(row.get("origin")))))
+	for leaf: Array in made:
+		ModelMeshes.mark(leaf[0] as Mesh, pour.waits)
 	for key: String in pour.kinds:
 		var mesh := pour.mesh_of(key)
 		if mesh.get_surface_count() > 0:
@@ -1576,6 +1578,12 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 			TypedRead.num(row, "tall"), 0.0, false, "Prop", shift, false)
 
 
+static func _await_parts(holder: Node3D, waits: PackedStringArray) -> void:
+	var held := MeshInstance3D.new()
+	held.mesh = ArrayMesh.new()
+	ModelMeshes.mark(held.mesh, waits)
+	holder.add_child(held)
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
@@ -1589,7 +1597,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
 	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
-	if body.kinds.is_empty():
+	if body.kinds.is_empty() and body.waits.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true
 	for mkey: String in body.kinds:
@@ -1626,4 +1634,6 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
+	if not body.waits.is_empty():
+		_await_parts(icon, body.waits)
 	return true
