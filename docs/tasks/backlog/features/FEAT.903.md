@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "House open with low solid walls and no glass; one lens of one size on every other solid object"}
+topic_plan: "self"
+fast_check: "see_through_smoke"
+deep_check: "wall_fade_cone_smoke"
 ---
 
 # FEAT.903 — The house you stand in opens with low cut walls; everything else in the way gets one lens
