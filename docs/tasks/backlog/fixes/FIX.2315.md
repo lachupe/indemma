@@ -7,22 +7,22 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2315 — Small faults of ways and doors found by reading, none seen in play today
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P3J-3, P3J-4, P3L-2 to P3L-5, storage/topics/house-kit-proofread-1229/findings.md); by reading, latent by its own counts.
+Outcome: each finding is cured or answered here with its reason; code nobody calls (hang_way_door, arch_leaf_of_lid, hang_way_leaf) is deleted.
+Depends on: none
+Constraints: known_ways.gd, way_records.gd and doorway_openings.gd are shared with the bake: goes with a bake.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the six findings has a line here: cured with a test, or why not.
 
 ## Validation
 
