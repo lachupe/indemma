@@ -182,11 +182,13 @@ static func ended_square(module: Mesh) -> Mesh:
 	var core := WayObject.cut_to_window(module, Vector2(box.size.x - MODULE_END * 2.0, box.size.y), Vector2(box.position.z, box.end.z), 0.0, 1, true)
 	return ModelMeshes.named_as(module, core) if core != null else null
 
-func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
+func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}, hone: bool = false) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
-	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts)) as ShaderMaterial
+	if hone:
+		key += "|honed"
+	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts, hone)) as ShaderMaterial
 
-func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> ShaderMaterial:
+func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone: bool = false) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
 	var scanned := HouseScans.piece_material(mesh)
 	if scanned != null:
@@ -230,6 +232,10 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
+		if hone:
+			var honed := HavensCarving.honed(mesh)
+			if honed != null:
+				return Palette.shade(honed, tint * step * tone, saturation, 0.0, Palette.DETAIL_NONE)
 		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation, 0.0, _bay_detail(path)))
 	return made
 
@@ -508,6 +514,7 @@ static func warm_drawn() -> Array[Dictionary]:
 			for piece: String in WallPieces.PIECES:
 				var name: String = "%s/%s" % [look, piece]
 				warm_layer(holder, kit.mesh_of(name, {"piece": piece, "look": look}), kit.piece_finish(finish, name))
+		kit.add_carving(holder, "bay-window", 0, 1.0, PackedFloat32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), FarLevels.bias_of([Transform3D.IDENTITY]))
 		kit.warm_baked(holder, finish)
 		for layer: Node in holder.get_children():
 			var opaque: Material = Chamber.opaque_of(layer)
@@ -1266,6 +1273,28 @@ static func upper_inside(edge_rooms: PackedStringArray, finishes: Dictionary) ->
 			rooms.append(id)
 	return rooms if not rooms.is_empty() and rooms.size() == edge_rooms.size() else PackedStringArray()
 
+func carving_of(part: String, pick: int, flat: float) -> Mesh:
+	var key := "carving|%s|%d|%s" % [part, pick, str(flat)]
+	if not _meshes.has(key):
+		_meshes[key] = HavensCarving.new().carving(part, pick, flat)
+	return _meshes[key]
+
+func add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: PackedFloat32Array, scale: float) -> Vector2i:
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = carving_of(part, pick, flat)
+	multi.instance_count = rows.size() / 12
+	multi.buffer = rows
+	var layer := DrawReach.batch(multi, scale)
+	layer.name = "Carving_" + part
+	DrawReach.decor(layer, 0.28)
+	var material := Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)
+	layer.material_override = material
+	layer.set_meta("opaque_material", material)
+	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	holder.add_child(layer)
+	return Vector2i(multi.instance_count, 1)
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -1448,12 +1477,17 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				multi.mesh = shape
 				multi.instance_count = count
 				multi.buffer = rows
-				var layer: MultiMeshInstance3D = DrawReach.batch(multi, TypedRead.num_of(laid[1][5]))
+				var batch_scale := TypedRead.num_of(laid[1][5])
+				var layer: MultiMeshInstance3D = DrawReach.batch(multi, batch_scale)
 				layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
-				DrawReach.far(layer, float(laid[1][5]), laid[1][6])
+				DrawReach.far(layer, batch_scale, laid[1][6])
 				var material := DwarvenHall.stone() if not part.is_empty() else piece_finish(finish, str(row[0]))
+				var profile := ""
 				if material == null:
-					material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
+					if str(row[0]).begins_with("kit:house_parts/") and not ModelMeshes.is_stand_in(shape):
+						profile = HavensCarving.profile(facts, catalogue.layout, edge_rooms)
+					var hone := not profile.is_empty() and TypedRead.text(facts, "path").begins_with(HavensCarving.STONE)
+					material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts, hone)
 				layer.material_override = material
 				layer.set_meta("opaque_material", material)
 				DrawReach.cast(layer)
@@ -1464,6 +1498,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						BatchPoses.keep(layer, poses_of(rows))
 				holder.add_child(layer, true)
 				made += Vector2i(count, 1)
+				if not profile.is_empty():
+					var pick := HavensCarving.variant(TypedRead.text(pieces.ring_houses, edge), edge, TypedRead.flag(facts, "mirror"))
+					made += add_carving(holder, profile, pick, TypedRead.num(facts, "flat", 1.0), rows, batch_scale)
 		if not bases.is_empty():
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
