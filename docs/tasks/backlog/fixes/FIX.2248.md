@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "Castle wall 5046 and Fornost 17860 have solid support with clear stairs, open views and no stacked duplicate walls."}
+topic_plan: "self"
+fast_check: "tests/test_tower_bodies.py"
+deep_check: "Inspect both tower stacks, floor contact and access in the installed bake, and order the remaining indoor layout census"
 ---
 
 # FIX.2248 — Indoor places still on the old automatic layout, and towers drawn as hanging floors: census, order, then place by hand
