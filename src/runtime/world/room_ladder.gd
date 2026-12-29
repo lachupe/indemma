@@ -196,7 +196,7 @@ func settle() -> Array[String]:
 		_faces.drain()
 		while _faces.pending() > 0:
 			_faces.poll()
-		while _replace_prop(_next_replacement(false)) or _props_piece(false):
+		while _replace_prop(_next_replacement(false)) or props_step(false):
 			pass
 		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
 			break
@@ -418,7 +418,7 @@ func _drop(job: Piecework) -> void:
 		_building.erase(job.id)
 		window.pending.erase(job.id)
 
-func _props_piece(window_only: bool) -> bool:
+func props_step(window_only: bool) -> bool:
 	var view: MapRoomView = _props_view(window_only)
 	if view == null:
 		return false

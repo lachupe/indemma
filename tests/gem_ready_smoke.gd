@@ -31,33 +31,36 @@ func stand_one(row: Dictionary, id: String) -> int:
 		pieces.append(str((part as Dictionary).get("piece", "")))
 	var view: MapRoomView = app.window.make_view(id, app.catalogue.layout.frame_of(id))
 	view.id = id
-	var key: int = view.get_instance_id()
 	var ladder: RoomLadder = app.window.ladder
-	var stage: int = ladder.PROP_STAGES.find(StringName(GEMS_STAGE))
+	app.window.set_rung(view, RoomRung.SHELL)
 	ladder.add_props(view)
-	ladder._props_step[key] = stage
 	var before: Dictionary[String, bool] = made(pieces)
 	var total: int = 0
 	var most: int = 0
 	var calls: int = 0
-	var longest: int = 0
-	while ladder._props_step.get(key, -1) == stage and calls < 200:
+	var longest_cold: int = 0
+	var standing: int = 0
+	while view.rung == RoomRung.SHELL and calls < 200:
+		ladder.drain_faces()
+		CaveWebSeats.finish_all(app.catalogue)
+		app.window.plans.finish_all()
+		var stood: bool = view.get_node_or_null(GemStand.NODE_NAME) != null
 		var started: int = Time.get_ticks_usec()
-		ladder._props_of(view)
-		longest = maxi(longest, Time.get_ticks_usec() - started)
+		ladder.props_step(false)
+		var spent: int = Time.get_ticks_usec() - started
 		calls += 1
 		var after: Dictionary[String, bool] = made(pieces)
 		var fresh: int = after.size() - before.size()
+		if fresh > 0:
+			longest_cold = maxi(longest_cold, spent)
+		if not stood and view.get_node_or_null(GemStand.NODE_NAME) != null:
+			standing = spent
 		most = maxi(most, fresh)
 		total += fresh
 		before = after
-	print("gem %s room %s: %d calls, %d cold units, %d at most in one call, longest call %.1f ms" % [row.get("id", ""), id, calls, total, most, longest / 1000.0])
+	print("gem %s room %s: %d calls, %d cold units, %d at most in one call, longest cold call %.1f ms, standing call %.1f ms" % [row.get("id", ""), id, calls, total, most, longest_cold / 1000.0, standing / 1000.0])
 	check(most <= 1, "gem %s: one call does one cold unit (%d in one)" % [row.get("id", ""), most])
-	check(ladder._props_step.get(key, -1) != stage, "gem %s: the stage ends" % row.get("id", ""))
-	if view.get_node_or_null(GemStand.NODE_NAME) == null:
-		print("gem %s: no Gem node" % row.get("id", ""))
-	ladder._props.erase(key)
-	ladder._props_step.erase(key)
+	check(view.rung == RoomRung.PROPS, "gem %s: the room gets its props" % row.get("id", ""))
 	view.queue_free()
 	return total
 
