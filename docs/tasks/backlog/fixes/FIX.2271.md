@@ -71,3 +71,7 @@ Found by House kit partner (HKP-S1-2, storage/topics/house-kit-proofread-1229/fi
 - check: plan_foot_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-153.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: pictures of house-15120 and 11360 before and after are the same. By reading, a house stood on its doorstep (BuildingFront.stand) never calls lay_foot, so the fault and its cure are latent for the plans with a door foot; only a house that fails to stand takes it. Not checked: rundown-entryway, inside-the-mindon, the-inner-yard. The Changelog line of 2aac2b16f7 is withdrawn (coordinator told); the cure stays, proven by house_parts_smoke only.
