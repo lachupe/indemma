@@ -384,6 +384,9 @@ static func way_on(catalogue: MapCatalogue, id: String, side: int, placing := fa
 	var far := TypedRead.text(face, "far")
 	if far.is_empty() or catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id) or not is_street(catalogue, far):
 		return face
+	var kind := TypedRead.text(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), "kind")
+	if not kind.is_empty() and kind != "open":
+		return face
 	var beyond := HouseKitCrown.street_widths(far)
 	if beyond.y > 0.0 and side % 2 == int(beyond.w):
 		return face
