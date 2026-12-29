@@ -181,10 +181,11 @@ func fight_keeps_still() -> void:
 	await settle(3)
 
 func fight_keeps_its_lines() -> void:
+	var faced: Vector3 = app.body_facing
 	for by_player: bool in [true, false]:
 		app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
 		app.rig.yaw = 0.0
-		app.body_facing = Vector3(1.0, 0.0, 0.0)
+		app.body_facing = Vector3(-1.0, 0.0, 0.0)
 		var ids: Array = await lay_room(1.0, 600, ["an orc", "a soldier", "a cat"])
 		app.link.feed([["Room.Chars.Update", {"id": 600, "fighting": "you" if by_player else 601}]])
 		await settle(5)
@@ -203,6 +204,9 @@ func fight_keeps_its_lines() -> void:
 				"the lines stay as they ran after %s, the player's: %s: %s, %s" % [step[0], by_player, app.occupants.field.axis if app.occupants.field != null else Vector3.ZERO, axis])
 		app.link.feed([["Room.Chars.Set", []]])
 		await settle(3)
+	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+	app.body_facing = faced
+	await settle(2)
 
 func inside_the_camera_steps_aside() -> void:
 	var ids: Array = await lay_room(1.0, 400, ["a cat", "a child", "a dog"])
