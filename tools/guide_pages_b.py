@@ -67,18 +67,22 @@ def the_stat_panel(shots_dir, _by_cmd):
 def skills_at_hand(shots_dir, by_cmd):
     s = g.blank(67)
     k_s1 = g.key_for_command(by_cmd, lambda c: c == "#slot 1", "F1")
+    k_s10 = g.key_for_command(by_cmd, lambda c: c == "#slot 10", "F10")
     k_s12 = g.key_for_command(by_cmd, lambda c: c == "#slot 12", "F12")
+    k_bug = g.key_for_command(by_cmd, lambda c: "#createticket" in c, "F11")
     src = shot_path(shots_dir, "bar-fight.png") or shot_path(shots_dir, "hud-calm.png")
     if src:
         g.pin(s, src, (480, 940, 1480, 1080), 140, 96, 1000, 140, -0.4, "twelve slots along the bottom of the screen", 2, true_colour=True)
     else:
         g.slots(s, 360, 160)
 
-    b1 = g.key_combo(s, 96, 344, k_s1, size=48, seed=3)
-    g.note(s, (b1[2] + 14, 354), "to", 24, 0)
-    b12 = g.key_combo(s, b1[2] + 54, 344, k_s12, size=48, seed=4)
-    g.note(s, (b12[2] + 20, 348), "press slots 1 to 12 out of the box", 25, -1.0)
-    g.arrow(s, (240, 336), (340, 224), -16, 5)
+    b1 = g.key_combo(s, 96, 336, k_s1, size=46, seed=3)
+    g.note(s, (b1[2] + 12, 346), "to", 23, 0)
+    b10 = g.key_combo(s, b1[2] + 46, 336, k_s10, size=46, seed=4)
+    g.note(s, (b10[2] + 12, 346), "and", 23, 0)
+    b12 = g.key_combo(s, b10[2] + 62, 336, k_s12, size=46, seed=6)
+    g.note(s, (b12[2] + 18, 342), f"press their slots ({k_bug} reports a bug)", 24, -0.8)
+    g.arrow(s, (240, 328), (340, 224), -16, 5)
 
     g.note(s, (96, 444), "right click any slot to choose what it holds", 25, 1.0)
     g.note(s, (96, 498), "#slot 5 bash   or   #bind 1=#slot 1", 23, -0.5, path=g.MONO)

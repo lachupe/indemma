@@ -120,7 +120,19 @@ func join_crown_groups() -> void:
 			covered[str(room)] = anchor
 			touched[TypedRead.text(keys, str(room))] = true
 	for key: String in touched:
-		planned_keys.merge(crown_owners(TypedRead.dict(clusters, key), covered), true)
+		apply_crown_owners(TypedRead.dict(clusters, key), covered)
+
+func apply_crown_owners(cluster: Dictionary, covered: Dictionary) -> void:
+	var owners := crown_owners(cluster, covered)
+	planned_keys.merge(owners, true)
+	for room: String in owners:
+		var owner := owners[room]
+		if owner.is_empty() or covered.has(room):
+			continue
+		var crown := planned_clusters[owner]
+		if not crown.has("cutaway_rooms"):
+			crown["cutaway_rooms"] = [] as Array[String]
+		TypedRead.arr(crown, "cutaway_rooms").append(room)
 
 static func crown_owners(cluster: Dictionary, covered: Dictionary) -> Dictionary[String, String]:
 	var rooms := TypedRead.arr(cluster, "rooms")

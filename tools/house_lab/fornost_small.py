@@ -27,7 +27,7 @@ KIT = ROOT / "data/house_kit"
 SPACE = "space:fornost-erain"
 ASSETS = ROOT / "assets/house_parts/small_towns"
 CROWN_FILE = KIT / "fornost_crowns.json"
-LAYOUT_FILE = ROOT / "data/overlays/layout_hand.json"
+ICON_PLAN = KIT / "fornost_small.json"
 MATERIAL_FILE = KIT / "materials.json"
 PIECES = ROOT / "data/props/imported_pieces.json"
 LEAF_PIECE = "opening_door_leaf_studded_gate"
@@ -101,7 +101,7 @@ def fingerprint(parts: list) -> str:
 def source_fingerprint(designs: list[str]) -> str:
     paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), *(ROOT / "tools/house_lab" / name for name in ("small_form.py", "small_ground.py", "small_streets.py", "small_greenery.py", "small_ways.py", "small_approach.py"))]
     paths.extend(KIT / "plots" / (design + ".json") for design in sorted(designs))
-    return fingerprint([load(LAYOUT_FILE)["spaces"][SPACE], LEAF_RECORD, [(str(path.relative_to(ROOT)), hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths]])
+    return fingerprint([load(ICON_PLAN), LEAF_RECORD, [(str(path.relative_to(ROOT)), hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths]])
 
 
 def centre(row: list) -> tuple[float, float]:
@@ -127,10 +127,21 @@ def with_planned_designs(rows: list[dict], planned: list[dict], rooms: dict) -> 
     return [dict(row, design=designs[tuple(row["rooms"])]) for row in current]
 
 
+def icon_rooms(rooms: dict, plan: dict) -> dict:
+    outlines = [ring_course.chained(course) for course in plan["ring_course"]]
+    result = {}
+    for rid, row in rooms.items():
+        foot = plan["footprints"].get(rid, row[:4])
+        if any(ring_course.inside(outline, *centre(foot)) for outline in outlines):
+            result[rid] = [*foot, *row[len(foot):]]
+    return result
+
+
 def load_town(world: Path, *, planned: bool = False) -> dict:
     edges = load(world / "edges.json.gz")
-    rooms = edges["frames"][SPACE]["rooms"]
-    courses = ring_course.read(str(LAYOUT_FILE.parent))[SPACE]
+    plan = load(ICON_PLAN)
+    rooms = icon_rooms(edges["frames"][SPACE]["rooms"], plan)
+    courses = plan["ring_course"]
     plans = []
     for anchor, crown in load(CROWN_FILE)["crowns"].items():
         if any(room not in rooms for room in crown["rooms"]):
@@ -146,7 +157,7 @@ def load_town(world: Path, *, planned: bool = False) -> dict:
     for row in rows:
         if row["rooms"][0] not in rooms:
             continue
-        design = row["design"]
+        design = plan["designs"].get(row["rooms"][0], row["design"])
         designs.append(design)
         plans.append((row["rooms"][0], row["rooms"], load(KIT / "plots" / (design + ".json"))))
     gate_edge = next(edge for edge in edges["edges"] if edge["key"] == "3373:north|3855:south")
