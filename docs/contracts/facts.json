@@ -11756,6 +11756,22 @@
    "state": "settled"
   },
   {
+   "id": "house.plain_lid",
+   "sees": "which wall-kit buildings wear one stored roof plan and what it looks like: groups of two or more one-storey rooms of one building (baked clusters joined by the hand's one_roof), roofed, built and whole, none under the sky, in a tower body, with a roof of its own or in a city another session owns",
+   "stage": "tool, ahead of the game",
+   "owner": "tools/house_lab/plain_lids.py:build",
+   "record": "data/house_kit/plain_lids.json: `of` (room to plan) and `roofs` (the plans)",
+   "readers": [
+    "src/runtime/houses/house_kit_roofs.gd:plain_lid",
+    "src/runtime/houses/house_kit_crown.gd:boarded",
+    "tools/house_drawers.py:plain_lidded"
+   ],
+   "mirrors": [],
+   "drawn_check": "tests/test_plain_lids.py (stored data only; no picture yet)",
+   "ticket": "FEAT.896",
+   "state": "open"
+  },
+  {
    "id": "house.legend_garden",
    "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594 and 108508 need no row); any other legend home takes its stored plot house or its roofed kit house",
    "stage": "3 bake layout and the game",
@@ -17185,7 +17201,7 @@
   },
   {
    "id": "building.one_roof",
-   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame; inside an instance the rooms that touch instead, standing beside each other or over each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end; a way to a room drawn apart joins no building), each storey of such a building one footprint (a second footprint on a storey is a building of its own, with its own lid); a building parted where its rooms are drawn at different heights (the world's smaller houses); a room the cave shell draws (its record shell_room: the rock or the trunk's wood is over it) is none, unless a person calls it a building",
+   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame; inside an instance the rooms that touch instead, standing beside each other or over each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end; a way to a room drawn apart joins no building), each storey of such a building one footprint (a second footprint on a storey is a building of its own, with its own lid); a building parted where its rooms are drawn at different heights (the world's smaller houses); a room the cave shell draws (its record shell_room: the rock or the trunk's wood is over it) is none, unless a person calls it a building. Touching rooms of an instance are joined only where a hand's one_roof says so: true for the whole instance, else a list of room groups",
    "stage": "bake (layout: the buildings)",
    "owner": "tools/found_gd/rooms/map_buildings.gd:key_of",
    "record": "data/world/layout.var buildings.keys, buildings.clusters",

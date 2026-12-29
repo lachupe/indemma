@@ -17,6 +17,7 @@ was written: a room may leave that set and never join it, unless it is new to th
 |---|---|---|---|
 | `kit_crown` | `house_kit_crown.gd` build | storeys and roof of a planned building | stays: the target |
 | `kit_portal`, `kit_street`, `standing` | the same, `sentry_box.gd` | one house in the land, a city in small, sealed street houses, the sentry | the kit's plans and parts |
+| `kit_crown` | the same crown over wall-kit rooms (`house_kit_roofs.gd` plain_lid) | one lid over the rooms of one storey of a building; the walls stay the rooms' own | stays |
 | `roof_older` | `map_roof.gd` lids over wall-kit rooms | the roof of any other building | a plan and the parts below |
 | `hobbit_hill`, `icon_hobbit` | `smial.gd`, `smial_model.gd` | a hobbit home in place, or at its way in | the generated hill with an authored `arch_front` |
 | `icon_code` | `portal_icon.gd` build_house, build_hut, build_cabin, `town_model.gd` | a place seen from outside that has no model | the place's own plan, or a sealed design |
@@ -24,6 +25,14 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `rooms_small` | the rooms themselves, small | a building's rooms in place, without a roof | a plan at the frame's scale |
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
+
+**Plain lids** (FEAT.896). `python3 tools/house_lab/plain_lids.py` writes `data/house_kit/plain_lids.json`: one roof plan per building of two or more
+rooms, the hand's `one_roof` groups included (`where-things-are-decided.md`), thatch, shingle or slate from the rooms' look, a gable of the walls' kind, a
+chimney where a room's text names a hearth, and boarded lights over an unknown room.
+A lid stops short of rooms standing higher, never passes through a floor above it and is not laid over a tent or canvas. A tower body keeps standing beside a lid. The rooms keep their walls. No lid stands over a room under the sky, a
+tower body, a room with a crown, model or elven roof of its own, or in a city another session owns. `HouseKitRoofs.lid_fits` refuses a plan whose rooms are
+not all in the building at the drawn size and place it was written for; the older lid stands then. `--check` compares the stored file with the generator and refuses, with a list, a lid the bake does not yet hold as one building.
+It is read by the game only, so a change needs no bake; a group the hand has newly joined is one building only after the next bake.
 
 The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
 

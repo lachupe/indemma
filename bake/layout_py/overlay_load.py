@@ -45,6 +45,9 @@ def space_keys(entry, translate):
     for field in ("rooms", "add", "remove", "house_join"):
         if isinstance(result.get(field), list):
             result[field] = [str(translate(key)) if isinstance(key, str) else key for key in result[field]]
+    if isinstance(result.get("one_roof"), list):
+        result["one_roof"] = [[str(translate(key)) if isinstance(key, str) else key for key in group] if isinstance(group, list) else group
+                              for group in result["one_roof"]]
     if isinstance(result.get("seed"), str):
         result["seed"] = str(translate(result["seed"]))
     if isinstance(result.get("into"), str):
