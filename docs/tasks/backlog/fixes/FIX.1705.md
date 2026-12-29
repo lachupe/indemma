@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Performance track"
+verification: {"scenario": "the acceptance points hold in a test that is red before the cure"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.1705 — Entering room 117061 holds the main thread 439 ms while its large model is stood
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The first entry of room 117061 has no long frame from the stage room.gems.
+- The limit on blocking calls is not raised, and the room looks the same when it stands.
 
 ## Validation
 
