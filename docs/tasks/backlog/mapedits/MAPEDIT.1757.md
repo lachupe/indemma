@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1757.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Left as it is on purpose. The question was: keep good effects only under your portrait? A new concept for effects is being talked over with the user (no lasting effects lower right, only notifications).
