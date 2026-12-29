@@ -82,9 +82,13 @@ class TharbadDetailsTest(unittest.TestCase):
         self.assertLessEqual(end, 16.0)
         right = max(hi[0] for _, hi in boards)
         tracks = sorted(((lo, hi) for name, lo, hi in boxes if name == "tharbad_mud_tracks"), key=lambda box: box[0][0])
+        bridge_y = self.layout[key]["local"]["at"][1]
+        landing_y = self.layout["mume:7119690"]["local"]["at"][1]
+        turn = (bridge_y - landing_y) * grid.CELL_UNITS
+        self.assertEqual(len(tracks), 2)
         for lo, hi in tracks:
             self.assertTrue(0 <= lo[0] - right < 0.25)
-            self.assertTrue(lo[2] < 8 < hi[2])
+            self.assertTrue(lo[2] < turn < hi[2])
             self.assertTrue(lo[1] <= 0 < hi[1] < 0.1)
             right = hi[0]
         self.assertTrue(7.5 <= right <= 8.0)
