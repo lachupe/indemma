@@ -10,12 +10,13 @@ verification: {"visual": "Align the two bridge halves and both landings with the
 topic_plan: "self"
 fast_check: "bridge_arch_smoke"
 deep_check: "Inspect both approaches after bake"
-stage: "in-progress"
-branch: "fix/rv-highspan-29"
-worktree: "mume3d-rv-highspan-29"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-highspan-29", "branch": "fix/rv-highspan-29", "started": "2026-12-29T08:34:48Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "Check high garden curve, joints and both flights after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
+branch: "fix/rv-lanefronts-29"
+worktree: "mume3d-rv-lanefronts-29"
+stage_note: "For Arch House Kit combined 1229a gate. b8874723946f99205c72866183f4e94e6654f048. 335 Python tests passed, zero separated exits across 20 route rooms. Check high garden curve, joints and both flights after bake."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T09:04:17Z"}
 ---
 
 # MAPEDIT.1595 — Join the two northern high bridge rooms into one turning white span
