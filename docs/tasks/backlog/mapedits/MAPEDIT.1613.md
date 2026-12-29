@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "658f276b72a49c978c73e4883aaa3b02"
 requested_at: "2026-12-28T23:55:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "117078 shows one signboard, hanging from the street-lamp."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1613 — Two signs!
