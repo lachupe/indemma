@@ -158,7 +158,8 @@ func older_mmapper() -> void:
 	forget_sent()
 	check(inventory.read("look"), "an older MMapper's room read goes")
 	await settle(3)
-	check(link.sent.has("look") and quiet_reads("look").is_empty(), "as a plain command: %s, %s" % [link.sent, link.packages])
+	check(quiet_reads("look").size() == 1 and not quiet_reads("look")[0].has("room") and not link.sent.has("look"),
+		"quietly, without asking for the room to be hidden: %s, %s" % [link.sent, link.packages])
 	await state(6, 0)
 	await drain()
 	forget_sent()
@@ -183,18 +184,18 @@ func coins() -> void:
 	forget_sent()
 	kill(coin_loot)
 	await settle(3)
-	check(link.sent.has("look") and quiet_reads("look").is_empty(), "an older MMapper's coin look is plain: %s, %s" % [link.sent, link.packages])
+	check(link.sent.has("examine") and quiet_reads("examine").is_empty(), "an older MMapper's coin look is plain: %s, %s" % [link.sent, link.packages])
 	coin_loot.cancel()
 	await state(6, 0)
 	await drain()
 	forget_sent()
 	kill(coin_loot)
 	await settle(3)
-	check(quiet_reads("look").size() == 1 and quiet_reads("look")[0].get("room") == true and not link.sent.has("look"),
+	check(quiet_reads("examine").size() == 1 and quiet_reads("examine")[0].get("room") == true and not link.sent.has("examine"),
 		"the coin look is quiet and hides the room: %s, %s" % [link.sent, link.packages])
 	await answer([], "refused", "not idle")
 	await settle(3)
-	check(quiet_reads("look").size() == 2, "a refused coin look goes again: %s" % [link.packages])
+	check(quiet_reads("examine").size() == 2, "a refused coin look goes again: %s" % [link.packages])
 	listing("after", [{"index": 0, "name": "the corpse of a rooster", "line": "The corpse of a rooster is lying here.",
 		"count": 1, "keyword": "corpse", "target": "corpse", "container": true}])
 	await answer([])

@@ -21,6 +21,7 @@ const VIEWED_QUICK_ACTIONS: Array = [
 	["Darkness", "map global darkness", "Show the world map with the Darkness (map global darkness)"],
 	["Weather", "weather local", "Show local weather report"],
 	["World weather", "weather global", "Show global weather map"],
+	["Fog", "weather fog", "Show the areas of light and thick fog"],
 	["War", "view war", "Show current War of the Ring page"],
 	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
 ]
@@ -42,7 +43,8 @@ var help_input := LineEdit.new()
 var help_viewer_button := Button.new()
 var help_go := Button.new()
 var help_subjects_button := Button.new()
-var viewed_row := HFlowContainer.new()
+var viewed_rule: Control = HudStyle.rule(true)
+var viewed_buttons: Array[Button] = []
 var split := BoxContainer.new()
 var index_col := VBoxContainer.new()
 var index_head := HBoxContainer.new()
@@ -163,18 +165,16 @@ func _init() -> void:
 	help_subjects_button.pressed.connect(func() -> void: command_requested.emit("help subjects"))
 	help_row.add_child(help_subjects_button)
 
-	viewed_row.name = "ViewedQuickRow"
-	viewed_row.visible = false
-	viewed_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
-	viewed_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	frame.add_child(viewed_row)
+	viewed_rule.name = "ViewedRule"
+	tabs_row.add_child(viewed_rule)
 	for entry: Array in VIEWED_QUICK_ACTIONS:
 		var qbtn := Button.new()
 		HudStyle.window_button(qbtn, str(entry[0]))
 		qbtn.tooltip_text = str(entry[2])
 		var qcmd: String = str(entry[1])
 		qbtn.pressed.connect(func() -> void: command_requested.emit(qcmd))
-		viewed_row.add_child(qbtn)
+		tabs_row.add_child(qbtn)
+		viewed_buttons.append(qbtn)
 
 	split.name = "SplitBody"
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -573,7 +573,9 @@ func _sync_section_controls() -> void:
 	refresh_button.visible = active_section != "viewed"
 	refresh_button.tooltip_text = "List entries for %s" % str(SECTION_LABELS.get(active_section, active_section))
 	help_row.visible = active_section == "help"
-	viewed_row.visible = active_section == "viewed"
+	viewed_rule.visible = active_section == "viewed"
+	for quick: Button in viewed_buttons:
+		quick.visible = active_section == "viewed"
 
 func _ask_help(topic: String) -> void:
 	var clean: String = topic.strip_edges()

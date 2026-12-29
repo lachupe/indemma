@@ -29,7 +29,6 @@ extends RefCounted
 
 const SEND: StringName = &"send"
 const LINE: StringName = &"line"
-const MARK: StringName = &"mark"
 const WINDOW: StringName = &"window"
 const REQUEST: StringName = &"request"
 ## The keepers' roles (RoomSpots.ROLES), and for the two whose verb opens a window: the verb's id, its word, its
@@ -41,12 +40,9 @@ const ROLE_WINDOWS: Dictionary[String, Array] = {
 }
 const RENT_HINT: String = "asks the price first: offer"
 const RENT_NOW_HINT: String = "rents, and leaves the game: rent"
-## The `mark` of the entry that takes a mark away (or, with none, overrules the rules' own verdict).
-const CLEAR: String = "clear"
 ## What the hint of a verb that cannot name its subject says.
 const NO_WORD: String = "no sure word for it"
 const LINE_HINT: String = "types: %s"
-const MARK_HINT: String = "your own list: nothing is sent"
 ## The containers' verbs, each with what it sends (the container's target in place of %s) and the name the action
 ## model is asked by.
 const CONTAINER: Dictionary[StringName, Array] = {
@@ -134,7 +130,7 @@ static func track_target(target: String) -> String:
 		return word.substr(dot + 1)
 	return word
 
-static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], marked: String, ruled: String,
+static func figure(mob: Dictionary, target: String, offers: Array[Dictionary],
 		driving: bool = true, first: Array[Dictionary] = []) -> Array[Dictionary]:
 	var verbs: Array[Dictionary] = first.duplicate()
 	var named: bool = driving and not target.is_empty()
@@ -158,16 +154,6 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 	verbs.append(verb(&"group", "Group", SEND, GroupState.room_add_command(target), named, "" if not target.is_empty() else NO_WORD, &"group"))
 	var track_word: String = track_target(target)
 	verbs.append(verb(&"track", "Track", SEND, "track " + track_word, named and not track_word.is_empty(), "" if not track_word.is_empty() else NO_WORD, &"track"))
-	var marks: Array = [[&"mark.friend", "Mark as friend", FriendRules.FRIEND, marked != FriendRules.FRIEND],
-		[&"mark.anger", "Do not anger", FriendRules.ANGER, marked != FriendRules.ANGER],
-		[&"mark.clear", "Clear mark" if not marked.is_empty() or ruled.is_empty() else "Not a friend", CLEAR,
-			not marked.is_empty() or not ruled.is_empty()]]
-	for mark: Array in marks:
-		var entry := verb(mark[0], mark[1], MARK, "", mark[3], MARK_HINT)
-		if mark[0] != &"mark.friend":
-			entry["hint"] = ""
-		entry["mark"] = mark[2]
-		verbs.append(entry)
 	return verbs
 
 ## A plain thing's verbs: Examine and Get, by `target`, the word a command names it by (LootRows.plain_target()), and for
@@ -302,31 +288,20 @@ static func item_target(looked: Dictionary, i: int, classifier: ItemClassifier) 
 	return classifier.target_in(items, i) if classifier.sure_in(items, word, looked.get("unplaced", [])) else ""
 
 ## The verbs on a card's or a menu's first part, and those of its second (the marks): [[...], [...]].
-static func parted(verbs: Array[Dictionary]) -> Array:
-	var first: Array[Dictionary] = []
-	var marks: Array[Dictionary] = []
-	for one: Dictionary in verbs:
-		if one["kind"] == MARK:
-			marks.append(one)
-		else:
-			first.append(one)
-	return [first, marks]
-
 ## The verbs in the rows a card shows them in: a keeper's role's, the others that send or type, the `late` ones (what
-## changes the world for good), the marks; a row nothing stands in is left out.
+## changes the world for good); a row nothing stands in is left out.
 static func rows(verbs: Array[Dictionary]) -> Array:
-	var parts: Array = parted(verbs)
 	var role: Array[Dictionary] = []
 	var others: Array[Dictionary] = []
 	var late: Array[Dictionary] = []
-	for one: Dictionary in parts[0]:
+	for one: Dictionary in verbs:
 		if bool(one.get("role", false)):
 			role.append(one)
 		elif bool(one.get("late", false)):
 			late.append(one)
 		else:
 			others.append(one)
-	return [role, others, late, parts[1]].filter(func(part: Array) -> bool: return not part.is_empty())
+	return [role, others, late].filter(func(part: Array) -> bool: return not part.is_empty())
 
 ## The verbs as they read, for comparing the two places: "Examine", or "(Open)" for one that is off.
 static func read(verbs: Array[Dictionary]) -> PackedStringArray:

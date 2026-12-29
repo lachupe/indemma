@@ -276,7 +276,7 @@ func run() -> void:
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
 	var sources: Dictionary = hud.effects.flags.current()
-	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
+	check(hud.effects.visible and "Hungry" in troubles and hud.effects.flags.live("hungry") == [1, "group (GMCP)"], "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
@@ -374,6 +374,24 @@ func run() -> void:
 	check(not hud.cell_row.vertical and hud.extra_buttons.row_count() == 1
 		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
 		"restoring 1600x900 returns action cells to single row at %.1f" % hud.skill_buttons.cell_side)
+	hud.extra_buttons.load_entries([cmds[0]])
+	await settle(2)
+	hud.layout()
+	await settle(2)
+	var spells_at: Rect2 = hud.spell_buttons.get_global_rect()
+	var extras_at: Rect2 = hud.extra_buttons.get_global_rect()
+	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0,
+		"a thirteenth button stands in the same line as the twelve cells while there is room: %s after %s" % [extras_at, spells_at])
+	var usual_log: float = hud.log_width_share
+	hud.log_width_share = 0.4
+	hud.layout(Vector2(1920.0, 1163.0))
+	check(hud.extra_buttons.get_parent() == hud.cell_row
+		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
+		"beside a wide Log on the player's 1920x1163 the bottom line keeps room for the thirteenth button: cells %.0f, Log to %.0f, stats from %.0f" % [
+			hud.skill_buttons.cell_side, console.position.x + console.size.x, hud.status_corner.left()])
+	hud.log_width_share = usual_log
+	hud.layout()
+	await settle(3)
 	hud.extra_buttons.load_entries([])
 	await settle(2)
 	hud.layout()

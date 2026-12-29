@@ -64,7 +64,7 @@ const MARK_TOKEN: StringName = &"mood_cool"
 const MARK_WIDTH: float = 3.0
 const MARK_CASE: float = 2.0
 const MARK_HEAD := Vector2(6.0, 8.0)
-const MARK_LIFT: float = 2.0
+const MARK_RISE: float = 2.0
 const MARK_HEAD_CASE: float = 1.0
 const MARK_CASING := Color(0.02, 0.03, 0.03, 0.95)
 const GHOST_ALPHA: float = 0.45
@@ -78,6 +78,7 @@ const PULSE_SECONDS: float = 0.7
 const PULSE_DEPTH: float = 0.35
 const PLATE_ALPHA: float = 0.68
 const PLATE_PAD: float = 5.0
+const LARGE_FROM: float = 16.0
 var tier: Tier = Tier.NONE
 var levels: bool = false
 var danger: bool = false
@@ -95,6 +96,7 @@ var segments: int = 0
 ## The figures in the middle of the bar rather than at its right end, with no word beside them: the player's own
 ## long hit-point track (the mockup's "94/120").
 var centred: bool = false
+var plated: bool = true
 ## The dying bar's trough, its near-black fill and its edge.
 const DYING_TROUGH := Color(0.0, 0.0, 0.0, 0.95)
 const DYING_FILL := Color(0.14, 0.13, 0.13)
@@ -346,7 +348,7 @@ func _draw() -> void:
 		draw_mark(ghost, GHOST_ALPHA)
 	if shown_mark() >= 0.0:
 		draw_mark(shown_mark(), 1.0)
-	if show_text and levels and not dying:
+	if show_text and levels and plated and not dying:
 		draw_plate()
 	_edge_box.border_color = DYING_EDGE if dying else Color(0, 0, 0, 0.55)
 	_edge_box.set_border_width_all(1)
@@ -364,8 +366,8 @@ func mark_rect(share: float) -> Rect2:
 func mark_head(share: float, grown: float = 0.0) -> PackedVector2Array:
 	var line: Rect2 = mark_rect(share)
 	var middle: float = line.get_center().x
-	return PackedVector2Array([Vector2(middle - MARK_HEAD.x - grown, -MARK_LIFT - grown),
-		Vector2(middle + MARK_HEAD.x + grown, -MARK_LIFT - grown), Vector2(middle, MARK_HEAD.y - MARK_LIFT + grown)])
+	return PackedVector2Array([Vector2(middle - MARK_HEAD.x - grown, -MARK_RISE - grown),
+		Vector2(middle + MARK_HEAD.x + grown, -MARK_RISE - grown), Vector2(middle, MARK_HEAD.y - MARK_RISE + grown)])
 
 func beside_mark(at: float) -> bool:
 	return shown_mark() >= 0.0 and absf(at - mark_rect(shown_mark()).get_center().x) <= MARK_WIDTH * 0.5 + MARK_CASE * 2.0
@@ -393,9 +395,12 @@ func draw_hatched(rect: Rect2, colour: Color) -> void:
 			draw_colored_polygon(piece, colour)
 		x += HATCH * 2.0
 
+func text_size() -> int:
+	return HudStyle.BODY_SIZE if centred and size.y >= LARGE_FROM else HudStyle.SMALL_SIZE
+
 func draw_text() -> void:
 	var font: Font = get_theme_default_font()
-	var font_size: int = HudStyle.BODY_SIZE if centred else HudStyle.SMALL_SIZE
+	var font_size: int = text_size()
 	var baseline: float = (size.y + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
 	var room: float = size.x - INSET * 2.0
 	var text_colour: Color = HudStyle.ink(self, &"text")
@@ -436,7 +441,7 @@ func draw_plate() -> void:
 		words = word
 	var right: bool = words == figures and dragging < 0.0 and not centred
 	draw_rect(plate_rect(get_theme_default_font(), INSET, words, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_CENTER,
-		size.x - INSET * 2.0, HudStyle.BODY_SIZE if centred else HudStyle.SMALL_SIZE), Color(HudStyle.ink(self, &"shadow"), PLATE_ALPHA))
+		size.x - INSET * 2.0, text_size()), Color(HudStyle.ink(self, &"shadow"), PLATE_ALPHA))
 
 func plate_rect(font: Font, left: float, text: String, align: HorizontalAlignment, width: float, font_size: int) -> Rect2:
 	var words: float = minf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, width)

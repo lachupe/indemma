@@ -994,6 +994,7 @@ func setup_ui() -> void:
 			session_controller.run_line("exits"))
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
+	hud.thing_card = thing_card
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
 	hud.add_overlay(own_card)
 	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))

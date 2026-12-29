@@ -445,14 +445,14 @@ func test_verbs_info_and_room_menu() -> void:
 	check(SubjectVerbs.track_target("2.orc") == "orc", "track_target strips leading count dot")
 	check(SubjectVerbs.track_target("gandalf") == "gandalf", "track_target leaves plain name")
 	check(SubjectVerbs.track_target("") == "", "track_target leaves empty string")
-	var orc_verbs: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "2.orc", none, "", "")
+	var orc_verbs: Array[Dictionary] = SubjectVerbs.figure({"name": "a big orc", "type": "npc"}, "2.orc", none)
 	var track_verb: Dictionary = {}
 	for entry: Dictionary in orc_verbs:
 		if entry["id"] == &"track":
 			track_verb = entry
 	check(not track_verb.is_empty() and str(track_verb["text"]) == "Track" and str(track_verb["command"]) == "track orc"
 		and bool(track_verb["enabled"]), "SubjectVerbs.figure includes enabled Track verb for 2.orc")
-	var nameless: Array[Dictionary] = SubjectVerbs.figure({"name": "a shadow", "type": "npc"}, "", none, "", "")
+	var nameless: Array[Dictionary] = SubjectVerbs.figure({"name": "a shadow", "type": "npc"}, "", none)
 	for entry: Dictionary in nameless:
 		if entry["id"] == &"track":
 			check(not bool(entry["enabled"]) and str(entry["hint"]) == SubjectVerbs.NO_WORD, "nameless Track verb disabled")

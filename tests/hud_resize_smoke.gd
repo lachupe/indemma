@@ -89,6 +89,68 @@ func run() -> void:
 			"%s: largest room remains between avatar and log" % viewport)
 	hud.resize_log(Vector2(-100, console.position.y), Vector2(1, 0))
 	check(absf(console.size.x - Hud.LOG_MIN) < 0.5, "dragging a right edge past the left edge stops at minimum width")
+	root.size = Vector2i(1920, 1080)
+	await settle()
+	hud.reader_height_share = 0.0
+	hud.reader_width_share = 0.0
+	hud.info.set_autoresize(true)
+	hud.info.description.text = "The wide paved road continues both west and north from here. ".repeat(8)
+	hud.info.description.visible = true
+	hud.info.things_list.visible = true
+	hud.info.things_list.custom_minimum_size.y = 260.0
+	hud.layout()
+	await settle()
+	hud.set_view_mode("transcript")
+	await settle(5)
+	check(console.position.y >= hud.info.position.y + hud.info.wanted_height() and hud.info.size.y >= hud.info.wanted_height() - 0.5,
+		"first opened over a long room text and many rows, the transcript covers none of it: %s %s %s" % [hud.info.get_rect(), hud.info.wanted_height(), console.get_rect()])
+	hud.set_view_mode("log")
+	hud.info.description.visible = false
+	hud.info.things_list.visible = false
+	hud.info.things_list.custom_minimum_size.y = 0.0
+	root.size = Vector2i(1280, 800)
+	await settle()
+	var log_rect: Rect2 = console.get_rect()
+	var log_kept: Array[float] = [hud.dock_share, hud.log_width_share]
+	hud.set_view_mode("transcript")
+	await settle()
+	var full: Rect2 = console.get_rect()
+	await drag(Vector2(console.size.x * 0.5, console.position.y), Vector2(console.size.x * 0.5, console.position.y + 150))
+	check(hud.view_mode == "transcript" and console.expanded and console.size.y < full.size.y - 120,
+		"dragging the transcript's top keeps the transcript and lowers it: %s %s" % [hud.view_mode, console.get_rect()])
+	await drag(Vector2(console.get_rect().end.x, console.get_rect().get_center().y), Vector2(console.get_rect().end.x - 60, console.get_rect().get_center().y))
+	check(hud.view_mode == "transcript" and console.size.x < full.size.x - 40,
+		"dragging the transcript's edge keeps the transcript and narrows it: %s" % console.get_rect())
+	var chosen: Rect2 = console.get_rect()
+	var kept: Dictionary = hud.settings()
+	hud.set_view_mode("log")
+	await settle()
+	hud.set_view_mode("transcript")
+	await settle()
+	check(console.get_rect().is_equal_approx(chosen), "the transcript comes back at the size it was dragged to")
+	check(hud.dock_share == log_kept[0] and hud.log_width_share == log_kept[1], "and the Log keeps its own size")
+	hud.set_view_mode("log")
+	await settle()
+	check(console.get_rect().is_equal_approx(log_rect), "the Log stands as it was: %s %s" % [console.get_rect(), log_rect])
+	hud.set_view_mode("transcript")
+	await settle()
+	var again := Hud.new()
+	root.add_child(again)
+	var other := ConsolePanel.new()
+	again.attach(other, [] as Array[Control])
+	await settle()
+	again.restore_settings(kept)
+	await settle()
+	check(is_equal_approx(again.reader_height_share, hud.reader_height_share)
+		and is_equal_approx(again.reader_width_share, hud.reader_width_share) and again.reader_height_share > 0.0,
+		"and the size is kept with the settings")
+	again.set_view_mode("transcript")
+	await settle(5)
+	check(other.get_rect().size.is_equal_approx(chosen.size) and again.dock_share == log_kept[0] and again.log_width_share == log_kept[1],
+		"after a restart both sizes are still apart: %s %s" % [other.get_rect(), chosen])
+	again.queue_free()
+	hud.set_view_mode("log")
+	await settle()
 	hud.set_map_large(true)
 	await settle()
 	check(not hud.compass.visible, "expanded map hides the separate compass")

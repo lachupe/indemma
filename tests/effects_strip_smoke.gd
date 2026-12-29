@@ -529,6 +529,13 @@ func run() -> void:
 	check(icons.cells.has("good:armour") and not icons.cells.has("bad:hungry") and not icons.cells.has("bad:No quit"),
 		"ADR 0191: the row under the portrait holds the good effects only; the troubles have their column")
 	check((icons.cells["good:armour"] as Button).icon != null, "the armour icon is an imported texture")
+	var blinks: Array[int] = [0]
+	var blinked := func() -> void: blinks[0] += 1
+	(icons.cells["good:armour"] as Button).visibility_changed.connect(blinked)
+	for _turn: int in 3:
+		hud.frame_effects.refresh()
+	check(blinks[0] == 0, "a redraw leaves the icon standing, so its tooltip can open: %d changes" % blinks[0])
+	(icons.cells["good:armour"] as Button).visibility_changed.disconnect(blinked)
 	var icon_mark: int = link.sent.size()
 	(icons.cells["good:armour"] as Button).pressed.emit()
 	check(link.sent.slice(icon_mark) == ["cast 'armour'"] and effects.waiting("armour")

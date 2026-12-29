@@ -14701,14 +14701,11 @@
   },
   "mume:10776337": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"simple stone\"; roof stone (implied, its own words)",
-    "family": "worked",
+    "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
-     "roof": "implied",
-     "walls": "stated"
+     "roof": "implied"
     },
-    "roof": "stone",
-    "walls": "dressed_stone"
+    "roof": "stone"
    }
   },
   "mume:10779128": {
@@ -25317,16 +25314,13 @@
   },
   "mume:11996681": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Ruined Tower, 1 step away, stone: \"The stone walls of this circular\"; floor flagstones (stated) ground stone: \"damage caused by the wear of wind\"; ruined (stated) \"obvious damage caused by the wear\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): floor flagstones (stated) ground stone: \"damage caused by the wear of wind\"; ruined (stated) \"obvious damage caused by the wear\"",
     "floor": "flagstones",
     "how": {
      "floor": "stated",
-     "state": "stated",
-     "walls": "building"
+     "state": "stated"
     },
-    "state": "ruined",
-    "walls": "dressed_stone"
+    "state": "ruined"
    }
   },
   "mume:11996876": {
@@ -58816,15 +58810,12 @@
   "mume:16008147": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Castle Walls, 1 step away, stone: \"simple stone\"; built by elven (stated) \"ancient elven stronghold\"; roof stone (implied, its own words)",
-    "family": "worked",
+    "evidence": "reading (Y.21): built by elven (stated) \"ancient elven stronghold\"; roof stone (implied, its own words)",
     "how": {
      "culture": "stated",
-     "roof": "implied",
-     "walls": "building"
+     "roof": "implied"
     },
-    "roof": "stone",
-    "walls": "dressed_stone"
+    "roof": "stone"
    }
   },
   "mume:16008497": {
