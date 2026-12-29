@@ -28,9 +28,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: test_city_crowns.py, test_homes.py, test_old_tower.py
+Gate: quick_gate.sh --landing on fix/2277-fornost-crowns-1229 @ 88a4a704a21e4b08124c1e26c554839294ab2179 PASSED in 53 s (3/3 smokes, 0 cached; 24 python modules; needs bake 8g/8t).
 
 ## Decisions and evidence
 
@@ -51,10 +50,6 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 House kit partner, storage/topics/house-kit-proofread-1229/findings.md. HKP-S5-1 confirmed in the data: 29 window panes in fornost_crowns.json and 8 in ring_houses.json carry material stone (tools/house_lab/city_crowns.py: stone_to turns upper glass rows into base_course). HKP-S5-2 (homes.py _ramshackle() keeps the door on one side while laid() turns the house) and S5-3 are not confirmed yet. Fornost's crowns belong to the Fornost session.
-
-## Validation
-
-Named checks: test_city_crowns.py, test_homes.py, test_old_tower.py
 
 ## Independent review 2026-12-29 · 88a4a704a21e · fa24a7e5
 
