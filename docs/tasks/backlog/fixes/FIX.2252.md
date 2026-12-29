@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "The discovered climb between pond and tunnel has a dry connected landing and visible return above, and stays hidden below until known."}
 topic_plan: "self"
 fast_check: "Exercise mixed ground and shell landing, both discovery states, and existing cave passage control."
 deep_check: "Compare actual floor triangles with the endpoint and approach and inspect both views."
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "fix/fornost-landing-2252"
+worktree: "mume3d-fornost-2252"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252", "started": "2026-12-29T03:03:41Z"}
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
