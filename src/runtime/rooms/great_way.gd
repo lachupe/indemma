@@ -12,6 +12,7 @@ const RAIL_THICK := 0.45
 const RAIL_SEAT := 0.5
 const SQUARE := 0.01
 const BEND := 0.17
+const EVEN_GRADE := 0.04
 const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
 const WEAR_OUT := 1.5
@@ -166,6 +167,7 @@ class Style extends RefCounted:
 	var cap_end := false
 	var skip_edges: Array[int] = []
 	var floored := true
+	var shelled := true
 	var tone := 1.0
 	var least_clear := 2.6
 	var wall_grain := "blocks"
@@ -202,6 +204,7 @@ class Style extends RefCounted:
 		for edge: Variant in TypedRead.arr(data, "skip_edges"):
 			made.skip_edges.append(TypedRead.int_of({"edge": edge}, "edge"))
 		made.floored = TypedRead.flag(data, "floored", true)
+		made.shelled = TypedRead.flag(data, "shelled", true)
 		made.tone = TypedRead.num(data, "tone", 1.0)
 		made.least_clear = TypedRead.num(data, "least_clear", 2.6)
 		var mean := made.trim == "mean"
@@ -240,6 +243,8 @@ class Way extends RefCounted:
 	var sections: Array[Section] = []
 	var along := PackedFloat32Array()
 	var length := 0.0
+	var shown_from := 0.0
+	var shown_to := INF
 	var knots := PackedFloat32Array()
 	var levels := PackedFloat32Array()
 	var grip_stations := PackedFloat32Array()
@@ -310,7 +315,8 @@ class Way extends RefCounted:
 		_profile()
 		if style.floored:
 			_lay_floor()
-		_lay_shell()
+		if style.shelled:
+			_lay_shell()
 		if style.trim == "grand":
 			_lay_kerbs()
 		if style.rail > 0.0:
@@ -341,6 +347,9 @@ class Way extends RefCounted:
 		if skew_at(from) > SQUARE or skew_at(to) > SQUARE:
 			return false
 		return at(from).side.normalized().dot(at(to).side.normalized()) > 1.0 - SQUARE * SQUARE
+
+	func shows(from: float, to: float) -> bool:
+		return from >= shown_from - 1e-3 and to <= shown_to + 1e-3
 
 	func _knot(s: float, level: float) -> void:
 		knots.append(s)
@@ -395,11 +404,14 @@ class Way extends RefCounted:
 		while i < spots.size() - 1:
 			var a := spots[i]
 			var b := spots[i + 1]
+			if not shows(a.x, b.x):
+				i += 1
+				continue
 			if b.x - a.x < 1e-4:
 				if absf(b.y - a.y) > 1e-4:
 					var section := at(a.x)
 					_floor_band(section, section, a.x, a.x, a.y, b.y, -section.ahead() * signf(b.y - a.y), 0.82)
-			elif i + 2 < spots.size() and spots[i + 2].x - b.x >= 1e-4 and is_zero_approx(style.slab) and absf(_turn(a.x, b.x, spots[i + 2].x)) > BEND:
+			elif i + 2 < spots.size() and shows(b.x, spots[i + 2].x) and _even_bend(a, b, spots[i + 2]):
 				_floor_bend(PackedVector2Array([a, b, spots[i + 2]]))
 				i += 1
 			else:
@@ -410,6 +422,16 @@ class Way extends RefCounted:
 		if style.apron > 0.0:
 			_lay_apron()
 
+	func _even_bend(a: Vector2, b: Vector2, c: Vector2) -> bool:
+		if c.x - b.x < 1e-4 or style.slab > 0.0 or absf(_turn(a.x, b.x, c.x)) <= BEND:
+			return false
+		return absf((b.y - a.y) / (b.x - a.x) - (c.y - b.y) / (c.x - b.x)) < EVEN_GRADE
+
+	func _floor_seat(spot: Vector3, corner: Vector3, ahead: Vector3, s: float) -> Vector2:
+		var off := spot - corner
+		var start := sections[0].centre
+		return Vector2(start.x + s + off.dot(ahead), -start.z + off.dot(Vector3.UP.cross(ahead)))
+
 	func _turn(before: float, middle: float, after: float) -> float:
 		var first := at(middle).centre - at(before).centre
 		var second := at(after, false).centre - at(middle).centre
@@ -418,31 +440,49 @@ class Way extends RefCounted:
 	func _floor_bend(spots: PackedVector2Array) -> void:
 		var sections: Array[Section] = [at(spots[0].x), at(spots[1].x), at(spots[2].x, false)]
 		var outer := -signf(_turn(spots[0].x, spots[1].x, spots[2].x))
+		var corner := sections[1].centre
+		var ahead := corner - sections[0].centre
+		ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
 		for g: int in WEAR_STRIPS:
 			var u := lerpf(-outer, outer, float(g) / WEAR_STRIPS)
 			var v := lerpf(-outer, outer, float(g + 1) / WEAR_STRIPS)
 			var near: Array[Vector3] = []
 			var far: Array[Vector3] = []
 			var tones := Vector3.ZERO
+			var near_seats := PackedVector2Array()
+			var far_seats := PackedVector2Array()
 			for i: int in 3:
 				near.append(floor_point(sections[i], spots[i].x, u, spots[i].y))
 				far.append(floor_point(sections[i], spots[i].x, v, spots[i].y))
 				tones[i] = _path_tone(spots[i].x, (u + v) * 0.5)
-			floor_sheet.triangle(far[0], far[1], far[2], Vector3.UP, tones)
-			floor_sheet.triangle(near[1], far[2], far[0], Vector3.UP, Vector3(tones[1], tones[2], tones[0]))
-			floor_sheet.triangle(near[1], near[2], far[2], Vector3.UP, Vector3(tones[1], tones[2], tones[2]))
-			floor_sheet.triangle(near[1], far[0], near[0], Vector3.UP, Vector3(tones[1], tones[0], tones[0]))
+				near_seats.append(_floor_seat(near[i], corner, ahead, spots[1].x))
+				far_seats.append(_floor_seat(far[i], corner, ahead, spots[1].x))
+			var none := PackedVector3Array()
+			floor_sheet.triangle(far[0], far[1], far[2], Vector3.UP, tones, Color.WHITE, none, far_seats)
+			floor_sheet.triangle(near[1], far[2], far[0], Vector3.UP, Vector3(tones[1], tones[2], tones[0]), Color.WHITE, none,
+				PackedVector2Array([near_seats[1], far_seats[2], far_seats[0]]))
+			floor_sheet.triangle(near[1], near[2], far[2], Vector3.UP, Vector3(tones[1], tones[2], tones[2]), Color.WHITE, none,
+				PackedVector2Array([near_seats[1], near_seats[2], far_seats[2]]))
+			floor_sheet.triangle(near[1], far[0], near[0], Vector3.UP, Vector3(tones[1], tones[0], tones[0]), Color.WHITE, none,
+				PackedVector2Array([near_seats[1], far_seats[0], near_seats[0]]))
 
 	func _path_tone(s: float, across: float) -> float:
 		return (1.0 + 0.2 * exp(-across * across * 4.0) * clampf(minf(s, length - s) / 6.0, 0.0, 1.0)) * shade_at(s)
 
 	func _floor_band(first: Section, second: Section, s0: float, s1: float, y0: float, y1: float, toward: Vector3, tone: float) -> void:
+		var run := second.centre - first.centre
+		var ahead := Vector3(run.x, 0.0, run.z).normalized()
 		for g: int in WEAR_STRIPS:
 			var u := lerpf(-1.0, 1.0, float(g) / WEAR_STRIPS)
 			var v := lerpf(-1.0, 1.0, float(g + 1) / WEAR_STRIPS)
 			var mid := (u + v) * 0.5
-			floor_sheet.strip(floor_point(first, s0, u, y0), floor_point(first, s0, v, y0), floor_point(second, s1, v, y1),
-				floor_point(second, s1, u, y1), toward, tone * _path_tone(s0, mid), tone * _path_tone(s1, mid))
+			var spots: Array[Vector3] = [floor_point(first, s0, u, y0), floor_point(first, s0, v, y0), floor_point(second, s1, v, y1),
+				floor_point(second, s1, u, y1)]
+			var seats := PackedVector2Array()
+			if s1 - s0 > 1e-4:
+				for spot: Vector3 in spots:
+					seats.append(_floor_seat(spot, first.centre, ahead, s0))
+			floor_sheet.strip(spots[0], spots[1], spots[2], spots[3], toward, tone * _path_tone(s0, mid), tone * _path_tone(s1, mid), Color.WHITE, seats)
 		if style.slab > 0.0 and s1 - s0 > 1e-4:
 			for hand: float in [-1.0, 1.0]:
 				if (style.minus if hand < 0.0 else style.plus) == "wall":
@@ -597,7 +637,7 @@ class Way extends RefCounted:
 		for k: int in knots.size() - 1:
 			var s0 := knots[k]
 			var s1 := knots[k + 1]
-			if s0 < style.apron:
+			if s0 < style.apron or not shows(s0, s1):
 				continue
 			if s1 - s0 < 1e-4:
 				_kerb(s0, s1, levels[k], levels[k + 1])
@@ -673,7 +713,7 @@ class Way extends RefCounted:
 		while s < length - 1.0:
 			var here := floor_at(s)
 			var climbs := absf(floor_at(s + GRIP_HALF) - here) > 0.005 and absf(here - floor_at(s - GRIP_HALF)) > 0.005
-			if climbs and square_over(s - GRIP_HALF, s + GRIP_HALF):
+			if climbs and shows(s - GRIP_HALF, s + GRIP_HALF) and square_over(s - GRIP_HALF, s + GRIP_HALF):
 				_grip(s - GRIP_HALF, s + GRIP_HALF)
 				grip_stations.append(s)
 			s += style.grips
@@ -815,6 +855,18 @@ static func way(rows: Array[Section], style: Style) -> Way:
 	var made := Way.new(rows, style)
 	made.build()
 	return made
+
+
+static func solid(sheet: Sheet, foot: PackedVector3Array, top: PackedVector3Array, tone: float, cap: float, colour: Color = Color.WHITE) -> void:
+	var middle := Vector3.ZERO
+	for i: int in 4:
+		middle += (foot[i] + top[i]) * 0.125
+	for i: int in 4:
+		var j := (i + 1) % 4
+		var face := (foot[i] + foot[j]) * 0.5 - middle
+		sheet.quad(foot[i], foot[j], top[j], top[i], Vector3(face.x, 0.0, face.z), tone, colour)
+	sheet.quad(top[0], top[1], top[2], top[3], Vector3.UP, cap, colour)
+	sheet.quad(foot[0], foot[1], foot[2], foot[3], Vector3.DOWN, tone, colour)
 
 
 static func arch_head(sheet: Sheet, section: Section, facing: Vector3, band: float, sill: float) -> void:

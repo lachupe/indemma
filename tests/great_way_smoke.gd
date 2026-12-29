@@ -20,6 +20,7 @@ const LANE := 0.013
 const BODY_HIGH := 1.9
 const GUARD_HIGH := 0.6
 const GUARD_MOST := 1.2
+const CUT_CLEAR := 8.0
 const ARCH_FOOT := 0.6
 const LINE_LIMIT := 0.025
 const STRETCH := Vector2(0.6, 1.6)
@@ -76,6 +77,7 @@ func _check_place(label: String, built: _Place.Built) -> void:
 	_check_stops(label, built, soup)
 	_check_lamps(label, built)
 	_check_walks(label, built, soup)
+	_check_cutaways(label, built)
 	var eyes := PackedVector3Array()
 	for way: _GreatWay.Way in built.ways.values():
 		for i: int in range(0, way.line.size(), 5):
@@ -350,6 +352,51 @@ func _check_lamps(label: String, built: _Place.Built) -> void:
 	_none(bad, label + ": every lamp has its own place on its road")
 
 
+func _check_cutaways(label: String, built: _Place.Built) -> void:
+	var bad := PackedStringArray()
+	var pose: Vector2 = CameraController.PRESETS[CameraController.HIGH_VIEW]
+	var away := pose.y / (2.0 * tan(deg_to_rad(20.0)))
+	for entry: Variant in TypedRead.arr(built.data, "pictures"):
+		var picture := TypedRead.dict_of(entry)
+		if not picture.has("stop"):
+			continue
+		var stand := built.point(TypedRead.arr(picture, "stand"))
+		var ahead := built.point(TypedRead.arr(picture, "look")) - stand
+		ahead.y = 0.0
+		var eye := stand + OrbitRig.FOLLOW_OFFSET - ahead.normalized() * away * cos(pose.x) + Vector3.UP * away * sin(pose.x)
+		var road := _Place.stop_road(built.data, TypedRead.int_of(picture, "stop"))
+		var cut := _Place.cutaway(built, road, stand, eye)
+		var tag := TypedRead.text(picture, "name")
+		if cut.solids.is_empty() or not cut.ways.has(road):
+			bad.append("%s: nothing cut" % tag)
+			cut.root.free()
+			continue
+		var blocks := Soup.new()
+		for held: PackedVector3Array in cut.solids:
+			for i: int in 4:
+				if held[i + 4].y <= held[i].y:
+					bad.append("%s: a stone without height at %v" % [tag, held[i]])
+			blocks.add(held[4], held[5], held[6])
+			blocks.add(held[4], held[6], held[7])
+			for i: int in 4:
+				var j := (i + 1) % 4
+				blocks.add(held[i], held[j], held[j + 4])
+				blocks.add(held[i], held[j + 4], held[i + 4])
+		for i: int in range(0, cut.ways[road].line.size(), 5):
+			var spot := cut.ways[road].line[i]
+			if spot.distance_to(stand) < CUT_CLEAR and _blocked(blocks.points, eye, spot + Vector3.UP * 0.2):
+				bad.append("%s: stone hides the road at %v" % [tag, spot])
+		cut.root.free()
+	_none(bad, label + ": every cutaway is solid stone and leaves its own road in sight")
+
+
+func _blocked(points: PackedVector3Array, from: Vector3, to: Vector3) -> bool:
+	for i: int in range(0, points.size(), 3):
+		if Geometry3D.segment_intersects_triangle(from, to, points[i], points[i + 1], points[i + 2]) != null:
+			return true
+	return false
+
+
 func _check_walks(label: String, built: _Place.Built, soup: Soup) -> void:
 	var bad := PackedStringArray()
 	for entry: Variant in TypedRead.arr(built.data, "walks"):
@@ -393,7 +440,13 @@ func _check_drawn_line(tag: String, way: _GreatWay.Way, soup: Soup) -> void:
 	for i: int in range(1, way.line.size() - 1):
 		if absf(way.line[i - 1].y + way.line[i + 1].y - 2.0 * way.line[i].y) > 0.01:
 			continue
-		var level := _floor_under(soup, way.line[i] + way.at(way.line_along[i]).side * LANE + Vector3.UP * FLOOR_REACH)
+		var section := way.at(way.line_along[i])
+		var level := _floor_under(soup, way.line[i] + section.side * LANE + Vector3.UP * FLOOR_REACH)
+		for lane: float in [-0.49, 0.51]:
+			var beside := way.line[i] + section.side * lane * section.hw + section.ahead() * 0.0001
+			beside.y += way.wear_at(way.line_along[i]) * (1.0 - exp(-lane * lane * 6.0))
+			if absf(_floor_under(soup, beside + Vector3.UP * FLOOR_REACH) - beside.y) > LINE_LIMIT:
+				off.append("s %.2f lane %.2f" % [way.line_along[i], lane])
 		if absf(level - way.line[i].y) > LINE_LIMIT:
 			off.append("s %.2f: line %.3f, drawn %.3f" % [way.line_along[i], way.line[i].y, level])
 	_none(off, tag + ": the walked line lies on the drawn floor")

@@ -72,7 +72,13 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 		camera.look_at(look, Vector3.UP)
 		camera.make_current()
 	var whole: Dictionary[MeshInstance3D, Material] = {}
-	if kind == "game" and built.data.has("cut"):
+	var cut: _Place.Built = null
+	if picture.has("stop"):
+		cut = _Place.cutaway(built, _Place.stop_road(built.data, TypedRead.int_of(picture, "stop")), stand - shift, app.rig.camera.global_position - shift)
+		cut.root.position = shift
+		root.add_child(cut.root)
+		built.root.visible = false
+	elif kind == "game" and built.data.has("cut"):
 		whole = _cut(built, stand.y + TypedRead.num(built.data, "cut", 0.0))
 	for i: int in 24:
 		await process_frame
@@ -83,6 +89,9 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 		print("%s: feet %v, eye %v, bearing %.1f, pitch %.3f, size %.2f, fov %.1f, aside %.2f, land lift %.3f share %.3f" % [path.get_file(),
 			app.actor.global_position - shift, rig.camera.global_position - shift, rad_to_deg(-rig.yaw), rig.pitch, rig.camera.size,
 			rig.camera.fov, rig.camera.h_offset, rig.keep_lift, rig.keep_share])
+	if cut != null:
+		cut.root.queue_free()
+		built.root.visible = true
 	if camera != null:
 		before.make_current()
 		camera.queue_free()
