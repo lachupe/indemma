@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "701dd4156be1013ea4e9dba27e71ff8a"
 requested_at: "2026-12-29T01:09:26Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported view shows the acceptance line met"}
+topic_plan: "self"
+fast_check: "the module of the changed bake step or data file"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1729 — The wall is exactly 1S of me, there should be no gap
@@ -124,7 +127,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The wall runs without a gap one step south of room 3853
 
 ## Processing and acceptance
 
