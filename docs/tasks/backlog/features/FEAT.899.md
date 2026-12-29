@@ -11,13 +11,13 @@ topic_plan: "self"
 fast_check: "wave4_dialogs_smoke,wave4_text_core_smoke,info_window_smoke"
 deep_check: "landing gate + live check"
 track: "UX & UI track"
-stage: "in-progress"
-branch: "feat/899-ux-phase2-1229"
-worktree: "mume3d-lookup-right"
-stage_note: "Implementing ADR 0595 in parallel while Arch RAM is busy"
-assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/899-ux-phase2-1229", "started": "2026-12-29T11:37:46Z"}
-implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
 review: {"reviewer": "indemma-reviewer agents (34b29989 core FEAT.899/FIX.2199, 4d75ad0e follow-ups & rebase through 7e9455dbba; identical code on 8456c26c09)", "model": "inherit", "day": "2026-12-29", "sha": "8456c26c0914", "verdict": "land", "check": ["wave4_dialogs_smoke", "wave4_text_core_smoke", "info_window_smoke", "login_dialog_smoke", "start_screen_smoke", "offline_world_smoke", "menu_smoke", "architecture_smoke"], "source": "storage/topics/ux-ui/review-899-phase2-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148"}
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+stage: "handed-over"
+branch: "feat/899-ux-phase2-1229@8456c26c0914c88d17d6811157deef447ffee031"
+worktree: "mume3d-lookup-right"
+stage_note: "rebased onto 031bf3b53e, landing gate green (16/16 + 12/12 py), reviewed LAND; NO BAKE"
+assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/899-ux-phase2-1229@8456c26c0914c88d17d6811157deef447ffee031", "started": "2026-12-29T15:49:03Z"}
 ---
 
 # FEAT.899 — Trim right column to 6 window buttons, sync News unread on read, and filter dialog queries
