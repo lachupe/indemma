@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-docks-29"
+stage: "handed-over"
+branch: "mapedit/tharbad-mud-29"
 worktree: "mume3d-tharbad-docks-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-docks-29", "branch": "mapedit/tharbad-docks-29", "started": "2026-12-29T02:56:57Z"}
+stage_note: "Both reviews cleared package bake and hold visual acceptance only. See <storage>/topics/tharbad-29/docks-review2.md. 184 tests passed. Inspect water W/S of 119659, mouths, gate headroom, upper streets and 11556 from 11596."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-docks-29", "branch": "mapedit/tharbad-mud-29", "started": "2026-12-29T03:21:55Z"}
 ---
 
 # MAPEDIT.1593 — Tharbad — Greyflood water around the wooden docks
