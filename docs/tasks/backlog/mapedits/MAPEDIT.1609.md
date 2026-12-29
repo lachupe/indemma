@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1609.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- The exit south of 5630 lines up with the stair of the next room.
