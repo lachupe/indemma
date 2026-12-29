@@ -661,8 +661,10 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
                 row["union"] = True
         results.append(row)
     # the chasms (bake/water/falls.py): the rule's own inequalities, after the hand's; an exit that says otherwise wins, as over a statement
+    from bake.land.hand import read_at_statements
     from bake.water.falls import fall_edges, fall_groups
-    falls = [e for e in fall_edges(fall_groups(rooms, fall_cells), land) if not story_reaches(exit_pairs, e[1], e[0])] if fall_cells else []
+    floors = {entry["rooms"][0]: entry["height"] for entry in read_at_statements(hand_path, rooms)[0]}
+    falls = [e for e in fall_edges(fall_groups(rooms, fall_cells, floors), land) if not story_reaches(exit_pairs, e[1], e[0])] if fall_cells else []
     edges += falls
     fall_rows, water_edges = story_water_falls(water_falls, land, exit_pairs)
     merged = []

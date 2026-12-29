@@ -37,24 +37,48 @@ def reads_change(tx, kind, key):
     return True
 
 
-def members(table, map_path=None):
-    """({room: {"frame", "way"}} of every room the cave shell draws (rooms.frame_rooms() of every frame it bakes), [the frames it bakes (step.wave_frames()),
-    in the waves' order]) from this bake's edge table."""
-    from bake.cave_shell import masonry, rooms as room_data, step, tight_ways
-    from bake.shared.cave_way_size import way_radius
+def frame_walk(table, map_path=None):
+    """(the map's rooms, [the frames the shell bakes (step.wave_frames()), in the waves' order], an iterator of (frame, {id: Room}) of
+    those with rows, rooms.frame_rooms()) from this bake's edge table."""
+    from bake.cave_shell import masonry, step
+    from bake.cave_shell import rooms as room_data
     resolved_map = map_path or room_data.default_map()
     names = room_data.read_map(resolved_map)
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
     forms, chambers = masonry.forms(table, map_path), masonry.chambers(table, map_path)
-    tight = tight_ways.tight_rooms(resolved_map)
     frames = list(step.wave_frames(table=table))
+
+    def walk():
+        for frame in frames:
+            rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
+            if rows:
+                yield frame, room_data.frame_rooms(table, rows, names, pilot, forms, chambers)
+
+    return names, frames, walk()
+
+
+def members(table, map_path=None):
+    """({room: {"frame", "way"}} of every room the cave shell draws, [the frames it bakes]) of frame_walk()."""
+    from bake.cave_shell import rooms as room_data
+    from bake.cave_shell import tight_ways
+    from bake.shared.cave_way_size import way_radius
+    tight = tight_ways.tight_rooms(map_path or room_data.default_map())
+    _names, frames, walked = frame_walk(table, map_path)
     out = {}
-    for frame in frames:
-        rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
-        if rows:
-            out.update((k, {"frame": frame, "way": way_radius(k in tight)} | ({"way": r.way, "passage": r.passage} if r.passage else {})) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
+    for frame, rooms in walked:
+        out.update((k, {"frame": frame, "way": way_radius(k in tight)} | ({"way": r.way, "passage": r.passage} if r.passage else {})) for k, r in rooms.items() if r.shell)
     return out, frames
+
+
+def ice_floors(table, map_path=None) -> set:
+    """The ids of the rooms whose floor the cave shell draws as ice (rooms.ice_floor_rooms() over frame_walk())."""
+    from bake.cave_shell import rooms as room_data
+    names, _frames, walked = frame_walk(table, map_path)
+    out = set()
+    for frame, rooms in walked:
+        out |= room_data.ice_floor_rooms(rooms, names, table["frames"][frame].get("trunks"))
+    return out
 
 
 def record(rooms, frames):

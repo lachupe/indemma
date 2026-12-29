@@ -38,6 +38,12 @@ static func side_facts(catalogue: MapCatalogue, id: String, knowledge: WayKnowle
 static func shown(catalogue: MapCatalogue, id: String, direction: String, knowledge: WayKnowledge) -> bool:
 	return BakedRooms.visible(catalogue, id, direction) and not knowledge.way_unknown(catalogue, id, direction)
 
+static func hidden_way(map: MapCatalogue, id: String, direction: String, knowledge: WayKnowledge) -> bool:
+	if not knowledge.way_unknown(map, id, direction):
+		return false
+	var owner: BakedEdges = BakedEdges.of(map)
+	return owner == null or not owner.described(id, direction)
+
 static func far_end(catalogue: MapCatalogue, id: String, direction: String, knowledge: WayKnowledge) -> String:
 	return "" if knowledge.way_unknown(catalogue, id, direction) else BakedRooms.exit_word(catalogue, id, direction, "far_end")
 

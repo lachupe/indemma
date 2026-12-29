@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_ground as rg  # noqa: E402
 
+from bake.cave_shell import rooms as room_data  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.layout_py import overlay_load  # noqa: E402
 
@@ -68,6 +69,48 @@ class StatedGround(unittest.TestCase):
         self.assertIsNone(rg.stated_ground({'verdicts': {'ground': ['moss', 'implied', '']}}, table))
 
 
+class IceFloor(unittest.TestCase):
+    def setUp(self):
+        self.saved = rg.rr.text_hash
+        rg.rr.text_hash = lambda mm, i: 'h'
+
+    def tearDown(self):
+        rg.rr.text_hash = self.saved
+
+    def cover(self, kind, ice, row=True):
+        reading = {'text_hash': 'h', 'features': [['ground', 'cover', kind, 'stated', kind]]} if row else \
+            {'text_hash': 'h', 'verdicts': {'ground': [kind, 'stated', kind]}}
+        rooms, _ = rg.plan({1: {}}, {'k:1': 1}, {'k:1': reading}, lambda i: 'roofed', ice=ice)
+        return rooms['k:1']['ground_cover']
+
+    def test_ice_on_a_floor_drawn_as_ice_is_the_floor_itself_and_no_cover_lies_on_it(self):
+        for row in (True, False):
+            entry = self.cover('ice', {'1'}, row)
+            self.assertNotIn('family', entry, row)
+            self.assertEqual(entry['kind'], 'ice')
+            self.assertTrue(entry['evidence'].endswith(rg.WITHHELD_ICE_FLOOR), entry)
+
+    def test_frost_rime_and_snow_lie_on_an_ice_floor(self):
+        for kind, family in (('frost', 'frost'), ('crusty_rime', 'frost'), ('snow', 'snow'), ('ice_and_snow', 'frost')):
+            self.assertEqual(self.cover(kind, {'1'})['family'], family, kind)
+
+    def test_ice_on_any_other_floor_is_drawn(self):
+        self.assertEqual(self.cover('ice', set())['family'], 'frost')
+
+
+ICE_FLOOR_WORDS = {'1': 'The walls of this cave are solid ice.', '2': 'A dry cave of grey rock.',
+                   '3': 'The walls of this cave are solid ice.'}
+
+
+class ShellIceFloors(unittest.TestCase):
+    def test_the_floor_is_ice_where_the_shell_draws_the_room_and_its_words_make_it_ice(self):
+        rows = {k: [int(k) * 4, 0, 0, 1, 1, 0, 1.0, 0, 'underground', 'CAVERN'] for k in ICE_FLOOR_WORDS}
+        names = {k: {'name': 'A Cave', 'desc': desc} for k, desc in ICE_FLOOR_WORDS.items()}
+        forms = {'1': 'natural', '2': 'natural', '3': 'built'}
+        rooms = room_data.frame_rooms({'edges': {}}, rows, names, {}, forms.__getitem__, lambda k: False, [])
+        self.assertEqual(room_data.ice_floor_rooms(rooms, names), {'1'})
+
+
 class Dripping(unittest.TestCase):
     def test_water_from_overhead_in_the_words_is_drips(self):
         self.assertIn('trickles', rg.dripping('It is narrow. Water trickles in through narrow fissures in the roof. Torches line the walls.'))
@@ -84,7 +127,10 @@ class Shipped(unittest.TestCase):
             self.assertLessEqual(set(entry), {'particles', 'ground_cover'}, key)
             for field, value in entry.items():
                 named = rg.family_in(value['kind'], *table[field])
-                if named == 'drips' and not value.get('family'):
+                if value['evidence'].endswith(rg.WITHHELD_ICE_FLOOR):
+                    self.assertNotIn('family', value, key)
+                    self.assertTrue(rg.ice_itself(value['kind'], *table[field]), key)
+                elif named == 'drips' and not value.get('family'):
                     self.assertTrue(value['evidence'].endswith((rg.WITHHELD_OPEN_SKY, rg.WITHHELD_WORDS)), key)
                 else:
                     self.assertEqual(value.get('family', ''), named, key)

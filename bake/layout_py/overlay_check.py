@@ -48,7 +48,7 @@ FIELDS = {
     "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront", "stands_on": "stands_on",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
-    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
+    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "roof_open_side": "roof_side", "daylight": "flag",
     "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 SPACE_FIELDS = {
@@ -91,6 +91,7 @@ BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile", "weathered_shingle")
 ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
+ROOF_SIDES = ("west", "north", "east", "south")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
@@ -1062,6 +1063,7 @@ CHECKS = {
     "town_edge": lambda value: among(value, TOWN_EDGE_KINDS),
     "elven_roof": lambda value: among(value, ELVEN_ROOFS),
     "roof_state": lambda value: among(value, ROOF_STATES),
+    "roof_side": lambda value: among(value, ROOF_SIDES),
     "culture": lambda value: among(value, MATERIAL_CULTURES),
     "road_style": lambda value: among(value, ROAD_STYLES),
     "streets": lambda value: among(value, STREET_FLOORS),

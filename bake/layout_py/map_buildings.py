@@ -51,7 +51,7 @@ def house_inside(w, rooms):
 
 
 def keeps_inside(w, rooms, house):
-    return bool(house) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
+    return bool(house) and model_doors.has_inside(house.get("model", "")) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
 
 
 def under_no_lid(w, rooms):

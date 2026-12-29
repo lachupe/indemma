@@ -929,6 +929,29 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
     return out
 
 
+def word_surfaces(rooms, names, trunks=None):
+    """Sets what a frame's surfaces are chosen by (tone.surface_of(), floor_surface_of()) on its rooms: each room's stone and ground from its
+    words, its tree from the frame's words and `trunks` (the frame's trunk rows)."""
+    for k, room in rooms.items():
+        said = names.get(k) or {}
+        room.stone = tone.stone_of_text(said.get("desc", ""))
+        room.ground = tone.ground_of_text(said.get("name", ""), said.get("desc", ""))
+    trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
+    for k, tree in trees.items():
+        rooms[k].tree = tree
+    for k, said in (trunks or {}).items():
+        if rooms[k].shell:
+            rooms[k].trunk = (said["lying"], tuple(said["axis"]))
+            if not rooms[k].ground[0]:
+                rooms[k].tree = ("wood", "wood")
+
+
+def ice_floor_rooms(rooms, names, trunks=None) -> set:
+    """The ids of a frame's rooms whose floor the shell draws as ice."""
+    word_surfaces(rooms, names, trunks)
+    return {k for k, room in rooms.items() if room.shell and tone.floor_surface_of(room) == "ice"}
+
+
 def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     return load_from(frame_inputs(frame, edges_path, map_path, pilot_path, ways))
 
@@ -955,25 +978,16 @@ def load_from(inputs) -> Place:
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
         room.desc = names[k].get("desc", "") if k in names else ""
         room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
-        room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False
         room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""
-        room.ground = tone.ground_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
         said = inputs["spans"].get(k)
         room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False) or (room.chamber and said == tight_ways.SMALL)
         room.broad = said == tight_ways.BROAD and not (room.tight or room.chamber)
-    trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
-    for k, tree in trees.items():
-        rooms[k].tree = tree
-    for k, said in inputs["trunks"].items():
-        if rooms[k].shell:
-            rooms[k].trunk = (said["lying"], tuple(said["axis"]))
-            if not rooms[k].ground[0]:
-                rooms[k].tree = ("wood", "wood")
+    word_surfaces(rooms, names, inputs["trunks"])
     for k, rock in tone.rocks_of_frame(rooms, mine).items():
         rooms[k].rock = rock
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))
