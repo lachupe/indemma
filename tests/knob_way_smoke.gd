@@ -75,7 +75,7 @@ func run() -> void:
 					if one.direction() == direction:
 						hung = one
 				if icon == null or not icon.has_meta(CaveMouth.KNOB) or hung == null:
-					not_built.append("%s, %s" % [named, state])
+					not_built.append("%s, %s: icon %s of %s, knob %s, drawn way %s, front %s, space %s" % [named, state, icon != null, {} if icon == null else icon.way_in(), icon != null and icon.has_meta(CaveMouth.KNOB), hung != null, way["front"], way["space"]])
 				else:
 					if state == "unfound":
 						if icon.visible:
@@ -122,6 +122,10 @@ func unfilled(icon: PortalIcon, hung: WayObject) -> String:
 	var deep: float = box.get_center().z
 	if deep < -0.6 or deep > MOUTH_DEEP:
 		return "its middle stands %.2f behind the mouth's front" % deep
+	if str(piece.name).begins_with("Opening"):
+		var dark: AABB = piece.transform * piece.mesh.get_aabb()
+		if box.position.z >= dark.position.z:
+			return "leaf hidden behind the dark at %.2f, its front at %.2f" % [dark.position.z, box.position.z]
 	var sill: float = TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0))
 	if box.size.x < opening.x * FILLS or box.end.y < sill + opening.y * FILLS:
 		return "leaf %.2f wide up to %.2f in an opening %.2f wide from %.2f to %.2f" % [box.size.x, box.end.y, opening.x, sill, sill + opening.y]
