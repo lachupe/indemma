@@ -55,13 +55,18 @@ def lifted(row):
 
 def drawn(row):
     """What the leaf of side row `row` is drawn as: (form, model file, pair) -- form "arch" | "square" | "" (no outline), model "" for a
-    board. A kit leaf's seat model (leaf.per_face[hinge].model) where the row names one, else its kind's."""
+    board. Read for the face whose doorway the row's opening is: the hinge's, else the other where a low course's field gate
+    (way_records.yard_face_gates()) takes the hinge's. That face's seat (leaf.per_face) answers over the row's leaf, as
+    WayObject.seated_leaf() reads it: its kind, and a kit leaf's model where it names one, else the kind's."""
     if lifted(row):
         return SQUARE, "", False
     leaf = row.get("leaf") or {}
-    kind = leaf.get("kind", "none")
-    seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
-    model = seat.get("model") if kind == "kit" else None
+    per_face = leaf.get("per_face") or {}
+    hinge = leaf.get("hinge", "a")
+    doorway = [f for f in (hinge, *per_face) if (per_face.get(f) or {}).get("kind") != "field_gate"]
+    seated = dict(leaf, **(per_face.get(doorway[0] if doorway else hinge) or {}))
+    kind = seated.get("kind", "none")
+    model = seated.get("model") if kind == "kit" else None
     own = str((leaf.get("hung") or {}).get("path", ""))
     if own.startswith("res://assets/") and own.endswith(".glb"):
         name, pair = own[len("res://assets/"):-len(".glb")], len(leaf["hung"].get("leaves") or []) == 2
@@ -123,10 +128,29 @@ def distortion(row):
     got = leaf_models().get(name)
     if not name or not got or len(size) != 2:
         return ""
-    hung = str(((row.get("leaf") or {}).get("hung") or {}).get("path", ""))
-    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF or bool(hung))
+    hung = (row.get("leaf") or {}).get("hung")
+    if hung:
+        return own_size(name, got, float(size[0]), float(size[1]), hung["leaves"])
+    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF)
     if abs(ratio - 1.0) > ASPECT_TOLERANCE:
         return "model %s drawn %.2f of its aspect" % (name, ratio)
+    return ""
+
+
+def own_size(name, model, width, height, leaves):
+    """Why the leaves of a gate's own model do not fit its cut of `width` x `height`: WayObject.hang_own_gate() draws each at the size it was
+    modelled times its stretch, never fitted to the cut, so each keeps its shape, together they span the cut and none ends short of its head.
+    What rises over the head is the model's crest."""
+    for leaf in leaves:
+        ratio = abs(float(leaf["stretch"][0]) / float(leaf["stretch"][1]))
+        if abs(ratio - 1.0) > ASPECT_TOLERANCE:
+            return "model %s drawn %.2f of its aspect" % (name, ratio)
+    spans = sum(model["width"] * abs(float(leaf["stretch"][0])) for leaf in leaves) / width
+    if abs(spans - 1.0) > ASPECT_TOLERANCE:
+        return "model %s spans %.2f of its cut's width" % (name, spans)
+    reaches = min(model["height"] * abs(float(leaf["stretch"][1])) for leaf in leaves) / height
+    if reaches < 1.0 - ASPECT_TOLERANCE:
+        return "model %s reaches %.2f of its cut's height" % (name, reaches)
     return ""
 
 
@@ -215,7 +239,7 @@ def leaf_in_opening(row, edge):
         offsets["width"] = round(abs(float(size[0]) - float(opening["width"])), 4)
         offsets["height"] = round(abs(float(size[1]) - float(opening["height"])), 4)
     op_depth = float(opening.get("depth", 0.0) or 0.0)
-    drawn_file = "" if leaf.get("hung") else (edge.get("doorway") or {}).get("drawn") or ""
+    drawn_file = "" if leaf.get("hung") or (row.get("by") or {}).get("ring_gate") else (edge.get("doorway") or {}).get("drawn") or ""
     table_depth = float((opening_models().get(drawn_file) or {}).get("depth", 0.0) or 0.0) if drawn_file else 0.0
     throat = table_depth if table_depth > 0.0 else op_depth
     leaf_op_depth = float((leaf.get("opening") or {}).get("depth", 0.0) or 0.0)
@@ -253,13 +277,15 @@ def crossed(rows, ways, head, rec):
     at = side_pieces_file.placed(head, rec)
     keys = head["edges"]
     closes = (rec["role"] & 0x80) != 0
+    decks = getattr(ways, "decks", {})
+    deck_of = np.array([decks.get(k, 0) for k in keys])[rec["edge"]]
     out = {}
     for key, row in rows.items():
         if not leaf_row(row) or str(row.get("drawer", "way_object")) != "way_object":
             continue
         depth = max([float((f.get("window") or {}).get("depth", 0.0)) for f in (row.get("faces") or {}).values()] or [0.0]) / 2.0
-        for frame, (storey, _deck), w, lets in ways.get(key, ()):
-            pick = closes & (at["frame"] == frame) & (at["storey"] == storey)
+        for frame, (storey, deck), w, lets in ways.get(key, ()):
+            pick = closes & (at["frame"] == frame) & (at["storey"] == storey) & (deck_of == deck)
             if lets:
                 pick &= ~np.isin(rec["edge"], [i for i, k in enumerate(keys) if k in lets])
             idx = np.nonzero(pick)[0]
