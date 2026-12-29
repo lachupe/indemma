@@ -10,7 +10,6 @@ request_id: "dfa533f80b1877afdda694435c98a851"
 requested_at: "2026-12-29T14:06:17Z"
 reporter: "86c4c606"
 track: "Hardening"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-houses-1229"
 worktree: "mume3d-hs-walls"
@@ -19,6 +18,8 @@ verification: {"visual": "In room 117076 every wall face the camera can see has 
 topic_plan: "self"
 fast_check: "test_side_kits.py"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-houses.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1638 — Am i stil loading or is the house broken?
@@ -153,3 +154,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Hardening, from the picture (the machine reading above misses it): seen from the road, the timber frame of the house west of 117076 stands but its plaster fields are gone, with ragged edges, so you look through the wall at ceiling, floor and furniture. Not proven whether the fields had not loaded yet, were faded for the camera, or are missing in the model. The game showed 18 fps. Compare FIX.2247 (fading of house walls).
+
+## Independent review 2026-12-29 · a9085d8c5e98 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: a9085d8c5e98
+- verdict: land
+- check: test_side_kits.py
+- remaining: pictures after the next bake
+- source: storage/tmp/hardening/review-houses.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
