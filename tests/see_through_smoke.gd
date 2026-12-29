@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const CASTLE: String = "3863"
 const HOUSE: String = "3858"
+const SightSurface := preload("res://tools/lib/sight_surface.gd")
 
 var window: MapWindow
 var camera: Camera3D
@@ -26,6 +27,10 @@ func run() -> void:
 	rails()
 	hidden_sides()
 	shaft_tower()
+	hit_surface()
+	cutaway_at_the_hit()
+	hiding_rules()
+	wall_samples()
 	camera.free()
 	window.free()
 	end_test()
@@ -382,3 +387,51 @@ func shaft_tower() -> void:
 func between_samples() -> void:
 	var lid := AABB(Vector3(-1.0, 9.95, 19.0), Vector3(2.0, 0.1, 2.0))
 	check(SightCone.covers_box(Vector3(0, 20, 40), Vector3.ZERO, SightCone.RADIUS, lid), "A thin lid between two samples of the line is in the way")
+
+
+func quad(mesh: ArrayMesh, left: float) -> void:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(left, -1, 0), Vector3(left, 1, 0), Vector3(left + 2, 1, 0), Vector3(left, -1, 0), Vector3(left + 2, 1, 0), Vector3(left + 2, -1, 0)])
+	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+
+func hit_surface() -> void:
+	var mesh := ArrayMesh.new()
+	quad(mesh, -2.0)
+	quad(mesh, 0.0)
+	var surfaces: Array[TriangleMesh] = SightSurface.shapes(mesh)
+	var culls := PackedInt32Array([BaseMaterial3D.CULL_DISABLED, BaseMaterial3D.CULL_DISABLED])
+	for surface: int in 2:
+		var across: float = -1.0 + 2.0 * surface
+		var hits: Array[Dictionary] = SightSurface.crossed(surfaces, culls, Transform3D.IDENTITY, Vector3(across, 0, 5), Vector3(across, 0, -5))
+		var found: int = -1
+		if hits.size() == 1:
+			found = hits[0]["surface"]
+		check(found == surface, "A ray names the surface it hits, not another of the mesh: %d for %d" % [found, surface])
+
+
+func cutaway_at_the_hit() -> void:
+	var eye := Vector3(0, 10, 20)
+	var figure := Vector3.ZERO
+	var width: float = SightCone.radius(1.0, false)
+	var inside: float = SightSurface.kept_share(eye.lerp(figure, 0.5), eye, figure, width, Vector3.RIGHT)
+	var outside: float = SightSurface.kept_share(eye.lerp(figure, 0.5) + Vector3.RIGHT * 30.0, eye, figure, width, Vector3.RIGHT)
+	check(is_equal_approx(inside, Palette.FADE_OPACITY), "A point on the line to the figure is inside the cutaway: %.2f" % inside)
+	check(is_equal_approx(outside, 1.0), "A point far aside is outside the cutaway: %.2f" % outside)
+
+
+func hiding_rules() -> void:
+	for rule: String in SightSurface.RULES:
+		check(not SightSurface.site(rule).is_empty(), "The probe finds where a piece is hidden: " + rule)
+
+
+func wall_samples() -> void:
+	var mesh := ArrayMesh.new()
+	quad(mesh, -1.0)
+	var samples: Array[PackedVector3Array] = SightSurface.wall_points(SightSurface.shapes(mesh))
+	check(not samples.is_empty(), "An upright face gives points to ask what stands there")
+	for sample: PackedVector3Array in samples:
+		var segment: PackedVector3Array = SightSurface.across(sample, Transform3D.IDENTITY, Vector3(0, 0, 5))
+		check(segment[0].z > 0.0 and segment[1].z < 0.0, "The look goes through the face from the camera's side")
+		check(is_equal_approx(segment[0].distance_to(segment[1]), 2.0 * SightSurface.IN_PLACE), "The look reaches the same way to both sides of the face")

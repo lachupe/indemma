@@ -70,6 +70,7 @@ var _spaces_for: Array[int] = []
 
 ## Counts the changes of `_fade_key`: a room whose Chamber.fade_pass matches has been looked at.
 var _fade_pass: int = 0
+var _late_seen: int = 0
 ## The rooms built since the walls were last faded, to be looked at for the pass as it stands.
 var _fade_fresh: Array[String] = []
 ## The rooms with a wall faded, by id, as the instance id of the view: these are put right even
@@ -184,6 +185,11 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_forward = -eye.basis.z.normalized()
 		_fade_reach = fade_reach(camera)
 	var drawn: Dictionary[String, MapRoomView] = window.views
+	if _late_seen != Chamber.late_pieces:
+		_late_seen = Chamber.late_pieces
+		for id: String in drawn:
+			if drawn[id].fade_pass < 0:
+				_fade_fresh.append(id)
 	if changed:
 		_fade_fresh.clear()
 		for id: String in drawn:

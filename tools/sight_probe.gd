@@ -1,12 +1,17 @@
 extends "res://tools/lib/tool_base.gd"
 
+const SightSurface := preload("res://tools/lib/sight_surface.gd")
 const SHOWN_METAS: Array[String] = ["rooms", "faded", "over_deck", "storey_cut_y", "storey_faded", "side_faded", "crown_owns", "over_shadow", "fades_over"]
 const CASES: Array[Array] = [
 	[64, "11543", 0.0, 40.0], [71, "11593", 0.0, 35.0], [73, "11599", 0.0, 35.0], [74, "11598", 0.0, 25.0], [84, "11596", 0.0, 40.0],
 	[97, "3856", 0.0, 45.0], [98, "3864", 0.0, 40.0], [99, "17855", 0.0, 45.0], [101, "17857", 0.0, 45.0],
 ]
 
-const COLUMNS: Array[String] = ["group", "room", "place", "area", "camera", "fault", "class", "kind", "owner", "mesh", "path", "opacity", "share", "face"]
+const COLUMNS: Array[String] = ["group", "room", "place", "area", "camera", "fault", "class", "kind", "owner", "mesh", "path", "opacity", "share", "face",
+	"hit", "height", "distance", "surface", "material", "shader", "rule", "in_place", "hole"]
+const OLD_COLUMNS: int = 14
+const WALLS: Array[String] = ["wall", "side", "house", "tower"]
+const HIT_COLUMNS: int = 6
 const ABOVE_WALL: float = 0.005
 const BODY_HEIGHTS: Array[float] = [0.15, 0.6, 1.1, 1.65]
 const BODY_ACROSS: Array[float] = [-0.25, 0.0, 0.25]
@@ -41,6 +46,10 @@ class Seen:
 	var cells: PackedStringArray
 	var rays: Dictionary[int, bool] = {}
 	var opacity: float = 0.0
+	var hit: PackedStringArray = []
+	var rules: Dictionary[String, bool] = {}
+	var in_place: Dictionary[String, bool] = {}
+	var hole: String = ""
 
 var app: MapExplorer
 var lids: Dictionary[Node, String] = {}
@@ -49,6 +58,11 @@ var standing: Dictionary[Node, bool] = {}
 var tiles: Dictionary[Node, bool] = {}
 var unread: Dictionary[GeometryInstance3D, bool] = {}
 var shapes: Dictionary[Mesh, TriangleMesh] = {}
+var surfaces_of: Dictionary[Mesh, Array] = {}
+var points_of: Dictionary[Mesh, Array] = {}
+var sites: Dictionary[String, String] = {}
+var holes: Dictionary[String, bool] = {}
+var tally: FileAccess = null
 var causes: Dictionary[String, Cause] = {}
 
 func run() -> void:
@@ -342,7 +356,7 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 		notes.append("no material" if material == null else material.get_class())
 	var cutaway: Variant = piece.get_instance_shader_parameter("house_cutaway")
 	if cutaway is bool and cutaway and reads_cutaway(material):
-		var share: float = dither(at, eye, feet, scale)
+		var share: float = kept_share(at, eye, feet, scale)
 		opacity *= share
 		notes.append("house_cutaway on, pixels kept at hit %.2f" % share)
 	opacity *= 1.0 - piece.transparency
@@ -410,23 +424,147 @@ func reads_cutaway(material: Material) -> bool:
 func code_reads(path: String, limit: String) -> bool:
 	return path.contains("house") or (limit == "cut_y" and path.contains("cut"))
 
-func dither(point: Vector3, eye: Vector3, feet: Vector3, scale: float) -> float:
-	var width: float = SightCone.radius(scale, false)
-	var figure: Vector3 = SightCone.figure(feet, scale)
-	var ray: Vector3 = figure - eye
-	var offset: Vector3 = point - eye
-	var along: float = offset.dot(ray) / maxf(ray.length_squared(), 0.0001)
-	var reach: float = SightCone.cone_at(eye, figure, width, point).y
-	if reach <= 0.0:
-		return 1.0
-	var across: Vector3 = offset - ray * along
-	var right: Vector3 = app.rig.camera.global_basis.x
-	var sideways: float = across.dot(right)
-	var up: Vector3 = across - right * sideways
-	var squared: float = (sideways * sideways / (SightCone.House.WIDE * SightCone.House.WIDE) + up.length_squared() / (SightCone.House.TALL * SightCone.House.TALL)) / (reach * reach)
-	if squared >= SightCone.House.SOLID_SQUARED:
-		return 1.0
-	return lerpf(Palette.FADE_OPACITY, 1.0, smoothstep(SightCone.House.CLEAR, SightCone.House.SOLID, sqrt(squared)))
+func kept_share(at: Vector3, eye: Vector3, feet: Vector3, scale: float) -> float:
+	return SightSurface.kept_share(at, eye, SightCone.figure(feet, scale), SightCone.radius(scale, false), app.rig.camera.global_basis.x)
+
+func shader_says(piece: GeometryInstance3D, material: Material, at: Vector3, eye: Vector3, feet: Vector3, scale: float, notes: Array[String]) -> String:
+	var said: Array[String] = notes.duplicate()
+	if reads_cutaway(material):
+		var set_to: Variant = piece.get_instance_shader_parameter("house_cutaway")
+		var state: String = "unset" if not set_to is bool else ("on" if TypedRead.flag_of(set_to) else "off")
+		said.append("house_cutaway %s, oval share %.2f" % [state, kept_share(at, eye, feet, scale)])
+	if material is ShaderMaterial and (material as ShaderMaterial).shader != null:
+		var code: String = (material as ShaderMaterial).shader.code
+		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("sight_amount("):
+			var tilt: float = asin(clampf(app.rig.camera.global_basis.z.y, -1.0, 1.0))
+			var radius: float = SightCone.Props.radius_for(tilt, scale, false, app.rig.third)
+			said.append("sight amount %.2f radius %.2f tilt %.2f" % [SightCone.Props.amount(eye, SightCone.figure(feet, scale), radius, at), radius, tilt])
+	return "; ".join(said)
+
+func surfaces_for(mesh: Mesh) -> Array[TriangleMesh]:
+	if not surfaces_of.has(mesh):
+		surfaces_of[mesh] = SightSurface.shapes(mesh)
+	var out: Array[TriangleMesh] = []
+	out.assign(surfaces_of[mesh])
+	return out
+
+func surface_material(piece: GeometryInstance3D, mesh: Mesh, surface: int) -> Material:
+	if piece is MeshInstance3D:
+		return (piece as MeshInstance3D).get_active_material(surface)
+	return piece.material_override if piece.material_override != null else mesh.surface_get_material(surface)
+
+func culls_of(piece: GeometryInstance3D, mesh: Mesh) -> PackedInt32Array:
+	var culls := PackedInt32Array()
+	for surface: int in mesh.get_surface_count():
+		culls.append(SightSurface.cull_of(surface_material(piece, mesh, surface)))
+	return culls
+
+func material_name(material: Material) -> String:
+	if material == null:
+		return "none"
+	var label: String = material.resource_path.get_file() if not material.resource_path.is_empty() else material.resource_name
+	if material is ShaderMaterial and (material as ShaderMaterial).shader != null:
+		label += " " + (material as ShaderMaterial).shader.resource_path.get_file()
+	return plain("%s %s" % [material.get_class(), label.strip_edges()])
+
+func judged(entry: Entry, reason: String, from: Vector3, to: Vector3, eye: Vector3, feet: Vector3, scale: float) -> Dictionary[String, Variant]:
+	var best: Dictionary[String, Variant] = {}
+	if entry.box.intersects_segment(from, to) == null:
+		return best
+	var surfaces: Array[TriangleMesh] = surfaces_for(entry.mesh)
+	for hit: Dictionary in SightSurface.crossed(surfaces, culls_of(entry.piece, entry.mesh), entry.placed, from, to):
+		var at: Vector3 = hit["at"]
+		var surface: int = hit["surface"]
+		var material: Material = surface_material(entry.piece, entry.mesh, surface)
+		var notes: Array[String] = []
+		var opacity: float = opacity_at(entry.piece, material, at, eye, feet, scale, notes) if reason.is_empty() else 0.0
+		var most: float = best.get("opacity", -1.0)
+		if opacity > most:
+			best = {"at": at, "face": hit["face"], "surface": surface, "material": material, "opacity": opacity, "notes": notes}
+	return best
+
+func hit_cells(piece: GeometryInstance3D, hit: Dictionary, eye: Vector3, feet: Vector3, scale: float) -> PackedStringArray:
+	var at: Vector3 = hit["at"]
+	var material: Material = hit["material"]
+	var notes: Array[String] = []
+	var said: Array = hit["notes"]
+	notes.assign(said)
+	return PackedStringArray(["%.2f,%.2f,%.2f" % [at.x, at.y, at.z], "%.2f" % (at.y - feet.y), "%.2f" % at.distance_to(SightCone.figure(feet, scale)),
+		str(hit["surface"]), material_name(material), plain(shader_says(piece, material, at, eye, feet, scale, notes))])
+
+func site(rule: String) -> String:
+	if not sites.has(rule):
+		var found: String = SightSurface.site(rule)
+		check(not found.is_empty(), "Rule site not found: " + rule)
+		sites[rule] = found
+	return "%s (%s)" % [rule, sites[rule]]
+
+func clauses(node: Node) -> String:
+	var here: String = app.window.current
+	var out: Array[String] = []
+	if node.has_meta(InsideOnly.FACING):
+		var facing: InsideOnly = node.get_meta(InsideOnly.FACING)
+		if facing.behind(here):
+			out.append("behind the face")
+	if node.has_meta(InsideOnly.BLIND):
+		var held: Array = node.get_meta(InsideOnly.BLIND)
+		var blind_rooms: PackedStringArray = held[0]
+		var listed: bool = here in blind_rooms
+		out.append("blind list %s, wants %s" % ["holds the room" if listed else "lacks the room", held[1]])
+	if node.has_meta(InsideOnly.META):
+		var kept_for: PackedStringArray = node.get_meta(InsideOnly.META)
+		if not here in kept_for:
+			out.append("room not in its rooms")
+	return ", ".join(out)
+
+func rule_of(node: Node) -> String:
+	var parent: Node = node.get_parent()
+	for held: Node in [node, parent]:
+		if TypedRead.flag_of(held.get_meta(SideKitDraw.MASKED_META, false)):
+			return site("masked")
+	if node.has_meta("crown_owns"):
+		return site("crown")
+	var inside: String = clauses(node)
+	if node.has_meta(SideDraw.FRAME_EDGE_META):
+		return site("inside only frame") + " " + inside
+	if node.is_in_group(InsideOnly.LEAVES):
+		return site("inside only leaf") + " " + inside
+	if not inside.is_empty():
+		return site("inside only holder") + " " + inside
+	if node.has_meta(SideDraw.META_BANK_EDGE):
+		return site("bank mask")
+	if node.get_instance_id() == app.window.wall_fade.covers().back():
+		return site("cover off")
+	if tiles.has(node):
+		return site("tile away")
+	if node is MapRoomView and not standing.has(node):
+		return site("view away")
+	if node is LocalSpaceRoot and not standing.has(node):
+		return site("space away")
+	if node is MapRoof:
+		return site("roof taken inside") if standing.has(node) else site("roof away")
+	if parent is MapRoof:
+		return site("roof part taken inside")
+	if parent is MapRoomView:
+		var view: MapRoomView = parent
+		if node in view.wall_shells:
+			return site("turf walled") if app.window.turf_walled(view.id) else site("wall shell owner")
+		if app.window.turf_walled(view.id):
+			return site("under model")
+	if parent is LocalSpaceRoot and (parent as LocalSpaceRoot).shell == node:
+		return site("space shell")
+	if node.has_meta(WayObject.LEAF_KIND):
+		return site("way open")
+	if node in app.window.masses.values():
+		return site("mass away")
+	if node is MapRoomView and node in app.window.house_fronts.fronts.values():
+		return site("house front")
+	var script: Script = parent.get_script()
+	var above: StringName = script.get_global_name() if script != null else StringName(parent.get_class())
+	for pair: Array in [["CaveShellDraw", "cave storey"], ["CaveFormationDraw", "formation storey"], ["InstanceSurround", "surround faded"]]:
+		if above == StringName(str(pair[0])):
+			return site(str(pair[1]))
+	return plain("no rule found: %s %s under %s %s" % [node.get_class(), node.name, above, parent.name])
 
 func sweep() -> void:
 	var rooms: Array[String] = chosen_rooms()
@@ -440,6 +578,9 @@ func sweep() -> void:
 		return
 	file.store_line("\t".join(COLUMNS))
 	print("SWEEP rooms ", rooms.size(), " from ", from, " rows ", out)
+	tally = FileAccess.open(out.get_basename() + ".holes.tsv", FileAccess.WRITE)
+	if tally != null:
+		tally.store_line("room\tholes\thidden_walls")
 	FrameBudget.shared().tells_long = false
 	var files := PackedStringArray([out])
 	var summary: String = out.get_basename() + ".summary.tsv"
@@ -575,9 +716,14 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 		ready = func() -> bool: return app.window.current == room
 		print("SWEEP room ", room, " measured not drawn whole, hooks building ", app.window.hooks_building())
 	elif not whole:
-		file.store_line("\t".join([group_name(room), room, "", "", "", "SKIPPED", "not drawn", "", "", "", "", "", "", ""]))
+		var skipped := PackedStringArray([group_name(room), room, "", "", "", "SKIPPED", "not drawn"])
+		skipped.resize(COLUMNS.size())
+		file.store_line("\t".join(skipped))
 		return
 	var home: Dictionary[String, bool] = own_building(room)
+	surfaces_of.clear()
+	points_of.clear()
+	holes.clear()
 	var entries: Array[Entry] = []
 	var nodes: int = 0
 	for third: bool in [false, true]:
@@ -604,6 +750,11 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 			for seen: Seen in measure(entries, home):
 				write_row(file, seen, room, camera)
 	app.camera_controller.focus_room()
+	var holed: int = holes.values().count(true)
+	print("HOLES room ", room, " ", holed, " of ", holes.size(), " hidden wall pieces")
+	if tally != null:
+		tally.store_line("%s\t%d\t%d" % [room, holed, holes.size()])
+		tally.flush()
 
 func collect(feet: Vector3) -> Array[Entry]:
 	var out: Array[Entry] = []
@@ -654,6 +805,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 	var replaced: bool = false
 	var hidden_by: String = ""
 	var stowed: String = ""
+	var rules: Array[String] = []
 	var node: Node = piece
 	while node != null and node != app.window:
 		if lid.is_empty() and lids.has(node):
@@ -672,28 +824,21 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 		if node is Node3D and not (node as Node3D).visible:
 			var over: Script = node.get_script()
 			hidden_by = "%s<%s>" % [node.name, over.get_global_name() if over != null else StringName(node.get_class())]
+			rules.append(rule_of(node))
 			if stowed.is_empty():
 				stowed = put_away(node)
 		node = node.get_parent()
 	var materials: Array[Material] = []
 	for surface: int in mesh.get_surface_count():
-		var material: Material = null
-		if piece is MeshInstance3D:
-			material = (piece as MeshInstance3D).get_active_material(surface)
-		else:
-			material = piece.material_override if piece.material_override != null else mesh.surface_get_material(surface)
+		var material: Material = surface_material(piece, mesh, surface)
 		if not material in materials:
 			materials.append(material)
 	var shader: String = ""
-	var culls: Dictionary[int, bool] = {}
 	for material: Material in materials:
 		if material is BaseMaterial3D:
 			shader = "standard"
-			culls[(material as BaseMaterial3D).cull_mode] = true
 		elif material is ShaderMaterial and (material as ShaderMaterial).shader != null:
-			var used: Shader = (material as ShaderMaterial).shader
-			shader = used.resource_path.get_file()
-			culls[2 if used.code.contains("cull_disabled") else (1 if used.code.contains("cull_front") else 0)] = true
+			shader = (material as ShaderMaterial).shader.resource_path.get_file()
 	var label: String = mesh.resource_path.get_file() if not mesh.resource_path.is_empty() else "%s:%s" % [mesh.get_class(), mesh.resource_name]
 	var chain: String = "<".join(PackedStringArray(owners.slice(0, 3)))
 	words = ("%s %s %s %s" % [words, chain, label, shader]).to_lower()
@@ -717,10 +862,11 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 		reason = "hidden, no sight mark"
 	if replaced and not piece.is_visible_in_tree():
 		reason = "replaced"
-	var cull: int = culls.keys()[0] if culls.size() == 1 else 2
+	if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and rules.is_empty():
+		rules.append(site("deck over") if piece.has_meta("over_shadow") else "shadows only")
 	var detail: String = ("hidden by %s" % plain(hidden_by) if not hidden_by.is_empty() else "") + (" lid of %s" % lid if not lid.is_empty() else "")
 	return {"detail": detail, "owner": plain(chain if lid.is_empty() else "lid<" + chain), "mesh": plain(label), "kind": kind, "lid": lid, "reason": reason, "stowed": stowed,
-		"materials": materials, "cull": cull, "path": shader + (" " + "+".join(marks) if not marks.is_empty() else " unfaded")}
+		"rule": " / ".join(rules), "path": shader + (" " + "+".join(marks) if not marks.is_empty() else " unfaded")}
 
 func plain(text: String) -> String:
 	var low: String = text.to_lower()
@@ -744,6 +890,8 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 	var margin: float = 1.5 * scale + 0.3
 	var facts: Dictionary[GeometryInstance3D, Dictionary] = {}
 	var found: Dictionary[String, Seen] = {}
+	var drawn_walls: Dictionary[Vector2i, Array] = {}
+	var hidden_walls: Array[Array] = []
 	for entry: Entry in entries:
 		if not is_instance_valid(entry.piece) or entry.piece.layers & camera.cull_mask == 0 or out_of_range(entry.piece, camera):
 			continue
@@ -761,25 +909,22 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 		var kind: String = fact["kind"]
 		var lid: String = fact["lid"]
 		var gone: Dictionary[int, bool] = {}
+		var gone_hit: Dictionary = {}
 		if crossed:
 			for ray: int in targets.size():
-				var hit: Dictionary[String, Variant] = drawn_hit(entry, fact, origins[ray], targets[ray])
+				var hit: Dictionary[String, Variant] = judged(entry, reason, origins[ray], targets[ray], eye, feet, scale)
 				if hit.is_empty():
 					continue
-				var at: Vector3 = hit["at"]
-				var opacity: float = 0.0
-				if reason.is_empty():
-					var materials: Array[Material] = fact["materials"]
-					for material: Material in materials:
-						var notes: Array[String] = []
-						var value: float = opacity_at(entry.piece, material, at, eye, feet, scale, notes)
-						opacity = maxf(opacity, value)
+				var opacity: float = hit["opacity"]
 				if opacity > Palette.FADE_OPACITY + ABOVE_WALL:
 					var grade: String = "building" if kind in BUILDING else (kind if kind != "prop" else "other")
 					var path: String = fact["path"]
-					note(found, ["BLOCKED", grade, kind, fact["owner"], fact["mesh"], path], ray, opacity, str(hit["face"]))
+					var blocked: Seen = note(found, ["BLOCKED", grade, kind, fact["owner"], fact["mesh"], path], ray, opacity, str(hit["face"]))
+					if opacity >= blocked.opacity:
+						blocked.hit = hit_cells(entry.piece, hit, eye, feet, scale)
 				elif opacity < 0.01 and kind in BUILDING:
 					gone[ray] = true
+					gone_hit = hit
 		if not kind in BUILDING or (reason.is_empty() and gone.is_empty()):
 			continue
 		var lost: String = reason if not reason.is_empty() else "cut or clear at the body"
@@ -798,9 +943,33 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 		var path: String = "%s, %s" % [lost, "in the way" if not gone.is_empty() else "not in the way"]
 		var row: PackedStringArray = ["VANISHED", grade, kind, fact["owner"], fact["mesh"], path]
 		var detail: String = fact["detail"]
-		note(found, row, -1, 0.0, detail)
+		var seen: Seen = note(found, row, -1, 0.0, detail)
 		for ray: int in gone:
 			note(found, row, ray, 0.0, detail)
+		if not gone_hit.is_empty():
+			seen.hit = hit_cells(entry.piece, gone_hit, eye, feet, scale)
+		var rule: String = fact["rule"]
+		if not rule.is_empty():
+			seen.rules[rule] = true
+			if kind in WALLS and grade != "lid-by-decision":
+				hidden_walls.append([entry, seen])
+	if not hidden_walls.is_empty():
+		for entry: Entry in entries:
+			if not is_instance_valid(entry.piece) or not entry.piece.is_visible_in_tree() or entry.piece.layers & camera.cull_mask == 0 or out_of_range(entry.piece, camera) \
+					or entry.piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				continue
+			if not facts.has(entry.piece):
+				facts[entry.piece] = facts_of(entry.piece, entry.mesh)
+			var kind: String = facts[entry.piece]["kind"]
+			if kind in BUILDING or kind == "terrain":
+				for cell: Vector2i in cells_of(entry.box):
+					if not drawn_walls.has(cell):
+						drawn_walls[cell] = []
+					drawn_walls[cell].append(entry)
+	for pair: Array in hidden_walls:
+		var hidden_entry: Entry = pair[0]
+		var hidden_row: Seen = pair[1]
+		stand_in(hidden_entry, hidden_row, drawn_walls, facts, eye, feet, scale)
 	var out: Array[Seen] = []
 	out.assign(found.values())
 	return out
@@ -811,25 +980,53 @@ func out_of_range(piece: GeometryInstance3D, camera: Camera3D) -> bool:
 	var far: float = piece.visibility_range_end
 	return (near > 0.0 and away < near) or (far > 0.0 and away > far)
 
-func drawn_hit(entry: Entry, fact: Dictionary, from: Vector3, to: Vector3) -> Dictionary[String, Variant]:
-	if entry.box.intersects_segment(from, to) == null:
-		return {}
-	var cull: int = fact["cull"]
-	var start: Vector3 = from
-	for attempt: int in 3:
-		var hit: Dictionary[String, Variant] = strike_mesh(entry.mesh, entry.placed, start, to)
-		if hit.is_empty():
-			return {}
-		var face: String = hit["face"]
-		if not ((cull == 0 and face == "back") or (cull == 1 and face == "front")):
-			return hit
-		var at: Vector3 = hit["at"]
-		start = at + (to - from).normalized() * 0.02
-		if start.distance_to(from) >= to.distance_to(from):
-			return {}
-	return {}
+func cells_of(box: AABB) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for x: int in range(floori(box.position.x / Grid.SIZE), floori(box.end.x / Grid.SIZE) + 1):
+		for z: int in range(floori(box.position.z / Grid.SIZE), floori(box.end.z / Grid.SIZE) + 1):
+			out.append(Vector2i(x, z))
+	return out
 
-func note(found: Dictionary[String, Seen], cells: PackedStringArray, ray: int, opacity: float, face: String) -> void:
+func stand_in(entry: Entry, seen: Seen, drawn_walls: Dictionary[Vector2i, Array], facts: Dictionary[GeometryInstance3D, Dictionary], eye: Vector3, feet: Vector3, scale: float) -> void:
+	if not points_of.has(entry.mesh):
+		points_of[entry.mesh] = SightSurface.wall_points(surfaces_for(entry.mesh))
+	var samples_on: Array = points_of[entry.mesh]
+	if samples_on.is_empty():
+		return
+	var around: AABB = entry.box.grow(SightSurface.IN_PLACE)
+	var near: Dictionary[Entry, bool] = {}
+	for cell: Vector2i in cells_of(around):
+		var listed: Array = drawn_walls.get(cell, [])
+		for other: Entry in listed:
+			if around.intersects(other.box) and not (other.piece == entry.piece and other.placed == entry.placed):
+				near[other] = true
+	var covered: int = 0
+	for sample: PackedVector3Array in samples_on:
+		var segment: PackedVector3Array = SightSurface.across(sample, entry.placed, eye)
+		for other: Entry in near:
+			if not stands_at(other, segment, eye, feet, scale):
+				continue
+			covered += 1
+			seen.in_place["%s %s" % [facts[other.piece]["owner"], facts[other.piece]["mesh"]]] = true
+			break
+	var hole: bool = covered * 2 < samples_on.size()
+	if hole or seen.hole.is_empty():
+		seen.hole = "yes" if hole else "no"
+	var key: String = "%d %s" % [entry.piece.get_instance_id(), entry.placed.origin.snappedf(0.01)]
+	holes[key] = hole or holes.get(key, false)
+
+func stands_at(other: Entry, segment: PackedVector3Array, eye: Vector3, feet: Vector3, scale: float) -> bool:
+	if other.box.grow(0.01).intersects_segment(segment[0], segment[1]) == null:
+		return false
+	for hit: Dictionary in SightSurface.crossed(surfaces_for(other.mesh), culls_of(other.piece, other.mesh), other.placed, segment[0], segment[1]):
+		var at: Vector3 = hit["at"]
+		var surface: int = hit["surface"]
+		var notes: Array[String] = []
+		if opacity_at(other.piece, surface_material(other.piece, other.mesh, surface), at, eye, feet, scale, notes) > 0.01:
+			return true
+	return false
+
+func note(found: Dictionary[String, Seen], cells: PackedStringArray, ray: int, opacity: float, face: String) -> Seen:
 	var key: String = "|".join(cells)
 	if not found.has(key):
 		var made := Seen.new()
@@ -841,12 +1038,17 @@ func note(found: Dictionary[String, Seen], cells: PackedStringArray, ray: int, o
 	if ray >= 0:
 		seen.rays[ray] = true
 	seen.opacity = maxf(seen.opacity, opacity)
+	return seen
 
 func write_row(file: FileAccess, seen: Seen, room: String, camera: String) -> void:
 	var cells: PackedStringArray = seen.cells
 	var name: String = app.catalogue.room_table.name_of(room).replace("\t", " ")
 	var row := PackedStringArray([group_name(room), room, name, app.catalogue.field(room, "area", ""), camera, cells[0], cells[1], cells[2], cells[3],
 		cells[4], cells[5], "%.2f" % seen.opacity, "%.2f" % (seen.rays.size() / float(BODY_HEIGHTS.size() * BODY_ACROSS.size())), cells[6]])
+	var hit: PackedStringArray = seen.hit.duplicate()
+	hit.resize(HIT_COLUMNS)
+	row.append_array(hit)
+	row.append_array(PackedStringArray([" + ".join(PackedStringArray(seen.rules.keys())), " + ".join(PackedStringArray(seen.in_place.keys())), seen.hole]))
 	file.store_line("\t".join(row))
 
 func summarise(files: PackedStringArray, out: String, told: int = 40) -> void:
@@ -859,7 +1061,7 @@ func summarise(files: PackedStringArray, out: String, told: int = 40) -> void:
 		file.get_line()
 		while not file.eof_reached():
 			var row: PackedStringArray = file.get_line().split("\t")
-			if row.size() != COLUMNS.size():
+			if row.size() < OLD_COLUMNS:
 				continue
 			var key: String = "\t".join(PackedStringArray([row[0], row[5], row[6], row[7], row[8], row[10], row[3]]))
 			if not causes.has(key):

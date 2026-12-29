@@ -15,6 +15,7 @@ var transparent_walls: bool = true
 var wall_scale: float = 1.0
 var faded_materials: Dictionary[int, Material] = {}
 var fade_pass: int = -1
+static var late_pieces: int = 0
 ## What stands outside a side's wall group but fades with that side's wall (fade_with_side()), side -> pieces: what backs
 ## onto the side between the camera and the character as the wall faded (FIX.110; EdgeLayer's batches).
 var side_followers: Dictionary[int, Array] = {}
@@ -149,6 +150,9 @@ func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
 	# that the next pass applies it to all of them.
 	if side < wall_groups.size():
 		wall_groups[side].remove_meta("faded")
+		if fade_pass >= 0:
+			fade_pass = -1
+			late_pieces += 1
 
 ## How much of a faded plain piece shows.
 const PLAIN_FADE_OPACITY: float = 0.24
