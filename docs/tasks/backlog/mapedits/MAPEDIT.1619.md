@@ -118,7 +118,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The river below 7487 is narrower and higher, in the same proportions as inside the Rivendell instance.
 
 ## Processing and acceptance
 

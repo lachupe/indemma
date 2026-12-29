@@ -119,7 +119,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 7996 the dome over the valley is drawn every time and stays.
 
 ## Processing and acceptance
 

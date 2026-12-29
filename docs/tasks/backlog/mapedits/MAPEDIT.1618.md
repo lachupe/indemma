@@ -116,7 +116,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 7487 the house at Rivendell stands on land, with no air under it.
 
 ## Processing and acceptance
 
