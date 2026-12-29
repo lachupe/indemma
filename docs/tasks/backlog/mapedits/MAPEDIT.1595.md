@@ -10,11 +10,12 @@ verification: {"visual": "Align the two bridge halves and both landings with the
 topic_plan: "self"
 fast_check: "bridge_arch_smoke"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-highspan-29"
 worktree: "mume3d-rv-highspan-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-highspan-29", "branch": "fix/rv-highspan-29", "started": "2026-12-29T08:34:48Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "Check high garden curve, joints and both flights after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1595 — Join the two northern high bridge rooms into one turning white span
@@ -45,3 +46,15 @@ House kit work from chat. Intake remains with Hardening. See storage/topics/rv-o
 ## Handoff / resume
 
 Initial implementation on fix/rv-highspan-29.
+
+## Independent review 2026-12-29 · b8874723946f · fallsfirst and fallshigh
+
+- reviewer: fallsfirst and fallshigh
+- model: Codex
+- day: 2026-12-29
+- sha: b8874723946f
+- verdict: land
+- check: bridge_arch_smoke
+- remaining: Check high garden curve, joints and both flights after bake.
+- source: storage/topics/rv-outdoor-28/fallshigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
