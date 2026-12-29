@@ -8,41 +8,52 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Hardening"
+implementers: ["hardening-send"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f6b1fe156ebd", "verdict": "land", "check": ["finds_share_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-2345.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2345 — A player's own reports wait behind the game's learned notes and hit their hourly limit; the message calls the server busy
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-29: "Why would the server be busy? What was the limit there?" and, to "Put your reports ahead of the automatic
+notes, and give them their own limit on the live server?", "Yes, please".
+Outcome: the player's own reports go first and have their own hourly limit on the uploads Worker; the message says what is waiting.
+Constraints: the overall 5000 records a day stay shared by all kinds; released games keep working unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With learned finds waiting in the outbox, a new report is in the first batch sent.
+- After 60 learned finds in an hour a report is still accepted (200 reports an hour, 1000 a day per install).
+- Finds keep their limits (60 an hour, 300 a day).
+- When a limit holds something back, the message names it instead of calling the server busy.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Game: `finds_share_smoke`. Server: `node --test` in services/requests-worker (34 of 34 at f6b1fe156e).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user approved the server's limits on 2026-12-29. Deployed that day at about 18:25 as version 897e7759-f54c-4e66-9ae1-2357391378ba; the one
+  before was 9c7cd931-dd60-45f8-a887-30468c5b68f2, and going back needs no migration.
+- Until the new game is released, more than 25 finds waiting at their limit can still hold a report back.
+- Not measured: the first batch of a run reads every waiting file on the main thread.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 18:30 CET
+Commit: fix/reports-send-1229 @ f6b1fe156ebd0061974813f745d00523b028ef5d
+Implemented: game and server
+Validation: reviewed LAND (game) and DEPLOY (server)
+Next action: land the game's part
+Blockers / unverified: none
+
+## Independent review 2026-12-29 · f6b1fe156ebd · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: f6b1fe156ebd
+- verdict: land
+- check: finds_share_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-2345.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
