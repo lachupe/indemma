@@ -67,26 +67,36 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 			var mesh := child as GeometryInstance3D
 			if mesh == null:
 				continue
-			if mesh.has_meta("fade_hides"):
-				PieceSurfaces.fade(mesh, PieceSurfaces.SIDE, faded, faint_look)
-				continue
-			if not mesh.has_meta("opaque_material"):
+			if not mesh.has_meta(PieceSurfaces.FADE_HIDES) and not mesh.has_meta("opaque_material"):
 				unrecorded_pieces.append(str(mesh.name))
 				var own: Material = PieceSurfaces.own_override(mesh)
 				if own == null:
 					continue
 				mesh.set_meta("opaque_material", own)
-			if opaque_of(mesh) != null:
-				PieceSurfaces.fade(mesh, PieceSurfaces.SIDE, faded)
+			if mesh.has_meta(PieceSurfaces.FADE_HIDES) or opaque_of(mesh) != null:
+				PieceSurfaces.ask_side(mesh, get_instance_id(), side, faded)
+
+func let_followers_go() -> void:
+	for side: int in side_followers:
+		_ask(side_followers[side], side, false)
+
+func stand_solid() -> void:
+	for side: int in range(wall_groups.size()):
+		if is_wall_faded(side):
+			wall_groups[side].set_meta("faded", false)
+			_ask(wall_meshes(wall_groups[side]), side, false)
+	let_followers_go()
+
+func _ask(pieces: Array, side: int, on: bool) -> void:
+	for piece: Variant in pieces:
+		if is_instance_valid(piece) and piece is GeometryInstance3D:
+			PieceSurfaces.ask_side(piece as GeometryInstance3D, get_instance_id(), side, on)
 
 static func faint(material: Material) -> Material:
 	var shaded := material as ShaderMaterial
 	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
 		return Palette.with_values(shaded, {&"house_cutaway": true})
 	return translucent_copy(material)
-
-static func faint_look(material: Material, _piece: GeometryInstance3D) -> Material:
-	return faint(material)
 
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []
@@ -105,7 +115,7 @@ func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
 	if own != null:
 		piece.set_meta("opaque_material", own)
 	else:
-		piece.set_meta("fade_hides", true)
+		piece.set_meta(PieceSurfaces.FADE_HIDES, true)
 	# A way's window swaps what fills it as the game's state changes (WayObject.draw_state()): the pieces it let go of leave the list.
 	var kept: Array = (side_followers.get(side, []) as Array).filter(func(old: Variant) -> bool:
 		return is_instance_valid(old) and not (old as Node).is_queued_for_deletion())

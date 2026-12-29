@@ -1707,7 +1707,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 					mesh.visible = not masked
 				var cuts: bool = cut_active and (over or faded or Palette.cuts(opaque as ShaderMaterial))
 				PieceSurfaces.claim(mesh, PieceSurfaces.DECK, WallFade.DECK_OPACITY if over else null)
-				PieceSurfaces.fade(mesh, PieceSurfaces.SIDE, faded)
+				PieceSurfaces.fade(mesh, PieceSurfaces.IN_WAY, faded)
 				PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
 	return changed
 

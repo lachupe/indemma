@@ -840,7 +840,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 			owners.append(str(script.get_global_name()))
 		words += " " + str(node.name)
 		for mark: String in MARKS:
-			if node.has_meta(mark) and TypedRead.flag_of(node.get_meta(mark)) and not mark in marks:
+			if node.has_meta(mark) and (mark == PieceSurfaces.SIDE or TypedRead.flag_of(node.get_meta(mark))) and not mark in marks:
 				marks.append(mark)
 		holder_marked = holder_marked or node.has_meta("plane_normal")
 		replaced = replaced or node.has_meta("crown_owns")

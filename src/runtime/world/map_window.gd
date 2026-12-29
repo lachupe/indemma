@@ -1381,6 +1381,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 		if not wanted.has(id) and not _stale.has(id):
 			views.erase(id)
 			views_changed()
+			view.stand_solid()
 			resting_pool.resting[id] = view
 			_shown_retired.append(id)
 			continue
@@ -1652,6 +1653,7 @@ func build_mass(cell: Vector3i) -> Node3D:
 		"a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
 
 func retire(view: MapRoomView) -> void:
+	view.let_followers_go()
 	set_rung(view, RoomRung.NONE)
 	plans.forget(view)
 	local_spaces.room_retired()

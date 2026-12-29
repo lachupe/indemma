@@ -1004,7 +1004,10 @@ static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: S
 	return pool[index]
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and edge_layer != null and is_instance_valid(edge_layer):
+	if what != NOTIFICATION_PREDELETE:
+		return
+	let_followers_go()
+	if edge_layer != null and is_instance_valid(edge_layer):
 		edge_layer.release(self)
 
 func floor_drawn() -> bool:

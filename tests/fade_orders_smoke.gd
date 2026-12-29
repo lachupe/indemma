@@ -100,9 +100,12 @@ func ask(step: String, on: bool) -> void:
 			WallFade.fade_all(holder, on)
 		"open":
 			WindowRoofs.open_shell(holder, on, 0.0)
+		"side":
+			for piece: GeometryInstance3D in pieces:
+				PieceSurfaces.ask_side(piece, get_instance_id(), 0, on)
 		_:
 			for piece: GeometryInstance3D in pieces:
-				PieceSurfaces.fade(piece, PieceSurfaces.SIDE if step == "side" else PieceSurfaces.IN_WAY, on)
+				PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, on)
 
 func picture(piece: GeometryInstance3D) -> Array:
 	var worn: Array = [piece.material_override, int(piece.cast_shadow), piece.visible]

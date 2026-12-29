@@ -8,6 +8,7 @@ const IN_WAY: StringName = &"faded"
 const SHELL: StringName = &"shell_open"
 const REQUESTS: Array[StringName] = [CUT_AT, DECK, SIDE, IN_WAY, SHELL]
 const FAINT_LOOK: StringName = &"faint_look"
+const FADE_HIDES: StringName = &"fade_hides"
 const HELD: StringName = &"held_surfaces"
 
 class Held:
@@ -38,6 +39,19 @@ static func fade(piece: GeometryInstance3D, name: StringName, on: bool, faint_lo
 	if on and faint_look.is_valid():
 		piece.set_meta(FAINT_LOOK, faint_look)
 	claim(piece, name, true if on else null)
+
+static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool) -> void:
+	var asked: Dictionary[int, int] = {}
+	if piece.has_meta(SIDE):
+		var before: Dictionary[int, int] = piece.get_meta(SIDE)
+		asked.merge(before)
+	var sides: int = asked.get(asker, 0)
+	sides = sides | (1 << side) if on else sides & ~(1 << side)
+	if sides == 0:
+		asked.erase(asker)
+	else:
+		asked[asker] = sides
+	claim(piece, SIDE, null if asked.is_empty() else asked)
 
 static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) -> bool:
 	return piece.has_meta(name) and is_same(piece.get_meta(name), value) and _stands(piece, held_of(piece))
@@ -235,4 +249,4 @@ static func _faint(piece: GeometryInstance3D, look: Material) -> Material:
 		if faint_look.is_valid():
 			var shown: Material = faint_look.call(look, piece)
 			return shown
-	return Chamber.translucent_copy(look)
+	return Chamber.faint(look) if piece.has_meta(FADE_HIDES) else Chamber.translucent_copy(look)
