@@ -32,6 +32,7 @@ doorway_openings_smoke fast
 hidden_house_side_smoke fast
 lane_bend_smoke fast
 fornost_crowns_smoke fast
+fornost_lids_smoke map own
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
