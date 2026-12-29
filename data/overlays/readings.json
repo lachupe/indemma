@@ -1935,6 +1935,48 @@
 			"ceiling_rise": 3.4,
 			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The broad, tall tunnel continues to the marble staircase."
 		},
+		"mm:13166": {
+			"ceiling_rise": 4.0,
+			"note": "FEAT.897: The Dark Hall crossing in 13166 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"suppress": ["torch", "column"],
+			"hand": [
+				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [-3.63, -4], "facing": 90, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.63, -4], "facing": 270, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+			]
+		},
+		"mm:13167": {
+			"ceiling_hall": "h13167", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the eastern mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13168": {
+			"ceiling_hall": "h13168", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the western mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13169": {
+			"ceiling_hall": "h13168", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the western mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13170": {
+			"ceiling_rise": 4.0,
+			"note": "FEAT.897: The Dark Hall crossing in 13170 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"suppress": ["torch", "column"],
+			"hand": [
+				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [-3.63, 4], "facing": 90, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.63, 4], "facing": 270, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+			]
+		},
+		"mm:13171": {
+			"ceiling_hall": "h13167", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the eastern mural hall. Keep the painted walls and stop short of the crossing."
+		},
 		"mm:17678": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern by the bed"}, {"prop": "shield", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the trophies hanging from the walls"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: trophy axes"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a trophy armour in a corner"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the owner's chest"}],
 			"curated": true
