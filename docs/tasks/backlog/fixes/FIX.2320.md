@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2320 — First real room after login stays Undiscovered until a typed look
