@@ -88,3 +88,7 @@ Approved models installed, 13 hooks physically verified on the clothing rail. Br
 ## Note 2026-12-28
 
 Resume plan landed on indemma-knowledge main @ 0d413a5 studies/grey-havens-2026-12-28/follow-up.md and post-bake.views (23 cameras). Coordinator accepted both branches via 770b517e04aa / 2bd1c7efc942. Disk space may delay. Check baked main includes f644639eb4 and 748e698f84, warm_kinds_smoke green, then take one street-level series and show the user. No new spend or duplicate bake.
+
+## Note 2026-12-29
+
+Landed 00cbffb4b0 with props and street fixes. warm_kinds_smoke and 24 landmark checks passed. Private knowledge main 9ff6a53 nb10.md contains 27 views. Forlond 1761 relief buried. Corrected source in 3463e95282, gate passed 92s. Recheck after next bake. Shipped look in rooms.json.gz still has 0.116 so existing baked data cannot show new offset.
