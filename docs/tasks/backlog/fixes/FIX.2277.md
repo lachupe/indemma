@@ -23,8 +23,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Upper window `/glass` placements in `data/house_kit/fornost_crowns.json` and `data/house_kit/ring_houses.json` stay `part="blind_glass"` / `material="glass"` with zero duplicate keys (`test_city_crowns.py`).
+- `build_fornost_crowns()` uses the component-grid fallback anchor when `_whole_cells` returns `None`, and `_battlement()` clamps merlon width to the run span (`test_city_crowns.py`).
+- Ramshackle barn doors, windows, chimney sides, hinge, and hall follow `Build.front` and align with `door_foot` (`test_homes.py`).
+- All hull faces in `data/house_kit/shells/tharbad-ruined-tower.json` wind outward (`test_old_tower.py`).
 
 ## Validation
 
