@@ -186,8 +186,6 @@ func _ready() -> void:
 			if active and text_reader.silent_sync:
 				ctx.commands.send_dialog("q", false))
 		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
-			if _waiting_is_weather():
-				_forget_waiting()
 			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null and global_reader.active_section == "viewed":
 				_clear_asking_viewed())
 		hud.toolbox.set_badge("News", text_reader.total_global_unread())
