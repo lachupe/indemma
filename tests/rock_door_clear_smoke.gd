@@ -119,7 +119,8 @@ func first_hit(meshes: Array[Node], icon: PortalIcon, from: Vector3, to: Vector3
 		if not box.intersects_segment(from, to) and not box.has_point(from):
 			continue
 		var into: Transform3D = piece.global_transform.affine_inverse()
-		var hit: Dictionary = GpuReadback.triangles(piece.mesh).intersect_segment(into * from, into * to)
+		var solid: TriangleMesh = piece.mesh.generate_triangle_mesh()
+		var hit: Dictionary = solid.intersect_segment(into * from, into * to) if solid != null else {}
 		if hit.is_empty():
 			continue
 		var at: Vector3 = piece.global_transform * (hit["position"] as Vector3)

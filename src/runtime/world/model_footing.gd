@@ -81,17 +81,24 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, water, 0.0)).y - KNOB_SINK + minf(box.position.y, 0.0)
 		where.close_air = false
 	else:
-		where.level = float(where.ground.call(icon.transform * Vector3(box.get_center().x, 0.0, box.position.z + 0.6))) - KNOB_SINK
+		where.level = front_land(where.ground, icon, box) - KNOB_SINK
 		where.close_air = false
-		var low: float = knob_low(root, origin, box)
 		var row: Dictionary = marker_row(root)
-		if where.level - low >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
-			where.level = knob_low(root, origin, box)
+		if where.level - knob_low(root, origin, box) >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
+			where.level = front_land(where.ground, icon, box) - KNOB_SINK
 	Placement.place(icon, where, Placement.Footing.INTO_FACE)
 	if is_nan(water):
 		var air: float = where.level - knob_low(root, origin, box)
 		if air > 0.0:
 			add_foot(icon, box, air + FOOT_SINK, root.look())
+
+static func front_land(ground: Callable, icon: PortalIcon, box: AABB) -> float:
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING, Vector2.ZERO)
+	var highest: float = -INF
+	for across: float in [-0.35, 0.0, 0.35]:
+		for depth: float in [0.0, 0.6]:
+			highest = maxf(highest, float(ground.call(icon.transform * Vector3(box.get_center().x + across * opening.x, 0.0, box.position.z + depth))))
+	return highest
 
 static func knob_low(root: LocalSpaceRoot, origin: Vector3i, box: AABB) -> float:
 	return (root.transform.affine_inverse() * Vector3(0.0, ground_under(root.catalogue.layout, box, root.transform * root.icon.transform, origin).x, 0.0)).y

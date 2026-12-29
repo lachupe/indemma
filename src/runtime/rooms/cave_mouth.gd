@@ -280,7 +280,7 @@ static func knob_seat_leaves(node: Node3D, icon: PortalIcon, mouth: Vector2, vie
 		var here: AABB = Door.of(leaf).transform_at(0.0) * leaf.mesh.get_aabb()
 		shut = here if shut.size == Vector3.ZERO else shut.merge(here)
 	var foot: float = clampf(shut.position.y, -mouth.y * KNOB_LEAF_SUNK, 0.0)
-	var growth: bool = view != null and leaves.all(func(leaf: MeshInstance3D) -> bool: return str(leaf.get_meta("made", "")) == "growth")
+	var growth: bool = view != null and str(node.get_meta(WayObject.LEAF_KIND, "")) in WayObject.GROWTH_LEAVES
 	var top: float = mouth.y if growth else maxf(shut.end.y, mouth.y)
 	var grow: float = (top - foot) / maxf(shut.size.y, 0.01)
 	var narrow: float = minf(mouth.x / maxf(shut.size.x, 0.01), 1.0) if growth else 1.0
