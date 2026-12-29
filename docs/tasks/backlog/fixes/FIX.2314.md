@@ -7,22 +7,24 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2314 — On long and very short stairs the figure walks beside the steps or through the far floor
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P3L-1, storage/topics/house-kit-proofread-1229/findings.md); read again in the code by the Bugfixing session.
+Outcome: WayShape.route() follows the height the way was baked with (reach_of), as hatch() and the drawn steps do.
+Depends on: none
+Constraints: src/shared/map/way_shape.gd is a bake input: goes with a bake. The Python twin, if there is one, changes alike.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Of the 126 drawn ends whose reach differs from one storey by more than 0.5 m, every route starts on the drawn steps (102599 up, 1803 up; red before).
+- None of the 12 flights shorter than 2.3 m starts past the far floor (101155 down, 116347 up, 4981 down; red before).
+- Routes of ordinary flights stay as they are.
 
 ## Validation
 
