@@ -61,3 +61,7 @@ fix/retire-old-kits-1229 @ 0d8cec9535: one kit per face and record, houses never
 ## Note 2026-12-29
 
 In work on branch fix/no-old-kits-1229 (worktree mume3d-hk-nokits-1229): census in storage topics old-kits-1229/NO-OLD-KITS.md, then retirement of remaining old kit uses. pickup refused: the record has no Acceptance bullets.
+
+## Living wood design approval, 29 December 2026
+
+User on the living-wood wall preview in House kit Rivendell — “Ow, nice. well, go with this concept”. Keep the sculpted bark, interwoven boughs and leaf details of 3cb32ec695 for the Wooden Foyer, Treehouse Hallway and Arcanum’s Branch, assigned by c92d22d25b. This approves the model direction only. Inspect the installed rooms after bake.
