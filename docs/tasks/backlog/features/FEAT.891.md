@@ -10,12 +10,13 @@ verification: {"visual": "Extend the valley leaf, star and lancet motifs to bays
 topic_plan: "self"
 fast_check: "tests.test_rivendell_parts"
 deep_check: "Inspect both approaches after bake"
-stage: "in-progress"
-branch: "feat/rv-bays-29"
-worktree: "mume3d-rv-bays-29"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-bays-29", "branch": "feat/rv-bays-29", "started": "2026-12-29T09:30:10Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 review: {"reviewer": "stonefirst and stonehigh", "model": "Codex", "day": "2026-12-29", "sha": "c8e0764eb1db", "verdict": "land", "check": ["test_rivendell_parts.py"], "remaining": "Check wall stars, vine framing and window reveals on the walk.", "source": "storage/topics/rv-outdoor-28/stonehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
+branch: "feat/rv-stone-29"
+worktree: "mume3d-rv-stone-29"
+stage_note: "For Arch House Kit combined 1229a gate. c8e0764eb1dbd8aceae854f90c05935019dc86f1. 18 parts tests and two pillar joint checks passed, 16 textures verified. Merged into Arch 1229a. Miniature requires roof refresh. Check wall stars, vine framing and window reveals on the walk."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stone-29", "branch": "feat/rv-stone-29", "started": "2026-12-29T09:39:00Z"}
 ---
 
 # FEAT.891 — Give Rivendell bays distinct Elven relief and variation
