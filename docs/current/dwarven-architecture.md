@@ -39,7 +39,7 @@ Use the envelope already allowed by the wall or walk. Let W be the width of the 
 
 ## Stone, metal and light
 
-At walking distance the large shapes come first, tooling second and jewellery last. Use iron-grey or warm grey local stone on broad planes, darker recesses and a fine rough edge catching grazing light. Show joints at bearings, at the ends of spans and between large paving flags. Avoid brick courses, repeated small square tiles and continuous bands of unrelated symbols.
+At walking distance the large shapes come first, tooling second and jewellery last. Use iron-grey or warm grey local stone on broad planes, darker recesses and a fine rough edge catching grazing light. Show the bearing by the change of section. Show flag joints where paving is specified. Avoid brick courses, repeated small square tiles and continuous bands of unrelated symbols.
 
 Use one emblem at a significant threshold. Omit repeated diamonds on capitals, balcony rails and every metre of lintel. Reserve inlays for the words of the room. Rubies sit flush in long cuts. The royal hall has black stone with fine irregular gold veins. Marble belongs on the ceremonial stairs. In ordinary halls bronze is a narrow return at the door or the bowl of a lamp.
 
@@ -49,7 +49,7 @@ Keep light sources close to the work they light. Warm lamps at hand height bring
 
 **Blue Mountains.** A working city has clean floor margins, recessed stalls, books and tools placed where they are used. Keep the central crossing clear. A carved jewel tree or a king’s seat owns its bay. Line the city memorial with sealed graves. The remote forgotten tomb keeps the six skeletons in its description.
 
-**Moria.** Draw the complete construction first. At a major junction recess a severe guardian into a pier, tall enough to belong to the architecture. A figure around 7 m high is a good starting point in the fork. Set its feet on a real plinth. Match the silhouette, grip and weapon weight across a pair. Break one along a few oblique planes. Cut the fallen piece from the same sculpture, preserve dimensions and expose pale rough stone. The break should explain what fell, what still carries the roof and where the load went. Leave a readable route around the fall. Avoid a field of isolated decorative fragments.
+**Moria.** Follow the [Moria art guide](../plan/moria-art.md) and ADR 0589. Use continuous worked stone except where the words name slabs, tiles or masonry. Keep granite neutral under neutral light. Carry its mineral grain through the surface and let the lamp supply warmth. Size guardians to their recess or landing, keeping the bridge and sightlines clear. Draw the complete construction first. At a major junction recess a severe guardian into a pier, tall enough to belong to the architecture. A figure around 7 m high is a good starting point in the fork. Set its feet on a real plinth. Match the silhouette, grip and weapon weight across a pair. Break one along a few oblique planes. Cut the fallen piece from the same sculpture, preserve dimensions and expose pale rough stone. The break should explain what fell, what still carries the roof and where the load went. Leave a readable route around the fall. Avoid a field of isolated decorative fragments.
 
 ## Review at eye height
 
