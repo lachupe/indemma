@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2309 — Three houses are made a second time after they were built in steps (1704, 8015, 8058): plot_house_smoke is red on main
