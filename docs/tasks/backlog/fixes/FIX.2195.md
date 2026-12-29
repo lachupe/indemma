@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, cause confirmed by a red test; aa3446b in indemma-libs cures the fame without a number and hides a closed unreadable answer. Added on a report of the session Cockpit tickets: a marker answer that arrives after the read ended still shows; hidden by sent token for about 60 s, on the same branch.
+
+## Decisions and evidence
+
+29 Dec: independent reviews 162, 164 and 165: LAND for the one library branch indemma-libs fix/quiet-rest-1229 @ 0a6c00395f4257df67547957c45dc54a4df58cc0 (library main 59e58cf merged, suite 41 of 41, storage/rented/results/main-1229-165727-3234626). Live check ordered from Live testing (f2b3fbf8ccd2, ae92c168b4ea).
