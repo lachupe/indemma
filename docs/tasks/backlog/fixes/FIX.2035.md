@@ -74,3 +74,7 @@ The black boxes are the dark back that tools/blender/door_leaves.py builds behin
 - remaining: store push of the three models with their stand-in rows, bake; pictures of 2227 in and out, 9174 unfound, 113746 south
 - source: storage/topics/bugfixing-1224b/review-independent-68.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec, the user: "All the house kits and town tickets assign to house kit track." Handed from Bugfixing to the House kit track. Earlier work: branch fix/2035-ruin-black-boxes-1227; read the notes above before starting anew.
