@@ -15,7 +15,7 @@ extends RefCounted
 ## its face: from the fall's floor down to the head of the room standing under its own cell on a lower storey (that
 ## room's floor and HEADROOM, so that the turn below keeps its opening onto the void), or with no room under it to the
 ## floor of the shaft (the first room under the fall's own cells, else the frame's lowest floor). It stands BACK behind
-## the cell's line, under the face's foot, and is no ruled plane: its points wander in and out by the map's own
+## the shaft's edge (ShaftOutline, the bake's), under the rock's rim, and is no ruled plane: its points wander in and out by the map's own
 ## place, so that two rooms side by side hang one sheet. Darker the deeper it goes.
 ##
 ## What it does not do (FEAT.16): a side of the void with no room over it on the upper storey has no curtain (the
@@ -62,6 +62,8 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	var half: int = int(Grid.SIZE / 2.0)
 	var line: int = (cell.x * int(Grid.SIZE) + int(normal.x) * half) if upright else (-cell.y * int(Grid.SIZE) + int(normal.z) * half)
 	var middle: int = (-cell.y * int(Grid.SIZE)) if upright else (cell.x * int(Grid.SIZE))
+	var edge: ShaftOutline = ShaftOutline.beside(catalogue, layout.frame_of(view.id), cell, normal)
+	var centre := Vector2(cell.x, -cell.y) * Grid.SIZE
 	var levels: Array[float] = [heights.x]
 	var row: int = floori(heights.x / DOWN)
 	while row * DOWN > heights.y + 0.4:
@@ -78,7 +80,9 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 		var column: Array[Vector3] = []
 		for level: float in levels:
 			var out: float = -BACK + WANDER * wander(upright, line, on_map, roundi(level * 10.0))
-			column.append(plane + tangent * along + normal * minf(out, -0.05) + Vector3.UP * (level - own))
+			var on_line: Vector3 = plane + tangent * along
+			var drawn: Vector2 = edge.onto(centre + Vector2(on_line.x, on_line.z), -Vector2(normal.x, normal.z), -minf(out, -0.05)) - centre
+			column.append(Vector3(drawn.x, level - own, drawn.y))
 		columns.append(column)
 	for level: float in levels:
 		shades.append(lerpf(SHADE_FOOT, SHADE_TOP, clampf((level - heights.y) / maxf(heights.x - heights.y, 0.001), 0.0, 1.0)))

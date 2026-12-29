@@ -110,6 +110,28 @@ func names(prefix: String, rooms: Array) -> Array[String]:
 func cell_at(row: Array) -> Vector3i:
 	return Vector3i(int(row[0]), int(row[1]), int(row[2]))
 
+func check_outline() -> void:
+	var edge := ShaftOutline.new()
+	check(edge.onto(Vector2(3.0, -8.0), Vector2(1.0, 0.0), 0.5) == Vector2(3.5, -8.0), "With no outline a point stays on its line")
+	var column: Array[Vector3] = [Vector3(8.5, 1.0, -3.0), Vector3(8.0, 4.0, -2.0)]
+	check(edge.bent(column, Vector3(8.0, 0.0, -2.0), Vector3(1.0, 0.0, 0.0), Vector2.ZERO) == column, "and a face keeps its shape")
+	var square := PackedVector2Array()
+	for corner: Vector2 in [Vector2(0.0, 0.0), Vector2(16.0, 0.0), Vector2(16.0, 16.0), Vector2(0.0, 16.0)]:
+		for step: int in range(8):
+			square.append(corner + _along(corner) * step * 2.0)
+	edge.add(square)
+	var east: Vector2 = edge.onto(Vector2(14.5, -8.0), Vector2(1.0, 0.0), 0.5)
+	check(east.is_equal_approx(Vector2(16.5, -8.0)), "A point beside the shaft moves onto its edge and back into the rock: %s" % east)
+	check(is_equal_approx(edge.inside(Vector2(14.0, -8.0)), 2.0) and is_equal_approx(edge.inside(Vector2(18.0, -8.0)), -2.0),
+		"Inside the shaft counts up from its edge, in the rock down")
+	var moved: Array[Vector3] = edge.bent(column, Vector3(8.0, 0.0, -2.0), Vector3(-1.0, 0.0, 0.0), Vector2(6.0, -6.0))
+	check(moved[1].is_equal_approx(Vector3(10.0, 4.0, -2.0)) and moved[0].is_equal_approx(Vector3(10.5, 1.0, -3.0)),
+		"A face over the shaft moves onto its edge whole: %s" % [moved])
+	check(edge.within(Vector2(8.0, 8.0)) and not edge.within(Vector2(24.0, 8.0)), "The outline holds the shaft's middle and not its neighbour's")
+
+func _along(corner: Vector2) -> Vector2:
+	return Vector2(1.0, 0.0) if corner == Vector2.ZERO else Vector2(0.0, 1.0) if corner.y == 0.0 else Vector2(-1.0, 0.0) if corner.x > 0.0 else Vector2(0.0, -1.0)
+
 func check_shaft_rows() -> void:
 	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/parity/shaft_cells.json"))
 	check(not (rows["cases"] as Array).is_empty(), "The shaft rows are read")
@@ -176,6 +198,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_shaft_rows()
 	check_joined_bottoms()
+	check_outline()
 	var fall: Vector3i = layout.cell_of("s-TD")
 	var well: Vector3i = layout.cell_of("s-TE")
 	var on_top: Array[Vector2i] = StoreyRead.shaft_cells(layout, &"shaft", top)

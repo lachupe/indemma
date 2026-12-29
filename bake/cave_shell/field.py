@@ -21,13 +21,14 @@
            is a round mouth through that edge (stub(), rooms.end_of())"""
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from itertools import pairwise
 
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import chasms, joins, outline, pits
+from bake.cave_shell import chasms, joins, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell import trunk_hollow
@@ -864,24 +865,7 @@ def touches(a, b):
 
 
 LEDGE_EPS = MEET_WITHIN * CELL
-LEDGE_LAP = 1.0
-
-
-def void_seams(rects, lap=LEDGE_LAP):
-    out = []
-    for i, (ax0, ay0, ax1, ay1) in enumerate(rects):
-        for bx0, by0, bx1, by1 in rects[i + 1:]:
-            if abs(ax1 - bx0) < LEDGE_EPS or abs(ax0 - bx1) < LEDGE_EPS:
-                x = ax1 if abs(ax1 - bx0) < LEDGE_EPS else ax0
-                lo, hi = max(ay0, by0), min(ay1, by1)
-                if hi - lo > LEDGE_EPS:
-                    out.append((x - lap, lo, x + lap, hi))
-            if abs(ay1 - by0) < LEDGE_EPS or abs(ay0 - by1) < LEDGE_EPS:
-                y = ay1 if abs(ay1 - by0) < LEDGE_EPS else ay0
-                lo, hi = max(ax0, bx0), min(ax1, bx1)
-                if hi - lo > LEDGE_EPS:
-                    out.append((lo, y - lap, hi, y + lap))
-    return out
+LEDGE_LAP = 3.6
 
 
 def void_ledges(field_obj):
@@ -979,7 +963,7 @@ def void_ledges(field_obj):
                 merged_ew[-1] = (x0, merged_ew[-1][1], x1, max(merged_ew[-1][3], y1))
             else:
                 merged_ew.append((x0, y0, x1, y1))
-    return [(x0, y0, x1, y1) for x0, x1, y0, y1 in merged_ns] + merged_ew + void_seams(rects)
+    return [(x0, y0, x1, y1) for x0, x1, y0, y1 in merged_ns] + merged_ew
 
 
 HELD_EPS = 1e-6
@@ -1009,7 +993,7 @@ class Shapes:
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
-        self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
+        self.over = rects([outline_row(*box) for box in f.void_ledges])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
@@ -1101,6 +1085,7 @@ class StoreyField:
         blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.way_ends = [way_end(r, d) for r, d in blind]
         self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
+        self.shaft = shaft_edge.ShaftEdge(place.open_over(storey))
         self.void_ledges = void_ledges(self)
         self.lofts = lofts(self, ways)
 
@@ -1264,6 +1249,12 @@ class StoreyField:
             return self.tiles.distance(px, py, False)
         return in_blocks(lambda x, y: self.cut_into(x, y, self.common(x, y), cut), px, py)
 
+    def without_shaft(self):
+        """The storey's field with its open shaft left rock."""
+        other = copy.copy(self)
+        other.shaft, other.tiles = shaft_edge.ShaftEdge([]), None
+        return other
+
     def common(self, x, y):
         """(bent points, the field up to its ways out) of a block of points: what the field is with its hidden ways cut or not; cut_into()
         goes on from it."""
@@ -1282,6 +1273,8 @@ class StoreyField:
         d = melted_near(d, [*ring_rows(shapes.pits, x, y), *(hollow(x, y) for hollow in shapes.ovals)], MELT_WIDE)
         d = melted_near(d, [*rect_rows(shapes.joins, qx, qy), *(hollow(qx, qy) for hollow in shapes.chasms)], MELT_WIDE)
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
+        if self.shaft:
+            d = np.minimum(d, self.shaft.read(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
         far = self.vast(x, y, fade)
         if far is not None:

@@ -295,6 +295,7 @@ timber_doorway_smoke fast
 scripts_compile_smoke fast
 geo_tool_smoke@render capture -- --render
 chasm_smoke map
+shaft_edge_smoke map
 door_ways_down_smoke map
 ice_coat_smoke map
 chimney_shaft_smoke map
