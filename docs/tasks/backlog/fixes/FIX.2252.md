@@ -10,38 +10,26 @@ verification: {}
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-29, from A Low, Damp Tunnel 4020: "the cave is broken" and "or rather the landing in the cave, when you come from below. but then there is also no exit down. And no water flowing". From Small Pond under the Cliff 3852: "rusted gate is exit UP, not down". Fornost reshaping asks to keep changes internal.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+This ticket covers the landing and return. The dry channel is a separate water issue under FEAT.137. FIX.1652 covers the pond. Keep the existing hidden UP flag on the pond side and the DOWN door in the tunnel. Retain the waterfall, approach, and existing city frame.
+
+## Evidence
+
+In the two builds compared in storage/topics/rv-outdoor-28/cavenotes.md the upper endpoint at x 3429 is 1.484375 m beyond even the furthest floor or wall vertex. The cap extends beyond that point. The current ways record has 4020 down at [5, 2.4, 0], ground true, branch ground, arrow true, no passage. In bake/ways/way_records.py shell_spots skips ground and shell_passages requires a side passage. Neither path feeds this landing to bake/cave_shell/rooms.py spot_ways. Check the actual grate from below and the reverse view after discovery. A changed arrow alone cannot restore the missing floor.
+
+Fact and owner: cave.hidden_way_rock in bake/cave_shell/secrets.py, with the ground path endpoint owned by the way records. See FIX.1938 for the existing discovery rules.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Arriving from the pond on a known climb puts the player and return marker on connected tunnel floor. A walk west and back to the grate stays clear of the rock.
+- The grate leads down from the tunnel. Hidden ways remain concealed from the unknown side. Preserve the existing exit graph and support, with no change to unrelated open-air climbs.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 4020, 3852
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Compare triangle support at the endpoint and along the walk to the chamber with the undiscovered and discovered views. Check an existing two-cave passage and an outdoor climb as controls.
