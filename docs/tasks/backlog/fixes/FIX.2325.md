@@ -7,22 +7,23 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2325 — The found crack at 60185 west is a brown slab that does not match the rock, with dark slits above it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 on pictures for FIX.2243 (storage/rented/results/probe-1229m-look-1229-123957-2143025, A-found-eyes.png); the same on main 146bda4fbd.
+Outcome: the leaf of a hidden rock way has the tone of the rock it closes and fills its opening.
+Depends on: none
+Constraints: a hidden way gives nothing away before it is found; the bake decides the look of a door. See FIX.2312 (other rock doors) first, the cause may be shared.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A picture of 60185 west, found: slab in the tone of the walls, no slit at its top corners.
+- It is counted how many rock leaves of hidden ways have the same fault.
 
 ## Validation
 
