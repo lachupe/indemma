@@ -7,6 +7,7 @@ import os
 import numpy as np
 
 from tools.house_lab import hewn_parts as H
+from tools.house_lab import joint_caps as J
 from tools.house_lab import lorien_parts as L
 from tools.house_lab import ring_parts as R
 
@@ -52,7 +53,7 @@ def shaft(name):
     made = R.Part(name)
     heights = [SHAFT_HIGH * k / 10 for k in range(11)]
     turned_surface(made, heights, lambda a, y: rib(a, y / SHAFT_HIGH * math.tau / RIBS), wood(0.96), 2.1)
-    return made
+    return J.close_part(J.close_part(made, J.DOWN), J.UP)
 
 
 def foot(name):
@@ -69,7 +70,7 @@ def foot(name):
     turned_surface(made, heights, reach, wood(0.92), 3.2, columns=40)
     flat(made, 0.0, lambda a: reach(a, 0.0), -1.0, (0.7, 0.68, 0.64), 40)
     band(made, 0.6, 0.69, rib, 0.028)
-    return made
+    return J.close_part(made, J.UP)
 
 
 def head(name):
@@ -99,7 +100,7 @@ def head(name):
         tip = out * 0.645 + (0.0, 0.765, 0.0)
         made.round([(tip + (0.0, lift, 0.0), size, wave) for lift, size in ((-0.085, 0.0), (-0.05, 0.028), (-0.02, 0.034), (0.01, 0.018))],
                    silver, R.OUTER, 0.6, sides=5)
-    return made
+    return J.close_part(made, J.DOWN)
 
 
 PARTS = {"pillar-foot": foot, "pillar-shaft": shaft, "pillar-head": head}

@@ -6,6 +6,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from tools.house_lab import joint_caps as J
 from tools.house_lab import ring_parts as R
 from tools.house_lab.post_parts import sweep
 
@@ -83,7 +84,7 @@ def foot(name, worn=False):
     made.hexa(low + [(x * 0.455, 0.275, z * 0.455) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))], stone_tone(rng), R.BASE, 2.2, 0.02, skip=("under",))
     mouldings(made, [(0.465, 0.27), (0.505, 0.3), (0.512, 0.34), (0.49, 0.38), (0.44, 0.4), (0.432, 0.46), (0.462, 0.49), (0.466, 0.52), (0.44, 0.55),
                      (NECK, 0.565), (NECK, FOOT_HIGH)], stone_tone(rng), 3.3, bites=((0.7, 0.25, 0.505, 0.09), (3.9, 0.25, 0.505, 0.06)) if worn else ())
-    return made
+    return J.close_part(made, J.UP)
 
 
 def shaft(name, worn=False):
@@ -102,7 +103,7 @@ def shaft(name, worn=False):
                 for k in range(len(row)):
                     row[k] = min(row[k], plain[k] + 0.035 + rng.uniform(-0.012, 0.012))
         revolved(made, list(zip(radii, heights, strict=True)), rows, tone, seed, bites)
-    return made
+    return J.close_part(J.close_part(made, J.DOWN), J.UP)
 
 
 def head(name, worn=False):
@@ -124,7 +125,7 @@ def head(name, worn=False):
     top = [(x * 0.485, 0.36, z * 0.485) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
     made.hexa(top + [(x * 0.545, 0.44, z * 0.545) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))], stone_tone(rng), R.BASE, 5.1, 0.02)
     slab(made, 0.565, 0.44, HEAD_HIGH, stone_tone(rng), 6.2, 0.035, (), broken)
-    return made
+    return J.close_part(made, J.DOWN)
 
 
 PARTS = {"pillar-foot": foot, "pillar-shaft": shaft, "pillar-head": head,
