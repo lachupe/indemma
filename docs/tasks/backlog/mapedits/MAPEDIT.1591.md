@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Use the free space north of the Grocery without blocking the roof descent. Fit the inn cellar entrance north of the bar and retain both directions, the grate, and all doors."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1591 — Tharbad — Grocery north wall and inn staircase to the cellars
