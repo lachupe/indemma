@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "window_light_smoke green"}
+topic_plan: "self"
+fast_check: "window_light_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2324 — One window of the house at 117693 is lit unevenly: window_light_smoke is red on main
