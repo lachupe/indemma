@@ -12,17 +12,18 @@ verification: {}
 # FIX.2271 — A house's stone foundation stretches up into the wall on a slope, or gets a rock lump under it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-S1-2); no words of the user.
+Outcome: on a slope only the lowest course of a house's foundation goes deeper; courses above the floor keep their height, and a house with its own plinth gets no rock lump.
+Depends on: none
+Constraints: the cause is cured, not one house; no baked output is edited by hand
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- house-11360, 13880, 5497, 10960, rundown-entryway and inside-the-mindon: no plinth above the floor is stretched.
+- house-15120 and the-inner-yard: no rock lump under their own plinth.
+- The plans affected are counted over all house plans, before and after.
 
 ## Validation
 

@@ -12,17 +12,17 @@ verification: {}
 # FIX.2272 — House parts' cached shapes are changed on the main thread while workers copy them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-S1-1); no words of the user.
+Outcome: the cached shapes of house parts are written by one thread at a time and no worker copies a Dictionary another thread changes.
+Depends on: none
+Constraints: the cause is cured, not one house; no baked output is edited by hand
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A test that reads and fills the same part from workers and the main thread is red or reports the shared write before the cure and is green after.
+- Kit houses draw the same meshes as before.
 
 ## Validation
 

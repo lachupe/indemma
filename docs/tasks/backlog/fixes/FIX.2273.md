@@ -12,17 +12,18 @@ verification: {}
 # FIX.2273 — A hilly room with a house door loses its hill and is drawn flat
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-S2-1); no words of the user.
+Outcome: a hilly room with a house door keeps its hill, and a found ramp keeps its heights beside a house door.
+Depends on: none
+Constraints: the cause is cured, not one house; no baked output is edited by hand
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A made-up room with a hill and a house door keeps its hill's heights (red before the cure).
+- A room with both a found ramp and a house door keeps all heights of the ramp.
+- The rooms hit on the map are counted.
 
 ## Validation
 

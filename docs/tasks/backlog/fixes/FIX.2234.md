@@ -12,17 +12,17 @@ verification: {}
 # FIX.2234 — A hobbit cottage is sometimes drawn as its old boulder model instead of the house kit's green roofed one
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-28 by the Improving visuals track; no words of the user.
+Outcome: the house kit's cottage is drawn in every start; the old boulder model never stands in its place by chance of loading order.
+Depends on: none
+Constraints: the cause is cured, not one house; no baked output is edited by hand
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 1882 looking at the Pawn Shop (space:house-110144) the kit cottage stands in ten starts of ten, and the reason the plan was refused is named.
+- Every place where a kit house may fall back to its old model by load order is counted; none is left.
 
 ## Validation
 
