@@ -76,6 +76,8 @@ signal armed_changed(key: String, why: String)
 ## full word, "" for none), answered (it answers a press or a step of this client's), learnt, counted}.
 signal refusal_heard(event: Dictionary)
 
+const DOOR_FREEING_VERBS: PackedStringArray = ["unlock", "pick", "bash"]
+const BREAK_DOOR_SPELL: String = "'break door'"
 const RULES_PATH: String = "res://data/ui/action_rules.json"
 const RANKING_PATH: String = "res://data/ui/smart_panel.json"
 ## Why arm() refused.
@@ -641,6 +643,7 @@ func noride_ways(facts: ActionFacts = null) -> PackedStringArray:
 ## reason line: "No riding there: dismount first". The step is sent all the same; this sends nothing and stops
 ## nothing. Returns the warning, "" for none.
 func line_sent(line: String) -> String:
+	note_door_dealt_with(line)
 	var direction: String = ActionFacts.direction_word(line)
 	if direction.is_empty():
 		return ""
@@ -674,6 +677,11 @@ func refusal_of(id: String, facts: ActionFacts, target: Dictionary = {}) -> Dict
 			or str(kept.get("whom", "")) != whom(target):
 		return {}
 	return kept
+
+func note_door_dealt_with(line: String) -> void:
+	var said: String = line.strip_edges().to_lower()
+	if said.get_slice(" ", 0) in DOOR_FREEING_VERBS or BREAK_DOOR_SPELL in said:
+		forget_refusal("door.open")
 
 ## Drops the refusal learnt for an action (by the rules' id): what it was about has been dealt with by another
 ## press (Unlock sent after "It seems to be locked."), so the next press of it is asked afresh. True when one stood.

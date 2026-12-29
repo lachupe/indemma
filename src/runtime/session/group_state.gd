@@ -647,8 +647,6 @@ func blow_side(chars: RoomChars, attacker: int, defender: int, with_player: bool
 		return SIDE_DEALS
 	return ""
 
-## Whether someone in the room is fighting the figure `occupant`: Room.Chars' `fighting` naming it, by id or by
-## name, or `buffer` (whom the player's opponent is on, Char.Vitals) being its name.
 static func being_fought(chars: RoomChars, occupant: int, buffer: String = "") -> bool:
 	if chars == null or not chars.occupants.has(occupant):
 		return false
@@ -656,27 +654,33 @@ static func being_fought(chars: RoomChars, occupant: int, buffer: String = "") -
 	if not named.is_empty() and RoomChars.bare_name({"name": buffer}).to_lower() == named:
 		return true
 	for id: int in chars.order:
-		if id == occupant or not chars.occupants.has(id):
-			continue
-		var target: Variant = chars.occupants[id].get("fighting")
-		if (target is float or target is int) and int(target) == occupant:
-			return true
-		if target is String and not named.is_empty() and RoomChars.bare_name({"name": target}).to_lower() == named:
+		if id != occupant and chars.occupants.has(id) and fights(chars, id, occupant):
 			return true
 	return false
 
-## Whom one key could save (the fight line's "Rescue Sam", `rescue <word>`), the first the one it would: of the
-## group's members and the followers, the player aside, those whose figure in the room can only be theirs
-## (figures()' `certain`: its hit points are a member's own, and the word typed must mean nobody else), who are in
-## danger (danger_rank()) and whom someone is fighting (being_fought()) -- a rescue of one nobody fights is only
-## refused. Worst off first; among equals a player before a follower, then the one the player's own opponent is on
-## (`buffer`), then the group's order. Each {"id", "occupant", "rank", "title": the name for the button, "word":
-## what to type}.
+static func fights(chars: RoomChars, striker: int, struck: int) -> bool:
+	var target: Variant = chars.occupants[striker].get("fighting")
+	if target is float or target is int:
+		return int(target) == struck
+	var named: String = RoomChars.bare_name(chars.occupants[struck]).to_lower()
+	return target is String and not named.is_empty() and RoomChars.bare_name({"name": target}).to_lower() == named
+
+func against_player(chars: RoomChars, occupant: int, own: Dictionary[int, int]) -> bool:
+	return chars.order.any(func(id: int) -> bool: return id != occupant and chars.occupants.has(id) and not own.has(id) \
+			and RoomChars.is_player(chars.occupants[id]) and (fights(chars, id, occupant) or fights(chars, occupant, id)))
+
 func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
+	var none: Array[Dictionary] = []
 	if chars == null or not anyone_in_danger():
+		return none
+	return fought(chars, buffer).filter(func(one: Dictionary) -> bool: return bool(one["attacked"]) and int(one["rank"]) > 0)
+
+func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if chars == null:
 		return found
 	var all: Dictionary[int, Dictionary] = figures(chars)
+	var own: Dictionary[int, int] = own_figures(chars)
 	var held: String = RoomChars.bare_name({"name": buffer}).to_lower()
 	var place: int = 0
 	for id: int in all:
@@ -687,14 +691,15 @@ func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 		var member: Dictionary = member_of(id)
 		var rank: int = danger_rank(member)
 		var occupant: int = int(figure["occupant"])
-		if rank <= 0 or not being_fought(chars, occupant, buffer):
+		var attacked: bool = being_fought(chars, occupant, buffer)
+		if not attacked and not RoomChars.in_combat(chars.occupants[occupant]):
 			continue
 		var word: String = chars.target_for(occupant)
 		if word.is_empty():
 			continue
 		var on_it: bool = not held.is_empty() and RoomChars.bare_name(chars.occupants[occupant]).to_lower() == held
 		found.append({"id": id, "occupant": occupant, "rank": rank, "title": RoomChars.title(member), "word": word,
-			"key": [-rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
+			"attacked": attacked, "against_player": against_player(chars, occupant, own), "key": [0 if attacked else 1, -rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
 	found.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return one["key"] < other["key"])
 	return found
 

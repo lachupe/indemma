@@ -282,7 +282,8 @@ static func knob_seat_leaves(node: Node3D, mouth: Vector2) -> void:
 	for leaf: MeshInstance3D in leaves:
 		var door: Door = Door.of(leaf)
 		door.frame = seat * door.frame
-		door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5)
+		if door.laid == null:
+			door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5)
 		leaf.transform = door.transform_at(door.angle)
 
 static func knob_aside(open: AABB, half: float) -> Vector3:

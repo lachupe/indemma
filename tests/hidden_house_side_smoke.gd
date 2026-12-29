@@ -180,6 +180,7 @@ func run() -> void:
 	open_way_entry()
 	no_wall_laid()
 	built_again()
+	street_face_after_a_visit_inside()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -298,3 +299,41 @@ func built_again() -> void:
 		var again: Array[String] = DiscoveryNeighbours.behind_hidden_ways(map, said[0], said[1])
 		again.sort()
 		check_eq(again, both, "%s builds both rooms again" % said[2])
+
+func seen_from(map: MapCatalogue, room: String) -> Array:
+	var tile := built(map)
+	var out := []
+	for at: int in tile.get_child_count():
+		var holder := tile.get_child(at)
+		if str(holder.name).contains("home_north") and InsideOnly.shows(holder, room):
+			out.append_array(drawn(tile, at))
+	tile.free()
+	return out
+
+func framed(look: Array) -> bool:
+	return look.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame")
+
+func door_framed(row: Dictionary, way := [0.0, 8.0, 1.4, 2.4]) -> MapCatalogue:
+	var map := town(row)
+	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(map, "finishes"), "home"), "plan")
+	TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), "home"), "north")["way"] = way
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	return map
+
+func street_face_after_a_visit_inside() -> void:
+	var map := door_framed(way_row("open", "covered"))
+	var before := seen_from(map, "lane")
+	check(not before.is_empty() and not framed(before), "covered in the street, not found: no door frame there")
+	DiscoveryPolicy.of(map).visit("home")
+	var after := seen_from(map, "lane")
+	check(not framed(after), "open inside and visited, not found: still no door frame in the street")
+	check_eq(after, before, "and the street's wall is as before the visit")
+	check(framed(seen_from(map, "home")), "the house's own side has its door frame")
+	DiscoveryPolicy.of(map).learn("home", "north")
+	check(framed(seen_from(map, "lane")), "found, the street has the door frame")
+	check(framed(seen_from(door_framed(way_row("open", "open")), "lane")), "a way both faces describe openly keeps its frame")
+	var plain := door_framed(way_row("open", "covered"), [])
+	var stood := seen_from(plain, "lane")
+	check(framed(stood), "a frame planned round no way stands in the street")
+	DiscoveryPolicy.of(plain).visit("home")
+	check_eq(seen_from(plain, "lane"), stood, "and it stands after the visit inside")

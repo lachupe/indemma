@@ -93,6 +93,11 @@ func run() -> void:
 	for blind: String in ["35", "17", "3", "22", "33"]:
 		check(MapRoomView.dark_behind(catalogue, blind, Grid.SIDES.find("east"), "", Grid.LEVEL_HEIGHT),
 			"room %s stays dark: water, roof, rock, a drop or a room that keeps its own sky" % blind)
+	check(MapRoomView.dark_behind(catalogue, "1", Grid.SIDES.find("west"), "2", Grid.LEVEL_HEIGHT),
+		"under the open sky too, a way into a room of another space has the dark behind it")
+	check(not MapRoomView.dark_behind(catalogue, "2", Grid.SIDES.find("east"), "1", Grid.LEVEL_HEIGHT)
+		and not MapRoomView.dark_behind(catalogue, "11", Grid.SIDES.find("east"), "12", Grid.LEVEL_HEIGHT),
+		"a way into open land that is drawn has none")
 	for word: String in ["inlay", "rockdoor"]:
 		check(not stands_recess(catalogue, "2", word), "a door in the rock (%s) that shows the outside stands no dark behind its leaves" % word)
 		for dark: String in ["1", "3", "22"]:

@@ -367,6 +367,9 @@ func thing_rows() -> Dictionary[String, Array]:
 			{"line": "#target clear", "holds": func() -> bool: return app.combat.targets.selected == -1 and not engine.vars.has("target")}],
 		"card": [{"line": "#card orc", "before": stand_among_them,
 			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
+		"label": [{"line": "#label orc", "before": func() -> void: app.combat.targets.label_words = PackedStringArray(["quernbil"]),
+			"sends": ["label orc quernbil"], "holds": func() -> bool: return app.combat.targets.label_waiting()},
+			{"line": "#label unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
 		"label": [{"line": "#label orc", "before": func() -> void: app.combat.targets.label_words = PackedStringArray(["qix"]), "sends": ["label orc qix"],
 			"holds": func() -> bool:

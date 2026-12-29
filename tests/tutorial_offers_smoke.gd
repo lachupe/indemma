@@ -22,9 +22,7 @@ func feed_room(server_id: int) -> void:
 
 func click_button(label: String) -> Array[String]:
 	link.sent.clear()
-	var at: int = quick.labels().find(label)
-	if at >= 0:
-		quick.buttons[at].pressed.emit()
+	await click_quick(quick, label)
 	return link.sent.duplicate()
 
 func bbcode_balanced(bbcode: String) -> bool:
@@ -131,7 +129,7 @@ func test_tutorial_flow() -> void:
 	feed_log("#   Press enter to skip the introduction.")
 	await settle()
 	check(quick.entry_of("Skip intro") != null, "skip intro offered")
-	check(click_button("Skip intro") == [""], "skip intro sends empty line: %s" % [link.sent])
+	check(await click_button("Skip intro") == [""], "skip intro sends empty line: %s" % [link.sent])
 	feed_log("You wake with a start.")
 	await settle()
 	check(quick.entry_of("Skip intro") == null, "wake clears skip intro")
@@ -281,8 +279,8 @@ func test_mandos_and_places() -> void:
 		"dwarf gets mandos pray buttons: %s" % [quick.labels()])
 	check(quick.entry_of("Pray Tower Hills").priority == QuickButtons.PRIORITY_USUAL - 1, "tower hills priority below player default")
 	check(quick.entry_of("Pray Blue Mountains").priority == QuickButtons.PRIORITY_USUAL - 2, "other pray towns priority below tower hills")
-	check(click_button("Pray Tower Hills") == ["pray to the tower hills"], "tower hills command exact")
-	check(click_button("Pray Blue Mountains") == ["pray blue mountains"], "blue mountains command exact")
+	check(await click_button("Pray Tower Hills") == ["pray to the tower hills"], "tower hills command exact")
+	check(await click_button("Pray Blue Mountains") == ["pray blue mountains"], "blue mountains command exact")
 
 	feed_room(-1)
 	await settle()
@@ -294,13 +292,13 @@ func test_mandos_and_places() -> void:
 	await settle()
 	check(quick.entry_of("Own") != null and quick.entry_of("Look sign") != null and quick.entry_of("Pray Tower Hills") != null,
 		"5-town elf never evicts player pri-5 quick button or look sign: %s" % [quick.labels()])
-	check(click_button("Pray Lórien") == ["pray lorien"], "elf lorien strips diacritic")
+	check(await click_button("Pray Lórien") == ["pray lorien"], "elf lorien strips diacritic")
 	app.console.submit("#unquick Look sign")
 
 	app.profile = {"race": "hobbit", "subrace": "harfoot", "name": "Grombald"}
 	feed_room(10578781)
 	await settle()
-	check(click_button("Pray The Shire") == ["pray shire"], "hobbit shire trims the")
+	check(await click_button("Pray The Shire") == ["pray shire"], "hobbit shire trims the")
 
 	app.profile = {"race": "man", "subrace": "beorning", "name": "Grombald"}
 	feed_room(10578781)
