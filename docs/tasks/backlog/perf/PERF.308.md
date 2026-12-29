@@ -27,8 +27,7 @@ Outcome: in quiet online play, waiting side tiles and room props are drawn withi
 the frames themselves faster (PERF.205, PERF.206).
 Depends on: none; PERF.206's branch changes the same ladder.
 Constraints: ADR 0463: commands and text first; fights, enemies, traffic and backlog keep their small allowances. Its rules 10, 13 and 16
-(uncapped play uses the preset's target, a reservation alone adds nothing, work stops at the deadline) are what starves the queues, so
-the fix needs the user's word and a revised ADR.
+(uncapped play uses the preset's target, a reservation alone adds nothing, work stops at the deadline) starved the queues; ADR 0601 revises them.
 
 ## Acceptance
 
@@ -52,8 +51,9 @@ then they drained within about 10 s. Rows, numbers and what is not shown: `<stor
 
 The Bree sighting at about 15:50 is not explained by this: every queue was empty in that session's rows.
 
-Proposal (not decided): in quiet play the queue whose turn it is gets a small share, up to 4 ms (the floor offline play already has),
-also past the target; `fill.ahead` queues for its own turn; `filled()` counts the window's rooms only.
+The user, 2026-12-29, on the first proposal (4 ms for waiting scenery in a slow frame): "This is actually not nice, we should lower the fps
+outselfs, to 30 or so and let the whole rest budget go into filling the scene"; then "This should be automatic". Recorded as ADR 0601.
+Built: it replaces the old catch-up mode, which needed a frame cap, a standing player and eight waiting rooms.
 
 ## Handoff / resume
 

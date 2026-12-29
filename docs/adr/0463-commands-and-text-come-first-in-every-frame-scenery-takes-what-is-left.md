@@ -1,5 +1,5 @@
 # 0463 — Commands and text come first in every frame; scenery takes what is left, and is judged by both
-Status: accepted
+Status: accepted, revised in part by 0601 (rules 10, 13 and 16)
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-04 to 2026-12-16)
 Tags: perf, input, streaming, combat, link, architecture   Tickets: PERF.50, PERF.88, PERF.90, PERF.112, PERF.116, PERF.117, PERF.118
 
