@@ -1,0 +1,87 @@
+{
+ "room": 34322,
+ "floor": [
+  -6,
+  11.5,
+  6,
+  21.5
+ ],
+ "approach": 1.5,
+ "stop": [
+  0,
+  12.5
+ ],
+ "pier": {
+  "width": 1.74,
+  "depth": 1.0
+ },
+ "former_north": {
+  "bearing": 45.0,
+  "turn": 0.0,
+  "radius": 6.5
+ },
+ "rim": 7.3,
+ "populations": [
+  12,
+  24,
+  36
+ ],
+ "views": [
+  {"name": "west-road", "stand": [-12, 0, 0], "look": [0, 0]},
+  {"name": "east-road", "stand": [12, 0, 0], "look": [0, 0]},
+  {"name": "long-stair", "stand": [0, 5.5, 0], "look": [0, 12.5]},
+  {"name": "small-stair", "stand": [0, -8.1, 0], "look": [0, 0]},
+  {"name": "gathering", "stand": [0, 20.5, 0], "look": [0, 0]}
+ ],
+ "piers": [
+  {"bearing": 33.0, "turn": 0.0, "radius": 7.4, "support": {"radius": 7.2, "depth": 1.4}},
+  {"bearing": 147.0, "turn": -0.0, "radius": 7.4, "support": {"radius": 7.2, "depth": 1.4}},
+  {"bearing": 315.0, "turn": 0.0, "radius": 6.5},
+  {"bearing": -135.0, "turn": -0.0, "radius": 6.5}
+ ],
+ "crowd": [
+  {"name": "Hale", "body": "Man_Cleric_Male", "height": 1.8, "at": [-2.36, 13.68], "face": 257.6, "pose": "resting", "party": 1},
+  {"name": "Miriel", "body": "Elf_Warrior_Female_2", "height": 1.82, "at": [-3.76, 14.62], "face": 199.8, "pose": "standing", "party": 1},
+  {"name": "Borin", "body": "Dwarf_Warrior_Male_2", "height": 1.4, "at": [-4.77, 14.22], "face": 118.4, "pose": "standing", "party": 1},
+  {"name": "Eomund", "body": "Man_Rohir_Warrior_Male", "height": 1.85, "at": [-5.09, 12.91], "face": 68.9, "pose": "sitting", "party": 1},
+  {"name": "Pearl", "body": "Hobbit_Thief_Female", "height": 1.1, "at": [-4.16, 12.09], "face": 5.0, "pose": "standing", "party": 1},
+  {"name": "Idhren", "body": "Half_Elf_Mage_Male", "height": 1.82, "at": [-2.94, 12.36], "face": 300.4, "pose": "standing", "party": 1},
+  {"name": "Hild", "body": "Man_Mage_Female", "height": 1.7, "at": [5.1, 13.29], "face": 273.9, "pose": "standing", "party": 2},
+  {"name": "Lindir", "body": "Elf_Scout_Male_2", "height": 1.85, "at": [4.07, 14.53], "face": 201.6, "pose": "resting", "party": 2},
+  {"name": "Nyra", "body": "Dwarf_Scout_Female_2", "height": 1.35, "at": [2.69, 14.03], "face": 129.5, "pose": "standing", "party": 2},
+  {"name": "Grimb", "body": "Beorning_Warrior_Male", "height": 1.98, "at": [2.68, 12.43], "face": 59.9, "pose": "sitting", "party": 2},
+  {"name": "Wulf", "body": "Man_Thief_Male", "height": 1.75, "at": [4.52, 12.03], "face": 315.4, "pose": "standing", "party": 2},
+  {"name": "Tobold", "body": "Hobbit_Warrior_Male_2", "height": 1.15, "at": [5.21, 16.61], "face": 285.2, "pose": "resting", "party": 3},
+  {"name": "Aerin", "body": "Elf_Cleric_Male", "height": 1.85, "at": [4.49, 17.74], "face": 222.7, "pose": "standing", "party": 3},
+  {"name": "Maeve", "body": "Man_Warrior_Mage_Female", "height": 1.7, "at": [3.19, 17.82], "face": 147.4, "pose": "standing", "party": 3},
+  {"name": "Disa", "body": "Dwarf_Warrior_Mage_Female", "height": 1.35, "at": [2.33, 16.57], "face": 71.9, "pose": "sitting", "party": 3},
+  {"name": "Cenric", "body": "Man_Warrior_Mage_Male", "height": 1.8, "at": [3.21, 15.39], "face": 24.1, "pose": "standing", "party": 3},
+  {"name": "Sael", "body": "Half_Elf_Thief_Female", "height": 1.75, "at": [4.48, 15.54], "face": 320.0, "pose": "standing", "party": 3},
+  {"name": "Runa", "body": "Beorning_Cleric_Female", "height": 1.88, "at": [-2.4, 16.96], "face": 252.1, "pose": "resting", "party": 4},
+  {"name": "Tathar", "body": "Elf_Warrior_Scout_Female_2", "height": 1.8, "at": [-3.39, 17.87], "face": 202.9, "pose": "standing", "party": 4},
+  {"name": "Galdor", "body": "Elf_Warrior_Male_2", "height": 1.88, "at": [-4.73, 17.46], "face": 146.7, "pose": "standing", "party": 4},
+  {"name": "Osric", "body": "Man_Cleric_Male", "height": 1.8, "at": [-5.05, 16.25], "face": 59.2, "pose": "sitting", "party": 4},
+  {"name": "Nimue", "body": "Elf_Warrior_Female_2", "height": 1.82, "at": [-4.3, 15.43], "face": 11.3, "pose": "standing", "party": 4},
+  {"name": "Frar", "body": "Dwarf_Warrior_Male_2", "height": 1.4, "at": [-2.82, 15.57], "face": 307.1, "pose": "standing", "party": 4},
+  {"name": "Leod", "body": "Man_Rohir_Warrior_Male", "height": 1.85, "at": [-2.46, 19.94], "face": 250.9, "pose": "resting", "party": 5},
+  {"name": "Daisy", "body": "Hobbit_Thief_Female", "height": 1.1, "at": [-2.94, 20.97], "face": 205.7, "pose": "standing", "party": 5},
+  {"name": "Erian", "body": "Half_Elf_Mage_Male", "height": 1.82, "at": [-4.61, 21.12], "face": 148.7, "pose": "standing", "party": 5},
+  {"name": "Elga", "body": "Man_Mage_Female", "height": 1.7, "at": [-5.27, 19.99], "face": 102.1, "pose": "sitting", "party": 5},
+  {"name": "Rumil", "body": "Elf_Scout_Male_2", "height": 1.85, "at": [-4.36, 18.73], "face": 25.4, "pose": "standing", "party": 5},
+  {"name": "Vigdis", "body": "Dwarf_Scout_Female_2", "height": 1.35, "at": [-3.07, 18.8], "face": 331.0, "pose": "standing", "party": 5},
+  {"name": "Bard", "body": "Beorning_Warrior_Male", "height": 1.98, "at": [5.17, 20.26], "face": 254.5, "pose": "resting", "party": 6},
+  {"name": "Finn", "body": "Man_Thief_Male", "height": 1.75, "at": [4.33, 21.09], "face": 221.8, "pose": "standing", "party": 6},
+  {"name": "Milo", "body": "Hobbit_Warrior_Male_2", "height": 1.15, "at": [2.84, 21.02], "face": 148.3, "pose": "standing", "party": 6},
+  {"name": "Orophin", "body": "Elf_Cleric_Male", "height": 1.85, "at": [2.53, 19.52], "face": 58.9, "pose": "sitting", "party": 6},
+  {"name": "Gytha", "body": "Man_Warrior_Mage_Female", "height": 1.7, "at": [3.58, 18.66], "face": 358.9, "pose": "standing", "party": 6},
+  {"name": "Thyra", "body": "Dwarf_Warrior_Mage_Female", "height": 1.35, "at": [4.81, 19.03], "face": 324.7, "pose": "standing", "party": 6}
+ ],
+ "routes": {
+  "west road": [[-28.0, 0.0], [-27.4, 0.0], [-27.2, 0.2], [-26.5, 0.2], [-26.4, 0.3], [-25.0, 0.3], [-22.7, 2.6], [-22.4, 2.6], [-18.0, 7.0], [-5.5, 7.0], [0.0, 12.5]],
+  "east road": [[28.0, 0.0], [27.4, 0.0], [27.2, 0.2], [26.5, 0.2], [26.4, 0.3], [25.0, 0.3], [22.7, 2.6], [22.4, 2.6], [18.0, 7.0], [5.5, 7.0], [0.0, 12.5]],
+  "Long Stair": [[0.0, 5.5], [0.0, 12.5]],
+  "small stair": [[0.0, -10.8], [-0.3, -10.8], [-0.6, -10.5], [-0.7, -10.5], [-6.2, -5.0], [-6.2, -4.9], [-6.5, -4.6], [-6.5, -4.5], [-6.7, -4.3], [-6.7, -4.2], [-6.9, -4.0], [-6.9, -3.9], [-7.0, -3.8], [-7.0, -3.7], [-7.1, -3.6], [-7.1, -3.5], [-7.2, -3.4], [-7.2, -3.3], [-7.3, -3.2], [-7.3, -3.1], [-7.4, -3.0], [-7.4, -2.8], [-7.5, -2.7], [-7.5, -2.5], [-7.6, -2.4], [-7.6, -2.2], [-7.7, -2.1], [-7.7, -1.8], [-7.8, -1.7], [-7.8, -1.5], [-7.9, -1.4], [-7.9, 4.6], [0.0, 12.5]],
+  "through road": [[-28.0, 0.0], [-27.4, 0.0], [-27.2, -0.2], [-26.5, -0.2], [-26.4, -0.3], [-25.0, -0.3], [-22.7, -2.6], [-22.4, -2.6], [-18.0, -7.0], [-3.7, -7.0], [-3.6, -7.1], [-3.5, -7.1], [-3.4, -7.2], [-3.3, -7.2], [-3.2, -7.3], [-3.1, -7.3], [-3.0, -7.4], [-2.8, -7.4], [-2.7, -7.5], [-2.5, -7.5], [-2.4, -7.6], [-2.2, -7.6], [-2.1, -7.7], [-1.8, -7.7], [-1.7, -7.8], [-1.3, -7.8], [-1.2, -7.9], [6.0, -7.9], [6.5, -7.4], [20.6, -7.4], [28.0, 0.0]],
+  "approach": [[0.0, 12.5], [0.0, 22.5]]
+ }
+}
