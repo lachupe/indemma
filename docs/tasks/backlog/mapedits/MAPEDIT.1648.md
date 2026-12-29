@@ -8,10 +8,13 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3e1d117014c95355924f1b80cba96dcc"
 requested_at: "2026-12-29T15:29:38Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f81f27f04ea5", "verdict": "land", "check": ["status_line_smoke"], "remaining": "With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright", "source": "<storage>/tmp/hardening/review-1648.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+verification: {"visual": "The player's frame rendered with the line on green, orange and red bars"}
+topic_plan: "self"
+fast_check: "unit_frame_smoke"
+deep_check: "wimpy_bar_smoke"
 ---
 
 # MAPEDIT.1648 — the wimpy line on the HP bar is not very visible. I also do not like the colour that much.
