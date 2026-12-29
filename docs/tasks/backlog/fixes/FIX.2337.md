@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/finds_share_smoke.gd and tests/guide_smoke.gd pass; two-column Selections | Explanation layout and default Send/Tickets/Profile ON with auto-examine OFF"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/finds_share_smoke.gd and tests/guide_smoke.gd"
+deep_check: "rented.sh gate --landing --add-test=finds_share_smoke.gd --add-test=guide_smoke.gd"
 ---
 
 # FIX.2337 — Consent dialog: split into General info + Selections | Explanation, default Send/Tickets/Profile ON and auto-examine OFF
