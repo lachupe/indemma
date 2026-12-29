@@ -24,6 +24,7 @@ uniform vec3 one_way = vec3(0.0);
 uniform vec3 floor_tint : source_color = vec3(0.5);
 uniform vec4 gate = vec4(1.0, 2.5, 0.0, 0.45);
 uniform bool coursed = false;
+uniform float far_end = 0.0;
 
 const float PASSAGE_LONG = 3.0;
 const float FLAG_LONG = 0.75;
@@ -177,8 +178,8 @@ void fragment() {
 		path = opening_path(p.y / max(spring + w, 0.1), p.x / w, 0.4, p);
 	} else if (shape == 5) {
 		vec3 wall = srgb_in(tint);
-		vec4 seen = passage_seen(from, at, wall, srgb_in(floor_tint), opening_deep_colour(1.0, at.xy + vec2(at.z), wall, srgb_in(deep)));
-		lit_in = seen.a;
+		vec4 seen = passage_seen(from, at, wall, srgb_in(floor_tint), mix(opening_deep_colour(1.0, at.xy + vec2(at.z), wall, srgb_in(deep)), wall, far_end));
+		lit_in = mix(far_end, 1.0, seen.a);
 		ALBEDO = to_output(seen.rgb);
 	} else if (shape == 3) {
 		edge = COLOR.r;
