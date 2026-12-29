@@ -364,7 +364,8 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				if TypedRead.flag(roof_facts, "wall_entrances"):
 					bank = turf_reach(catalogue, catalogue.layout.beside(anchor_id, side), Smial.WALL_OUT + bank) - Smial.WALL_OUT
 				banks.append(bank)
-		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
+		var at: int = cells.find(cell)
+		specs.append({"room": rooms[at] if at >= 0 and at < rooms.size() else "", "rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
 		build_hillside(int(turf_open[0][1]), specs[0], catalogue, level)
 		return
@@ -506,6 +507,8 @@ func smoke_at(at: Vector3) -> void:
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var drawn := Rect2()
 	for spec: Dictionary in specs:
+		if not stood_on(house, str(spec.get("room", ""))):
+			continue
 		var rect: Rect2 = spec["rect"]
 		drawn = rect if drawn.size == Vector2.ZERO else drawn.merge(rect)
 	var area: Rect2 = drawn.grow(Smial.WALL_OUT)
@@ -669,6 +672,10 @@ var house: Dictionary = {}
 var keeps_inside: bool = false
 var dug_in: bool = false
 var model_over: bool = false
+
+static func stood_on(record: Dictionary, room: String) -> bool:
+	var stands: Array = TypedRead.arr(record, "house_stands")
+	return stands.is_empty() or room.is_empty() or room in stands
 
 static func named_model_of(cluster: Dictionary) -> String:
 	var roof: Dictionary = cluster.get("roof", {}) if cluster.get("roof") is Dictionary else {}

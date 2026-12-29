@@ -225,6 +225,14 @@ class ModelFaces(unittest.TestCase):
         self.assertEqual((back["face"], back["leaf"]), ("back", False), "no leaf of the model's there: WayObject draws that door")
         self.assertEqual(faces.of("7:east|8:west", {"room": "7", "dir": "east"})["face"], "inside")
 
+    def test_a_room_the_model_does_not_stand_on_meets_no_face_of_it(self):
+        from bake.room_rules import model_doors
+        edges = self.edges(("7", "north", "6", "south", True), ("8", "north", "5", "south", True))
+        faces = model_doors.Faces({"models": {"7": self.CABIN, "8": self.CABIN}, "edges": edges, "houses": [
+            {"rooms": ["7", "8"], "model": self.CABIN, "house_stands": ["7"], "front": {"room": "7", "dir": "north", "to": "6", "door": True}}]})
+        self.assertEqual(faces.of("7:north|6:south", {"room": "7", "dir": "north"})["face"], "front")
+        self.assertIsNone(faces.of("8:north|5:south", {"room": "8", "dir": "north"}), "its door is the window's own leaf")
+
     def test_a_house_with_no_way_out_on_a_side_gives_no_face(self):
         from bake.room_rules import model_doors
         edges = self.edges(("7", "north", "6", "south", True))

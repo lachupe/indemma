@@ -15778,14 +15778,14 @@
 			"width": 10.31,
 			"depth": 11.381,
 			"height": 2.4,
-			"whole": {"width": 10.7874, "height": 2.466, "depth": 17.8811},
+			"whole": {"width": 10.31, "height": 2.4, "depth": 15.824},
 			"centre": false,
 			"kit": "small-towns-fornost-1226",
 			"item": 1,
 			"what": "Fornost Erain miniature from its real house plans, plot houses and the hand ring course, with stone walls, the west palisade, three towers, streets, the well and the town glade tower",
 			"gem": {
 				"size": [
-					15.0,
+					10.32,
 					15.0
 				],
 				"floor": 0.0,
@@ -15793,7 +15793,7 @@
 				"doors": [
 					{
 						"bearing": 270.0,
-						"at": 0.0,
+						"at": -2.05,
 						"width": 1.07267,
 						"leaf": "double"
 					}
