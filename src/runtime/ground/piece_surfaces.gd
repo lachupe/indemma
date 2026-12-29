@@ -1,7 +1,7 @@
 class_name PieceSurfaces
 extends RefCounted
 
-const STOREY_UNCUT: float = 1.0e6
+const STOREY_UNCUT: float = Palette.STOREY_UNCUT
 const CUT_AT: StringName = &"storey_cut_y"
 const DECK: StringName = &"deck_opacity"
 const IN_WAY: StringName = &"faded"
@@ -31,8 +31,6 @@ static func claim(stair: MeshInstance3D, name: StringName, value: Variant) -> vo
 		base.append(own)
 		put.append(shown)
 		stair.set_surface_override_material(surface, shown)
-	var cut_y: float = stair.get_meta(CUT_AT, STOREY_UNCUT)
-	stair.set_instance_shader_parameter(&"cut_y", cut_y)
 	if claimed:
 		stair.set_meta(BASE, base)
 		stair.set_meta(WORN, put)
@@ -54,10 +52,12 @@ static func claimed_look(stair: MeshInstance3D, look: Material) -> Material:
 	elif stair.has_meta(IN_WAY):
 		shown = Chamber.translucent_copy(look)
 		faint = true
-	if not stair.has_meta(CUT_AT) or faint or WallFade.is_fade_material(shown):
+	if not stair.has_meta(CUT_AT):
 		return shown
-	var shaded := shown as ShaderMaterial
 	var cut_y: float = stair.get_meta(CUT_AT)
+	if faint or WallFade.is_fade_material(shown):
+		return Palette.cut_fade(shown, cut_y)
+	var shaded := shown as ShaderMaterial
 	return Palette.cut(shaded, cut_y) if Palette.cuts(shaded) else Chamber.translucent_copy(shown)
 
 static func clear_storey_cut(piece: MeshInstance3D) -> void:
@@ -75,7 +75,13 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 				piece.set_surface_override_material(index, solid)
 		piece.remove_meta("storey_cut_materials")
 	if piece.has_meta("storey_cut_fade"):
-		piece.set_instance_shader_parameter(&"cut_y", STOREY_UNCUT)
+		if piece.material_override != null:
+			Palette.wear(piece, Palette.cut_fade(piece.material_override, STOREY_UNCUT))
+		for index: int in range(piece.get_surface_override_material_count()):
+			var faint: Material = piece.get_surface_override_material(index)
+			if faint != null:
+				var whole: Material = Palette.cut_fade(faint, STOREY_UNCUT)
+				piece.set_surface_override_material(index, null if whole == piece.mesh.surface_get_material(index) else whole)
 		piece.remove_meta("storey_cut_fade")
 	if piece.has_meta("storey_cut_y"):
 		piece.remove_meta("storey_cut_y")
@@ -87,9 +93,7 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 static func restore_surfaces(piece: MeshInstance3D, record: Array) -> void:
 	for entry: Array in record:
 		var slot: int = entry[0]
-		if slot == -2:
-			piece.set_instance_shader_parameter("house_cutaway", false)
-		elif worn(piece, slot) == entry[2]:
+		if worn(piece, slot) == entry[2]:
 			var kept: Material = entry[1]
 			wear(piece, slot, kept)
 

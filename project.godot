@@ -216,3 +216,7 @@ held_cut_radius={
 "type": "float",
 "value": 0.0
 }
+shell_low={
+"type": "float",
+"value": 1.0
+}

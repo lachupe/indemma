@@ -328,7 +328,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var material: Material = part[2]
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
-		piece.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(space)))
+		Palette.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
 	if not house.panes.poses.is_empty():
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn
@@ -1367,8 +1367,9 @@ func set_faded(value: bool) -> void:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if value and piece.has_meta("faded_material"):
 			piece.material_override = piece.get_meta("faded_material") as Material
-			continue
-		piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
+		else:
+			piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
+		Palette.keep_cut(piece)
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:
