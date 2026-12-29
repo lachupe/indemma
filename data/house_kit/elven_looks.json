@@ -37,7 +37,14 @@
         }
       }
     },
-    "space:rivendell-2": {"shape": "broad", "gallery": {"kit": "rivendell_house", "brace": {"slot": "strut", "material": "carved_wood", "colour": "efe2c6"}, "stair_daylight": "west", "bank_bays": ["mume:6413691", "mume:1861363", "mume:3102938", "mume:12668426", "mume:2584259"], "stair_bays": ["mume:10942769", "mume:12052673"], "courts": ["mume:4273492", "mume:5897439", "mume:16630917", "mume:1457434"]}, "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:13771928": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
+    "space:rivendell-2": {
+      "shape": "broad",
+      "dress": {"motifs": {
+        "gable_tracery_tree": {"trim": "efe2c6", "patina": "435f48", "inlay": "dca65c", "leaves": [[0, 0, 0.54, 0.11], [0, 0.91, 0.05, 0.066], [0.17, 0.42, 0.33, 0.083], [0.45, 0.36, 0.19, 0.064], [0.12, 0.34, -0.16, 0.06]]},
+        "gable_tracery_star": {"trim": "e8ebdf", "patina": "394f63", "inlay": "edc47c", "leaves": [[0, 0, 0.55, 0.084], [0, 0, -0.42, 0.08], [0, 0.67, 0, 0.076], [0, 0.33, 0.3, 0.06], [0, 0.33, -0.3, 0.06]]},
+        "gable_tracery_lancet": {"trim": "f3dcbb", "patina": "70503d", "inlay": "c29057", "leaves": [[0, 0, 0.6, 0.126], [0, 0, -0.3, 0.1], [0, 0.96, 0, 0.05], [0.32, 0.08, 0.37, 0.075], [0.66, 0.08, 0.22, 0.059]]}
+      }},
+      "gallery": {"kit": "rivendell_house", "brace": {"slot": "strut", "material": "carved_wood", "colour": "efe2c6"}, "stair_daylight": "west", "bank_bays": ["mume:6413691", "mume:1861363", "mume:3102938", "mume:12668426", "mume:2584259"], "stair_bays": ["mume:10942769", "mume:12052673"], "courts": ["mume:4273492", "mume:5897439", "mume:16630917", "mume:1457434"]}, "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:13771928": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
   },
   "shape": "gentle",
   "homes": {"forms": ["street", "front", "wing", "hipped"], "rises": [0.68, 0.8, 0.9]},
