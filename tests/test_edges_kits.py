@@ -17,6 +17,7 @@ KITS = {
     "packs": {"natural": "rockpack", "worked": "hallpack"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {}},
+    "retired": {"families": [], "kept_people": [], "natural": {}, "carved_ruins": {"kit": "", "kits": []}, "kits": {}, "looks": {}, "rules": [], "aged": []},
     "kits": {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"}, "beside_roof": "hall_roofed"},
         "hall_roofed": {"base": "worked", "files": {"wall": "hall_roofed/wall"}},

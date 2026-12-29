@@ -5,11 +5,22 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+sys.path.insert(0, str(ROOT / "tests"))
+
+from bake.edges import kit_face, land_ask  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
+from bake.room_rules.room_facts import wear  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
+from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.world import World  # noqa: E402
+from test_elven_old_kit import baked_views  # noqa: E402
 
 OLD_FOLDERS = ("wallkits/", "cavekit/", "dungeonkit/")
 KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
@@ -57,6 +68,23 @@ def names_in(node, wanted):
     if isinstance(node, list):
         return set().union(*(names_in(value, wanted) for value in node)) if node else set()
     return {node} if node in wanted else set()
+
+
+def targets(held):
+    by_kit = {kit for choices in [*held["kits"].values(), *held["looks"].values()] for kit in choices.values()}
+    return by_kit | {rule["kit"] for rule in held["rules"]} | set(held["natural"].values()) | {held["carved_ruins"]["kit"]}
+
+
+def baked_world(baked):
+    with gzip.open(baked) as stream:
+        records = json.load(stream)["rooms"]
+    catalogue = Catalogue.read(ROOT / "data" / "map")
+    people = People({rid: [room.get("people", ""), room.get("people_by", "")] for rid, room in records.items() if room.get("people")})
+    views, spaces = baked_views(catalogue)
+    world = World(catalogue, Overlay.load(catalogue), people, Layout(views, spaces=spaces))
+    world.prepare()
+    world.land = land_ask.Asked()
+    return world, [rid for rid in catalogue.rooms if rid in records]
 
 
 class RetiredKits(unittest.TestCase):
@@ -113,6 +141,53 @@ class RetiredKits(unittest.TestCase):
             if wall_kits.renewed(str(materials.get("family", "worked")), kit, "", materials, str(room.get("culture", "")))[0] in old:
                 still.append(rid)
         self.assertLessEqual(set(still), DWARF_BUILT_ROOMS_STILL_OLD, still[:20])
+
+    def test_every_kit_row_says_whose_work_it_is(self):
+        self.assertEqual({"cut_rock"}, {name for name, row in wall_kits.kits().items() if not row.get("people")})
+
+    def test_every_retired_target_exists(self):
+        held = wall_kits.table()["retired"]
+        for kit in targets(held):
+            self.assertIn(kit, wall_kits.kits())
+
+    def test_the_elven_stair_is_chosen_by_the_people_of_a_kit(self):
+        stairs = json.loads((ROOT / "data" / "house_kit" / "dwarven_stairs.json").read_text(encoding="utf-8"))
+        self.assertEqual("elven", stairs["elven"]["people"])
+        held = wall_kits.table()["retired"]
+        for name in ("rivendell_wall", "havens_timber"):
+            self.assertIn(name, targets(held))
+            self.assertEqual("elven", wall_kits.people_of(name), name)
+        self.assertLessEqual(set(stairs["elven"]["stone_of_theirs"]), targets(held) | {"old_stone"})
+
+    def test_a_wall_wears_what_its_room_record_says_and_a_house_is_renewed_once(self):
+        baked = ROOT / "data" / "world" / "rooms.json.gz"
+        if not (baked.is_file() and (ROOT / "data" / "world" / "layout.var").is_file()):
+            self.skipTest("no baked world")
+        world, rooms = baked_world(baked)
+        renewal = wear.renewal
+        real = {}
+        for rid in rooms:
+            patch = world.resolve(rid)
+            family = wear.family_of(world, rid, patch)
+            worn = wear.of(world, rid, patch, family)
+            real[rid] = (worn, renewal(world, rid, worn["from"], family, worn["kit"], worn["look"], worn["culture"])[:2])
+        faces = [(rid, side) for rid in rooms for side in range(4)]
+        with mock.patch.object(kit_face.houses, "under_model", lambda step, rid: False):
+            renewed_faces = [kit_face.of(world, rid, side) for rid, side in faces]
+            with mock.patch.object(wear, "renewal", lambda w, rid, source, family, kit, look, people: (kit, look, "")):
+                plain_faces = [kit_face.of(world, rid, side) for rid, side in faces]
+        differ = [(rid, side, real[rid][1], (face["kit"], face["look"]))
+                  for (rid, side), plain, face in zip(faces, plain_faces, renewed_faces)
+                  if plain and plain.get("of") in (None, rid) and (plain["kit"], plain["look"]) == (real[rid][0]["kit"], real[rid][0]["look"])
+                  and (face["kit"], face["look"]) != real[rid][1]]
+        self.assertEqual([], differ[:20], len(differ))
+        houses = {}
+        for rid, (worn, kit) in real.items():
+            house = world.layout.house(rid)
+            state = (world.resolve(rid).get("materials") or {}).get("state", "")
+            if house and state != "ruined" and not worn["hand"]:
+                houses.setdefault((min(house), worn["kit"], worn["look"]), {})[rid] = kit
+        self.assertEqual({}, {key: found for key, found in houses.items() if len(set(found.values())) > 1})
 
 
 if __name__ == "__main__":

@@ -280,7 +280,11 @@ def legend_house(f, record):
     placed = wear.placed(f.w, entrance, inside, family, kit, culture) if known else ""
     wood = bool(placed) and wear.stands_in_wood(f.w, entrance, inside, family)
     anchor = front if front else entrance
-    kit, wall, _ = wall_kits.renewed(family, placed or kit, "timber" if wood else "", inside.get("materials"), culture)
+    kit, wall = placed or kit, "timber" if wood else ""
+    if known:
+        kit, wall, _ = wear.renewal(f.w, entrance, wear.in_group(f.w, entrance, inside, family)["from"], family, kit, wall, culture)
+    else:
+        kit, wall, _ = wall_kits.renewed(family, kit, wall, None, culture)
     return {"culture": culture, "kit": kit, "look": wall,
             "roof": map_buildings.roof_facts(f.w, f.layout.rooms, [entrance], [gm.ZERO3I], [entrance, anchor])}
 

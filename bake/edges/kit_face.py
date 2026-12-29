@@ -35,6 +35,7 @@ WAY_KINDS = ("opening", "open", "drawn")
 NARROW_KINDS = ("open", "opening")
 NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 STANDS = "stands"
+WORN_FROM = "worn_from"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
 LOWERED = ("low", "crest", "crest_gaps")
@@ -137,6 +138,7 @@ def model_face(step, rid):
     face[STANDS] = {"hand": wears["hand"], "rock": False, "walled": p.walled_building(step, rid), "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
                     "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id)), "places": room_wear.place_kits(step, rid)}
     note_own(face, step, rid, patch, MODEL_FAMILY, wears)
+    face[WORN_FROM] = wears["from"]
     if wears["fallback"]:
         face["fallback"] = True
     if wears["walls"]:
@@ -233,6 +235,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
                     "places": room_wear.place_kits(step, rid),
                     "street": room_wear.street_kits(step, rid, street) if street else {}}
     note_own(face, step, rid, patch, family, wears, direction)
+    face[WORN_FROM] = wears["from"]
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
         stands["uncut"] = uncut_inside(patch, c.field(rid, "description", ""))
@@ -329,7 +332,7 @@ def read_outer(face, source, kit):
     for name in LOWERED:
         face.pop(name, None)
     face.pop("inner", None)
-    for name in WORN:
+    for name in (*WORN, WORN_FROM):
         if name in source:
             face[name] = source[name]
         else:
@@ -486,7 +489,7 @@ def read_owner(face, owner, outside):
             face.pop(name, None)
         kit = wall_kits.outside_kit(kit)
         wall = "" if kit else wall
-    for name in WORN:
+    for name in (*WORN, WORN_FROM):
         if name in owner:
             face[name] = owner[name]
         else:
@@ -535,9 +538,10 @@ def one_wall(record, a, b):
 def renew(step, face, rid):
     if not face:
         return
-    materials = step.resolve(str(face.get("of") or rid)).get("materials")
-    kit, wall, razed = wall_kits.renewed(str(face.get("family", "")), str(face.get("kit", "")), str(face.get("look", "")), materials,
-                                        str(face.get("culture", "")))
+    owner = str(face.get("of") or rid)
+    source = str(face.pop(WORN_FROM, "") or owner)
+    kit, wall, razed = room_wear.renewal(step, owner, source, str(face.get("family", "")), str(face.get("kit", "")), str(face.get("look", "")),
+                                         str(face.get("culture", "")))
     if (kit, wall) == (face.get("kit"), face.get("look")):
         return
     set_finish(face, kit, wall)

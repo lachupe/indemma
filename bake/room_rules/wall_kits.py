@@ -247,30 +247,45 @@ def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 
 
-def renewed(family, kit, look, materials, people):
+def ruling(rules, kit, look, materials, people, said):
+    name = str(said.get("name", "")).lower()
+    words = name + " " + str(said.get("description", "")).lower().replace("\n", " ")
+    held = {"from": kit, "look": look, "people": people, "area": str(said.get("area", "")), "walls": str(materials.get("walls", "")), "state": str(materials.get("state", ""))}
+    for rule in rules:
+        if any(value not in rule[key] for key, value in held.items() if key in rule):
+            continue
+        if "name" in rule and not re.search(rule["name"], name) or "words" in rule and not re.search(rule["words"], words):
+            continue
+        return str(rule["kit"])
+    return ""
+
+
+def renewed(family, kit, look, materials, people, said=None):
     reads.touch(part_token("retired"))
     reads.touch(part_token("dwarven_default"))
-    held, dwarven = table().get("retired"), table().get("dwarven_default", {})
-    said = materials if isinstance(materials, dict) else {}
+    held, dwarven = table()["retired"], table().get("dwarven_default", {})
+    stated = materials if isinstance(materials, dict) else {}
     if kit in dwarven:
         return str(dwarven[kit]), look, ""
-    if not held:
-        return kit, look, ""
-    if people in held["kept_people"] or look and look not in held["looks"]:
+    if people in held["kept_people"]:
         return kit, look, ""
     worked = family in held["families"]
     if not worked and not look and kit in held["natural"]:
         return str(held["natural"][kit]), look, ""
+    carved = held["carved_ruins"]
+    if kit in carved["kits"]:
+        return str(carved["kit"]), "", ""
     choices = held["kits"].get(kit)
+    looks = held["looks"].get(look) if worked else None
+    if not choices and (kit or not looks):
+        return kit, "" if looks else look, ""
+    state = str(stated.get("state", ""))
+    ruled = "" if state == "ruined" else ruling(held["rules"], kit, look, stated, people, said or {})
     if choices:
-        state = str(said.get("state", ""))
-        keys = [state if state == "ruined" else "", str(said.get("walls", "")), look, "aged" if state in held["aged"] else ""]
-        new = next((choices[key] for key in keys if key and key in choices), choices[""])
+        keys = [state if state == "ruined" else "", str(stated.get("walls", "")), look, "aged" if state in held["aged"] else ""]
+        new = ruled or next((choices[key] for key in keys if key and key in choices), choices[""])
         return new, "", str(choices.get("desolated", ""))
-    if not look or not worked:
-        return kit, look, ""
-    looks = held["looks"][look]
-    return kit or str(looks.get(people, looks[""])), "", ""
+    return ruled or str(looks.get(people, looks[""])), "", ""
 
 
 def place_row(spaces):
@@ -309,6 +324,11 @@ def people_kit(kit):
     stands = [(people, placed) for row_of in part("places").values() for people, placed in stands_for(row_of).items()]
     stands += [(people, placed) for row_of in part("streets").values() for people, kits in row_of.get("kits", {}).items() for placed in kits.values()]
     return next((str(people) for people, placed in stands if placed == outer), outer)
+
+
+def people_of(kit):
+    """The people whose work a kit is: its row's `people`, else the people it stands in for (people_kit())."""
+    return str(row(kit).get("people", "")) or people_kit(kit)
 
 
 def placed_rail(placed, kit):

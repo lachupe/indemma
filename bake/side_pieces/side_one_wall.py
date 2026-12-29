@@ -74,9 +74,10 @@ def wear_of(file, files=None):
     table = wall_kits.table()
     if file.startswith(LOOK):
         return ("look", file[len(LOOK):].split("/")[0])
+    files = by_file() if files is None else files
     for look, model in table["look_gates"]["models"].items():
         if file == model:
-            return ("look", look)
+            return ("gate", look, frozenset(files.get(file, ())))
     for family, pack in table["packs"].items():
         if file.startswith(pack + "/"):
             return ("pack", family)
@@ -87,14 +88,22 @@ def wear_of(file, files=None):
 def worn(meshes):
     files = by_file()
     out = {"kit": [], "look": set(), "pack": set()}
+    gates = []
     for mesh in meshes:
         wear = wear_of(file_of(mesh), files) if file_of(mesh) else None
         if wear is None:
             continue
-        if wear[0] == "kit":
+        if wear[0] == "gate":
+            gates.append(wear[1:])
+        elif wear[0] == "kit":
             out["kit"].append(wear[1])
         else:
             out[wear[0]].add(wear[1])
+    for look, held in gates:
+        if look in out["look"] or not held:
+            out["look"].add(look)
+        else:
+            out["kit"].append(held)
     return out
 
 
@@ -139,6 +148,8 @@ def paired(faces, meshes):
         wear = wear_of(file) if file else None
         if wear is None:
             continue
+        if wear[0] == "gate":
+            wear = ("kit", wear[2])
         if wear[0] != "kit" or not wear[1] & lines:
             return False
     return True

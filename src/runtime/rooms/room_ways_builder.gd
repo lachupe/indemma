@@ -64,12 +64,12 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	var ledge := KitStair.ledge_kit(view.catalogue_of(), view.id, direction, view.wall_kit, size) if kind == "stairs" and material == "stone" and not arrow_only else ""
-	var stair_kit := view.wall_kit if ledge.is_empty() else ledge
+	var stair_kit := view.stair_kit() if ledge.is_empty() else ledge
 	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view))) \
 		and KitStair.draws(stair_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	if of_kit:
 		anchor = anchor.duplicate()
-		anchor[KitStair.KIT] = view.wall_kit
+		anchor[KitStair.KIT] = view.stair_kit()
 		anchor[KitStair.BROKEN] = KitStair.broken_at(view.id, direction)
 		model = ""
 	if not model.is_empty():

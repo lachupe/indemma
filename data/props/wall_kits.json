@@ -4,14 +4,14 @@
 	"retired": {
 		"families": ["worked"],
 		"kept_people": ["dwarven"],
-		"aged": ["worn", "neglected", "abandoned", "forgotten"],
+		"aged": ["worn", "neglected", "abandoned", "forgotten", "defiled"],
 		"kits": {
-			"mannish": {"": "bree_stone_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined"},
-			"numenorean": {"": "fornost_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind"},
+			"mannish": {"": "bree_stone_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind", "rough_stone": "old_stone_blind", "hewn_rock": "old_stone_blind"},
+			"numenorean": {"": "fornost_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind", "rough_stone": "old_stone_blind", "hewn_rock": "old_stone_blind"},
 			"mannish_ruined": {"": "old_stone_ruined"},
 			"numenorean_ruined": {"": "old_stone_ruined"},
-			"elven": {"": "rivendell_wall", "timber": "havens_timber", "living_wood": "havens_timber", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined"},
-			"elven_house": {"": "rivendell_wall", "timber": "havens_timber", "living_wood": "havens_timber", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined"},
+			"elven": {"": "rivendell_wall", "timber": "havens_timber", "living_wood": "havens_timber", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind", "rough_stone": "old_stone_blind", "hewn_rock": "old_stone_blind"},
+			"elven_house": {"": "rivendell_wall", "timber": "havens_timber", "living_wood": "havens_timber", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind", "rough_stone": "old_stone_blind", "hewn_rock": "old_stone_blind"},
 			"elven_ruined": {"": "old_stone_ruined"},
 			"elven_house_ruined": {"": "old_stone_ruined"},
 			"orcish": {"": "orc_stone", "timber": "orc_logs", "logs": "orc_logs", "hide": "orc_hides"},
@@ -22,7 +22,22 @@
 			"logs": {"": "finish_log_post", "orcish": "orc_logs"},
 			"rough": {"": "old_stone_blind", "orcish": "orc_stone"}
 		},
-		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"}
+		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
+		"carved_ruins": {"kit": "old_stone_ruined", "kits": ["elven_edhil_ruined", "elven_edhil_hall_ruined", "elven_edhil_blind_ruined"]},
+		"rules": [
+			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
+			{"kit": "finish_black_rock", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"], "words": "\\bblack stone (bricks|walls)\\b|\\bblack (stone )?walls\\b|\\bwalls? of black (stone|rock)\\b"},
+			{"kit": "finish_log_post", "from": ["mannish"], "area": ["Dunland"], "walls": ["", "timber", "logs", "wattle", "earth", "living_wood"]},
+			{"kit": "old_stone_blind", "from": ["elven", "elven_house"], "words": "\\bdisused\\b|\\brough stone\\b|\\brock hardened\\b|\\bblack roots\\b"},
+			{"kit": "havens_timber", "from": ["elven", "elven_house"], "walls": ["", "timber", "logs", "wattle", "earth", "living_wood"], "name": "\\b(workshop|hut)\\b"},
+			{"kit": "havens_timber", "from": ["elven", "elven_house"], "area": ["the Grey Havens"]},
+			{"kit": "havens_timber", "from": [""], "look": ["timber"], "area": ["Rivendell"]},
+			{"kit": "rivendell_wall", "from": ["mannish"], "walls": [""], "area": ["Rivendell"]},
+			{"kit": "finish_gapped_board", "from": ["mannish"], "name": "\\bbarn\\b|\\bhay storage\\b"},
+			{"kit": "old_stone_blind", "from": ["mannish", "numenorean", "elven", "elven_house"], "name": "\\bsluice\\b"},
+			{"kit": "bree_board_blind", "from": ["mannish"], "name": "\\btree\\b", "words": "\\bplatform\\b"},
+			{"kit": "old_stone_blind", "from": ["numenorean"], "walls": ["wattle"], "state": ["abandoned", "forgotten"]}
+		]
 	},
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
@@ -86,7 +101,7 @@
 		{"materials": ["timber"], "file": "../props/meshy-openings/Door_Leaf_Planks", "size": [1.1, 2.2, 0.31], "pair": false}
 	],
 	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}, "logs": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
-	"look_gates": {"clear_half": 1.35, "clear_top": 3.41, "depth": 1.12, "models": {"timber": "house_parts/timber/gate", "rough": "house_parts/timber/gate-rough", "earth": "house_parts/earth_walls/gate"}},
+	"look_gates": {"clear_half": 1.35, "clear_top": 3.41, "depth": 1.12, "models": {"timber": "house_parts/timber/gate", "rough": "house_parts/old_stone/gate", "earth": "house_parts/earth_walls/gate"}},
 	"ring_gates": {"plain": "town", "cultures": {"dunlending": "dunland", "orcish": "dunland"}, "named": {"bronze": "bronze"}, "models": {
 		"town": {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8, "height": 4.2, "name": "PalisadeGate", "opening": 4.2},
 		"dunland": {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36, "height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8},
@@ -114,6 +129,7 @@
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
 	"kits": {
 		"dwarven": {
+			"people": "dwarven",
 			"dir": "dwarven",
 			"fitted_halls": [
 				"space:the-dwarven-halls-of-the-blue-mountains",
@@ -184,6 +200,7 @@
 			"course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"}
 		},
 		"numenorean": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -195,6 +212,7 @@
 			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [0.55, 2.6, 0.12], "pair": true}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"numenorean-ashlar": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -202,6 +220,7 @@
 			"files": {"wall": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_half": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_detail": "../props/meshy-p1/Wall_Ashlar_Straight", "gate": "../props/meshy-p1/Gate_Arch", "corner": "../props/meshy-p1/Wall_Ashlar_Corner"}
 		},
 		"bree_house": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -213,6 +232,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_blind": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -224,6 +244,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_board": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -235,6 +256,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_board_blind": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -245,8 +267,9 @@
 			"pillar_parts": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
-		"tall_board_opening": {"dir": "mannish", "base": "worked", "own_colour": true, "even": true, "leaf": "base", "files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/gate-tall"}, "detail_share": 0, "pillar_parts": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"}, "own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}},
+		"tall_board_opening": {"people": "mannish", "dir": "mannish", "base": "worked", "own_colour": true, "even": true, "leaf": "base", "files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/gate-tall"}, "detail_share": 0, "pillar_parts": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"}, "own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}},
 		"bree_stone": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -258,6 +281,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_stone_blind": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -269,6 +293,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_footed": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -280,6 +305,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_brick": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -291,6 +317,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_blue_plaster": {
+			"people": "mannish",
 			"inside": "finish_blue_plaster_inside",
 			"dir": "mannish",
 			"base": "worked",
@@ -303,6 +330,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_blue_plaster_inside": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -314,6 +342,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_yellow_plaster": {
+			"people": "mannish",
 			"outside": "finish_grimy_board",
 			"dir": "mannish",
 			"base": "worked",
@@ -326,6 +355,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_green_plaster": {
+			"people": "mannish",
 			"inside": "finish_green_plaster_inside",
 			"dir": "mannish",
 			"base": "worked",
@@ -338,6 +368,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_green_plaster_inside": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -349,6 +380,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_red_plaster": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -361,6 +393,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-red-plaster", "size": [0.98, 2.66, 0.12], "pair": true}
 		},
 		"finish_blue_board": {
+			"people": "mannish",
 			"outside": "bree_board",
 			"dir": "mannish",
 			"base": "worked",
@@ -373,6 +406,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_yellow_board": {
+			"people": "mannish",
 			"outside": "bree_board",
 			"dir": "mannish",
 			"base": "worked",
@@ -385,6 +419,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_green_board": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -396,6 +431,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_pale_wood": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -407,6 +443,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_pale_wood_blind": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -418,6 +455,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_hedge_board": {
+			"people": "mannish",
 			"outside": "bree_board",
 			"dir": "mannish",
 			"base": "worked",
@@ -430,6 +468,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_ochre_board": {
+			"people": "mannish",
 			"outside": "bree_board_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -442,6 +481,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_grimy_board": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -453,6 +493,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_gapped_board": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -464,6 +505,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_stall": {
+			"people": "mannish",
 			"outside": "bree_board_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -476,6 +518,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_log_post": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -487,6 +530,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_wool": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -498,6 +542,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_drape": {
+			"people": "mannish",
 			"inside": "finish_drape_inside",
 			"dir": "mannish",
 			"base": "worked",
@@ -510,6 +555,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_drape_inside": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -521,6 +567,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_mahogany": {
+			"people": "mannish",
 			"inside": "finish_mahogany_inside",
 			"dir": "mannish",
 			"base": "worked",
@@ -533,6 +580,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_mahogany_inside": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -544,6 +592,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_sooty_brick": {
+			"people": "mannish",
 			"outside": "bree_brick",
 			"dir": "mannish",
 			"base": "worked",
@@ -556,6 +605,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_silver_stone": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -568,6 +618,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_oak_panel": {
+			"people": "mannish",
 			"outside": "tharbad_town",
 			"dir": "mannish",
 			"base": "worked",
@@ -580,6 +631,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_rust_tube": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -592,6 +644,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_mould": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -604,6 +657,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_smooth_rock": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -617,6 +671,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/smooth-rock-leaf", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_black_rock": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -630,6 +685,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/black-rock-leaf", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_old_brick": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -643,6 +699,7 @@
 			"named_leaves": [{"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"finish_mossy_brick": {
+			"people": "mannish",
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -655,6 +712,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"tharbad_house": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -665,6 +723,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"tharbad_town": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -676,6 +735,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"grey-castle": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -683,6 +743,7 @@
 			"files": {"wall": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_half": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_detail": "../props/meshy-urgent/Town_Wall_Stone_Module", "corner": "../props/meshy-urgent/Town_Wall_Corner_Tower"}
 		},
 		"dwarven_ruined": {
+			"people": "dwarven",
 			"dir": "dwarven",
 			"base": "worked",
 			"own_colour": true,
@@ -695,6 +756,7 @@
 			"course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"}
 		},
 		"dwarven_defiled": {
+			"people": "dwarven",
 			"dir": "dwarven_defiled",
 			"base": "worked",
 			"own_colour": true,
@@ -709,6 +771,7 @@
 			"pillar_parts_of": {"dwarven_defiled/pillar": {"foot": "dwarven_defiled/pillar-foot", "shaft": "dwarven_defiled/pillar-shaft", "head": "dwarven_defiled/pillar-head"}}
 		},
 		"orcish": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "natural",
 			"own_colour": true,
@@ -724,6 +787,7 @@
 			"named_leaves": [{"has": ["wood", "board", "plank", "oak"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}, {"has": ["rock", "stone", "slab"], "file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}]
 		},
 		"orcish_hewn": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "worked",
 			"own_colour": true,
@@ -739,6 +803,7 @@
 			"named_leaves": [{"has": ["wood", "board", "plank", "oak"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}, {"has": ["rock", "stone", "slab"], "file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}]
 		},
 		"mannish": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -752,6 +817,7 @@
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"elven": {
+			"people": "elven",
 			"dir": "elven",
 			"base": "worked",
 			"own_colour": true,
@@ -766,6 +832,7 @@
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}
 		},
 		"elven_house": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -778,6 +845,7 @@
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"}
 		},
 		"rivendell_house": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -794,6 +862,7 @@
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"rivendell_panel": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -808,6 +877,7 @@
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"havens_house": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -823,6 +893,7 @@
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
 		},
 		"havens_timber": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -838,6 +909,7 @@
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
 		},
 		"rivendell_wall": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -852,6 +924,7 @@
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"rivendell_terrace": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -907,6 +980,7 @@
 			}
 		},
 		"havens_wall": {
+			"people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -920,9 +994,10 @@
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
 		},
-		"havens_guard": {"dir": "elven_house", "base": "worked", "own_colour": true, "even": true, "leaf": "none", "rail": "havens_barricade", "files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/havens_harbour/bay-guard-slit", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"}, "detail_share": 0, "own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}, "gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true, "finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}, "pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}, "front": ["wall_detail"]},
-		"havens_lantern": {"dir": "elven_house", "base": "worked", "own_colour": true, "even": true, "leaf": "none", "rail": "havens_rail", "files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/havens_harbour/bay-lantern", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"}, "detail_share": 0, "own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}, "gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true, "finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}, "pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}, "front": ["wall_detail"]},
+		"havens_guard": {"people": "elven", "dir": "elven_house", "base": "worked", "own_colour": true, "even": true, "leaf": "none", "rail": "havens_barricade", "files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/havens_harbour/bay-guard-slit", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"}, "detail_share": 0, "own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}, "gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true, "finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}, "pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}, "front": ["wall_detail"]},
+		"havens_lantern": {"people": "elven", "dir": "elven_house", "base": "worked", "own_colour": true, "even": true, "leaf": "none", "rail": "havens_rail", "files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/havens_harbour/bay-lantern", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"}, "detail_share": 0, "own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}, "gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true, "finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}, "pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}, "front": ["wall_detail"]},
 		"fornost_house": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -934,6 +1009,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_blind": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -944,6 +1020,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_mended": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -955,6 +1032,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_ruined": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -966,6 +1044,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -978,6 +1057,7 @@
 			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone_blind": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -989,6 +1069,7 @@
 			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone_ruined": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -1001,6 +1082,7 @@
 			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"elven_ruined": {
+			"people": "elven",
 			"dir": "elven_ruined",
 			"base": "worked",
 			"own_colour": true,
@@ -1013,6 +1095,7 @@
 			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 		},
 		"elven_house_ruined": {
+			"people": "elven",
 			"dir": "elven_house_ruined",
 			"base": "worked",
 			"own_colour": true,
@@ -1023,6 +1106,7 @@
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"}
 		},
 		"elven_edhil_ruined": {
+			"people": "elven",
 			"dir": "elven_house_ruined",
 			"base": "worked",
 			"own_colour": true,
@@ -1035,6 +1119,7 @@
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"elven_edhil_hall_ruined": {
+			"people": "elven",
 			"dir": "elven_house_ruined",
 			"base": "worked",
 			"own_colour": true,
@@ -1047,6 +1132,7 @@
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"elven_edhil_blind_ruined": {
+			"people": "elven",
 			"dir": "elven_house_ruined",
 			"base": "worked",
 			"own_colour": true,
@@ -1058,6 +1144,7 @@
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"numenorean_ruined": {
+			"people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -1068,6 +1155,7 @@
 			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
 		},
 		"mannish_ruined": {
+			"people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -1078,6 +1166,7 @@
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"lorien_guard": {
+			"people": "elven",
 			"dir": "elven",
 			"base": "worked",
 			"own_colour": true,
@@ -1089,6 +1178,7 @@
 			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 },
 		"orc_logs": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "worked",
 			"own_colour": true,
@@ -1099,6 +1189,7 @@
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
 		"orc_hides": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "worked",
 			"own_colour": true,
@@ -1109,6 +1200,7 @@
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
 		"orc_watch": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "worked",
 			"own_colour": true,
@@ -1120,6 +1212,7 @@
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
 		"orc_stone": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "worked",
 			"own_colour": true,
@@ -1129,6 +1222,7 @@
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
 		"orc_rock": {
+			"people": "orcish",
 			"dir": "orcish",
 			"base": "natural",
 			"own_colour": true,
@@ -1145,6 +1239,7 @@
 			"files": {"wall": "../house_parts/hewn/wall", "wall_half": "../house_parts/hewn/wall-half", "wall_detail": "../house_parts/hewn/wall-seam", "gate": "../house_parts/hewn/gate", "corner": "../house_parts/hewn/corner"}
 		},
 		"dwarven_cut": {
+			"people": "dwarven",
 			"stone": "hewn",
 			"dir": "hewn",
 			"base": "natural",
