@@ -5,15 +5,11 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"measurement": "Preserve coverage and first use while reducing wall time without slowing terrain"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke timing sequence"
 deep_check: "Stamped Mobile A/B, same catalogue and terrain route"
-stage: "in-progress"
-branch: "perf/replay-feedback-1229"
-worktree: "mume3d-replay-feedback-1229"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-replay-feedback-1229", "branch": "perf/replay-feedback-1229", "started": "2026-12-28T23:31:47Z"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 review: {"reviewer": "Codex GPT-6 /root/review305", "model": "Codex GPT-6 high", "day": "2026-12-29", "sha": "8c1f232cc078", "verdict": "hold", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "measured": "Intel Mobile ABBA 460 identical kinds, zero misses and DRAW. Replay 158.060 to 176.063 s, rooms 81.535 to 102.672 s. A1 did less terrain work. Against A2 alone rooms still 17.246 s later, replay 0.745 s longer.", "remaining": "Reject this variant. No demonstrated gain and slower rooms.", "source": "storage/perf/replay-1229/review.md", "holders": ["Codex GPT-6 /root/review305"], "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
