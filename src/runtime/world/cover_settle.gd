@@ -448,7 +448,7 @@ func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = 
 			return NAN
 	for held: Array in cell[1]:
 		var from_middle: Vector2 = p - (held[1] as Vector2)
-		if DressingKeepOuts.cleared(DressingKeepOuts.clearing_of(str(held[0])), from_middle, 0.0, false):
+		if DressingKeepOuts.cleared(held[2] as Dictionary, from_middle, 0.0, false):
 			return NAN
 	var y: float = layout.ground.at(p.x, p.y)
 	var slope: float = maxf(absf(layout.ground.at(p.x + 0.5, p.y) - y), absf(layout.ground.at(p.x, p.y + 0.5) - y)) / 0.5
@@ -474,7 +474,7 @@ static func open_cell(layout: MapLayout, claims: Dictionary, cell: Vector2i) -> 
 		for id: Variant in here:
 			open = open and layout.ground.land_holds(str(id))
 			var middle: Vector2 = layout.rect_of(str(id)).get_center()
-			rooms.append([str(id), Vector2(middle.x * Grid.SIZE, -middle.y * Grid.SIZE)])
+			rooms.append([str(id), Vector2(middle.x * Grid.SIZE, -middle.y * Grid.SIZE), DressingKeepOuts.clearing_of(str(id))])
 	var feet: Array[Rect2] = []
 	if claims.has(at):
 		var foot: Rect2 = FootRead.footprint_rect(layout, StringName(str(claims[at])))

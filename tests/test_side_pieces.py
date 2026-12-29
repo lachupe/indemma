@@ -628,6 +628,47 @@ class UnderDecks(unittest.TestCase):
         self.assertLess(leaning.h, deck)
         self.assertEqual((apart.h, short.h), (16.0, 6.0))
 
+    def test_no_stub_is_left_under_a_low_deck(self):
+        world = {"rooms": {"up": {"x": 0, "y": 0, "floor": 2.0}}, "aloft": {"up"}}
+        ground = types.SimpleNamespace(at=lambda x, y: 0.0)
+        ground.of = lambda key: ground
+        unmoved = lambda *args, **kwargs: (args[0] if isinstance(args[0], list) else args[1], 0)
+        side = types.SimpleNamespace(CELL=sp.CELL, pw=sp.pw, sm=sp.sm, gap_rule=sp.gap_rule, plan_to_world=sp.plan_to_world,
+                                     blocking_spans=lambda ps: [(p.u - 1.0, p.u + 1.0) for p in ps], stand=unmoved, clear_ways=unmoved)
+        g = types.SimpleNamespace(L=sp.CELL, xy=lambda u, v: (sp.CELL / 2.0 + 2.0 + v, u - sp.CELL / 2.0))
+
+        def piece(mesh, h):
+            x, y = g.xy(8.0, 0.0)
+            return types.SimpleNamespace(mesh=mesh, u=8.0, v=0.0, x=x, y=y, wr=0.5, h=h, lift=0.0)
+
+        alone, at_exit, backed, rock = piece("tree", 6.0), piece("tree", 6.0), piece("tree", 6.0), piece("rock", 2.0)
+        pieces = {"shut": [alone], "exit": [at_exit], "backed": [backed, rock]}
+        cn.under_decks(side, world, pieces, ground, {key: g for key in pieces}, {"shut", "backed"})
+        self.assertEqual((pieces["shut"], alone.h, pieces["exit"], pieces["backed"]), ([alone], 6.0, [], [rock]))
+        self.assertEqual(cn.headroom(side, [(-8.0, -8.0, 8.0, 8.0, 2.0)], ground, alone), float("inf"))
+
+
+class WalledRing(unittest.TestCase):
+    def test_a_side_without_an_exit_closes_outside_the_paved_ring(self):
+        from bake.room_rules import aloft_tree
+        rid, ring = next(iter(aloft_tree.walled_rings().items()))
+        rooms = {rid: room(0, 0, "FOREST"), "n": room(0, 1, "FOREST"), "w": room(-1, 0, "FOREST"), "e": room(1, 0, "FOREST")}
+        edges = [closed(rid, "north", "n", "south"), closed("w", "east", rid, "west"), opening(rid, "east", "e", "west")]
+        edges[2].update(exit_a=True, exit_b=True)
+        world = pw.make_world(rooms)
+        world["plates"], world["hand_sides"] = {}, {key: {"kind": "hedge"} for key in (edges[0]["key"], edges[1]["key"])}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground(10.0)), world, edges, doc, flat_ground(10.0))
+        for edge, (axis, sign) in zip(edges[:2], (("y", 1.0), ("x", -1.0))):
+            laid = result["pieces"][edge["key"]]
+            self.assertTrue(laid, edge["key"])
+            for p in laid:
+                self.assertGreaterEqual(math.hypot(p.x, p.y) - p.wr, ring - 1e-6, edge["key"])
+                self.assertGreaterEqual(sign * getattr(p, axis), sp.CELL / 2.0 - 1e-6, edge["key"])
+        self.assertFalse(result["pieces"].get(edges[2]["key"]))
+        self.assertFalse({k: v for k, v in result["failures"].items() if v})
+
 
 class CanopyTones(unittest.TestCase):
     def setUp(self):

@@ -44,6 +44,13 @@ def walled_rooms(path=DATA):
     return frozenset(str(row["room"]) for row in rows if "fence_run" in row.get("replaces", ()))
 
 
+@code_ran.memo()
+def walled_rings(path=DATA):
+    """{walled room: the radius of its clearing's paved ring}: nothing of a closed side stands inside it."""
+    rows = settings(path).get("ground_stands", {}).values()
+    return {str(row["room"]): float(row["clearing"]["ring"]) for row in rows if "fence_run" in row.get("replaces", ()) and "ring" in row.get("clearing", {})}
+
+
 def self_walled():
     return laid_rooms() | walled_rooms()
 

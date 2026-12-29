@@ -1007,7 +1007,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     wall_extra, bridge_sides = {}, {}
     unproven = {}
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}
-    interface |= sc_city.laid_keys(edges, aloft_tree.self_walled())
+    interface |= sc_city.laid_keys(edges, aloft_tree.laid_rooms(), aloft_tree.walled_rooms())
     gems = sc_city.gem_keys(world, edges) - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}
     touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
@@ -1503,8 +1503,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     for key in opened:
         rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
     city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)
+    sc_city.keep_rings(sys.modules[__name__], world, edges, aloft_tree.walled_rings(), pieces, geos, c.support, [*c.ways.values(), *bridges, *beside], counts)
     counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
-    cn.under_decks(sys.modules[__name__], world, pieces, c.support)
+    shut = {k for k in pieces if by_key.get(k, {}).get("kind") in ("closed", "void") and "entrance" not in (sides.get(k) or {})}
+    cn.under_decks(sys.modules[__name__], world, pieces, c.support, geos, shut, [*c.ways.values(), *bridges, *beside])
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
     c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]

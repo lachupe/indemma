@@ -3,7 +3,6 @@ extends RefCounted
 
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const DECK_TREE: JSON = preload("res://data/props/deck_tree.json")
-const HEAD_ROOM: float = 3.2
 const CLIMBED: StringName = &"climbed_tree"
 const CORE: float = 0.85
 const CORE_TIP: float = 0.4

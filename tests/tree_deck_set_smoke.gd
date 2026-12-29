@@ -129,7 +129,7 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var trunk: float = float(tree.get_meta(TreeStand.TRUNK))
 	var foot := whole.transform * whole.mesh.get_aabb()
 	check(Vector2(tree.position.x, tree.position.z).length() >= trunk + StandClear.BODY * 2.0, "its trunk leaves the middle of the deck to the figure (%s)" % area)
-	check(foot.position.y + float(row["crown"]) * size >= RoomTrees.HEAD_ROOM - 0.01, "its lowest leaves hang over the figure's head (%s)" % area)
+	check(foot.position.y + float(row["crown"]) * size >= float(row["head"]) - 0.01, "its lowest leaves hang over the figure's head (%s)" % area)
 	var wide := whole.mesh.get_aabb().size * size
 	check(minf(wide.x, wide.z) >= Grid.SIZE - 0.01, "its crown is as wide as the room both ways (%s)" % area)
 	var core := tree.get_node(^"Core") as MeshInstance3D
@@ -139,7 +139,7 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var wood := core.mesh.get_aabb()
 	check(wood.position.y <= -Grid.LEVEL_HEIGHT and wood.end.y >= solid_bark.position.y, "its wood stands on the ground under the deck and meets the trunk's foot (%s)" % area)
 	check(wood.end.y <= solid_bark.position.y + trunk, "and ends inside the foot, so none shows through the bark higher up (%s)" % area)
-	check(solid_bark.end.y >= RoomTrees.HEAD_ROOM * 0.75, "its bark goes up past the figure's head (%s)" % area)
+	check(solid_bark.end.y >= float(row["head"]) * 0.75, "its bark goes up past the figure's head (%s)" % area)
 	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is less than the whole tree (%s)" % area)
 	check_wood(whole.mesh, bark.mesh, row, area)
 	var bough: float = whole.transform.origin.y + (whole.transform.basis * Vector3(0.0, whole.mesh.get_aabb().position.y + float(row["crown"]), 0.0)).y

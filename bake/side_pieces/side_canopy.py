@@ -14,6 +14,7 @@ import json
 import os
 import random
 from bake.room_rules import aloft_tree
+from bake.side_pieces import tree_heights
 
 CANOPY = "canopy"
 CLUMP_EVERY = 2.0
@@ -99,8 +100,10 @@ def top_of(ground, x, y, r):
     return max(float(ground.at(px, py)) for px, py in pts)
 
 
-def under_decks(sp, world, pieces, ground):
-    """Keeps a side's trees short of the platform of every room up a tree whose cell their crown reaches: the ground's growth ends under a deck."""
+def under_decks(sp, world, pieces, ground, geos=None, shut=frozenset(), ways=()):
+    """Keeps a side's trees short of the platform of every room up a tree whose cell their crown reaches: the ground's growth ends under a deck.
+    One left no room there for the smallest side tree goes where its side reads as closed without it (a side of `shut`, those without an exit; one
+    with an exit needs no closing), else it moves across its side out from under the deck, and goes where no such place takes it."""
     aloft = world.get("aloft")
     aloft = aloft_rooms() if aloft is None else aloft
     decks = []
@@ -109,12 +112,47 @@ def under_decks(sp, world, pieces, ground):
         if room and room.get("floor") is not None:
             (x0, y0), (x1, y1) = (sp.plan_to_world(c) for c in (sp.pw.corners_of(room, "south")[0], sp.pw.corners_of(room, "north")[1]))
             decks.append((x0, y0, x1, y1, float(room["floor"])))
-    trees = [p for ps in pieces.values() for p in ps if p.mesh == "tree"] if decks else []
-    for p in trees:
-        reach, foot = sp.sm.TREE_REACH * p.h, top_of(ground, p.x, p.y, p.wr)
-        for x0, y0, x1, y1, floor in decks:
-            if foot < floor and max(x0 - p.x, p.x - x1, 0.0) ** 2 + max(y0 - p.y, p.y - y1, 0.0) ** 2 < reach ** 2:
-                p.h = max(sp.MIN_H, min(p.h, floor - DECK_UNDER - foot - p.lift))
+    if not decks:
+        return
+    least = float(tree_heights.classes()["side_band_young"]["least"])
+    for key in sorted(pieces):
+        for p in [p for p in pieces[key] or () if p.mesh == "tree"]:
+            most = headroom(sp, decks, ground, p)
+            if most >= p.h:
+                continue
+            if most >= least:
+                p.h = most
+                continue
+            rest = [q for q in pieces[key] if q is not p]
+            if key not in shut or not opens(sp, geos[key], pieces[key], rest) or not moved_out(sp, geos[key], decks, ground, ground.of(key), ways, p):
+                pieces[key] = rest
+
+
+def headroom(sp, decks, ground, p):
+    """The most a tree at its place may stand under the decks its crown reaches."""
+    reach, foot = sp.sm.TREE_REACH * p.h, top_of(ground, p.x, p.y, p.wr)
+    return min((floor - DECK_UNDER - foot - p.lift for x0, y0, x1, y1, floor in decks
+                if foot < floor and max(x0 - p.x, p.x - x1, 0.0) ** 2 + max(y0 - p.y, p.y - y1, 0.0) ** 2 < reach ** 2), default=float("inf"))
+
+
+def opens(sp, g, with_it, without):
+    """Whether side `g` shows a walkable gap without a piece that it does not show with it."""
+    had, left = (sp.gap_rule.widest(sp.gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, [], [])) for ps in (with_it, without))
+    return left >= sp.gap_rule.GAP_MOST and left > had
+
+
+def moved_out(sp, g, decks, ground, stands, ways, p):
+    """Move tree `p` across its side to the nearest place where it stands at its height clear of every deck and way; False where there is none."""
+    v0 = p.v
+    for step in range(1, int(sp.CELL) + 1):
+        for dv in (0.5 * step, -0.5 * step):
+            p.v = v0 + dv
+            p.x, p.y = g.xy(p.u, p.v)
+            if headroom(sp, decks, ground, p) >= p.h and sp.stand(stands, [p])[0] and sp.clear_ways([p], ways, stands)[0]:
+                return True
+    p.v = v0
+    p.x, p.y = g.xy(p.u, v0)
+    return False
 
 
 def lay(sp, g, rng, rec, ground):

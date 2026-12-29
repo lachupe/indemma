@@ -74,7 +74,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		cut_decks.append_array([WoodsmanDeck.FOLDER + outline, WoodsmanDeck.FOLDER + outline + WoodsmanDeck.FAR])
 	for path: String in models():
 		var whole := mesh_of(path)
-		if HouseScans.piece_finish(whole).is_empty():
+		if HouseScans.piece_finish(whole).is_empty() and HouseScans.glass_material(whole) == null:
 			continue
 		holder.add_child(piece(path, whole, Vector3.ZERO))
 		if path in cut_decks:
