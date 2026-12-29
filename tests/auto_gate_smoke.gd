@@ -191,6 +191,8 @@ func the_question() -> void:
 		"an open question shuts the gate however long: %s" % session.auto_wait())
 	await none_sends("a question open")
 	presses_go("a question open")
+	dialogs.skill_intel.close()
+	await settle(2)
 	await key_press(KEY_ESCAPE)
 	check(not dialogs.question_card.card.visible, "Escape hides the card")
 	at += 60.0
@@ -239,6 +241,7 @@ func what_waited() -> void:
 	check(wire.sent == ["who"], "a second window command waits for the first reply: %s" % [wire.sent])
 	wire.sent.clear()
 	question(true)
+	app.readers.skill_intel.forget()
 	await settle(3)
 	check(wire.sent.is_empty(), "and is dropped when MUME asks, not sent as the answer: %s" % [wire.sent])
 	question(false)
@@ -246,10 +249,10 @@ func what_waited() -> void:
 	enter({"quiet": 1})
 	var quiet: QuietRead = app.contexts.session.quiet
 	ready()
+	await create_timer(1.0).timeout
 	quiet.queue.clear()
 	quiet.held.clear()
 	quiet.out = {}
-	await create_timer(1.0).timeout
 	check(quiet.ask("stat", Callable(), "", "", true) == QuietRead.Way.QUIET and quiet.ask("score", Callable(), "", "", true) == QuietRead.Way.QUIET
 		and quiet.queue.size() == 1, "a second read of the player's waits behind the first: %s %s" % [quiet.out.get("text"), quiet.queue.size()])
 	question(true)
