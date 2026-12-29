@@ -55,6 +55,8 @@ Use [direction first](../adr/0500-a-layout-keeps-exit-directions-first-and-every
 
 ## Third delivery · The Long Stair under the Crossroads (J1)
 
+Use [stairs, lanes and intersections](moria-art.md#stairs-lanes-and-intersections-in-a-great-chasm-or-cavern) as a layout study here. Draw the existing routes in plan and section at the same scale. Mark each crossing as a shared landing or an overpass. Check from the normal High camera on approach and return that a player can follow the next flight and distinguish the lower lane from a turn available here. Keep this study separate from the western fork.
+
 1. Preserve the through road on 34322. Test a 1 × 3 domed crossing at (109.5, −207.5, 0), galleries either side of a 14-unit circular opening and a crown below the Ceremonial Hall at +18.4. Keep its own small stair discrete. The player should glimpse the Copper Road arch below before choosing to descend.
 2. Replace the displaced 5.5-cell landing with one cell under the opening. Stack 37443, 38024 and 37885 at −13.8, −18.4 and −23. Sketch two turns. Derive turn count from headroom, inner tread depth and the arrival angle. The first link drops three storeys at about 22°. A generic single-storey flight fails. Check the 4.3-unit gallery pinch in both directions.
 3. Place Copper Road end 38025 at (99.5, −207.5, −13.8), 1.5 × 1. Carry a 140-unit connector to the arch. Raise both chute rooms 34402 and 34403 to −6.9. Confirm the estimated 2.4 spare after fitting structural depth.

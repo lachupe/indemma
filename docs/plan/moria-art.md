@@ -159,6 +159,14 @@ at 24 and a crown at 44. The user found earlier places not big enough and has no
 At a junction the three ways must differ by floor and opening before any detail is read. Keep the ramp and the level landing clear. The falling road drops into darkness under deep heads. Its
 descending cheek edges read by silhouette and its floor is seen to fall before the darkness takes it, so it never reads as a flat black cutout. The rising road climbs in intact paired frames and stepped cheeks.
 
+### Stairs, lanes and intersections in a great chasm or cavern
+
+Use the [vertical hall reference](https://github.com/lachupe/indemma-knowledge/blob/009deb5/proposals/dwarven-architecture-2026-12-29/shaft-reference.png) supplied on 29 December 2026 for both architecture and layout. Start with the space the traveller can see through. From one landing, show the first steps of a curving flight, a lane crossing beyond it and a lower return through the opening. Let the traveller see a destination before reaching it.
+
+In a **chasm**, run lanes along opposing rims. Span the gap where a road crosses and let the piers descend out of sight. In a **cavern**, follow the irregular rock wall with a gallery, carry a stair around an outcrop and let a distant route disappear behind rock before it comes into view again. Keep the natural crown and the open centre legible. A cavern can have a visible floor.
+
+Give every real junction a flat landing shared by the arriving routes. Where one road only passes above another, show clear space between the two decks and keep their edges continuous. Carry a clipped pier through several levels, with a separate stepped shoulder under each crossing and a rib seated above. Use the stone, carving and light of the room. Keep the connections and hazards in the map.
+
 ## 7. Ruin and defilement
 
 Draw the whole construction first, then damage it.
