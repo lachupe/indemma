@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "15 High views from the four approaches and gathering floor with 12, 24 and 36 figures including rest. Pier visibility and passage clearances checked."}
+topic_plan: "docs/plan/moria-junctions.md"
+fast_check: "tests/crossroads_smoke.gd"
+deep_check: "15 Godot captures at five stops, verify counts, poses, sight and floor"
 ---
 
 # FEAT.898 — Moria Cavern Crossroads 34322 | playable gathering floor, Long Stair sightlines and five High views
