@@ -379,7 +379,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
-	return surface.material_override as ShaderMaterial if surface != null else null
+	return PieceSurfaces.own_override(surface) as ShaderMaterial if surface != null else null
 
 static func floor_look(view: MapRoomView) -> ShaderMaterial:
 	if view.floor_look == null and view.floor_laid:

@@ -562,7 +562,8 @@ func show_windows() -> void:
 	for glow: MeshInstance3D in glows:
 		glow.visible = not taken_inside and not faded
 	if window_panes != null:
-		if window_panes.material_override is ShaderMaterial and (window_panes.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
+		var panes := PieceSurfaces.own_override(window_panes) as ShaderMaterial
+		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
 			window_panes.visible = not taken_inside
 			Palette.dress(window_panes, {&"house_cutaway": true if faded else null})
 		else:

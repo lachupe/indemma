@@ -40,8 +40,9 @@ func follow() -> void:
 		var drawn := part as GeometryInstance3D
 		if drawn.has_meta(PropLights.PORCH_LAMP):
 			PropLights.put_porch_out(drawn, _dark)
-		elif drawn is MultiMeshInstance3D and drawn.material_override is ShaderMaterial \
-				and (drawn.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
+			continue
+		var panes := PieceSurfaces.own_override(drawn) as ShaderMaterial if drawn is MultiMeshInstance3D else null
+		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
 			drawn.set_instance_shader_parameter(PANE_PARAMETER, 1.0 if _dark else 0.0)
 
 func _on_secrets(_id: String, _way: String) -> void:

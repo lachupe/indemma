@@ -51,6 +51,28 @@ static func redress(piece: GeometryInstance3D, change: Callable) -> void:
 	own[0] = changed
 	_draw(piece, held, own)
 
+static func restyle(piece: GeometryInstance3D, change: Callable) -> void:
+	var held: Held = held_of(piece)
+	var own: Array[Material] = _own_of(piece, held)
+	var looks: Array[Material] = _looks_of(piece, own)
+	if own[0] == null and piece is MeshInstance3D:
+		for slot: int in range(1, own.size()):
+			if looks[slot - 1] != null:
+				var changed: Material = change.call(looks[slot - 1])
+				own[slot] = changed
+	elif own[0] != null:
+		var whole: Material = change.call(own[0])
+		own[0] = whole
+	_draw(piece, held, own)
+
+static func wear_as(piece: MeshInstance3D, other: MeshInstance3D) -> void:
+	var held: Held = held_of(piece)
+	var own: Array[Material] = _own_of(piece, held)
+	var given: Array[Material] = _own_of(other, held_of(other))
+	for slot: int in range(own.size()):
+		own[slot] = given[slot] if slot < given.size() else null
+	_draw(piece, held, own)
+
 static func own_override(piece: GeometryInstance3D) -> Material:
 	return _own_of(piece, held_of(piece))[0]
 
