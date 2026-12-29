@@ -1,22 +1,21 @@
 ---
 id: "FIX.2210"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "the paving runs on through the framed doorways"}
 topic_plan: "self"
 fast_check: "room_materials_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2210-framed-paving-1228"
-worktree: "mume3d-bf-2210"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2210", "branch": "fix/2210-framed-paving-1228", "started": "2026-12-28T18:33:37Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "8582a36c6547", "verdict": "land", "check": ["room_materials_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-133.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "239e1651b42d 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "8582a36c6547", "verdict": "land", "check": ["room_materials_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-133.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "239e1651b42d 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 8582a36c6547, the work is 239e1651b42d) \u00b7 planned: scenario \u00b7 the paving runs on through the framed doorways"
 ---
 
 # FIX.2210 — Five framed doorways, most in the Grey Havens, where the paving does not run on

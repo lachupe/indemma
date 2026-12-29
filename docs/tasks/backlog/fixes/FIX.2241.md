@@ -1,21 +1,19 @@
 ---
 id: "FIX.2241"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"
-review: {"reviewer": "indemma-reviewer a0cd3d0ace7452482", "model": "opus", "day": "2026-12-29", "sha": "6d5cfbd46989", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "the user confirms that Shift and W walk on their own machine: the cause is likely, not proven", "source": "<storage>/topics/chasm-light/keys-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
+owner: "unassigned"
 verification: {"scenario": "room_steps_smoke: Shift with W A S D walks about though Shift+W is bound to a game command; a refused walk names its reason", "live": "the user holds Shift and W in the Observatory in Rivendell and walks about"}
 topic_plan: "self"
 fast_check: "room_steps_smoke"
 deep_check: "landing gate"
 implementers: ["ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-stage: "handed-over"
-branch: "fix/room-steps-keys-1229@6d5cfbd469899865ae0596337e694a9976ff0240"
-worktree: "mume3d-steps-free"
-assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "machine": "archalpha", "worktree": "mume3d-steps-free", "branch": "fix/room-steps-keys-1229@6d5cfbd469899865ae0596337e694a9976ff0240", "started": "2026-12-29T00:50:12Z"}
+landed_work: "6d5cfbd46989"
+review: {"reviewer": "indemma-reviewer a0cd3d0ace7452482", "model": "opus", "day": "2026-12-29", "sha": "6d5cfbd46989", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "the user confirms that Shift and W walk on their own machine: the cause is likely, not proven", "source": "<storage>/topics/chasm-light/keys-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "landed": "6d5cfbd46989 2026-12-29"}
+landed: "6d5cfbd46989 2026-12-29"
 ---
 
 # FIX.2241 — Shift stepping gives way to a player's own Shift+letter binding and refuses without a word

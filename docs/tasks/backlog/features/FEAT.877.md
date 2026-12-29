@@ -1,23 +1,22 @@
 ---
 id: "FEAT.877"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "UX & UI"
+owner: "unassigned"
 track: "UX & UI track"
 verification: {"scenario": "Where pressed while Who is awaited is asked once Who is answered; no control of these windows is a bare sign"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-29", "sha": "e09b6b9665e0", "verdict": "land", "check": ["wave4_dialogs_smoke", "last_teller_smoke", "test_static_lambda_connect.py"], "source": "storage/topics/ux-ui/review-corner-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d"}
 implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI", "session of the topic lead"]
-stage: "handed-over"
-branch: "feat/corner-tools-1228@d591b300a5"
-worktree: "mume3d-uxui"
-stage_note: "Gate --landing PASSED at d591b300a5 (9 of 9 smokes, 12 python modules). Independent review: two HOLDs met, LAND at e09b6b9665; the one commit after it adds an await to wave4_dialogs_smoke. Leftovers: FIX.2237. Pictures of the new look still queued; not tried live."
-assignment: {"session": "005b2e50-c771-5afe-acc0-00004e09fa6d", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-uxui", "branch": "feat/corner-tools-1228@d591b300a5", "started": "2026-12-28T23:15:13Z"}
+landed: "8f42ec2fb241 2026-12-29"
+landed_work: "d591b300a563"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-29", "sha": "e09b6b9665e0", "verdict": "land", "check": ["wave4_dialogs_smoke", "last_teller_smoke", "test_static_lambda_connect.py"], "source": "storage/topics/ux-ui/review-corner-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d", "landed": "8f42ec2fb241 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged e09b6b9665e0) \u00b7 planned: scenario \u00b7 Where pressed while Who is awaited is asked once Who is answered; no control of these windows is a bare sign"
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons

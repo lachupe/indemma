@@ -1,21 +1,20 @@
 ---
 id: "FIX.1469"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "wall plinths, courses and tops at 5616, 119746, 103155, 2217 and 110143 run unbroken, on Low too"}
 topic_plan: "self"
 fast_check: "a check of open joints in the wall models"
 deep_check: "landing gate and pictures"
-stage: "in-progress"
-branch: "fix/1469-wall-bands-1228"
-worktree: "mume3d-bf-2208"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2208", "branch": "fix/1469-wall-bands-1228", "started": "2026-12-28T19:58:01Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a9eb107abf0b", "verdict": "land", "check": ["test_wall_kit_culling.py"], "source": "storage/topics/bugfixing-1224b/review-independent-131.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "4df3957dd453 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a9eb107abf0b", "verdict": "land", "check": ["test_wall_kit_culling.py"], "source": "storage/topics/bugfixing-1224b/review-independent-131.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "4df3957dd453 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged a9eb107abf0b, the work is 4df3957dd453) \u00b7 planned: scenario \u00b7 wall plinths, courses and tops at 5616, 119746, 103155, 2217 and 110143 run unbroken, on Low too"
 ---
 
 # FIX.1469 — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)

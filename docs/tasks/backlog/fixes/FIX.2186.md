@@ -1,22 +1,21 @@
 ---
 id: "FIX.2186"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "no porch lamp and no lit window marks a hidden way before it is found; both show once it is"}
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate and night pictures"
-stage: "in-progress"
-branch: "fix/2186-secret-lamp-1228"
-worktree: "mume3d-bf-2186"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2186", "branch": "fix/2186-secret-lamp-1228", "started": "2026-12-28T18:15:35Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6c27e9c6447f", "verdict": "land", "check": ["secret_lamp_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-135.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "1376400bbfc3 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6c27e9c6447f", "verdict": "land", "check": ["secret_lamp_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-135.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1376400bbfc3 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 6c27e9c6447f, the work is 1376400bbfc3) \u00b7 planned: scenario \u00b7 no porch lamp and no lit window marks a hidden way before it is found; both show once it is"
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is

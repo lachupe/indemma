@@ -1,22 +1,21 @@
 ---
 id: "FIX.2218"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"scenario": "Inspect the roof visibility path on entering Observatory from Stairway and verify no GPU readback"}
 topic_plan: "self"
 fast_check: "elven_lids_map_smoke"
 deep_check: "Inspect capture log on 8050 to 8058"
-review: {"reviewer": "roofreadfirst29 and roofreadfresh29", "model": "Codex", "day": "2026-12-29", "sha": "6b7495efe7fb", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check 8050 to 8058 on installed observatory walk for roof fade and no READBACK shown mesh. Earlier log could not distinguish individual sheets.", "source": "storage/topics/rv-outdoor-28/roof-first.md and roof-fresh.md. Identical reviewed patch per git range-diff 259ba8389f..47633329a3 acb377a72b..6b7495efe7.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "fix/rv-roof-readback-28"
-worktree: "mume3d-rv-roof-readback-28"
-stage_note: "Isolated readback fix. Keep HouseKitCrown sheets for roofs with clear ceilings during both preparation and immediate drawing. 22 Python tests passed and 9 gate checks passed. Check observatory walk after landing."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-roof-readback-28", "branch": "fix/rv-roof-readback-28", "started": "2026-12-28T20:26:38Z"}
+landed: "6b7495efe7fb 2026-12-29"
+landed_work: "6b7495efe7fb"
+review: {"reviewer": "roofreadfirst29 and roofreadfresh29", "model": "Codex", "day": "2026-12-29", "sha": "6b7495efe7fb", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check 8050 to 8058 on installed observatory walk for roof fade and no READBACK shown mesh. Earlier log could not distinguish individual sheets.", "source": "storage/topics/rv-outdoor-28/roof-first.md and roof-fresh.md. Identical reviewed patch per git range-diff 259ba8389f..47633329a3 acb377a72b..6b7495efe7.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "6b7495efe7fb 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check 8050 to 8058 on installed observatory walk for roof fade and no READBACK shown mesh. Earlier log could not distinguish individual sheets. \u00b7 planned: scenario \u00b7 Inspect the roof visibility path on entering Observatory from Stairway and verify no GPU readback"
 ---
 
 # FIX.2218 — Rivendell observatory capture triggers a mesh readback during roof visibility checks

@@ -1,22 +1,21 @@
 ---
 id: "FIX.2206"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "the torch of 2300 hangs beside the east way, not in it"}
 topic_plan: "self"
 fast_check: "hung_ways_smoke"
 deep_check: "landing gate and pictures"
-stage: "in-progress"
-branch: "fix/2206-torch-in-way-1228"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2206-torch-in-way-1228", "started": "2026-12-28T18:31:17Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "7a4fc1644d9a", "verdict": "land", "check": ["hung_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-134.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "1dd7651aa3c5 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "7a4fc1644d9a", "verdict": "land", "check": ["hung_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-134.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1dd7651aa3c5 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 7a4fc1644d9a, the work is 1dd7651aa3c5) \u00b7 planned: scenario \u00b7 the torch of 2300 hangs beside the east way, not in it"
 ---
 
 # FIX.2206 — Room 2300: a wall torch stands in the mouth of the east way

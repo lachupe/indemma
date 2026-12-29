@@ -1,22 +1,21 @@
 ---
 id: "FIX.2183"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "a dialog dragged by its title stops beside the right button column"}
 topic_plan: "self"
 fast_check: "window_move_resize_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2183-dialogs-off-column-1228"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2183-dialogs-off-column-1228", "started": "2026-12-28T21:48:44Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "224b781a78ba", "verdict": "land", "check": ["window_move_resize_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-125.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "01aebeca5eb5 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "224b781a78ba", "verdict": "land", "check": ["window_move_resize_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-125.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "01aebeca5eb5 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 224b781a78ba, the work is 01aebeca5eb5) \u00b7 planned: scenario \u00b7 a dialog dragged by its title stops beside the right button column"
 ---
 
 # FIX.2183 — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open

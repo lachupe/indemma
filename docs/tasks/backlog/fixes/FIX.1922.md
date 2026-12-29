@@ -1,7 +1,7 @@
 ---
 id: "FIX.1922"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,7 +12,8 @@ fast_check: "rule test on the wall pieces"
 deep_check: "pictures of 102075 north, 9204 east, 37927 north after the bake"
 blocked_on: "user"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a9eb107abf0b", "verdict": "land", "check": ["side_fill_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-131.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "a9eb107abf0b", "verdict": "land", "check": ["side_fill_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-131.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "4df3957dd453 2026-12-29"}
+landed: "4df3957dd453 2026-12-29"
 ---
 
 # FIX.1922 — 102075 north: dark upright gaps stand open between the wall pieces of a closed stone wall

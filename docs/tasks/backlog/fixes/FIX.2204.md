@@ -1,22 +1,21 @@
 ---
 id: "FIX.2204"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "On a Graceful Bridge shows one roof, that of the bridge"}
 topic_plan: "self"
 fast_check: "town_sides_smoke"
 deep_check: "landing gate and pictures"
-stage: "in-progress"
-branch: "fix/2204-bridge-lid-1228"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2204-bridge-lid-1228", "started": "2026-12-28T18:31:11Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e30401a6ed97", "verdict": "land", "check": ["town_sides_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-128.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "6d7ee85f90f9 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e30401a6ed97", "verdict": "land", "check": ["town_sides_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-128.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6d7ee85f90f9 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged e30401a6ed97, the work is 6d7ee85f90f9) \u00b7 planned: scenario \u00b7 On a Graceful Bridge shows one roof, that of the bridge"
 ---
 
 # FIX.2204 — On a Graceful Bridge 111186: a second roof floats 3.6 above the railing

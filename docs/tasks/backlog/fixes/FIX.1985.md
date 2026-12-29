@@ -1,22 +1,21 @@
 ---
 id: "FIX.1985"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "111187 and 111188 north open onto a short passage that fades into shadow, never a wall"}
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "landing gate and pictures"
-stage: "in-progress"
-branch: "fix/1985-passage-shadow-1228"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/1985-passage-shadow-1228", "started": "2026-12-28T13:31:05Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "624f8b7cfbc6", "verdict": "land", "check": ["face_opening_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-132.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "32a69d4a28ff 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "624f8b7cfbc6", "verdict": "land", "check": ["face_opening_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-132.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "32a69d4a28ff 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 624f8b7cfbc6, the work is 32a69d4a28ff) \u00b7 planned: scenario \u00b7 111187 and 111188 north open onto a short passage that fades into shadow, never a wall"
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door

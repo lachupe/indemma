@@ -1,22 +1,21 @@
 ---
 id: "FIX.2171"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2171-stone-heap-1228"
-worktree: "mume3d-bf-2017"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2171-stone-heap-1228", "started": "2026-12-28T15:43:57Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "efd8e58d1b18", "verdict": "land", "check": ["heap_door_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-138.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "05174eab845a 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "efd8e58d1b18", "verdict": "land", "check": ["heap_door_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-138.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "05174eab845a 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged efd8e58d1b18, the work is 05174eab845a) \u00b7 planned: scenario \u00b7 the acceptance lines hold"
 ---
 
 # FIX.2171 — An opened heap of stones leaves one stone hanging in the air and cuts into the cave wall (111069)
