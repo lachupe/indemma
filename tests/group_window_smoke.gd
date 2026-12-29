@@ -38,7 +38,7 @@ func run() -> void:
 	state.receive(Protocol.GROUP_SET, list)
 	window.open(11)
 	await settle()
-	check(window.visible and window.size.x >= float(WindowPlace.CLASSES[&"list"]["min"]) - 0.5,
+	check(window.visible and window.size.x >= TypedRead.num(WindowPlace.CLASSES[&"list"], "least") - 0.5,
 		"the Group window opens with List class width: %s" % window.size)
 	for key: String in ["frames", "core_places", "most_shown", "size", "stands", "new_members", "reset"]:
 		check(window.controls.has(key), "the layout group has %s" % key)

@@ -253,6 +253,31 @@ func open() -> void:
 	_sync_post_nav()
 	_load_default_fixture()
 
+func _is_command_fresh(cmd: String, fallback_scope: String) -> bool:
+	if queries == null or cmd.is_empty():
+		return false
+	var meta: Dictionary = DialogQueries.classify_command(cmd, fallback_scope)
+	return queries.is_fresh(TypedRead.text(meta, "kind"), TypedRead.text(meta, "args"), TypedRead.text(meta, "context"))
+
+func _refresh_command() -> String:
+	if state == null:
+		return ""
+	var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
+	var mode: String = TypedRead.text(meta, "mode", "unread")
+	if mode == "tail":
+		return "tail 20"
+	if mode == "threads":
+		return "look threads"
+	if mode == "all":
+		var kind: String = TypedRead.text(state.room_fixture, "kind")
+		var target: String = TypedRead.text(state.room_fixture, "target", "board")
+		if kind == "mailbox":
+			return "look sent mail"
+		return "look whole %s" % (target if not target.is_empty() else "board")
+	if mode == "sent":
+		return "look sent mail"
+	return state.refresh_command_for_room()
+
 func _load_default_fixture() -> void:
 	if not visible or state == null or state.awaiting_reply():
 		return
@@ -262,7 +287,8 @@ func _load_default_fixture() -> void:
 	var has_docs: bool = not state.docs_for(TextReaderState.SCOPE_ROOM).is_empty()
 	var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
 	var has_empty_note: bool = not TypedRead.text(meta, "empty_note").is_empty()
-	var fresh: bool = queries != null and queries.is_fresh("room_board")
+	var cmd: String = _refresh_command()
+	var fresh: bool = _is_command_fresh(cmd, TextReaderState.SCOPE_ROOM)
 	if (has_posts or has_docs or has_empty_note) and (queries == null or fresh):
 		return
 	refresh_room()

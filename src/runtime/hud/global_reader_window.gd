@@ -416,6 +416,12 @@ func _docs_for_active_section() -> Array[Dictionary]:
 		return out
 	return state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section)
 
+func _is_command_fresh(cmd: String, fallback_scope: String) -> bool:
+	if queries == null or cmd.is_empty():
+		return false
+	var meta: Dictionary = DialogQueries.classify_command(cmd, fallback_scope)
+	return queries.is_fresh(TypedRead.text(meta, "kind"), TypedRead.text(meta, "args"), TypedRead.text(meta, "context"))
+
 func _load_default_for_section() -> void:
 	if not visible or state == null or state.awaiting_reply():
 		return
@@ -424,13 +430,12 @@ func _load_default_for_section() -> void:
 		var has_docs: bool = not state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section).is_empty()
 		var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_GLOBAL, active_section)
 		var has_empty_note: bool = not TypedRead.text(meta, "empty_note").is_empty()
-		var fresh: bool = queries != null and queries.is_fresh("global_board", "", active_section)
+		var want_mode: String = "unread" if TypedRead.int_of(state.global_unread, active_section, 0) > 0 else "tail"
+		var want_cmd: String = "%s tail 20" % active_section if want_mode == "tail" else active_section
+		var fresh: bool = _is_command_fresh(want_cmd, active_section)
 		if (has_posts or has_docs or has_empty_note) and (queries == null or fresh):
 			return
-		if TypedRead.int_of(state.global_unread, active_section, 0) > 0:
-			_request_board_mode("unread")
-		else:
-			_request_board_mode("tail")
+		_request_board_mode(want_mode)
 	elif active_section == "help":
 		if not state.docs_for(TextReaderState.SCOPE_GLOBAL, "help").is_empty():
 			return
@@ -439,14 +444,12 @@ func _load_default_for_section() -> void:
 		_ask_help("")
 	elif active_section == "maps":
 		var has_maps: bool = not _docs_for_active_section().is_empty()
-		var map_kind: String = "world_map" if _last_map_cmd.contains("global") else "local_map"
-		if has_maps and (queries == null or queries.is_fresh(map_kind)):
+		if has_maps and (queries == null or _is_command_fresh(_last_map_cmd, "viewed")):
 			return
 		command_requested.emit(_last_map_cmd)
 	elif active_section == "weather":
 		var has_weather: bool = not _docs_for_active_section().is_empty()
-		var weather_kind: String = "world_weather" if _last_weather_cmd.contains("global") else "local_weather"
-		if has_weather and (queries == null or queries.is_fresh(weather_kind)):
+		if has_weather and (queries == null or _is_command_fresh(_last_weather_cmd, "viewed")):
 			return
 		command_requested.emit(_last_weather_cmd)
 

@@ -63,7 +63,7 @@ func run() -> void:
 	room_reader.close()
 
 	var trophies: Control = windows[3][1]
-	check(trophies.get("cut_note").get_parent() == trophies.get("foot"),
+	check((trophies.get("cut_note") as Control).get_parent() == trophies.get("foot"),
 		"TrophiesWindow places List cut short warning in the footer")
 	check(not str(trophies.call("empty_words", 0)).contains("Refresh"),
 		"TrophiesWindow empty state omits Refresh wording")
