@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1603.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- In 5115 the timber support stands whole under the ceiling, no part inside the rock.
