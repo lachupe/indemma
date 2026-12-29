@@ -214,6 +214,8 @@ static func _bay_detail(path: String) -> int:
 		match path.get_file():
 			"bay-plain.glb", "bay-window.glb", "bay-half.glb":
 				return Palette.DETAIL_ASHLAR
+			"ruin-wall.glb", "ruin-wall-broken.glb", "ruin-wall-window.glb", "ruin-wall-half.glb", "ruin-gate.glb", "ruin-corner.glb":
+				return Palette.DETAIL_RUIN_ASHLAR
 	return -1
 
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:

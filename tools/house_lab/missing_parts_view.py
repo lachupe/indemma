@@ -5,7 +5,7 @@ import json
 import math
 import os
 
-from bake.side_pieces.side_kits import LINING_DEPTH, LOOK_WALL_DEPTH, module_depth, whole_file
+from bake.side_pieces.side_kits import LINING_DEPTH, LOOK_WALL_DEPTH, across_box, doorway_fit, module_depth, whole_file
 from tools.house_lab import part_mesh as M
 
 KITS = "data/props/wall_kits.json"
@@ -90,12 +90,19 @@ class Scene:
         self.put(files["shaft"], (x, foot, z), scale=(1.0, (TALL - foot - head) / shaft, 1.0))
         self.put(files["head"], (x, TALL - head, z))
 
-    def leaves(self, kit, x, z, angle):
+    def gate_fit(self, kit, wall):
+        gate = self.file(kit, "gate").removeprefix("wallkits/").removeprefix("../")
+        near = self.depth(wall) * self.scale_across(wall, kit in LOOKS)
+        far = near if not (kit in LOOKS) and whole_file(wall.removeprefix("wallkits/")) else LINING_DEPTH
+        scale = doorway_fit(gate, near, far)[0]
+        return scale, (near - far) / 2.0 - sum(across_box(gate)) / 2.0 * scale
+
+    def leaves(self, kit, x, z, angle, deepness, aside):
         own = self.kits[kit]["own_leaf"]
         file = os.path.normpath(os.path.join("wallkits", own["file"]))
         gate = self.file(kit, "gate")
         opening = self.openings[gate.removeprefix("wallkits/").removeprefix("../")]
-        half, high, deep = opening["width"] / 2, opening["height"], opening["depth"] / 2
+        half, high, deep = opening["width"] / 2, opening["height"], opening["depth"] / 2 * deepness
         low, top = self.bounds(file)
         wide, tall = top[0] - low[0], top[1] - low[1]
         wider = (2 * half / own["size"][0]) / (high / own["size"][1])
@@ -109,16 +116,17 @@ class Scene:
             mid = [s * v for s, v in zip(stretch, offset, strict=True)]
             if left:
                 mid[0] = -mid[0]
-            self.put(file, (x + (-hinge if left else hinge), 0.0, z - deep), angle if left else -angle, stretch, mid, left)
+            self.put(file, (x + (-hinge if left else hinge), 0.0, z + aside - deep), angle if left else -angle, stretch, mid, left)
 
     def station(self, name, kit, x, z, angle, walls):
-        self.put(self.file(kit, "gate"), (x, 0.0, z))
+        deepness, aside = self.gate_fit(kit, walls[0])
+        self.put(self.file(kit, "gate"), (x, 0.0, z + aside), scale=(1.0, 1.0, deepness))
         for side, file in zip((-1.0, 1.0), walls, strict=True):
             self.wall(file, (x + side * MODULE, 0.0, z), math.pi, kit in LOOKS)
         for side in (-1.0, 1.0):
             if "corner" in self.kits[kit]["files"]:
                 self.corner(kit, x + side * 1.5 * MODULE, z)
-        self.leaves(kit, x, z, angle)
+        self.leaves(kit, x, z, angle, deepness, aside)
         self.pillar(kit, x + 4.6, z + 1.8)
         aside = 3.5 if angle else 0.0
         self.view(name, x + aside, z + 11.5, (x, 1.9, z))

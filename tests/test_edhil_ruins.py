@@ -11,6 +11,7 @@ from bake.room_rules.room_facts.people import People
 from bake.side_pieces import side_kits
 from tests.test_edges_doors import OPEN_PAIR, PAIR, emitted, piece, world
 from tests.test_wall_wear import World
+from tools.house_lab import edhil_ruins
 
 MARKET = "elven_edhil_ruined"
 HALL = "elven_edhil_hall_ruined"
@@ -44,6 +45,29 @@ class EdhilRuins(unittest.TestCase):
                 door = kit_face.doorway(edge)
                 self.assertTrue(door["file"].startswith("house_parts/"))
                 self.assertEqual((door["opening"]["shape"], door["opening"]["height"], door["opening"]["width"]), ("arch", 3.6, width))
+
+    def test_every_piece_of_the_three_edhil_kits_is_drawn_coursed(self):
+        root = Path(__file__).resolve().parents[1]
+        drawn = (root / "src" / "runtime" / "world" / "side_kit_draw.gd").read_text(encoding="utf-8")
+        listed = drawn.split("static func _bay_detail(")[1].split("\nstatic func ")[0]
+        kits = json.loads((root / "data" / "props" / "wall_kits.json").read_text(encoding="utf-8"))["kits"]
+        for kit in (MARKET, HALL, BLIND):
+            row = kits[kit]
+            files = [*row["files"].values(), *(name for names in row.get("variants", {}).values() for name in names)]
+            for file in files:
+                if "/rivendell/" in file:
+                    with self.subTest(kit=kit, file=file):
+                        self.assertIn('"%s.glb"' % file.rsplit("/", 1)[1], listed)
+
+    def test_the_gate_stands_flush_with_the_walls_beside_it(self):
+        gate = "house_parts/rivendell/ruin-gate"
+        for name in ("ruin-wall", "bay-plain"):
+            with self.subTest(wall=name):
+                wall = "house_parts/rivendell/" + name
+                low, high = side_kits.across_box(wall)
+                span = (high - low) * side_kits.module_depth(wall)
+                scale = side_kits.doorway_fit(gate, span, span)[0]
+                self.assertAlmostEqual(0.55 * side_kits.module_depth(wall), edhil_ruins.GATE_FACE * scale, delta=0.02)
 
     def test_solid_faces_keep_windows_out_without_changing_the_other_storey(self):
         hand = {"1": {"wall_kits_by_side": {"north": BLIND, "south": MARKET}}}
