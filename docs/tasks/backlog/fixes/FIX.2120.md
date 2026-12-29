@@ -51,3 +51,7 @@ Blockers / unverified: not seen live; docs/specs/mmapper_frontend_protocol_spec.
 ## What the review found
 
 From the review of indemma-libs land/libs-joint-1227b (<storage>/readings/libs-joint-1227/review.md), traced in the code, not seen live. (1) A foreign line directly after a whole stat, with no blank line between, marks the stat incomplete, so an effect that ended silently stays shown until the next clean stat. The automatic combat reads of FEAT.838 make this more common. (2) info has the older form of the gap FIX.2093 closed for stat (CharLines.cpp:735): a line inside its effects list can still drop tracked wounds. Done when a library test holds both cases. FIX.2093 has no own test for a fight line, a disconnect or a listed wound; add them with it.
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: indemma-libs fix/2120-ended-effects-1228 @ 14687a19954630eb0683927ec0f6ee9a874b26c0. Review 151 LAND. 39 of 40 library tests, only ProtocolVocab red as on main; together with FIX.2195 the same. New tests red on the earlier version. Not seen live. Rest: FIX.2281 (pager pause). Spec wording for the game repository: storage/topics/bugfixing-1224b/2120-findings.md, goes with the next no-bake collection.
