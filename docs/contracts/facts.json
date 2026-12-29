@@ -21100,6 +21100,31 @@
    "state": "open"
   },
   {
+   "id": "cave.rock_top",
+   "sees": "how high the low rock round a cave stands on the map, and where the dark panel behind its opening ends",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.top, set by bake/cave_shell/rooms.py",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/map_room_view.gd",
+     "of": "data/cave_shell_pilot.json",
+     "parity": "tests/test_cave_rock_top_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_rock_top_parity.py"
+   ],
+   "drawn_check": "tests/face_opening_smoke.gd (no cave's panel shows above the rock beside its opening)",
+   "ticket": "FIX.2231",
+   "state": "open"
+  },
+  {
    "id": "cave.vault",
    "sees": "how high the one vault over a hall of several cave rooms rises and how wide the smoke hole at its top is",
    "stage": "cave shell",
