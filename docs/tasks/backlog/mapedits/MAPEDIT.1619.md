@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "764188ae2c33d07034fdc72d15e7cf13"
 requested_at: "2026-12-29T00:18:23Z"
 reporter: "86c4c606"
@@ -13,6 +13,11 @@ verification: {"visual": "The river below 7487 is narrower and higher, in the sa
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/last-1229"
+worktree: "mume3d-last-mapedits-1229"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:48:46Z"}
 ---
 
 # MAPEDIT.1619 — the valley needs to be adjusted. river narrowed, raised a bit more, make it look the same as the new
