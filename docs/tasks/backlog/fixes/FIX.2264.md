@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "Follow Craftsmen\u2019s Alley past the tailor to Jester\u2019s Corner"}
 topic_plan: "self"
 fast_check: "test_open_air.py"
 deep_check: "test_street_fronts.py and measure actual lane join and tailor clearance"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "fix/fornost-crafts-29"
+worktree: "mume3d-fornost-crafts"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-crafts", "branch": "fix/fornost-crafts-29", "started": "2026-12-29T08:31:45Z"}
 ---
 
 # FIX.2264 — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop
