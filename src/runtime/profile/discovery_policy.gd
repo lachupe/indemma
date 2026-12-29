@@ -316,7 +316,7 @@ func house_parted(map: MapCatalogue, rooms: Array) -> bool:
 				return true
 	return false
 
-func house_shut(map: MapCatalogue, rooms: Array, kept: Callable = Callable()) -> bool:
+func house_shut(map: MapCatalogue, rooms: Array, kept: Callable) -> bool:
 	if not enabled or map == null:
 		return false
 	var outer := 0
@@ -329,7 +329,7 @@ func house_shut(map: MapCatalogue, rooms: Array, kept: Callable = Callable()) ->
 					or ends.all(func(face: Dictionary) -> bool: return rooms.has(TypedRead.text(face, "room"))) \
 					or not ends.any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "exit")):
 				continue
-			if not (kept.call(row, room) == true if kept.is_valid() else side_concealed(row)):
+			if kept.call(row, room) != true:
 				return false
 			outer += 1
 	return outer > 0

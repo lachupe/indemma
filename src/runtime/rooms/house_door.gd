@@ -34,8 +34,7 @@ static func kept_from_beyond(catalogue: MapCatalogue, row: Dictionary, room: Str
 	return catalogue != null and (catalogue.side_concealed(row) or Array(walled_for(catalogue, row)).any(func(other: String) -> bool: return other != room))
 
 static func house_shut(catalogue: MapCatalogue, rooms: Array) -> bool:
-	var policy: DiscoveryPolicy = catalogue.discovery as DiscoveryPolicy if catalogue != null else null
-	return policy != null and policy.house_shut(catalogue, rooms, func(row: Dictionary, room: String) -> bool: return kept_from_beyond(catalogue, row, room))
+	return catalogue != null and catalogue.house_shut(rooms, func(row: Dictionary, room: String) -> bool: return kept_from_beyond(catalogue, row, room))
 
 static func house_on(layout: MapLayout, id: String) -> bool:
 	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))
