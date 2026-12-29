@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1688"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "477753fab9919cac913f8b3db6432217"
 requested_at: "2026-12-29T00:20:26Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1594"
 ---
 
 # MAPEDIT.1688 — this part lacks support below
@@ -127,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1688.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1594
+
+The same report of the user, already built there and handed over for the bake of 29 December
