@@ -49,6 +49,9 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-12198", "cottage", {"wall": "stone", "no_door": ("south", "west"), "open_window": "north", "note": "walls of round stones; light comes in, so one window stands unshuttered, on a side of our choice"}),
     ("space:house-13150", "farmhouse", {"no_door": ("south",), "wear": ("shut_windows",), "note": "abandoned, so no window shows a light; the closed shutters are our choice"}),
     ("space:house-11288", "farmhouse", {"no_door": ("west", "east"), "paint": "painted red", "trim": "d9cdb2", "note": "red boards and white eaves, as seen from its yard"}),
+    ("space:a-small-farmhouse", "farmhouse", {"no_door": ("north",), "note": "walls not stated: boards are our choice; closed shutters are our choice"}),
+    ("space:house-1390", "barn", {"no_door": ("north",), "note": "a small stable, built as a barn; boards are our choice"}),
+    ("space:house-16852", "barn", {"no_door": ("east",), "note": "a barn with horse stables; boards are our choice"}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -83,6 +86,8 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:rundown-entryway", "cabin", {"wall": "board", "sag": True, "note": "walls not stated: boards are our choice"}),
     ("space:house-878", "cabin", {"wall": "board", "depth": 6.4, "porch": False, "footing": False, "chimney": "",
                                   "note": "a large inside and many windows, as its words say; plank walls, thatch on the timber roof, and no stone foot, porch or chimney, to keep the triangles low, are our choice; no hearth is in its words"}),
+    ("space:an-elegant-kitchen", "farmhouse", {"note": "a kitchen, a bedroom and a food storage under one roof; boards are our choice"}),
+    ("space:house-113706", "cabin", {"wall": "board", "note": "timber and planks, as its words say; the cabin form is our choice, a barn or farmhouse roof would stand over the road"}),
 )
 
 
