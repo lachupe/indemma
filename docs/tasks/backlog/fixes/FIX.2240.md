@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Seen on main 53af619a02, 2026-12-28 pictures x741a (5424 east, found), x741b (5424 from above), x742a and x742b (5426 east), run <storage>/rented/results/main-1228-213437-4040279/pics. MAPEDIT.741 (the user: "eastern stair is a secret and needs a doorleaf"): with the secret found, a pale arch top shows behind rock pieces, a boulder sits over the lintel into the ceiling; the fix b9995f74a5 is in these pictures. MAPEDIT.742 ("same thing with the stair E U"): the small stair up east from 5426 to 5425 ends at unbroken rock, no opening. Both tickets were closed as landed before these pictures. Wanted: 5424 east shows a clear stone door once found and a plain wall before; 5426 east opens where the stair climbs. MAPEDIT.1578 (the floor above the stair) waits for this.
