@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A look typed after an unanswered automatic examine shows whole"}
+topic_plan: "self"
+fast_check: "a library test red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2335 — A look typed right after an unanswered automatic examine is hidden from the Transcript
