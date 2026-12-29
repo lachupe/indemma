@@ -76,7 +76,7 @@ func _course(x: float, y: float, breadth: float, height: float, reach: float, to
 	_tool.set_color(tone)
 	var size := Vector3(breadth, height, reach * _lift + 0.035)
 	var centre := Vector3(x, y, 0.035 - size.z * 0.5)
-	HouseKitCrown._append_box(_tool, size, _plane * Transform3D(Basis.IDENTITY, centre))
+	HouseKitCrown.append_box(_tool, size, _plane * Transform3D(Basis.IDENTITY, centre))
 
 func _swell(half: float, pick: int) -> void:
 	for hand: float in [-1.0, 1.0]:
