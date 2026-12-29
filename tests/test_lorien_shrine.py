@@ -118,6 +118,23 @@ class LorienShrineTest(unittest.TestCase):
                 top = mine[mine[:, 1].argmax(), :3]
                 self.assertLess(np.linalg.norm(near - top, axis=1).min(), 0.1, "hung at %s" % turn)
 
+    def test_stained_glass_covers_each_pane_once(self):
+        for half, height in ((0.34, 0.72), (0.42, 0.48)):
+            with self.subTest(half=half, height=height):
+                outline = [(-half, 0.12), (0, 0), (half, 0.12), (half, height - 0.12), (0, height), (-half, height - 0.12)]
+                made = lorien_parts.Fine("shrine-panes")
+                lorien_shrine.painted(made, 30, outline, 0)
+                rows, order = made.arrays()
+                glass = order[(rows[order, 9] < 0.99).all(axis=1)]
+                self.assertEqual(set(rows[glass, 9].astype(float).round(2).flat), {lorien_shrine.MATTE_ALPHA, lorien_shrine.PAINTED_ALPHA})
+                a, b, c = rows[glass, :3].transpose(1, 0, 2)
+                edges = {(tuple(start), tuple(end)) for start, end in zip(np.concatenate((a, b, c)), np.concatenate((b, c, a)), strict=True)}
+                self.assertEqual(len(edges), 3 * len(glass))
+                self.assertEqual(sum((end, start) not in edges for start, end in edges), len(outline))
+                areas = np.cross(b - a, c - a) @ lorien_shrine.around(30, 1) / 2
+                self.assertTrue((areas > 0).all())
+                self.assertAlmostEqual(float(areas.sum()), 2 * half * (height - 0.12), places=5)
+
     def test_the_panes_are_drawn_as_glass_of_the_material_table(self):
         table = json.loads((ROOT / "data/house_kit/materials.json").read_text(encoding="utf-8"))
         blob = (FOLDER / "shrine-panes.glb").read_bytes()
