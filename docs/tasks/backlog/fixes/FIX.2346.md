@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec 21:05: three tries rejected by picture (2346-before-after.png, 2346-tip.png, 2346-third.png in storage/topics/bugfixing-1224b): fan normals out of the face, normals up, and the bridge's rubble with a fade in the vertex colour. The cause is in opening_dark.gdshader shape 5, which cuts the ambient light (AO 0.3) and the colour, so in a bridge's shadow nothing is left. Last try: the original drawing, only the ambient share at the front corrected, on fix/2346-passage-shade-1229. Never land fix/2346-black-openings-1229.
+
+## Decisions and evidence
+
+29 Dec 21:30: fourth try rejected by picture (2346-passage-shade.png): with the ambient share and the rock's colour at the front, 7349 is good by day, 11595 and 1384 stay pure black. So two causes stand together: the shader's cut (cured on fix/2346-passage-shade-1229 @ 8ea6e18050) and the fan's missing normals (round 1: with real normals joints showed in shade, but with the cut still in, 7349 was dark). Not tried: both cures together. Waits for the user's word; never land fix/2346-passage-shade-1229 or fix/2346-black-openings-1229 as they are.
