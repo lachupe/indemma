@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1693"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-29T00:25:14Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 follows: "MAPEDIT.1568"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1594"
 ---
 
 # MAPEDIT.1693 — this exit up/down still does not work well
@@ -135,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1693.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1594
+
+The same report of the user, already built there and handed over for the bake of 29 December
