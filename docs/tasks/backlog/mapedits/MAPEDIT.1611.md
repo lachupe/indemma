@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e212a1ce9adc9695698ec6a17cd10b8c"
 requested_at: "2026-12-29T00:13:50Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "No blue square of ground north of 5944; the house stands where the request says."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
