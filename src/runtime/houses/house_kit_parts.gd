@@ -243,8 +243,9 @@ static func shapes(file: String) -> Array[Dictionary]:
 	var mesh := file_mesh(file)
 	if mesh == null or ModelMeshes.is_stand_in(mesh):
 		return found
-	if mesh.has_meta(SHAPES):
-		found.assign(TypedRead.arr_of(mesh.get_meta(SHAPES)))
+	var kept := GpuReadback.shared(mesh, SHAPES)
+	if not kept.is_empty():
+		found.assign(kept)
 		return found
 	for surface: int in mesh.get_surface_count():
 		var material := mesh.surface_get_material(surface)
@@ -252,9 +253,30 @@ static func shapes(file: String) -> Array[Dictionary]:
 		if material == null or shape.is_empty():
 			return []
 		shape["surface"] = material.resource_name
+		_complete(shape, file)
 		found.append(shape)
-	mesh.set_meta(SHAPES, found)
+	found.assign(GpuReadback.share(mesh, SHAPES, found.duplicate()))
 	return found
+
+
+static func _complete(shape: Dictionary, file: String) -> void:
+	for spec: Dictionary in TypedRead.dict(table(), "pieces").values():
+		if not TypedRead.arr(spec, "files").has(file):
+			continue
+		if TypedRead.arr(spec, "far").has(shape["surface"]):
+			shape["outward"] = facing_out(shape)
+		var hides := TypedRead.dict(spec, "hides")
+		for part: String in TypedRead.arr(hides, "back") + TypedRead.arr(hides, "ends"):
+			var held := _bare_name(hides, part)
+			if not shape.has(held):
+				var out := bare(shape, hides, part)
+				out.make_read_only()
+				shape[held] = out
+	shape.make_read_only()
+
+
+static func _bare_name(hides: Dictionary, part: String) -> String:
+	return "bare_%s_%s" % [TypedRead.arr(hides, "back").has(part), TypedRead.arr(hides, "ends").has(part)]
 
 
 static func spread(arrays: Array) -> Dictionary:
@@ -321,14 +343,14 @@ static func bare(shape: Dictionary, hides: Dictionary, part: String) -> Dictiona
 	var ends := TypedRead.arr(hides, "ends").has(part)
 	if not back and not ends:
 		return shape
-	var held := "bare_%s_%s" % [back, ends]
-	if not shape.has(held):
-		var out := shape.duplicate()
-		out["index"] = in_sight(shape, "index", back, ends)
-		out["bold"] = in_sight(shape, "bold", back, ends)
-		out["core"] = in_sight(shape, "core", back, ends)
-		shape[held] = out
-	return TypedRead.dict_of(shape[held])
+	var held := _bare_name(hides, part)
+	if shape.has(held):
+		return TypedRead.dict_of(shape[held])
+	var out := shape.duplicate()
+	out["index"] = in_sight(shape, "index", back, ends)
+	out["bold"] = in_sight(shape, "bold", back, ends)
+	out["core"] = in_sight(shape, "core", back, ends)
+	return out
 
 
 static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -> PackedInt32Array:
@@ -347,20 +369,20 @@ static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -
 
 
 static func facing_out(shape: Dictionary) -> PackedInt32Array:
-	if not shape.has("outward"):
-		var vertices: PackedVector3Array = shape["vertices"]
-		var normals: PackedVector3Array = shape["normals"]
-		var index: PackedInt32Array = shape["bold"]
-		var kept := PackedInt32Array()
-		for i: int in range(0, index.size(), 3):
-			var from := vertices[index[i]]
-			var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
-			if way.dot(normals[index[i]]) < 0.0:
-				way = -way
-			if way.z > FLUSH:
-				kept.append_array(index.slice(i, i + 3))
-		shape["outward"] = kept
-	return shape["outward"]
+	if shape.has("outward"):
+		return shape["outward"]
+	var vertices: PackedVector3Array = shape["vertices"]
+	var normals: PackedVector3Array = shape["normals"]
+	var index: PackedInt32Array = shape["bold"]
+	var kept := PackedInt32Array()
+	for i: int in range(0, index.size(), 3):
+		var from := vertices[index[i]]
+		var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+		if way.dot(normals[index[i]]) < 0.0:
+			way = -way
+		if way.z > FLUSH:
+			kept.append_array(index.slice(i, i + 3))
+	return kept
 
 
 static func within(size: Vector3, limits: Array) -> bool:

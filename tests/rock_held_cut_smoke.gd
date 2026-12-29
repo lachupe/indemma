@@ -16,6 +16,12 @@ const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
 const KINDS: Array[String] = ["torch", "lamp", "wall_lantern", "shackles", "vine", "cage", "hanging_roots", "cobweb", "cocoon"]
 const STANDING: Dictionary = {"place": "edge", "pieces": [{"procedural": "lamp"}]}
 
+var POSES: Dictionary[String, Basis] = {
+	"turned": Basis(Vector3.UP, 2.1),
+	"stretched": Basis(Vector3.UP, 0.7) * Basis.from_scale(Vector3(1.6, 0.8, 1.2)),
+	"mirrored": Basis(Vector3.UP, -1.2) * Basis.from_scale(Vector3(-1.0, 1.0, 1.0)),
+}
+
 var failed: bool = false
 
 func run() -> void:
@@ -67,6 +73,7 @@ func run() -> void:
 	for other: Node3D in [cut, beside, standing]:
 		other.visible = false
 	await near_wall_goes(shell, viewport, camera)
+	await panel_by_regime(shell, viewport, camera)
 	shell.regime = ViewRegime.THIRD
 	for kind: String in KINDS:
 		await goes_whole(room, shell, viewport, camera, kind, "as first drawn")
@@ -74,14 +81,19 @@ func run() -> void:
 		await arrived(kind)
 	for kind: String in KINDS:
 		await goes_whole(room, shell, viewport, camera, kind, "with its model in")
+		for pose: String in POSES:
+			await goes_whole(room, shell, viewport, camera, kind, pose, POSES[pose])
+	await coated_specks_go(room, shell, viewport, camera)
 	var once: WeakRef = twin_of_a_freed_prop(room)
 	check(once.get_ref() == null, "a freed prop's own material leaves no twin behind")
 	viewport.queue_free()
 	end_test(1 if failed else 0)
 
-func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D, kind: String, when: String) -> void:
+func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D, kind: String, when: String,
+		pose: Basis = Basis.IDENTITY) -> void:
 	var holder := Node3D.new()
 	holder.set_meta("hung", true)
+	holder.basis = pose
 	room.add_child(holder)
 	MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
 	var extent: AABB = holder.get_meta("extent")
@@ -95,6 +107,38 @@ func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, 
 	await settle(10)
 	var left: int = painted(viewport.get_texture().get_image())
 	check(there > 0 and left == 0, "a hung %s %s goes whole with the rock (%d pixels beside the cut, %d in it)" % [kind, when, there, left])
+	holder.free()
+
+func coated_specks_go(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D) -> void:
+	var holder := Node3D.new()
+	holder.set_meta("hung", true)
+	holder.set_meta("extent", AABB(Vector3(7.5, -0.5, -0.5), Vector3.ONE))
+	holder.basis = Basis(Vector3.UP, PI * 0.5)
+	var specks := CPUParticles3D.new()
+	specks.amount = 1
+	specks.local_coords = false
+	specks.gravity = Vector3.ZERO
+	specks.preprocess = 0.5
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * 2.0
+	specks.mesh = box
+	var unseen := StandardMaterial3D.new()
+	unseen.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	unseen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	unseen.albedo_color = Color(1.0, 1.0, 1.0, 0.0)
+	specks.material_override = unseen
+	holder.add_child(specks)
+	holder.position = camera.position.lerp(FOCUS, HELD_ON_THE_LINE) - holder.basis * Vector3(8.0, 0.5, 0.0)
+	room.add_child(holder)
+	RockHeld.hold(holder, room)
+	specks.material_overlay = RockHeld.overlay(specks, IceCoat.material(1.0))
+	shell.clear_to(ASIDE)
+	await settle(30)
+	var there: int = painted(viewport.get_texture().get_image())
+	shell.clear_to(FOCUS)
+	await settle(10)
+	var left: int = painted(viewport.get_texture().get_image())
+	check(there > 0 and left == 0, "the ice on a hung fire's specks goes with the rock (%d pixels beside the cut, %d in it)" % [there, left])
 	holder.free()
 
 func ceiling_stays(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D) -> void:
@@ -138,6 +182,22 @@ func near_wall_goes(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3
 	check(not marked(through), "on the map a cave top first made after the cut moved is cut like any other (%s at %s)" % [through, spot])
 	late.free()
 	camera.look_at_from_position(EYE, FOCUS)
+
+func panel_by_regime(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D) -> void:
+	var step: Dictionary = {"blind_low": Vector2(MapRoomView.SHELL_MOUTH, MapRoomView.SHELL_ROCK_TOP)}
+	var panel: MeshInstance3D = RoomFaces.blind_rock(Vector3.FORWARD, Vector3.ZERO, Vector3(0.0, 1.0 + MapRoomView.SHELL_MOUTH, 6.0), 0.0, Color.WHITE,
+		RoomFaces.BLIND_BACK, 1.0, Color.TRANSPARENT, 0.0, RoomFaces.blind_low(step))
+	viewport.add_child(panel)
+	for row: Array in [[ViewRegime.MAP, false], [ViewRegime.THIRD, true], [ViewRegime.EYES, true]]:
+		shell.regime = row[0]
+		shell.clear_to(ASIDE)
+		await settle(10)
+		var drawn: Image = viewport.get_texture().get_image()
+		var under := Vector2i(camera.unproject_position(Vector3(0.0, 1.0, 0.0)))
+		var over := Vector2i(camera.unproject_position(Vector3(0.0, 4.5, 0.0)))
+		check(marked(drawn.get_pixelv(under)), "a cave's dark panel is drawn under the low rock (%s)" % row[0])
+		check(marked(drawn.get_pixelv(over)) == bool(row[1]), "a cave's dark panel %s over the low rock (%s)" % ["is drawn" if row[1] else "is not drawn", row[0]])
+	panel.free()
 
 func wall_face(centre: Vector3, normal: Vector3, material: Material) -> MeshInstance3D:
 	var up: Vector3 = normal.cross(Vector3.RIGHT)

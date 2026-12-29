@@ -28,9 +28,9 @@ does not silently expand to all its rooms.
 A request goes only to the Indemma project's Worker (`services/requests-worker/`, FEAT.280); nothing is written on
 the machine but the client's upload queue (`user://share/outbox/`), which keeps it until the upload succeeds, also
 offline and over a restart. The console says what became of it: queued, then sent, refused with the server's reason,
-or not sent yet. Only players in the data collection program send (FEAT.281): the client offers the program once to
-everyone not in it, and Settings › Profiles & Data › Data collection program… opens it again with Join or Opt out. A `#createticket` from a
-player not in it offers the program; Join sends the request, Not now drops it, said so. Requests do not launch agents
+or not sent yet. Only players who share their tickets send (FEAT.281, FEAT.880): the client offers the choices once, and
+Settings › Profiles & Data › Data collection program… opens them again. A `#createticket` from a player who does not
+share tickets opens the page; ticking tickets sends the request, any other answer drops it, said so. Requests do not launch agents
 or modify tracked tickets.
 
 ## A picture of the screen (FEAT.363, FEAT.686)
@@ -46,8 +46,8 @@ windows and chat (the grab:
 1 MB (quality lowered first, then the size). The record says a picture goes with it (`payload.picture`: size, and the
 camera's position, compass heading and downward look). The picture waits beside its record in the outbox
 (`<id>.webp64`, base64 text written through AtomicFile); once the Worker took the record it is uploaded on its own (`PUT /v1/pictures/<id>`) and leaves the
-outbox only when that succeeds, or when the Worker no longer has the request. Requests held while the player is out of
-the data collection program go without a picture.
+outbox only when that succeeds, or when the Worker no longer has the request. Requests held until
+tickets are shared ask about the picture then.
 
 The picture is an input of intake, not a record (the user, 2026-11-27). The Worker keeps it in R2 until its record is
 filed or rejected, then deletes both. `tools/finds.py pull` downloads the pictures of the requests waiting to

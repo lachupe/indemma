@@ -537,9 +537,12 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 	return out
 
 
+const SHADE_STEPS: int = 16
+
 static func shade_of(house: String) -> float:
 	var spread := TypedRead.num(TypedRead.dict(HouseScans.spec_doc(), "variation"), "house")
-	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
+	var step: float = minf(floorf(fposmod(house.hash() * GOLDEN, 1.0) * SHADE_STEPS), SHADE_STEPS - 1)
+	return spread * (2.0 * step / (SHADE_STEPS - 1) - 1.0)
 
 
 static func turf_material() -> Material:
@@ -1321,8 +1324,8 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var first: bool = true
 	for node: MeshInstance3D in pour.nodes():
 		if is_old:
-			node.set_instance_shader_parameter("house_age", OLD)
-		node.set_instance_shader_parameter("house_shade", shade_of(anchor_id))
+			Palette.dress(node, {&"house_age": OLD})
+		Palette.dress(node, {&"house_shade": shade_of(anchor_id)})
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
@@ -1331,6 +1334,12 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		roof.labels.append("HouseKitCrown")
 	for at: Vector3 in pour.lanterns:
 		roof.glows.append(PropLights.attach_porch(holder, at))
+	for entry: Dictionary in targets:
+		var crown := TypedRead.dict(entry, "crown")
+		var own := TypedRead.arr(crown, "rooms")
+		var lived := ChimneySmoke.hearth_of(roof.map_catalogue, house_under(roof, anchor_id) if own.is_empty() else own)
+		var laid_at: Vector3 = entry["shift"]
+		roof.glows.append_array(ChimneySmoke.of_plan(holder, crown, Transform3D(Basis.IDENTITY, laid_at), lived, anchor_id))
 	if not panes.poses.is_empty():
 		roof.window_panes = panes.node()
 		holder.add_child(roof.window_panes)
@@ -1416,6 +1425,9 @@ static func plan_parts(plan: Dictionary, pour: Pour) -> Array[Array]:
 		if TypedRead.text(row, "part") == "door_leaf":
 			var turn := Basis(Vector3.UP, deg_to_rad(_as_float(row.get("yaw"))))
 			made.append_array(leaf_parts(plan, row, _as_vec3(row.get("size")), Transform3D(turn, _as_vec3(row.get("origin")))))
+	for leaf: Array in made:
+		var mesh: Mesh = leaf[0]
+		ModelMeshes.mark(mesh, pour.waits)
 	for key: String in pour.kinds:
 		var mesh := pour.mesh_of(key)
 		if mesh.get_surface_count() > 0:
@@ -1527,7 +1539,7 @@ class Hang:
 			return false
 		for node: MeshInstance3D in draft.pour.nodes():
 			if aged:
-				node.set_instance_shader_parameter("house_age", HouseKitCrown.OLD)
+				Palette.dress(node, {&"house_age": HouseKitCrown.OLD})
 			add_child(node)
 		return true
 
@@ -1550,8 +1562,7 @@ static func plan_foot_depth(src: Dictionary) -> float:
 			continue
 		var origin := _as_vec3(row.get("origin"))
 		var size := _as_vec3(row.get("size"))
-		if origin.y + size.y * 0.5 <= 0.05:
-			deep = maxf(deep, size.y * 0.5 - origin.y)
+		deep = maxf(deep, size.y * 0.5 - origin.y)
 	return deep
 
 
@@ -1559,7 +1570,28 @@ static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
 	for child: Node in icon.get_children():
 		if child is MeshInstance3D and Placement.is_foot(child) and child.has_meta(PLAN_FOOT_META):
 			var node := child as MeshInstance3D
-			node.scale.y = maxf(1.0, depth / _as_float(node.get_meta(PLAN_FOOT_META)))
+			var built := _as_float(node.get_meta(PLAN_FOOT_META))
+			if depth > built:
+				node.mesh = _deepened(node.mesh as ArrayMesh, depth / built)
+				node.set_meta(PLAN_FOOT_META, depth)
+
+
+static func _deepened(built: ArrayMesh, factor: float) -> ArrayMesh:
+	var made := ArrayMesh.new()
+	for surface: int in built.get_surface_count():
+		var arrays := GpuReadback.arrays(built, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in points.size():
+			if points[i].y < 0.0:
+				points[i].y *= factor
+		arrays[Mesh.ARRAY_VERTEX] = points
+		var levels := GpuReadback.held_levels(built, surface)
+		if levels.is_empty():
+			GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		else:
+			GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+	ModelMeshes.mark(made, KitLoad.paths_of(built))
+	return made
 
 
 static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
@@ -1572,6 +1604,12 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 		icon.place_model(TypedRead.text(row, "model"), TypedRead.num(row, "across"), TypedRead.num(row, "deep"),
 			TypedRead.num(row, "tall"), 0.0, false, "Prop", shift, false)
 
+
+static func _await_parts(holder: Node3D, waits: PackedStringArray) -> void:
+	var held := MeshInstance3D.new()
+	held.mesh = ArrayMesh.new()
+	ModelMeshes.mark(held.mesh, waits)
+	holder.add_child(held)
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
@@ -1586,7 +1624,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
 	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
-	if body.kinds.is_empty():
+	if body.kinds.is_empty() and body.waits.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true
 	for mkey: String in body.kinds:
@@ -1596,7 +1634,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, body.material_of(mkey), "HouseKit")
 		DrawReach.cast(node)
 		if is_old:
-			node.set_instance_shader_parameter("house_age", OLD)
+			Palette.dress(node, {&"house_age": OLD})
 	var sunk := plan_foot_depth(src)
 	for mkey: String in foot.kinds:
 		var mesh := foot.mesh_of(mkey)
@@ -1610,17 +1648,20 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		plinth.set_meta("label", Placement.FOOT)
 		DrawReach.cast(plinth)
 		if is_old:
-			plinth.set_instance_shader_parameter("house_age", OLD)
+			Palette.dress(plinth, {&"house_age": OLD})
 		icon.add_child(plinth)
 		if sunk > 0.0:
 			plinth.set_meta(PLAN_FOOT_META, sunk)
 			icon.set_meta(PLAN_FOOT_META, sunk)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
+	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
 	if src.get("lamp", true) == false:
 		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
+	if not body.waits.is_empty():
+		_await_parts(icon, body.waits)
 	return true

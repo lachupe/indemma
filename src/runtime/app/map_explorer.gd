@@ -62,6 +62,7 @@ var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
 var closing_panel := ClosingPanel.new()
+var _window_pacing: UnseenWindow
 var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
@@ -332,6 +333,7 @@ func _ready() -> void:
 	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))
 	contexts.commands._run = func(command: String) -> void: commands.run(command)
 	contexts.commands.host_pick_name = func(label: String, command: String, taker: Callable) -> void: commands.pick_name(label, command, taker)
+	contexts.commands.host_prompt_opener = func(template: String, opener: Callable) -> void: commands.prompt_openers[template] = opener
 	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
 	contexts.map._overlay = func() -> MapOverlay: return overlay
 	contexts.map._window = func() -> MapWindow: return window
@@ -357,7 +359,7 @@ func _ready() -> void:
 	add_child(rig)
 	add_child(fps)
 	if get_tree().current_scene == self:
-		add_child(UnseenWindow.new())
+		_ensure_window_pacing()
 	add_child(horizon_view)
 	add_child(world_terrain)
 	add_child(place_labels)
@@ -1041,13 +1043,31 @@ func setup_ui() -> void:
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
+func _ensure_window_pacing() -> void:
+	if _window_pacing == null:
+		_window_pacing = UnseenWindow.new()
+		add_child(_window_pacing)
+
 func _end_without_the_free() -> void:
 	if watchdog != null:
 		watchdog.hold(&"quit", "the quit", Watchdog.QUIT_MOST_S)
-	await closing_panel.drawn(ClosingPanel.SHADERS)
-	QuitClock.mark("the closing line is on screen")
+	window.set_process(false)
+	ground_cover.set_process(false)
+	var displayed: bool = await closing_panel.drawn(ClosingPanel.SHADERS)
+	QuitClock.mark("the closing line is on screen" if displayed else "the closing line could not be confirmed")
+	var started: int = Time.get_ticks_msec()
+	var draws: int = Engine.get_frames_drawn()
+	var held: bool = false
 	while startup_watch.warmup.keeps_compiled():
+		if displayed and not held:
+			_ensure_window_pacing()
+			_window_pacing.hold_for_save()
+			held = true
 		await get_tree().process_frame
+	if held:
+		_window_pacing.resume_after_save()
+	print("PIPELINE_CLOSE elapsed_ms=%d draws=%d held=%s" % [
+		Time.get_ticks_msec() - started, Engine.get_frames_drawn() - draws, held])
 	QuitClock.mark("the shader warm-up's pipelines are kept")
 	await closing_panel.drawn(ClosingPanel.ENDING)
 	QuitExit.leave(get_tree(), watchdog.finish if watchdog != null else Callable())

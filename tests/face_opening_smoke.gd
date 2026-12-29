@@ -55,6 +55,8 @@ func run() -> void:
 		other_frames(result.catalogue)
 		ways_apart(result.catalogue)
 		pulled_panels(result.catalogue)
+		shell_panels(result.catalogue)
+		low_by_regime()
 		nobody_across(result.catalogue)
 		shells_keep(result.catalogue, result.overlay)
 		drawn_dark(result.catalogue, result.overlay, dark_beside_sky(result.catalogue))
@@ -264,6 +266,10 @@ func into_another_space(catalogue: MapCatalogue) -> Array[Array]:
 			found.append([id, side])
 	return found
 
+func drawn_both_sides(dark: MeshInstance3D) -> bool:
+	var into: Vector3 = dark.get_meta(RoomFaces.BLIND)
+	return (dark.material_override as ShaderMaterial).get_shader_parameter("one_way") != into
+
 func ways_apart(catalogue: MapCatalogue) -> void:
 	var found: Array[Array] = into_another_space(catalogue)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
@@ -271,6 +277,7 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	var unfound: Array[Array] = []
 	var under: Array[String] = []
 	var through: Array[String] = []
+	var two_sided: Array[String] = []
 	var stood: int = 0
 	for way: Array in found:
 		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
@@ -281,6 +288,8 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 			var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step),
 				Color.TRANSPARENT, float(step.get("blind_top", 0.0)))
 			var lift: float = float((dark.material_override as ShaderMaterial).get_shader_parameter("lift"))
+			if drawn_both_sides(dark):
+				two_sided.append("%s %s" % [way[0], Grid.SIDES[way[1]]])
 			var seen: float = dark.position.dot(normal) - RoomFaces.BLIND_THICK * 0.5 - lift
 			var out: float = pulled_before(normal, dark.position, dark.mesh as PrimitiveMesh, lift)
 			if out > 0.03:
@@ -294,6 +303,7 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	check(not found.is_empty(), "a way into another space is looked at")
 	check(bare.is_empty(), "no open way into a space that is not drawn here shows what lies behind (%d of %d): %s" % [bare.size(), found.size(), ", ".join(bare.slice(0, 30))])
 	check(stood > 0 and under.is_empty(), "the dark covers ground standing on the room's side and stays behind a door leaf (%d of %d do not): %s" % [under.size(), stood, ", ".join(under.slice(0, 30))])
+	check(stood > 0 and two_sided.is_empty(), "the dark is seen only from the room's side of its way, never as a panel from behind (%d of %d are not): %s" % [two_sided.size(), stood, ", ".join(two_sided.slice(0, 30))])
 	check(stood > 0 and through.is_empty(), "no face of the dark comes through the wall seen from beside or above the way (%d of %d do): %s" % [through.size(), stood, ", ".join(through.slice(0, 30))])
 	policy.configure(catalogue, {}, true)
 	for way: Array in found:
@@ -347,13 +357,50 @@ func pulled_panels(catalogue: MapCatalogue) -> void:
 	check(stood > 0 and past.is_empty(), "no panel shows above its wall's top or beside its opening (%d of %d do): %s" % [past.size(), stood, ", ".join(past.slice(0, 30))])
 	check(stood > 0 and holed.is_empty(), "the panel fills its opening up to the arch's tip (%d of %d do not): %s" % [holed.size(), stood, ", ".join(holed.slice(0, 30))])
 
+func shell_panels(catalogue: MapCatalogue) -> void:
+	var past: Array[String] = []
+	var holed: Array[String] = []
+	var stood: int = 0
+	for id: String in catalogue.layout.room_table.ids():
+		if not catalogue.drawn(id):
+			continue
+		for side: int in 4:
+			if SidePieces.drawer_of(catalogue, id, side) != "shell":
+				continue
+			var step: Dictionary = MapRoomView.level_step(catalogue, id, side)
+			var normal: Vector3 = FaceInput.NORMALS[side]
+			for opening: Vector3 in step.get("blind", []):
+				var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step),
+					Color.TRANSPARENT, 0.0, RoomFaces.blind_low(step))
+				var mouth := Vector3(opening.x, opening.y - MapRoomView.SHELL_MOUTH, opening.z)
+				var spill: Vector2 = shown_past(normal, dark, mouth, MapRoomView.SHELL_ROCK_TOP)
+				if spill.x > 0.01 or spill.y > 0.15:
+					past.append("%s %s above %.2f beside %.2f" % [id, Grid.SIDES[side], spill.x, spill.y])
+				var cut: Variant = (dark.material_override as ShaderMaterial).get_shader_parameter("cut")
+				if cut != null and ((cut as Vector3).x < opening.y or (cut as Vector3).y + dark.position.y < opening.z - 0.01):
+					holed.append("%s %s" % [id, Grid.SIDES[side]])
+				stood += 1
+				dark.free()
+	print("shell panels: %d" % stood)
+	check(stood > 0 and past.is_empty(), "from the map no cave's panel shows above the rock beside its opening (%d of %d do): %s" % [past.size(), stood, ", ".join(past.slice(0, 30))])
+	check(stood > 0 and holed.is_empty(), "from inside the panel fills the whole mouth (%d of %d do not): %s" % [holed.size(), stood, ", ".join(holed.slice(0, 30))])
+
+func low_by_regime() -> void:
+	for row: Array in [[ViewRegime.MAP, 1.0], [ViewRegime.THIRD, 0.0], [ViewRegime.EYES, 0.0]]:
+		var low: float = CaveShellDraw.low_for(row[0])
+		check(low == float(row[1]), "a cave's panel is kept under the low rock on the map alone (%s: %.1f)" % [row[0], low])
+
 func shown_past(normal: Vector3, dark: MeshInstance3D, opening: Vector3, wall: float) -> Vector2:
 	var arrays: Array = (dark.mesh as PrimitiveMesh).get_mesh_arrays()
 	var box := AABB((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)[0], Vector3.ZERO)
 	for point: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
 		box = box.expand(point)
 	var along := Vector3(-normal.z, 0.0, normal.x)
-	var cut: Variant = (dark.material_override as ShaderMaterial).get_shader_parameter("cut")
+	var material := dark.material_override as ShaderMaterial
+	var cut: Variant = material.get_shader_parameter("cut")
+	var low: Variant = material.get_shader_parameter("low")
+	if cut != null and low != null:
+		cut = Vector3(minf((cut as Vector3).x, (low as Vector2).x), minf((cut as Vector3).y, (low as Vector2).y), (cut as Vector3).z)
 	var wide: float = box.size.dot(along.abs())
 	var spill := Vector2.ZERO
 	for beside: int in range(-12, 13):
@@ -1034,6 +1081,7 @@ func passages(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(built > 0 and flat.is_empty(), "an open way between built spaces shows a passage behind it (%d of %d flat): %s" % [flat.size(), built, ", ".join(flat.slice(0, 30))])
 	check(caves.is_empty(), "a cave's way keeps its flat dark: %s" % ", ".join(caves.slice(0, 30)))
 	var shown: int = 0
+	var behind: int = 0
 	if not first.is_empty():
 		var window := MapWindow.new()
 		window.radius = 1
@@ -1046,8 +1094,11 @@ func passages(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if dark.has_meta(RoomFaces.BLIND) and dark.material_override is ShaderMaterial \
 					and int((dark.material_override as ShaderMaterial).get_shader_parameter("shape")) == 5:
 				shown += 1
+				if drawn_both_sides(dark):
+					behind += 1
 		window.free()
 	check(shown > 0, "the passage is drawn on the way's panel")
+	check(behind == 0, "a passage is seen only from the room's side of its way (%d of %d are not)" % [behind, shown])
 	policy.configure(catalogue, {}, true)
 	var told: Array[String] = []
 	var opened: Array[String] = []

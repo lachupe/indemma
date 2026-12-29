@@ -624,6 +624,11 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 					lit["fog_color"] = open_now["horizon"]
 					lit["tint"] = open_now["tint"]
 					lit["mist"] = open_now["mist"]
+			if in_instance and raised_view() and (way_out or mouth > 0.0):
+				lit = lit.duplicate()
+				for key: String in ["background", "zenith", "horizon", "fog_color"]:
+					lit[key] = CaveLight.VOID if over_void else CaveLight.BACKDROP
+				lit["mist"] = SKIES[BakedRooms.UNDERGROUND]["mist"]
 			return lit
 		BakedRooms.ROOFED:
 			var roof: Dictionary = (SKIES[BakedRooms.ROOFED] as Dictionary).duplicate()
@@ -648,6 +653,9 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 var gloom: float = 0.0
 var outside_gloom: float = 0.0
 var first_person: bool = false
+
+func raised_view() -> bool:
+	return not first_person and not looking_out
 
 static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
@@ -1478,7 +1486,7 @@ func _lay_fog() -> void:
 		return
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
-		var sky_shown: bool = looking_out or way_out
+		var sky_shown: bool = looking_out or (way_out and first_person)
 		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out and not level_out
 		if atmosphere_enhanced and sky == BakedRooms.OPEN and not deep:
 			environment.fog_light_color = shown["horizon"]

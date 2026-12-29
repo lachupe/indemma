@@ -132,9 +132,8 @@ func run() -> void:
 	await settle(3)
 
 	# The collector's own look, as its queue gives it.
-	collector.rebuild()
 	var target: Dictionary = {}
-	for one: Dictionary in collector.queue:
+	for one: Dictionary in collector.mob_targets():
 		if str(one["kind"]) == "mob" and int(one.get("occupant", -1)) == RANGER:
 			target = one
 	check(not target.is_empty(), "the collector wants the ranger (no description in the mob database): %s" % [collector.commands()])
@@ -195,7 +194,6 @@ func run() -> void:
 	check(not "details dialog" in AutoCommands.SOURCES, "the details dialog is no automatic source any more")
 
 	# Names as the Log line gives them.
-	check(Collector.describe({"kind": "exit", "direction": "north", "word": "north"}) == "looking north", "an exit: looking north")
 	check(Collector.describe({"kind": "mob", "label": "a big orc", "word": "orc"}) == "examining the big orc", "a creature with an article: the big orc")
 	check(Collector.describe({"kind": "mob", "label": "Clint", "word": "clint"}) == "examining Clint", "a named one stands alone")
 	check(Collector.describe({"kind": "object", "label": "a wooden chest", "word": "chest"}) == "examining a wooden chest", "an object by its name")
@@ -225,6 +223,22 @@ func answer_out() -> void:
 		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": []}]])
 	await settle(3)
 
+func answer_level() -> void:
+	var console: ConsolePanel = app.console
+	var quiet: QuietRead = app.session_controller.quiet
+	var line: String = "MMXP 7 12,345 2,655 3 1"
+	var from: int = console.lines_of("main").size()
+	link.feed([[Protocol.MMAPPER_CHAR_LEVEL, {"level": 7, "xp": 12345, "neededXp": 2655, "tp": 3, "neededTp": 1, "text": line}]])
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": [line]}]])
+	await settle(3)
+	var written: String = "\n".join(console.lines_of("main").slice(from))
+	check("level 7, 2,655 experience to go" in written, "the level check's answer is in words: %s" % [written])
+	check(not "MMXP 7" in written, "and not MUME's marked line: %s" % [written])
+	var named: Dictionary = {"status": "done", "lines": [line]}
+	check(AutoFilter.answer_lines(QuietRead.LEVEL_REQUEST, named, false).is_empty(), "a marked line with no figures heard is not written")
+	var set_read: Dictionary = {"status": "done", "lines": ["MMAB reference Str:17 Int:14 Wis:11 Dex:15 Con:18 Wil:11 Per:10"]}
+	check(AutoFilter.answer_lines("info MMAB reference %B", set_read, false).is_empty(), "nor the marked line of an ability set")
+
 ## Every other sender of FIX.213's inventory through its own path: one labelled line each.
 func other_senders() -> void:
 	var autos: AutoCommands = app.session_controller.auto_commands
@@ -248,8 +262,8 @@ func other_senders() -> void:
 	# read out at a time (FIX.751).
 	check(not has_line(said, "· prac (auto: skills)") and not has_line(said, "· stat (auto: character sheet)"),
 		"the owed reads behind it say nothing while they wait: %s" % [said])
-	for read: int in range(2):
-		await answer_out()
+	await answer_level()
+	await answer_out()
 	said = log_since(from)
 	check(has_line(said, "· prac (auto: skills)"), "the skills' `prac`, waiting its turn, says itself: %s" % [said])
 	check(has_line(said, "· stat (auto: character sheet)"), "the character sheet's `stat` says itself: %s" % [said])

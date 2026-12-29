@@ -451,6 +451,14 @@ static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	return not str(leaf.get("kind", "none")) in ["none", ""] and WayRecords.shuts(row_in) and seats(row_in).has(f)
 
+static func mouth_hangs(row_in: Dictionary, f: String) -> bool:
+	var leaf := TypedRead.dict(row_in, "leaf")
+	if TypedRead.text(leaf, "kind", "none") in ["none", ""] or not WayRecords.shuts(row_in) or leafless(row_in, f):
+		return false
+	var faces := TypedRead.dict(row_in, "faces")
+	var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
+	return not seats(row_in).any(func(seat: String) -> bool: return TypedRead.text(TypedRead.dict(faces, seat), "frame") == frame)
+
 static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -514,9 +522,11 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 func draw_state(open: bool, found: bool) -> void:
 	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	var knob := CaveMouth.knob_of(self, own_face())
+	if knob != null and now == NOTHING and mouth_hangs(row, face):
+		now = LEAF
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)
-	var knob := CaveMouth.knob_of(self, own_face())
 	if knob != null:
 		knob.visible = now != COVER
 	if now == shown:
@@ -1368,19 +1378,19 @@ const ON_THE_CUT: float = 0.0001
 
 const LAYER_SLACK: float = 0.01
 
-static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float = 0.0, layers: int = 1, closed: bool = false) -> ArrayMesh:
+static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float = 0.0, layers: int = 1, closed: bool = false, stretch: float = 1.0) -> ArrayMesh:
 	var box: AABB = wall.get_aabb()
 	if box.size.x <= 0.01 or box.size.y <= 0.01:
 		return null
 	var across: int = ceili(window.x / box.size.x)
-	var up: int = ceili((window.y + low - CUT_LEAST) / box.size.y)
+	var up: int = ceili((window.y / stretch + low - CUT_LEAST) / box.size.y)
 	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y]
 	var press: float = minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
-	var lay := Basis.from_scale(Vector3(1.0, 1.0, press))
-	var turn := Basis.from_scale(Vector3(1.0, 1.0, 1.0 / press))
+	var lay := Basis.from_scale(Vector3(1.0, stretch, press))
+	var turn := Basis.from_scale(Vector3(1.0, 1.0 / stretch, 1.0 / press))
 	var step: float = (span.y - span.x - box.size.z * press) / maxf(layers - 1.0, 1.0) if layers > 1 else 0.0
 	var beyond: float = across * box.size.x * 0.5 - window.x * 0.5
-	var past: Array[float] = [beyond, beyond, low, up * box.size.y - low - window.y]
+	var past: Array[float] = [beyond, beyond, low, (up * box.size.y - low) * stretch - window.y]
 	var result := ArrayMesh.new()
 	for surface: int in range(wall.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(wall, surface)
@@ -1640,7 +1650,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:
-		CaveMouth.knob_seat_leaves(node, Vector2(board.x, board.y))
+		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y))
 	return node
 
 func hang_own_gate(node: Node3D, hung: Dictionary) -> void:

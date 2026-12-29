@@ -121,7 +121,9 @@ func run() -> void:
 		if feature is LiveCapture:
 			capture = feature
 	check(capture != null, "the capture mode is one of the explorer's features")
-	check(capture.enabled, "and is on with nobody asking: a profile that said nothing captures everything")
+	check(not capture.enabled, "and is off until the player shares something")
+	capture.set_allowed(true)
+	check(capture.enabled, "then on: a profile that said nothing captures everything")
 	capture.close_all_log()
 	capture.root = test_path("login-captures")
 	DirAccess.make_dir_recursive_absolute(capture.root)

@@ -380,9 +380,9 @@ static func village(across: float, deep: float, look: Dictionary, seed: String, 
 	var green := ShapeLibrary.make_cylinder(2.2, 2.2, 0.04, 16)
 	var yard := SurfaceTool.new()
 	yard.begin(Mesh.PRIMITIVE_TRIANGLES)
-	Smial.add_part(yard, green, Transform3D(Basis(), Vector3(0.0, 0.02, 0.4)), LEAVES * 1.25)
+	Smial.add_part(yard, green, Transform3D(Basis(), Vector3(GREEN.x, 0.02, GREEN.y)), LEAVES * 1.25)
 	var well := ShapeLibrary.make_cylinder(0.42, 0.42, 0.5, 10)
-	Smial.add_part(yard, well, Transform3D(Basis(), Vector3(0.0, 0.25, 0.4)), WALL_STONE * 0.8)
+	Smial.add_part(yard, well, Transform3D(Basis(), Vector3(GREEN.x, 0.25, GREEN.y)), WALL_STONE * 0.8)
 	# Garden plots behind the houses: strips of tilled earth and green rows.
 	for i: int in range(4):
 		var plot := ShapeLibrary.make_box(Vector3(rng.randf_range(1.4, 2.2), 0.06, rng.randf_range(0.8, 1.2)))
@@ -391,18 +391,7 @@ static func village(across: float, deep: float, look: Dictionary, seed: String, 
 			Color(0.42, 0.36, 0.26) if i % 2 == 0 else Color(0.4, 0.46, 0.3))
 	parts.append([GpuReadback.made(hedge), Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE), "Hedge"])
 	parts.append([GpuReadback.made(yard), Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE), "Green"])
-	# The houses round the green, their fronts towards it.
-	var count: int = rng.randi_range(5, 7)
-	var lots: Array[Dictionary] = []
-	for i: int in range(count):
-		var angle: float = TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / count + PI * 0.5
-		var reach := Vector2(half.x * 0.62, half.y * 0.62)
-		var at := Vector2(cos(angle) * reach.x, sin(angle) * reach.y + 0.4)
-		# Not in the way in.
-		if at.y < -half.y * 0.4 and absf(at.x) < 1.6:
-			continue
-		lots.append({"at": at, "size": Vector2(rng.randf_range(1.8, 2.4), rng.randf_range(1.5, 1.9)),
-			"yaw": atan2(-at.x, -(at.y - 0.4))})
+	var lots: Array[Dictionary] = green_lots(half, rng)
 	if shire:
 		parts.append_array(hill_houses(lots, look, seed))
 	else:
@@ -410,13 +399,26 @@ static func village(across: float, deep: float, look: Dictionary, seed: String, 
 	parts.append(trees(scatter_green(half, lots, rng, 3), rng))
 	return parts
 
-## A Shire village's houses: a smial each, made at full size (Smial.build) and drawn at the model's
-## scale, its round door facing the green; the parts of all of them merged by what they are made of. Beside the
-## hills, they are the Shire's hobbit-house models (SmialModel.choose(); the hill only where none fits), on the ground the
-## hill would cover (HILL_GROUND), the same house the same model in every build.
+static func green_lots(half: Vector2, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var count: int = rng.randi_range(5, 7)
+	var lots: Array[Dictionary] = []
+	for i: int in range(count):
+		var angle: float = TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / count + PI * 0.5
+		var reach := Vector2(half.x * 0.62, half.y * 0.62)
+		var at := Vector2(cos(angle) * reach.x, sin(angle) * reach.y + GREEN.y)
+		if at.y < -half.y * 0.4 and absf(at.x) < 1.6:
+			continue
+		var toward: Vector2 = GREEN - at
+		lots.append({"at": at, "size": Vector2(rng.randf_range(1.8, 2.4), rng.randf_range(1.5, 1.9)),
+			"yaw": atan2(toward.x, toward.y)})
+	return lots
+
+static func hill_place(lot: Dictionary) -> Transform3D:
+	var at: Vector2 = lot["at"]
+	return Transform3D(Basis(Vector3.UP, float(lot["yaw"]) + PI).scaled(Vector3.ONE * HILL_SCALE), Vector3(at.x, 0.0, at.y))
+
+const GREEN := Vector2(0.0, 0.4)
 const HILL_SCALE: float = 0.2
-## The ground a village's smial covers at full size, its face at the front: the hill's rect, Rect2(-6, -4, 12, 10), and
-## its banks, WALL_OUT and 3 more either side and behind, its face FACE_OUT before it.
 const HILL_GROUND := Rect2(-9.9, -5.9, 19.8, 15.8)
 static func hill_houses(lots: Array[Dictionary], look: Dictionary, seed: String) -> Array[Array]:
 	var merged: Dictionary[String, SurfaceTool] = {}
@@ -425,8 +427,7 @@ static func hill_houses(lots: Array[Dictionary], look: Dictionary, seed: String)
 		var lot: Dictionary = lots[i]
 		var spec: Dictionary = {"rect": Rect2(-6.0, -4.0, 12.0, 10.0), "sides": ["bank", "front", "bank", "bank"], "banks": [3.0, 0.0, 3.0, 3.0]}
 		var door_at := Vector3(0.0, 0.0, -4.0 - Smial.FACE_OUT)
-		var place := Transform3D(Basis(Vector3.UP, float(lot["yaw"])).scaled(Vector3.ONE * HILL_SCALE),
-			Vector3((lot["at"] as Vector2).x, 0.0, (lot["at"] as Vector2).y))
+		var place: Transform3D = hill_place(lot)
 		var placed: Dictionary = SmialModel.choose(seed + ":" + str(i), HILL_GROUND)
 		var model_parts: Array[Array] = []
 		if not placed.is_empty():
