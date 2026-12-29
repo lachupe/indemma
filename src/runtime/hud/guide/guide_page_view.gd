@@ -6,7 +6,7 @@ signal back_pressed
 signal close_pressed
 signal dot_pressed(index: int)
 signal choice_pressed(group: int, index: int)
-signal answered(shares: Dictionary[String, bool])
+signal answered(shares: Dictionary[String, bool], examined: Dictionary[String, bool])
 
 const FULL := Vector2(1920.0, 1080.0)
 const COMPACT := Vector2(720.0, 1080.0)
@@ -101,6 +101,7 @@ var nothing_button := Button.new()
 var everything_button := Button.new()
 var chosen_button := Button.new()
 var ticks: Dictionary[String, CheckBox] = {}
+var table: ShareTable = null
 var dots := Dots.new()
 var settings: Array[GuideSetting] = []
 var previews := HBoxContainer.new()
@@ -156,9 +157,9 @@ func _init() -> void:
 	close_button.pressed.connect(func() -> void: close_pressed.emit())
 	HudStyle.window_button(back_button, "‹ Back", &"", func() -> void: back_pressed.emit())
 	HudStyle.window_button(next_button, "Next ›", &"primary", func() -> void: next_pressed.emit())
-	HudStyle.window_button(nothing_button, DataProgramDialog.NOTHING, &"", func() -> void: answered.emit(DataProgramDialog.all_of(false)))
-	HudStyle.window_button(everything_button, DataProgramDialog.EVERYTHING, &"", func() -> void: answered.emit(DataProgramDialog.all_of(true)))
-	HudStyle.window_button(chosen_button, DataProgramDialog.CHOSEN, &"", func() -> void: answered.emit(ticked()))
+	HudStyle.window_button(nothing_button, DataProgramDialog.NOTHING, &"", func() -> void: answered.emit(DataProgramDialog.all_of(false), {} as Dictionary[String, bool]))
+	HudStyle.window_button(everything_button, DataProgramDialog.EVERYTHING, &"", func() -> void: answered.emit(DataProgramDialog.all_of(true), table.examined()))
+	HudStyle.window_button(chosen_button, DataProgramDialog.CHOSEN, &"", func() -> void: answered.emit(ticked(), table.examined()))
 	var widest: float = 0.0
 	for button: Button in answer_buttons():
 		widest = maxf(widest, button.get_combined_minimum_size().x)
@@ -268,21 +269,22 @@ func _fill_words(parts: Variant) -> void:
 		old.queue_free()
 		words.remove_child(old)
 	ticks.clear()
+	table = null
 	for part: Variant in parts:
 		var pair: Array = part
-		if pair.size() > 2:
+		if pair.size() > 2 and str(pair[2]) == DataProgramDialog.FINDS_ID:
+			words.add_child(_heading(str(pair[0])))
+			table = ShareTable.new()
+			words.add_child(table)
+			ticks.merge(table.sends)
+		elif pair.size() > 2:
 			var tick := CheckBox.new()
 			tick.text = str(pair[0])
 			tick.focus_mode = Control.FOCUS_NONE
 			words.add_child(tick)
 			ticks[str(pair[2])] = tick
 		elif not str(pair[0]).is_empty():
-			var heading := Label.new()
-			heading.text = str(pair[0]).to_upper()
-			heading.add_theme_color_override("font_color", LogoScreen.ACCENT)
-			heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			heading.set_meta(&"heading", true)
-			words.add_child(heading)
+			words.add_child(_heading(str(pair[0])))
 		var said := Label.new()
 		said.text = str(pair[1])
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -290,6 +292,15 @@ func _fill_words(parts: Variant) -> void:
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		words.add_child(said)
 	words_scroll.visible = words.get_child_count() > 0
+
+
+func _heading(text: String) -> Label:
+	var heading := Label.new()
+	heading.text = text.to_upper()
+	heading.add_theme_color_override("font_color", LogoScreen.ACCENT)
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.set_meta(&"heading", true)
+	return heading
 
 
 func _fill_previews(live: bool) -> void:
@@ -452,6 +463,9 @@ func _layout_question(area: Rect2, place: Callable, k: float) -> void:
 	for said: Node in words.get_children():
 		var control: Control = said
 		var size_now: float = WORDS_HEADING if control.has_meta(&"heading") else WORDS_SIZE
+		if control is ShareTable:
+			(control as ShareTable).set_words(maxi(1, roundi(size_now * k)), LogoScreen.TEXT_COLOUR)
+			continue
 		control.add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
 		if control is Label:
 			control.custom_minimum_size.x = roundf((words_w - 16.0) * k)

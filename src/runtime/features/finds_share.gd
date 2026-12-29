@@ -3,7 +3,7 @@ extends Node
 
 # FEAT.125 stage 2: what this install shares with the project's Worker (services/requests-worker/), off as shipped.
 # The switch is the data collection program (FEAT.281): a player not in it is asked once, with DataProgramDialog (the
-# banner, after the first login once the session is quiet: FIX.721), and Settings › Profiles & Data › Data collection program… opens it again. What is shared is three choices (`shares`: what play discovers, tickets, the avatar). A #createticket goes only to the Worker
+# banner, after the first login once the session is quiet: FIX.721), and Settings › Profiles & Data › Data collection program… opens it again. What is shared is one choice per kind (`shares`, PARTS: rooms, exits, items, creatures, objects, tickets, the avatar). A #createticket goes only to the Worker
 # (FEAT.280; MapeditRequest.send is queue_request()): while tickets are shared it becomes one record in an outbox,
 # <root>/outbox/<id>.json; else the request waits in memory while the program is offered, and goes if the player
 # shares tickets. The outbox is sent over HTTPS in batches: on start, a few seconds after a new record and every ten minutes. The
@@ -12,8 +12,8 @@ extends Node
 # records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
 # network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
 # A record carries the request as saved, the character's name, the client version and the map's hash
-# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). A choice taken back deletes what waited of its kind; without what play
-# discovers the auto-examine stops, without any choice the capture (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
+# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). A choice taken back deletes what waited of its kind; a kind not
+# sent is not examined either (Collector.set_allowed()), without any choice the capture (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
 # FEAT.363, FEAT.686: a request may carry a picture of the whole screen at the moment #createticket was typed
 # (RequestPicture: HUD windows, chat and log text included). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
 # never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
@@ -47,11 +47,20 @@ const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
 
-const WORLD: String = "world"
+const ROOMS: String = "rooms"
+const EXITS: String = "exits"
+const ITEMS: String = "items"
+const MOBS: String = "mobs"
+const OBJECTS: String = "objects"
 const TICKETS: String = "tickets"
 const LOOK: String = "look"
-const PARTS: Array[String] = [WORLD, TICKETS, LOOK]
-const PART_WORDS: Dictionary[String, String] = {WORLD: "what you discover", TICKETS: "your tickets and bug reports", LOOK: "your avatar"}
+const FINDS: Array[String] = [ROOMS, EXITS, ITEMS, MOBS, OBJECTS]
+const PARTS: Array[String] = [ROOMS, EXITS, ITEMS, MOBS, OBJECTS, TICKETS, LOOK]
+const FIND_WORDS: Dictionary[String, String] = {ROOMS: "Rooms that differ from our map", EXITS: "Exits you look along",
+	ITEMS: "Items you carry or wear", MOBS: "Creatures, never players", OBJECTS: "Objects in rooms: chests, fountains…"}
+const FIND_NAMES: Dictionary[String, String] = {ROOMS: "Rooms", EXITS: "Exits", ITEMS: "Items", MOBS: "Creatures", OBJECTS: "Objects"}
+const PART_WORDS: Dictionary[String, String] = {ROOMS: "rooms", EXITS: "exits", ITEMS: "items",
+	MOBS: "creatures", OBJECTS: "objects", TICKETS: "your tickets and bug reports", LOOK: "your avatar"}
 
 signal consent_changed
 
@@ -62,7 +71,7 @@ var ctx: Contexts
 var root: String = ROOT
 var base_url: String = ServiceAddresses.url("uploads")
 var report_dialog: ConfirmationDialog
-var shares: Dictionary[String, bool] = {WORLD: false, TICKETS: false, LOOK: false}
+var shares: Dictionary[String, bool] = DataProgramDialog.all_of(false)
 var enabled: bool:
 	get:
 		return true in shares.values()
@@ -82,6 +91,7 @@ var offer_waiting: bool = false
 ## #createticket requests filed while tickets are not shared, waiting for the player's answer to the offer.
 var held: Array[Dictionary] = []
 var exchange: LookExchange = null
+var collector: Collector = null
 var looks_given: Dictionary = {}
 var dialog := DataProgramDialog.new()
 ## Whether a request carries a picture of the screen: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
@@ -118,6 +128,7 @@ func _init() -> void:
 	HeldNodes.own(self)
 	dialog.choose = set_shares
 	dialog.contact_given = set_contact
+	dialog.examine = set_examined
 	dialog.answered = settle_offer
 	picture_dialog.answered = answer_picture
 
@@ -143,6 +154,9 @@ func _ready() -> void:
 		ctx.ui.hud.menu.registry.add(&"game.run_report", SettingsWindow.PATH + "/" + SettingsWindow.DATA,
 			"Send report about this run…", ask_run_report, 25)
 		register_picture_settings(ctx.ui.hud.menu.registry)
+		if collector != null:
+			ShareSwitches.register(ctx.ui.hud.menu.registry, self)
+			CollectorPill.attach(ctx.ui.hud, self)
 	else:
 		add_child(dialog)
 		add_child(picture_dialog)
@@ -216,7 +230,33 @@ func offer_when_quiet() -> bool:
 	return true
 
 func open_program() -> void:
-	dialog.open(shares, contact)
+	dialog.open(shares, contact, examined())
+
+func examined() -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for kind: String in Collector.KINDS:
+		out[kind] = collector != null and collector.kind_on(kind)
+	return out
+
+func set_examined(wanted: Dictionary[String, bool]) -> void:
+	if collector != null:
+		collector.set_kinds(wanted)
+
+func finds_on() -> bool:
+	return FINDS.any(func(part: String) -> bool: return shares[part])
+
+func switch_part(part: String) -> void:
+	if not enabled:
+		open_program()
+		return
+	var wanted: Dictionary[String, bool] = shares.duplicate()
+	wanted[part] = not shares[part]
+	set_shares(wanted)
+
+static func part_of(store: String, key: String) -> String:
+	if store == ITEMS and ItemDatabase.is_object(key):
+		return OBJECTS
+	return store if store in FINDS else ""
 
 func set_contact(text: String) -> void:
 	contact = text
@@ -268,8 +308,9 @@ func may_go(record: Variant) -> bool:
 	if TypedRead.text(fields, "kind") == "request":
 		return shares[TICKETS]
 	var payload: Dictionary = TypedRead.dict(fields, "payload")
-	return shares[WORLD] and not (TypedRead.text(payload, "store") == "items"
-		and ThingWords.private(TypedRead.text(payload, "key"), TypedRead.dict(payload, "entry")))
+	var store: String = TypedRead.text(payload, "store")
+	var key: String = TypedRead.text(payload, "key")
+	return shares.get(part_of(store, key), false) and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
 
 func settle_offer() -> void:
 	if not asked:
@@ -434,13 +475,13 @@ func finish_entry(entry: Dictionary) -> void:
 
 ## One request into the outbox, with its picture (`picture`: RequestPicture.encode()'s answer) beside it when given.
 ## What play learned (FEAT.417, ADR 0175): each entry a store saved in its own file (`learned`) goes as one `update`
-## record, only while the player shares what play discovers; else nothing is kept for later (the store's own file keeps it). Never a
+## record, only while the player shares its kind (part_of()); else nothing is kept for later (the store's own file keeps it). Never a
 ## whole file, never a character's name.
 func listen_store(store: String, learned: Signal, base_version: Callable) -> void:
 	learned.connect(func(key: String, entry: Dictionary) -> void: queue_update(store, key, entry, str(base_version.call())))
 
 func queue_update(store: String, key: String, entry: Dictionary, base_version: String) -> bool:
-	if not shares[WORLD] or key.is_empty():
+	if key.is_empty() or not shares.get(part_of(store, key), false):
 		return false
 	var payload: Dictionary = {"store": store, "key": key, "entry": entry, "base_version": base_version}
 	var id: String = content_id(store, key, entry)

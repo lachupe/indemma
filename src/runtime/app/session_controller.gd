@@ -1037,13 +1037,13 @@ func toggle_link() -> void:
 func collecting_changed(mode: String) -> void:
 	match mode:
 		Collector.DEVELOPER:
-			console.write_notice("Collecting (Developer): exits, doors, objects, carried items and creatures with no "
-				+ "description yet will be looked at, one at a time, whenever this client drives the session and nobody is "
-				+ "fighting. A click on its mark at the top or `#collect off` stops it.")
+			console.write_notice("Collecting (Developer): %s with no " % collector.kinds_text()
+				+ "description yet will be examined, one at a time, whenever this client drives the session and nobody is "
+				+ "fighting. The eye at the top or `#collect off` stops it.")
 		Collector.CAREFUL:
-			console.write_notice("Collecting (Careful): as Developer, but it stops at the first sign of a fight and waits "
-				+ "%d s after the last before it looks again. A click on its mark at the top or `#collect off` stops it."
-				% Collector.SHUN_SECONDS)
+			console.write_notice(("Collecting: %s with no description yet will be examined, one at a time, whenever this client drives the session. It stops at "
+				+ "the first sign of a fight and waits %d s after the last. The eye at the top or `#collect off` stops it.")
+				% [collector.kinds_text(), Collector.SHUN_SECONDS])
 		_:
 			console.write_notice("Collecting stopped: %d looks sent." % collector.sent)
 

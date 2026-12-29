@@ -371,12 +371,6 @@ func thing_rows() -> Dictionary[String, Array]:
 			"sends": ["label orc quernbil"], "holds": func() -> bool: return app.combat.targets.label_waiting()},
 			{"line": "#label unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
-		"label": [{"line": "#label orc", "before": func() -> void: app.combat.targets.label_words = PackedStringArray(["qix"]), "sends": ["label orc qix"],
-			"holds": func() -> bool:
-				var asked: bool = app.combat.targets.label_pending.get("id", -1) == ORC and app.combat.targets.label_waiting()
-				app.combat.targets.label_pending = {}
-				return asked},
-			{"line": "#label unicorn", "bad": true}],
 		"rescue": [{"line": "#rescue sam", "sends": ["rescue sam"]}],
 		"pk": [{"line": "#pk on", "holds": func() -> bool: return app.session_controller.readers.pk_switch.active()},
 			{"line": "#pk status", "holds": func() -> bool: return said.size() == 1 and said[0].contains("PK mode on")},
@@ -414,7 +408,7 @@ func tool_rows() -> Dictionary[String, Array]:
 			"holds": func() -> bool: return not app.collector.active() and not capture_of().enabled and not app.session_controller.changed_rooms.allowed},
 			{"line": "#collect on", "before": func() -> void:
 				consent(true)
-				app.collector.set_mode(Collector.DISABLED, false),
+				app.collector.set_kinds({}),
 			"holds": func() -> bool: return app.collector.active() and app.session_controller.changed_rooms.allowed},
 			{"line": "#collect off", "holds": func() -> bool: return not app.collector.active()}],
 	}

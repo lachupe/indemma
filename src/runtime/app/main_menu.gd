@@ -3,7 +3,6 @@ extends RefCounted
 
 signal settings_visibility_changed(shown: bool)
 
-const COLLECTOR_MENU: String = "Examine automatically"
 
 var ports: Contexts
 var session_controller: SessionController
@@ -110,7 +109,6 @@ func build_menu() -> void:
 	entries.add(&"help.keymap", "Game", "Keymap…", windows.toggle.bind("keymap"), 21, "#window keymap")
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: ports.ui.viewport().get_tree().root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST), 90)
-	build_collector_entries(entries)
 	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected" or session_controller.connect_held(), 10)
 	entries.add(&"game.characters", "HUD", "Characters…", windows.open.bind("characters"), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", windows.open.bind("profile"), 21)
@@ -244,25 +242,6 @@ const NEW_CHARACTERS_START_IN: String = "New characters start in"
 const APPEARANCE: String = "Appearance"
 const PALETTE: String = "Palette"
 const ORNAMENTS: String = "Window ornaments"
-
-func build_collector_entries(entries: MenuRegistry) -> void:
-	var collector: Collector = ports.session.collector
-	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
-	var path: String = gameplay + "/" + COLLECTOR_MENU
-	entries.add_separator(gameplay, 63, "Examine")
-	entries.add_submenu(gameplay, COLLECTOR_MENU, 65)
-	for index: int in Collector.MODES.size():
-		var chosen: String = Collector.MODES[index]
-		var entry: MenuRegistry.Entry = entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
-			func() -> void: collector.set_mode(chosen), func() -> bool: return collector.mode == chosen, 10 + index)
-		if chosen == Collector.DEVELOPER:
-			entry.when(func() -> bool: return entries.developer, "Needs %s on." % MenuRegistry.DEVELOPER_OPTIONS)
-	entries.add_separator(path, 20)
-	for index: int in Collector.KINDS.size():
-		var kind: String = Collector.KINDS[index]
-		entries.add_check(StringName("game.collect." + kind), path, Collector.KIND_NAMES[kind],
-			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
-	CollectorPill.attach(ports.ui.hud, collector)
 
 const SPELL_EFFECTS_MENU: String = "Spell effects"
 const COMFORT: String = "Comfort"

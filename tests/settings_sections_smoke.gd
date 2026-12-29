@@ -76,7 +76,7 @@ func run() -> void:
 			was["preset"] = str(UiTheme.FORMER_NAMES[StringName(str(was["preset"]))])
 		check(again.has(key) and same(again[key], was), "the old file's %s comes back unchanged: %s, was %s" % [key, again.get(key), was])
 	check(not again.has("first_person") and not again.has("quick_actions") and not again.has("third_mouse_look"), "its old keys are dropped")
-	check(str((again["collect"] as Dictionary).get("mode", "")) == Collector.CAREFUL, "its collect: true reads as Careful (FEAT.462)")
+	check(str((again["collect"] as Dictionary).get("mode", "")) == Collector.DISABLED, "its collect: true was on as shipped, not chosen: off (ADR 0592)")
 	check(app.start_view_mode == CameraController.FIRST_PERSON, "the view it names is the one the start shows")
 
 	store.restore(Settings.USER, {})

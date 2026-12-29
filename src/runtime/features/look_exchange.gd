@@ -14,6 +14,7 @@ var clock: Callable = Time.get_ticks_msec
 var _fetch_at: int = 0
 var _quiet_until: int = 0
 var _told: Dictionary = {}
+var _given: bool = false
 
 func _ready() -> void:
 	var timer := Timer.new()
@@ -27,6 +28,9 @@ func ask_for_a_send() -> void:
 		share.send_soon()
 
 func consent(given: bool) -> void:
+	if given == _given:
+		return
+	_given = given
 	_fetch_at = 0
 	_quiet_until = 0
 	if not given:

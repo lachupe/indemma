@@ -584,21 +584,22 @@ merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, th
 ## The collector
 
 `Collector` examines what the stores have no description of, one queue rebuilt on every change: creatures
-(`examine <target>`, players never), then exits (`look <direction>`, north to down; hidden exits never), then the
-room's objects (`examine <keyword>`), then carried and worn items once the room is done.
+(`examine <target>`, players never), then the room's objects (`examine <keyword>`), then carried and worn items once
+the room is done. It never looks along an exit (ADR 0592); a `look <direction>` the player types is filed.
 
-- **Mode and switches** (FEAT.462; owned by `Collector`, saved as `collect` {mode, last, kinds}): Disabled (nothing
-  goes out), Developer (looks whenever the rules below allow), Careful (the default: from the first sign of a fight,
-  `fighting()`, it is Shunned and asks nothing until no fight has been seen for `SHUN_SECONDS` 90 s, then resumes by
-  itself). One switch each for exits, doors (an exit Room.Info names a door for or flags `door`), mobs, and items and
-  objects. Chosen in Game › Examine automatically, or `collect on|off|developer|careful|status` (on is the last mode).
-  The eye in the top strip (`CollectorPill`) tells Developer, Careful, Shunned m:ss or Disabled; a click opens its menu:
-  On (off gives Disabled, on the last mode), a line, the kinds. A test run starts Disabled.
-- **Consent** (FEAT.865, FEAT.880, ADR 0584): `FindsShare.shares` holds three choices, each off until ticked: `world` (what
-  play discovers), `tickets`, `look` (the avatar). `consent_changed` tells every reader. The collector and the room
-  comparison follow `world`: without it no look goes out, whatever the mode, and a click opens the program's page. The
-  capture, never sent, is allowed while anything is shared. A choice taken back deletes what waits of its kind
-  (`drop_unshared()`), and only shared kinds are sent (`may_go()`). `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
+- **Mode and switches** (FEAT.462, ADR 0592; owned by `Collector`, saved as `collect` {mode, last, kinds}): one switch each
+  for items, creatures (`mobs`) and objects, all off as shipped. While one is on the mode is Careful (from the first sign of
+  a fight, `fighting()`, it is Shunned and asks nothing until no fight has been seen for `SHUN_SECONDS` 90 s) or Developer
+  (goes on as soon as the fight is over); with none on it is Disabled. `collect on` brings the kinds chosen last back, or all.
+  A saved choice from before the split (no `objects` in `kinds`) reads as off: its switches were on as shipped, not chosen.
+- **Consent** (FEAT.865, FEAT.880, ADR 0584, ADR 0592): `FindsShare.shares` holds one Send switch per part (`PARTS`), each off
+  until ticked: `rooms`, `exits`, `items`, `mobs`, `objects`, `tickets`, `look` (the avatar). `part_of(store, key)` names a
+  record's part: the items store holds items by name and objects as `line:…`. `consent_changed` tells every reader. A kind not
+  sent is not examined either (`Collector.set_allowed()`); the room comparison follows `rooms`. The capture, never sent, is
+  allowed while anything is shared. A switch taken back deletes what waits of its kind (`drop_unshared()`), and only shared
+  kinds are sent (`may_go()`). Send and Examine stand in three places over the same owners: the program's page and the guide
+  (`ShareTable`), Settings › Profiles & Data (`ShareSwitches`), and the menu of the eye in the top strip (`CollectorPill`).
+  While nothing is shared, a switch or the eye opens the page. `FindsShare.TERMS` is the version of the page's words: who agreed to an older one is asked again.
 - **What a thing's description is** (`ThingWords`, FIX.2224): a player's, a corpse's, a board's or a living creature's reply is not
   kept as an object's, and of a container only the words before its contents.
 - **Looks on the server** (FEAT.872): while the avatar is shared `LookExchange` fetches the list of all given avatars when the character is
@@ -826,8 +827,8 @@ part 2), `ExaminePopup`'s own `_gear` store.
    inventory's and shop's reads, each with an `AutoCommands` line. `ActionModel`, `FollowersState`, `PlaceActions`
    and `DoorState` have no sender.
 3. A door's word in a command comes from one rule, `MapDoorWord` by the Discovery setting, under a name typed or
-   printed this session (`SessionController.door_word()`); `tests/map_doors_smoke.gd`. The collector
-   (`Collector.hidden_exits`) and `PlaceActions` `door_from` keep their own sources.
+   printed this session (`SessionController.door_word()`); `tests/map_doors_smoke.gd`. `PlaceActions`
+   `door_from` keeps its own source.
 4. GMCP `Group` is the authority on the group; text gives only timed overlays (`GroupState.settle_overlays()`).
 5. Gags, levels and marks touch the Log only; the Transcript keeps every line (`CommandEngine.fate_of_entry()`).
 6. A pass phrase is never written to the Transcript, Log or captures (`LiveCapture`, `ExamineCapture.login_noted`).

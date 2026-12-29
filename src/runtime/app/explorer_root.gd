@@ -11,8 +11,8 @@ const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
 static func take_consent(explorer: MapExplorer, live_capture: LiveCapture, share: FindsShare) -> void:
 	live_capture.set_allowed(share.enabled)
-	explorer.collector.set_allowed(share.shares[FindsShare.WORLD])
-	explorer.session_controller.changed_rooms.set_allowed(share.shares[FindsShare.WORLD])
+	explorer.collector.set_allowed(share.shares)
+	explorer.session_controller.changed_rooms.set_allowed(share.shares[FindsShare.ROOMS])
 	share.exchange.consent(share.shares[FindsShare.LOOK])
 
 static func add_features(explorer: MapExplorer) -> void:
@@ -66,7 +66,8 @@ static func add_features(explorer: MapExplorer) -> void:
 	var share := FindsShare.new()
 	live_capture.allowed = false
 	live_capture.ask_consent = share.open_program
-	explorer.collector.allowed = false
+	share.collector = explorer.collector
+	explorer.collector.set_allowed(share.shares)
 	explorer.collector.ask_consent = share.open_program
 	explorer.session_controller.changed_rooms.allowed = false
 	explorer.add_feature(live_capture)
@@ -85,7 +86,9 @@ static func add_features(explorer: MapExplorer) -> void:
 	share.add_child(exchange)
 	explorer.add_feature(share)
 	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
-	explorer.guide.answer_question = share.set_shares
+	explorer.guide.answer_question = func(shares: Dictionary[String, bool], examined: Dictionary[String, bool]) -> void:
+		share.set_shares(shares)
+		share.set_examined(examined)
 	explorer.guide.restarting = func() -> bool: return explorer.restarting
 	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new())

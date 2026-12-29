@@ -130,8 +130,8 @@ func walk_rules(registry: MenuRegistry) -> void:
 	var answered: Array = []
 	var asked := [false]
 	guide.question_answered = func() -> bool: return asked[0]
-	guide.answer_question = func(shares: Dictionary[String, bool]) -> void:
-		answered.append(shares)
+	guide.answer_question = func(shares: Dictionary[String, bool], examined: Dictionary[String, bool]) -> void:
+		answered.append([shares, examined])
 		asked[0] = true
 	var ended := [false]
 	guide.walk_ended.connect(func() -> void: ended[0] = true)
@@ -172,7 +172,10 @@ func walk_rules(registry: MenuRegistry) -> void:
 		check(button.theme_type_variation == view.nothing_button.theme_type_variation
 			and button.get_meta(HudStyle.ROLE, &"") == view.nothing_button.get_meta(HudStyle.ROLE, &""), "and the same weight and colour: %s" % button.text)
 		check(button.focus_mode == Control.FOCUS_NONE and not button.has_focus(), "no answer is focused: %s" % button.text)
-	check(view.ticked() == DataProgramDialog.all_of(false) and view.ticks.size() == 3, "the three choices start off")
+	check(view.ticked() == DataProgramDialog.all_of(false) and view.ticks.size() == FindsShare.PARTS.size(), "the choices start off")
+	check(view.table.looks.size() == Collector.KINDS.size() and view.table.looks[FindsShare.MOBS].disabled, "Examine waits for Send")
+	view.ticks[FindsShare.MOBS].button_pressed = true
+	view.table.looks[FindsShare.MOBS].button_pressed = true
 	view.ticks[FindsShare.LOOK].button_pressed = true
 	check(not view.back_button.is_visible_in_tree() and not view.next_button.is_visible_in_tree(), "no Back or Next skips the question")
 	for pressed: Key in [KEY_ENTER, KEY_KP_ENTER, KEY_RIGHT, KEY_LEFT]:
@@ -183,7 +186,9 @@ func walk_rules(registry: MenuRegistry) -> void:
 	view.chosen_button.pressed.emit()
 	var wanted: Dictionary[String, bool] = DataProgramDialog.all_of(false)
 	wanted[FindsShare.LOOK] = true
-	check(answered == [wanted] and guide.current() != question, "what is ticked goes through the program's path, and the walk goes on")
+	wanted[FindsShare.MOBS] = true
+	var examined: Dictionary[String, bool] = {"items": false, "mobs": true, "objects": false}
+	check(answered == [[wanted, examined]] and guide.current() != question, "what is ticked goes through the program's path, and the walk goes on")
 	while guide.walking():
 		guide.next()
 	check(ended[0] and guide.walked and guide.page.is_empty(), "the walk's last Next ends it, and it is kept as walked")

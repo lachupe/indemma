@@ -55,8 +55,6 @@ func run() -> void:
 	gatherer.settle_ms = 0
 	gatherer.interval_ms = 0
 	gatherer.listen(chars, db)
-	# On by default; switched off here to see that it then keeps quiet.
-	gatherer.set_mode(Collector.DISABLED)
 
 	chars.apply_set([{"id": 1, "name": "a giant rat", "type": "npc"}, {"id": 2, "name": "*Gandalf*", "type": "neutral"},
 		{"id": 3, "name": "a giant rat", "type": "npc"}, {"id": 4, "name": "a grey wolf", "type": "npc"}])

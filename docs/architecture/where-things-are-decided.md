@@ -773,6 +773,6 @@ with no row has no owner: add the row in the same branch as the code that decide
 | a resized cave room's rock faces and hung things follow its shell's floor and walls at the room's own size (`cave.field_stretch`) | runtime props | `src/runtime/ground/cave_room_field.gd:of_room` | none | settled (FIX.2007) |
 | what ground the top of a drop wears on a city or road room's side: the side's pavement where it has one, else the room's floor (`street.side_ground`) | game runtime | `src/runtime/houses/street_dressing.gd:side_ground` | none | settled (FIX.2018) |
 | which room a side is measured to where two rooms lie across it, and so its step, its upright face and whether the floors join: the one the way through it leads to (this room's exit, else a one-way coming in), else the one that stands at the side (`side.step`) | 3 layout | `bake/layout_py/map_elevation.py:across` | none | settled (FIX.2005) |
-| which kinds (discoveries, tickets, avatar) this install shares (`share.kinds`) | game runtime | `src/runtime/features/finds_share.gd:shares` | none | settled (FEAT.880) |
+| which kinds (rooms, exits, items, creatures, objects, tickets, avatar) this install sends (`share.kinds`) | game runtime | `src/runtime/features/finds_share.gd:shares` | none | settled (FEAT.880) |
 | which words of a reply to examining a thing are the thing's own, kept and sent (`item.words`) | game runtime | `src/runtime/session/thing_words.gd:of` | none | settled (FIX.2224) |
 <!-- end of the facts table -->

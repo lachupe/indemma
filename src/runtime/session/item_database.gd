@@ -67,6 +67,9 @@ static func object_key(line: String) -> String:
 	var reduced: String = MobDatabase.line_key(unfolded(line))
 	return "" if reduced.is_empty() else "line:" + reduced
 
+static func is_object(key: String) -> bool:
+	return key.begins_with("line:")
+
 ## The key of a carried or worn item, by its name.
 static func item_key(item_name: String) -> String:
 	return MobDatabase.key_of(item_name)

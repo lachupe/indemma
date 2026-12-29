@@ -200,7 +200,7 @@ func beside_the_column(hud: Hud, panel: Control, screen: Vector2i) -> void:
 	await settle()
 	var program := DataProgramDialog.new()
 	hud.add_child(program)
-	program.open(false)
+	program.open(DataProgramDialog.all_of(false))
 	await dialog_beside_the_column(hud, program, "DataProgramDialog", screen)
 	var picture := RequestPictureDialog.new()
 	hud.add_child(picture)

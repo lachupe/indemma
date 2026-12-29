@@ -5,11 +5,15 @@ const TITLE: String = "Data collection program"
 const MENU_WORDS: String = "Data collection program…"
 const INTRO: String = ("Indemma grows with what its players find. You decide what you share: tick what you like, or nothing. " +
 	"You can change it at any time under Settings, Profiles & Data, Data collection program.")
-const WORLD_WORDS: String = ("Collected while you play: what MUME writes about creatures, objects, exits and the items you carry or wear, and rooms " +
-	"that differ from our map or are missing on it.\n" +
-	"Sent: that text, the item's name and where it is worn, the room's number, the time and Indemma's version. Never your character's name.\n" +
+const FINDS_TITLE: String = "What I discover"
+const FINDS_ID: String = "finds"
+const FINDS_WORDS: String = ("Send: when you look at one, what MUME writes about it goes to the project, with the room's number, the time and Indemma's version. " +
+	"For an item also its name and where it is worn, for a room its text where our map differs, for a missing room also where its exits lead. " +
+	"Never your character's name.\n" +
 	"Example: \"A little dog is less than two feet in length…\", seen in room 643920.\n" +
-	"To find more, Indemma also examines new things by itself, but never players, and not during fights. The eye at the top right turns that off.")
+	"Examine: Indemma examines new ones by itself, as if you had typed it. Never players, and not during fights. It stays off until you tick it here, " +
+	"and Share everything does not tick it.\n" +
+	"The eye at the top right holds the same switches.")
 const TICKETS_WORDS: String = ("Sent only when you write one with #createticket: your words, the rooms, your character's name, Indemma's version and a contact, if you give one on the settings page.\n" +
 	"A bug report also carries the game's recent errors and your system, for example \"Linux, 32 GB, Radeon 780M\".\n" +
 	"A picture of your whole screen goes along only if you allow it. Your chat can be read in it.\n" +
@@ -30,7 +34,6 @@ const PRIVATE: String = ("What stays on your computer\n" +
 	"While you share anything, the dot at the top right can keep a log of your play on this computer, up to 1 GB, chat and tells included. It is never sent.\n" +
 	"A performance report goes only when you choose Send report and confirm it, whatever you ticked.")
 const CHOICES: Array[Array] = [
-	[FindsShare.WORLD, "Share what I discover", WORLD_WORDS],
 	[FindsShare.TICKETS, "Share my tickets and bug reports", TICKETS_WORDS],
 	[FindsShare.LOOK, "Share my avatar with other players", LOOK_WORDS],
 ]
@@ -47,6 +50,8 @@ const CONTACT_LIMIT: int = 80
 var choose: Callable = Callable()
 var answered: Callable = Callable()
 var contact_given: Callable = Callable()
+var examine: Callable = Callable()
+var table := ShareTable.new()
 var scroll := ScrollContainer.new()
 var ticks: Dictionary[String, CheckBox] = {}
 var contact := LineEdit.new()
@@ -65,6 +70,11 @@ func _init() -> void:
 	scroll.add_child(column)
 	add_child(scroll)
 	_say(column, INTRO)
+	column.add_child(HudStyle.rule())
+	column.add_child(HudStyle.text(FINDS_TITLE, HudStyle.BODY_SIZE, &"accent"))
+	column.add_child(table)
+	ticks.merge(table.sends)
+	_say(column, FINDS_WORDS)
 	for choice: Array in CHOICES:
 		var part: String = choice[0]
 		var tick := CheckBox.new()
@@ -97,14 +107,14 @@ func _init() -> void:
 
 static func all_of(on: bool) -> Dictionary[String, bool]:
 	var out: Dictionary[String, bool] = {}
-	for choice: Array in CHOICES:
-		var part: String = choice[0]
+	for part: String in FindsShare.PARTS:
 		out[part] = on
 	return out
 
-func open(shares: Dictionary[String, bool], known_contact: String = "") -> void:
+func open(shares: Dictionary[String, bool], known_contact: String = "", examined: Dictionary[String, bool] = {}) -> void:
 	for part: String in ticks:
 		ticks[part].button_pressed = shares.get(part, false)
+	table.show_examined(examined)
 	contact.editable = ticks[FindsShare.TICKETS].button_pressed
 	contact.text = known_contact
 	scroll.scroll_vertical = 0
@@ -135,6 +145,8 @@ func _give() -> void:
 		contact_given.call(contact.text.strip_edges() if ticks[FindsShare.TICKETS].button_pressed else "")
 	if choose.is_valid():
 		choose.call(chosen())
+	if examine.is_valid():
+		examine.call(table.examined())
 	_closed()
 
 func _closed() -> void:

@@ -21736,13 +21736,15 @@
   },
   {
    "id": "share.kinds",
-   "sees": "which kinds (discoveries, tickets, avatar) this install shares",
+   "sees": "which kinds (rooms, exits, items, creatures, objects, tickets, avatar) this install sends",
    "stage": "game runtime",
    "owner": "src/runtime/features/finds_share.gd:shares",
    "record": "",
    "readers": [
-    "src/runtime/app/explorer_root.gd:add_features",
-    "src/runtime/features/look_exchange.gd:next_job"
+    "src/runtime/app/explorer_root.gd:take_consent",
+    "src/runtime/features/look_exchange.gd:next_job",
+    "src/runtime/hud/collector_pill.gd:tick_menu",
+    "src/runtime/hud/share_switches.gd:register"
    ],
    "mirrors": [],
    "forbid": [],
