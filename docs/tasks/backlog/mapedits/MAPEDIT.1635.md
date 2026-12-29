@@ -65,3 +65,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Acceptance
 
 Capture rooms: 11507 11508 11509 11510 11511 11512 11513 11517 11518 11519 11520 11521 User approved the drawn concept on 29 December, “Ok, lets go with this concept!” See storage/topics/tharbad-29/state.md.
+
+## Acceptance
+
+- Move mansion and arch 16 m west and south per Southwest.png. Keep gate, existing routes and playable bends, fill new home sites, straighten southern wall.
