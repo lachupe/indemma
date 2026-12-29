@@ -138,7 +138,7 @@ DESC_FLOOR = re.compile(r'\b(?:(?:[a-z-]+ ){1,2}(?:floor(?:ing)?|floorboards)\b|
                         r'made of|covered (?:in|with)|strewn with|laid with|paved with)(?: [a-z-]+){1,3}|'
                         r'floorboards|flagstones|flagged floor|rushes(?! (?:past|by|through|into|down|out|along|over|across|up|towards?)\b)|'
                         r'carpets?|rugs?)\b')
-FLOOR_OF = re.compile(r'\b(?:floor|flooring) (?:(?:is|are) )?(?:(?:made|composed|formed|built) )?of (?:[a-z-]+,? ){0,3}$')
+FLOOR_OR_ROOF_OF = re.compile(r'\b(?:floor|flooring|roof|ceiling) (?:(?:is|are) )?(?:(?:made|composed|formed|built) )?of (?:[a-z-]+,? ){0,3}$')
 FLOOR_WORDS = [
     ('marble', r'marble'),
     ('tiles', r'tiles?|tiled|mosaic'),
@@ -415,14 +415,14 @@ def names_a_floor(context):
     return bool(FLOORISH_RX.search(context)) and not re.search(r'\bwalls?\b', context)
 
 
-def of_the_floor(room, quote):
+def of_the_floor_or_roof(room, quote):
     said = ' '.join(quote.lower().split()).strip(' .')
     words = ' '.join(room.get('desc', '').lower().split())
     at = words.find(said) if said else -1
     if at < 0 or re.search(r'\bwalls?\b', said):
         return False
     lead = words[:at].split('. ')[-1]
-    return bool(FLOOR_OF.search(lead)) and not re.search(r'\bwalls?\b|\bceiling\b', lead)
+    return bool(FLOOR_OR_ROOF_OF.search(lead)) and not re.search(r'\bwalls?\b', lead)
 
 
 def walls_named(room):
@@ -447,7 +447,7 @@ def walls_of(room, reading, count):
     for value, basis, quote in rows(reading, 'built', 'material'):
         context = quote.lower()
         text = house_quoted(text_of(value), context)
-        if names_a_floor(context) or of_the_floor(room, context):
+        if names_a_floor(context) or of_the_floor_or_roof(room, context):
             count['walls: a material of the floor (taken for the floor)'] += 1
             continue
         if NOT_WALLS_RX.search(context) and not re.search(r'\bwalls?\b', context):

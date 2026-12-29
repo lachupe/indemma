@@ -90,6 +90,12 @@ class WordsOverAReading(unittest.TestCase):
         self.assertEqual(self.walls('The walls and floor are made of thick, hardened rock.',
                                     'hardened rock', 'thick, hardened rock'), 'rough_stone')
 
+    def test_what_the_words_build_the_roof_of_is_no_wall(self):
+        self.assertIsNone(self.walls('The air is humid. The roof is made of many small bricks, arched.',
+                                     'brick', 'many small bricks'))
+        self.assertEqual(self.walls('The walls and roof are made of many small bricks.',
+                                    'brick', 'many small bricks'), 'brick')
+
 
 class FlowIsNoRushes(unittest.TestCase):
     def floor(self, desc):

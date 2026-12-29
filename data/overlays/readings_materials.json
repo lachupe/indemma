@@ -51241,18 +51241,18 @@
   },
   "mume:15138265": {
    "materials": {
-    "evidence": "reading (Y.21): walls brick (stated) brick: \"many small bricks\"; floor flagstones (building) as Dank Basement, 1 step away, ground flagstones: \"stone walls\"; neglected (stated) \"walls are covered with\"; roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Dank Basement, 1 step away, stone: \"The stone walls of\"; floor flagstones (building) as Dank Basement, 1 step away, ground flagstones: \"stone walls\"; neglected (stated) \"walls are covered with\"; roof stone (implied, its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
      "floor": "building",
      "roof": "implied",
      "state": "stated",
-     "walls": "stated"
+     "walls": "building"
     },
     "roof": "stone",
     "state": "neglected",
-    "walls": "brick"
+    "walls": "dressed_stone"
    }
   },
   "mume:15142102": {
@@ -52945,7 +52945,7 @@
   },
   "mume:15339141": {
    "materials": {
-    "evidence": "reading (Y.21): walls brick (building) as Arched Gallery, 2 steps away, brick: \"many small bricks\"; floor earth (stated) ground mud: \"soft and muddy\"; neglected (stated) \"thin layer of slime\"",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Dank Basement, 3 steps away, stone: \"The stone walls of\"; floor earth (stated) ground mud: \"soft and muddy\"; neglected (stated) \"thin layer of slime\"",
     "family": "worked",
     "floor": "earth",
     "how": {
@@ -52954,7 +52954,7 @@
      "walls": "building"
     },
     "state": "neglected",
-    "walls": "brick"
+    "walls": "dressed_stone"
    }
   },
   "mume:1534118": {
@@ -58216,15 +58216,11 @@
   },
   "mume:15933155": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (stated) obsidian: \"hard, smooth obsidian\"; abandoned (stated) \"more quickly abandoned\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): abandoned (stated) \"more quickly abandoned\"",
     "how": {
-     "state": "stated",
-     "walls": "stated"
+     "state": "stated"
     },
-    "state": "abandoned",
-    "tone": "dark",
-    "walls": "hewn_rock"
+    "state": "abandoned"
    }
   },
   "mume:15933956": {
@@ -74266,7 +74262,7 @@
   },
   "mume:2880187": {
    "materials": {
-    "evidence": "reading (Y.21): walls brick (building) as Arched Gallery, 1 step away, brick: \"many small bricks\"; floor flagstones (building) as Dank Basement, 2 steps away, ground flagstones: \"stone walls\"; neglected (implied) \"rusty grating is set\"; roof stone (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Dank Basement, 2 steps away, stone: \"The stone walls of\"; floor flagstones (building) as Dank Basement, 2 steps away, ground flagstones: \"stone walls\"; neglected (implied) \"rusty grating is set\"; roof stone (building, the rooms of its building)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
@@ -74277,7 +74273,7 @@
     },
     "roof": "stone",
     "state": "neglected",
-    "walls": "brick"
+    "walls": "dressed_stone"
    }
   },
   "mume:2880284": {
