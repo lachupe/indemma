@@ -61,3 +61,7 @@ Pending verification.
 ## Engine comparison, 29 December
 
 The room_fingerprint.gd comparison with the same textures loaded on both sides shows 12 changed rooms, all in Fornost. 3918 north and south x offsets are both 0 m, formerly +4 and -4. The Library 3917, Council 3884 and Traveller's Shop 3925 match exactly. No changed room outside the city in the shared sample. One uninstalled house design warning common to both runs, distinct from those frontages. See storage/fornost-city29/alley-final.log and verified.log. Inspect the 119803 north approach after the package bake.
+
+## Merged library entrance correction
+
+Integration 6f56313aa2 exposed landmark clearance failures. f2a490d152 centres the Guild Street portico on the library entrance and restores actual full-size column spacing, Arcade material stacks and Palace scaffold offsets after rectangular room scaling. Both landmark tests pass. Supersedes unsubmitted 850f47ea77.
