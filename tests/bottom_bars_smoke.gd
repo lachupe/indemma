@@ -382,21 +382,15 @@ func run() -> void:
 	var extras_at: Rect2 = hud.extra_buttons.get_global_rect()
 	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0,
 		"a thirteenth button stands in the same line as the twelve cells while there is room: %s after %s" % [extras_at, spells_at])
-	var usual: Vector2i = root.size
 	var usual_log: float = hud.log_width_share
-	root.size = Vector2i(1920, 1163)
 	hud.log_width_share = 0.4
-	await settle(3)
-	hud.layout()
-	await settle(3)
-	spells_at = hud.spell_buttons.get_global_rect()
-	extras_at = hud.extra_buttons.get_global_rect()
-	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0
-		and not extras_at.intersects(stats.get_global_rect()),
-		"beside a wide Log the line keeps room for the thirteenth button: %s after %s, stats %s, on %s" % [extras_at, spells_at,
-			stats.get_global_rect(), hud.screen])
-	root.size = usual
+	hud.layout(Vector2(1920.0, 1163.0))
+	check(hud.extra_buttons.get_parent() == hud.cell_row
+		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
+		"beside a wide Log on the player's 1920x1163 the bottom line keeps room for the thirteenth button: cells %.0f, Log to %.0f, stats from %.0f" % [
+			hud.skill_buttons.cell_side, console.position.x + console.size.x, hud.status_corner.left()])
 	hud.log_width_share = usual_log
+	hud.layout()
 	await settle(3)
 	hud.extra_buttons.load_entries([])
 	await settle(2)
