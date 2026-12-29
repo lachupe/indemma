@@ -11838,6 +11838,18 @@
 			"item": 11,
 			"what": "a rack of hard round dwarven loaves with a peel (82 Frar's Bread Forge: \"bread that looks like stone\")"
 		},
+		"felak_jewel_tree": {
+			"path": "res://assets/props/felak-jewel-tree/Felak_Tree.glb",
+			"width": 3.6587,
+			"depth": 3.6926,
+			"height": 4.6867,
+			"centre": false,
+			"lod": [
+				"res://assets/props/felak-jewel-tree/Felak_Tree_LOD1.glb",
+				"res://assets/props/felak-jewel-tree/Felak_Tree_LOD2.glb"
+			],
+			"what": "Carved dwarven stone tree with hanging sapphire, opal and diamond fruit on a stepped plinth"
+		},
 		"bmh_stone_jewel_tree": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Stone_Jewel_Tree.glb",
 			"width": 0.6978,
