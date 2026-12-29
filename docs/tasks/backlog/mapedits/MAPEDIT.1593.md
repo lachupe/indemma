@@ -10,13 +10,13 @@ verification: {"visual": "Show the Greyflood below the wooden docks, keep both p
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-stage: "handed-over"
-branch: "mapedit/tharbad-mud-29"
-worktree: "mume3d-tharbad-docks-29"
-stage_note: "Both reviews cleared package bake and hold visual acceptance only. See <storage>/topics/tharbad-29/docks-review2.md. 184 tests passed. Inspect water W/S of 119659, mouths, gate headroom, upper streets and 11556 from 11596."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-docks-29", "branch": "mapedit/tharbad-mud-29", "started": "2026-12-29T03:21:55Z"}
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 review: {"reviewer": "seconddock-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "5fe6a9abacc2", "verdict": "hold", "check": ["test_frame_land.py", "test_hand_exits_meet.py", "test_edges_records.py"], "remaining": "HOLD visual acceptance only. Ready for coordinator package bake. Inspect water W/S from 119659 and headroom beneath gate, street and shop.", "source": "<storage>/topics/tharbad-29/docks-review2.md", "holders": ["seconddock-codex"], "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "handed-over"
+branch: "mapedit/tharbad-inn-29"
+worktree: "mume3d-tharbad-docks-29"
+stage_note: "Replacement handover includes previous d1402365e5 and newer main covered-bridge rule. No further changes to lane, crossing or docks. Visual acceptance remains open pending package bake and approaches per <storage>/topics/tharbad-29/postbake.md."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-docks-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:06:40Z"}
 ---
 
 # MAPEDIT.1593 — Tharbad — Greyflood water around the wooden docks
