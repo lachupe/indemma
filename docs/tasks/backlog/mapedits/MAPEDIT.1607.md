@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 2026-12-29: the stone courses of 1604 do not reach 5615, whose shaft is a natural hole. Cause: the wall of every natural hole began 40 percent of the way into the dark (WayMouth.LIP_DEPTH), so it was black just below the lip. Set to 0.08 on mapedit/1607-natural-shaft-1229; pictures ordered, not yet judged.
+
+## Note 2026-12-29
+
+2026-12-29, second look: with the lighter wall (d00538096a) the hole at 5615 still read as a smooth brown lid from the eyes, inside a square brown rim round a round cut. Now every winding stair down in a natural room (not where the cave shell is cut) has the built round opening of 5118: mapedit/1607-built-opening-1229 @ 7bb70f4b01, which contains d00538096a. Gate and pictures ordered.
