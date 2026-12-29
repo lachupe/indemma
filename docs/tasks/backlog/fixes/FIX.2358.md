@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "each cause of a switch shows one notice with its reason, and one click restores the mode"}
 topic_plan: "self"
 fast_check: "a smoke over each cause of a switch"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2358-discovery-notice-1229"
+worktree: "mume3d-bf-2358"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2358", "branch": "fix/2358-discovery-notice-1229", "started": "2026-12-29T22:59:07Z"}
 ---
 
 # FIX.2358 — Discovery mode switches on or off without a clear notice, its reason or a way back
