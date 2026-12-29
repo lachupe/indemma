@@ -251,8 +251,11 @@ def ruling(rules, kit, look, materials, people, said):
     name = str(said.get("name", "")).lower()
     words = name + " " + str(said.get("description", "")).lower().replace("\n", " ")
     held = {"from": kit, "look": look, "people": people, "area": str(said.get("area", "")), "walls": str(materials.get("walls", "")), "state": str(materials.get("state", ""))}
+    how = materials.get("how")
+    borrowed = isinstance(how, dict) and how.get("walls") == "building"
     for rule in rules:
-        if any(value not in rule[key] for key, value in held.items() if key in rule):
+        skipped = {"walls"} if borrowed and "words" in rule else set()
+        if any(value not in rule[key] for key, value in held.items() if key in rule and key not in skipped):
             continue
         if "name" in rule and not re.search(rule["name"], name) or "words" in rule and not re.search(rule["words"], words):
             continue
@@ -274,9 +277,10 @@ def renewed(family, kit, look, materials, people, said=None):
         return str(held["natural"][kit]), look, ""
     choices = held["kits"].get(kit)
     looks = held["looks"].get(look) if worked else None
-    if not choices and (kit or not looks):
-        return kit, "" if looks else look, ""
     state = str(stated.get("state", ""))
+    if not choices and (kit or not looks):
+        finish = ruling(held["rules"], kit, look, stated, people, said or {}) if kit and state != "ruined" else ""
+        return finish or kit, "" if looks else look, ""
     ruled = "" if state == "ruined" else ruling(held["rules"], kit, look, stated, people, said or {})
     if choices:
         keys = [state if state == "ruined" else "", str(stated.get("walls", "")), look, "aged" if state in held["aged"] else ""]

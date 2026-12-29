@@ -834,9 +834,6 @@
 			"local": {"at": [29.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Leatherworkers 6 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -38.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
-		"mm:60233": {
-			"wall_kit": "finish_black_rock"
-		},
 		"mm:60234": {
 			"elevation": -9.2,
 			"local": {"at": [351.0, -196.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: a fall (MMapper 60234): the deep pit south of the rivers' confluence: the cell south of it (\"a torrent that hurled down into the deep pit to the south\")", "origin": "hand", "space": "space:dunland"}
@@ -900,9 +897,6 @@
 		"mm:60831": {
 			"elevation": 0.0,
 			"local": {"at": [347.0, -190.0, -13.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: a fall (MMapper 60831): the fall off the end of the trail (it lands on the floor): out of the way", "origin": "hand", "space": "space:dunland"}
-		},
-		"mm:60832": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mm:60835": {
 			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
@@ -3216,9 +3210,6 @@
 			"position": {"at": [39.0, -51.75, 0.0], "evidence": "MAPEDIT.194 (\"the upper room needs to move a bit to the south and squeeze in with its souther room. They both take place U S of current room and sit on the monolite block below them, the one with the entrance in it\"; \"The exit up has to be shifted west or east of the cave to the south. Cave may become just a drawing on the southern wall\"): Above a Mine Entrance 744 the north half of the cell south of Blue Mountains 543, a storey up, on the rock over the mine's entrance (the user, 2026-10-31). Round 2 (the user, on 543's wide view: \"Not sure why there is still this arrow drawn. The room to the north shouldn't be much higher than this room.\"): on storey 0 now (the terrain bake stands them on the land, HS.105/106), so 745 south to Grove of Rowans 554 and 744 down to 543 are plain steps, no exit line. Undo: drop this line (spec hand-20261031-west-lhun) (the user, 2026-10-31 (mapedit batch, west Lhun valley)) (tools/place_by_hand.py, hand-20261031-west-lhun)", "origin": "hand", "was": [36.0, -51.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.194 (\"the upper room needs to move a bit to the south and squeeze in with its souther room. They both take place U S of current room and sit on the monolite block below them, the one with the entrance in it\"; \"The exit up has to be shifted west or east of the cave to the south. Cave may become just a drawing on the southern wall\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-west-lhun)", "origin": "hand"}
 		},
-		"mume:12142316": {
-			"wall_kit": "finish_black_rock"
-		},
 		"mume:12145577": {
 			"position": {"at": [381.25, -74.0, 0.0], "evidence": "MAPEDIT.153: A Bend in the North Fork of the Bruinen 6760 widened half a cell east so its way east still meets 6763 moved half a cell east (the river would otherwise break there). Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [381.0, -74.0, 0.0]},
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.153; the size its position's evidence gives (tools/place_by_hand.py, mapedit150-158)", "origin": "hand"}
@@ -4052,9 +4043,6 @@
 			"materials": {"evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"sturdy stone guard house\"; floor planks (building) as Hidden Cache, 2 steps away, ground planks: \"sturdy planks\"; FEAT.753: sturdy stone guard house; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "family": "worked", "floor": "planks", "how": {"floor": "building", "roof": "implied"}, "roof": "hide"},
 			"suppress": ["archway"],
 			"wall_kit": "orc_stone"
-		},
-		"mume:12925987": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:12938685": {
 			"position": {"at": [202.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [180.0, -124.0, 0.0]},
@@ -5543,9 +5531,6 @@
 			"wall_kit": "fornost_house",
 			"local": {"at": [219.75, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17890) one storey over the library's entrance. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
-		},
-		"mume:14536636": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:14538808": {
 			"ceiling_rise": 2.0,
@@ -7172,9 +7157,6 @@
 		"mume:16031273": {
 			"local": {"at": [381.875, -145.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"a natural burrow\". today x 381.5 y -145.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [382.0, -145.0, 0.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
-		},
-		"mume:16035042": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:1604896": {
 			"local": {"at": [33.0, -57.0, 0.0], "evidence": "Homely Kitchen 582 stands beside Shepherdess' Home 581: 581's exit west leads to 582 and 582's exit east back, both open ways inside one small cabin (\"a lone cabin\"). From its map cell (30,-56), four cells west and one north, to (33,-57). Undo: drop this line (FEAT.848, spec feat848-shepherdess-cabin) walls timber (implied) the same cabin as 581, the room west of it, one building under one roof, whose outer model is built of logs (home_log_wall); culture elven (implied) the shepherdess' home, as 581; floor planks (implied) a timber cabin; roof timber (implied) its walls. Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin) (the user, 2026-12-28 (FEAT.848: \"Small elven places, for example.\"; what each room is built of is the House kit worker's reading of its words)) (tools/place_by_hand.py, feat848-shepherdess-cabin)", "origin": "hand", "space": "space:shepherdess-home", "was": [30.0, -56.0, 0.0]},
@@ -11886,9 +11868,6 @@
 		"mume:5949803": {
 			"local": {"at": [313.0, -247.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Trail through an Ancient Monument re-seated half a cell south (full size), between the moved quarter and 14429: its east side meets Trail before the Gates, its west Remnants of Paving (14427), north the Grocer's Tent (14432), south the Stables (14420) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -247.0, 0.0]}
 		},
-		"mume:5953123": {
-			"wall_kit": "finish_black_rock"
-		},
 		"mume:5962819": {
 			"position": {"at": [452.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Atop a Peak (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [452.0, -57.0, 0.0]}
 		},
@@ -11916,9 +11895,6 @@
 		},
 		"mume:5985958": {
 			"wall_kit": "havens_wall"
-		},
-		"mume:5988992": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:5992956": {
 			"hand": [
@@ -13404,7 +13380,7 @@
 			"position": {"at": [429.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7649 Foothills one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
 		},
 		"mume:7597057": {
-			"wall_kit": "bree_stone_blind"
+			"wall_kit": "finish_black_rock"
 		},
 		"mume:7600984": {
 			"house_model": "res://src/runtime/houses/sentry_box.tscn",
@@ -13688,9 +13664,6 @@
 		"mume:7873837": {
 			"position": {"at": [202.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [180.0, -119.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
-		},
-		"mume:7881001": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:7883942": {
 			"local": {"at": [389.0, -32.0, -2.0], "evidence": "7988 Under the Graceful Bridge: 391.5, -32.5, 1x1 -> 388.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The water under the bridge. \"A graceful and thin bridge spans the river here\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -32.0, -2.0]},
@@ -14594,9 +14567,6 @@
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
-		},
-		"mume:8784075": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:8796098": {
 			"local": {"at": [379.0, -126.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1263 (the user, 2026-11-28, at Dark, Cramped Cavern 119261: \"this room should be 1w, then the exit down may be a slope or stair going D E\"): one cell west, from (380,-126) to (379,-126), against Low Roofed Tunnel 118903 (its hidden door west); Low-ceilinged Tunnel 119256 stays below at (380,-126), so the way down is no longer stacked and is drawn as one narrow stair in the lower room climbing west to this room (ADR 0098): going down, it leads east. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -126.0, -3.0]}

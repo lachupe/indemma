@@ -117,6 +117,24 @@ class RetiredKits(unittest.TestCase):
         self.assertNotEqual("cut_rock", drawn("Dark rock walls surround you.", walls="dressed_stone"))
         self.assertEqual("old_stone_ruined", drawn("Dark rock walls surround you.", state="ruined"))
 
+    def test_walls_the_words_call_polished_are_drawn_smooth(self):
+        def drawn(words, walls="hewn_rock", kit="cut_rock", state=""):
+            return wall_kits.renewed("natural", kit, "", {"walls": walls, "state": state}, "elven", {"description": words})[0]
+
+        for words in ("The north wall is polished smooth.", "Polished smooth the walls are."):
+            self.assertEqual("finish_smooth_rock", drawn(words), words)
+        self.assertEqual("cut_rock", drawn("Polished handrails follow the stair."))
+        self.assertEqual("cut_rock", drawn("The walls are polished.", walls="dressed_stone"))
+        self.assertEqual("cut_rock", drawn("The walls are polished.", state="ruined"))
+
+    def test_the_rooms_own_black_walls_beat_a_borrowed_stone(self):
+        def drawn(how):
+            materials = {"walls": "marble", "how": {"walls": how}}
+            return wall_kits.renewed("worked", "mannish", "", materials, "mannish", {"description": "The black walls glisten."})[0]
+
+        self.assertEqual("finish_black_rock", drawn("building"))
+        self.assertNotEqual("finish_black_rock", drawn("stated"))
+
     def test_tharbad_town_stone_leaves_the_rock_of_unbuilt_faces(self):
         said = {"area": "Tharbad"}
         self.assertEqual("tharbad_town", wall_kits.renewed("worked", "numenorean", "", {}, "numenorean", said)[0])
@@ -205,12 +223,14 @@ class RetiredKits(unittest.TestCase):
             unaged = {rid: renewal(world, rid, worn["from"], wear.family_of(world, rid, world.resolve(rid)), worn["kit"], worn["look"], worn["culture"])[0]
                       for rid, (worn, _kit) in real.items()}
         houses = {}
-        for rid, (worn, _kit) in real.items():
+        for rid, (worn, drawn) in real.items():
             house = world.layout.house(rid)
-            state = (world.resolve(rid).get("materials") or {}).get("state", "")
+            state = str((world.resolve(rid).get("materials") or {}).get("state", ""))
             if house and state != "ruined" and not worn["hand"]:
-                houses.setdefault((min(house), worn["kit"], worn["look"]), {})[rid] = unaged[rid]
-        self.assertEqual({}, {key: found for key, found in houses.items() if len(set(found.values())) > 1})
+                houses.setdefault((min(house), worn["kit"], worn["look"]), {})[rid] = (unaged[rid], drawn[0], state)
+        self.assertEqual({}, {key: found for key, found in houses.items() if len({kit for kit, _drawn, _state in found.values()}) > 1})
+        self.assertEqual({}, {rid: (kit, drawn, state) for found in houses.values() for rid, (kit, drawn, state) in found.items()
+                              if drawn not in (kit, wall_kits.state_form(kit, "worn"))})
 
 
 if __name__ == "__main__":

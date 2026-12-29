@@ -453,9 +453,9 @@
 			"room": "map:102076",
 			"frame": "",
 			"fields": {
-				"wall_kit": "bree_stone_blind"
+				"wall_kit": "finish_black_rock"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A room keeps the wall it has today; our choice. Undo: drop this line (spec small-places-walls-b2-1228)."
+			"evidence": "102076 Library: \"four walls made of black slate\"; the room's own words over the underground chambers' shared stone, in the black rock finish (our choice). Undo: drop this line (spec small-places-walls-b2-1228)."
 		}
 	]
 }
