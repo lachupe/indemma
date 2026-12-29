@@ -11,6 +11,8 @@ verification: {"scenario": "Windows opened on top of each other now step aside s
 topic_plan: "self"
 fast_check: "window_place_popup_smoke"
 deep_check: "none"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["window_place_popup_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2322 — Inventory, Skills and Trophies stack directly on top of one another
@@ -51,3 +53,14 @@ Blockers / unverified: <explicit, or none>
 ## Live test 2026-12-29
 
 Found in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153). InventoryWindow (WindowPlace.set_fill), SkillsWindow (fit(&"list")) and TrophiesWindow (fit(&"list")) all center on hud.dialog_region/window_area via WindowPlace.place_default() (window_place.gd:279-300) with no cascade offset when multiple windows are open.
+
+## Independent review 2026-12-29 · 03246b54fe92 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 03246b54fe92
+- verdict: land
+- check: window_place_popup_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-all.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
