@@ -4995,7 +4995,8 @@
 		},
 		"mume:14120098": {
 			"local": {"at": [390.75, -30.0, -1.0], "evidence": "104131 Bridge Overlook: the Bridge Overlook the west half of its cell under the Balcony of the Sunset 104123 (north), the Balcony over the River 18141 east of it in the other half; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [393.0, -30.0, -1.0]},
-			"size": {"cells": [0.5, 1.0], "evidence": "104131 Bridge Overlook; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 1.0], "evidence": "104131 Bridge Overlook; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"west": "rivendell_wall"}
 		},
 		"mume:14121913": {
 			"local": {"at": [354.5, -41.25, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): as the spaces are laid out as one, the warrens' own split ways are closed with it: Cave 6900 over the Caved-in Tunnel 6832 (its hole), A Stone Stair 6860 over At a Nexus 6831 and A Deserted Cave 6861 over Chamber of the Trolls 17928 (its way up). Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [354.0, -41.0, 1.0]},
@@ -23657,12 +23658,15 @@
 			"rooms": ["mume:4695532"]
 		},
 		"space:the-chamber-of-secrets": {
-			"evidence": "The Chamber of Secrets (119764), a hewn room off the Bridge Overlook balcony in Rivendell, which the cave rule drew in place with a rock hill over it: a big pale blob beside the balcony (the bridge survey, 2026-09-30). The rule itself flagged it as opening into a building. The user: turn it down (2026-09-30); the room stays in the Rivendell patch.",
-			"family": "cave",
-			"members": ["mm:119764"],
+			"display": "instance",
+			"evidence": "MAPEDIT.1599. The chamber's only exit returns east to Bridge Overlook. Give it a private doorway like Alderik's Chamber, facing out onto the balcony. Keep the rough hewn stone inside and the rock hill rejected by the user on 2026-09-30 off the balcony. Undo: drop this line and restore the cave rejection and census row. (House kit Rivendell, MAPEDIT.1599, 2026-12-29) (tools/place_by_hand.py, rivendell-overlook)",
+			"family": "legend",
+			"front": "mume:14120098 west",
+			"name": "The Chamber of Secrets",
 			"number": 1335,
 			"origin": "hand",
-			"state": "rejected"
+			"portals": {"mume:14120098 west": {"facing": 90.0, "look": "door"}},
+			"rooms": ["mm:119764"]
 		},
 		"space:the-circular-temple": {
 			"evidence": "FIX.64 (the user, 2026-10-04): The Circular Temple east of the Small, Well-tended Gardens (3893), a temple building (\"This circular temple contain statues\") with the glade and the base of a tower beside it, one storey: drawn as a house, not a door (the user, 2026-10-03) (tools/place_by_hand.py, fornost)",
