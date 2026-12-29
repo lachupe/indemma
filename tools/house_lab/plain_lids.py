@@ -20,6 +20,7 @@ from tools.house_lab.small_form import small_form  # noqa: E402
 
 OUT = "data/house_kit/plain_lids.json"
 FIRST = ("5615", "5087")
+ALONE = ("3773", "3777", "11598", "95151")
 CODEX = ("bree", "fornost", "tharbad", "rivendell", "moria")
 NOT_OURS = ("elven", "silvan")
 CLOTH = re.compile(r"\b(tents?|canvas)\b", re.I)
@@ -177,6 +178,8 @@ def chosen(world: World, rooms: list[str]) -> tuple[list[str], list[str], list[s
     if len({world.frame[room] for room in rooms}) != 1:
         return "two frames"
     frame = world.frame[rooms[0]]
+    if rooms[0] in ALONE:
+        return rooms, [], []
     if any(name in frame for name in CODEX):
         return "city of another session"
     if any(room in world.own for room in rooms):
@@ -376,7 +379,7 @@ def plan_for(world: World, lidded: list[str], bare: list[str], tops: list[str]) 
 def build(world: World) -> tuple[dict, dict[str, int]]:
     roofs, left = {}, {}
     for rooms in groups(world):
-        if len(rooms) < 2:
+        if len(rooms) < 2 and rooms[0] not in ALONE:
             continue
         held = chosen(world, rooms)
         if isinstance(held, str):

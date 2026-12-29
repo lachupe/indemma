@@ -37,11 +37,11 @@ class Stored(unittest.TestCase):
         self.assertLessEqual({"5616", "5617", "103155", "119746"}, {room for room, key in self.of.items() if key == self.of["5616"]})
         self.assertLessEqual({"5087", "5088", "103448"}, {room for room, key in self.of.items() if key == self.of["5087"]})
 
-    def test_every_room_is_under_one_lid_of_two_rooms_or_more(self):
+    def test_every_lid_covers_two_rooms_or_more_or_a_room_asked_for_alone(self):
         self.assertEqual(self.of, {room: key for key, plan in self.roofs.items() for room in plan["at"]})
         self.assertEqual(sum(len(plan["at"]) for plan in self.roofs.values()), len(self.of))
         for key, plan in self.roofs.items():
-            self.assertGreaterEqual(len(plan["at"]), 2, key)
+            self.assertEqual(len(plan["at"]) < 2, key in plain_lids.ALONE, key)
             self.assertIn(plan["block"], plan["at"])
             self.assertFalse(set(plan["at"]) & set(plan["bare"]), key)
 
