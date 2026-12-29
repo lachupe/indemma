@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0520dca270718a5bfe88d1e35667b44a"
 requested_at: "2026-12-29T00:16:50Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "From 7487 the house at Rivendell stands on land, with no air under it."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1618 — the building also is hanging in the air. the river and the bottom are far below
