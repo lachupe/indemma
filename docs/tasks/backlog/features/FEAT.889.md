@@ -62,3 +62,7 @@ Look trial round 2, 29 December 2026. Branch feat/moria-durins-gate-1229 @ ad1ef
 ## Note 2026-12-29
 
 Stone review by 01a2ba4d, 29 December 2026: no blocker in 2e771005b5; flight lengths, bearing at the landing, cheeks, rib stations, statue bases and the 8 m throat match the plan. Since then the stair stones went from 2.0 to 6.0 long (ad1ef8408d): show them that before the map.
+
+## Note 2026-12-29
+
+The user on look round 2, 29 December 2026: "I am not sure about the colors selected for the floor tiles, does not look very dwarven to me. Check with the design, check with the architecture concept." "The dwarven gates for sure had NOT window above them." "Also this square tile set used everywhere is NOT correct. Moria walls are hewn, polished and porcessed stone - align as well". The Codex Moria session is the architect and reviews idea and implementation. ADR 0589, 0590. Proposal for round 3: <storage>/durins-gate-1229/IDEA-3.md, waits for the architect.
