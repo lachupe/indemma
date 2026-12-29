@@ -276,7 +276,7 @@ func run() -> void:
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
 	var sources: Dictionary = hud.effects.flags.current()
-	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
+	check(hud.effects.visible and "Hungry" in troubles and hud.effects.flags.live("hungry") == [1, "group (GMCP)"], "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
