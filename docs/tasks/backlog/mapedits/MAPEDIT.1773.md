@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "b3ca7d9c7cf7f85a971c54ffa5ab19b9"
 requested_at: "2026-12-29T19:59:49Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "Open the inn window, press Quit now, cancel"}
 topic_plan: "self"
 fast_check: "log_off_smoke"
 deep_check: "log_off_smoke"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/npcs-stay-1769-1229"
+worktree: "mume3d-hs-size"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-size", "branch": "fix/npcs-stay-1769-1229", "started": "2026-12-29T22:16:52Z"}
 ---
 
 # MAPEDIT.1773 — The inn dialog is missing the QUIT NOW option
