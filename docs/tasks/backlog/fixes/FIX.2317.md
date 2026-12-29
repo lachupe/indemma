@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"scenario": "Fountain Square 8006 shows water and a soft glow from a central clear crystal."}
 topic_plan: "self"
 fast_check: "tests/test_fountain_water.py"
 deep_check: "Check the fountain in the square and from the courtyard."
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "in-progress"
+branch: "fix/rv-ulmo-29"
+worktree: "mume3d-rv-ulmo-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rv-ulmo-29", "branch": "fix/rv-ulmo-29", "started": "2026-12-29T12:49:02Z"}
 ---
 
 # FIX.2317 — Restore the water and soft crystal glow to Ulmo's fountain in Rivendell
