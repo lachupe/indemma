@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1606.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- 5137 reads as a long tunnel between 5104 and 5138; every exit still connects.
