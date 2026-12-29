@@ -14,6 +14,8 @@ verification: {"visual": "The character sheet shows which of the seven ages you 
 topic_plan: "self"
 fast_check: "character_sheet_smoke"
 deep_check: "none"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["character_sheet_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1647.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1647 — age may get an uplift, take help files, race and show which AGE the char is in and how far in it. In
@@ -138,3 +140,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Validation
 
 `character_sheet_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.
+
+## Independent review 2026-12-29 · 130edb333136 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 130edb333136
+- verdict: land
+- check: character_sheet_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-1647.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
