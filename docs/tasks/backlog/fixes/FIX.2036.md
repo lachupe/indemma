@@ -16,7 +16,7 @@ branch: "fix/2036-seat-rework-1229"
 worktree: "mume3d-h2036"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229", "started": "2026-12-29T03:10:53Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "b55415eec7be", "verdict": "hold", "check": ["model_seat_smoke", "test_way_sides_carried.py", "test_model_seat.py"], "remaining": "104711 e and 117032 w: the other way's 3.5 high gate stands before the building's own door (user's ruling); a picture of 121458 n with the whole leaf; the sheet", "source": "storage/tmp/hardening/review-2036.md", "holders": ["indemma-reviewer (fresh agent)"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "independent reviewer, second round", "day": "2026-12-29", "sha": "71a1f36601b6", "verdict": "hold", "remaining": "gates in rooms drawn at a smaller scale come out too low (units); no test holds course_top()", "source": "<storage>/tmp/hardening/review-2036b.md", "holders": ["indemma-reviewer (fresh agent)", "independent reviewer, second round"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -126,3 +126,14 @@ The user, 2026-12-29, asked about the tall timber gate standing free before the 
 ## Note 2026-12-29
 
 The user, 2026-12-29, asked whether "as tall as the fence" holds for all gates in a fence, wall or hedge (148 more stand at 1.4, lower than their course) or only the 11 tall ones: "1 All of them". So every gate in a course is as tall as the course beside it; the cap of 1.4 goes where the course is measured, and no timber gate keeps its tall leaves in stone.
+
+## Independent review 2026-12-29 · 71a1f36601b6 · independent reviewer, second round
+
+- reviewer: independent reviewer, second round
+- day: 2026-12-29
+- sha: 71a1f36601b6
+- verdict: hold
+- remaining: gates in rooms drawn at a smaller scale come out too low (units); no test holds course_top()
+- source: <storage>/tmp/hardening/review-2036b.md
+- holders: indemma-reviewer (fresh agent), independent reviewer, second round
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
