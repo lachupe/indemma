@@ -1009,6 +1009,17 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 			motion.tween_method(_travel, previous, point, duration * segment_length / length)
 		previous = point
 
+func step_ahead(delta: float) -> Vector3:
+	if saddle.mount != null and is_instance_valid(saddle.mount):
+		return saddle.mount.step_ahead(delta)
+	if motion == null or not motion.is_running() or actions.acting == "transition":
+		return Vector3.ZERO
+	var way: Vector3 = target_position - position
+	way.y = 0.0
+	var moved: Vector3 = way.limit_length(_ground_speed * delta)
+	var parent: Node3D = get_parent_node_3d()
+	return parent.global_basis * moved if parent != null else moved
+
 func _travel(point: Vector3) -> void:
 	if ground_under.is_valid():
 		point.y = TypedRead.num_of(ground_under.call(point))
