@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "96be711d9357f2c00c5f65d133883102"
 requested_at: "2026-12-28T17:23:08Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Escape now closes the time, frame rate and ping cards"}
+topic_plan: "self"
+fast_check: "top_strip_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1668 — time dialog wont close by pressing escape
