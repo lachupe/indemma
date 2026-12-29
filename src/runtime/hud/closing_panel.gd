@@ -56,11 +56,12 @@ func show_step(step: String) -> void:
 
 ## Shows `step` and waits until it is on screen: an unfocused window draws few of its frames, a hidden one none, so
 ## drawn frames are counted, for a while at most.
-func drawn(step: String) -> void:
+func drawn(step: String) -> bool:
 	show_step(step)
 	if DisplayServer.get_name() == "headless":
-		return
+		return false
 	var until: int = Time.get_ticks_msec() + DRAWN_MOST_MS
 	var from: int = Engine.get_frames_drawn()
 	while Engine.get_frames_drawn() < from + DRAWN_FRAMES and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
+	return Engine.get_frames_drawn() >= from + DRAWN_FRAMES
