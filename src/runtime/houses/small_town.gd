@@ -642,8 +642,7 @@ func panes() -> HouseKitCrown.Panes:
 		if not stands(crown):
 			continue
 		var pose := pose_of(crown)
-		made.house = WindowLight.house_name(crown, anchor)
-		made.use = WindowLight.use_of(catalogue, TypedRead.arr(crown, "rooms"))
+		made.lodge(crown, anchor, WindowLight.use_of(catalogue, TypedRead.arr(crown, "rooms")))
 		for pane: Array in TypedRead.arr(TypedRead.dict(crown, "small"), "panes"):
 			var own := pane_pose(pane)
 			made.add(pose * own, pane_row(crown, own))
