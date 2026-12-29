@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each listed small dwarven place is fitted whole on the new dwarven kit: every room's size, height, floor, piers, lamps and things follow its own words or its neighbours', seen in whole-room views.
+- Every exit stays walkable, rooms do not overlap, floors meet at doors, and a room above another is a storey or gets a side-by-side stair (ADR 0586).
+- Rock the words call natural stays rock; hidden ways are neither shown nor named.
 
 ## Validation
 
