@@ -64,3 +64,7 @@ Findings: storage/topics/bugfixing-1224b/1770-findings.md.
 ## Decisions and evidence
 
 Parked by Bugfixing, 26 Dec: 9 of 115 secret mouths, 36 pieces (106433 W, 110553 E, 115385 S, 20712 E, 5706 W, 6326 N, 6777 W, 8565 S, 880 S). The cure needs a new format of the side pieces (schema 4 to 5) and a side bake; do it with the next change of that format. Design: storage/topics/bugfixing-1224b/1826-findings.md, the full variant with moved copies, unfound drawing row for row as today.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 9 of 115 secret mouths, 36 pieces.. A fault seen again becomes a new ticket.
