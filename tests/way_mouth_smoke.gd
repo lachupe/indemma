@@ -15,6 +15,7 @@ func run() -> void:
 		up_checks(kind)
 	shell_checks()
 	round_stairwell_checks()
+	grand_stair_checks()
 	surfaced_down_checks()
 	outdoor_free_climb_checks()
 	end_test(1 if failed else 0)
@@ -112,6 +113,22 @@ func shell_checks() -> void:
 			check(piece.ramps == 0 and piece.bare == 0 and piece.steps == 0, "a natural slope down in a shell: no ramp, no wedge")
 	var built_stairs: RoomWaysBuilder.Mesher = built("stairs", "down", anchor_of("stairs", 0, WayMouth.FINISHED))
 	check(built_stairs.shaft_mesh() != null and built_stairs.edges > 0, "stairs down in a built room: its straight well and kerb")
+
+func grand_stair_checks() -> void:
+	var anchor: Dictionary = anchor_of("winding", 0, WayMouth.FINISHED)
+	anchor["size"] = [12.0, 12.0]
+	var count: int = WayShape.grand_steps()
+	for side: String in ["up", "down"]:
+		var up: bool = side == "up"
+		var m := built("winding", side, anchor)
+		var route := WayShape.route(anchor, side)
+		check(m.steps == count and m.plain_mesh() != null, "full-sized marble flight " + side)
+		check(route.size() == (count >> 1) + 2 and route[-1] == WayShape.mouth(anchor), "route reaches rim " + side)
+		check(route[-3].x < 0.0 if up else route[-3].x > 0.0, "counterclockwise ascent " + side)
+		for i: int in range(count >> 1):
+			var at: Vector3 = route[-3 - i]
+			check(is_equal_approx(Vector2(at.x, at.z).length(), 4.32), "walk between core and edge " + side)
+			check(is_equal_approx(at.y, (i + 1 if up else -i) * WayShape.reach("up") / count), "walk on tread " + side)
 
 func round_stairwell_checks() -> void:
 	check(WayShape.round_hole({"way": "winding"}), "winding stairwell down exit has a round hole")

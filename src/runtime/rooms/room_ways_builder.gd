@@ -153,6 +153,8 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 			return ""
 		if hand in pieces:
 			return hand
+	if kind == "winding" and WayShape.grand_winding(WayShape.size_of(anchor)):
+		return ""
 	return pick_model(pieces, kind, WayShape.reach_of(anchor, direction), WayShape.size_of(anchor), words, "%s|%s" % [view.id, direction])
 
 static func room_words(view: MapRoomView) -> String:
@@ -454,7 +456,9 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.trunk(Vector3(0.0, -h, 0.1), h + 0.35, 0.34, sx, 0.42)
 		"winding":
 			var model: String = str(anchor.get("way_model", ""))
-			if model.is_empty():
+			if model.is_empty() and WayShape.grand_winding(size):
+				m.grand_winding(up, back)
+			elif model.is_empty():
 				m.winding(up, material)
 			else:
 				m.model = model
@@ -630,6 +634,9 @@ class Mesher:
 			"rock": return ROCK
 			"stone": return STONE
 			"iron": return IRON
+			"marble": return Color("ded7c6")
+			"onyx": return Color("242330")
+			"brass": return Color("b68a44")
 			"cliff": return Color.WHITE
 			"cliff_worn": return WORN
 			"cliff_hewn": return HEWN
@@ -1081,6 +1088,37 @@ class Mesher:
 			var out := Vector3(sx * cos(angle), 0.0, sin(angle))
 			var root: Vector3 = foot + Vector3.UP * y + out * radius * 0.8
 			tube(root, root + out * reach + Vector3.UP * 0.25, 0.09, 0.04, "bark", 5)
+
+	func stair_block(a: Vector3, b: Vector3, inner: float, outer: float, base: float, top: float, stuff: String, shade: float = 1.0) -> void:
+		var corners: Array[Vector3] = []
+		for y: float in [base, top]:
+			for offset: Vector3 in [a * inner, a * outer, b * outer, b * inner]:
+				corners.append(offset + Vector3.UP * y)
+		hexa(corners, stuff, shade)
+
+	func grand_winding(up: bool, radius: float) -> void:
+		var rise: float = height / WayShape.grand_steps()
+		var inner: float = radius * 0.21
+		var outer: float = radius - 0.08
+		var low: float = 0.0 if up else -height
+		tube(Vector3.UP * low, Vector3.UP * (low + height), inner, inner, "onyx", 16)
+		for i: int in range(WayShape.grand_steps()):
+			var a := WayShape.grand_spoke(i, up)
+			var b := WayShape.grand_spoke(i + 1, up)
+			var top: float = WayShape.grand_height(i, up, rise)
+			var bottom: float = maxf(low, top - 0.48)
+			if top - bottom < 0.01:
+				continue
+			var edge: float = inner + 0.23
+			stair_block(a, b, inner - 0.05, outer, bottom, top - 0.08, "onyx")
+			stair_block(a, b, edge, outer, top - 0.08, top, "marble", 0.94 if i % 2 else 1.0)
+			stair_block(a, b, inner - 0.05, edge, top - 0.08, top + 0.12, "brass")
+			var post: Vector3 = (a + b) * (inner + 0.1) * 0.5 + Vector3.UP * top
+			box(post + Vector3.UP * 0.49, Vector3(0.16, 0.8, 0.16), "onyx")
+			var rail: Vector3 = Vector3.UP * (top + 0.88)
+			var slope: Vector3 = Vector3.UP * rise * (0.5 if up else -0.5)
+			tube(a * (inner + 0.1) + rail - slope, b * (inner + 0.1) + rail + slope, 0.07, 0.07, "brass", 8)
+			steps += 1
 
 	func winding(up: bool, stuff: String, outer: float = 1.5, inner: float = 0.16, post: bool = true) -> void:
 		var h: float = height
