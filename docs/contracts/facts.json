@@ -3672,10 +3672,10 @@
   },
   {
    "id": "gate.height",
-   "sees": "how tall a gate in a yard's course (fence, hedge, low stone wall) and its posts are: as tall as the course stands over the ground beside it, the lower of its two sides; at most 1.4 where no course was measured (ADR 0596)",
+   "sees": "how tall a gate in a yard's course (fence, hedge, low stone wall) and its posts are: as tall as the course stands over the ground beside it, the lower of its two sides; one height in the world for all faces drawn in one frame, also where their rooms are drawn at a smaller scale (each face's number is in its own room's units); at most 1.4 where no course was measured (ADR 0596)",
    "stage": "3 bake Python",
    "owner": "bake/ways/way_records.py:gate_height",
-   "record": "data/world/ways.json.gz#sides rows' faces.*.course_top (measured by bake/side_pieces/side_pieces.py:course_top with side_frame.top_beside), leaf.size, leaf.per_face and window heights; the posts by side_frame.stand_frame from the same top_beside",
+   "record": "data/world/ways.json.gz#sides rows' faces.*.course_top (measured by bake/side_pieces/side_pieces.py:course_tops with side_frame.top_beside, in the units of the face's room), leaf.size, leaf.per_face and window heights; the posts by side_frame.stand_frame from the same top_beside",
    "readers": [
     "src/runtime/rooms/way_object.gd"
    ],
@@ -3685,7 +3685,8 @@
     "tests/test_leaf_seat.py",
     "tests/test_door_leaf_fit.py",
     "tests/test_side_frame.py",
-    "tests/test_side_pieces.py"
+    "tests/test_side_pieces.py",
+    "tests/door_leaf_fit_smoke.gd"
    ],
    "drawn_check": "tests/test_leaf_seat.py (no shipped gate in a course is taller than the course)",
    "ticket": "FIX.2036",

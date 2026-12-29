@@ -398,15 +398,17 @@ class Owner(unittest.TestCase):
     def test_a_gate_in_any_course_is_as_tall_as_the_course_beside_it(self):
         for kind in way_records.YARD_KINDS:
             for board in way_records.YARD_BOARDS:
-                for tops, want in (((2.0, 2.0), 2.0), ((1.75, 1.6), 1.6), ((0.9, None), 0.9), ((None, None), fr.FIELD_GATE_H)):
+                for tops, want in (((2.0, 2.0), (2.0, 2.0)), ((1.7, 3.4), (1.7, 3.4)), ((0.9, None), (0.9, 0.9)), ((None, None), (fr.FIELD_GATE_H, fr.FIELD_GATE_H))):
                     row = dict(leaf_row(), leaf={"kind": board, "size": [2.95, 3.5]})
                     doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
                     faces = {f: dict({"wall": "course:" + kind, "depth": 0.6}, **({} if top is None else {"course_top": top})) for f, top in zip(row["faces"], tops, strict=True)}
                     for again in (1, 0):
                         self.assertEqual(way_records.set_walls(doc, {KEY: {"faces": faces, "hinge": "a"}}), again, (kind, board, tops))
                         got = doc["sides"]["rows"][KEY]
-                        self.assertEqual((got["leaf"]["kind"], got["leaf"]["size"]), ("field_gate", [2.95, want]), (kind, board, tops))
-                        self.assertEqual({face["window"]["height"] for face in got["faces"].values()}, {want}, (kind, board, tops))
+                        self.assertEqual((got["leaf"]["kind"], got["leaf"]["size"]), ("field_gate", [2.95, want[0]]), (kind, board, tops))
+                        self.assertEqual(tuple(face["window"]["height"] for face in got["faces"].values()), want, (kind, board, tops))
+                        seats = got["leaf"].get("per_face") or {}
+                        self.assertEqual(tuple(seats.get(f, got["leaf"])["size"][1] for f in got["faces"]), want, (kind, board, tops))
 
     def test_a_leaf_no_course_flanks_gets_a_free_frame_of_its_own_size(self):
         for flanks, own, kind, want in (([0.0, 0.0], False, "plank", "posts"), ([1.6, 0.0], False, "kit", "posts"), ([1.6, 1.5], False, "plank", "none"),
@@ -643,7 +645,7 @@ class Hung(unittest.TestCase):
         self.assertEqual(off, [], "a free frame is its leaf's size")
         tall = sorted(k for k, r in rows.items() if way_records.yard_of(r.get("faces") or {}) and r["leaf"]["kind"] in way_records.YARD_BOARDS
                       and any("course_top" in face for face in r["faces"].values())
-                      and float(r["leaf"]["size"][1]) > min(face["course_top"] for face in r["faces"].values() if "course_top" in face) + 0.01
+                      and float(r["leaf"]["size"][1]) > max(face["course_top"] for face in r["faces"].values() if "course_top" in face) + 0.01
                       and not way_records.house_door(r.get("frame"), r["leaf"]))
         self.assertEqual(tall, [], "a gate in a course is no taller than the course: %d, %s" % (len(tall), tall[:10]))
 

@@ -204,7 +204,7 @@ def frame_of(etype, family, state, flank=None, kind="", leaf=""):
 
 
 def post_h(etype, family, state, flank=None, kind=""):
-    """The height of an entrance's posts (frame "posts"): a field gate's FIELD_GATE_H (a palisade's PALISADE_POST_H), else the low posts."""
+    """The height of an entrance's posts (frame "posts"): a field gate's FIELD_GATE_H until stand_frame() gives it its course's (a palisade's PALISADE_POST_H), else the low posts."""
     if field_gate(etype, family, state, flank, kind):
         return PALISADE_POST_H if kind == PALISADE else FIELD_GATE_H
     return LOW_POST_H
@@ -263,8 +263,8 @@ def stands_in_course(p):
     return p.kind in YARD_KINDS and p.role not in FRAME_ROLES + ("small",) and p.mesh != "tree"
 
 
-def top_beside(pieces, uc, w, along=lambda p: p.u):
-    reach = max(w, GATE_REACH)
+def top_beside(pieces, uc, w, along=lambda p: p.u, scale=1.0):
+    reach = max(w, GATE_REACH * scale)
     sides = ([p for p in pieces if along(p) <= uc - w / 2.0 and along(p) + p.ar >= uc - w / 2.0 - reach],
              [p for p in pieces if along(p) >= uc + w / 2.0 and along(p) - p.ar <= uc + w / 2.0 + reach])
     tops = [max(over_ground(p) for p in side) for side in sides if side]

@@ -26,6 +26,7 @@ from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_water as sw
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_kits as sk
+from bake.ways import way_records
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -790,6 +791,53 @@ class EntranceRules(unittest.TestCase):
             self.assertEqual(course is not None, terrain == "FIELD", terrain)
             self.assertEqual([round(p.z + p.h - p.under, 6) for p in posts] if course else [p.h for p in posts], [round(course, 6) if course else sf.FIELD_GATE_H] * 2, terrain)
             self.assertFalse([p for p in ps if p.role == "lintel"], terrain)
+
+    def gated(self, scales, declared=True):
+        rooms = {"a": room(0, 0, "FIELD", "A thick hedge runs along the east."), "b": room(1, 0, "FIELD")}
+        rects = {"a": (0.5, -0.25), "b": (0.5, -0.25)}
+        for rid, scale in scales.items():
+            pw.drawn_at(rooms[rid], [rects[rid][0] - (scale if rid == "a" else 0.0), -scale / 2.0, scale, scale, 0, scale])
+        e = opening("a", "east", "b", "west", "door")
+        e["door"], e["discovery"] = {"names": ["", ""], "flags": []}, {"secret": False}
+        world = pw.make_world(rooms)
+        world["plates"], world["scales"] = {}, dict(scales)
+        composed = sc.compose(world, [e])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.run(world, [e], doc, flat_ground())
+        window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.6}
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "timber_gate", "hinge": "a", "size": [1.2, 3.5]},
+               "faces": {f: {"room": f, "dir": side, "frame": "world", "wall": "kit", "window": dict(window)} for f, side in (("a", "east"), ("b", "west"))}}
+        if not declared:
+            result["sides"][self.KEY] = {k: v for k, v in result["sides"][self.KEY].items() if k != "entrance"}
+        answers = sp.face_walls(result, [], {self.KEY: row}, {self.KEY: e})[0]
+        way_records.set_walls({"sides": {"schema": 1, "rows": {self.KEY: row}}}, answers)
+        return result, row
+
+    def test_a_gate_is_drawn_as_tall_as_the_laid_course_beside_it_at_any_scale_of_its_rooms(self):
+        for scales in ({}, {"a": 0.5, "b": 0.5}, {"b": 0.5}, {"a": 0.707}):
+            result, row = self.gated(scales)
+            g, rec = result["geos"][self.KEY], result["sides"][self.KEY]
+            uc, w = sp.entrance_gap(g, rec)
+            k = min(scales.values(), default=1.0)
+            half = w * k / 2.0
+            course = [p for p in result["pieces"][self.KEY] if sf.stands_in_course(p)]
+            sides = [[p.z + p.h - 10.0 for p in course if (p.u < uc - half if left else p.u > uc + half) and abs(p.u - uc) - p.ar <= half + max(w * k, 2.5 * k)] for left in (True, False)]
+            want = min(max(side) for side in sides)
+            self.assertGreater(want, 0.3, scales)
+            for f, face in row["faces"].items():
+                seat = (row["leaf"].get("per_face") or {}).get(f, row["leaf"])
+                self.assertEqual(seat.get("kind", row["leaf"]["kind"]), "field_gate", scales)
+                self.assertAlmostEqual(seat["size"][1] * scales.get(f, 1.0), want, delta=0.02, msg=(scales, f))
+                self.assertAlmostEqual(face["window"]["height"], seat["size"][1], msg=(scales, f))
+            for post in (p for p in result["pieces"][self.KEY] if p.role == "frame"):
+                self.assertAlmostEqual(post.z + post.h - 10.0, want, delta=0.03, msg=scales)
+
+    def test_a_gate_whose_side_names_no_entrance_is_as_tall_as_the_lower_side_of_its_middle(self):
+        result, row = self.gated({}, declared=False)
+        g = result["geos"][self.KEY]
+        course = [p for p in result["pieces"][self.KEY] if sf.stands_in_course(p)]
+        near = [[p.z + p.h - 10.0 for p in course if (p.u <= g.L / 2 if left else p.u >= g.L / 2) and abs(p.u - g.L / 2) - p.ar <= sf.GATE_REACH] for left in (True, False)]
+        self.assertAlmostEqual(row["leaf"]["size"][1], min(max(side) for side in near if side), delta=0.02)
 
     def test_r1_a_secret_door_in_a_hedge_is_never_framed(self):
         rec, ps, g = self.lay(text="A thick hedge runs along the east.", way="door", door={"names": ["", ""], "flags": [], "secret": True})

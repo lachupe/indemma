@@ -439,6 +439,9 @@ static func mouth_of(catalogue: MapCatalogue, face_row: Dictionary) -> Dictionar
 static func course_height(face_row: Dictionary) -> float:
 	if not str(face_row.get("wall", "")).begins_with("course:"):
 		return NAN
+	var measured: float = TypedRead.num(face_row, "course_top")
+	if measured > 0.0:
+		return measured
 	var flanks: Variant = face_row.get("flanks")
 	if not flanks is Array:
 		return NAN
