@@ -12,10 +12,10 @@ fast_check: "cave shell tests"
 deep_check: "cave secret smokes and pictures after a bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 stage: "in-progress"
-branch: "mapedit/last-1229"
+branch: "mapedit/1578-secret-trench-1229"
 worktree: "mume3d-last-mapedits-1229"
-stage_note: "design ready; built after the bake shows the stair of MAPEDIT.741"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T14:22:13Z"}
+stage_note: "in work; the stair of MAPEDIT.741 is baked"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/1578-secret-trench-1229", "started": "2026-12-29T14:42:26Z"}
 ---
 
 # MAPEDIT.1578 — Open the floor above a doored stair once its secret is found (5400 over 5424, 109557 over 109560)
