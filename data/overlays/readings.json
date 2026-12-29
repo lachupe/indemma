@@ -9057,7 +9057,7 @@
 			"curated": true,
 			"suppress": ["sign_trade"],
 			"hand": [
-				{"prop": "wall_relief", "pieces": ["havens_arcane_inlay"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.116, "up": 1.25, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.851 (1761): “Incrusted in the door are diamonds depicting every arcane word”"}
+				{"prop": "wall_relief", "pieces": ["havens_arcane_inlay"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.31, "up": 1.25, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.851 (1761): “Incrusted in the door are diamonds depicting every arcane word”"}
 			]
 		},
 		"mm:17870": {
