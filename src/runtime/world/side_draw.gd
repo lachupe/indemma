@@ -312,6 +312,7 @@ func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
 	var leans := region_leans()
 	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
 	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
+	leans["planted"] = SideFill.planted_spots(catalogue, attached.overlay if attached != null else null)
 	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:

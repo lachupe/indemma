@@ -1097,7 +1097,7 @@ func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: boo
 func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if tile.x == 0 or layout == null or not run.has_volume() or (ring.is_empty() and SidePieces.is_ring(edge)):
+	if tile.x == 0 or layout == null or not run.has_volume() or pieces.stands_in_earth(edge) or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
 	var boundary := edge if ring.is_empty() else str(ring[0])
 	for face: String in boundary.trim_prefix(SidePieces.REST).split("|", false):
@@ -1345,7 +1345,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if owners == 1 and seats.size() == 1:
 				var side := int(seats[0].z)
 				var plan_finish := TypedRead.dict(finishes, owner)
-				var window := TypedRead.dict(HouseDoor.drawn_face(catalogue, owner, Grid.SIDES[side]), "window")
+				var kept := walled and not (reading[1] as PackedStringArray).is_empty()
+				var window := {} if kept else TypedRead.dict(HouseDoor.drawn_face(catalogue, owner, Grid.SIDES[side]), "window")
 				timbers = HouseKitCrown.ground_frame(plan_finish, owner, Grid.SIDES[side], window)
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():

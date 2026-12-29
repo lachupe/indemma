@@ -9551,7 +9551,7 @@
     [
      "f",
      "data/house_kit/hobbit/wing-cottage.json",
-     "e864c65bbd3bc0ef7ebecb14f7f2b3edd1dbd00c1b1dab1eae1c2a8fd89f24eb"
+     "399f79da7903229343c6646ac08bc806ff8e40c269ff26eeb0cbbefec10fd2a2"
     ],
     [
      "f",
@@ -44669,9 +44669,9 @@
     "assets/wallkits/low_walls/parapet-mannish.glb": "7eccf78dc21aff9275341153ed09f91fc6c55b439bd494bd9fca710c1b57290f",
     "assets/wallkits/mannish/corner.glb": "d8137e171c6cb73b75de5c874c53d43d737c0f045414a92261121df2f5e9768c",
     "assets/wallkits/mannish/gate.glb": "de88233cb94e1e2f46f53c9e98e6c5b7ad44d7b4b4a7d02ea29620ab0dcdde9e",
-    "assets/wallkits/mannish/wall-buttress.glb": "4ad6200b285e3daf0df7e3c3fe6e12c6511579a7e9fbd497515b81345764d018",
-    "assets/wallkits/mannish/wall-half.glb": "49b9d99121c6adc12a6dfa1a6a27504183b8aad32cd9a02be2561c2ee4ecc289",
-    "assets/wallkits/mannish/wall.glb": "2c833563c4cc9c262bf4f4a0c5d17872b6338f6be57a5f8f6721191d2c39e639",
+    "assets/wallkits/mannish/wall-buttress.glb": "7cb9c9a0ec0c436609954df4fa85aa52d7c49d971da648847633f0d110bec751",
+    "assets/wallkits/mannish/wall-half.glb": "548bda15fd2b12fc9f7e1a1c96cc2f6c3ada7524b320d4e81439a443626ad05a",
+    "assets/wallkits/mannish/wall.glb": "776aa9c04b52b390988bb04f116e23d2b234a55ffb9e253833d257a7c3ff5be8",
     "assets/wallkits/numenorean/corner.glb": "3390dbbb2f0eb9d9f0f3c1ef8b55c9fb069f4da0763fd21360c95ad802cc2ac3",
     "assets/wallkits/numenorean/gate.glb": "02f9824cce6fcfc959cc0f66fd0bd511903c7687a520009601dc1f7cbe408c2c",
     "assets/wallkits/numenorean/wall-half.glb": "9def02be72ac0f9fd0f6f7929f423c58e743d57cd814a5ff4a14195d4914dd94",
@@ -46538,17 +46538,17 @@
     [
      "f",
      "assets/wallkits/mannish/wall-buttress.glb",
-     "4ad6200b285e3daf0df7e3c3fe6e12c6511579a7e9fbd497515b81345764d018"
+     "7cb9c9a0ec0c436609954df4fa85aa52d7c49d971da648847633f0d110bec751"
     ],
     [
      "f",
      "assets/wallkits/mannish/wall-half.glb",
-     "49b9d99121c6adc12a6dfa1a6a27504183b8aad32cd9a02be2561c2ee4ecc289"
+     "548bda15fd2b12fc9f7e1a1c96cc2f6c3ada7524b320d4e81439a443626ad05a"
     ],
     [
      "f",
      "assets/wallkits/mannish/wall.glb",
-     "2c833563c4cc9c262bf4f4a0c5d17872b6338f6be57a5f8f6721191d2c39e639"
+     "776aa9c04b52b390988bb04f116e23d2b234a55ffb9e253833d257a7c3ff5be8"
     ],
     [
      "f",
@@ -55706,7 +55706,7 @@
     "data/house_kit/hobbit/stone-cottage.json": "30f9bdcc2495bb9efb5652e43d0e8d710433dad107df3ccf47636cfb1027ea11",
     "data/house_kit/hobbit/stone-hall.json": "5bfbb2c478520d0476c635ed42f165f5f51a44a0e78e27c1c7537c217cf0a7e6",
     "data/house_kit/hobbit/white-cottage.json": "5fe1e192d6d265947421365c19730d32812104da1e87313430357c5b3c8d0d90",
-    "data/house_kit/hobbit/wing-cottage.json": "e864c65bbd3bc0ef7ebecb14f7f2b3edd1dbd00c1b1dab1eae1c2a8fd89f24eb",
+    "data/house_kit/hobbit/wing-cottage.json": "399f79da7903229343c6646ac08bc806ff8e40c269ff26eeb0cbbefec10fd2a2",
     "data/house_kit/plain/barn-plank-kept-0.0.front.back.json": "fdc6846379977552788606796760e35be90f74bec5a31420b1d0e1c3fdcb6cd3",
     "data/house_kit/plain/barn-plank-kept-0.0.front.back.left.json": "2a4f4cac0f1809adfdab2de3ab3e19efd57f73ab49b9b30ed86f06c291f38c76",
     "data/house_kit/plain/barn-plank-kept-0.0.front.json": "6a31c5767b4a427c4dccdcc8fb92e8f8749080a829bb3926d8c3710289355780",
@@ -62960,7 +62960,7 @@
     "data/house_kit/hobbit/stone-cottage.json": "30f9bdcc2495bb9efb5652e43d0e8d710433dad107df3ccf47636cfb1027ea11",
     "data/house_kit/hobbit/stone-hall.json": "5bfbb2c478520d0476c635ed42f165f5f51a44a0e78e27c1c7537c217cf0a7e6",
     "data/house_kit/hobbit/white-cottage.json": "5fe1e192d6d265947421365c19730d32812104da1e87313430357c5b3c8d0d90",
-    "data/house_kit/hobbit/wing-cottage.json": "e864c65bbd3bc0ef7ebecb14f7f2b3edd1dbd00c1b1dab1eae1c2a8fd89f24eb",
+    "data/house_kit/hobbit/wing-cottage.json": "399f79da7903229343c6646ac08bc806ff8e40c269ff26eeb0cbbefec10fd2a2",
     "data/house_kit/mallorn_frames.json": "631660cd710b1db1a8ed7c1cecce458352c153feb114e49063d78fb12fb5479b",
     "data/house_kit/plain/barn-plank-kept-0.0.front.back.json": "fdc6846379977552788606796760e35be90f74bec5a31420b1d0e1c3fdcb6cd3",
     "data/house_kit/plain/barn-plank-kept-0.0.front.back.left.json": "2a4f4cac0f1809adfdab2de3ab3e19efd57f73ab49b9b30ed86f06c291f38c76",
@@ -63542,7 +63542,7 @@
     [
      "f",
      "data/house_kit/hobbit/wing-cottage.json",
-     "e864c65bbd3bc0ef7ebecb14f7f2b3edd1dbd00c1b1dab1eae1c2a8fd89f24eb"
+     "399f79da7903229343c6646ac08bc806ff8e40c269ff26eeb0cbbefec10fd2a2"
     ],
     [
      "f",
@@ -66473,11 +66473,6 @@
    "reads": [
     [
      "f",
-     "data/floor_pictures_layout.json",
-     "8cedf878e7f3d484f888a7261e97a47af6f669fe119354eb9a5e71f79cf26784"
-    ],
-    [
-     "f",
      "data/render/floor_tiles.json",
      "d104e61407859323a9c230ae5a564288e02dec4e3c8667e2314bdab8edb7748f"
     ]
@@ -66988,7 +66983,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data:data/house_kit/roof_walks.json": "9cfa02aa14a335c53936cd4c709daf6ffcbe0ce21c67ce7a19710e6acd918079"
  },
- "key": "e29d6dc7318b784a15a2e546e73305e182c354a92a94428f9541030ee5abec70",
+ "key": "2ad1e8cc4f2b5efdbd997fbaceeb63a7fd10c019108323ba471d4ba36a880762",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -67267,8 +67262,8 @@
    "sha256": "3f8840f25827ee4396bad40bacdf87333b76f056c3bc7b6a422faf7ab57878ae"
   },
   "side_pieces.bin": {
-   "bytes": 10606674,
-   "sha256": "93b47353aeff220670944cab6002e861052c56e8e93364ddd5ab69eb1f77c871"
+   "bytes": 10606631,
+   "sha256": "0bd8724efc778958aefbf1499e7c3fefc5755ab612109eed7c12aae3e1b7f517"
   },
   "side_probes.json": {
    "bytes": 476583,
