@@ -146,6 +146,7 @@ def strut():
     for foot, heading, bend in (((-0.6, 0.02), 1.0, 0.3), ((-0.3, 0.26), 2.3, -0.3), ((0.15, 0.4), 1.2, 0.3)):
         part.add(leaf(foot, heading, 0.32, 0.13, bend=bend), "body", move=out, fine=True)
     part.add(bud((0.0, 0.0), 0.0, 0.2, 0.08), "body", move=lambda co: Vector((co.x, -0.7 - co.y * 0.75, co.z - 0.78)), fine=True)
+    part.rewind_reflection(0)
     return part
 
 

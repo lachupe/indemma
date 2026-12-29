@@ -104,6 +104,14 @@ def _hull_top_poly_xz(row: dict) -> list[tuple[float, float]]:
 
 
 class RivendellR9Test(unittest.TestCase):
+    def test_reflected_brace_and_shutters_face_outward(self):
+        for name, count in (("rivendell_look/strut", 7), ("homestead/home-window", 22)):
+            with self.subTest(name=name):
+                mesh = part_mesh.read(ROOT / "assets/house_parts" / (name + ".glb"))
+                volumes = [v for surface in mesh for v in _component_signed_volumes([surface])]
+                self.assertEqual(len(volumes), count)
+                self.assertGreater(min(volumes), 0)
+
     def test_cliff_has_a_closed_stone_mass_over_the_entire_ledge(self):
         plan = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text())["roofs"]["111187"]
         self.assertFalse(plan.get("clear_ceiling"))
