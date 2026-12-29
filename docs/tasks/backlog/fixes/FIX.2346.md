@@ -81,3 +81,7 @@ Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6
 ## Decisions and evidence
 
 29 Dec 21:25, correction: the user answered "Try" to the question of one more try with both changes together. The closing a few minutes earlier was a wrong reading of "Looks good to me" by the Bugfixing session. The fifth try runs on fix/2346-passage-both-1229.
+
+## Decisions and evidence
+
+30 Dec: the fifth try, both cures together (fix/2346-passage-both-1229 @ 899d6f4ab3), failed on the pictures: still black at 11595 and 1384, and darker than before at 7349 by day. Agreed beforehand with the user: stop here, the openings stay as they are. Never land any fix/2346-* branch: an older commit in them carries an untrue Fixes and Changelog line. Findings: storage/topics/bugfixing-1224b/2346-findings.md, round 5.
