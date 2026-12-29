@@ -412,6 +412,34 @@ func nearest_seat(view: MapRoomView, at: Vector2) -> Dictionary:
 			least = away
 	return found
 
+func children_of(holder: Node3D) -> Array[int]:
+	var found: Array[int] = []
+	for child: Node in holder.get_children():
+		found.append(child.get_instance_id())
+	return found
+
+func check_swap(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var was: Array[Dictionary] = [overlay.base["rooms"]["5"], overlay.data["rooms"]["5"]]
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var view: MapRoomView = laid_by_hand(map, overlay, [hand_line("cobweb", Vector2(4.5, -4.5), 2.0)])
+	var webs: Array[Node3D] = holders_of(view, "cobweb")
+	check(webs.size() == 1, "A web to swap is drawn: %d" % webs.size())
+	if webs.size() == 1:
+		var web: Node3D = webs[0]
+		var before: AABB = extent(web, AABB(), true)[0]
+		var slot: Dictionary = {"position": web.position, "exact": true, "hang_top": before.end.y, "hang_clear": 0.0}
+		var spec: Dictionary = {"place": "floor", "pieces": [{"piece": "br1219_cobweb_sheet_thick"}]}
+		check(MapProps.redress(view, web.get_instance_id(), children_of(web), spec, "", slot, MapProps.extent_of(web).size.y),
+			"A hung web is drawn again when its model arrives")
+		var after: AABB = extent(web, AABB(), true)[0]
+		check(before.position.y > 0.1 and after.position.is_equal_approx(before.position) and after.size.is_equal_approx(before.size),
+			"A web hung by hand stands where it stood after the swap: %s, was %s" % [after, before])
+	view.free()
+	overlay.base["rooms"]["5"] = was[0]
+	overlay.data["rooms"]["5"] = was[1]
+	overlay.forget_resolved()
+	map.remove_meta(&"cave_shells")
+
 func check_hand_web(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var was: Array[Dictionary] = [overlay.base["rooms"]["5"], overlay.data["rooms"]["5"]]
 	var taken_places: Array[Vector3] = []
@@ -679,6 +707,7 @@ func run() -> void:
 	check_hidden_way(map, overlay)
 	check_cocoons(map, overlay)
 	check_unread_rock(map, overlay)
+	check_swap(map, overlay)
 	check_hand_web(map, overlay)
 	check_hangs_free()
 	await check_rebuild(map, overlay)
