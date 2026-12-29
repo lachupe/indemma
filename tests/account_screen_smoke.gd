@@ -436,9 +436,9 @@ func run() -> void:
 	screen.call("forget")
 	var orig_may_send: Callable = screen.get("may_send")
 	screen.set("may_send", func() -> bool: return false)
-	screen.call("set_held", true)
 	state("menu")
 	await settle()
+	screen.call("set_held", true)
 	check(not screen.visible and sent_count("list") == 7,
 		"held menu with may_send false stays hidden and does not send `list`: %s" % [link.sent])
 	screen.set("may_send", orig_may_send)
