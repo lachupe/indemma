@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/havens-osse-well.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-well-of-osse",
     "harlond",
     "large marble elven wellhead with clear fresh water and slate canopy"
    ],
+   "note": "Approved with final fit and repairs. large marble Elven wellhead with clear fresh water and slate canopy for Osse's Well (1669)",
    "picture": "things/prop/havens-well-of-osse",
    "shows": "large marble Elven wellhead with clear fresh water and slate canopy",
    "source": "meshy/havens-well-of-osse",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The rope, bucket handle, crank and slate roof survived as geometry. Keep the crank clear of the street."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

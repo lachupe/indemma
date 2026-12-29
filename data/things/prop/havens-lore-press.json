@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/forlond-lore-bookcase.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-lore-press",
     "forlond",
     "1748, 1765, tall pale-wood elven lore bookcase packed with chronicles and scrolls"
    ],
+   "note": "Approved with final fit and repairs. tall pale-wood elven lore bookcase packed with chronicles and scrolls for Grand Library (1748) and Book Lined Study (1765)",
    "picture": "things/prop/havens-lore-press",
    "shows": "1748, 1765, tall pale-wood elven lore bookcase packed with chronicles and scrolls",
    "source": "meshy/havens-lore-press",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Distinct book spines, a rolled scroll and gold leaf decoration. The dark bookcase is narrower than its pale predecessor."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

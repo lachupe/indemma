@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-cirdan-flower-bush.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-spring-flowers",
     "harlond",
     "low stone garden bed with leafy bush and white and yellow flowers"
    ],
+   "note": "Approved with final fit and repairs. low stone garden bed with leafy bush and white and yellow flowers for Cirdan's Private Spring (1690)",
    "picture": "things/prop/havens-spring-flowers",
    "shows": "low stone garden bed with leafy bush and white and yellow flowers",
    "source": "meshy/havens-spring-flowers",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The planter closely matches the previous proportions. White flowers break up the foliage, with a solid green core visible from above."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

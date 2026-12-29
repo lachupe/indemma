@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-cirdan-tapestry.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-ship-weaving",
     "harlond",
     "colourful woven havens swan-ship tapestry on bronze rod"
    ],
+   "note": "Approved with final fit and repairs. colourful woven Havens swan-ship tapestry on bronze rod for Cirdan's Home (1691)",
    "picture": "things/prop/havens-ship-weaving",
    "shows": "colourful woven Havens swan-ship tapestry on bronze rod",
    "source": "meshy/havens-ship-weaving",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The bronze rod and woven tabs are separate shapes. Hang against a wall as the ship motif repeats on the reverse."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

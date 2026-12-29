@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/havens-fishing-boat-masts.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-fishing-rig",
     "harlond",
     "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets"
    ],
+   "note": "Approved with final fit and repairs. Added shrouds, mast steps and three fishing nets.",
    "picture": "things/prop/havens-fishing-rig",
    "shows": "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets",
    "source": "meshy/havens-fishing-rig",
-   "verdict": "rejected",
+   "verdict": "accepted",
    "why": "Hold for revision. All four sails read in broadside but the assembly is too flat when viewed along the deck."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "rejected",
+ "status": "installed",
  "subject": {}
 }

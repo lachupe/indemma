@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/forlond-arcane-table.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-guild-desk",
     "forlond",
     "mage alchemy table with flasks, spell sheets and small iron heating brazier"
    ],
+   "note": "Approved with final fit and repairs. mage alchemy table with flasks, spell sheets and small iron heating brazier for Guild of the Arcane (1736)",
    "picture": "things/prop/havens-guild-desk",
    "shows": "mage alchemy table with flasks, spell sheets and small iron heating brazier",
    "source": "meshy/havens-guild-desk",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Clear space for work between the little pot and the bottle tray. The desk is wider at the original height. Check clearance by the legs."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

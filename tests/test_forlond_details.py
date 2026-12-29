@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tools.house_lab import bree_details, forlond_details, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,6 +152,7 @@ class ForlondDetailsTest(unittest.TestCase):
         cls.stand_ins = _load("data/render/model_stand_ins.json")["models"]
         cls.provenance = _load("data/asset-provenance.json")["packs"]
         cls.bounds = {key: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for key, fname, _shape, _batch in PARTS}
+        havens_models.installed_bounds(cls.bounds, cls.imported)
 
     def _world_boxes(self, room_key: str) -> list[tuple[str, object, object]]:
         boxes = []
@@ -207,6 +209,10 @@ class ForlondDetailsTest(unittest.TestCase):
             self.assertIn(shape, valid_shapes, key)
             self.assertIn(row["stand_in"], valid_shapes, key)
             self.assertEqual(row["stand_in"], shape, key)
+            if row["kit"] == "havens-details":
+                res_path = "res://assets/props/meshy-havens-details/" + key.replace("_", "-") + ".glb"
+                path = ROOT / res_path.removeprefix("res://")
+                size = self.bounds[key][1] - self.bounds[key][0]
             self.assertEqual(row["path"], res_path)
             self.assertFalse(row["centre"])
             self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)

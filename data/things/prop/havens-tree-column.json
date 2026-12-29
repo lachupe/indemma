@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/forlond-crystal-tree-column.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-tree-column",
     "forlond",
     "polished white marble column carved as a rooted tree with spreading bough capital"
    ],
+   "note": "Approved with final fit and repairs. polished white marble column carved as a rooted tree with spreading bough capital for The Crystal Chamber (17836)",
    "picture": "things/prop/havens-tree-column",
    "shows": "polished white marble column carved as a rooted tree with spreading bough capital",
    "source": "meshy/havens-tree-column",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The roots and interlaced capital survive in the geometry. The column is slimmer than the old support."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

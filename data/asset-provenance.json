@@ -37711,6 +37711,185 @@
 					"sha256": "b91bb3f79e6ca2f7482bea244870536729d85603449bd551de38f179671229dd"
 				}
 			]
+		},
+		{
+			"id": "meshy-havens-details",
+			"name": "Grey Havens harbour and civic details",
+			"author": "Indemma and Meshy AI, paid plan. TripoAI references. Existing fountain, Elven statue, trees and hawthorn flowers adapted from game assets.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output and existing game materials under their original terms.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"FEAT.851. Grounded uniformly scaled copies. Repaired timber backing, sea crystal, trophy, spider webs and net rig. Original jobs kept separately."
+			],
+			"imported": "assets/props/meshy-havens-details",
+			"files": [
+				{
+					"path": "assets/props/meshy-havens-details/forlond-arcane-table.glb",
+					"bytes": 6513948,
+					"sha256": "78171d32fd3849636ed790b92373e4dfa0c1233359783c60735fe94230e5db38"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-court-fountain.glb",
+					"bytes": 2903064,
+					"sha256": "6188465ae82a9b79d4583ffdaa2cc139d039a8e9ac847077a38ba4ec67a53e65"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-crystal-tree-column.glb",
+					"bytes": 4740864,
+					"sha256": "5bf259f97b2944b645d126aee3418840a50ca32339c6f364d082c712e4499d02"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-foyer-tree.glb",
+					"bytes": 7455136,
+					"sha256": "534de6025bf8af7c835b24543466532f1c0baf2bb1a9b7952ec99f0b7ed447b5"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-lore-bookcase.glb",
+					"bytes": 6104900,
+					"sha256": "d632d4eaf3d023100791c1f45e3ddd97f6fa534e555e0c8e775a461ed1512d0d"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-lorien-standard.glb",
+					"bytes": 7054544,
+					"sha256": "723cd83b3306895415e7b1b0d5e23efc568bc086477e30f732b818c5f319d2bc"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-osse-uinen-sculpture.glb",
+					"bytes": 5228648,
+					"sha256": "75655c1bf315fa06ffc4703e51ef612a111deeaee8e47b2293b45aa526f45582"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-potion-shelf.glb",
+					"bytes": 6128868,
+					"sha256": "fbc52cf7fa454e755a861cada0f5228850975b7153189e703c9edde3994a6906"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-sea-wave-fresco.glb",
+					"bytes": 3556968,
+					"sha256": "4d8cbc75762d09503382f4a0895aaa60d5f06dd71cd4aa2b89af252d10142e07"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-ship-repair-hull.glb",
+					"bytes": 6497604,
+					"sha256": "232c8083c87d4e67ae2c2e9feee666dfd9172898333d3037dced74d303737f64"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-white-ship-prow.glb",
+					"bytes": 4031648,
+					"sha256": "058d1d4ad346b7395308387fd3541c7cd2b20d501a6b8787dc45099e6d497a79"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-armour-display.glb",
+					"bytes": 6073624,
+					"sha256": "1050f25069835d2afe86b82825637a248d5de87c916302354a64ea95a154374d"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-cirdan-flower-bush.glb",
+					"bytes": 7405024,
+					"sha256": "05c0738b69088386b874e982437c03937585ed0b4a244034faf37f48d53a2fbe"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-cirdan-spring-bath.glb",
+					"bytes": 6109680,
+					"sha256": "73d58ad900b52c361a355cc807ca42f6f0029ffafc8a7320532e0e38f80f030e"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-cirdan-tapestry.glb",
+					"bytes": 6295608,
+					"sha256": "91d7a562eddd9b914da9c269014c700f624f2491a7492ad4a39ad839018305a4"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-cobweb-trellis.glb",
+					"bytes": 3289192,
+					"sha256": "9009ca0454455e6876a4b98b47fc16bd97ceb58498f42da0d0828baa80dafa71"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-deeds-map-board.glb",
+					"bytes": 6302080,
+					"sha256": "a17e090aae2206c05bbfd0745bed105ba49fd7d5c2c675faa864fc3e6bad0ad5"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-rope-coils.glb",
+					"bytes": 3376956,
+					"sha256": "b74a219d0c4ba576a1c6a3656ecb47ec299f6bb75bdffb80182375cebedcd2b1"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-sanctuary-calm-sea-panel.glb",
+					"bytes": 5080064,
+					"sha256": "355654311d1495e1088dc26d362c1c6b9d8a9c76ff04d4691609cda99004402b"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-sanctuary-maelstrom-panel.glb",
+					"bytes": 5712148,
+					"sha256": "23d4e84ffc0adcaa4d90a30657c99e49e517d5404cb73a49a2befe1731150c50"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-sanctuary-radiance-font.glb",
+					"bytes": 5002468,
+					"sha256": "55d20d2f43a3f557b02da0d18955cc43162d57d46beebb6fb5ec3b883f8c8faa"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-sea-artefact-shelf.glb",
+					"bytes": 6157116,
+					"sha256": "0c3a357afa24527a8866cd8ce428eb0cfccd058924628158e6262b0c0aea6340"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-seagull-luggage-rack.glb",
+					"bytes": 6109836,
+					"sha256": "c354f45f9ffff19a4bb22f75481a153a1d376eb42e3724d21c4b0a56006bbbee"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-seagull-tall-clock.glb",
+					"bytes": 4314988,
+					"sha256": "9274a6e019beb7c46afda69535370f0f5318a4c5dd3c62be2ae9f838b1218d69"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-spice-dunnage.glb",
+					"bytes": 6027744,
+					"sha256": "0a29cf8bf078b52d0a1c9626f9f7299fc1f958ad6734a14d2366fb2bd0053fd1"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-fishing-boat-masts.glb",
+					"bytes": 5312728,
+					"sha256": "ea36f16086617b803cd278c586808e1b7012109da2584ca2cdeaea5752515fb4"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-light-court-tree.glb",
+					"bytes": 2607484,
+					"sha256": "bc4d01d0fefa604b4994798ff30401eb456b22422caca5d27aa7779ab3d69465"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-observatory-lab-drape.glb",
+					"bytes": 6093836,
+					"sha256": "00dad20f6771e5f38381f2f8ee9450a437cb23842e9b2e6aa3cc1e87a802fa6e"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-observatory-planter-tree.glb",
+					"bytes": 6989188,
+					"sha256": "e8957f44bc3f62d8c755d10ea98df09364a4c7caa34e2b18565e27ca9e8cd53b"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-old-statue-plaque.glb",
+					"bytes": 261108,
+					"sha256": "0cb4c1fda79c1740126e9aa2ddcc8f1ee375164de103450e767914d15a06af82"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-osse-well.glb",
+					"bytes": 5970140,
+					"sha256": "d7eba998e813dd168d43cb3c18db0a1c0eef0118fcccf54338e1af620d2e15fd"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-swordfish-trophies.glb",
+					"bytes": 4893144,
+					"sha256": "9157511cf4f9897cbd0db54291baa04065eb493d29885bf3ce76c0dc6e8fc113"
+				}
+			]
 		}
 	],
 	"_staged": {

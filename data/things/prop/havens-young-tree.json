@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/forlond-foyer-tree.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-young-tree",
     "forlond",
     "young indoor silver-barked tree planted in a carved marble planter bed"
    ],
+   "note": "Approved with final fit and repairs. Replaced opaque canopy with game birch.",
    "picture": "things/prop/havens-young-tree",
    "shows": "young indoor silver-barked tree planted in a carved marble planter bed",
    "source": "meshy/havens-young-tree",
-   "verdict": "rejected",
+   "verdict": "accepted",
    "why": "Reject this raw version. The foliage cards have opaque grey edges."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "rejected",
+ "status": "installed",
  "subject": {}
 }

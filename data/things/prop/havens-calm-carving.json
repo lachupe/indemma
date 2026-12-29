@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-sanctuary-calm-sea-panel.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-calm-carving",
     "harlond",
     "framed ocean relief panel depicting gentle calm sea ripples"
    ],
+   "note": "Approved with final fit and repairs. framed ocean relief panel depicting gentle calm sea ripples for Acolytes' Sanctuary (17877)",
    "picture": "things/prop/havens-calm-carving",
    "shows": "framed ocean relief panel depicting gentle calm sea ripples",
    "source": "meshy/havens-calm-carving",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The moon and low swells rise slightly above the stone. The motif repeats on the back. Mount flush and size to the available width."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-sanctuary-radiance-font.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-sea-font",
     "harlond",
     "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb"
    ],
+   "note": "Approved with final fit and repairs. Raised crystal.",
    "picture": "things/prop/havens-sea-font",
    "shows": "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb",
    "source": "meshy/havens-sea-font",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The generated sea crystal is mostly submerged. The revised preview raises it above the octagonal rim."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

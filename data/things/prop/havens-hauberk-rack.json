@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-armour-display.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-hauberk-rack",
     "harlond",
     "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses"
    ],
+   "note": "Approved with final fit and repairs. wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses for Kevlar's Fine Armour (1634)",
    "picture": "things/prop/havens-hauberk-rack",
    "shows": "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses",
    "source": "meshy/havens-hauberk-rack",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Three separate garments hang from carved hooks. The chain links are texture detail and the side panels project beyond the old rack."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

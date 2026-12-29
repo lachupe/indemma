@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-seagull-tall-clock.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-tide-clock",
     "harlond",
     "huge standing maritime tallcase clock with cream dial and pendulum"
    ],
+   "note": "Approved with final fit and repairs. huge standing maritime tallcase clock with cream dial and pendulum for Seagull Inn (1672)",
    "picture": "things/prop/havens-tide-clock",
    "shows": "huge standing maritime tallcase clock with cream dial and pendulum",
    "source": "meshy/havens-tide-clock",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The brass pendulum stands clear of the walnut case. The dial detail is static. Slightly slimmer than its predecessor."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

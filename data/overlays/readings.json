@@ -3341,8 +3341,8 @@
 				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [4.6, 6.4], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): north-east embroidered berth partition."},
 				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [-4.6, -6.4], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): south-west embroidered berth partition."},
 				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [4.6, -6.4], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): south-east embroidered berth partition."},
-				{"prop": "bread_shelf", "pieces": ["harlond_spice_dunnage"], "anchor": "floor", "at": [-6.4, 0.0], "facing": 270.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): \"smelling of spices and fragrant foods... dunnage provides good stowage for cargo during carriage\"."},
-				{"prop": "bread_shelf", "pieces": ["harlond_spice_dunnage"], "anchor": "floor", "at": [6.4, 0.0], "facing": 90.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): starboard spice chest and cargo dunnage crib."},
+				{"prop": "bread_shelf", "pieces": ["harlond_spice_dunnage"], "anchor": "floor", "at": [-6.4, 0.0], "facing": 270.0, "height": 1.0653, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): \"smelling of spices and fragrant foods... dunnage provides good stowage for cargo during carriage\"."},
+				{"prop": "bread_shelf", "pieces": ["harlond_spice_dunnage"], "anchor": "floor", "at": [6.4, 0.0], "facing": 90.0, "height": 1.0653, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): starboard spice chest and cargo dunnage crib."},
 				{"prop": "apothecary_shelf", "pieces": ["harlond_mast_shaft"], "anchor": "floor", "at": [0.0, 4.2], "facing": 0.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): \"the piercing timber shafts of the masts above\"."},
 				{"prop": "apothecary_shelf", "pieces": ["harlond_mast_shaft"], "anchor": "floor", "at": [0.0, -4.2], "facing": 0.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): aft piercing timber mast shaft keeping centre and up ladder clear."}
 			],
@@ -3488,7 +3488,7 @@
 			"suppress": ["statue"],
 			"hand": [
 				{"prop": "boat", "pieces": ["forlond_white_ship_foremast"], "anchor": "floor", "at": [-3.4, 0.2], "facing": 0.0, "height": 8.4, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1841 The Foredeck, 2026-12-26): \"Centred upon the forward deck is the large foremast, overshadowed only by the mainmast. Square rigged, the yards hold the two curved foresails... large adamantine chain\""},
-				{"prop": "wall_relief", "pieces": ["forlond_white_ship_prow"], "anchor": "floor", "at": [0.0, -5.2], "facing": 0.0, "height": 4.6036, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1841 The Foredeck, 2026-12-26): \"the prow, carved in the curving shape of a swan's neck of snowiest white. Its beak shines in the light like burnished gold, and its eyes are golden sapphires with pupils of jet\""}
+				{"prop": "wall_relief", "pieces": ["forlond_white_ship_prow"], "anchor": "floor", "at": [0.0, -5.2], "facing": 0.0, "height": 4.2565, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1841 The Foredeck, 2026-12-26): \"the prow, carved in the curving shape of a swan's neck of snowiest white. Its beak shines in the light like burnished gold, and its eyes are golden sapphires with pupils of jet\""}
 			],
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Foredeck (the Grey Havens) (1841), a deck of the White Ship by its name. FEAT.633 (Forlond N1, 2026-12-26): rig foremast with twin furled foresails and adamantine chain plus snow-white swan-neck prow clear of north entry; suppress generic statue.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["east", "south", "west"]}
@@ -3584,7 +3584,7 @@
 			"hand": [
 				{"prop": "tree", "pieces": ["havens_observatory_planter_tree"], "anchor": "floor", "at": [-0.4, 0.0], "facing": 0.0, "height": 3.22, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"In the centre of the room, a low marble fence surrounds an earthen platform, from which grows a sturdy young tree\"."},
 				{"prop": "workbench", "pieces": ["havens_observatory_telescope"], "anchor": "floor", "at": [-4.8, -1.6], "facing": 270.0, "height": 2.6379, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"A large tubular device is pointed out an opening in the windows towards the sky\"."},
-				{"prop": "shelf", "pieces": ["havens_observatory_lab_drape"], "anchor": "floor", "at": [-1.8, 6.6], "facing": 180.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"cluttered laboratory partially concealed by drapes against the north wall. One can see a large wine rack\"."}
+				{"prop": "shelf", "pieces": ["havens_observatory_lab_drape"], "anchor": "floor", "at": [-1.8, 6.6], "facing": 180.0, "height": 2.1679, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"cluttered laboratory partially concealed by drapes against the north wall. One can see a large wine rack\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Cluttered Observatory (1704, grey-havens), a building: proofreading class A1 (I1), \"constructed of glass panes\"; roofed and indoors."
 		},
@@ -3611,7 +3611,7 @@
 			"curated": true,
 			"suppress": ["banner"],
 			"hand": [
-				{"prop": "banner_small", "pieces": ["forlond_lorien_standard"], "anchor": "floor", "at": [-7.45, 0.0], "facing": 90.0, "height": 3.58, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): \"Against the west wall a towering standard hangs, resplendant in green and red. It is a breathtaking depiction of the shining home of Galadriel, Lorien.\""},
+				{"prop": "banner_small", "pieces": ["forlond_lorien_standard"], "anchor": "wall", "facing": 0.0, "height": 3.4393, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): \"Against the west wall a towering standard hangs, resplendant in green and red. It is a breathtaking depiction of the shining home of Galadriel, Lorien.\"", "side": "west", "along": 0.5, "up": 0.53, "off": 0.352},
 				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [-2.8, 2.8], "facing": 0.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): \"several young trees have been planted in the centre of the room.\""},
 				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [2.8, 2.8], "facing": 90.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): north-east indoor young tree flanking the marble hall centre."},
 				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [-2.8, -2.8], "facing": 180.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): south-west indoor young tree flanking the marble hall centre."},
@@ -3836,8 +3836,8 @@
 			"hand": [
 				{"prop": "table", "pieces": ["harlond_cirdan_banquet_table"], "anchor": "floor", "at": [-2.2, -2.6], "facing": 0.0, "height": 0.828, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"A large oak table lies close to the centre of the room and it could easily seat 15 people.\""},
 				{"prop": "bedroll", "pieces": ["harlond_cirdan_oak_bed"], "anchor": "floor", "at": [4.2, -6.2], "facing": 0.0, "height": 1.395, "tint": "none", "evidence": "\"A sturdy bed made from solid oak lies here, covered in warm blankets\" (by hand: FEAT.633, Harlond H2, 1691 Cirdan's Home, 2026-12-26)."},
-				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "south", "along": 0.28, "off": 0.52, "up": 1.45, "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""},
-				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "west", "along": 0.22, "off": 0.52, "up": 1.45, "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""}
+				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "south", "along": 0.28, "off": 0.355, "up": 1.616, "facing": 0.0, "height": 1.8171, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""},
+				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "west", "along": 0.22, "off": 0.355, "up": 1.616, "facing": 0.0, "height": 1.8171, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Cirdan's Home (1691, grey-havens), a building: proofreading class A1 (I1), \"This beautiful house is richly\"; roofed and indoors. FEAT.633 (Harlond H2, 2026-12-26): solid oak banquet table, oak bed (bedroll slot for zero yaw), and colourful Havens tapestries keeping the west fireplace and framed painting."
 		},
@@ -4470,8 +4470,8 @@
 			"curated": true,
 			"suppress": ["anvil"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["harlond_armour_display"], "anchor": "floor", "at": [0.0, 7.25], "facing": 0.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1634 Kevlar's Fine Armour): \"specializes in leather and chain mail... the wall behind the counter is covered by shiny pieces for sale\"."},
-				{"prop": "shelf", "pieces": ["harlond_armour_display"], "anchor": "floor", "at": [7.25, 0.0], "facing": 90.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1634 Kevlar's Fine Armour): east-wall elven chain-mail and leather display rack keeping west door 1681 clear."}
+				{"prop": "shelf", "pieces": ["harlond_armour_display"], "anchor": "wall", "facing": 0.0, "height": 1.9021, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1634 Kevlar's Fine Armour): \"specializes in leather and chain mail... the wall behind the counter is covered by shiny pieces for sale\".", "side": "north", "along": 0.5, "up": 0.81, "off": 0.606},
+				{"prop": "shelf", "pieces": ["harlond_armour_display"], "anchor": "wall", "facing": 0.0, "height": 1.9021, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1634 Kevlar's Fine Armour): east-wall elven chain-mail and leather display rack keeping west door 1681 clear.", "side": "east", "along": 0.5, "up": 0.81, "off": 0.456}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Kevlar's Fine Armour (1634, grey-havens), a building: proofreading class A1 (I1), \"Kevlar's armour shop which specializes\"; roofed and indoors. FEAT.633 (2026-12-26): forge is in a back room, suppress stray showroom anvil."
 		},
@@ -4523,8 +4523,8 @@
 				{"prop": "apothecary_shelf", "pieces": ["forlond_potion_shelf"], "anchor": "floor", "at": [-3.2, 7.25], "facing": 0.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): \"shelves here are stocked with numerous potions and rare herbs.\""},
 				{"prop": "apothecary_shelf", "pieces": ["forlond_potion_shelf"], "anchor": "floor", "at": [-7.25, 0.0], "facing": 270.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): west-wall potion and herb shelf."},
 				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [0.0, -7.25], "facing": 180.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): large south-wall bookshelf replacing suppressed baked shelf."},
-				{"prop": "bread_shelf", "pieces": ["forlond_arcane_table"], "anchor": "floor", "at": [-2.8, 3.2], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): \"these items are mixed together in the many flasks and vials resting on the tables here... numerous sheets of paper are lying around... small iron braziers probably used for heating liquids.\""},
-				{"prop": "bread_shelf", "pieces": ["forlond_arcane_table"], "anchor": "floor", "at": [-2.8, -3.2], "facing": 180.0, "height": 1.25, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): second arcane alchemy table clearing east exit and up stair."}
+				{"prop": "bread_shelf", "pieces": ["forlond_arcane_table"], "anchor": "floor", "at": [-2.8, 3.2], "facing": 0.0, "height": 1.0436, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): \"these items are mixed together in the many flasks and vials resting on the tables here... numerous sheets of paper are lying around... small iron braziers probably used for heating liquids.\""},
+				{"prop": "bread_shelf", "pieces": ["forlond_arcane_table"], "anchor": "floor", "at": [-2.8, -3.2], "facing": 180.0, "height": 1.0436, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): second arcane alchemy table clearing east exit and up stair."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Guild of the Arcane (1736, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
 		},
@@ -4862,8 +4862,8 @@
 			"suppress": ["rope"],
 			"hand": [
 				{"prop": "shelf", "pieces": ["harlond_rope_loom"], "anchor": "floor", "at": [-1.8, 5.8], "facing": 0.0, "height": 1.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): \"also, the heavy, coarse ropes used for ships' rigging are woven here.\""},
-				{"prop": "shelf", "pieces": ["harlond_rope_coils"], "anchor": "floor", "at": [-6.2, -2.6], "facing": 270.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): \"from common tarred hemp-rope to soft elven ropes\"."},
-				{"prop": "shelf", "pieces": ["harlond_rope_coils"], "anchor": "floor", "at": [-1.8, -6.2], "facing": 180.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): south rope coil rack keeping east exit 1668 clear."}
+				{"prop": "shelf", "pieces": ["harlond_rope_coils"], "anchor": "floor", "at": [-6.2, -2.6], "facing": 270.0, "height": 0.6739, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): \"from common tarred hemp-rope to soft elven ropes\"."},
+				{"prop": "shelf", "pieces": ["harlond_rope_coils"], "anchor": "floor", "at": [-1.8, -6.2], "facing": 180.0, "height": 0.6739, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): south rope coil rack keeping east exit 1668 clear."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Ropeworks (1673, grey-havens), a building: proofreading class A1 (I1), \"ropes are made here\"; roofed and indoors."
 		},
@@ -5246,8 +5246,8 @@
 			"curated": true,
 			"suppress": ["table", "wall_painting"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["harlond_sea_artefact_shelf"], "anchor": "floor", "at": [-4.4, -6.8], "facing": 180.0, "height": 2.24, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): \"richly decorated by paintings and many old artefacts from the sea\"."},
-				{"prop": "shelf", "pieces": ["harlond_sea_artefact_shelf"], "anchor": "floor", "at": [4.4, -6.8], "facing": 180.0, "height": 2.24, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): south-east marine painting and sea-artefact display cabinet."},
+				{"prop": "shelf", "pieces": ["harlond_sea_artefact_shelf"], "anchor": "wall", "facing": 0.0, "height": 2.0335, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): \"richly decorated by paintings and many old artefacts from the sea\".", "side": "south", "along": 0.22499999999999998, "up": 0.74, "off": 0.598},
+				{"prop": "shelf", "pieces": ["harlond_sea_artefact_shelf"], "anchor": "wall", "facing": 0.0, "height": 2.0335, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): south-east marine painting and sea-artefact display cabinet.", "side": "south", "along": 0.775, "up": 0.74, "off": 0.598},
 				{"prop": "bread_shelf", "pieces": ["harlond_inn_dining_table"], "anchor": "floor", "at": [-4.4, 0.0], "facing": 0.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): \"a number of people are sitting at tables here enjoying their meal.\""},
 				{"prop": "bread_shelf", "pieces": ["harlond_inn_dining_table"], "anchor": "floor", "at": [4.4, 0.0], "facing": 0.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): east dining table keeping centre and north exit 1701 free."}
 			],
@@ -5647,9 +5647,9 @@
 			"suppress": ["statue", "wall_painting"],
 			"hand": [
 				{"prop": "statue", "pieces": ["forlond_osse_uinen_sculpture"], "anchor": "floor", "at": [2.6, -1.6], "facing": 270.0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"In the centre of the room lies a sculpture of Osse and Uinen, husband and wife, the two faces of the coastal waters.\""},
-				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.52, "up": 1.15, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""},
-				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "east", "along": 0.62, "off": 0.52, "up": 1.15, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""},
-				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.52, "up": 1.15, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""}
+				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.384, "up": 1.682, "facing": 0.0, "height": 1.1364, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""},
+				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "east", "along": 0.62, "off": 0.384, "up": 1.682, "facing": 0.0, "height": 1.1364, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""},
+				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.384, "up": 1.682, "facing": 0.0, "height": 1.1364, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Osse's Temple (1773, grey-havens), a building: proofreading class A1 (I1), \"depicted in this temple\"; roofed and indoors. FEAT.633 (Forlond N3, 2026-12-26): add Osse and Uinen twin sculpture and three sea-wave wall frescoes clear of west door and NE stairwell; suppress generic statue and wall_painting."
 		},
@@ -5680,7 +5680,7 @@
 			"hand": [
 				{"prop": "counter", "pieces": ["harlond_seagull_reception_desk"], "anchor": "floor", "at": [-4.8, 0.0], "facing": 90.0, "height": 1.88, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"An Elven innkeeper stands ready to sign up his guests.\""},
 				{"prop": "chessboard", "pieces": ["harlond_seagull_chess_table"], "anchor": "floor", "at": [-2.4, -3.0], "facing": 45.0, "height": 0.88, "tint": "none", "evidence": "\"A fine marble chessboard with ivory and ebony pieces is set here\" (by hand: FEAT.633, Harlond H2, 1675 Seagull Reception, 2026-12-26)."},
-				{"prop": "shelf", "pieces": ["harlond_seagull_luggage_rack"], "anchor": "floor", "at": [2.4, -6.94], "facing": 0.0, "height": 1.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"with their belongings safely stashed away.\""}
+				{"prop": "shelf", "pieces": ["harlond_seagull_luggage_rack"], "anchor": "floor", "at": [2.4, -6.86], "facing": 0.0, "height": 1.4186, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"with their belongings safely stashed away.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors. FEAT.633 (2026-12-26): inn is downstairs, suppress stray ale_barrels. FEAT.633 (Harlond H2, 2026-12-26): reception desk, marble chessboard table, and luggage rack clear of NE stair, keeping the bulletin board."
 		},
@@ -5799,8 +5799,8 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Spicy Swordfish House (1701, grey-havens), a building: proofreading class A1 (I1), \"as you enter the old\"; roofed and indoors.",
 			"hand": [
-				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "floor", "at": [-2.8, 6.9], "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): \"numerous fishing items hung on the walls including anchors, nets and stuffed fish... duck-calling instruments\"."},
-				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "floor", "at": [2.8, 6.9], "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): matching north-wall maritime trophy board."}
+				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "wall", "facing": 0.0, "height": 2.3045, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): \"numerous fishing items hung on the walls including anchors, nets and stuffed fish... duck-calling instruments\".", "side": "north", "along": 0.325, "up": 0.64, "off": 0.532},
+				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "wall", "facing": 0.0, "height": 2.3045, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): matching north-wall maritime trophy board.", "side": "north", "along": 0.675, "up": 0.64, "off": 0.532}
 			]
 		},
 		"mume:7698161": {
@@ -5985,10 +5985,10 @@
 			"curated": true,
 			"suppress": ["wall_painting", "table", "chair"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [6.8, 3.8], "facing": 90.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): \"large maps, showing the city divided by many dotted lines, cover the walls.\""},
-				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [6.8, -3.8], "facing": 90.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): south-east city division map board."},
-				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [0.0, 7.25], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): north-wall city division map board."},
-				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [0.0, -7.25], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): south-wall city division map board."},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "wall", "facing": 0.0, "height": 1.8064, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): \"large maps, showing the city divided by many dotted lines, cover the walls.\"", "side": "east", "along": 0.2625, "up": 0.93, "off": 0.362},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "wall", "facing": 0.0, "height": 1.8064, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): south-east city division map board.", "side": "east", "along": 0.7375, "up": 0.93, "off": 0.362},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "wall", "facing": 0.0, "height": 1.8064, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): north-wall city division map board.", "side": "north", "along": 0.5, "up": 0.93, "off": 0.287},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "wall", "facing": 0.0, "height": 1.8064, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): south-wall city division map board.", "side": "south", "along": 0.5, "up": 0.93, "off": 0.287},
 				{"prop": "bread_shelf", "pieces": ["harlond_deeds_table"], "anchor": "floor", "at": [0.8, -2.6], "facing": 0.0, "height": 1.14, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): \"a large ornate table, almost filling this small office completely, stands in the centre of the room surrounded by half a dozen equally ornate wood-carved chairs. most of the table's top is obscured by papers.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Deeds and Apportions (18862, grey-havens), a building: proofreading class A1 (I1), \"this small office completely\"; roofed and indoors."
@@ -9023,7 +9023,7 @@
 			"curated": true,
 			"suppress": ["boat"],
 			"hand": [
-				{"prop": "boat", "pieces": ["forlond_ship_repair_hull"], "anchor": "floor", "at": [3.6, -3.4], "facing": 270.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1728 Shipyard, 2026-12-26): \"This is the part of Forlond's shipyard devoted to repairing damaged ships... destroyed masts or even actual hull damage.\""}
+				{"prop": "boat", "pieces": ["forlond_ship_repair_hull"], "anchor": "floor", "at": [3.6, -3.4], "facing": 270.0, "height": 2.124, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1728 Shipyard, 2026-12-26): \"This is the part of Forlond's shipyard devoted to repairing damaged ships... destroyed masts or even actual hull damage.\""}
 			],
 			"note": "FEAT.633 (Forlond N3, 2026-12-26): place cradled hull under repair with patched breach, snapped mast stub, and scaffold clear of north and west ways; suppress generic boat. Undo: drop this entry"
 		},
@@ -9486,10 +9486,10 @@
 			"curated": true,
 			"suppress": ["cobweb"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [-3.6, 6.8], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): \"the nets here are not fishing-tackle, but real cobwebs... glistening with morning dew\"."},
-				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, 6.8], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): north-east dew-glistening cobweb trellis."},
-				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [-3.6, -6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-west dew-glistening cobweb trellis."},
-				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, -6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-east dew-glistening cobweb trellis preserving open E-W garden sight-line."}
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [-3.6, 6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): \"the nets here are not fishing-tackle, but real cobwebs... glistening with morning dew\"."},
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, 6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): north-east dew-glistening cobweb trellis."},
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [-3.6, -6.8], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-west dew-glistening cobweb trellis."},
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, -6.8], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-east dew-glistening cobweb trellis preserving open E-W garden sight-line."}
 			],
 			"note": "Harlond H3: Spider Garden (1666) dew-glistening cobweb garden trellises along N/S edges preserving open E-W sight-line and garden trees."
 		},
@@ -9498,8 +9498,8 @@
 			"suppress": ["wall_painting"],
 			"hand": [
 				{"prop": "altar", "pieces": ["harlond_sanctuary_radiance_font"], "anchor": "floor", "at": [-4.6, 0.0], "facing": 90.0, "height": 1.32, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"This softly lit room, illuminated with a pale blue radiance, serves as a sanctuary for those that worship Osse or Uinen.\""},
-				{"prop": "wall_painting", "pieces": ["harlond_sanctuary_calm_sea_panel"], "anchor": "wall", "side": "south", "along": 0.34, "off": 0.52, "up": 1.35, "facing": 0.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"Simple depictions of ocean scenes serve as pious decorations. Contrasting images of the peace of a calm sea\""},
-				{"prop": "wall_painting", "pieces": ["harlond_sanctuary_maelstrom_panel"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.52, "up": 1.35, "facing": 0.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"and the might of a raging maelstrom come to mind as you rest here.\""},
+				{"prop": "wall_painting", "pieces": ["harlond_sanctuary_calm_sea_panel"], "anchor": "wall", "side": "south", "along": 0.34, "off": 0.414, "up": 1.527, "facing": 0.0, "height": 1.1259, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"Simple depictions of ocean scenes serve as pious decorations. Contrasting images of the peace of a calm sea\""},
+				{"prop": "wall_painting", "pieces": ["harlond_sanctuary_maelstrom_panel"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.461, "up": 1.537, "facing": 0.0, "height": 1.1061, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"and the might of a raging maelstrom come to mind as you rest here.\""},
 				{"prop": "chair", "pieces": ["harlond_sanctuary_kneeling_bench"], "anchor": "floor", "at": [-2.4, 2.2], "facing": 270.0, "height": 0.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"as you rest here.\""},
 				{"prop": "chair", "pieces": ["harlond_sanctuary_kneeling_bench"], "anchor": "floor", "at": [-2.4, -2.2], "facing": 270.0, "height": 0.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"as you rest here.\""}
 			],
@@ -9509,7 +9509,7 @@
 			"curated": true,
 			"suppress": ["spring"],
 			"hand": [
-				{"prop": "column", "pieces": ["harlond_cirdan_spring_bath"], "anchor": "floor", "at": [2.3, 0.0], "facing": 270.0, "height": 0.88, "tint": "none", "evidence": "\"A clear spring generally used for relaxation is here\" (by hand: FEAT.633, Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"In the centre of the room is a natural spring turned into a private bath large enough for several people to comfortably rest in.\""},
+				{"prop": "column", "pieces": ["harlond_cirdan_spring_bath"], "anchor": "floor", "at": [2.3, 0.0], "facing": 90.0, "height": 0.8313, "tint": "none", "evidence": "\"A clear spring generally used for relaxation is here\" (by hand: FEAT.633, Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"In the centre of the room is a natural spring turned into a private bath large enough for several people to comfortably rest in.\""},
 				{"prop": "column", "pieces": ["harlond_cirdan_flower_bush"], "anchor": "floor", "at": [-3.4, 4.2], "facing": 150.0, "height": 0.7, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"some small bushes with pretty white and yellow flowers.\""},
 				{"prop": "column", "pieces": ["harlond_cirdan_flower_bush"], "anchor": "floor", "at": [-3.4, -4.2], "facing": 30.0, "height": 0.7, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"some small bushes with pretty white and yellow flowers.\""}
 			],

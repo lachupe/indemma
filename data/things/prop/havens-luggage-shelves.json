@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-seagull-luggage-rack.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-luggage-shelves",
     "harlond",
     "travellers' luggage stowage rack filled with trunks and packs"
    ],
+   "note": "Approved with final fit and repairs. travellers' luggage stowage rack filled with trunks and packs for Seagull Reception (1675)",
    "picture": "things/prop/havens-luggage-shelves",
    "shows": "travellers' luggage stowage rack filled with trunks and packs",
    "source": "meshy/havens-luggage-shelves",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Two tiers of cases and strapped bundles, with distinct locks and handles. Wider than the previous rack at equal height."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

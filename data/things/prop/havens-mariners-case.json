@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-sea-artefact-shelf.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-mariners-case",
     "harlond",
     "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell"
    ],
+   "note": "Approved with final fit and repairs. framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell for Inner Room (1702)",
    "picture": "things/prop/havens-mariners-case",
    "shows": "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell",
    "source": "meshy/havens-mariners-case",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The shell, coral, telescope and navigation instrument stand proud below the harbour painting. Check clearance at the shelf edge."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

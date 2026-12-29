@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/forlond-sea-wave-fresco.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-storm-fresco",
     "forlond",
     "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples"
    ],
+   "note": "Approved with final fit and repairs. framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples for Osse's Temple (1773)",
    "picture": "things/prop/havens-storm-fresco",
    "shows": "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples",
    "source": "meshy/havens-storm-fresco",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The waves and stone border are clear. A much wider, shallower panel than the original. Fit to available width."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/havens-observatory-lab-drape.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-draped-lab",
     "harlond",
     "draped alchemical laboratory bench with glass flasks and stacked timber wine rack"
    ],
+   "note": "Approved with final fit and repairs. draped alchemical laboratory bench with glass flasks and stacked timber wine rack for A Cluttered Observatory (1704)",
    "picture": "things/prop/havens-draped-lab",
    "shows": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack",
    "source": "meshy/havens-draped-lab",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "Curtain folds, bottle shapes and the open book remain clear in the geometry. A triangular mark on the back means this should sit against a wall."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

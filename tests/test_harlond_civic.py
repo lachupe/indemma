@@ -5,8 +5,9 @@ import unittest
 from pathlib import Path
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tests.test_harlond_landmarks import _unsupported_and_coplanar
-from tools.house_lab import harlond_civic, part_mesh, rivendell_landmarks
+from tools.house_lab import bree_details, harlond_civic, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,7 +50,7 @@ class HarlondCivicTest(unittest.TestCase):
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
-        bounds = _piece_bounds()
+        bounds = havens_models.installed_bounds(_piece_bounds(), catalogue)
 
         expected = {
             "mm:1706": ({"counter", "table"}, ["harlond_marble_bar", "harlond_pub_table", "harlond_pub_table"], [1.0, 1.0], ()),
@@ -74,13 +75,17 @@ class HarlondCivicTest(unittest.TestCase):
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
-                item_boxes = rivendell_landmarks.exact_item_world_aabbs(item, dims, bounds, rules, catalogue)
+                item_boxes = bree_details.room_item_world_aabbs(item, dims, bounds, rules, catalogue)
                 for _n, bmin, bmax in item_boxes:
                     self.assertGreaterEqual(float(bmin[0]), -half_x + 0.05, (rk, item, bmin, bmax))
                     self.assertLessEqual(float(bmax[0]), half_x - 0.05, (rk, item, bmin, bmax))
                     self.assertGreaterEqual(float(bmin[2]), -half_y + 0.05, (rk, item, bmin, bmax))
                     self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rk, item, bmin, bmax))
                 boxes.extend(item_boxes)
+                if item["anchor"] == "wall":
+                    self.assertEqual(item["facing"], 0)
+                    self.assertGreaterEqual(item["off"], row["depth"] / 2)
+                    continue
                 piece = item["pieces"][0]
                 if piece in ("harlond_marble_bar", "harlond_rope_coils", "harlond_deeds_map_board"):
                     import math
@@ -96,20 +101,7 @@ class HarlondCivicTest(unittest.TestCase):
                         rail_z = float(wz[(verts[:, 1] > 0.16) & (verts[:, 1] < 0.28)].mean())
                         self.assertGreater(rail_z, 0.0, item)
                     elif piece == "harlond_rope_coils":
-                        rack_mask = verts[:, 1] > 0.9
-                        if ax < -5.0:
-                            self.assertLess(float(wx[rack_mask].mean()), -0.2, item)
-                        elif ay < -5.0:
-                            self.assertGreater(float(wz[rack_mask].mean()), 0.2, item)
-                    elif piece == "harlond_deeds_map_board":
-                        back_x = float(s * verts[:, 2].max())
-                        back_z = float(c * verts[:, 2].max())
-                        if ax > 5.0:
-                            self.assertGreater(back_x, 0.05, item)
-                        elif ay > 5.0:
-                            self.assertLess(back_z, -0.05, item)
-                        elif ay < -5.0:
-                            self.assertGreater(back_z, 0.05, item)
+                        self.assertEqual(item["facing"], 270 if ax < -5.0 else 180)
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), (rk, boxes))
             for ex in exits:
                 limit = half_x if ex in ("east", "west") else half_y

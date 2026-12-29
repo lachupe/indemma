@@ -8,21 +8,25 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/harlond-spice-dunnage.glb"
+   },
    "judged_by": "render",
    "names": [
     "havens-spice-cargo",
     "harlond",
     "timber dunnage cargo crib stacked with spice chests and fragrant crates"
    ],
+   "note": "Approved with final fit and repairs. timber dunnage cargo crib stacked with spice chests and fragrant crates for Below Decks (95615)",
    "picture": "things/prop/havens-spice-cargo",
    "shows": "timber dunnage cargo crib stacked with spice chests and fragrant crates",
    "source": "meshy/havens-spice-cargo",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "The straps stand proud of the chest and crate. The sack is quite small. Keep the latch facing the path."
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

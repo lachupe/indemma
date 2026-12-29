@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d
 from tests.test_lorien_rooms import parts_of, pierces
 from tools.house_lab import bree_details, harlond_h2, part_mesh, rivendell_landmarks
@@ -130,7 +131,7 @@ def _piece_tables() -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict, dic
     bounds = {spec[0]: part_mesh.bounds(part_mesh.read(ASSETS / spec[1])) for spec in harlond_h2.SPECS}
     rules_kinds = _load("data/props/rules.json")["kinds"]
     imported = _load("data/props/imported_pieces.json")["pieces"]
-    return bounds, rules_kinds, imported
+    return havens_models.installed_bounds(bounds, imported), rules_kinds, imported
 
 
 def _room_boxes(key: str) -> list[tuple[str, np.ndarray, np.ndarray]]:
@@ -165,6 +166,10 @@ def _item_world_verts(item: dict) -> tuple[np.ndarray, np.ndarray]:
     mesh = part_mesh.read(ASSETS / spec[1])
     verts = np.vstack([s["vertices"] for s in mesh])
     lo, hi = part_mesh.bounds(mesh)
+    row = _load("data/props/imported_pieces.json")["pieces"][spec[0]]
+    if row["kit"] == "havens-details":
+        verts = havens_models.vertices(row)
+        lo, hi = verts.min(axis=0), verts.max(axis=0)
     scale = float(item["height"]) / float(hi[1] - lo[1])
     shift_y = float(lo[1])
     if item["anchor"] == "wall":
@@ -244,10 +249,15 @@ class HarlondH2Test(unittest.TestCase):
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
                 self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
                 piece = imported[piece_id]
+                if piece["kit"] == "havens-details":
+                    res_key = "res://assets/props/meshy-havens-details/" + piece_id.replace("_", "-") + ".glb"
+                    vertices = havens_models.vertices(piece)
+                    lo, hi = vertices.min(axis=0), vertices.max(axis=0)
                 self.assertEqual(piece["path"], res_key)
                 self.assertEqual(piece["stand_in"], shape)
-                self.assertEqual(piece["kit"], "harlond-h2-1226")
-                self.assertEqual(piece["item"], item_no)
+                if piece["kit"] != "havens-details":
+                    self.assertEqual(piece["kit"], "harlond-h2-1226")
+                    self.assertEqual(piece["item"], item_no)
                 self.assertAlmostEqual(piece["width"], round(float(hi[0] - lo[0]), 4), places=4)
                 self.assertAlmostEqual(piece["depth"], round(float(hi[2] - lo[2]), 4), places=4)
                 self.assertAlmostEqual(piece["height"], round(float(hi[1] - lo[1]), 4), places=4)
@@ -314,8 +324,9 @@ class HarlondH2Test(unittest.TestCase):
         self.assertGreater(float(front_rail[:, 0].mean()), float(p_bar[0]) + 0.44)
 
         v_clock, p_clock = _item_world_verts(find_item("mume:5422399", "harlond_seagull_tall_clock"))
-        hands = v_clock[(v_clock[:, 1] > 2.05) & (v_clock[:, 1] < 2.35) & (np.abs(v_clock[:, 2] - p_clock[2]) > 0.28)]
-        self.assertGreater(float(hands[:, 2].mean()), float(p_clock[2]) + 0.28)
+        dial = v_clock[(v_clock[:, 1] > 2.10) & (v_clock[:, 1] < 2.50) & (np.abs(v_clock[:, 0] - p_clock[0]) < 0.17)]
+        self.assertGreater(len(dial), 0)
+        self.assertGreater(float(dial[:, 2].mean()), float(p_clock[2]))
 
         v_bench, p_bench = _item_world_verts(find_item("mume:5422399", "harlond_seagull_white_bench"))
         backrest = v_bench[v_bench[:, 1] > 0.72]
@@ -340,15 +351,10 @@ class HarlondH2Test(unittest.TestCase):
                 verts, _pos = _item_world_verts(item)
                 side = item["side"]
                 self.assertLess(float(verts[:, 1].max()), 4.15, (key, side))
-                if side == "south":
-                    self.assertGreater(float(verts[:, 2].max()), 7.50, (key, side))
-                    self.assertLess(float(verts[:, 2].min()), 7.40, (key, side))
-                elif side == "north":
-                    self.assertLess(float(verts[:, 2].min()), -7.50, (key, side))
-                    self.assertGreater(float(verts[:, 2].max()), -7.40, (key, side))
-                elif side == "west":
-                    self.assertLess(float(verts[:, 0].min()), -7.50, (key, side))
-                    self.assertGreater(float(verts[:, 0].max()), -7.40, (key, side))
+                normal = np.array(OUTWARD[side])
+                depths = verts[:, [0, 2]] @ normal
+                self.assertAlmostEqual(float(depths.max()), 8.0 - 0.30 - 0.02, delta=0.002)
+                self.assertLess(float(depths.min()), float(depths.max()))
 
     def test_room_routes_stairwells_and_bounds(self) -> None:
         rooms = _load("data/overlays/readings.json")["rooms"]

@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from bake.shared.grid import CELL_UNITS
 from tools.house_lab import havens_landmarks, part_mesh
 
@@ -172,7 +173,7 @@ class HarlondLandmarksTest(unittest.TestCase):
                 self.assertAlmostEqual(low[1], 0.0, places=3, msg=name)
                 piece_id = "havens_" + name.replace("-", "_")
                 row = catalogue[piece_id]
-                np.testing.assert_allclose(high - low, [row["width"], row["height"], row["depth"]], atol=0.005, err_msg=name)
+                np.testing.assert_allclose(np.ptp(havens_models.vertices(row), axis=0) if row["kit"] == "havens-details" else high - low, [row["width"], row["height"], row["depth"]], atol=0.005, err_msg=name)
                 res_key = f"res://assets/house_parts/havens_landmarks/{name}.glb"
                 self.assertIn(res_key, stand_ins, res_key)
                 si = stand_ins[res_key]
@@ -335,7 +336,13 @@ class HarlondLandmarksTest(unittest.TestCase):
                 self.assertIn(row["stand_in"], VALID_STAND_IN_SHAPES, item)
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
                 if item["anchor"] == "wall":
-                    self.assertGreaterEqual(float(item["up"]), 3.5, item)
+                    if rid == "1701":
+                        self.assertEqual(item["side"], "north")
+                        self.assertGreaterEqual(item["up"], 0.6)
+                        self.assertGreater(item["off"], row["depth"] / 2)
+                        self.assertGreater(abs(item["along"] - 0.5) * CELL_UNITS, row["width"] / 2)
+                    else:
+                        self.assertGreaterEqual(float(item["up"]), 3.5, item)
                     continue
                 yaw = math.radians(float(item.get("facing", 0.0)))
                 w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
