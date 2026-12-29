@@ -371,6 +371,10 @@ def list_portals(layout, only=()):
                     said_front = hand_front(direction, said_at, said_size, stated.get("over_line"))
                     if said_front:
                         portal["hand_front"] = said_front
+                elif space_schema.door_only(record) and not space_schema.legend_house(record):
+                    offset = space_schema.said_fit(record.get("entry", {})).get("at")
+                    if offset is not None and side >= 0:
+                        portal["hand_front"] = hand_front(direction, gm.v2_of(offset), None)
             elif door and str(door["space"]) == space:
                 cell = door["cell"]
                 portal.update({"look": "model", "icon": str(door.get("icon", "")), "model": str(door.get("model", "")),
