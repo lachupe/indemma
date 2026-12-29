@@ -10,13 +10,14 @@ verification: {"visual": "120682 has the walls its own words name and ransacked 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_readings_materials.py, tests/test_kit_house.py"
 deep_check: "Look at 120682 after the bake"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
 stage: "in-progress"
 branch: "main"
 worktree: "mume3d-homes-1444"
 stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:24Z"}
 track: "House kit track"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "73d3f1d8b616", "verdict": "land", "check": ["test_readings_materials.py", "test_kit_house.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
 ---
 
 # FIX.1464 — The ransacked farmhouse 120682 reads earth walls from the cellar below, and defiled is no worn state
@@ -62,3 +63,13 @@ Blockers / unverified: <explicit, or none>
 - check: test_readings_materials.py, test_kit_house.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Independent review 2026-12-29 · 73d3f1d8b616 · closing-reviewer-1229
+
+- reviewer: closing-reviewer-1229
+- day: 2026-12-29
+- sha: 73d3f1d8b616
+- verdict: land
+- check: test_readings_materials.py, test_kit_house.py
+- source: storage/topics/house-kit-tickets-1229/closing-review.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
