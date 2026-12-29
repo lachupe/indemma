@@ -7718,8 +7718,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow); the size its position's evidence gives (tools/place_by_hand.py, noc-shift-mapedit36)", "origin": "hand"}
 		},
 		"mume:1799422": {
-			"local": {"at": [388.0, -19.25, -2.0], "evidence": "101336 Clearing among the Pine Trees: 387.5, -25.5, 1x1 -> 387.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). West end of the lane behind the house (\"a great place for building a small house\"). \"a great place for building a small house\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [385.0, -21.0, -2.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "101336 Clearing among the Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"local": {"at": [387.75, -19.25, -2.0], "evidence": "101336 Clearing among the Pine Trees: MAPEDIT.1596. Extend the west edge by half a cell to fit Silglin’s Laboratory between Xanadu and the praying room. 387.5, -25.5, 1x1 -> 387, -19.5, 1.5x0.5 (cells x, y south-west corner, width x depth). West end of the lane behind the house (\"a great place for building a small house\"). \"a great place for building a small house\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [385.0, -21.0, -2.0]},
+			"size": {"cells": [1.5, 0.5], "evidence": "101336 Clearing among the Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_wall"
 		},
 		"mume:1801663": {
@@ -18185,13 +18185,13 @@
 		},
 		"space:fantasy-s-xanadu": {
 			"display": "instance",
-			"evidence": "Fantasy's Xanadu (103306) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its west way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. Fit the private entrance to the clearing at [386.5, -19.25]. Fantasy's Xanadu (103306) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its west way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:1799422 west",
 			"name": "Fantasy's Xanadu",
 			"number": 991,
 			"origin": "hand",
-			"portals": {"mume:1799422 west": {"look": "door"}},
+			"portals": {"mume:1799422 west": {"at": [386.5, -19.25], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:116319"]
 		},
 		"space:farm-house": {
@@ -23163,13 +23163,13 @@
 		},
 		"space:silglin-s-laboratory": {
 			"display": "instance",
-			"evidence": "Silglin's Laboratory (103028) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. Fit the private entrance to the clearing at [387.75, -18.5]. Silglin's Laboratory (103028) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:1799422 north",
 			"name": "Silglin's Laboratory",
 			"number": 989,
 			"origin": "hand",
-			"portals": {"mume:1799422 north": {"look": "door"}},
+			"portals": {"mume:1799422 north": {"at": [387.75, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:8008506"]
 		},
 		"space:simple-earthen-dugout": {
@@ -23473,13 +23473,13 @@
 		},
 		"space:tanmh-s-study-of-solitude": {
 			"display": "instance",
-			"evidence": "Tanmh's Study of Solitude (103307) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. Fit the private entrance to the clearing at [387.75, -20.0]. Tanmh's Study of Solitude (103307) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its south way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:1799422 south",
 			"name": "Tanmh's Study of Solitude",
 			"number": 992,
 			"origin": "hand",
-			"portals": {"mume:1799422 south": {"look": "door"}},
+			"portals": {"mume:1799422 south": {"at": [387.75, -20.0], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:5670034"]
 		},
 		"space:taramikir-s-condo": {
