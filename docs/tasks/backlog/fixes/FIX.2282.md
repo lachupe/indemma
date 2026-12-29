@@ -57,3 +57,7 @@ HKP-S11-3: tharbad_details.py (13 props) and tharbad_vessel.py use the same doub
 ## Tharbad part taken over
 
 The Tharbad session asked House kit to take HKP-S11-3 (13 props, merchant vessel): colours only, geometry and anchors stay as they are.
+
+## All tools with this fault
+
+HKP-P2-1: rivendell_landmarks.srgb_hex returns linear colours; palette.gdshaderinc multiplies COLOR as sRGB and palette_opaque converts again (read in the shader; havens_small.srgb_hex, which the miniatures use, does not convert). 172 models of 18 tools; clean: alkarambar door-left/right, crystal-inlay(-single), the *_glow parts. Plan: one A/B picture of about six models first (makers may have tuned the hex by eye), then the one function and all rebuilds in one commit, House kit does all of it.
