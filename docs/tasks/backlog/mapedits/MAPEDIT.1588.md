@@ -10,13 +10,13 @@ verification: {"visual": "Place the player at the northern branch points. Preser
 topic_plan: "self"
 fast_check: "arrival_spots_smoke"
 deep_check: "Inspect both approaches after bake"
+review: {"reviewer": "junctionreview and junctionhigh", "model": "Codex", "day": "2026-12-29", "sha": "08f50c2182a1", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Inspect 101329,101335,105212 from both ends and west study door from the arch.", "source": "storage/topics/rv-outdoor-28/junction-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "handed-over"
 branch: "fix/rv-junctions-29"
 worktree: "mume3d-rv-junctions-29"
-stage_note: "NB10 merge b53871294d565f569b7b9548319badfc3923f84a. 27 Python tests plus gate. Check west study offset and all three northern junctions after bake."
+stage_note: "NB10 merge 08f50c2182a1848a6e04b21d45ab5c1ef0a8aa66. 27 Python tests plus gate. Check west study offset and all three northern junctions after bake."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-junctions-29", "branch": "fix/rv-junctions-29", "started": "2026-12-29T01:31:35Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-review: {"reviewer": "junctionreview and junctionhigh", "model": "Codex", "day": "2026-12-29", "sha": "08f50c2182a1", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Inspect 101329,101335,105212 from both ends and west study door from the arch.", "source": "storage/topics/rv-outdoor-28/junction-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1588 — Stand at northern Rivendell junctions in the long rooms
