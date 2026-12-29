@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "The acceptance bullets hold in the named test and count"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2251-2234-house-windows-cottage-1229"
+worktree: "mume3d-bf-2251"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2251-2234-house-windows-cottage-1229", "started": "2026-12-29T09:46:24Z"}
 ---
 
 # FIX.2251 — Rooms that are not one plain cell get no windows of their own (up to 73 rooms)
