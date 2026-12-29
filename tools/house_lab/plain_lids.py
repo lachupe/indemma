@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from bake.shared import keys  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
 from tools.house_lab.small_form import small_form  # noqa: E402
@@ -107,7 +108,7 @@ def touches(a: tuple, b: tuple) -> set[str]:
 
 
 def statements(world: World) -> list[list[str]]:
-    by_server = {f"mume:{world.look(room).get('server_id')}": room for room in world.rooms if world.look(room).get("server_id")}
+    by_server = {keys.room_key(None, world.look(room).get('server_id')): room for room in world.rooms if world.look(room).get("server_id")}
     out = []
     for space, entry in sorted(world.spaces.items()):
         said = entry.get("one_roof")

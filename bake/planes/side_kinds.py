@@ -642,9 +642,8 @@ def drop_sides(path, sides, evidence):
         changed.append(name)
         kept = [side for side in line['sides'] if side not in sides]
         if kept:
-            line['sides'] = kept
-            line['evidence'] = '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence)
-            write_line(path, name, line)
+            said = '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence)
+            write_line(path, name, {**line, 'sides': kept, 'evidence': said})
         else:
             remove_line(path, name)
     return changed

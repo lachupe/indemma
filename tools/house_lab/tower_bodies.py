@@ -15,6 +15,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.shared.keys import room_key
 from bake.side_pieces import frame_land_file
 
 TABLE_PATH = ROOT / "data" / "house_kit" / "tower_bodies.json"
@@ -898,7 +899,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
             tree=bool(row.get("tree_platform")), cave=bool(row.get("cave")) or bool(row.get("under_rock")),
             bodied=rid in bodied, key=str(records["keys"].get(key, "")), frame=frame,
             rect=drawn(centre, map_layout.dims_of(layout, key), cell),
-            opened=skies.get(f"mume:{server}", {}).get("sky") == "open",
+            opened=skies.get(room_key(None, server), {}).get("sky") == "open",
             air=falls(row), flights=ways & {"up", "down"}, crowned=rid in crowned))
     every = {r.id: r for rooms in shared.values() for r in rooms}
     frames = tuple(sorted({r.frame for r in every.values() if tower_room(r)}))
