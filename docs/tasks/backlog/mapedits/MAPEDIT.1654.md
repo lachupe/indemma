@@ -14,6 +14,8 @@ verification: {"visual": "Searching in a room with a sign no longer opens the Ro
 topic_plan: "self"
 fast_check: "wave4_text_core_smoke"
 deep_check: "none"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["wave4_text_core_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1654 — Alt+1 opened room reader?
@@ -137,3 +139,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Validation
 
 `wave4_text_core_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.
+
+## Independent review 2026-12-29 · 03246b54fe92 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 03246b54fe92
+- verdict: land
+- check: wave4_text_core_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-all.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
