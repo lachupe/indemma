@@ -125,3 +125,7 @@ Looked into today; it waits on FIX.1351 (a round-boulder door). NOT fixed: 10890
 - check: door_leaf_fit_smoke, test_edges_sides.py
 - source: <storage>/mapedits-1227/ten/review-1132-client.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Picture check 2026-12-29
+
+Picture check on main 7faf72b0cd, 2026-12-29: the exit is now a rounded boulder hung with vines against a rock face, with its name over it; the white boulder is gone. Waits for the user's look.
