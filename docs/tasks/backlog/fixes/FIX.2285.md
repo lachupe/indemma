@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Source
+
+HKP-S12-2 in storage/topics/house-kit-proofread-1229/findings.md: 51 of 77 plain/*.json plans; same rule as FIX.2271, whose owner (Bugfixing) should cover it. Read, not seen.
