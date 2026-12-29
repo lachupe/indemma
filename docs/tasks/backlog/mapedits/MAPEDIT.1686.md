@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f243f8f2030032d3e64127dbee8000d4"
 requested_at: "2026-12-29T00:15:35Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Walking east and west, the figure stays near the middle of the view"}
+topic_plan: "self"
+fast_check: "travel_zoom_smoke"
+deep_check: "combat_smoke"
 ---
 
 # MAPEDIT.1686 — when moving west or east, the camera allows the char to run ahead, and almost reach the border. So I
@@ -117,7 +120,8 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Walking in any direction, the figure stays near the middle of the view
+- The zoom while walking is FIX.2355
 
 ## Processing and acceptance
 
