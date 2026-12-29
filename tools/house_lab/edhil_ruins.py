@@ -239,7 +239,7 @@ def block(made, x, y, z, half, high, deep, turn, tilt, tone):
         for sx, sz in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
             p = np.array((x, y, z)) + along * sx * half * shrink + up * dy + across * sz * deep * shrink
             corners.append(tuple(p + [made.rng.uniform(-0.018, 0.018) for _ in range(3)]))
-    made.hexa(corners, tone, R.BASE, made.rng.uniform(0, 8), 0.025)
+    made.hexa(corners, tone, R.BASE, made.rng.uniform(0, 8), 0.018)
 
 
 def broken(made, xs, top, front, back):
@@ -369,7 +369,7 @@ def corner(name):
         made.hexa(square(half, y0) + square(half, y1), stone(made), R.BASE, 2.0 + i, 0.012, skip=("under",))
     for x, z, high in ((-1, -1, TOP), (1, -1, 3.95), (-1, 1, 3.86), (1, 1, 3.58)):
         low = [(CORNER_AT + (x + dx) * 0.25, 3.5, CORNER_AT + (z + dz) * 0.25) for dx, dz in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
-        tip = [(px, high - (0.0 if high >= TOP else made.rng.uniform(0.0, 0.14)), pz) for px, _, pz in low]
+        tip = [(px, high if high >= TOP else max(3.6, high - made.rng.uniform(0.0, 0.14)), pz) for px, _, pz in low]
         made.hexa(low + tip, mossed(stone(made, 0.9), 0.0 if high >= TOP else 0.3), R.BASE, 4.0 + x + z * 2, 0.03, skip=("under",))
         if high >= TOP:
             for (h0, y0), (h1, y1) in pairwise(((0.5, 3.79), (0.55, 3.835), (0.55, 3.866), (0.53, 3.9), (0.53, 4.05), (0.6, 4.09), (0.6, TOP))):

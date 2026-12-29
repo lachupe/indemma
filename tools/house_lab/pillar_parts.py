@@ -82,7 +82,7 @@ def foot(name, worn=False):
     low = [(x * 0.515, 0.2, z * 0.515) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
     made.hexa(low + [(x * 0.455, 0.275, z * 0.455) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))], stone_tone(rng), R.BASE, 2.2, 0.02, skip=("under",))
     mouldings(made, [(0.465, 0.27), (0.505, 0.3), (0.512, 0.34), (0.49, 0.38), (0.44, 0.4), (0.432, 0.46), (0.462, 0.49), (0.466, 0.52), (0.44, 0.55),
-                     (NECK, 0.565), (NECK, FOOT_HIGH)], stone_tone(rng), 3.3, bites=((0.7, 0.28, 0.54, 0.09), (3.9, 0.3, 0.5, 0.06)) if worn else ())
+                     (NECK, 0.565), (NECK, FOOT_HIGH)], stone_tone(rng), 3.3, bites=((0.7, 0.25, 0.505, 0.09), (3.9, 0.25, 0.505, 0.06)) if worn else ())
     return made
 
 
@@ -110,7 +110,7 @@ def head(name, worn=False):
     made.dirt = lambda p: 0.16 + 0.3 * math.exp(-max(HEAD_HIGH - p[1], 0.0) / 0.25)
     rng = made.rng
     mouldings(made, [(NECK, 0.0), (NECK, 0.05), (0.437, 0.07), (0.437, 0.11), (NECK, 0.13), (0.408, 0.2), (0.438, 0.28), (0.515, 0.36)],
-              stone_tone(rng), 2.7, bites=((2.4, 0.06, 0.37, 0.085),) if worn else ())
+              stone_tone(rng), 2.7, bites=((2.4, 0.04, 0.37, 0.085),) if worn else ())
     leaf = stone_tone(rng)
     for k in range(8):
         if worn and k in (3, 4):
