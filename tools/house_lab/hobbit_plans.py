@@ -18,9 +18,10 @@ ERRORS = ROOT / "data" / "house_kit" / "level_errors.json"
 ROWS = Path(__file__).resolve().with_name("hobbit_rows.json")
 PART = "hobbit/"
 KINDS = ("walls", "roof")
-SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0), "white-cottage": (12.0, 9.0), "wing-cottage": (12.0, 9.0)}
+SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0), "white-cottage": (12.0, 9.0), "wing-cottage": (12.0, 9.0), "burrow": (16.0, 16.0)}
 PANE_BACK = 0.21
 QUARTERS = {"south": 0, "east": 1, "north": 2, "west": 3}
+TURNS = (1, 0), (0, 1), (-1, 0), (0, -1)
 SURFACES = (("body", "wall"), ("trim", "frame"), ("accent", "timber")), (("body", "roof"), ("trim", "comb"), ("accent", ""))
 
 
@@ -59,6 +60,11 @@ def anchor(house, kind, level, look, words):
             "origin": [0.0, 0.0, 0.0], "size": rounded(high - low), "yaw": 0.0, "pitch": 0.0, "material": colours["body"]["material"], "surfaces": colours}
 
 
+def stood(row, across, forward):
+    moved = {key: rounded((row[key][0] + across, row[key][1], row[key][2] + forward)) for key in ("origin", "pivot") if key in row}
+    return {**row, **moved}
+
+
 def plan(table, house):
     """A house as the plan a room's `house_model` names: its parts at each level, a pane for each window, the one door in its front."""
     spec, openings = table["houses"][house], table["openings"]
@@ -78,13 +84,15 @@ def plan(table, house):
             rows.append({"key": f"pane/{number:02d}", "part": "window_pane", "shape": "circle" if shape["kind"] == "circle" else "arch", "role": "glass", "layer": "walls", "origin": rounded((x + dx, y + size[1] / 2, z + dz)),
                          "size": rounded((size[0] - 0.1, size[1] - 0.1, 0.02)), "yaw": round(math.degrees(turn), 1), "pitch": 0.0, "material": "glass"})
     tall = float(mesh_box([f"{house}-{kind}-near" for kind in KINDS])[1][1])
+    forward = spec.get("stands_forward", 0.0)
+    rows = [stood(row, 0.0, forward) for row in rows]
     return {"schema": "plain-house-1", "key": house, "family": "hobbit", "old": False, "leaf_kind": "round", "low": [-wide / 2, 0.0, -deep / 2], "size": [wide, round(tall, 3), deep],
             "doorways": ["front"], "faces": faces, "placements": rows}
 
 
 def turned(rows, quarters):
     """The placements turned by quarter rounds about the plan's origin, so a door in the south front comes to stand in the east, the north or the west."""
-    cos, sin = ((1, 0), (0, 1), (-1, 0), (0, -1))[quarters]
+    cos, sin = TURNS[quarters]
     made = []
     for row in rows:
         row = dict(row)
@@ -101,10 +109,14 @@ def outer_row(house, spec):
     """The plan a space's portal draws at its front: `house` with its door on the side its spec names, hung on the way the spec holds."""
     side = spec["door"]["side"]
     quarters = QUARTERS[side]
-    placements = turned(house["placements"], quarters) if quarters else house["placements"]
+    across, forward = spec.get("stands", (0.0, 0.0))
+    placements = [stood(row, across, forward) for row in house["placements"]]
+    placements = turned(placements, quarters) if quarters else placements
     low, size = house["low"], house["size"]
     if quarters % 2:
         low, size = [low[2], low[1], low[0]], [size[2], size[1], size[0]]
+    cos, sin = TURNS[quarters]
+    low = rounded((low[0] + across * cos + forward * sin, low[1], low[2] + forward * cos - across * sin))
     door = next(row for row in placements if row["part"] == "door_leaf")
     return {"key": house["key"], "family": house["family"], "old": house["old"], "rooms": spec["rooms"], "way": spec["way"], "way_opening": spec["way_opening"],
             "leaf_kind": spec["leaf_kind"], "door_side": side, "door_foot": [door["origin"][0], 0.0, door["origin"][2]], "low": low,
