@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "the nearer room is built first in a shared test process"}
+topic_plan: "self"
+fast_check: "room_ladder_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2356 — A farther room can overtake a nearer one while the land fills (room_ladder_smoke red in full gates)
