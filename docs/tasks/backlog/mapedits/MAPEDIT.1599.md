@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Restore the west threshold from 104131 to 119764. Avoid the rejected rock hill, stray world model and any overlaps. Keep the chamber hewn, the balcony white, and preserve the original exits."}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-overlook-29"
+worktree: "mume3d-rv-overlook-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-overlook-29", "branch": "fix/rv-overlook-29", "started": "2026-12-29T09:07:37Z"}
 ---
 
 # MAPEDIT.1599 — Reconnect the Chamber of Secrets at the Bridge Overlook
