@@ -339,7 +339,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved", "under")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -352,6 +352,7 @@ class Piece:
         self.deep = 1.0
         self.held_up = False
         self.moved = 0.0
+        self.under = None
 
 
 def piece_height(kind, w, scale=1.0):
@@ -624,8 +625,10 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False, side=None):
             ring_y[c["along"]] = c["y"][c["along"], None] + t * np.sin(c["yaw"][c["along"]])[:, None]
         ok &= ~(gap_rule.sheer(ground, ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
     keep, lost = [], []
+    under = ground.at(c["x"], c["y"])
     for i, p in enumerate(ps):
         if ok[i]:
+            p.under = float(under[i])
             if r[i] != p.r:
                 k = r[i] / p.r
                 p.ar *= k
@@ -1296,7 +1299,7 @@ def candidates(c, key, given=()):
             out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
-            fp = fr.stand_frame(sys.modules[__name__], support, fp)
+            fp = fr.stand_frame(sys.modules[__name__], support, fp, fr.gate_course(ps, *entrance_gap(g, rec), tags))
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)
             fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
@@ -1971,6 +1974,20 @@ def flanks_of(keys, owners, recs, home):
     return None, False, None
 
 
+def course_top(keys, owners, recs, home):
+    for k in keys:
+        rec, laid = recs.get(k) or {}, home.get(k) or {}
+        g, stood = (laid.get("geos") or {}).get(k), laid.get("pieces") or {}
+        course = [p for j in list(owners) + list(keys) for p in stood.get(j, ()) if fr.stands_in_course(p)]
+        if g is None or not course:
+            continue
+        gap = entrance_gap(g, rec) if rec.get("entrance") else None
+        top = fr.top_beside(course, *gap, along=lambda p: g.uv(p.x, p.y)[0]) if gap else max(fr.over_ground(p) for p in course)
+        if top is not None:
+            return round(float(top), 2)
+    return None
+
+
 def lower_beside(g, tallest, direction):
     stood = [i for i in (0, 1) if tallest[i] is not None]
     if not stood:
@@ -2390,12 +2407,15 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 rec = recs.get(own[hinge] or "") or {}
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
-        flanked, framed, lower = {}, False, {}
+        flanked, framed, lower, tops = {}, False, {}, {}
         if leaf_row(row) and key not in tower_gate:
             for f, face in faces.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
                 keys = [key, fk] if not key.endswith("|") else [key]
                 flanks, own_frame, tallest = flanks_of(keys, [over[k] for k in keys if over.get(k) and over[k] != k], recs, home)
+                top = course_top(keys, [over[k] for k in keys if over.get(k) and over[k] != k], recs, home) if way_records.face_yard({"wall": walls[f]}) else None
+                if top is not None:
+                    tops[f] = top
                 if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
                     flanked[f] = flanks
                     framed = framed or own_frame
@@ -2435,6 +2455,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed
+        for f, top in tops.items():
+            answers[key]["faces"][f]["course_top"] = top
         for f in faces:
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:

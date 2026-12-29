@@ -53,7 +53,7 @@ class DoorLeafFitTest(unittest.TestCase):
             test_way_sides_carried.unstaged(got),
         ))
 
-    def test_yard_gate_height_never_exceeds_low_flanks(self):
+    def test_a_yard_gate_is_as_tall_as_the_lower_of_its_two_courses(self):
         decided = {
             "key": "10:east|11:west",
             "drawer": "way_object",
@@ -69,8 +69,8 @@ class DoorLeafFitTest(unittest.TestCase):
         answers = {
             decided["key"]: {
                 "faces": {
-                    "a": {"wall": "course:drystone_wall", "depth": 0.6, "flanks": [1.1, 1.05]},
-                    "b": {"wall": "course:drystone_wall", "depth": 0.6, "flanks": [1.2, 1.15]},
+                    "a": {"wall": "course:drystone_wall", "depth": 0.6, "flanks": [1.3, 1.2], "course_top": 1.05},
+                    "b": {"wall": "course:drystone_wall", "depth": 0.6, "flanks": [1.4, 1.3], "course_top": 1.15},
                 },
                 "hinge": "a",
                 "framed": False,

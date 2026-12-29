@@ -786,7 +786,9 @@ class EntranceRules(unittest.TestCase):
             self.assertEqual(rec["entrance"]["state"], "closed", terrain)
             posts = [p for p in ps if p.role == "frame" and p.mesh == "post"]
             self.assertEqual(len(posts), 2, terrain)
-            self.assertTrue(all(p.h == sf.FIELD_GATE_H for p in posts), terrain)
+            course = sf.top_beside([p for p in ps if sf.stands_in_course(p)], *sp.entrance_gap(g, rec))
+            self.assertEqual(course is not None, terrain == "FIELD", terrain)
+            self.assertEqual([round(p.z + p.h - p.under, 6) for p in posts] if course else [p.h for p in posts], [round(course, 6) if course else sf.FIELD_GATE_H] * 2, terrain)
             self.assertFalse([p for p in ps if p.role == "lintel"], terrain)
 
     def test_r1_a_secret_door_in_a_hedge_is_never_framed(self):

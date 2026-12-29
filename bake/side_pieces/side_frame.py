@@ -19,6 +19,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
+from bake.side_pieces.yard_kinds import YARD_KINDS
 
 TIMBER = 0x8b6b45
 BEAM = 0x4a3a28
@@ -73,6 +74,7 @@ def free_arch(rec):
 
 
 FRAME_ROLES = ("frame", "lintel", "mouth")
+GATE_REACH = 2.5
 
 
 WALLED_FRAMES = ("arch", "arch_open", "posts_lintel")
@@ -253,8 +255,32 @@ def header_look(ent):
     return out
 
 
-def stand_frame(sp, ground, pieces):
+def over_ground(p):
+    return p.h + p.lift if p.under is None else p.z + p.h - p.under
+
+
+def stands_in_course(p):
+    return p.kind in YARD_KINDS and p.role not in FRAME_ROLES + ("small",) and p.mesh != "tree"
+
+
+def top_beside(pieces, uc, w, along=lambda p: p.u):
+    reach = max(w, GATE_REACH)
+    sides = ([p for p in pieces if along(p) <= uc - w / 2.0 and along(p) + p.ar >= uc - w / 2.0 - reach],
+             [p for p in pieces if along(p) >= uc + w / 2.0 and along(p) - p.ar <= uc + w / 2.0 + reach])
+    tops = [max(over_ground(p) for p in side) for side in sides if side]
+    return min(tops) if tops else None
+
+
+def gate_course(pieces, uc, w, tags):
+    return top_beside([p for p in pieces if stands_in_course(p)], uc, w) if "field_gate" in tags else None
+
+
+def stand_frame(sp, ground, pieces, course=None):
     held, _ = sp.stand(ground, pieces)
+    if course is not None:
+        for post in held:
+            if post.role == "frame":
+                post.h = post.under + course - post.z
     beam = next((p for p in held if p.role == "lintel"), None)
     if beam is not None:
         for post in held:

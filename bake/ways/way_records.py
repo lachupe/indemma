@@ -414,7 +414,6 @@ MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the fac
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 MADE_LEAVES = YARD_BOARDS + ("iron_gate", "portcullis", "palisade_gate", "furniture")
-STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 HOUSE_FRAME = "house"
 YARD_GATE_SHAPE = CUT_SHAPES[1]
@@ -471,29 +470,19 @@ def face_yard(face):
     return kind if kind in YARD_COURSES else ""
 
 
-def face_flank_height(face):
-    flanks = face.get("flanks")
-    if not isinstance(flanks, (list, tuple)):
-        return None
-    pos = [float(v) for v in flanks if float(v) > 0.0]
-    return min(pos) if pos else None
+def gate_height(faces, size):
+    tops = [float(face["course_top"]) for face in faces if face.get("course_top")]
+    return min(tops) if tops else min(float(size[1]), FIELD_GATE_H)
 
 
 def yard_of(faces):
-    kinds = sorted({face_yard(face) for face in faces.values()}, key=lambda kind: kind not in STONE_YARDS)
+    kinds = sorted({face_yard(face) for face in faces.values()})
     return kinds[0] if kinds and all(kind in YARD_COURSES for kind in kinds) else ""
 
 
-def keeps_leaves(leaf, course):
-    return leaf.get("kind") == "timber_gate" and course in STONE_YARDS
-
-
 def yard_gate(row, leaf):
-    width = float((leaf.get("size") or [YARD_GATE_W])[0])
-    tall = min(float((leaf.get("size") or [0.0, FIELD_GATE_H])[1]), FIELD_GATE_H)
-    flanks = [h for h in (face_flank_height(face) for face in (row.get("faces") or {}).values()) if h is not None]
-    if flanks:
-        tall = min(tall, min(flanks))
+    size = leaf.get("size") or [YARD_GATE_W, FIELD_GATE_H]
+    width, tall = float(size[0]), gate_height((row.get("faces") or {}).values(), size)
     leaf.update(kind="field_gate", material="timber", size=[width, tall])
     leaf.pop("per_face", None)
     leaf.pop("plain", None)
@@ -518,17 +507,14 @@ def house_door(frame, leaf):
 def yard_face_gates(row, faces, leaf):
     if leaf.get("kind", "none") not in YARD_BOARDS:
         return
-    width = float((leaf.get("size") or [YARD_GATE_W])[0])
-    base_tall = float((leaf.get("size") or [0.0, FIELD_GATE_H])[1])
+    size = leaf.get("size") or [YARD_GATE_W, FIELD_GATE_H]
+    width = float(size[0])
     changed = False
     for f, face in faces.items():
         course = face_yard(face)
-        if not course or keeps_leaves(leaf, course) or drawn_by_house(row, faces, f):
+        if not course or drawn_by_house(row, faces, f):
             continue
-        tall = min(base_tall, FIELD_GATE_H)
-        flank_h = face_flank_height(face)
-        if flank_h is not None:
-            tall = min(tall, flank_h)
+        tall = gate_height([face], size)
         face.setdefault("window", {})["height"] = tall
         leaf.setdefault("per_face", {})[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall]}
         changed = True
@@ -567,10 +553,10 @@ def hung_ok(hung, faces):
 def line_gate(row, f):
     faces, leaf = row["faces"], row["leaf"]
     look = dict(leaf, **(leaf.get("per_face") or {}).get(f, {}))
-    if look.get("kind") == "field_gate" or any(keeps_leaves(look, face_yard(face)) for face in faces.values()):
+    if look.get("kind") == "field_gate":
         return
-    width, height = (float(v) for v in (look.get("size") or [YARD_GATE_W, FIELD_GATE_H])[:2])
-    tall = min([height, FIELD_GATE_H] + [h for h in (face_flank_height(face) for face in faces.values()) if h is not None])
+    size = look.get("size") or [YARD_GATE_W, FIELD_GATE_H]
+    width, tall = float(size[0]), gate_height(faces.values(), size)
     per_face = leaf.setdefault("per_face", {})
     per_face[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall],
                    "opening": dict(look.get("opening") or {}, width=width, height=tall, shape=YARD_GATE_SHAPE)}
@@ -660,6 +646,9 @@ def set_walls(doc, answers):
                 window["near"] = round(float(got["near"]), 3)
             if got.get("flanks") is not None:
                 face["flanks"] = [round(float(v), 2) for v in got["flanks"]]
+            face.pop("course_top", None)
+            if got.get("course_top"):
+                face["course_top"] = round(float(got["course_top"]), 2)
             model = got.get("model")
             if model:
                 if not wall.startswith("model:") or not model.get("file"):
@@ -692,7 +681,7 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
-        if isinstance(leaf, dict) and not house and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
+        if isinstance(leaf, dict) and not house and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS:
             yard_gate(row, leaf)
         elif isinstance(leaf, dict) and not house:
             yard_face_gates(row, faces, leaf)
