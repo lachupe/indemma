@@ -12,9 +12,10 @@ fast_check: "props_smoke"
 deep_check: "hung_rock_smoke and hung_ways_smoke check drawn rock and way clearance"
 review: {"reviewer": "rock_high", "model": "Codex", "day": "2026-12-29", "sha": "01eca710ecfd", "verdict": "land", "check": ["props_smoke", "hung_rock_smoke", "hung_ways_smoke"], "remaining": "Visual check after package", "source": "Independent reviews storage/ered1228/shackle-first.md and shackle-second.md", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2c100-e535-7072-8621-61f15c1e2549"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/shackles-2232"
 worktree: "mume3d-shackles-2232"
+stage_note: "package nb15"
 assignment: {"session": "01a2c100-e535-7072-8621-61f15c1e2549", "name": "01a2c100-e535-7072-8621-61f15c1e2549", "machine": "archalpha", "worktree": "mume3d-shackles-2232", "branch": "fix/shackles-2232", "started": "2026-12-29T08:54:58Z"}
 ---
 

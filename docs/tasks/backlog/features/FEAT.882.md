@@ -12,10 +12,10 @@ fast_check: "chimney_smoke_smoke"
 deep_check: "warm_kinds_smoke, plain_roof_smoke and pictures by day and night"
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-29", "sha": "83336d3a4892", "verdict": "land", "check": ["chimney_smoke_smoke"], "source": "review agent, three passes, 2026-12-29; only the smithy's shade changed after it", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/chimney-smoke-1228"
 worktree: "mume3d-chimney-smoke"
-stage_note: "Gate 10 of 10 passed at 45d656c777; reviewed; pictures looked at; handed to the coordinator."
+stage_note: "package nb15"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-chimney-smoke", "branch": "feat/chimney-smoke-1228", "started": "2026-12-28T20:47:17Z"}
 ---
 

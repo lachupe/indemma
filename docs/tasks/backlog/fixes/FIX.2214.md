@@ -15,9 +15,10 @@ review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha
 requests: []
 dropped_requests: ["MAPEDIT.1572", "MAPEDIT.1573"]
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361"
 worktree: "mume3d-h2230"
+stage_note: "package nb15"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361", "started": "2026-12-29T02:29:54Z"}
 ---
 
