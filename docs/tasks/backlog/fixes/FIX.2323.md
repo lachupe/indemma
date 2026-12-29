@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "UX & UI track"
 ---
 
 # FIX.2323 — Ctrl+L focused the command line instead of opening Transcript in laptop live run
