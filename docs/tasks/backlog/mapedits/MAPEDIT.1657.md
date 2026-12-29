@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ec3c4d88b7b42edb5cf99985454f55fe"
 requested_at: "2026-12-29T15:40:23Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Your mana and moves bars now show their numbers"}
+topic_plan: "self"
+fast_check: "hud_top_band_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1657 — mana number not shown in avatar view?? MOVES??
