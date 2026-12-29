@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Seen on main 39ef2040aa from 104381 looking east. The river now falls out of the passage (MAPEDIT.1580, right), but the dark of the cave mouth is drawn as a flat black shape wider than the rock, its left end against the sky, and a thin bright water line lies clear of the pool, across the rock and past the fall's sides. From 1384 looking north the mouth under the causeway is also one flat black shape reaching past its rock edge. Expected: the dark ends at the rock's edge, and the foam lies on the pool. Capture rooms: 104381, 1384.
