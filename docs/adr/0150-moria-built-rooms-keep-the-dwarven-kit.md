@@ -1,5 +1,5 @@
 # 0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock
-Status: accepted, revised in part by 0456
+Status: accepted, revised in part by 0456 and 0589
 Date: 2026-11-28   Decided by: the user
 Tags: caves, culture, dwarves, kits, bake
 

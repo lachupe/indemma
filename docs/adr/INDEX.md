@@ -186,7 +186,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0095 — The Ancient Broken Road caves keep their instance layouts and join the cave shell; orc and carved kits are cave rock](0095-abr-caves-keep-their-layout-in-the-shell.md) · accepted · caves, layout, kits
 - [0129 — Special places get models by combined prominence; HIDDEN outside doors stay hidden in the model](0129-special-places-ranked-by-combined-prominence.md) · accepted, revised in part by 0504 · special-places, models, doors
 - [0136 — A room named as a cave is cave rock, whatever built kit it wears](0136-cave-named-rooms-are-rock.md) · accepted · caves, walls, bake
-- [0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock](0150-moria-built-rooms-keep-the-dwarven-kit.md) · accepted, revised in part by 0456 · caves, culture, dwarves, kits, bake
+- [0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock](0150-moria-built-rooms-keep-the-dwarven-kit.md) · accepted, revised in part by 0456 and 0589 · caves, culture, dwarves, kits, bake
 - [0456 — Each Moria room is a dwarven hall or a cavern by its whole description and terrain](0456-each-moria-room-is-a-dwarven-hall-or-a-cavern-by-its-whole-description.md) · accepted · caves, culture, dwarves, kits, readings
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
 - [0331 — A side piece's model variant is a column the bake decides; the game only draws it](0331-a-side-piece-s-model-variant-is-a-column-the-bake-decides.md) · accepted · sides, bake, props, variety
@@ -314,6 +314,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0581 — Chosen avatars are kept on the project's server as a list every joined client fetches](0581-chosen-avatars-are-kept-on-the-server-as-a-list.md) · accepted · data, hud, protocol, settings
 - [0584 — Sharing is three choices, each off until ticked](0584-sharing-is-three-choices-each-off-until-ticked.md) · accepted · data, hud, settings
 - [0585 — In Moria a window or shaft to the outside gives daylight even in a room marked dark](0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md) · accepted · caves, rendering, art
+- [0589 — Moria is hewn and polished stone, square tiles only where a room names them](0589-moria-is-hewn-and-polished-stone-square-tiles-only-where-a-room-names.md) · accepted · caves, culture, dwarves, floors, art
+- [0590 — The Doors of Durin have no window above them](0590-the-doors-of-durin-have-no-window-above-them.md) · accepted · caves, art
 
 ## Proposals
 
@@ -334,7 +336,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **animation**: 0208
 - **animations**: 0528
 - **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0300, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
-- **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585
+- **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568
@@ -344,7 +346,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -353,7 +355,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **communication**: 0508
 - **containers**: 0566
 - **crowd**: 0557
-- **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496, 0568
+- **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496, 0568, 0589
 - **data**: 0047, 0055, 0060, 0120, 0175, 0580, 0581, 0584
 - **deathtraps**: 0492
 - **dial**: 0069, 0503
@@ -365,7 +367,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **documentation**: 0367
 - **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504, 0558
 - **dwarven**: 0186, 0190
-- **dwarves**: 0074, 0150, 0456
+- **dwarves**: 0074, 0150, 0456, 0589
 - **edges**: 0461, 0493
 - **editor**: 0544
 - **effects**: 0264, 0268, 0275
@@ -374,7 +376,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **exits**: 0499, 0500
 - **facts**: 0231
 - **figures**: 0090, 0113, 0484
-- **floors**: 0074, 0186, 0190
+- **floors**: 0074, 0186, 0190, 0589
 - **folk**: 0215
 - **fonts**: 0489
 - **gems**: 0318

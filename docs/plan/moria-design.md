@@ -178,8 +178,8 @@ tomb. The First Hall has high windows to the east and is bright by day. The pass
 The ledge (37371) and the peak (38005) lie outdoors and have the open sky already.
 
 *The two unclear rooms.* Yavanna's Avenue gets a weak grey patch on its carved faces. At the Great Stairway the window itself is pale by day and lights
-nothing below, because the hall beneath it is "impenetrable blackness" in its own words. That it opens to the outside is inferred from its place in the
-west, above the gate.
+nothing below, because the hall beneath it is "impenetrable blackness" in its own words. The user, 29 December: there is no
+window above the Doors of Durin ([0590](../adr/0590-the-doors-of-durin-have-no-window-above-them.md)). Where this window stands is open, and it brings no daylight in over the gate.
 
 **The sunny room.** The Watchroom is the only room inside the mountain where the map records that the sun kills trolls. It lies at the
 southern end of the Southern Road, up a stair from the bats' chamber. The other two such places are the ledge and the peak. The gate hall, the guard's
@@ -197,6 +197,12 @@ halls; shop windows on a dark street (34354); a window sealed or destroyed (3724
 glow late in the day. At night all of them are as black as the rest.
 
 *Today* the game gives none of the rooms marked dark any daylight. Nothing here is built, and no picture was taken.
+
+## Stone
+
+The user, 29 December: "this square tile set used everywhere is NOT correct. Moria walls are hewn, polished and porcessed stone"
+([0589](../adr/0589-moria-is-hewn-and-polished-stone-square-tiles-only-where-a-room-names.md)). Worked walls are the mountain itself, dressed and polished, without a tile grid or block courses. Tiles and slabs
+appear where a room names them.
 
 ## Fog and air
 
