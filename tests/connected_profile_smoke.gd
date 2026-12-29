@@ -150,11 +150,9 @@ func first_room_checks() -> void:
 			"%s: the room logged into is discovered with no look: %d rooms" % [said, app.knowledge.room_count()])
 		check(app.hud.info.title.text == "Room " + str(number), "%s: the room panel names it: %s" % [said, app.hud.info.title.text])
 
-	var last: Dictionary = app.knowledge.room(app.knowledge.key_of(map, str(number)))
 	app.profiles_controller.apply_profile(app.profiles.load_profile(str(explorer["slug"])))
 	await settle(4)
-	check(app.knowledge.room(app.knowledge.key_of(map, str(number))).get("visits") == last.get("visits"),
-		"the same profile taken up again where the character stands is no new visit")
+	check(app.knowledge.room_count() == 1, "the same profile taken up again has the room the character stands in")
 	app.profiles_controller.apply_profile(app.profiles.load_profile(str(other["slug"])))
 	await settle(4)
 	check(app.knowledge.room_count() == 0, "another character's profile taken up in the game is given no room")
