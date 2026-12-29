@@ -1015,6 +1015,8 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 
 func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	app.contexts.session.gate.chars_known = true
+	app.contexts.session.gate.quiet_from = -100.0
 	var replies: Array[Array] = [
 		[&"toolbox.people", "who", "Players\n-------\n      Birch the Smith"],
 		[&"toolbox.journal", "quests", "Quests:\n\n  Find the bridge."],
@@ -1044,6 +1046,7 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 			var tool: Button = app.hud.toolbox.button_of(spec[0])
 			var command: String = str(spec[1])
 			var reply: String = str(spec[2])
+			app.readers.dialog_queries.invalidate_all()
 			tool.pressed.emit()
 			var line: String = reply.get_slice("\n", 2).strip_edges()
 			var held: int = app.readers.important_log.held
@@ -1067,6 +1070,7 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 		var prompt: PromptField = app.commands.prompt
 		var screen_rect := Rect2(Vector2.ZERO, Vector2(screen))
 		comms_btn.pressed.emit()
+		app.readers.dialog_queries.invalidate_all()
 		people_btn.pressed.emit()
 		link.feed([ProtocolFrames.terminal_output(tall_who, "mud", true)])
 		await settle(4)

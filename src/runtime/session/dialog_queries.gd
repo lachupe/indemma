@@ -275,6 +275,9 @@ func mark_fresh_kind(kind: String, args: String = "", context: String = "", at: 
 func invalidate(key: String) -> void:
 	_fresh_at.erase(key)
 
+func invalidate_all() -> void:
+	_fresh_at.clear()
+
 func invalidate_kind(kind: String, context: String = "") -> void:
 	var needle: String = "|%s|" % kind.strip_edges().to_lower()
 	var ctx_tail: String = "|" + context.strip_edges().to_lower()

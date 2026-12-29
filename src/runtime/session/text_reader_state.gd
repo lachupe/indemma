@@ -249,6 +249,7 @@ func note_command(raw_command: String, from_dialog: bool = false, query: DialogQ
 		return
 	if pager_active and (lower == "q" or lower == "quit"):
 		var was_dialog: bool = _from_dialog or from_dialog or (query != null and query.is_dialog())
+		var done_owner: DialogQuery = _owner_query
 		if _capturing_mode == "board_list":
 			_finish_list_meta_on_quit()
 		_end_pager()
@@ -260,6 +261,8 @@ func note_command(raw_command: String, from_dialog: bool = false, query: DialogQ
 		_clear_captures()
 		if was_dialog:
 			_arm_dialog_ack(_pending_scope, _pending_section)
+		if done_owner != null:
+			reply_completed.emit(_pending_scope, _pending_section, "pager_quit", done_owner)
 		return
 	if not awaiting_reply():
 		dismissed = false

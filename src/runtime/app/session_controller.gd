@@ -250,7 +250,7 @@ func setup_link() -> void:
 		readers.dialog_queries.pager_active_source = func() -> bool:
 			return readers.text_reader != null and readers.text_reader.pager_active
 		readers.dialog_queries.terminal_busy_source = func() -> bool:
-			return (readers.text_reader != null and (readers.text_reader.awaiting_reply() or readers.text_reader.awaiting_dialog_ack())) \
+			return (readers.text_reader != null and readers.text_reader.awaiting_reply()) \
 				or (readers.skill_intel != null and readers.skill_intel.awaiting_reply())
 		readers.dialog_queries.terminal_dispatcher = func(query: DialogQuery) -> bool:
 			return sink.send_dialog_query(query, query.echo_line)
