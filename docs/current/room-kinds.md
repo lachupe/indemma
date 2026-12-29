@@ -225,7 +225,7 @@ id | status | used by | note. "UNPLACED" = recorded as installed, placed by noth
 - `m1123_battlement_mannish_ruined` (4 m, merlons fallen) | installed | UNPLACED. `m1123_breastwork_timber_stakes` | installed | UNPLACED.
 - `mapedit_models_numenorean_battlement_ruined` (4 m, 0.92 m, half merlons fallen; thing `module:numenorean-battlement-ruined` "modelled") | installed as piece | UNPLACED.
 - `prop:crenellated-mossy-wall` (single_wall_crenellated_mossy) | installed | rules.json (a wall, not a course).
-- low_walls parapet-elven / parapet-mannish (wallkits) | in kit dir; used by parapet rule (not checked beyond kit dir).
+- low_walls parapet-elven / parapet-mannish (wallkits) | in kit dir; parapet-elven used by the parapet rule, parapet-mannish by none (the house kit's old_stone battlement stands for it).
 
 #### Houses incl. ruined / roofless
 - `building:mannish-house-ruined` (p1_house_ruined, 7 x 6 x 7 m, collapsed upper floor, chimney) | installed | building_fronts.py, layout_hand, tools/house_models.py.
