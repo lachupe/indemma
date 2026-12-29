@@ -121,10 +121,35 @@ func check_strip_and_page() -> void:
 	await settle()
 	strip.mute_button.pressed.emit()
 	check(page.ticks[SoundSettings.MUTE].button_pressed and strip.mute_button.on, "the strip's mute shows on the page at once")
+	var channel_keys: Array[StringName] = [SoundSettings.MUSIC_ON, SoundSettings.AMBIENCE_ON, SoundSettings.EFFECTS_ON, SoundSettings.NOTIFY_ON]
+	check(strip.ticks.size() == 4 and channel_keys.all(func(key: StringName) -> bool: return strip.ticks.has(key))
+		and strip.sliders.size() == 5 and SoundSettings.LEVELS.all(func(key: StringName) -> bool: return strip.sliders.has(key)),
+		"the strip popup holds all four channel ticks and all five level sliders")
 	page.ticks[SoundSettings.MUSIC_ON].button_pressed = false
-	check(not strip.music_button.on and not settings.on(SoundSettings.MUSIC_ON), "the page's music tick shows on the strip at once")
+	check(not strip.ticks[SoundSettings.MUSIC_ON].button_pressed and not settings.on(SoundSettings.MUSIC_ON), "the page's music tick shows on the strip at once")
+	strip.ticks[SoundSettings.EFFECTS_ON].button_pressed = false
+	strip.ticks[SoundSettings.NOTIFY_ON].button_pressed = false
+	check(not page.ticks[SoundSettings.EFFECTS_ON].button_pressed and not settings.on(SoundSettings.EFFECTS_ON)
+		and not page.ticks[SoundSettings.NOTIFY_ON].button_pressed and not settings.on(SoundSettings.NOTIFY_ON),
+		"the strip's effects and notifications ticks update the page and settings at once")
+	strip.sliders[SoundSettings.EFFECTS].value = 0.25
+	check(is_equal_approx(page.sliders[SoundSettings.EFFECTS].value, 0.25) and is_equal_approx(settings.level(SoundSettings.EFFECTS), 0.25)
+		and strip.readouts[SoundSettings.EFFECTS].text == "25%", "the strip's effects slider updates the page, settings, and readout")
+	page.sliders[SoundSettings.NOTIFY].value = 0.4
+	check(is_equal_approx(strip.sliders[SoundSettings.NOTIFY].value, 0.4) and is_equal_approx(settings.level(SoundSettings.NOTIFY), 0.4)
+		and strip.readouts[SoundSettings.NOTIFY].text == "40%", "the page's notifications slider updates the strip, settings, and readout")
 	page.sliders[SoundSettings.MASTER].value = 0.3
 	check(is_equal_approx(strip.volume_button.fill, 0.3) and is_equal_approx(strip.volume_slider.value, 0.3), "the page's volume moves the strip's")
+	var opened: Array[bool] = [false]
+	strip.settings_requested.connect(func() -> void: opened[0] = true)
+	strip.open_volume()
+	check(strip.volume_popup.visible, "clicking the sound button opens the popup")
+	strip.settings_button.pressed.emit()
+	check(not strip.volume_popup.visible and opened[0], "Sound settings hides the popup and emits settings_requested")
+	strip.open_volume()
+	check(strip.volume_popup.visible, "opening the popup again shows it")
+	strip.open_volume()
+	check(not strip.volume_popup.visible, "opening the popup while visible closes it")
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
 	wheel.pressed = true
