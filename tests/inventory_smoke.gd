@@ -418,13 +418,19 @@ func run() -> void:
 	frame("MMapper.Char.Item", {"action": "drop", "item": "the wafer", "text": "You drop the wafer."})
 	await settle()
 	check(inventory.model.find_in(inventory.model.inventory, "a lembas wafer") < 0, "a wafer dropped is gone")
+	var carried_before: int = inventory.model.inventory.size()
+	frame("MMapper.Char.Command", {"id": "eaten", "command": "eat flask", "action": "eat", "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "eaten", "command": "eat flask", "action": "eat", "status": "observed", "successes": 1})
+	await settle()
+	check(inventory.model.inventory.size() == carried_before - 1 and inventory.model.find_in(inventory.model.inventory, "a flask of orkish draught") < 0,
+		"what was eaten leaves the window at once")
 	frame("MMapper.Char.Item", {"action": "refused", "reason": "slot-taken", "slot": "legs", "place": "legs",
 		"text": "You are already wearing something on your legs."})
 	await settle()
 	check(window.status.text == "You are already wearing something on your legs.", "a refusal is said in the status line")
 	check(items.carried_asked() and (items.quiet == null or items.quiet.quiet < 1), "the direct listing sent after dragging is outstanding")
 	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
-	check(items.carried_doubted and inventory.model.inventory.front().name == "a flask of orkish draught"
+	check(items.carried_doubted and inventory.model.inventory.front().name == "a diamond ring"
 		and inventory.model.find_in(inventory.model.inventory, "a lembas wafer") < 0, "the older listing cannot undo the gain or restore the dropped wafer")
 	var before_fresh: int = link.sent.size()
 	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
