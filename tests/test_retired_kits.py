@@ -28,7 +28,7 @@ DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"
 OLD_KIT_ROWS = DWARVEN_WAITING | {
     "elven", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
-HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:3814097", "mume:8944781"}
+HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:8944781"}
 BORROWED_WHILE_UNMODELLED = {}
 DWARF_BUILT_ROOMS_STILL_OLD = {"5128"}
 
@@ -103,6 +103,13 @@ class RetiredKits(unittest.TestCase):
                     for people in ("", "mannish", "elven", "orcish", "dunedain"):
                         new = wall_kits.renewed("worked", kit, "", {"state": state, "walls": walls}, people)[0]
                         self.assertNotIn(new, old, (kit, state, walls, people))
+
+    def test_tharbad_town_stone_leaves_the_rock_of_unbuilt_faces(self):
+        said = {"area": "Tharbad"}
+        self.assertEqual("tharbad_town", wall_kits.renewed("worked", "numenorean", "", {}, "numenorean", said)[0])
+        for walls in ("living_rock", "rough_stone", "hewn_rock", "earth"):
+            for kit, look in (("", ""), ("", "rough"), ("", "earth"), ("cut_rock", "")):
+                self.assertEqual((kit, look, ""), wall_kits.renewed("natural", kit, look, {"walls": walls}, "numenorean", said), (kit, look, walls))
 
     def test_the_dwarven_default_is_the_only_row_that_waits(self):
         self.assertLessEqual(set(wall_kits.table()["dwarven_default"]), DWARVEN_WAITING)

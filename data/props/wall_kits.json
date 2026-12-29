@@ -24,6 +24,7 @@
 		},
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
 		"rules": [
+			{"kit": "tharbad_town", "from": ["numenorean"], "area": ["Tharbad"]},
 			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
 			{"kit": "finish_black_rock", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"], "words": "\\bblack stone (bricks|walls)\\b|\\bblack (stone )?walls\\b|\\bwalls? of black (stone|rock)\\b"},
 			{"kit": "finish_log_post", "from": ["mannish"], "area": ["Dunland"], "walls": ["", "timber", "logs", "wattle", "earth", "living_wood"]},
