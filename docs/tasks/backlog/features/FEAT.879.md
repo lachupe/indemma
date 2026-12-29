@@ -89,3 +89,7 @@ Western fork preview feat/moria-fork-r5-1229 @ d1a9abf47a from 1f94ba656b. Claud
 ## Next preview, keep ramp and landing
 
 Keep the ramp and landing. But where is the monumental dwarven architecture? Let Claude work with dwarven kit on this. I want to clearly see which way goes up and which goes down from the west. Show me the same four views again. Where are the details? Defiled parts? ruined parts?
+
+## Size of the places, the user on r4, 29 December
+
+The user to Claude session Moria, 29 December: "I mean, it looks ok, but the places are not big, are they? Durins bridge chasm withcdarkness is good. Align with the house kit session, for reviews and planning". Measured: the High game camera shows about 24 units of floor across and 16 ahead, and nothing above about 3 high at 10 ahead, so the 13.7 crown is never seen and the 16 deep hall reads small. Proposed to the plan owner (01a2bd47): size through floor depth and dark edges, not height. Fork work continues on feat/moria-fork-r5-1229 under 01a2bd47; feat/moria-western-fork-1228 is history.
