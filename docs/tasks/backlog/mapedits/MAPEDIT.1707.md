@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1707"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "e2d39e29085570c6dbf9795c5b7db869"
 requested_at: "2026-12-29T00:48:51Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1591"
 ---
 
 # MAPEDIT.1707 — actually northern room, which is in the sewers instance already may be placed to the north. This wil
@@ -137,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1707.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1591
+
+The same report of the user, already built there and handed over for the bake of 29 December
