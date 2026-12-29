@@ -315,7 +315,7 @@ func check_returns() -> void:
 		Hall.landing_arch(stone, ends, [Vector3(0, 8, -0.15)], 6.5, Vector2.ZERO)
 		var points: PackedVector3Array = stone.commit_to_arrays()[Mesh.ARRAY_VERTEX]
 		var along := (ends[1] - ends[0]).normalized()
-		var seats := [false, false]
+		var seats: Array[bool] = [false, false]
 		for point: Vector3 in points:
 			check(point.y >= 3.6, "Leave headroom on the way up")
 			var u := along.dot(point)
