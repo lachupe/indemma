@@ -12,13 +12,13 @@ fast_check: "cave_stream_smoke"
 deep_check: "Sample actual course, corners, room joins and climb clearance"
 requests: []
 dropped_requests: ["FIX.1652"]
+review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "ab1d0b84599d", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "handed-over"
-branch: "fix/fornost-stream-29@6f76fcd1ec4faa8c80078d81bce0eda19fc0ad53"
+branch: "fix/fornost-stream-29@ab1d0b84599d0710d2c1791611dc188b16f457a1"
 worktree: "mume3d-fornost-stream"
 stage_note: "Installed-shell Godot probe wet 204/204, 3852 unaffected. WorkerThreadPool exit warning on scratch probe only. Geometry incl 2252 discovery extension 3045/3045. Verify cold load and visible motion with FIX.2252 package."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29@6f76fcd1ec4faa8c80078d81bce0eda19fc0ad53", "started": "2026-12-29T09:07:57Z"}
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "ab1d0b84599d", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29@ab1d0b84599d0710d2c1791611dc188b16f457a1", "started": "2026-12-29T09:28:26Z"}
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
