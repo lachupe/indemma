@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings
+
+Found by the House kit partner (proofreader slice 7), details in storage/topics/house-kit-proofread-1229/findings.md, HKP-S7-1 to S7-4. 1) read in the code and holds: hobbit_plans.py SURFACES gives walls/far's accent surface, which holds only the dark far windows, the timber material, so distant panes take the wood's tint and grain; mend together with HKP-S1-3 (an empty near level). It touches hobbit_plans.py, which feat/hobbiton-small-1228 also changes: do it after that branch. 2-4) latent today, not repeated: a door off the front ignores its turn, bree_small.py trusts rooms[0] to be the ground storey, hobbit_capture.py does not restore model_stand_ins.json after an error.
