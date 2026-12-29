@@ -73,7 +73,7 @@ def crossed_rooms(laid, rid, direction, anchor, far=""):
     piece = piece_rect(laid, rid, direction, anchor)
     own = laid.rect_of(rid)
     least = PIECE_CROSS / CELL
-    column = far if columns.stacked(laid, rid, far, direction) else ""
+    column = far if columns.stacked(laid, rid, far, direction, anchor.get("way")) else ""
     middle = (piece[0] + piece[2] * 0.5, piece[1] + piece[3] * 0.5)
     for other in near_point(laid, middle, max(piece[2], piece[3]) + 1.0, laid.frame_of(rid), laid.storey_of(rid)):
         if other == rid or other == column or encloses(grow(laid.rect_of(other), ENCLOSE_SLACK), own):

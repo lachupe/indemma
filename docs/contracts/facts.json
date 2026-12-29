@@ -17236,7 +17236,7 @@
   },
   {
    "id": "building.storey_slot",
-   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court or a landing over a designated open stair bay in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
+   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court or a landing over a designated open stair bay in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425), except where a linked ladder spans the clear storey between a wall top and its enclosed landing (FIX.2318)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_plinths.gd:terrace_gap",
    "record": "",
@@ -17247,6 +17247,7 @@
    "forbid": [],
    "guards": [
     "tests/storey_slot_smoke.gd",
+    "tests/upper_storey_town_smoke.gd",
     "tests/elven_lids_map_smoke.gd",
     "tests/buildings_smoke.gd"
    ],
@@ -17256,7 +17257,7 @@
   },
   {
    "id": "building.room_over",
-   "sees": "whether a house has a roof of its own or lies under a room: a room a storey over it in the place where both are drawn, also when it belongs to another space (the Dining Hall 8057 over A Modest Temple 8015); such a house draws no lid while that room is shown, and its lid while it is not",
+   "sees": "whether a house has a roof of its own or lies under a room: a room a storey over it in the place where both are drawn, also when it belongs to another space (the Dining Hall 8057 over A Modest Temple 8015), or a wall top two storeys over its landing on a clear ladder column (FIX.2318); such a house draws no lid while that room is shown, and its lid while it is not",
    "stage": "bake (layout: the buildings)",
    "owner": "bake/layout_py/map_buildings.py:over",
    "record": "data/world/layout.var buildings.clusters[key].capped, and `over` with the rooms where they belong to another space",

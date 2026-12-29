@@ -16,6 +16,7 @@ from bake.shared import ground_reach, relief_height  # noqa: E402
 from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean, well_ways)
 from bake.ways.way_records import RoomFrame  # noqa: E402
+from tests.test_ground_ways import cave_ways
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
 SHUT = [False, False, False, False]
@@ -69,15 +70,36 @@ def spot(kind, direction, at, facing, size=None):
 class Columns(unittest.TestCase):
     def test_a_room_straight_above_is_stacked_one_beside_is_not(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}, "3": {"cell": (1, 0, 1)}})
-        self.assertTrue(way_columns.stacked(laid, "1", "2", "up"))
-        self.assertFalse(way_columns.stacked(laid, "1", "2", "down"))
-        self.assertFalse(way_columns.stacked(laid, "1", "3", "up"))
+        self.assertTrue(way_columns.stacked(laid, "1", "2", "up", "stairs"))
+        self.assertFalse(way_columns.stacked(laid, "1", "2", "down", "stairs"))
+        self.assertFalse(way_columns.stacked(laid, "1", "3", "up", "stairs"))
+
+    def test_only_a_clear_aligned_two_storey_ladder_links_both_ends(self):
+        pair = {"1": {"cell": (0, 0, 3)}, "2": {"cell": (0, 0, 1)}}
+        for rooms, clear in [(pair, True), (dict(pair, mid={"cell": (0, 0, 2)}), False),
+                             (dict(pair, mid={"cell": (1, 0, 2)}), True),
+                             ({**pair, "1": {"cell": (0, 0, 3), "size": (2, 1)}}, False)]:
+            ways = cave_ways(shell=(), said="A ladder leads down.")
+            ways.laid = laid_out(rooms)
+            for room in ways.w.catalogue.rooms.values():
+                room["fields"]["terrain"] = ["CITY"]
+            self.assertEqual(ways.told("1", "down").over, clear)
+            self.assertEqual(ways.told("2", "up").over, clear)
+            with mock.patch.object(way_lean, "face_sides", return_value=[True] * 4):
+                down = ways.records("1")["down"]
+                up = ways.records("2")["up"]
+            if clear:
+                self.assertEqual((down["column"], down["at"]), ("2", up["at"]))
+                self.assertIn("opening_off", down)
+            else:
+                self.assertNotIn("column", down)
+        self.assertFalse(way_columns.stacked(laid_out(pair), "2", "1", "up", "stairs"))
 
     def test_an_overlapping_room_a_half_storey_up_on_one_storey_is_stacked(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 3.0})
-        self.assertTrue(way_columns.stacked(laid, "1", "2", "up"))
+        self.assertTrue(way_columns.stacked(laid, "1", "2", "up", "stairs"))
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 1.0})
-        self.assertFalse(way_columns.stacked(laid, "1", "2", "up"))
+        self.assertFalse(way_columns.stacked(laid, "1", "2", "up", "stairs"))
 
     def test_the_far_room_lies_toward_the_side_of_its_longer_offset_within_three_cells(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "e": {"cell": (2, 1, 1)}, "n": {"cell": (0, 3, 0)}, "far": {"cell": (4, 0, 0)},
