@@ -25,6 +25,7 @@ const LABEL_VARIATIONS: Dictionary[StringName, StringName] = {
 const BUTTON_VARIATION: StringName = &"HudButton"
 const PRIMARY_VARIATION: StringName = &"WindowPrimary"
 const DANGER_VARIATION: StringName = &"WindowDanger"
+const BARE_CHECK_VARIATION: StringName = &"BareCheck"
 const TOKEN_TYPE: StringName = &"HudPalette"
 const ORNAMENT_CONSTANT: StringName = &"ornament_kind"
 const ORNAMENT_OFF: int = 0
@@ -372,6 +373,10 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		for item: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed", &"disabled"]:
 			_box(theme, item, type, Color.TRANSPARENT, Color.TRANSPARENT, 0, _radius(&"control"), _pad(&"check"))
 		_box(theme, &"focus", type, Color.TRANSPARENT, focus, 1, _radius(&"control"), Vector2.ZERO)
+	theme.set_type_variation(BARE_CHECK_VARIATION, &"CheckBox")
+	for item: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed", &"disabled"]:
+		_box(theme, item, BARE_CHECK_VARIATION, Color.TRANSPARENT, Color.TRANSPARENT, 0, _radius(&"control"), _pad(&"check"))
+		theme.get_stylebox(item, BARE_CHECK_VARIATION).content_margin_right = 0.0
 	var unticked: ImageTexture = unticked_mark()
 	for item: StringName in [&"unchecked", &"unchecked_disabled"]:
 		theme.set_icon(item, &"CheckBox", unticked)
