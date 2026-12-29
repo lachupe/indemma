@@ -81,3 +81,7 @@ fix/see-through3-1229 @ a52eca1cb1: Chimney tower fades, a door hung after the f
 ## The rule that hides walls
 
 fix/no-wall-holes-1229 @ c1ba56f609 (not run): an upper wall that only shows from inside stays drawn when the lid that should draw that edge is off. Open: sides with a door or way frame, and walls put away with their storey (side_draw.shown_tile), which may need the bake. In review. Counting run hk-sight-rest is queued.
+
+## Review of the rule
+
+fix/no-wall-holes-1229 @ c1ba56f609 is ready for the engine run: no walls appear over a figure in the lower room, no double walls. The baked world has 942 inside-only edges in 488 rooms. Still open: walls put away with their storey, seen from a stair below; needs a baked fact per edge.
