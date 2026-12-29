@@ -26,6 +26,7 @@ func run() -> void:
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
 		view.free()
 	bay_clearance()
+	bay_footing()
 	verge_clearance()
 	end_test()
 
@@ -44,6 +45,14 @@ func verge_clearance() -> void:
 			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
 		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
 
+func bay_footing() -> void:
+	var view := LaneRoom.new(town(0.0))
+	view.set_meta(DrawnGround.WALKED_FLOOR, func(point: Vector3) -> float: return point.z * 0.1)
+	var levels := RoomTown.bay_levels(view, Rect2(1.0, -5.0, 1.4, 4.0))
+	check(levels.x < -0.5, "The footing reaches below the low end of a slope")
+	check(levels.y > -0.1 + StreetDressing.CURB_HEIGHT, "The whole bay sits above the raised kerb")
+	view.free()
+
 func bay_clearance() -> void:
 	for axis: int in [0, 1]:
 		var lane := Vector4(2.5, 1.6, 2.5, float(axis))
@@ -59,8 +68,13 @@ func bay_clearance() -> void:
 			for plot: Rect2 in [first, second]:
 				var inner := absf(plot.get_center()[along]) - plot.size[along] * 0.5
 				check(inner >= 0.9 and inner + plot.size[along] <= StreetDressing.HALF - StreetDressing.RUN_MIN, "Bays leave the lamp and both junctions clear")
-				var edge := StreetDressing.lane_edge(lane, end * (inner + plot.size[along]))
-				check(gap >= 2.0 * edge, "The whole bay stays outside the widening lane")
+				var profile := {"bay_kit": "havens_house"}
+				for distance: float in [inner, inner + plot.size[along]]:
+					var edge := StreetDressing.flank_edge(profile, lane, Vector2.ZERO, axis, end * distance, units)
+					check(is_equal_approx(2.0 * edge, lane.y), "The kerb stays parallel to the whole bay")
+					check(is_equal_approx(gap * 0.5 - edge, StreetDressing.CURB_WIDTH + 0.01), "The footing meets the kerb")
+				var mouth := StreetDressing.flank_edge(profile, lane, Vector2.ZERO, axis, end * StreetDressing.HALF, units)
+				check(is_equal_approx(mouth * 2.0, 2.5), "The flare meets the adjoining lane")
 		units[axis] = 3.0 / Grid.SIZE
 		check(not RoomTown.bay_plot(lane, units, axis, 1.0).has_area(), "An undersized shoulder cannot take a bay")
 

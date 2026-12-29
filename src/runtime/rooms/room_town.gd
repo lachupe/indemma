@@ -128,7 +128,7 @@ static func bay_plot(lane: Vector4, units: Vector2, side: int, end: float) -> Re
 	var outer := (run + 1.0) / units[along]
 	if outer > StreetDressing.HALF - StreetDressing.RUN_MIN or axis != int(lane.w):
 		return Rect2()
-	var near := maxf(lane.y * 0.5, StreetDressing.lane_edge(lane, end * outer, units[axis])) + 0.01
+	var near := lane.y * 0.5 + StreetDressing.CURB_WIDTH + 0.01
 	if far - near < 1.1 or far - near > 2.5:
 		return Rect2()
 	var size := Vector2.ZERO
@@ -139,7 +139,58 @@ static func bay_plot(lane: Vector4, units: Vector2, side: int, end: float) -> Re
 	centre[along] = end * (1.0 + run * 0.5) / units[along]
 	return Rect2(centre - size * 0.5, size)
 
-static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: float, front: Mesh, cheek: Mesh) -> void:
+static func bay_finish(mesh: Mesh) -> Material:
+	if ModelMeshes.is_stand_in(mesh) or mesh.get_surface_count() != 1:
+		return null
+	var original := mesh.surface_get_material(0) as BaseMaterial3D
+	if original == null:
+		return null
+	var honed := original.duplicate() as BaseMaterial3D
+	honed.normal_scale *= 0.18
+	return honed
+
+static func bay_rib(tool: SurfaceTool, start: Vector2, control: Vector2, finish: Vector2, width: float) -> void:
+	var previous := PackedVector3Array()
+	for step: int in range(13):
+		var t := step / 12.0
+		var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
+		var tangent := (control - start).lerp(finish - control, t).normalized()
+		var half := width * (0.18 + 0.82 * sin(PI * t))
+		var across := Vector3(tangent.y, -tangent.x, 0.0) * half
+		var at := Vector3(point.x, point.y, 0.003)
+		var section := PackedVector3Array([at - across, at + Vector3.FORWARD * (half * 0.65 + 0.004), at + across])
+		if step > 0:
+			for i: int in range(2):
+				var normal := (section[i] - previous[i]).cross(previous[i + 1] - previous[i]).normalized()
+				HouseKitCrown.emit_quad(tool, previous[i], section[i], section[i + 1], previous[i + 1], normal)
+		previous = section
+
+static func bay_tracery() -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for hand: float in [-1.0, 1.0]:
+		var root := Vector2(hand * 1.5, 0.47)
+		var tip := Vector2(hand * 1.5, 3.48)
+		for bow: float in [0.83, 2.17]:
+			bay_rib(tool, root, Vector2(hand * bow, 1.85), tip, 0.039)
+		bay_rib(tool, root, Vector2(hand * 1.91, 1.68), Vector2(hand * 1.18, 2.28), 0.027)
+		bay_rib(tool, Vector2(hand * 1.83, 1.84), Vector2(hand * 1.13, 2.85), tip, 0.028)
+		bay_rib(tool, Vector2(hand * 1.17, 1.87), Vector2(hand * 1.09, 3.04), Vector2(0, 3.59), 0.041)
+		for rise: float in [0.35, 1.01]:
+			bay_rib(tool, Vector2(0, 0.68), Vector2(hand * 0.58, rise), Vector2(hand * 1.14, 0.68), 0.028)
+	return GpuReadback.made(tool)
+
+static func bay_levels(view: MapRoomView, plot: Rect2) -> Vector2:
+	var levels := Vector2(INF, -INF)
+	for x: float in [plot.position.x, plot.get_center().x, plot.end.x]:
+		for z: float in [plot.position.y, plot.get_center().y, plot.end.y]:
+			var level := DrawnGround.in_room(view, Vector3(x, 0.0, z))
+			levels.x = minf(levels.x, level)
+			levels.y = maxf(levels.y, level)
+	return Vector2(levels.x - 0.06, levels.y + StreetDressing.CURB_HEIGHT + 0.04)
+
+static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: float, footing: float,
+		front: Mesh, cheek: Mesh, finish: Material, returns: Material, tracery: Mesh) -> void:
 	var holder := Node3D.new()
 	group.add_child(holder)
 	holder.basis = Basis.looking_at(-normal)
@@ -147,16 +198,32 @@ static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: f
 	var bounds := front.get_aabb()
 	var window := MeshInstance3D.new()
 	window.mesh = front
+	window.material_override = finish
 	window.position.z = -depth * 0.5 - bounds.position.z
 	holder.add_child(window)
 	var reach := depth - bounds.size.z + 0.08
 	for flank: float in [-1.0, 1.0]:
 		var panel := MeshInstance3D.new()
 		panel.mesh = cheek
+		panel.material_override = returns
 		panel.rotation.y = -flank * PI * 0.5
 		panel.scale.x = reach / cheek.get_aabb().size.x
 		panel.position = Vector3(flank * (bounds.size.x * 0.5 + cheek.get_aabb().position.z), 0.0, (depth - reach) * 0.5)
 		holder.add_child(panel)
+	var face := -depth * 0.5
+	var base := AABB(Vector3(bounds.position.x, -footing, face - 0.01), Vector3(bounds.size.x, footing, depth + 0.01))
+	HouseKitCrown.add_course(holder, "Plinth", [base], HouseScans.shared_for("stone"))
+	var bands: Array[AABB] = []
+	for height: float in [0.44, 0.92]:
+		bands.append(AABB(Vector3(bounds.position.x, height, face + 0.01), Vector3(bounds.size.x, 0.05, 0.06)))
+		bands.append(AABB(Vector3(bounds.position.x, height - 0.025, face + 0.026), Vector3(bounds.size.x, 0.025, 0.04)))
+	HouseKitCrown.add_course(holder, "Stringcourse", bands, HouseScans.shared_for("white_stone", "f7f2e3", Palette.HOUSE_WALL))
+	var leaves := MeshInstance3D.new()
+	leaves.name = "Leaves"
+	leaves.mesh = tracery
+	leaves.position.z = face + 0.05
+	leaves.material_override = MaterialLibrary.standard(Color("77958f"), 0.52, 0, 0.18)
+	holder.add_child(leaves)
 	var cap := Vector3(bounds.size.x + 0.08, 0.12, depth + 0.04)
 	HouseKitCrown.add_course(holder, "Coping", [AABB(Vector3(-cap.x * 0.5, bounds.end.y - 0.02, depth * 0.5 - cap.z), cap)], HouseScans.material_for("stone"))
 
@@ -174,6 +241,9 @@ static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String)
 	var cheek := CaveKit.mesh("wall_half", WallKits.base(kit), kit)
 	if front == null or cheek == null:
 		return
+	var finish := bay_finish(front)
+	var returns := bay_finish(cheek)
+	var tracery := bay_tracery()
 	var group := AlleyHouses.new()
 	group.name = "AlleyHouses"
 	group.scale = Vector3(1.0 / units.x, 1.0, 1.0 / units.y)
@@ -184,9 +254,10 @@ static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String)
 				group.free()
 				return
 			var at := plot.get_center()
-			var level := DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
-			var centre := Vector3(at.x * units.x, level, at.y * units.y)
-			window_bay(group, centre, RectIndex.side_normal(side), plot.size[axis] * units[axis], front, cheek)
+			var levels := bay_levels(view, plot)
+			var centre := Vector3(at.x * units.x, levels.y, at.y * units.y)
+			window_bay(group, centre, RectIndex.side_normal(side), plot.size[axis] * units[axis],
+				levels.y - levels.x, front, cheek, finish, returns, tracery)
 			group.plots.append(plot)
 	view.add_child(group)
 
