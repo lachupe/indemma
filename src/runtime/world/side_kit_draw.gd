@@ -261,7 +261,7 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else body_back(pose, path).dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() in FREE_STANDING else body_back(pose, path).dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)
@@ -1611,6 +1611,7 @@ const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.7
 
 const FADE_BODY: float = 1.0
 const FADE_ORTHO: float = 200.0
+const FREE_STANDING: Array[String] = ["cave-detail.glb", "corner-stone.glb"]
 
 static func stands_before(box: AABB, subject: Vector3, body: Vector3, eye: Vector3) -> bool:
 	if subject.x >= box.position.x and subject.x <= box.end.x and subject.z >= box.position.z and subject.z <= box.end.z and subject.y <= box.end.y:

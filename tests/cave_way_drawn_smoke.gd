@@ -177,13 +177,28 @@ func cave_corner_faces() -> void:
 	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
 	var shells := TileStore.new()
 	shells.owned["lane"] = true
-	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
 	var body := Vector3(-0.5, 0.0, -0.5)
-	for turn: int in 4:
-		var pose := Transform3D(Basis(Vector3.UP, turn * PI * 0.5), Vector3.ZERO)
-		var groups: Dictionary = {"corner": ClosedBays.laid([key, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], key, [pose])}
-		var worn: Dictionary = SideKitDraw.cave_faces(groups, {key: facts}, "home:north|lane:south", shells, CAVE_ROCK, Vector3.ZERO)
-		check_eq(worn.has("corner|cave"), (pose * body).dot(out) < 0.0, "a corner turned %d quarters wears the rock when its body stands in the cave" % turn)
+	for edge: String in ["home:north|lane:south", "home:south|lane:north", "home:east|lane:west", "home:west|lane:east"]:
+		var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find(edge.get_slice(":", 2)))
+		for turn: int in 4:
+			var pose := Transform3D(Basis(Vector3.UP, turn * PI * 0.5), Vector3.ZERO)
+			var groups: Dictionary = {"corner": ClosedBays.laid([key, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], key, [pose])}
+			var worn: Dictionary = SideKitDraw.cave_faces(groups, {key: facts}, edge, shells, CAVE_ROCK, Vector3.ZERO)
+			check_eq(worn.has("corner|cave"), (pose * body).dot(out) < 0.0, "%s: a corner turned %d quarters wears the rock when its body stands in the cave" % [edge, turn])
+
+func cave_post_faces() -> void:
+	var facts: Dictionary = {"path": WallKits.path_of("orc_rock", "corner")}
+	var key: String = "kit:post"
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
+	for turn: int in 8:
+		for reach: float in [-1.0, 1.0]:
+			var pose := Transform3D(Basis(Vector3.UP, turn * PI * 0.25 + 0.2), out * reach)
+			var groups: Dictionary = {"post": ClosedBays.laid([key, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], key, [pose])}
+			var worn: Dictionary = SideKitDraw.cave_faces(groups, {key: facts}, "home:north|lane:south", shells, CAVE_ROCK, Vector3.ZERO)
+			check_eq(worn.has("post|cave"), reach < 0.0, "a corner post %.0f m out of the cave, turned %d eighths, wears the rock by where it stands" % [reach, turn])
 
 func run() -> void:
 	own_plans()
@@ -195,6 +210,7 @@ func run() -> void:
 	cave_rock_paint()
 	scanned_cave_paint()
 	cave_corner_faces()
+	cave_post_faces()
 	JsonFile.forget()
 	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

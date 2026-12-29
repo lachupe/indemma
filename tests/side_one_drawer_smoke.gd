@@ -217,7 +217,6 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 		check(false, "(n) the bake has side chunks")
 		draw.free()
 		return
-	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
 	var kits := SideKitDraw.new()
 	var seams: Dictionary[String, bool] = {}
 	var gates: Dictionary[String, bool] = {}
@@ -252,7 +251,8 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
 					ours[shape] = str(row[0])
 					both_rooms[shape] = path.get_file().begins_with("gate")
-					lone[shape] = path == spur or path.get_file() == "cave-detail.glb"
+					var plan := Rect2(shape.get_aabb().position.x, shape.get_aabb().position.z, shape.get_aabb().size.x, shape.get_aabb().size.z)
+					lone[shape] = plan.grow(-0.2).has_point(Vector2.ZERO)
 			if ours.is_empty():
 				continue
 			var holder := Node3D.new()
