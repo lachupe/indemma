@@ -146,7 +146,27 @@ func only_strangers_walk_a_roof() -> void:
 		check_eq(window.roofing.walked_over(str(asked[0]), {"cells": [asked[1]]}, 0), asked[2], str(asked[3]))
 	window.free()
 
+func house_front_after_a_visit_inside() -> void:
+	var crown := door_bay_crown()
+	crown["rooms"] = ["home"]
+	TypedRead.dict_of(TypedRead.arr(crown, "shut")[0])["way"] = ["home", "north"]
+	var map := crown_town(way_row("open", "covered"))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("home")
+	door_bay_stands(placements_of(map, crown), false, "covered in the street, open and visited inside, not found")
+	check(HouseKitCrown.storey_openings(map, "home").is_empty(), "covered in the street, not found: the house's front has no opening")
+	policy.learn("home", "north")
+	door_bay_stands(placements_of(map, crown), true, "covered in the street, found")
+	check(not HouseKitCrown.storey_openings(map, "home").is_empty(), "found, the front has its opening")
+	var named := crown_town(way_row("covered", "open"))
+	DiscoveryPolicy.of(named).configure(named, {}, true)
+	DiscoveryPolicy.of(named).visit("lane")
+	door_bay_stands(placements_of(named, crown), true, "described openly in the street")
+	check(not HouseKitCrown.storey_openings(named, "home").is_empty(), "described openly in the street, the front has its opening")
+
 func run() -> void:
+	house_front_after_a_visit_inside()
 	secret_way_both_ways()
 	half_cell_room_opens_on_its_wall()
 	from_the_street_only_a_secret_way_is_shut()

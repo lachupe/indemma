@@ -151,9 +151,11 @@ static func unframed(catalogue: MapCatalogue, id: String, side: int) -> bool:
 
 static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vector2) -> Vector2:
 	var far := TypedRead.text(HouseDoor.known_face(search.catalogue, search.id, Grid.SIDES[side]), "far")
-	if opening.y == 0.0 or not search.beside[side].has(far) or not open_sky(search.catalogue, far) or not unframed(search.catalogue, search.id, side):
+	if opening.y == 0.0 or not search.beside[side].has(far) or not open_sky(search.catalogue, far):
 		return opening
 	var beyond := HouseKitCrown.street_widths(far)
+	if (lane.y > 0.0) == (beyond.y > 0.0) and not unframed(search.catalogue, search.id, side):
+		return opening
 	if (lane.y > 0.0 and beyond.y > 0.0) or (lane.y == 0.0 and beyond.y == 0.0 and not search.closes(side)):
 		return Vector2(opening.x, -opening.y)
 	var back := (side + 2) % 4

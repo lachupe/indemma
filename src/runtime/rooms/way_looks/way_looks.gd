@@ -84,11 +84,11 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 				arch = shell.door_clear(view.id, Grid.SIDES[side])
 			if arch.x > 0.0:
 				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[view.id]),
-					CaveSecretFaces.face_of(view, side, catalogue))
+					CaveSecretFaces.face_of(view, side, catalogue), catalogue)
 			if kind == "plug":
 				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
 			else:
-				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap", TypedRead.arr(leaf, "covering"))
+				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap", TypedRead.arr(leaf, "covering"), catalogue)
 		"burrow":
 			if not NatureKit.available():
 				return false
@@ -182,7 +182,8 @@ const IVY_LEAN: float = 0.8
 const IVY_BEARING: float = 0.6
 const IVY_PROUD: float = 0.04
 
-static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = []) -> void:
+static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = [],
+		catalogue: MapCatalogue = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":leaf").hash()
 	var pool: Array[String] = NatureKit.present(DOOR_BOULDERS)
@@ -220,6 +221,8 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
 	if "vines" in covering:
 		hang_vines(view, leaf, side, bounds, stretch)
+	if heap:
+		WayRubbleLook.lay(view, holder, turn, leaf, side, size.x * 0.5, tall + HEAP_SIZE.y, null, catalogue)
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return

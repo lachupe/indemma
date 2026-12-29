@@ -128,6 +128,8 @@ func uncleared(icon: PortalIcon, hung: WayObject, view: MapRoomView) -> String:
 	var half: float = Vector2(icon.get_meta(MouthFrame.FRAME_OPENING, Vector2(2.0, 1.8))).x * 0.5 - CLEAR_EDGE
 	for leaf: MeshInstance3D in WayObject.hung_leaves(hung):
 		var door: Door = Door.of(leaf)
+		if door.laid != null:
+			continue
 		var parent := leaf.get_parent() as Node3D
 		var stands: Transform3D = parent.global_transform * door.transform_at(door.open_angle)
 		var open_box: AABB = WayLid.leaf_bounds(leaf, icon.global_transform.affine_inverse() * stands)
