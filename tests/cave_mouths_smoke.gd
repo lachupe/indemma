@@ -231,6 +231,14 @@ func abutment_opening_rule() -> void:
 				if absf(point.x) > gate.x + 0.001 or high < -0.001 or (high > spring and Vector2(point.x, high - spring).length() > gate.x + 0.001):
 					outside.append(point)
 			check(outside.is_empty(), "The passage fills the whole outline, no flat black round it: %s" % [outside])
+			var normals: Variant = darks[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+			var lit_out: bool = normals != null and not (normals as PackedVector3Array).is_empty()
+			if lit_out:
+				for normal: Vector3 in normals as PackedVector3Array:
+					lit_out = lit_out and normal.dot(Vector3.FORWARD) > 0.99
+			check(lit_out, "The passage is lit as the face it stands on: its normals look out of the opening (FIX.2346): %s" % [normals])
+			var far_end: Variant = drawn.get_shader_parameter("far_end")
+			check(far_end != null and float(far_end) > 0.0, "The passage's far end keeps some of the rock's colour, never pure black in shade (FIX.2346): %s" % [far_end])
 	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \
 		and labelled(icon, "Knob").is_empty(), "The abutment's opening is stood at the water (knob_on_land()) and draws no rock at the waterline")
 	icon.free()
