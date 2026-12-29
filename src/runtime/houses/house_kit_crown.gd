@@ -810,15 +810,21 @@ class Panes:
 	var all_lit: bool = false
 	var house: String
 	var use := WindowLight.Use.HOME
+	var glass_rooms: Dictionary[String, String] = {}
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
 		all_lit = lit
 		house = name
 
+	func lodge(crown: Dictionary, fallback: String, wanted: WindowLight.Use) -> void:
+		house = WindowLight.house_name(crown, fallback)
+		use = wanted
+		glass_rooms = WindowLight.rooms_of(crown)
+
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row, glass_rooms)
 		data.append(light)
 
 	func node() -> MultiMeshInstance3D:

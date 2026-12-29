@@ -90,13 +90,29 @@ static func house_name(crown: Dictionary, fallback: String) -> String:
 	return fallback if rooms.is_empty() else str(rooms[0])
 
 
-static func kit_pane(house: String, use: Use, row: Dictionary) -> Color:
+static func kit_pane(house: String, use: Use, row: Dictionary, glass_rooms: Dictionary[String, String]) -> Color:
+	var window := window_of(row)
+	return pane(house, use, floor_of(TypedRead.text(row, "key")), glass_rooms.get(window, room_behind(row)), window)
+
+
+static func rooms_of(crown: Dictionary) -> Dictionary[String, String]:
+	var rooms: Dictionary[String, String] = {}
+	for row: Dictionary in TypedRead.arr(crown, "placements"):
+		if HouseKitParts.is_pane(row):
+			rooms.get_or_add(window_of(row), room_behind(row))
+	return rooms
+
+
+static func window_of(row: Dictionary) -> String:
 	var key := TypedRead.text(row, "key")
 	var at := HouseKitParts.point(row, "origin")
+	return "%d|%d" % [roundi(at.x), roundi(at.z)] if key.is_empty() else key.get_base_dir()
+
+
+static func room_behind(row: Dictionary) -> String:
+	var at := HouseKitParts.point(row, "origin")
 	var within := (at - Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(row, "yaw"))) * INWARD) / Grid.SIZE
-	var room := "%s|%d|%d" % [key.get_slice("/", 0), roundi(within.x), roundi(within.z)]
-	var window := "%d|%d" % [roundi(at.x), roundi(at.z)] if key.is_empty() else key.get_base_dir()
-	return pane(house, use, floor_of(key), room, window)
+	return "%s|%d|%d" % [TypedRead.text(row, "key").get_slice("/", 0), roundi(within.x), roundi(within.z)]
 
 
 static func pane(house: String, use: Use, storey: Floor, room: String, window: String) -> Color:

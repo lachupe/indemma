@@ -78,8 +78,7 @@ func lay() -> void:
 	panes = HouseKitCrown.Panes.new(anchor, false)
 	for entry: Dictionary in targets:
 		var shift: Vector3 = entry["shift"]
-		panes.house = WindowLight.house_name(TypedRead.dict(entry, "crown"), "%s|%d|%d" % [anchor, roundi(shift.x), roundi(shift.z)])
-		panes.use = entry.get("use", WindowLight.Use.HOME)
+		panes.lodge(TypedRead.dict(entry, "crown"), "%s|%d|%d" % [anchor, roundi(shift.x), roundi(shift.z)], entry.get("use", WindowLight.Use.HOME))
 		HouseKitCrown.append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
 	if stock.complete():
 		pour.press()
