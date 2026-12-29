@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "UX & UI track"
 verification: {"scenario": "transcript_key_smoke with the driver's key"}
 topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2323-ctrl-l-1229"
+worktree: "mume3d-bf-2323"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2323", "branch": "fix/2323-ctrl-l-1229", "started": "2026-12-29T22:59:58Z"}
 ---
 
 # FIX.2323 — Ctrl+L focused the command line instead of opening Transcript in laptop live run
