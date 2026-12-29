@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: the blind and asleep case is cured (indemma-libs fix/quiet-rest-1229 @ 504f78f5d1, in review 164). The case of an examine that is never answered is left: the bytes are the same as in a normal answer. Bugfixing decided against a marker command behind every automatic read (more traffic to the server for one rare lost look; typing look again shows it).
+
+## Decisions and evidence
+
+29 Dec: independent reviews 162, 164 and 165: LAND for the one library branch indemma-libs fix/quiet-rest-1229 @ 0a6c00395f4257df67547957c45dc54a4df58cc0 (library main 59e58cf merged, suite 41 of 41, storage/rented/results/main-1229-165727-3234626). Live check ordered from Live testing (f2b3fbf8ccd2, ae92c168b4ea).
