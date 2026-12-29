@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Live test 2026-12-29
+
+Found in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153). InventoryWindow (WindowPlace.set_fill), SkillsWindow (fit(&"list")) and TrophiesWindow (fit(&"list")) all center on hud.dialog_region/window_area via WindowPlace.place_default() (window_place.gd:279-300) with no cascade offset when multiple windows are open.
