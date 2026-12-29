@@ -686,7 +686,8 @@ per character shows until MUME's comes and never makes a skill known for the act
 ### The inn dialog and the trophies window
 
 The inn: Offer (`inn.offer`), Rent (asks first), Retire (explained from help's thirty days of rent; `rent retire`
-twice). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
+twice), Quit now (the inn closes and the log off dialog stands at the first of its two quit confirmations; nothing is sent
+before the second). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
 
 ## Item stats
 
