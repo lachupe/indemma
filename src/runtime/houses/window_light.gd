@@ -23,6 +23,7 @@ const WORDS: Dictionary[Use, Array] = {
 }
 const TOGETHER: float = 0.75
 const INWARD: float = 2.0
+const PLACES: float = 10.0
 const MODEL_UPPER: float = 2.0
 const MODEL_GABLE: float = 5.0
 const AWAKE: Array[Use] = [Use.INN, Use.WATCH]
@@ -105,9 +106,10 @@ static func rooms_of(crown: Dictionary) -> Dictionary[String, String]:
 
 
 static func window_of(row: Dictionary) -> String:
-	var key := TypedRead.text(row, "key")
 	var at := HouseKitParts.point(row, "origin")
-	return "%d|%d" % [roundi(at.x), roundi(at.z)] if key.is_empty() else key.get_base_dir()
+	var yaw := TypedRead.num(row, "yaw")
+	var along := at.dot(Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(yaw)))
+	return "%s|%d|%d|%d" % [TypedRead.text(row, "key").get_base_dir(), posmod(roundi(yaw), 360), roundi(along * PLACES), roundi(at.y * PLACES)]
 
 
 static func room_behind(row: Dictionary) -> String:
