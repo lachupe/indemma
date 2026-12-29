@@ -180,6 +180,9 @@
 			"roof_state": "unknown",
 			"wall_kit": "rivendell_house"
 		},
+		"mm:114377": {
+			"wall_kits_by_side": {"east": "elven_living_wood", "north": "elven_living_wood", "south": "elven_living_wood"}
+		},
 		"mm:11585": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "FEAT.692: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, over the Old Tower Street 11529, where its fall ends. Takes the place of MAPEDIT.567. Undo: drop this line (the user, 2026-12-21 (FEAT.692)) (tools/place_by_hand.py, hand-20261224-tharbad-roof-walk)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
 		},
@@ -283,6 +286,9 @@
 		},
 		"mm:119443": {
 			"wall_kit": "rivendell_wall"
+		},
+		"mm:119444": {
+			"wall_kits_by_side": {"east": "elven_living_wood"}
 		},
 		"mm:119451": {
 			"local": {"at": [10.0, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Shrine of Aule 119451 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [14.0, -40.0, -1.0]},
