@@ -179,6 +179,21 @@ func built(record: Dictionary) -> PortalIcon:
 	icon.build(record, {})
 	return icon
 
+func check_cave_door_refused() -> void:
+	var empty := PackedScene.new()
+	var bare := Node3D.new()
+	empty.pack(bare)
+	bare.free()
+	empty.take_over_path(ModelTextures.resolve(NatureKit.path_of("entrance_cave_door")))
+	var icon := PortalIcon.new()
+	icon.space = &"cave:test"
+	root.add_child(icon)
+	check(not icon.build_entrance("entrance_cave_door", {"id": &"cave:test", "icon": "cave", "kind": "cave"}, 16.0, 16.0, 1),
+		"a cave's door whose model has no mesh is not built")
+	var left: Array = icon.pieces.map(func(each: MeshInstance3D) -> String: return str(each.name))
+	check(left.is_empty() and icon.get_child_count() == 0, "and leaves none of its mouth's rock behind: %s" % [left])
+	icon.free()
+
 func built_entrance(piece: String, record: Dictionary) -> PortalIcon:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
@@ -245,6 +260,7 @@ func icon_checks() -> void:
 	check(door_box.size.y <= PortalIcon.CAVE_DOOR_TALL + 0.01 and door_box.position.y < -0.1,
 		"no taller than %.1f, its foot sunk into the ground: %s" % [PortalIcon.CAVE_DOOR_TALL, door_box])
 	door_icon.free()
+	check_cave_door_refused()
 	var aside: Dictionary = {"id": id_for("ruin", "entrance_stone_archway"), "icon": "door", "kind": "temple", "name": "Ruined Temple",
 		"front_fit": SpaceSchema.spot_fit(Vector2(8.0, 16.0), size, 0.0), "placement": Transform3D.IDENTITY}
 	var off: PortalIcon = built_entrance("entrance_stone_archway", aside)

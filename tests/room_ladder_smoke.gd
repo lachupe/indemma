@@ -16,11 +16,22 @@ func run() -> void:
 	await check_cancel(window)
 	check_rungs(window)
 	check_side_rebuild(window)
+	check_build_now(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
 	print("Room ladder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_build_now(window: MapWindow) -> void:
+	window.settle_now()
+	check_eq(window.ladder.props_waiting(), 0, "nothing waits for props in a settled window")
+	var view: MapRoomView = window.ladder.build_now(window.current, window.active_frame)
+	check_eq(view.rung, RoomRung.PROPS, "a room built at once is finished at once")
+	check_eq(window.ladder.props_waiting(), 0, "and leaves nothing waiting behind for its props")
+	check(window.ladder.idle(), "so the ladder is idle without a sweep")
+	window.plans.forget(view)
+	view.free()
 
 func check_order(window: MapWindow) -> void:
 	var body: String = at(Vector2i(-6, -6))
