@@ -115,6 +115,7 @@ func run() -> void:
 	late_pictures()
 	fitted_in_either_order()
 	worn_rows_follow_the_fact()
+	smooth_rock_keeps_the_rock_layer()
 	numbers_cost()
 	one_bad_picture()
 	print("floor_pictures_smoke: " + ("FAILED" if failed else "ok"))
@@ -390,6 +391,16 @@ func fitted_in_either_order() -> void:
 	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
 	check(held_slots(plain) != held_slots(after), "the changed floor is not the plain one")
 	check_eq(after.get_shader_parameter(&"own_sloped"), false, "the street floor is not sloped")
+
+func smooth_rock_keeps_the_rock_layer() -> void:
+	var facts: Dictionary = {"terrain_type": 3, "floor_kind": FloorLook.kind_of_floor("rock")}
+	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
+	var smooth: ShaderMaterial = RoomAttach.ground_material(null, facts.merged({"smooth_rock": true}))
+	check_eq(first_slot(plain, &"slot_tile").x, first_slot(smooth, &"slot_tile").x, "both finishes sample rock")
+	check(first_slot(smooth, &"slot_tint").w < 0.05, "smooth rock has subdued relief")
+	check(first_slot(smooth, &"slot_more").y < 0.05, "smooth rock has little grain")
+	FloorSlots.set_fact(plain, &"smooth_rock", true)
+	check_eq(held_slots(plain), held_slots(smooth), "late smoothing gives the same slots")
 
 func first_slot(material: ShaderMaterial, key: StringName) -> Vector4:
 	var column: Array = material.get_shader_parameter(key) as Array

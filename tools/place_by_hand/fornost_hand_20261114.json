@@ -182,9 +182,9 @@
 			"at": [
 				218.0,
 				-13.0,
-				2.0
+				3.0
 			],
-			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17856 a storey over the stair 17855 it is up from, 218,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Raise the east gate tower roof to match the west roof at level 3. The ladder still rises directly from the landing at 17855. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:17857",
@@ -227,6 +227,88 @@
 			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17860 a storey over the Sanctuary it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
 		},
 		{
+			"room": "map:3764",
+			"frame": "space:fornost-erain",
+			"at": [
+				229.0,
+				-6.0,
+				0.0
+			],
+			"size": [
+				1.75,
+				1.0
+			],
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the stone gate passage on the bridge axis beneath the full battlement span. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3765",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Set the dark eastern gate room under the tower and align its heavy door with the hallway to the north. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3766",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Seat the western tower on the hallway and keep the southwest stairs beneath it. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3767",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the War Room with the west hallway, the quarters and the storage room below. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3768",
+			"frame": "space:fornost-erain",
+			"at": [
+				228.3125,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.375,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Give the brick barracks six metres on the west side of the court, opposite the stables. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
 			"room": "map:3769",
 			"frame": "space:fornost-erain",
 			"at": [
@@ -235,38 +317,44 @@
 				0.0
 			],
 			"size": [
-				0.5,
+				1.0,
 				1.0
 			],
-			"evidence": "MAPEDIT.601 (the user, 2026-11-13, at the Courtyard 3769 in Minas Brethil: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Courtyard the middle half of 229,-5, 1N of its southern room Inside the Gates; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
-		},
-		{
-			"room": "map:3768",
-			"frame": "space:fornost-erain",
-			"at": [
-				228.625,
-				-5.0,
-				0.0
-			],
-			"size": [
-				0.25,
-				1.0
-			],
-			"evidence": "MAPEDIT.601 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Guard Barracks, the Courtyard's western room, squeezed in: the west quarter of 229,-5, its way east to the Courtyard; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Room 3769 describes a large square with a central fountain. Keep the three rooms together one north of the gate as in MAPEDIT.601, fitting them into 28 m with a 16 m square in the middle. Undo: restore the previous Minas Brethil placements together."
 		},
 		{
 			"room": "map:3770",
 			"frame": "space:fornost-erain",
 			"at": [
-				229.375,
+				229.6875,
 				-5.0,
 				0.0
 			],
 			"size": [
-				0.25,
+				0.375,
 				1.0
 			],
-			"evidence": "MAPEDIT.601 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Stables, the Courtyard's eastern room, squeezed in: the east quarter of 229,-5, its way west to the Courtyard; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Fit the timber stables on the east side of the courtyard, opposite the barracks. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3771",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Use the eastern wing for the stone hallway linking the tower foot to the Hall of Ancient Tales. Undo: restore the previous Minas Brethil placements together."
 		},
 		{
 			"room": "map:3773",
@@ -276,7 +364,215 @@
 				-4.0,
 				0.0
 			],
-			"evidence": "MAPEDIT.601/600 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"; at The Grand Hall of Red 3773: \"is this rooms only exit south secret from both sides?\"): The Grand Hall of Red, north of the Courtyard its only way (a hidden door both sides in MMapper), moved with the Courtyard to the free cell 229,-4 between the Quarters (3783) and The Hall of Ancient Tales (3777); the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+			"size": [
+				1.75,
+				1.0
+			],
+			"fields": {
+				"sky": "roofed"
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the secret south door centred on the courtyard. The carved arching vault of the Grand Hall of Red covers this hall at courtyard level. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3774",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-6.0,
+				1.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the Eastern Tower with the eastern gate room, its stairway north and the battlements west. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3775",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-5.0,
+				1.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Raise the eastern stair over the hallway, with the window west towards the grounds. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3776",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-2.3125,
+				0.0
+			],
+			"size": [
+				0.625,
+				0.625
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Set the small round cave at the north end of the Hall of Ancient Tales. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3777",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-3.5625,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.875
+			],
+			"fields": {
+				"sky": "roofed"
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): The Hall of Ancient Tales is a roofed stone hall with a fireplace, 10 by 30 metres, separate from the small cave beyond its north arch. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3778",
+			"frame": "space:fornost-erain",
+			"at": [
+				230.1875,
+				-5.0,
+				2.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the top of the Eastern Tower with its stair and match the western tower. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3779",
+			"frame": "space:fornost-erain",
+			"at": [
+				229.0,
+				-6.0,
+				1.0
+			],
+			"size": [
+				1.75,
+				1.0
+			],
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Span the gate with the battlements between the towers, facing the bridge south and the fountain court north. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3780",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-6.0,
+				1.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the Western Tower with the stair below and match the eastern tower across the battlements. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3781",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-5.0,
+				1.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Raise the western stair over the War Room, with the window east towards the grounds. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3782",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-5.0,
+				2.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the top of the Western Tower with its stair and match the eastern tower. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:3783",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-4.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the quarters on the western side of the great hall directly north of the War Room. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:17731",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.8125,
+				-5.0,
+				-1.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Place the storage room directly under the War Room lever and meet the passage to the south. Undo: restore the previous Minas Brethil placements together."
+		},
+		{
+			"room": "map:17732",
+			"frame": "space:fornost-erain",
+			"at": [
+				227.6875,
+				-5.875,
+				-1.0
+			],
+			"size": [
+				0.375,
+				0.75
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Run the narrow passage south from the stores under the west gate wing, stopping four metres short of the outer face. Preserve the one-way escape through the crack and leave the river bed clear. Undo: restore the previous Minas Brethil placements together."
 		}
 	],
 	"spaces": {

@@ -502,12 +502,18 @@ class MapBuildings:
                 cells.append(cell)
                 low, high = gm.min3i(low, cell), gm.max3i(high, cell)
         span = gm.sub3i(high, low)
-        own = [self.occupied(gm.add3i(cell, UP), frame) for cell in cells]
+        own = [self.occupied(gm.add3i(cell, UP), frame) or self.tower_above(room) for room, cell in zip(each, cells, strict=True)]
         over = [[] if held else self.over(room, self.drawn_part(room, cell)) for room, cell, held in zip(each, cells, own, strict=True)]
         eaves = [[self.eave_reaches(gm.add3i(cell, ml.OFFSETS[side]), cells, frame) for side in range(4)] for cell in cells]
         found = {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": [held or bool(rooms) for held, rooms in zip(own, over, strict=True)],
                  "eaves": eaves, "house": house_plan(layout.rooms, each, cells)}
         return {**found, "over": over} if any(over) else found
+
+    def tower_above(self, room):
+        for upper in exit_rule.of_room(self.layout.rooms, room, "up"):
+            if ml.storey_of(self.layout, upper) == ml.storey_of(self.layout, room) + 2 and self.w.catalogue.drawn(upper) and room in presentation.wall_top_under(self.w, upper):
+                return True
+        return False
 
     def drawn_part(self, room, cell):
         layout = self.layout

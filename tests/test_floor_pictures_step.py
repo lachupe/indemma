@@ -270,6 +270,8 @@ class Worn(unittest.TestCase):
         look = materials.Look
         self.assertEqual(table.own_name(look({"terrain_type": 3})), "paving")
         self.assertEqual(table.own_name(look({"terrain_type": 3, "floor_kind": 1})), "planks")
+        self.assertEqual(table.own_name(look({"terrain_type": 3, "floor_kind": 7})), "rock")
+        self.assertEqual(table.own_name(look({"terrain_type": 3, "floor_kind": 7, "smooth_rock": True})), "smooth_rock")
         self.assertEqual(table.own_name(look({"terrain_type": 3, "culture_floor": 2})), "dwarven_tiles")
         self.assertEqual(table.own_name(look({"terrain_type": 4, "floor_kind": 10})), "wet_gravel")
         self.assertEqual(table.own_name(look({"terrain_type": 5, "floor_kind": 10})), "marsh")

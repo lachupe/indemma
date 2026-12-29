@@ -642,8 +642,10 @@ def envelope_fault(value):
 def valid_materials(value):
     if not isinstance(value, dict):
         return False
+    if "floor_finish" in value and value.get("floor") != "rock":
+        return False
     lists = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES, "culture": MATERIAL_CULTURES,
-             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_look": FLOOR_LOOKS}
+             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_finish": ("smooth",), "floor_look": FLOOR_LOOKS}
     for part, said in value.items():
         if part in lists:
             if not among(said, lists[part]):

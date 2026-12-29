@@ -1,0 +1,23 @@
+{
+	"name": "fornost-home-roofs",
+	"who": "Fornost reshaping, 2026-12-29 (FIX.2327, the user asked to check lids in every new room and house)",
+	"rooms": [
+		{
+			"room": "map:95150",
+			"frame": "space:a-stone-hall",
+			"fields": {
+				"sky": "roofed"
+			},
+			"evidence": "Astroc’s hall has a brick dome over stacked stone walls. The underground reading also suppressed the roof of the bedroom through its north door. Keep both chambers inside this home."
+		},
+		{
+			"room": "map:110128",
+			"frame": "space:razputin-s-den",
+			"fields": {
+				"building": true,
+				"masonry": "worked"
+			},
+			"evidence": "Razputin’s Den opens from Arnor Park. The room has a window in its ceiling and mirrors on the walls. A natural cave shell hid the house lid."
+		}
+	]
+}

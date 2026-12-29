@@ -191,7 +191,8 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 	root.add_child(roof)
 	var light: Color = tint.lerp(Color.WHITE, 0.35)
 	var front: String = str(data["front"])
-	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": entrance if planned or front.is_empty() else front, "ridge_x": door_side % 2 == 1,
+	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "cutaway_rooms": home_rooms(record, entrance),
+		"anchor": entrance if planned or front.is_empty() else front, "ridge_x": door_side % 2 == 1,
 		"culture": data["culture"], "roof": (data["baked"] as Dictionary).get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})

@@ -143,8 +143,20 @@ class FornostSmallTests(unittest.TestCase):
                 self.assertGreater(top, land(x, z), (path, x, z, "the road lies under the land"))
                 self.assertLess(top, land(x, z) + above, (path, x, z, "the road floats"))
 
+    def test_the_icon_keeps_its_outline_when_the_town_shares_the_minas_approach(self):
+        plan = f.load(f.ICON_PLAN)
+        rows = {"17856": [217.5, -13.5, 1, 1, 3], "116184": [223.0, -5.5, 0.5, 1, 0], "116914": [223.5, -8.1875, 5, 0.375, 0],
+                "116915": [228.5, -8.5, 1, 1, 0], "116913": [222.5, -8.5, 1, 1, 0]}
+        drawn = f.icon_rooms(rows, plan)
+        self.assertEqual(set(drawn), {"116184", "116913", "17856"})
+        self.assertEqual(drawn["17856"][4], 2)
+        self.assertEqual(rows["17856"][4], 3)
+        self.assertEqual(f.centre(drawn["116184"]), (225.0, -5.0))
+        self.assertEqual(drawn["116913"], rows["116913"])
+        self.assertEqual(rows["116184"][2], 0.5)
+
     def test_ring_leaves_the_stated_cliff_unwalled(self):
-        course, = f.ring_course.read(str(f.LAYOUT_FILE.parent))[f.SPACE]
+        course, = f.load(f.ICON_PLAN)["ring_course"]
         cliff, = f.ring_course.cliff_segments(course)
         entry = (217.0, -13.5)
         town = {"entry": entry, "courses": [course], "cuts": [("3855", entry, "stone")]}
