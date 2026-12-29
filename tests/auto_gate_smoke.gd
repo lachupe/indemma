@@ -47,11 +47,222 @@ func run() -> void:
 	the_gate()
 	the_sink(sink)
 	the_reads()
+	await the_question()
 	vitals.queue_free()
 	link.queue_free()
 	if not failed:
-		print("PASS: automatic commands wait for no fight, a known room and five quiet seconds; the player's never wait")
+		print("PASS: automatic commands wait for no fight, no open question, a known room and five quiet seconds; the player's never wait")
 	end_test(1 if failed else 0)
+
+const ASKED: String = "question open"
+
+var app: MapExplorer
+var wire: OfflineLink
+var dialogs: TextDialogs
+var inventory: Node
+var at: float = 1000.0
+var question_id: int = 0
+
+func question(open: bool) -> void:
+	if open:
+		question_id += 1
+	wire.feed([["MMapper.Question.State", {"open": true, "id": question_id, "text": "Are you sure?", "choices": ["yes", "no"]} if open
+		else {"open": false, "id": question_id}]])
+
+func enter(extra: Dictionary = {}) -> void:
+	wire.feed([["MMapper.Session.State", PLAYING.merged({"game": "menu", "quiet": 0, "trade": 1}, true)]])
+	wire.feed([["MMapper.Session.State", PLAYING.merged({"quiet": 0, "trade": 1}.merged(extra, true), true)]])
+	wire.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	wire.feed([[Protocol.ROOM_INFO, {"id": 100, "name": "A street"}], [Protocol.ROOM_CHARS_SET, []]])
+	app.remote_echo = true
+
+func out() -> int:
+	return wire.sent.size() + wire.packages.filter(func(one: Array) -> bool:
+		return one[0] in ["MMapper.Trade.Request", "MMapper.Input.Quiet"]).size()
+
+func ready() -> void:
+	app.readers.text_reader.forget()
+	dialogs._pending_unread_sync = ""
+	at += 10.0
+
+func senders() -> Dictionary[String, Callable]:
+	var engine: CommandEngine = app.commands.engine
+	var trade: TradeState = app.trade_windows.state
+	var coins: CoinLoot = app.ground_loot.coins
+	return {
+		"the coin look": func() -> void:
+			coins.looking = false
+			app.ground_loot.try_coins(),
+		"the coin get": func() -> void:
+			coins.looking = true
+			coins.command = "get all.coins"
+			app.ground_loot.try_coins(),
+		"the news": func() -> void:
+			dialogs._pending_unread_sync = "news"
+			dialogs._unread_sync_step(0.0),
+		"the people window": func() -> void:
+			app.readers.skill_intel._last_asked.clear()
+			dialogs.refresh_people(),
+		"the carried listing": func() -> void:
+			app.readers.char_items._asking = false
+			app.readers.char_items.ask_carried(),
+		"the collector": func() -> void: app.collector.send_look({"kind": "object", "word": "orc"}, "look orc"),
+		"the inventory window": func() -> void: inventory.read("inventory"),
+		"an action": func() -> void: engine.run_rule("action test", "flee", {}),
+		"a timer": func() -> void: engine.run_timer("timer test", "stand", {}),
+		"a script": func() -> void: engine.as_rule("script test", func() -> void: app.session_controller.sink.send("bow")),
+		"a shop listing": func() -> void:
+			trade.request("shop.list", {}, AutoCommands.SOURCE_SHOP, "list")
+			trade.send_owed(),
+		"an inn offer of the client's own": func() -> void: trade.request("inn.offer", {}, AutoCommands.SOURCE_INN, "offer"),
+		"the account list": func() -> void:
+			var screen: Node = app.contexts.ui.account_screen()
+			screen.list_sent = false
+			screen.chars = {}
+			screen.ask_list(),
+	}
+
+func forget_trade() -> void:
+	for id: String in app.trade_windows.state.operations.keys():
+		app.trade_windows.state.cancel(id)
+	app.trade_windows.state.clear()
+	app.trade_windows.state.supported = true
+
+func all_send(when: String) -> void:
+	var every: Dictionary[String, Callable] = senders()
+	for named: String in every:
+		forget_trade()
+		ready()
+		var before: int = out()
+		every[named].call()
+		check(out() > before, "%s: %s goes" % [when, named])
+
+func none_sends(when: String) -> void:
+	var every: Dictionary[String, Callable] = senders()
+	for named: String in every:
+		forget_trade()
+		ready()
+		var before: int = out()
+		every[named].call()
+		check(out() == before, "%s: %s sends nothing: %s %s" % [when, named, wire.sent.slice(-2), wire.packages.slice(-1)])
+	forget_trade()
+
+func presses_go(when: String) -> void:
+	forget_trade()
+	ready()
+	var before: int = wire.sent.size()
+	app.contexts.commands.send_to_mume("look")
+	app.commands.engine.run_typed("north")
+	app.commands.engine.run("flee")
+	check(wire.sent.slice(before) == ["look", "north", "flee"], "%s: what the player types and presses goes: %s" % [when, wire.sent.slice(before)])
+	var requests: int = out()
+	app.trade_windows.state.request("inn.rent")
+	check(out() == requests + 1, "%s: a trade button's request goes" % when)
+	forget_trade()
+
+func the_question() -> void:
+	root.size = Vector2i(1600, 900)
+	app = (load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	wire = OfflineLink.new()
+	app.link.free()
+	app.link = wire
+	root.add_child(app)
+	await settle(5)
+	for feature: Node in app.features:
+		if feature is TextDialogs:
+			dialogs = feature
+		var script: Script = feature.get_script()
+		if script != null and script.resource_path.get_file() == "inventory.gd":
+			inventory = feature
+	wire.set_state("connected")
+	app.hud.gate.set_in_game(true)
+	var session: SessionGate = app.contexts.session.gate
+	session.clock = func() -> float: return at
+	session.answered_source = func() -> bool: return true
+	enter()
+	dialogs.open_intel("who")
+	await settle(3)
+	at += 10.0
+	check(session.auto_wait().is_empty(), "in the explorer, quiet and known: open: %s" % session.auto_wait())
+	all_send("no question")
+
+	question(true)
+	at += 60.0
+	check(session.auto_wait() == ASKED and session.read_wait() == ASKED and session.read_wait(true) == ASKED,
+		"an open question shuts the gate however long: %s" % session.auto_wait())
+	none_sends("a question open")
+	presses_go("a question open")
+	await key_press(KEY_ESCAPE)
+	check(not dialogs.question_card.card.visible, "Escape hides the card")
+	at += 60.0
+	none_sends("the card hidden by Escape")
+	question(false)
+	all_send("the question closed")
+
+	question(true)
+	wire.close()
+	await settle(2)
+	wire.attached = true
+	wire.set_state("connected")
+	enter()
+	all_send("after a new connection")
+
+	question(true)
+	wire.feed([["MMapper.Session.State", PLAYING.merged({"upstream": "disconnected", "game": "unknown", "quiet": 0}, true)]])
+	enter()
+	all_send("after MUME's link went and came")
+	await what_waited()
+
+func what_waited() -> void:
+	var reader: TextReaderState = app.readers.text_reader
+	ready()
+	dialogs._waiting_ask = "who"
+	dialogs.open_reader()
+	await settle(2)
+	dialogs.room_reader.pane.auto_loading = true
+	inventory._queued_look = "floor"
+	var steps: Array = [func() -> Dictionary: return {"command": "open chest"}, func() -> Dictionary: return {"command": "get all chest"}]
+	inventory.operations.start(steps, Time.get_ticks_msec())
+	var before: int = wire.sent.size()
+	question(true)
+	check(dialogs._waiting_ask.is_empty(), "a queued window command is dropped, not sent as the answer")
+	check(not dialogs.room_reader.pane.auto_loading, "Load all stops turning pages")
+	check(inventory._queued_look.is_empty() and not inventory.operations.active, "the inventory's later steps are dropped")
+	reader.silent_sync = true
+	reader.pager_changed.emit(true, "", -1, false)
+	check(wire.sent.size() == before, "nothing leaves a silent pager while asked: %s" % [wire.sent.slice(before)])
+	reader.silent_sync = false
+	question(false)
+	dialogs.room_reader.close()
+
+	enter({"quiet": 1})
+	var quiet: QuietRead = app.contexts.session.quiet
+	ready()
+	await create_timer(1.0).timeout
+	check(quiet.ask("stat", Callable(), "", "", true) == QuietRead.Way.QUIET and quiet.ask("score", Callable(), "", "", true) == QuietRead.Way.QUIET
+		and quiet.queue.size() == 1, "a second read of the player's waits behind the first")
+	question(true)
+	check(quiet.queue.is_empty(), "and is dropped when MUME asks")
+	before = out()
+	quiet.ask("prac", Callable(), AutoCommands.SOURCE_SKILLS)
+	check(out() == before and quiet.holds("prac"), "an automatic read is held")
+	quiet.out = {}
+	quiet.ask("score", Callable(), "", "", true)
+	check(out() == before + 1, "a read pressed during the question goes")
+	app.queue_free()
+	await settle(3)
+
+func key_press(code: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await settle(1)
 
 func come_in() -> void:
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
