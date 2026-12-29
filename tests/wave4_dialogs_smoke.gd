@@ -242,6 +242,16 @@ func check_dialogs_and_layouts() -> void:
 			"a wide reader holds them on the tabs' line: %s" % global_reader.size)
 		global_reader.viewed_buttons[0].pressed.emit()
 		check(sent[-1] == "map", "Viewed quick Map button emits map")
+		var viewed_buttons: Dictionary = {}
+		for child: Node in global_reader.viewed_row.get_children():
+			if child is Button:
+				viewed_buttons[(child as Button).text] = child
+		for pair: Array in [["Warlords", "view warlords"], ["Explorers", "view explorers"]]:
+			var btn: Button = viewed_buttons.get(pair[0], null)
+			check(btn != null, "Viewed quick actions include %s" % pair[0])
+			if btn != null:
+				btn.pressed.emit()
+				check(sent[-1] == pair[1], "Viewed quick %s button emits %s: %s" % [pair[0], pair[1], sent[-1]])
 
 		global_reader.select_section("news")
 		global_reader.board_query.text = "ranger"
