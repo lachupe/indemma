@@ -46,7 +46,8 @@ class Stored(unittest.TestCase):
             self.assertFalse(set(plan["at"]) & set(plan["bare"]), key)
 
     def test_no_lid_over_a_tower_or_a_room_with_a_roof_of_its_own(self):
-        taken = set(read("tower_bodies.json")["crowns"])
+        bodies = read("tower_bodies.json")["crowns"]
+        taken = set(bodies) | {room for body in bodies.values() if body.get("placements") for room in body.get("rooms", ())}
         for name in plain_lids.CROWN_FILES:
             for key, plan in read(f"{name}.json")["crowns"].items():
                 taken |= {key, *plan.get("rooms", ())}

@@ -60,7 +60,8 @@ class World:
         kept = dict_rows(tables["fields"], {"layout/buildings"})
         self.clusters = next(iter(kept["layout/buildings"].values()))["clusters"]
         self.spaces = read(root / "data" / "overlays" / "layout_hand.json")["spaces"]
-        self.towers = set(read(kit / "tower_bodies.json")["crowns"])
+        bodies = read(kit / "tower_bodies.json")["crowns"]
+        self.towers = set(bodies) | {room for body in bodies.values() if body.get("placements") for room in body.get("rooms", ())}
         self.own = set()
         for name in CROWN_FILES:
             for key, plan in read(kit / f"{name}.json")["crowns"].items():

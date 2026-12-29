@@ -79,6 +79,13 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), {"1"})), [("roof_older", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], dict(plain, house={"model": "m"}), "mannish", set(), set())), [("roof_model", ["1"])])
 
+    def test_a_tower_body_takes_the_whole_cluster_it_stands_on_off_the_older_lids(self):
+        clusters = {"1": {"rooms": ["1", "2"]}, "4": {"rooms": ["4"]}}
+        towers = {"1": {"rooms": ["1", "3"], "placements": [{}]}, "4": {"rooms": ["4"]},
+                  "5": {"rooms": ["5"], "placements": [{}]}}
+        world = type("World", (), {"towers": towers, "clusters": clusters})()
+        self.assertEqual(house_drawers.tower_rooms(world), {"1", "2"})
+
     def test_tent_needs_its_own_approach_and_fabric_walls(self):
         rooms = {"a": {"text": "a hall . benches", "wall_look": "leather"},
                  "b": {"text": "a store . hides", "wall_look": "canvas"},
