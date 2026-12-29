@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "cave walls at 8610, 118598, 109840 and 9397 show no streaks from close by"}
 topic_plan: "self"
 fast_check: "pictures before and after"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1923-cave-stone-1229"
+worktree: "mume3d-bf-1923"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1923", "branch": "fix/1923-cave-stone-1229", "started": "2026-12-29T22:08:09Z"}
 ---
 
 # FIX.1923 — Cave rock looks smeared and full of black flecks (all caves)
