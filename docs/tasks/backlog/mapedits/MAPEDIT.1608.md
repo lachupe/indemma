@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f2237a954cd509ce48f434b53552c6c7"
 requested_at: "2026-12-29T00:13:04Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "In 5619 the stairs up and down share one shaft and take less of the floor."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1608 — the staircases could be adjoint and take less space in the room
