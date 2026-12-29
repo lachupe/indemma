@@ -16722,6 +16722,28 @@
    "state": "open"
   },
   {
+   "id": "floor.open_over_water",
+   "sees": "Where an authored street exposes the water one storey below. The floor stops at the banks and the street uses its hand pieces without automatic curbs or soil skirts.",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/room_floor.gd:water_cut",
+   "record": "data/overlays/readings.json rooms.*.open_over_water",
+   "readers": [
+    "src/shared/rooms/room_floor.gd:lay",
+    "src/runtime/rooms/map_room_view.gd:build_tail_piece",
+    "src/shared/map/overlay_schema.gd",
+    "bake/layout_py/overlay_check.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/built_floor_smoke.gd",
+    "tests/test_tharbad_details.py"
+   ],
+   "drawn_check": "tests/built_floor_smoke.gd checks both the flat floor and the rendered relief indices against the river edge. tests/test_tharbad_details.py measures the boards and supports against the water footprint.",
+   "ticket": "MAPEDIT.1636",
+   "state": "open"
+  },
+  {
    "id": "room.static_geometry",
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from bake.layout_py import overlay_check
 from bake.shared import grid, surface_rank
+from bake.side_pieces import frame_land
 from tools.house_lab import part_mesh, rivendell_landmarks, tharbad_details
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,8 @@ PARTS = (
     ("tharbad_wall_marks", "wall-marks.glb", "wall", 3),
     ("tharbad_red_wall_marks", "red-wall-marks.glb", "wall", 3),
     ("tharbad_wall_letters", "wall-letters.glb", "wall", 3),
+    ("tharbad_river_planks", "river-planks.glb", "block", 4),
+    ("tharbad_lane_front", "lane-front.glb", "wall", 4),
 )
 
 
@@ -61,37 +64,65 @@ class TharbadDetailsTest(unittest.TestCase):
                 boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
         return boxes
 
-    def test_buried_boards_clear_the_floor_and_leave_a_path_to_the_side(self) -> None:
-        plank = "town_sewer_landing"
-        path = ROOT / self.imported[plank]["path"].removeprefix("res://")
-        self.bounds[plank] = part_mesh.bounds(part_mesh.read(path))
+    def test_11526_boards_only_span_the_river_and_leave_the_west_open(self) -> None:
         key = "mume:1395213"
-        self.assertIn("bridge", self.readings[key]["suppress"])
+        patch = self.readings[key]
+        self.assertFalse(overlay_check.patch_error(patch))
+        self.assertIn("bridge", patch["suppress"])
         self.assertNotIn(key, _load("data/props/bridges.json")["rooms"])
-        boxes = self._world_boxes(key, [1.0, 2.0])
-        boards = sorted(((lo, hi) for name, lo, hi in boxes if name == plank), key=lambda box: box[0][2])
-        self.assertTrue(boards)
-        self.assertLessEqual(boards[0][0][2], -15.5)
-        self.assertGreaterEqual(boards[-1][1][2], 15.5)
-        end = -16.0
-        for lo, hi in boards:
-            self.assertTrue(lo[0] < -1.5 < 1.5 < hi[0])
-            self.assertTrue(lo[1] < 0 < hi[1] < 0.03)
-            self.assertTrue(0 <= lo[2] - end < 0.5)
-            end = hi[2]
-        self.assertLessEqual(end, 16.0)
-        right = max(hi[0] for _, hi in boards)
-        tracks = sorted(((lo, hi) for name, lo, hi in boxes if name == "tharbad_mud_tracks"), key=lambda box: box[0][0])
-        bridge_y = self.layout[key]["local"]["at"][1]
+        self.assertTrue(patch["open_over_water"])
+        self.assertEqual(patch["boundaries"]["west"], "none")
+        street = self.layout[key]
+        water = self.layout["mume:16410503"]
+        x, y, level = street["local"]["at"]
+        wx, wy, below = water["local"]["at"]
+        self.assertEqual(level - below, 1)
+        self.assertEqual((x - wx) * grid.CELL_UNITS, 3.5)
+        centre = (y - wy) * grid.CELL_UNITS
+        half = water["size"]["cells"][1] * grid.CELL_UNITS / 2
+        self.assertEqual((centre - half, centre + half), (8, 16))
+        boxes = self._world_boxes(key, street["size"]["cells"])
+        [(lo, hi)] = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_river_planks"]
+        self.assertAlmostEqual(lo[2], centre - half - 1.0, places=3)
+        self.assertAlmostEqual(hi[2], centre + half + 1.0, places=3)
+        self.assertAlmostEqual(hi[0] - lo[0], 1.8, delta=0.005)
+        self.assertTrue(-1.3 < lo[0] < 0 < hi[0] < 1.3)
+        self.assertTrue(0 < hi[1] < 0.03)
+        self.assertLessEqual(lo[1], -grid.LEVEL_HEIGHT - frame_land.BED)
+        vertices = part_mesh.read(ASSETS / "river-planks.glb")[0]["vertices"]
+        piles = vertices[vertices[:, 1] < 0.01, 2]
+        self.assertTrue(-half < piles.min() < -1.5 < 1.5 < piles.max() < half)
+        self.assertTrue((abs(piles) > 1.5).all())
+
+    def test_11526_lane_fronts_and_footprints_clear_the_dry_fork(self) -> None:
+        key = "mume:1395213"
+        dims = self.layout[key]["size"]["cells"]
+        self.assertEqual(dims, [9 / 16, 2])
+        boxes = self._world_boxes(key, dims)
+        fronts = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_lane_front"]
+        self.assertEqual(len(fronts), 2)
+        self.assertLess(min(lo[0] for lo, _ in fronts), 0)
+        self.assertGreater(max(hi[0] for _, hi in fronts), 0)
+        for lo, hi in fronts:
+            self.assertTrue(-4.5 < lo[0] < hi[0] < 4.5)
+            self.assertTrue(hi[0] < -1.9 or lo[0] > 1.9)
+            self.assertTrue(-16 < lo[2] < hi[2] < 0)
+            self.assertAlmostEqual(lo[1], -grid.LEVEL_HEIGHT, places=3)
+        vertices = part_mesh.read(ASSETS / "lane-front.glb")[0]["vertices"]
+        central = vertices[abs(vertices[:, 2]) < 4]
+        self.assertGreater(central[:, 1].min(), 3.5)
+        [(lo, hi)] = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_mud_tracks"]
         landing_y = self.layout["mume:7119690"]["local"]["at"][1]
-        turn = (bridge_y - landing_y) * grid.CELL_UNITS
-        self.assertEqual(len(tracks), 2)
-        for lo, hi in tracks:
-            self.assertTrue(0 <= lo[0] - right < 0.25)
-            self.assertTrue(lo[2] < turn < hi[2])
-            self.assertTrue(lo[1] <= 0 < hi[1] < 0.1)
-            right = hi[0]
-        self.assertTrue(7.5 <= right <= 8.0)
+        turn = (self.layout[key]["local"]["at"][1] - landing_y) * grid.CELL_UNITS
+        self.assertTrue(0.9 < lo[0] < 1.15 and 4.25 < hi[0] < 4.5)
+        self.assertTrue(0 < lo[2] < turn < hi[2] < 7)
+        self.assertTrue(lo[1] <= 0 < hi[1] < 0.1)
+        places = _load("data/overlays/play_zones_hand.json")["play_zones"]
+        [place] = [row for row in places if key in row["rooms"]]
+        self.assertEqual(place["scale"], 1.0)
+        zone = place["rooms"][key]["zone"]["rect"]
+        self.assertLess((abs(zone["at"][0]) + zone["size"][0] / 2) * dims[0], 1.9)
+        self.assertLess((abs(zone["at"][1]) + zone["size"][1] / 2) * dims[1], 7)
 
     def test_glbs_are_deterministic_watertight_single_node_with_zero_floor_clear(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

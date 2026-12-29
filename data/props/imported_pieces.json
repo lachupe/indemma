@@ -16377,6 +16377,28 @@
 			"item": 10,
 			"what": "low staggered wet-mud track impressions leading north on the floor of Under the Tower (11492)"
 		},
+		"tharbad_river_planks": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tharbad_details/river-planks.glb",
+			"width": 1.8024,
+			"depth": 10.0,
+			"height": 6.274,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 14,
+			"what": "Loose split boards and nail heads above two braced pairs of round piles, bed to walk"
+		},
+		"tharbad_lane_front": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/lane-front.glb",
+			"width": 2.35,
+			"depth": 14.934,
+			"height": 11.755,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 15,
+			"what": "Paired stone and timber house fronts on a vault over the lower lane"
+		},
 		"tharbad_wall_marks": {
 			"stand_in": "wall",
 			"path": "res://assets/house_parts/tharbad_details/wall-marks.glb",

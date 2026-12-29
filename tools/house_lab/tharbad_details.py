@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.shared import grid
 from tools.house_lab.rivendell_landmarks import (
     ROOT,
     STAND_TOO_WIDE,
@@ -494,6 +495,80 @@ def build_worm_eaten_planks() -> WatertightMesh:
     return mesh
 
 
+def build_river_planks() -> WatertightMesh:
+    mesh = WatertightMesh()
+    timber = srgb_hex("#765336")
+    dark = srgb_hex("#443124")
+    foot = 6.25
+    for side in (-1, 1):
+        x = side * 0.62
+        for z in (-3.05, 1.98):
+            mesh.add_tube([np.array([x, level, z]) for level in (0.0, 1.66, foot - 0.44)], [0.17, 0.155, 0.14], 8,
+                          lambda j, k: dark * (0.65 if j == 0 else 0.86 + 0.04 * (k % 3)))
+            mesh.add_box(x - 0.165, foot - 0.69, z - 0.17, x + 0.165, foot - 0.53, z + 0.17, IRON_RUST)
+        mesh.add_box(x - 0.09, foot - 0.32, -4.96, x + 0.09, foot - 0.076, 4.96, dark)
+    for z in (-3.05, 1.98):
+        mesh.add_box(-0.88, foot - 0.465, z - 0.12, 0.88, foot - 0.31, z + 0.12, timber)
+        for side in (-1, 1):
+            profile = [(z + side * u, foot - v) for u, v in ((0.06, 1.36), (1.13, 0.32), (0.91, 0.32), (0.06, 1.13))]
+            for x in (0.62, -0.62):
+                mesh.add_extruded_zy(profile, x - 0.09, x + 0.09, dark)
+    for i in range(40):
+        z = -4.875 + 0.25 * i
+        yaw = 0.0 if i in (0, 39) else math.sin(1.81 * i) * 0.65
+        length = 1.8 - 0.045 * (i % 3)
+        tone = timber * (0.73 + 0.07 * (i * 3 % 7))
+        y = foot + 0.013 + 0.002 * (i % 4)
+        _add_oriented_plank(mesh, 0.0, z, foot - 0.084, length, 0.25 if i in (0, 39) else 0.228, y - foot + 0.084, yaw, tone)
+        for x in (-0.62, 0.62):
+            mesh.add_box(x - 0.014, y - 0.005, z - 0.014, x + 0.014, y + 0.005, z + 0.014, IRON)
+    return mesh
+
+
+def build_lane_front() -> WatertightMesh:
+    mesh = WatertightMesh()
+    roof = srgb_hex("#5c534c")
+    for bay, start in enumerate((-7.45, 0.02)):
+        end = start + 7.43
+        top = 5.7 + 0.5 * bay
+        face = 0.86 + 0.09 * bay
+        mesh.add_box(-1.04, 0.0, start, face, 3.08, end, STONE_DARK if bay else STONE)
+        mesh.add_box(-1.04, 3.06, start, 1.00, top, end, STONE_LIGHT if bay else STONE)
+        mesh.add_box(-1.065, 0.02, start - 0.005, face + 0.06, 0.35, end + 0.005, STONE_SOOT)
+        mesh.add_box(-1.055, 2.94, start - 0.01, 1.10, 3.15, end + 0.01, TIMBER_DARK)
+        for k in range(5):
+            z = start + 0.1 + 1.8 * k
+            mesh.add_box(0.935, 3.13, z - 0.07, 1.055, top, z + 0.07, TIMBER_CHAR)
+            mesh.add_box(face - 0.04, 2.64, z - 0.084, 1.06, 2.96, z + 0.084, TIMBER_DARK)
+        for k in range(4):
+            z = start + 1.0 + 1.8 * k
+            mesh.add_box(0.99, 3.95, z - 0.37, 1.036, 5.05, z + 0.37, GLASS_DEEP)
+            for rail in (-0.36, 0.0, 0.36):
+                mesh.add_box(1.025, 3.92, z + rail - 0.03, 1.075, 5.09, z + rail + 0.03, TIMBER_WORN)
+            for y in (3.91, 4.6, 5.03):
+                mesh.add_box(1.015, y, z - 0.39, 1.10, y + 0.07, z + 0.39, TIMBER_CHAR)
+            if (k + bay) % 2:
+                mesh.add_box(face - 0.03, 1.38, z - 0.38, face + 0.02, 2.28, z + 0.38, GLASS_DARK)
+                for slat in range(5):
+                    a = z - 0.37 + slat * 0.15
+                    mesh.add_box(face + 0.01, 1.39, a, face + 0.055, 2.26, a + 0.135, TIMBER_WORN * (0.85 + 0.04 * slat))
+                mesh.add_box(face - 0.02, 1.28, z - 0.44, face + 0.12, 1.4, z + 0.44, STONE_LIGHT)
+        mesh.add_extruded_xy([(-1.04, top - 0.02), (1.0, top - 0.02), (-1.04, top + 0.91)], start + 0.01, end - 0.01, STONE_DARK)
+        for row in range(8):
+            x = -1.12 + 0.29 * row
+            y = top + 0.895 - 0.132 * row
+            mesh.add_extruded_xy([(x, y), (x + 0.32, y - 0.15), (x + 0.32, y - 0.06), (x, y + 0.06)], start - 0.017, end + 0.017, roof * (1.0 - 0.06 * (row % 3)))
+    arch = [(7.0 * math.cos(i * math.pi / 18), -2.62 + 2.24 * math.sin(i * math.pi / 18)) for i in range(19)]
+    outline = [(-7.45, 0.01), (7.45, 0.01), (7.45, -grid.LEVEL_HEIGHT), (7, -grid.LEVEL_HEIGHT),
+               *arch, (-7, -grid.LEVEL_HEIGHT), (-7.45, -grid.LEVEL_HEIGHT)]
+    mesh.add_extruded_zy(outline, -1.04, 1.0, STONE_DARK, STONE_SOOT)
+    for i, (start, end) in enumerate(zip(arch, arch[1:])):
+        outer = [(z * 1.05, y + 0.24 * (1.0 - (z / 7.0) ** 2)) for z, y in (end, start)]
+        mesh.add_extruded_zy([start, end, *outer], -1.09, 1.05, STONE * (0.83 + 0.06 * (i % 3)))
+    mesh.verts = [(x, y + grid.LEVEL_HEIGHT, z) for x, y, z in mesh.verts]
+    return mesh
+
+
 def build_mud_tracks() -> WatertightMesh:
     mesh = WatertightMesh()
     prints = [
@@ -632,6 +707,10 @@ SPECS: dict[int, list[tuple[str, str, str, object]]] = {
         ("tharbad_wall_marks", "wall-marks.glb", "wall", build_wall_marks),
         ("tharbad_red_wall_marks", "red-wall-marks.glb", "wall", build_red_wall_marks),
         ("tharbad_wall_letters", "wall-letters.glb", "wall", build_wall_letters),
+    ],
+    4: [
+        ("tharbad_river_planks", "river-planks.glb", "block", build_river_planks),
+        ("tharbad_lane_front", "lane-front.glb", "wall", build_lane_front),
     ],
 }
 
