@@ -250,9 +250,8 @@ func kit_doorways() -> void:
 	var rock_mouth := KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave})
 	var rough := natural_gate("rough", "gate_rock")
 	check_eq(rock_mouth.get("file"), rough, "a cave without a kit takes the rough rock mouth")
-	check_eq(CaveKit.way_source(rock_mouth), {"piece": "gate_rock", "family": "natural", "kit": "", "file": rough}, "a cave mouth keeps the selected rock file")
-	var orc_mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish"})
-	check_eq(CaveKit.way_source(orc_mouth), {"piece": "gate", "family": "natural", "kit": "orcish", "file": "wallkits/orcish/gate"}, "w7a: an orcs' mouth is their own doorway")
+	check_eq([rock_mouth.get("of"), rock_mouth.get("family"), rock_mouth.get("kit")], ["gate_rock", "natural", ""], "a cave mouth uses the natural rock gate")
+	check_eq([mouth.get("of"), mouth.get("family"), mouth.get("kit")], ["gate", "natural", "orcish"], "w7a: an orcs' mouth is their own doorway")
 	var ruin: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_ruined", "look": "", "roofed": true}
 	var ruin_files: Dictionary = {}
 	for n: int in range(40):
@@ -262,9 +261,8 @@ func kit_doorways() -> void:
 		check_eq(ruined.get("opening"), DoorwayOpenings.of(str(ruined.get("file", ""))), "F4: the opening is of the variant that stands (%d)" % n)
 	check(ruin_files.size() == WallKits.variants_of("dwarven_ruined", "gate").size(),
 		"F4: a ruined hall's doorways are whole or cracked, each by its edge: %s" % [ruin_files.keys()])
-	check_eq(CaveKit.way_source(KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": bare, "kit_b": bare, "side_kit": ""})), {},
-		"w7a: a worked face with no kit, no look and no stated dungeon: the room builds a bare gap, no pack's arch")
-	check_eq(CaveKit.way_source(looked), {"piece": "gate", "family": "worked", "kit": ""}, "w7a: a look's doorway is the family's arch, dressed in the look")
+	check_eq([none.get("piece"), none.get("file")], ["", ""], "w7a: a worked face with no kit, look or stated dungeon leaves a bare gap")
+	check_eq([looked.get("of"), looked.get("family"), looked.get("kit")], ["gate", "worked", ""], "w7a: a look dresses the family arch")
 	check(KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": true}), "w7a: a void face with an exit is a way")
 	check(not KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": false}), "w7a: a void face with no exit is no way")
 	for kit: String in WallKits.kits():
@@ -304,7 +302,7 @@ func doorway_owner() -> void:
 		if WallKits.has_piece(kit, "gate_open") and not WallKits.hangs_leaf(kit) and WallKits.base(kit) == "worked":
 			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
 			var built: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "door": {"family": "", "flags": []}, "kit_a": face, "kit_b": face, "side_kit": kit})
-			check(str(built.get("piece", "")) == "client" and not str(built.get("file", "")).is_empty() and not CaveKit.way_source(built).is_empty(),
+			check(str(built.get("piece", "")) == "client" and not str(built.get("file", "")).is_empty() and built.get("kit") == kit and built.get("of") == "gate",
 				"r8a: a doorway %s's room builds itself still names its file: %s" % [kit, built])
 			break
 	check_eq(KitFace.face_pack(orcs), str(WallKits.packs()["natural"]), "r8a: a rock kit's face falls to the cave kit")
