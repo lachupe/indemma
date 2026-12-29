@@ -730,6 +730,7 @@ func show_room(room_name: String, text: String, map_id: String = "", server_id: 
 		_deadly_left = 0.0
 		people_list.scroll_to(0.0)
 		things_list.scroll_to(0.0)
+		description.get_v_scroll_bar().value = 0.0
 	title.text = room_name
 	_map_id = map_id
 	_server_id = server_id
@@ -779,6 +780,7 @@ func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String 
 	place_column.visible = developer
 
 const PLACE_NAME_CHARS: int = 28
+const DESCRIPTION_LEAST: float = 60.0
 
 func place_text() -> String:
 	if not place_column.visible:
@@ -853,12 +855,30 @@ static func reflow(text: String) -> String:
 		paragraphs.append(current)
 	return "\n".join(paragraphs)
 
+func fit_description(tallest: float) -> void:
+	if not description.visible:
+		return
+	var whole: float = float(description.get_content_height())
+	var others: float = get_combined_minimum_size().y - description.get_combined_minimum_size().y + list_heights()
+	var room: float = floorf(maxf(tallest - others, minf(whole, DESCRIPTION_LEAST)))
+	var folded: bool = whole > room + 1.0
+	description.fit_content = not folded
+	description.scroll_active = folded
+	description.mouse_filter = Control.MOUSE_FILTER_STOP if folded else Control.MOUSE_FILTER_IGNORE
+	description.custom_minimum_size.y = room if folded else 0.0
+
 func wanted_height() -> float:
+	var hidden: float = 0.0
+	if description.visible and description.scroll_active:
+		hidden = maxf(float(description.get_content_height()) - description.custom_minimum_size.y, 0.0)
+	return get_combined_minimum_size().y + list_heights() + hidden
+
+func list_heights() -> float:
 	var rows: float = 0.0
 	for list: RoomList in [people_list, things_list]:
 		if list.visible:
 			rows += list.natural_height() + float(LINE_GAP)
-	return get_combined_minimum_size().y + rows
+	return rows
 
 func words_rect() -> Rect2:
 	if not is_visible_in_tree():

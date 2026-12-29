@@ -34,6 +34,101 @@ func drag(start: Vector2, finish: Vector2) -> void:
 	Input.parse_input_event(press)
 	await settle()
 
+func double_click(at: Vector2) -> void:
+	for twice: bool in [false, true]:
+		for pressed: bool in [true, false]:
+			var press := InputEventMouseButton.new()
+			press.button_index = MOUSE_BUTTON_LEFT
+			press.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+			press.pressed = pressed
+			press.double_click = twice and pressed
+			press.position = root.get_final_transform() * at
+			press.global_position = press.position
+			Input.parse_input_event(press)
+			await settle()
+
+func room_text(hud: Hud, sentences: int) -> void:
+	hud.info.show_room("A Road", "The wide paved road continues both west and north from here. ".repeat(sentences), "1")
+	await settle(3)
+	await create_timer(Hud.ROOM_SHRINK_WAIT + 0.3).timeout
+	await settle(3)
+
+func fits(hud: Hud, said: String) -> void:
+	var gap: float = hud.console.position.y - hud.info.get_rect().end.y
+	check(absf(gap - Hud.EDGE_PAD) < 1.0, "%s: the view begins right under the room info (gap %.1f): %s %s" % [said, gap, hud.info.get_rect(), hud.console.get_rect()])
+
+func auto_sizes(size: Vector2i) -> void:
+	root.size = size
+	var hud := Hud.new()
+	root.add_child(hud)
+	var console := ConsolePanel.new()
+	hud.attach(console, [] as Array[Control])
+	await settle(3)
+	check(hud.reader_auto and not hud.log_auto, "%s: as shipped the Transcript resizes itself, the Log does not" % size)
+	hud.info.set_description_shown(true)
+	await room_text(hud, 1)
+	var log_rest: Vector2 = console.size
+	hud.set_view_mode("transcript")
+	await room_text(hud, 1)
+	fits(hud, "%s short text" % size)
+	var tall: float = console.size.y
+	check(tall > size.y * 0.5 and not hud.info.description.scroll_active, "%s: a short text stands whole and leaves the Transcript more than half: %.0f" % [size, tall])
+	await room_text(hud, 60)
+	fits(hud, "%s long text" % size)
+	check(console.size.y >= size.y * 0.5 - 1.0 and console.size.y < tall, "%s: a very long text leaves the Transcript half the height: %.0f" % [size, console.size.y])
+	check(hud.info.description.scroll_active and hud.info.description.get_content_height() > hud.info.description.size.y
+		and hud.info.size.y >= hud.info.get_combined_minimum_size().y - 0.5, "%s: and the text scrolls inside the room info" % size)
+	await room_text(hud, 1)
+	fits(hud, "%s short again" % size)
+	check(absf(console.size.y - tall) < 1.0 and not hud.info.description.scroll_active, "%s: the Transcript takes the room back: %.0f, was %.0f" % [size, console.size.y, tall])
+	var steady: Rect2 = console.get_rect()
+	hud.target.visible = true
+	hud.target.custom_minimum_size.x = 900.0
+	hud.layout()
+	await settle(2)
+	check(console.get_rect().is_equal_approx(steady), "%s: the fight line does not move the Transcript: %s, was %s" % [size, console.get_rect(), steady])
+	hud.target.custom_minimum_size.x = 0.0
+	hud.target.visible = false
+	hud.layout()
+	await settle(2)
+	check(console.get_rect().is_equal_approx(steady), "%s: nor does its going" % size)
+	await drag(Vector2(console.size.x * 0.5, console.position.y), Vector2(console.size.x * 0.5, console.position.y + 120))
+	check(not hud.reader_auto and not hud.log_auto and absf(console.size.y - steady.size.y + 120.0) < 6.0 and absf(console.size.x - steady.size.x) < 1.0,
+		"%s: dragging the top edge sizes the Transcript by hand from where it stood: %s, was %s" % [size, console.get_rect(), steady])
+	var by_hand: Rect2 = console.get_rect()
+	await double_click(Vector2(console.size.x * 0.5, console.position.y))
+	await settle(2)
+	check(hud.reader_auto and not hud.log_auto and console.get_rect().is_equal_approx(steady), "%s: a double click on the edge lets it resize itself again: %s" % [size, console.get_rect()])
+	hud.set_auto_sized(true, false)
+	await settle(2)
+	check(console.get_rect().is_equal_approx(by_hand), "%s: unticked it returns to the size chosen by hand: %s, was %s" % [size, console.get_rect(), by_hand])
+	hud.set_auto_sized(true, true)
+	hud.set_view_mode("log")
+	await room_text(hud, 1)
+	check(console.size.is_equal_approx(log_rest), "%s: the Log kept its own size: %s, was %s" % [size, console.size, log_rest])
+	hud.set_auto_sized(false, true)
+	await room_text(hud, 1)
+	fits(hud, "%s Log on auto" % size)
+	check(console.size.y > log_rest.y + 40.0, "%s: ticked, the Log takes what the room info leaves: %s" % [size, console.size])
+	var log_tall: Rect2 = console.get_rect()
+	await drag(Vector2(log_tall.end.x, log_tall.get_center().y), Vector2(log_tall.end.x - 30, log_tall.get_center().y))
+	check(not hud.log_auto and hud.reader_auto and console.size.x < log_tall.size.x - 20.0 and absf(console.size.y - log_tall.size.y) < 1.0,
+		"%s: dragging the Log's side sizes the Log by hand and keeps its height: %s" % [size, console.get_rect()])
+	await double_click(Vector2(console.get_rect().end.x, console.get_rect().get_center().y))
+	check(hud.log_auto and hud.reader_auto, "%s: a double click on its side lets the Log resize itself" % size)
+	await drag(Vector2(hud.info.size.x * 0.5, hud.info.get_rect().end.y), Vector2(hud.info.size.x * 0.5, hud.info.get_rect().end.y + 40))
+	check(not hud.info.autoresize and hud.log_auto, "%s: dragging the room's edge leaves the Log on auto" % size)
+	fits(hud, "%s room by hand" % size)
+	await double_click(Vector2(hud.info.size.x * 0.5, hud.info.get_rect().end.y))
+	check(hud.info.autoresize, "%s: and a double click there lets the room info resize itself" % size)
+	var kept: Dictionary = hud.settings()
+	hud.restore_settings({"reader_width": 0.4})
+	check(not hud.reader_auto and not hud.log_auto, "%s: a Transcript sized by hand before stays by hand" % size)
+	hud.restore_settings(kept)
+	check(hud.reader_auto and hud.log_auto, "%s: after a restart both boxes stand as they were" % size)
+	hud.queue_free()
+	await settle()
+
 func run() -> void:
 	root.size = Vector2i(1280, 800)
 	var hud := Hud.new()
@@ -102,8 +197,9 @@ func run() -> void:
 	await settle()
 	hud.set_view_mode("transcript")
 	await settle(5)
-	check(console.position.y >= hud.info.position.y + hud.info.wanted_height() and hud.info.size.y >= hud.info.wanted_height() - 0.5,
-		"first opened over a long room text and many rows, the transcript covers none of it: %s %s %s" % [hud.info.get_rect(), hud.info.wanted_height(), console.get_rect()])
+	check(console.position.y >= hud.info.get_rect().end.y and hud.info.size.y >= hud.info.get_combined_minimum_size().y - 0.5
+		and (console.size.y >= 539.0 or hud.info.size.y <= hud.info.get_combined_minimum_size().y + 0.5),
+		"first opened over a long room text and many rows, the transcript covers no room info and has half the height: %s %s %s" % [hud.info.get_rect(), hud.info.wanted_height(), console.get_rect()])
 	hud.set_view_mode("log")
 	hud.info.description.visible = false
 	hud.info.things_list.visible = false
@@ -159,4 +255,6 @@ func run() -> void:
 	check(hud.compass.visible, "closing the expanded map restores the compass")
 	hud.queue_free()
 	await settle()
+	for size: Vector2i in [Vector2i(1280, 800), Vector2i(1920, 1163)]:
+		await auto_sizes(size)
 	end_test(1 if failed else 0)
