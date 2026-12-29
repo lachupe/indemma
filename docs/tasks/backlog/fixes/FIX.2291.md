@@ -44,3 +44,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Taken
+
+House kit, with HKP-P2E-1/2/3/6, branch fix/fade-owner-1229.
