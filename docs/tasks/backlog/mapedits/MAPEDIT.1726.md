@@ -140,3 +140,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1726.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Review of edc17f631e: HOLD. The gap was measured on the town's east side; really 4.9 m (before 8.4), not 0.8. Being corrected and closed on fix/fornost-harmony-1726-1229.
