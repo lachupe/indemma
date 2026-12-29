@@ -160,11 +160,13 @@ static func plain_box(file: Mesh) -> Mesh:
 	made.surface_set_material(0, rock)
 	return made
 
-func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
+func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}, hone: bool = false) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
-	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts)) as ShaderMaterial
+	if hone:
+		key += "|honed"
+	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts, hone)) as ShaderMaterial
 
-func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> ShaderMaterial:
+func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone: bool = false) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
 	var scanned := HouseScans.piece_material(mesh)
 	if scanned != null:
@@ -206,7 +208,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
-		if HavensCarving.FACES.has(path) and path.begins_with(HavensCarving.STONE):
+		if hone:
 			var honed := HavensCarving.honed(mesh)
 			if honed != null:
 				return Palette.shade(honed, tint * step * tone, saturation, 0.0, Palette.DETAIL_NONE)
@@ -1444,8 +1446,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			DrawReach.far(layer, float(row[5]), row[6])
 			var material := DwarvenHall.stone() if not part.is_empty() else piece_finish(finish, str(row[0]))
+			var profile := ""
 			if material == null:
-				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
+				if str(row[0]).begins_with("kit:house_parts/") and not ModelMeshes.is_stand_in(shape):
+					profile = HavensCarving.profile(facts, catalogue.layout, edge_rooms)
+				var hone := not profile.is_empty() and TypedRead.text(facts, "path").begins_with(HavensCarving.STONE)
+				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts, hone)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
 			DrawReach.cast(layer)
@@ -1456,11 +1462,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					BatchPoses.keep(layer, poses_of(rows))
 			holder.add_child(layer)
 			made += Vector2i(count, 1)
-			if finish == null and str(row[0]).begins_with("kit:house_parts/") and not ModelMeshes.is_stand_in(shape):
-				var profile := HavensCarving.profile(facts, catalogue.layout, edge_rooms)
-				if not profile.is_empty():
-					var pick := HavensCarving.variant(TypedRead.text(pieces.ring_houses, edge), edge, TypedRead.flag(facts, "mirror"))
-					made += add_carving(holder, profile, pick, TypedRead.num(facts, "flat", 1.0), rows)
+			if not profile.is_empty():
+				var pick := HavensCarving.variant(TypedRead.text(pieces.ring_houses, edge), edge, TypedRead.flag(facts, "mirror"))
+				made += add_carving(holder, profile, pick, TypedRead.num(facts, "flat", 1.0), rows)
 		if not bases.is_empty():
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():

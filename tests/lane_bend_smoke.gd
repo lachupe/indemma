@@ -52,14 +52,24 @@ func havens_fronts() -> void:
 	var rooms := PackedStringArray(["lane"])
 	var boards := {"path": HavensCarving.WOOD + "pale-wood-wall-half.glb"}
 	check(HavensCarving.profile(boards, layout, rooms).is_empty(), "Shared boards stay plain away from the Havens")
+	var window := {"path": HavensCarving.STONE + "bay-window.glb"}
+	check(HavensCarving.profile(window, layout, rooms).is_empty(), "Other towns keep the shared stone without the coastal carving")
 	layout.frames.frame_of["lane"] = &"space:the-grey-havens"
+	check(HavensCarving.profile(window, layout, rooms) == "bay-window", "The Havens take the carved window surround")
 	check(HavensCarving.profile(boards, layout, rooms) == "pale-wood-wall-half", "Havens boards take the matching half-width carving")
-	var window := {"path": HavensCarving.STONE + "bay-window.glb", "cut": 0.5}
+	var kit := SideKitDraw.new()
+	var stone := StandardMaterial3D.new()
+	stone.set_meta("detail", Palette.DETAIL_ROCK)
+	var panel := BoxMesh.new()
+	panel.material = stone
+	var ordinary := kit.material_of(panel, "window", [], 0, window)
+	var honed := kit.material_of(panel, "window", [], 0, window, true)
+	check(ordinary != honed and ordinary == kit.material_of(panel, "window", [], 0, window), "Shared stone caches separate honed and ordinary finishes")
+	window["cut"] = 0.5
 	check(HavensCarving.profile(window, layout, rooms).is_empty(), "An altered opening cannot inherit full-width relief")
 	var pick := HavensCarving.variant("house", "lane", false)
 	check(pick == HavensCarving.variant("house", "quay", false), "A house keeps its ornament round the corner")
 	check(pick != HavensCarving.variant("house", "lane", true), "Mirrored bays vary the carving")
-	var kit := SideKitDraw.new()
 	for choice: int in range(HavensCarving.PATINA.size()):
 		var gate := kit.carving_of("gate", choice, 1.0)
 		var lantern := kit.carving_of("bay-lantern", choice, 1.0)

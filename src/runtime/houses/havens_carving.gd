@@ -33,15 +33,16 @@ static func honed(mesh: Mesh) -> StandardMaterial3D:
 	return finish
 
 static func profile(facts: Dictionary, layout: MapLayout, rooms: PackedStringArray) -> String:
-	if facts.has("cut") or TypedRead.flag(facts, "box"):
+	if layout == null or rooms.is_empty() or facts.has("cut") or TypedRead.flag(facts, "box"):
 		return ""
+	for id: String in rooms:
+		if layout.space_of(id) != &"space:the-grey-havens":
+			return ""
 	var path := TypedRead.text(facts, "path")
 	if FACES.has(path):
 		return FACES[path]
-	if path in [WOOD + "pale-wood-wall.glb", WOOD + "pale-wood-wall-half.glb"] and layout != null:
-		for id: String in rooms:
-			if layout.space_of(id) == &"space:the-grey-havens":
-				return path.get_file().get_basename()
+	if path in [WOOD + "pale-wood-wall.glb", WOOD + "pale-wood-wall-half.glb"]:
+		return path.get_file().get_basename()
 	return ""
 
 static func variant(house: String, edge: String, reverse: bool) -> int:
