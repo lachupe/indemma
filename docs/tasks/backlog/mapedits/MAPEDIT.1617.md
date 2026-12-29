@@ -14,10 +14,11 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/last-1229"
+stage: "handed-over"
+branch: "mapedit/last-1229@7a0509cf912cc562863f07b941f39402458318de"
 worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:48:28Z"}
+stage_note: "handed over for the next bake"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229@7a0509cf912cc562863f07b941f39402458318de", "started": "2026-12-29T14:21:47Z"}
 ---
 
 # MAPEDIT.1617 — the bridge still does not touche the other side of the valley
