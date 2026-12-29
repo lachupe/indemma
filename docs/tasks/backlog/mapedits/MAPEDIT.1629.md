@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c6aea88be448b57794f7380b896acdae"
 requested_at: "2026-12-29T10:49:20Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "Compare the saved report-1629 camera with the complete baked room and inspect adjoining exits from both sides"}
+topic_plan: "docs/tasks/backlog/features/FEAT.844.md"
+fast_check: "dwarven_hall_smoke and overlay validation"
+deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
 ---
 
 # MAPEDIT.1629 — this looks strange as well, opened up up there. Is this room also under the open sky? should this ro
