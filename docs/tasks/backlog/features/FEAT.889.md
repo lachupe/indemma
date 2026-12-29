@@ -12,36 +12,36 @@ verification: {}
 # FEAT.889 — Moria | Durin's Gate at true size: hall, two-hundred-foot stairway and Ruined Plaza
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user to Claude session Moria. 28 December 2026: "Moria may be spatious and big, as well as tiny and narrow. / Dont be afraid to
+try things out. / Where I am careful a bit - set and test the dsign of the big global connections, landmark object, how they sit, how they feel."
+29 December 2026, on the fork pictures: "I mean, it looks ok, but the places are not big, are they? Durins bridge chasm withcdarkness is good. /
+Align with the house kit session, for reviews and planning".
+Outcome: 34357, 34356 and 34355 get the size their words give (34356 "two hundred feet wide"). First a look trial, then the map.
+Depends on: FEAT.879 (its look stage and generator).
+Constraints: ADR 0585 (a window gives daylight by day), 0500 (exit directions first), 0567 (common stops), 0479 (bigger rooms, no scaled zone).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new for the look trial. Room places belong to the layout's hand placement.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From the stops of the hall, the stairway and the plaza the normal game camera shows floor that ends in darkness, no lit outline of a wall. The user accepts the size from pictures.
+- The stairway is 60 units of steps wide between its cheeks and climbs the full 9.2 from hall to plaza with continuous footing.
+- In the map: west doors to 14967, south ways to 34358 and 34354 and the way east up stay straight and walkable in both directions. No new arrow, overlap or change of MUME topology.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/great_way_gate_smoke.gd. Pictures from the three stops for the user. Deeper: a trial bake with the new places before landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Plan and both reviews](<storage>/durins-gate-1229/PLAN.md). Plan and routes reviewed by session 01a2bd47, stone and supports by 01a2ba4d,
+29 December 2026. Placement is a proposal by session Moria until the user has seen the pictures.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 UTC
+Commit: feat/moria-durins-gate-1229 from d1a9abf47a
+Implemented: plan and offline overlap check (no overlap among 1,366 Moria rooms). Look trial in progress.
+Validation: none in the game yet.
+Next action: review the look trial, one picture run, show the user.
+Blockers / unverified: arrows after the move, west portal, Cargo Road and Warehouse in both directions.
