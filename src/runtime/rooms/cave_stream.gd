@@ -138,7 +138,7 @@ func surface_y(at: Vector2) -> float:
 	if not visible:
 		return NAN
 	for i: int in range(0, _faces.size(), 3):
-		var height := GroundHeight._in_triangle(_faces[i], _faces[i + 1], _faces[i + 2], at)
+		var height := GroundHeight.height_in_triangle(_faces[i], _faces[i + 1], _faces[i + 2], at)
 		if not is_nan(height):
 			return height
 	return NAN
