@@ -165,6 +165,29 @@ class Facing(unittest.TestCase):
             self.assertEqual([rest[end] for end in "ab" if rest["kit_" + end].get("inner")], [inner] if inner else [], house)
             self.assertFalse([e["key"] for e in table["edges"] for end in "ab" if (e.get("kit_" + end) or {}).get("inner")], house)
 
+    def beside_a_house(self, roofed):
+        rows = {"park": [299.5, 88.5, 1.5, 1.0, 0, 0.0, 1.0, "-k--"], "house": [299.5, 89.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"],
+                "road": [300.5, 89.5, 0.75, 1.0, 0, 0.0, 1.0, "k---"], "lane": [301.0, 88.5, 0.25, 1.0, 0, 0.0, 1.0, "----"]}
+        inside = tk.stone("building", "mannish", roofed=True)
+        front = dict(tk.stone("building", "mannish", roofed=roofed), of="house")
+        shared = dict(tf.closed("park", "north", "house", "south"), kit_a=front, kit_b=inside, side_kit="mannish", outside_kit="mannish",
+                      closure_a={"kind": "stone"}, closure_b={"kind": "stone"})
+        edges = [shared, dict(tf.closed("lane", "west", "park", "east"), kind="open"), dict(tf.closed("lane", "north", "road", "south"), kind="open")]
+        table = {"frames": {HALL: {"kind": "portal", "rooms": rows}}, "edges": edges}
+        return table, {"park": tf.fact("HILLS"), "house": tf.fact("INDOORS"), "road": tf.fact("CITY"), "lane": tf.fact("CITY")}, shared["key"]
+
+    def test_a_house_front_ends_with_its_house(self):
+        for roofed in (False, True):
+            table, facts, shared = self.beside_a_house(roofed)
+            rest, = [e for e in self.left(table) if ("park", "north") in ((e["a"], e["dir_a"]), (e.get("b"), e.get("dir_b")))]
+            self.assertEqual(rest["stretch"], [[301.0, 90.0], [301.5, 90.0]])
+            self.assertEqual([rest[k] for k in "ab" if rest.get("kit_" + k)], ["park"] if roofed else [])
+            pieces = tf.laid(table, facts)[0]["result"]["pieces"]
+            self.assertTrue(any(p.role == "kit_wall" for p in pieces[shared]))
+            self.assertTrue(pieces.get(rest["key"]))
+            if not roofed:
+                self.assertFalse([p.role for p in pieces[rest["key"]] if p.role.startswith("kit_")])
+
     def test_what_faces_nobody_stays_the_rooms_own(self):
         table, _ = crossing("s")
         table["frames"][HALL]["rooms"]["n"][1:4] = [90.375, 1.0, 1.125]
