@@ -10,12 +10,13 @@ verification: {"visual": "Both alley mouths line up with one narrow street, both
 topic_plan: "self"
 fast_check: "Compare all shared intervals, collisions and exit widths in the changed block."
 deep_check: "Inspect both approaches, the council and library doors and exterior preservation."
-stage: "in-progress"
-branch: "mapedit/fornost-city-1229"
-worktree: "mume3d-fornost-city29"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-city29", "branch": "mapedit/fornost-city-1229", "started": "2026-12-29T02:54:50Z"}
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 review: {"reviewer": "Fornost independent pre-application reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "b9f0a5255186", "verdict": "land", "check": ["test_edges_sides.py", "test_side_stretch.py"], "remaining": "Input spec only. Engine apply and visual inspection pending. Check shifted south edge of 3885, 102596 north door from 3895, both squares and street props.", "source": "storage/fornost-city29/review.md (reviewed spec SHA-256 decdd3f0c508422a84f9b76479827858518033beb5873bc091bd7f6e244f7547, exact contents of b9f0a52551)", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "handed-over"
+branch: "mapedit/fornost-city-1229@2d83bee28e68f01fc3e375fc4305187834f80e0c"
+worktree: "mume3d-fornost-city29"
+stage_note: "For the internal Narrow Alley between Market and Arnor Square. Exactly four local plots changed, no drift, no clashes or disconnected ways. Independent review passed for the exact input spec, applied rows match the dry run. Verify both views, north garden and approach from 119803 after bake."
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-city29", "branch": "mapedit/fornost-city-1229@2d83bee28e68f01fc3e375fc4305187834f80e0c", "started": "2026-12-29T03:44:02Z"}
 ---
 
 # MAPEDIT.1592 — Fornost city — straighten Narrow Alley between Market Square and Arnor Square and keep the shop and library entrances clear
