@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from bake.layout_py import overlay_check
+from bake.shared import grid, surface_rank
 from tools.house_lab import part_mesh, rivendell_landmarks, tharbad_details
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,19 +129,24 @@ class TharbadDetailsTest(unittest.TestCase):
         self.assertEqual(overlay_check.patch_error(row), "")
         self.assertEqual(self.layout[key]["doorway_kits"], {"south": "tharbad_town"})
         walks = _load("data/house_kit/roof_walks.json")["rooms"]
-        self.assertEqual(walks["mume:159377"]["room"], "11582")
-        for item in row["hand"]:
+        roof_key = "mume:159377"
+        roof = walks[roof_key]
+        self.assertEqual(roof["room"], "11582")
+        self.assertEqual(overlay_check.patch_error(self.readings[roof_key]), "")
+        for item in row["hand"] + self.readings[roof_key]["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
             self.assertEqual(item["prop"], "wall_relief")
             own = self.rules_kinds[item["prop"]].get("pieces", [])
             for idx in range(len(item["pieces"])):
                 if idx < len(own):
                     self.assertFalse(set(own[idx]) & set(rivendell_landmarks.EXACT_PIECE_KEYS))
-        boxes = self._world_boxes(key)
-        self.assertEqual(len(boxes), 4)
-        lower = [b for b in boxes if b[0] == "tharbad_gloomy_window_lower"]
-        upper = [b for b in boxes if b[0] == "tharbad_gloomy_window_upper"]
-        self.assertEqual((len(lower), len(upper)), (2, 2))
+        roof_y = self.layout[roof_key]["local"]["at"][2] * grid.LEVEL_HEIGHT
+        offset = (0.0, roof_y, grid.CELL_UNITS)
+        lower = self._world_boxes(key)
+        upper = [(name, lo + offset, hi + offset) for name, lo, hi in self._world_boxes(roof_key)]
+        self.assertEqual([name for name, _, _ in lower], ["tharbad_gloomy_window_lower"] * 2)
+        self.assertEqual([name for name, _, _ in upper], ["tharbad_gloomy_window_upper"] * 2)
+        boxes = lower + upper
         self.assertEqual(sorted(round(0.5 * (float(b[1][0]) + float(b[2][0])), 2) for b in lower), [-2.0, 2.0])
         self.assertEqual(sorted(round(0.5 * (float(b[1][0]) + float(b[2][0])), 2) for b in upper), [-2.0, 2.0])
         for _name, lo, hi in lower:
@@ -149,8 +155,10 @@ class TharbadDetailsTest(unittest.TestCase):
             self.assertLess(float(lo[2]), 8.0)
             self.assertGreater(float(hi[2]), 8.0)
         for _name, lo, hi in upper:
-            self.assertGreater(float(lo[1]), 4.15)
-            self.assertLess(float(hi[1]), 9.20)
+            self.assertGreater(float(lo[1]), roof["body"] * grid.LEVEL_HEIGHT)
+            self.assertAlmostEqual(float(hi[1]), roof_y)
+            eave = roof_y + surface_rank.offset("cover") + roof["rise"] * (float(lo[2]) - 8.0) / 8.0
+            self.assertLess(float(hi[1]), eave)
             self.assertGreater(float(lo[0]), -7.0)
             self.assertLess(float(hi[0]), 7.0)
             self.assertGreater(float(lo[2]), 8.0)
