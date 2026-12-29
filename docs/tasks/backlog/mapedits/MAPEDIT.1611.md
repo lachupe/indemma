@@ -143,3 +143,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Finished on fix/hk-caravanserai-1611@b6462f0520 but never handed over; not in integration/nonbake-1229g nor integration/bake-1229-1300. The Hardening session has it reviewed and joins it to its next client batch.
+
+## Note 2026-12-29
+
+Ground half reviewed LAND: fix/caravanserai-ground-1611-1229@15ad4862f2, joined in integration/reports-client-1230. House half: 'W W S S' from 5944 (346,-81) is 6164 (344,-83); being built for the next bake on mapedit/caravanserai-house-1611-1229.
