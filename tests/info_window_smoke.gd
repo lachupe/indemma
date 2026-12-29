@@ -121,6 +121,7 @@ func people_listed() -> void:
 	check(told == ["Kwarin"] and asked == ["whois Kwarin"], "a row tells to and asks about its own player: %s %s" % [told, asked])
 	check(rows.get_child(2).get_node_or_null("Tell") == null, "the player's own row has no Tell")
 	var who_page: PeoplePage = window.people_pages[PlayerList.WHO]
+	var prior_note: String = who_page.note.text
 	who_page.note.text = "2 allies on.\n119 players engaged in the war, with 30 recently\nactive."
 	await settle(1)
 	var tell_btn := rows.get_child(5).get_node("Tell") as Button
@@ -130,7 +131,7 @@ func people_listed() -> void:
 		"Refresh stays single-line beside a wrapping note: btn %.1f vs note %.1f" % [who_page.ask_button.size.y, who_page.note.size.y])
 	check(tell_btn.size.y <= 24.0 and whois_btn.size.y <= 24.0,
 		"Tell and Whois row buttons stay compact inline pills: %.1f, %.1f" % [tell_btn.size.y, whois_btn.size.y])
-	who_page.note.text = who_page._told
+	who_page.note.text = prior_note
 	intel.note_command("where")
 	intel.feed_terminal(WHERE_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)

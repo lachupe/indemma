@@ -241,13 +241,20 @@ func _init() -> void:
 
 	repaint()
 
+static func has_box_drawing(text: String) -> bool:
+	for index: int in text.length():
+		var code: int = text.unicode_at(index)
+		if code >= 0x2500 and code <= 0x257F:
+			return true
+	return false
+
 func show_document(doc: Dictionary) -> void:
 	var doc_id: String = str(doc.get("id", ""))
 	var is_new_doc: bool = doc_id != str(current_doc.get("id", ""))
 	current_doc = doc.duplicate(true)
 	doc_title.text = str(doc.get("title", "Document"))
 	_sync_doc_meta()
-	set_mono(bool(doc.get("mono", false)))
+	set_mono(bool(doc.get("mono", false)) or has_box_drawing(str(doc.get("body", ""))))
 	_render_body()
 	_rebuild_see_also(doc.get("see_also", PackedStringArray()))
 	copy_button.disabled = str(doc.get("body", "")).is_empty()

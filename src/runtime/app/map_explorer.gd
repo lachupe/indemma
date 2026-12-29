@@ -328,7 +328,7 @@ func _ready() -> void:
 	ui.host_add_node = add_child
 	contexts.commands.sink = session_controller.sink
 	contexts.commands._send_to_mume = session_controller.sink.send
-	contexts.commands._send_dialog = session_controller.sink.send_dialog
+	contexts.commands.send_dialog_through(session_controller.sink.send_dialog)
 	contexts.commands._send_auto = session_controller.sink.send_auto
 	contexts.commands._press = session_controller.actions.press
 	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))

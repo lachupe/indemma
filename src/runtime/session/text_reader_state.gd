@@ -1296,55 +1296,41 @@ static func parse_board_post_line(line: String) -> Dictionary:
 		"indent": leading_spaces,
 	}
 
-static var _post_num_rx: RegEx = RegEx.create_from_string("^\\s*(?:message|post)\\s+#?(\\d+)\\b")
-
-static func _is_missing_post_reply(body: String) -> bool:
-	var trimmed: String = body.strip_edges()
-	if trimmed.length() > 160 or trimmed.split("\n", false).size() > 2:
-		return false
-	var lower: String = trimmed.to_lower()
-	for phrase: String in ["no unread message", "no unread news", "no unread post", "no new message",
-			"no new news", "no new post", "no such message", "no such post", "message not found",
-			"post not found", "there are no unread", "there are no new", "invalid message",
-			"you have no unread", "you have no new"]:
-		if lower.contains(phrase):
-			return true
-	return false
-
 static func _extract_post_number_from_body(body: String) -> int:
 	var checked: int = 0
 	for raw: String in body.split("\n", false):
 		var trimmed: String = raw.strip_edges()
 		if trimmed.is_empty():
 			continue
-		var hit: RegExMatch = _post_num_rx.search(trimmed.to_lower())
-		if hit != null:
-			var digits: String = hit.get_string(1)
-			if digits.is_valid_int():
-				return int(digits)
+		var tokens: PackedStringArray = trimmed.split(" ", false)
+		if tokens.size() >= 2 and tokens[0].to_lower() in ["message", "post"]:
+			var digits: String = tokens[1].trim_prefix("#")
+			var end: int = 0
+			while end < digits.length():
+				var code: int = digits.unicode_at(end)
+				if code < 48 or code > 57:
+					break
+				end += 1
+			if end > 0:
+				return int(digits.substr(0, end))
 		checked += 1
 		if checked >= 2:
 			break
 	return -1
 
 func _resolve_global_post_reply(scope: String, section: String, post_num: int, was_next: bool, body: String) -> Array:
-	if scope == SCOPE_GLOBAL and section in GLOBAL_BOARDS:
-		if _is_missing_post_reply(body):
-			var lower: String = body.to_lower()
-			if lower.contains("no unread") or lower.contains("no new"):
-				_catch_up(section)
+	if scope == SCOPE_GLOBAL and section in GLOBAL_BOARDS and post_num <= 0:
+		var parsed: int = _extract_post_number_from_body(body)
+		if parsed > 0:
+			return [parsed, was_next, false]
+		if was_next and body.strip_edges().split("\n", false).size() == 1:
+			_catch_up(section)
 			return [-1, false, true]
-		if post_num <= 0:
-			var parsed: int = _extract_post_number_from_body(body)
-			if parsed > 0:
-				return [parsed, was_next, false]
 	return [post_num, was_next, false]
 
 static func is_monospace_text(text: String) -> bool:
 	if text.contains("+---") or text.contains("|   ") or text.contains("   |") or text.contains("~~~") \
-		or text.contains("###") or text.contains("===") or text.contains("---") or text.contains("┌") or text.contains("│") \
-		or text.contains("─") or text.contains("═") or text.contains("║") or text.contains("┐") or text.contains("└") \
-		or text.contains("┘") or text.contains("├") or text.contains("┤") or text.contains("┬") or text.contains("┴") or text.contains("┼"):
+		or text.contains("###") or text.contains("===") or text.contains("---") or text.contains("┌") or text.contains("│"):
 		return true
 	var padded_cols: int = 0
 	for raw: String in text.split("\n", false):

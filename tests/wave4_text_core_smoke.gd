@@ -309,7 +309,7 @@ func check_reader_state() -> void:
 	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == -1,
 		"numbered body line is not mistaken for a post header")
 
-	check(TextReaderState.is_monospace_text("─── ═══ ┼"),
+	check(ReaderPane.has_box_drawing("─── ═══ ┼") and not ReaderPane.has_box_drawing("A normal prose paragraph."),
 		"Unicode box-drawing characters trigger monospace detection")
 
 	reader.note_command("help subjects")

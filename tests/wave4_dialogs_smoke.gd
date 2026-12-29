@@ -888,8 +888,9 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	app.readers.skill_intel.forget()
 	app.readers.text_reader.forget()
 	link.sent.clear()
-	toolbox.button_of(&"toolbox.weather").pressed.emit()
-	check(link.sent == ["weather"] and dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING,
+	dialogs.open_news_section("viewed")
+	_viewed_button(dialogs.global_reader, "Weather").pressed.emit()
+	check(link.sent == ["weather local"] and dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING,
 		"Weather asks and shows Asking: %s" % dialogs.global_reader.pane.doc_title.text)
 	dialogs.global_reader.close()
 	dialogs.open_news_section("")
@@ -901,7 +902,8 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	var fake_weather_time: Array[float] = [100.0]
 	app.readers.text_reader.clock = func() -> float: return fake_weather_time[0]
 	link.sent.clear()
-	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	dialogs.open_news_section("viewed")
+	_viewed_button(dialogs.global_reader, "Weather").pressed.emit()
 	check(dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING, "Weather shows Asking before REPLY_WAIT")
 	fake_weather_time[0] += TextReaderState.REPLY_WAIT + 0.1
 	dialogs.inputs.look(0.1)
@@ -914,7 +916,7 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	begin.call()
 	link.terminal_output.emit("o HP:Fine>", "mud", true)
 	window.close()
-	toolbox.button_of(&"toolbox.where").pressed.emit()
+	dialogs.press_intel("where", "where")
 	await settle(2)
 	check(link.sent == ["who"], "Where after a bare prompt and closing still waits for Who: %s" % [link.sent])
 	link.terminal_output.emit(who_reply, "mud", true)

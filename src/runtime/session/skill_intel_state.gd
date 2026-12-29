@@ -266,7 +266,7 @@ func _flush_mode() -> void:
 			var row: Dictionary = parse_track_line(line)
 			if not row.is_empty():
 				parsed.append(row)
-		if not parsed.is_empty() or _said_no_tracks(raw_copy):
+		if not parsed.is_empty() or _said_no_tracks(raw_copy) or (_from_dialog and not raw_copy.is_empty()):
 			room_tracks = parsed
 			track_raw = raw_copy
 			track_room_updated.emit(room_tracks.duplicate(), track_raw)
@@ -366,8 +366,7 @@ func _try_hunt_status_line(trimmed: String) -> bool:
 static func _said_no_tracks(lines: PackedStringArray) -> bool:
 	for line: String in lines:
 		var lower: String = line.to_lower()
-		if lower.contains("no tracks") or lower.contains("can't track") or lower.contains("cannot track") \
-				or lower.contains("don't recognise any tracks") or lower.contains("don't recognize any tracks"):
+		if lower.contains("no tracks") or lower.contains("can't track") or lower.contains("cannot track"):
 			return true
 	return false
 
