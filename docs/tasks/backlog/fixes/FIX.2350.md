@@ -48,3 +48,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, pictures before and after FIX.2338 (storage/topics/bugfixing-1224b/2338-columns.png, 2338-lamps.png): the column of 105602 ended short of the ceiling and now reaches it; the lamp of 110037 hangs the same in both; the views of 109555 show no lamp and no change. 111213 was not pictured.
+
+## Decisions and evidence
+
+29 Dec, review 170: with FIX.2338 the height told in 109555 is 0.74 m above the shell (0.39 before), so a hung lamp there could sit in the rock; none was found in the sample. First step: count the rough-cut rooms the cave shell draws and the hung things in them.
