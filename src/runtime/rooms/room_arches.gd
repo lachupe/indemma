@@ -2,7 +2,7 @@ class_name RoomArches
 extends RefCounted
 
 const RUIN_FILE: String = "res://assets/props/meshy-desolation-models/Ruin_Doorway_Mannish.glb"
-const TIMBER_FILE: String = "res://assets/wallkits/timber/gate.glb"
+const TIMBER_FILE: String = "res://assets/house_parts/bree/board-gate.glb"
 
 static func choice(arch: Dictionary, opening: bool, door: bool) -> Dictionary:
 	if not opening or door or arch.is_empty():

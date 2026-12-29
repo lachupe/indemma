@@ -204,6 +204,48 @@ def street_keeps(w, rid):
     return frozenset(str(room) for room in wall_kits.street_row([w.layout.frame_of(rid)]).get("keeps", ()))
 
 
+def lowest_alike(w, house, rid):
+    def worn(room):
+        patch = w.resolve(room)
+        family = family_of(w, room, patch)
+        found = in_group(w, room, patch, family)
+        return family, found["kit"], found["look"], found["from"] == room and not found["hand"]
+
+    mine = worn(rid)
+    if not mine[3]:
+        return rid
+    return next((room for room in sorted(house, key=by_id) if worn(room) == mine), rid)
+
+
+def renewal(w, rid, source, family, kit, look, people):
+    """wall_kits.renewed() for a wall of room `rid` that wears what room `source` states: the source's materials and words, so that a house is
+    renewed once (rooms of a house that each wear their own, alike, by the lowest of them), except that only a room's own ruin is ruined. A room of no house also says its own
+    words, and its own stated walls and state count first."""
+    mine = w.resolve(rid)
+    own = mine.get("materials") if isinstance(mine.get("materials"), dict) else {}
+    house = w.layout.house(rid) or []
+    if source == rid and len(house) > 1:
+        source = lowest_alike(w, house, rid)
+    stated = w.resolve(source).get("materials")
+    materials = dict(stated) if isinstance(stated, dict) else {}
+    told = [source]
+    if len(house) <= 1:
+        told = list(dict.fromkeys((source, rid)))
+        if own_walls(mine):
+            materials["walls"] = own_walls(mine)
+        if own.get("state"):
+            materials["state"] = own["state"]
+    if own.get("state") == "ruined":
+        materials["state"] = "ruined"
+    elif materials.get("state") == "ruined":
+        del materials["state"]
+    near = [source, *sorted(house, key=by_id), rid]
+    area = next((str(found) for found in (w.catalogue.field(room, "area", "") for room in near) if found), "")
+    said = {"area": area, "name": " ".join(str(w.catalogue.name(room)) for room in told),
+            "description": " ".join(str(w.catalogue.field(room, "description", "")) for room in told)}
+    return wall_kits.renewed(family, kit, look, materials, people, said)
+
+
 def of(w, rid, patch, family, street="", side=""):
     if (patch.get("wall_kits_by_side") or {}).get(side):
         return own(w, rid, patch, family, side)

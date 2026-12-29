@@ -61,7 +61,7 @@ def facts(rooms, regions, region, indoor=()):
 
 
 class ALegendsHomeInAPlace(unittest.TestCase):
-    TABLE: ClassVar[dict] = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
+    TABLE: ClassVar[dict] = {"schema": 1, "retired": {"families": [], "kept_people": [], "natural": {}, "carved_ruins": {"kit": "", "kits": []}, "kits": {}, "looks": {}, "rules": [], "aged": []}, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
              "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}}}
 
     def kit(self, patch, around, hand=None):
@@ -71,7 +71,7 @@ class ALegendsHomeInAPlace(unittest.TestCase):
         world = SimpleNamespace(resolve=lambda rid: patch, people=SimpleNamespace(kit_culture=lambda rid: "elven"),
                                 overlay=SimpleNamespace(data={"rooms": hand or {}}), facts=reads.Poured(),
                                 sky=SimpleNamespace(look_sky=lambda rid: "roofed"), up_a_tree=lambda rid: False,
-                                catalogue=SimpleNamespace(field=lambda rid, name, fallback="": {"terrain": "INDOORS", "description": words}.get(name, fallback)),
+                                catalogue=SimpleNamespace(name=lambda rid: "", field=lambda rid, name, fallback="": {"terrain": "INDOORS", "description": words}.get(name, fallback)),
                                 layout=SimpleNamespace(spaces_round=lambda rid: ["space:home", *around], house=lambda rid: [rid],
                                                        space_of=lambda rid: "space:home", space_walls=lambda rid: ""))
         f = SimpleNamespace(w=world, layout=SimpleNamespace(rooms={}), catalogue=SimpleNamespace(rooms={"in": {}, "street": {}}))

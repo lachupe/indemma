@@ -192,6 +192,9 @@ func catalogue_of() -> MapCatalogue:
 		push_error(BUILT_CATALOGUE_READ + " for room " + id)
 	return _catalogue
 
+func stair_kit() -> String:
+	return KitStair.kit_for(wall_kit, culture)
+
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null) -> void:
 	begin_build(catalogue, overlay, room_id, index)

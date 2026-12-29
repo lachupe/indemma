@@ -49,7 +49,7 @@ static func build(view: MapRoomView) -> void:
 			continue
 		var stair := MeshInstance3D.new()
 		stair.name = NODE % flight.side
-		stair.mesh = mesh_of(view.wall_kit, flight)
+		stair.mesh = mesh_of(view.stair_kit(), flight)
 		stair.transform = flight.place
 		stair.material_override = KitStair.material(view)
 		DrawReach.cast(stair)

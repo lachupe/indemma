@@ -132,10 +132,11 @@ def piece_of(kit, ruined):
     kit = str(kit or "")
     if kit in PIECES:
         return PIECES.get(RUINED_KITS.get(kit) if ruined else kit, PIECES[kit])
-    kit = wall_kits.people_kit(kit)
+    ruined = ruined or kit.endswith("_ruined")
+    kit = wall_kits.people_of(kit)
     if kit in PIECES:
         return PIECES[kit]
-    if ruined or kit.endswith("_ruined"):
+    if ruined:
         return PIECES["numenorean_ruined" if kit.startswith(("numenorean", "elven", "dwarven")) else "mannish_ruined"]
     return PIECES["elven" if kit.startswith("elven") else "kept"]
 
@@ -153,6 +154,16 @@ def people_of(room):
     return "elven_ruined" if str(room.get("wear_kit") or "").endswith("_ruined") else "elven"
 
 
+def current(facts):
+    """`facts` of a face the edge bake gave none, its people's kit turned into the house part kit that stands for it now (wall_kits.renewed())."""
+    kit = facts["kit"]
+    new, _, ruined = wall_kits.renewed("worked", kit, "", {}, wall_kits.people_of(kit))
+    facts["kit"] = facts["face_kit"] = new
+    if ruined:
+        facts["ruin_kit"] = ruined
+    return facts
+
+
 def with_facts(world, e):
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
@@ -161,7 +172,7 @@ def with_facts(world, e):
         if how is None:
             if (e.get("kind") in CLOSED_KINDS and e.get(k) and room_rec.get("watch_platform")
                     and WATCH_RAIL_WORDS.search(room_rec.get("text") or "")):
-                facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
+                facts = dict(e.get("kit_" + k) or current(dict(PLAIN_FACTS)))
                 facts["crest"] = WATCH_RAIL
                 facts["low"] = WATCH_LOW
                 facts["roofed"] = False
@@ -184,6 +195,7 @@ def with_facts(world, e):
             facts["kit"] = facts["face_kit"] = kit
         if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
+            facts = current(facts)
         if (how == RUN and not earth_walk and WORN_OWN.search(" ".join((room_rec.get("text") or "").split()))
                 and piece_of(facts.get("face_kit") or facts.get("kit"), False) == PIECES["kept"]):
             facts["kit"] = facts["face_kit"] = "old_stone_ruined"
@@ -244,14 +256,14 @@ def material(world, rid, kit=PLAIN_FACTS["kit"]):
                 return dict(e["kit_" + k])
     facts = dict(PLAIN_FACTS)
     facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(kit, kit)
-    return facts
+    return current(facts)
 
 
 def edge_facts(facts, what, sentence, room):
     facts = {k: v for k, v in facts.items() if k not in ("low", "crest", "battlement")}
     kit = str(facts.get("face_kit") or facts.get("kit") or "")
     if (what in ("run", "low") and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
-        kit = RUINED_KITS.get(kit, kit)
+        kit = RUINED_KITS.get(kit) or facts.get("ruin_kit") or kit
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")

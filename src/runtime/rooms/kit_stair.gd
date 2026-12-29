@@ -18,10 +18,16 @@ static func set_of(people: String) -> Dictionary:
 	return table() if people == OWN else TypedRead.dict(table(), people)
 
 static func people_of(kit: String) -> String:
-	for people: String in [OWN, "elven"]:
-		if TypedRead.arr(set_of(people), "kits").has(kit):
-			return people
-	return ""
+	if TypedRead.arr(table(), "kits").has(kit):
+		return OWN
+	var elven := set_of("elven")
+	return "elven" if TypedRead.arr(elven, "kits").has(kit) or WallKits.people(kit) == TypedRead.text(elven, "people") else ""
+
+static func kit_for(wall_kit: String, culture: String) -> String:
+	var elven := set_of("elven")
+	if culture == TypedRead.text(elven, "people") and TypedRead.arr(elven, "stone_of_theirs").has(wall_kit):
+		return TypedRead.text_of(TypedRead.arr(elven, "kits").front())
+	return wall_kit
 
 static func has_kit(kit: String) -> bool:
 	return not people_of(kit).is_empty()
@@ -79,8 +85,8 @@ static func stone_of(view: MapRoomView) -> Color:
 	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
 
 static func material(view: MapRoomView) -> Material:
-	var step: Mesh = step_of(view.wall_kit)
-	return view.kit_material(step) if has_kit(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
+	var step: Mesh = step_of(view.stair_kit())
+	return view.kit_material(step) if has_kit(view.stair_kit()) else Palette.as_colour(step, 0, stone_of(view))
 
 static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
 	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and has_kit(kit) \

@@ -21,6 +21,9 @@ static func kits() -> Dictionary:
 static func row(kit: String) -> Dictionary:
 	return kits().get(kit, {})
 
+static func people(kit: String) -> String:
+	return str(row(kit).get("people", ""))
+
 static func windows() -> Dictionary:
 	return table()["windows"]
 

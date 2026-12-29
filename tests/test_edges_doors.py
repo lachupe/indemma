@@ -354,7 +354,7 @@ class TheKindOfAnArch(unittest.TestCase):
     def test_the_elves_arch_stands_in_an_elven_room_or_an_elven_wall(self):
         self.assertEqual(door_look.arch_of(ARCH, "elven", "", False)["kind"], "elven_open")
         for kit in wall_kits.kits():
-            if wall_kits.people_kit(kit).startswith("elven"):
+            if wall_kits.people_of(kit).startswith("elven"):
                 self.assertEqual(door_look.arch_of(ARCH, "", kit, False)["kind"], "elven_open", kit)
 
     def test_a_kit_that_stands_in_for_the_elves_house_in_a_place_has_their_arch(self):
