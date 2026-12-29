@@ -128,6 +128,7 @@ func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) 
 	window.catalogue = map
 	window.overlay = overlay
 	window.current = "1"
+	window.grid_enabled = true
 	var view := MapRoomView.new()
 	view.id = "2"
 	var ground_node := Node3D.new()
@@ -141,8 +142,10 @@ func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) 
 		var wall := Node3D.new()
 		view.wall_shells.append(wall)
 		view.add_child(wall)
-	view.long_sides[0] = [[piece_a, piece_b, Vector2(-0.5, 0.5)]]
+	view.long_sides[0] = [[piece_a, piece_b, Vector3i(-2, 0, 0), {}, Vector2(-0.5, 0.5)]]
 	window.views["2"] = view
+	window.guides.set_side("2", 0, true)
+	check(window.guides.shows("2", 0), "WindowGuides starts visible when grid_enabled is true")
 	var root_space := LocalSpaceRoot.new()
 	root_space.space = &"space:test-apart-hut"
 	var roof := MapRoof.new()
