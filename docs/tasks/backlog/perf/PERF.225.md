@@ -129,3 +129,7 @@ Source: chat with the session Bugfixing; the question was: shall I also close th
 ## Additional close evidence, 2026-12-28
 
 Performance message 24af09666007 reports the player's laptop on 98a5503365 took 13.2 s to close, including 12,983 ms keeping 638.9 MB of pipelines. One frame spent 5,948 ms waiting on a lock in render.shader_warmup. Stamp written. The update start reported build_changed, loading 175.9 s and 1,081 pipelines in 146.7 s. The separate replay-1403 A/B tour showed 8.3 and 19.0 s exit frames. Keep the no-save-in-play decision.
+
+## Note 2026-12-29
+
+Laptop 2026-12-29, A acb377a72b, B 8c1f232cc0, all match: settled A 267, 296, B 298, 292 s, no gain shown. All four ran under a 16 GB memory and 6 GB swap limit on the tool slice. storage/topics/laptop-1228/RESULTS.md
