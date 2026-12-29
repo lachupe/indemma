@@ -431,7 +431,7 @@ static func faded_model(material: Material, opacity: float) -> Material:
 		return see_through(material, opacity, SeeThroughOrder.MODEL_COLOUR)
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	if shaded.has_meta(Palette.TWIN_OF):
-		var root := shaded.get_meta(Palette.TWIN_OF) as ShaderMaterial
+		var root: ShaderMaterial = Palette.root_of(shaded)
 		return Palette.with_values(faded_model(root, opacity) as ShaderMaterial, Palette.values_of(shaded))
 	var layered: ShaderMaterial = Palette.faded(shaded, opacity)
 	var key: String = FADED_MODEL + str(layered.get_instance_id())
