@@ -170,3 +170,7 @@ The far-parts fault found on the way is FIX.2038. The flicker of the door at 123
 ## Question for the user
 
 - Add an MSAA choice to the graphics settings (off by default, measured cost first), or accept the faint shimmer?
+
+## Note 2026-12-29
+
+The user, 2026-12-29, asked whether to add an edge-smoothing option (MSAA, off by default, cost measured) or accept the faint shimmer: "What is this edge smoothening option? If easy to add, ok". It is easy: one more choice in the Anti-aliasing row that exists. So it is built; the default stays as it is.
