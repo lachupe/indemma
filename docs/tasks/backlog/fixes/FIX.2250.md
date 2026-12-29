@@ -53,3 +53,7 @@ fix/read-but-not-drawn-1229 @ 8f96d2265d holds the parts branch and integration/
 ## Merged and run ordered
 
 fix/read-but-not-drawn-1229 @ 98eba3284e: dressed black stone for ten rooms (119775, 119779-81, 119787, 17479-82, 60228), closed and textured Rivendell ruin pieces. Run hk-parts4: imports, stand-ins, 13 pictures.
+
+## Second review
+
+98eba3284e: FIX FIRST (storage/topics/old-kits-1229/REVIEW-READINGS-2.md). Main fault: rooms that are only called abandoned, forgotten or defiled got worn walls (137 rooms); 17 houses split; the black crypt in Dunland wears four kits. Old kit sides left 3,665 of 6,834: dwarven 3,108, natural cave rock 552, single 5. Nothing found that still places rooms by the retired layout.
