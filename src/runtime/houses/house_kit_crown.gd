@@ -1610,7 +1610,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
 	_place_props(icon, src)
-	if src.get("lamp", true) == false:
+	if src.get("lamp", true) == false or TypedRead.flag(TypedRead.dict(src, "look"), "blind"):
 		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
