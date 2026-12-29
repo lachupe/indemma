@@ -21,6 +21,8 @@ const AWAY := 21.0
 const PITCH := 0.8
 const BLACK := 0.005
 const AIM_TRIANGLES := 60000
+const HALF_LANE := 5.0
+const HALF_SOUTH_LINE := 2.0
 
 
 var failed: bool = false
@@ -76,7 +78,11 @@ func run() -> void:
 			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
 	check(soup.points.size() / 3 == built.triangles(), "%d triangles built, %d drawn" % [built.triangles(), soup.points.size() / 3])
 	_check_stops(soup)
-	_check_steps(soup)
+	var floors := Soup.new()
+	var laid := built.root.get_node(^"floors") as MeshInstance3D
+	_pour(floors, laid.mesh as ArrayMesh, laid.transform)
+	_check_steps(floors)
+	_check_clear(built)
 	_check_walks(soup)
 	_check_pictures(built, soup)
 	_check_dark(built)
@@ -122,6 +128,21 @@ func _check_steps(soup: Soup) -> void:
 					narrow.append("x %.2f n %.1f" % [x, n])
 	_none(off, "46 steps of 0.2 rise and 0.6 tread")
 	_none(narrow, "steps 60 wide between cheeks")
+
+
+func _check_clear(built: _Place.Built) -> void:
+	var loose := PackedStringArray()
+	for piece: String in ["things", "statue", "stump", "fallen"]:
+		var instance := built.root.get_node_or_null(NodePath(piece)) as MeshInstance3D
+		if instance == null:
+			loose.append("no " + piece)
+			continue
+		var soup := Soup.new()
+		_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+		for spot: Vector3 in soup.points:
+			if absf(spot.z) < HALF_LANE or (spot.z > 0.0 and absf(spot.x - STOPS[2].x) < HALF_SOUTH_LINE):
+				loose.append("%s at %v" % [piece, spot])
+	_none(loose, "no rubble, bones or statue in the 10 wide lane or on the plaza line south")
 
 
 func _check_walks(soup: Soup) -> void:
