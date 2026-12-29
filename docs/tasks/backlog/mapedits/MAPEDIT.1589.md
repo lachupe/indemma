@@ -32,7 +32,7 @@ de67531218393d0a49ab023e87026688
 
 ## Acceptance
 
-Narrow the lane with building backs. Climb the green vine at the east side. Show steps south to the lower lane and close the apparent north route from the landing while keeping the inn visible. Preserve all exits, the workshop and roof group.
+- Narrow the lane with building backs. Climb the green vine at the east side. Show steps south to the lower lane and close the apparent north route from the landing while keeping the inn visible. Preserve all exits, the workshop and roof group.
 
 ## Validation
 
