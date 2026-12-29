@@ -16,11 +16,12 @@ const FACES: Dictionary[String, String] = {
 const SILVER: Color = Color("e2ebec")
 const LIMESTONE: Color = Color("f7f2e3")
 const TIDE: Color = Color("a6b0ab")
-const PATINA: Array[Color] = [Color("77958f"), Color("528082"), Color("6b928f")]
+const PATINA: Array[Color] = [Color("c7d7d1"), Color("d2dbd7"), Color("bdcfcb")]
 
 var _tool := SurfaceTool.new()
 var _plane := Transform3D.IDENTITY
 var _lift: float = 1.0
+var _weight: float = 1.0
 
 static func honed(mesh: Mesh) -> StandardMaterial3D:
 	if ModelMeshes.is_stand_in(mesh) or mesh.get_surface_count() != 1:
@@ -55,7 +56,7 @@ func _rib(start: Vector2, control: Vector2, finish: Vector2, width: float) -> vo
 		var t := step / 12.0
 		var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
 		var tangent := (control - start).lerp(finish - control, t).normalized()
-		var half := width * (0.18 + 0.82 * sin(PI * t))
+		var half := width * _weight * (0.18 + 0.82 * sin(PI * t))
 		var across := _plane.basis * Vector3(tangent.y, -tangent.x, 0.0) * half
 		var at := _plane * Vector3(point.x, point.y, 0.003)
 		var peak := at - _plane.basis.z * (half * 0.65 + 0.004) * _lift
@@ -81,25 +82,29 @@ func _course(x: float, y: float, breadth: float, height: float, reach: float, to
 func _swell(half: float, pick: int) -> void:
 	for hand: float in [-1.0, 1.0]:
 		var end := Vector2(hand * half, 0.68)
-		_leaf(Vector2(0, 0.68), end, 0.33, 0.028)
-		if pick == 1:
-			_rib(Vector2(0, 0.68), Vector2(hand * half * 0.45, 0.99), Vector2(hand * half * 0.55, 0.68), 0.022)
+		match pick:
+			0:
+				_leaf(Vector2(0, 0.68), end, 0.33, 0.028)
+			1:
+				_rib(Vector2(0, 0.68), Vector2(hand * half * 0.48, 0.68 + hand * 0.24), end, 0.031)
+			2:
+				_leaf(Vector2(0, 0.68), Vector2(hand * 0.41, 0.68), 0.16, 0.022)
 
 func _window(pick: int) -> void:
 	for hand: float in [-1.0, 1.0]:
 		var root := Vector2(hand * 1.5, 0.47)
 		var tip := Vector2(hand * 1.5, 3.48)
-		for bow: float in [0.83, 2.17]:
-			_rib(root, Vector2(hand * bow, 1.85), tip, 0.039)
 		match pick:
 			0:
+				for bow: float in [0.83, 2.17]:
+					_rib(root, Vector2(hand * bow, 1.85), tip, 0.039)
 				_rib(root, Vector2(hand * 1.91, 1.68), Vector2(hand * 1.18, 2.28), 0.027)
 				_rib(Vector2(hand * 1.83, 1.84), Vector2(hand * 1.13, 2.85), tip, 0.028)
 			1:
-				_leaf(Vector2(hand * 1.5, 1.28), Vector2(hand * 1.5, 2.94), 0.38, 0.031)
+				_leaf(Vector2(hand * 1.5, 1.0), Vector2(hand * 1.5, 2.10), 0.32, 0.031)
+				continue
 			2:
-				_rib(root, Vector2(hand * 0.78, 2.24), Vector2(hand * 1.8, 2.6), 0.035)
-				_rib(Vector2(hand * 1.17, 1.96), Vector2(hand * 1.98, 1.72), tip, 0.032)
+				_leaf(Vector2(hand * 1.17, 1.87), Vector2(hand * 1.66, 2.76), 0.28, 0.026)
 		_rib(Vector2(hand * 1.17, 1.87), Vector2(hand * 1.09, 3.04), Vector2(0, 3.59), 0.041)
 	_swell(1.14, pick)
 
@@ -108,26 +113,38 @@ func well_window() -> Mesh:
 	_window(0)
 	return GpuReadback.made(_tool)
 
-func _lancet(half: float, pick: int, timber: bool) -> void:
-	var root := Vector2(0, 0.95)
-	var crown := Vector2(0, 3.51)
+func _sprig(y: float, span: float) -> void:
+	var root := Vector2(0, y)
+	_leaf(root, Vector2(0, y + 0.69), 0.17, 0.028)
+	for hand: float in [-1.0, 1.0]:
+		_leaf(root, Vector2(hand * span, y + 0.34), 0.12, 0.024)
+
+func _plain(half: float, pick: int) -> void:
+	match pick:
+		0:
+			_sprig(2.69, 0.33)
+			_swell(half * 0.71, 1)
+		1:
+			_swell(0.52, 0)
+		2:
+			for hand: float in [-1.0, 1.0]:
+				_rib(Vector2(0, 3.57), Vector2(hand * half * 0.56, 3.44), Vector2(hand * half * 0.72, 2.71), 0.037)
+			_swell(half, 2)
+
+func _timber(half: float, pick: int) -> void:
 	var span := half * 0.78
 	for hand: float in [-1.0, 1.0]:
-		var shoulder := Vector2(hand * span, 2.25)
-		_rib(Vector2(hand * span, 0.94), Vector2(hand * span, 2.98), crown, 0.053)
-		_rib(root, Vector2(hand * span, 1.42), shoulder, 0.037)
-		if timber or pick == 2:
-			_rib(Vector2(hand * span, 0.95), Vector2(hand * span, 1.75), Vector2(0, 2.41), 0.04)
-		if pick == 1:
-			_leaf(Vector2(0, 1.85), Vector2(hand * span * 0.6, 2.45), 0.18, 0.029)
-	if timber:
-		_tool.set_color(SILVER)
-		_leaf(Vector2(0, 1.41), Vector2(0, 3.16), 0.76, 0.049)
-		_leaf(Vector2(0, 1.94), Vector2(0, 2.93), 0.34, 0.032)
-	elif pick != 1:
-		_leaf(Vector2(0, 1.38), Vector2(0, 3.13), span * 0.74, 0.038)
+		_rib(Vector2(hand * span, 0.94), Vector2(hand * span, 2.98), Vector2(0, 3.51), 0.046)
+		if pick == 0:
+			_rib(Vector2(0, 0.95), Vector2(hand * span, 1.42), Vector2(hand * span, 2.25), 0.033)
+		elif pick == 2:
+			_rib(Vector2(hand * span, 0.95), Vector2(hand * span, 1.75), Vector2(0, 2.41), 0.035)
+	_tool.set_color(SILVER)
+	if pick == 0:
+		_leaf(Vector2(0, 1.41), Vector2(0, 3.16), 0.63, 0.041)
+		_leaf(Vector2(0, 1.94), Vector2(0, 2.93), 0.30, 0.026)
 	else:
-		_leaf(Vector2(0, 1.85), Vector2(0, 3.12), 0.29, 0.034)
+		_sprig(2.18 if pick == 2 else 1.54, 0.29)
 
 func _panel(part: String, pick: int) -> void:
 	var timber := part.begins_with("pale-wood")
@@ -140,19 +157,22 @@ func _panel(part: String, pick: int) -> void:
 	_course(0, brow, half * 2.0, 0.07, 0.028, stone)
 	for hand: float in [-1.0, 1.0]:
 		var x := hand * (half - 0.05)
-		_course(x, (brow + 0.91) * 0.5, 0.071, brow - 0.98, 0.02, stone)
+		if part not in ["bay-plain", "bay-half"]:
+			_course(x, (brow + 0.91) * 0.5, 0.071, brow - 0.98, 0.02, stone)
 		_course(x, 0.685, 0.092, 0.4, 0.018, stone)
 	if timber:
 		_course(0, 0.2, half * 2.0, 0.37, 0.027, TIDE)
-	_tool.set_color(PATINA[pick])
+	_tool.set_color(Color("92aba6") if timber else PATINA[pick])
 	match part:
 		"bay-window":
 			_window(pick)
 		"bay-lantern", "bay-guard-slit":
 			_swell(1.6, pick)
+		"bay-plain", "bay-half":
+			_plain(half, pick)
 		_:
 			_swell(half * 0.83, pick)
-			_lancet(half, pick, timber)
+			_timber(half, pick)
 
 func _entry(pick: int) -> void:
 	for hand: float in [-1.0, 1.0]:
@@ -166,6 +186,7 @@ func _entry(pick: int) -> void:
 
 func carving(part: String, pick: int, flat: float) -> Mesh:
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_weight = 0.87 if part.begins_with("pale-wood") or part == "gate" else 0.72
 	_lift = 1.0 if flat < 1.0 else 1.75
 	match part:
 		"gate":
