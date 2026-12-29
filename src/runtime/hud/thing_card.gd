@@ -634,10 +634,14 @@ func sign_index() -> int:
 	var ground: GroundItems = ctx.session.readers.room_objects if ctx != null and ctx.session.readers != null else null
 	if held_by == null or ground == null or ground.fixed == null:
 		return -1
+	var first: int = -1
 	for index: int in range(held_by.objects.size()):
 		if str(ground.fixed.kind_named(GroundItems.shown_name(held_by.objects[index])).get("kind", "")) == "sign":
-			return index
-	return -1
+			if kind == THING and key == index:
+				return index
+			if first < 0:
+				first = index
+	return first
 
 func show_reading(body: String) -> bool:
 	var index: int = sign_index()
