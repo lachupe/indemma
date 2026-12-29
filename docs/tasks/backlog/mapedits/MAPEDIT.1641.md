@@ -10,16 +10,16 @@ request_id: "d7da48428bef72c26bb8a2dfce160c89"
 requested_at: "2026-12-29T14:11:07Z"
 reporter: "86c4c606"
 track: "Hardening"
-stage: "in-progress"
-branch: "fix/reports-houses-1229"
-worktree: "mume3d-hs-walls"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/reports-houses-1229", "started": "2026-12-29T18:49:38Z"}
 verification: {"visual": "In room 117664 every window belongs to a house body with something behind it, or the false front is gone"}
 topic_plan: "self"
 fast_check: "test_side_stretch.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_stretch.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-houses.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-houses-1229@a9085d8c5e986a14640922b90f912626c2f81319"
+worktree: "mume3d-hs-walls"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/reports-houses-1229@a9085d8c5e986a14640922b90f912626c2f81319", "started": "2026-12-29T19:31:13Z"}
 ---
 
 # MAPEDIT.1641 — this window has nothing behind it, no house of anything
