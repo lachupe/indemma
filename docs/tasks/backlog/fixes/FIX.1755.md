@@ -29,3 +29,7 @@ cobweb_holds_smoke; the count of web rooms without a web; pictures of two of the
 No seat at the present size: 10336 10355 10356 21928 98702 98904 109268 109504 109663 109686 111042 111043 111478 112289 112291 112293 117455 118696 123137; 14861 has only one in the stairwell.
 At 0.7 of the size (1.29 wide) all but 109504 have candidates (counted from the limits, nothing drawn).
 Source: storage/topics/bugfixing-1224b/1708-findings.md, review-independent-1708c.md.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Smaller web for 19 rooms.. A fault seen again becomes a new ticket.
