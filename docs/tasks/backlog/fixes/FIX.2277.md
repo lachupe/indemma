@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["House kit partner"]
 review: {"reviewer": "fa24a7e5", "model": "gemini-neon", "day": "2026-12-29", "sha": "88a4a704a21e", "verdict": "land", "check": ["test_city_crowns.py", "test_homes.py", "test_old_tower.py"], "source": "storage/topics/house-kit-proofread-1229/review-FIX.2277-88a4a704a2.md", "topic": {}, "recorded_by": "unregistered"}
+verification: {"test": "fornost_crowns and ring_houses have 0 stone or duplicate /glass rows; fallback anchor_cell uses component grid; battlement merlon clamped to span; ramshackle barn door aligns with door_foot; old_tower hull faces outward"}
+topic_plan: "self"
+fast_check: "test_city_crowns.py, test_homes.py, test_old_tower.py"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2277 — Fornost and ring houses: upper windows are drawn as stone; a ramshackle barn's door may stand outside its wall
