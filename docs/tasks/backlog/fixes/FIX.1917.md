@@ -1,7 +1,7 @@
 ---
 id: "FIX.1917"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "24358a58e6d7 2026-12-29"
 landed_work: "72fa9de07a60"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "74fcc2ee8c5d", "verdict": "land", "check": ["kit_box_piece_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-145.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "24358a58e6d7 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 74fcc2ee8c5d, the work is 72fa9de07a60) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of the named rooms"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1917 — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)
@@ -133,3 +133,9 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 - source: storage/topics/bugfixing-1224b/review-independent-145.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2203"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "72fa9de07a60 2026-12-29"
 landed_work: "72fa9de07a60"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "dc2d126c3075", "verdict": "land", "check": ["waterfront_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-148.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "72fa9de07a60 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged dc2d126c3075, the work is 72fa9de07a60) \u00b7 planned: scenario \u00b7 Herb Quay shows its planks, wharf edge and bollards along the water at its new width"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2203 — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened
@@ -73,3 +73,9 @@ Blockers / unverified: <explicit, or none>
 - check: waterfront_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-148.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
