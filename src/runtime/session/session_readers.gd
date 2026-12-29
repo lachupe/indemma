@@ -125,8 +125,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.comms_feed = CommsFeed.new(reactions)
 	readers.skill_intel = SkillIntelState.new()
 	readers.dialog_queries = DialogQueries.new()
-	vitals.character_switched.connect(func() -> void:
-		readers.dialog_queries.invalidate_character(vitals.character))
+	readers.dialog_queries.watch_character(vitals)
 	readers.track = TrackState.new()
 	readers.stat_request = CharStatRequest.new()
 	readers.teleport_look = TeleportLook.new()

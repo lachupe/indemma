@@ -110,6 +110,15 @@ func _exit_tree() -> void:
 	pager_active_source = Callable()
 	tracking_source = Callable()
 
+func watch_character(vitals: CharVitals) -> void:
+	if vitals != null:
+		vitals.character_switched.connect(_on_character_switched.bind(weakref(vitals)))
+
+func _on_character_switched(vitals_ref: WeakRef) -> void:
+	var v: CharVitals = vitals_ref.get_ref() as CharVitals
+	if v != null:
+		invalidate_character(v.character)
+
 func now() -> float:
 	var base: float = TypedRead.num_of(clock.call(), 0.0) if clock.is_valid() else default_clock.seconds()
 	return base + _now_offset
