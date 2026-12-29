@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 track: "House kit track"
 verification: {"scenario": "Castle wall 5046 and Fornost 17860 have solid support with clear stairs, open views and no stacked duplicate walls."}
 topic_plan: "self"
 fast_check: "tests/test_tower_bodies.py"
 deep_check: "Inspect both tower stacks, floor contact and access in the installed bake, and order the remaining indoor layout census"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-tower-coverage-29"
+worktree: "mume3d-rv-tower-coverage-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-tower-coverage-29", "branch": "fix/rv-tower-coverage-29", "started": "2026-12-29T18:49:24Z"}
 ---
 
 # FIX.2248 — Indoor places still on the old automatic layout, and towers drawn as hanging floors: census, order, then place by hand
