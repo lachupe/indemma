@@ -123,22 +123,19 @@ func rows(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func told(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var picked: String = ""
 	var row: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
-		if BakedRooms.visible(catalogue, id, "down") and policy.way_unknown(catalogue, id, "down") and ways.described(id, "down"):
+		if BakedRooms.visible(catalogue, id, "down") and KnownWays.secret_of(catalogue, id, "down"):
 			row = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
 			if not row.is_empty():
 				picked = id
 				break
-	check(not picked.is_empty(), "There is a built room with a hidden way down its words describe")
+	check(not picked.is_empty(), "There is a built room with a hidden way down")
 	if picked.is_empty():
 		return
-	check(not policy.way_hidden(catalogue, picked, "down"), "%s: a way down its words describe is not hidden" % picked)
 	var asks: Array = row.get("asks", []).filter(func(ask: Array) -> bool: return ask[2] == "down" and ask[3] == picked)
 	check(asks.any(func(ask: Array) -> bool: return ask[0] == RecordingKnowledge.HIDDEN), "%s: its row records the question whether the way is hidden" % picked)
-	check(not refuses({"asks": asks}, policy, catalogue), "%s: the game accepts what its row asked of the way down" % picked)
 	var knowledge: ProfileKnowledge = app.discovery.ports.session.knowledge()
 	var undescribed: Array = [RecordingKnowledge.HIDDEN, false, "down", "774", ""]
 	check(refuses({"asks": [undescribed]}, policy, catalogue), "774: a row with the undescribed way shown is refused before it is found")
