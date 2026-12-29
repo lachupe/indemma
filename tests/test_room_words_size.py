@@ -1,0 +1,100 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from bake import bake_inputs
+from bake.layout_py import map_layout, rect_index, room_words_size
+from test_layout_spaces import joined, layout_of
+
+
+def built(cells, ways=(), words=None, terrain="INDOORS", area=None, names=None):
+    rooms = joined(cells, ways, names)
+    for rid, entry in rooms.items():
+        entry["fields"] = {"terrain": [terrain], "description": [(words or {}).get(rid, "")]}
+        if area:
+            entry["fields"]["area"] = [area]
+    return layout_of(rooms)
+
+
+def dims(layout, rid):
+    size = map_layout.dims_of(layout, rid)
+    return (size[0], size[1])
+
+
+HALL = "You are standing in a large hall."
+
+
+class Words(unittest.TestCase):
+    def claim(self, words, name="A Room"):
+        said = room_words_size.claim_of(name, words)
+        return said[0] if said else None
+
+    def test_the_rooms_own_words_state_its_size(self):
+        self.assertEqual(self.claim("This vast hall is bare."), "huge")
+        self.assertEqual(self.claim("You are in a large kitchen."), "large")
+        self.assertEqual(self.claim("This long, dusty hall is silent."), "long")
+        self.assertEqual(self.claim("This room is very small."), "small")
+        self.assertEqual(self.claim("", "The Great Hall"), "huge")
+
+    def test_words_about_something_else_do_not_count(self):
+        for words in ("A large table stands here.", "To the north you see a huge hall.", "This is a large rocking chair.",
+                      "You are in one corner of a huge hall.", "This room is not very large.", "This is a small part of a great hall."):
+            self.assertIsNone(self.claim(words), words)
+
+    def test_words_that_disagree_state_nothing(self):
+        self.assertIsNone(self.claim("This is a large room. This room is small."))
+
+
+class Sizes(unittest.TestCase):
+    def test_a_room_with_free_ground_takes_its_size_and_keeps_its_ways(self):
+        layout = built({"901": (0, 0, 0), "902": (0, 1, 0)}, [("901", "north", "902")], {"901": HALL})
+        told = room_words_size.apply(layout, world=True)
+        self.assertEqual(told["901"][2], "")
+        wide = dims(layout, "901")
+        self.assertGreaterEqual(wide[0] * wide[1], room_words_size.table()["cells"]["large"]["area"])
+        self.assertTrue(rect_index.adjacent(layout, "901", "902", 0) or rect_index.adjacent(layout, "901", "902", 1))
+        self.assertFalse(rect_index.rects_overlap(map_layout.rect_of(layout, "901"), map_layout.rect_of(layout, "902")))
+
+    def test_a_room_with_no_free_ground_stays_and_says_why(self):
+        cells = {str(910 + 3 * (x + 1) + y + 1): (x, y, 0) for x in (-1, 0, 1) for y in (-1, 0, 1)}
+        layout = built(cells, words={"914": HALL})
+        told = room_words_size.apply(layout, world=True)
+        self.assertEqual(dims(layout, "914"), (1.0, 1.0))
+        self.assertTrue(told["914"][2])
+
+    def test_a_hand_size_wins(self):
+        layout = built({"901": (0, 0, 0)}, words={"901": HALL})
+        layout.places.hand["901"] = {"size": {"cells": [1.0, 1.0]}}
+        self.assertTrue(room_words_size.apply(layout, world=True)["901"][2])
+        self.assertEqual(dims(layout, "901"), (1.0, 1.0))
+
+    def test_only_built_rooms_indoors_outside_the_places_left_out(self):
+        left = room_words_size.table()["left_out"]["areas"][0]
+        for given in ({"terrain": "FIELD"}, {"terrain": "CAVERN"}, {"area": left}):
+            layout = built({"901": (0, 0, 0)}, words={"901": HALL}, **given)
+            self.assertEqual(room_words_size.apply(layout, world=True), {}, given)
+
+    def test_a_long_room_grows_along_its_ways(self):
+        words = {"901": "This long, dusty hall is silent."}
+        layout = built({"901": (0, 0, 0), "902": (0, 1, 0)}, [("901", "north", "902")], words)
+        self.assertEqual(room_words_size.apply(layout, world=True)["901"][2], "")
+        self.assertGreater(dims(layout, "901")[1], dims(layout, "901")[0])
+        layout = built({"901": (0, 0, 0)}, words=words)
+        self.assertTrue(room_words_size.apply(layout, world=True)["901"][2])
+
+    def test_a_room_a_hand_roof_is_fitted_to_keeps_its_size(self):
+        rid = sorted(room_words_size.hand_kitted())[0]
+        layout = built({rid: (0, 0, 0)}, words={rid: HALL})
+        self.assertTrue(room_words_size.apply(layout, world=True)[rid][2])
+        self.assertEqual(dims(layout, rid), (1.0, 1.0))
+
+    def test_every_table_it_reads_is_a_bake_input(self):
+        read = ["data/vocab/room_sizes.json"] + list(room_words_size.table()["hand_kits"])
+        self.assertEqual([path for path in read if path not in bake_inputs.INPUTS], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

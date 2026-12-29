@@ -21692,6 +21692,25 @@
    "drawn_check": "tests/face_opening_smoke.gd (no upright face of a room beside stands in the doorway of a way that crosses it)",
    "ticket": "FIX.2005",
    "state": "settled"
+  },
+  {
+   "id": "room.stated_size",
+   "sees": "how large an indoor, built room is when its own words state a size (a huge or large hall, a long corridor, a small or narrow room), where there is free ground; a hand size row wins, and a room a hand-drawn roof or flet is fitted to keeps its size",
+   "stage": "1 layout (Python)",
+   "owner": "bake/layout_py/room_words_size.py:apply",
+   "record": "",
+   "readers": [
+    "bake/layout_py/layout_spaces.py",
+    "bake/layout_py/layout_placement.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_room_words_size.py"
+   ],
+   "drawn_check": "tests/test_room_words_size.py (rectangles of made-up maps)",
+   "ticket": "FIX.2249",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
