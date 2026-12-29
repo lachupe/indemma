@@ -386,11 +386,16 @@ def graded(f, px, py, fl, ce):
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
 
 
+def floor_passages(f):
+    yield from getattr(f, "passages", ())
+    yield from getattr(f, "hidden_landings", ())
+
+
 def ramped(f, px, py, fl, ce):
     """(floor, ceiling) with the storey's side passages (FIX.795 step 3, field.passage_ramp()): over each passage's hollow the ground is its
     ramp, from the lower room's floor at its foot to the upper room's at its head, and the roof keeps the height it had over it; both ease
     back over PASSAGE_FADE past the hollow. The piece the game lays on the passage's line stands on that ground."""
-    for r, foot, head, span in getattr(f, "passages", []):
+    for r, foot, head, span in floor_passages(f):
         ramp, off = fields.passage_ramp(px, py, foot, head, span)
         reach = f.way_radius(r) + fields.PASSAGE_PAST
         t = np.clip((off - reach) / PASSAGE_FADE, 0.0, 1.0)
@@ -558,7 +563,7 @@ def stands_flat(f, X, Y):
         out = np.minimum(out, np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
     for ax, ay in ways.arrow_points(f.place, f.storey):
         out = np.minimum(out, np.clip((np.hypot(X - ax, Y - ay) - ways.ARROW_HALF) / WAY_LEVEL, 0.0, 1.0))
-    for r, foot, head, span in getattr(f, "passages", []):
+    for r, foot, head, span in floor_passages(f):
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
         out = np.minimum(out, np.clip((off - f.way_radius(r)) / WAY_LEVEL, 0.0, 1.0))
     for x0, y0, x1, y1 in thresholds(f):
