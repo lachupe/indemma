@@ -234,7 +234,7 @@ func check_dialogs_and_layouts() -> void:
 		check(sent[-1] == "help -v track", "Help refresh respects the viewer setting")
 		global_reader.select_section("viewed")
 		await settle(1)
-		check(global_reader.viewed_buttons.size() == 8 and global_reader.viewed_buttons.all(func(quick: Button) -> bool:
+		check(global_reader.viewed_buttons.size() == 10 and global_reader.viewed_buttons.all(func(quick: Button) -> bool:
 				return quick.visible and quick.get_parent() == global_reader.tabs_row),
 			"Viewed & Maps section reveals its quick commands among the section tabs")
 		check(global_reader.size.x < 1100.0 or is_equal_approx(global_reader.viewed_buttons[0].global_position.y,
