@@ -428,6 +428,10 @@ def street_kits(spaces, street):
     return {people: kits[street] for people, kits in street_row(spaces).get("kits", {}).items() if street in kits}
 
 
+def all_street_kits(spaces):
+    return frozenset(kit for kits in street_row(spaces).get("kits", {}).values() for kit in kits.values())
+
+
 def town_stone_beyond(spaces, frame, kit):
     row = street_row(spaces)
     return not street_row([frame]) and (outer_kit(kit) or kit) in {placed for kits in row.get("kits", {}).values() for placed in kits.values()}

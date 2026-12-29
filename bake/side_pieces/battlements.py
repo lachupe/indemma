@@ -139,7 +139,7 @@ def piece_of(kit, ruined):
         return PIECES.get(RUINED_KITS.get(kit) if ruined else kit, PIECES[kit])
     ruined = ruined or kit.endswith("_ruined")
     kit = wall_kits.people_of(kit)
-    if kit in PIECES:
+    if kit in PIECES and not ruined:
         return PIECES[kit]
     if ruined:
         if kit.startswith(ELVEN_STONE):

@@ -23,13 +23,13 @@ Wood in a room's own words is the lining of a place's kit that has an inside par
 it (says_built_of_wood()) and its own terrain is INDOORS, a home and not a room of a larger building: a group whose wear is wood and of whose rooms more than half say so stands in wood outside too."""
 from __future__ import annotations
 
-import functools
 import re
 from collections import Counter
 
 from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import look, sky, words
 from bake.room_rules.room_facts.layout import WORLD
+from bake.shared import code_ran
 
 WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
@@ -200,6 +200,10 @@ def street_kits(w, rid, street):
     return wall_kits.street_kits([w.layout.frame_of(rid)], street)
 
 
+def all_street_kits(w, rid):
+    return wall_kits.all_street_kits([w.layout.frame_of(rid)])
+
+
 def street_houses(w, rid):
     return wall_kits.street_houses([w.layout.frame_of(rid)])
 
@@ -264,7 +268,7 @@ def place_words(w, rid):
     return [room for room in members(w, group) if names_any(w.catalogue.field(room, "description", ""), said)]
 
 
-@functools.cache
+@code_ran.memo()
 def names_any(description, patterns):
     told = description.lower().replace("\n", " ")
     return any(re.search(pattern, told) for pattern in patterns)
@@ -310,7 +314,7 @@ def joins_building(w, rid, kit):
     patch = w.resolve(rid)
     if not built_wall(w, rid) or patch.get("wall_kits_by_side") or look.hand_kit(w.overlay.data["rooms"].get(rid)) or finish_kit(kit) or str(rid) in street_houses(w, rid):
         return False
-    city = set(place_kits(w, rid).values()) | set(street_kits(w, rid, w.layout.frame_of(rid)).values()) | set(street_houses(w, rid))
+    city = set(place_kits(w, rid).values()) | set(all_street_kits(w, rid)) | set(street_houses(w, rid))
     return kit not in city
 
 

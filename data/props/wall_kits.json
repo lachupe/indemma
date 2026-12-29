@@ -31,6 +31,7 @@
 		"dwarven_hewn_words": "^[^|]*\\b(mines?|tunnels?)\\b|\\b(picks?|pickaxes?)\\b",
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
+			{"kit": "elven_living_wood", "from": ["elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\btree\\b.{0,80}\\bcent(?:re|er) was hollowed\\b|\\btree's bark runs\\b|\\bsolid branches which form the floor\\b|\\bholes in the sturdy tree\\b"},
 			{"kit": "finish_black_stone_white_mortar", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "^(?=.*\\bwhite mortar\\b)(?=.*?(?:\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|\\A(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b))"},
 			{"kit": "finish_black_stone", "place": true, "from": ["mannish", "numenorean", "elven", "elven_house", ""], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks(?! (further|the|your|any|all)\\b)|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|^(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b|\\bwalls (are|is) painted black\\b"},
 			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
@@ -107,6 +108,7 @@
 		"havens_timber": {"worn": "havens_timber", "ruined": "finish_gapped_board"},
 		"havens_panel": {"worn": "havens_panel", "ruined": "old_stone_ruined"},
 		"rivendell_wall": {"worn": "rivendell_wall", "ruined": "old_stone_ruined"},
+		"elven_living_wood": {"worn": "elven_living_wood", "ruined": "elven_living_wood"},
 		"rivendell_terrace": {"worn": "rivendell_terrace", "ruined": "old_stone_ruined"},
 		"havens_wall": {"worn": "havens_wall", "ruined": "old_stone_ruined"},
 		"havens_guard": {"worn": "havens_guard", "ruined": "old_stone_ruined"},
@@ -1107,6 +1109,27 @@
 			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
+		},
+		"elven_living_wood": {
+			"people": "elven",
+			"dir": "elven_house",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "none",
+			"keeps_to_room": true,
+			"files": {
+				"wall": "../house_parts/elven/living-wall",
+				"wall_half": "../house_parts/elven/living-half",
+				"wall_detail": "../house_parts/elven/living-wall",
+				"corner": "../house_parts/elven/living-corner",
+				"gate": "../house_parts/rivendell/gate",
+				"gate_hewn": "../house_parts/elven/gate-wide",
+				"gate_open": "../house_parts/rivendell/gate",
+				"gate_carved": "../house_parts/rivendell/gate-carved"
+			},
+			"detail_share": 0,
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 		},
 		"rivendell_wall": {
 			"glazed": "../house_parts/rivendell/bay-window", "people": "elven",
