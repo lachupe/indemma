@@ -373,6 +373,7 @@
   "props/meshy-from-images/Crops_Wheat_Patch": {"doorways": [], "faces": {}, "inside": {"places": 5, "solid": 0}, "size": [1.0, 0.66, 1.0]},
   "props/meshy-from-images/Mailbox_Pigeonholes": {"doorways": [], "faces": {}, "inside": {"places": 136, "solid": 0}, "size": [1.0, 1.0, 0.43]},
   "props/meshy-from-images/Pool_Rock_Rim": {"doorways": [], "faces": {}, "inside": {"places": 6126, "solid": 4799}, "size": [1.0, 0.33, 0.91]},
+  "props/meshy-gems/Carrock": {"doorways": [], "faces": {}, "inside": {"places": 426, "solid": 321}, "size": [18.24, 16.99, 18.98]},
   "props/meshy-generated/Bed_Box": {"doorways": [], "faces": {}, "inside": {"places": 0, "solid": 0}, "size": [0.64, 0.52, 1.0]},
   "props/meshy-generated/Bench_Plank": {"doorways": [], "faces": {}, "inside": {"places": 2652, "solid": 0}, "size": [1.0, 0.3, 0.28]},
   "props/meshy-generated/Cage_Wooden_Bars": {"doorways": [], "faces": {}, "inside": {"places": 0, "solid": 0}, "size": [0.89, 1.0, 0.84]},
