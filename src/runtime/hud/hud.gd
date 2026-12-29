@@ -1231,13 +1231,13 @@ func action_rest_top() -> float:
 	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
 
-func window_floor() -> float:
+func window_floor(from_x: float = -INF, to_x: float = INF) -> float:
 	var bottom: float = screen.y - maxf(MARGIN, WindowPlace.bottom_band())
 	if bars.is_visible_in_tree():
 		bottom = minf(bottom, bars.position.y)
 	if strip.is_visible_in_tree():
 		bottom = minf(bottom, strip.position.y)
-	if status_corner.is_visible_in_tree():
+	if status_corner.is_visible_in_tree() and to_x > status_corner.left() and from_x < window_right():
 		bottom = minf(bottom, status_corner.window_top())
 	return bottom
 
