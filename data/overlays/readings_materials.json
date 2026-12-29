@@ -41195,14 +41195,12 @@
   },
   "mume:1395213": {
    "materials": {
-    "evidence": "reading (Y.21): floor planks (stated) ground planks: \"a small bridge of rotten planks\"; neglected (stated) \"a small bridge of rotten planks\"; roof timber (desc, its own words)",
-    "floor": "planks",
+    "evidence": "MAPEDIT.1590 (the user, 2026-12-29): “Its planks on the mud”. Neglected street under rotten boards. Undo: restore planks.",
+    "floor": "earth",
     "how": {
      "floor": "stated",
-     "roof": "desc",
      "state": "stated"
     },
-    "roof": "timber",
     "state": "neglected"
    }
   },
@@ -109293,11 +109291,11 @@
   },
   "mume:7119690": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (desc, its own words)",
+    "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11573: “Stone stairs, built into the city wall itself” continue onto the open landing. Undo: drop this line.",
+    "floor": "flagstones",
     "how": {
-     "roof": "desc"
-    },
-    "roof": "timber"
+     "floor": "implied"
+    }
    }
   },
   "mume:7119716": {
