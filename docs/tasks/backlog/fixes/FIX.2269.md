@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Follow moving water north and east to grate"}
+topic_plan: "self"
+fast_check: "cave_stream_smoke"
+deep_check: "Sample actual course, corners, room joins and climb clearance"
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
