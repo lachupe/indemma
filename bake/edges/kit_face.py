@@ -206,7 +206,9 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     patch = step.resolve(rid)
     town_wall = kind == "stone" and bool(said.get("town_side", False))
     roofed_here = roofed_side(step, rid, beside)
-    built = roofed_here or town_wall
+    direction = SIDES[side] if 0 <= side < len(SIDES) else ""
+    hand_wall = kind == "stone" and not beside and direction in (patch.get("wall_kits_by_side") or {}) and layout.frame_of(rid) != WORLD
+    built = roofed_here or town_wall or hand_wall
     cause = "cave"
     rock = family = p.cave_masonry(step, rid, side, beside)
     if family and builds_its_own(step, rid):
@@ -217,7 +219,6 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     street = street_of(step, rid, beside) if built and kind == "stone" else ""
-    direction = SIDES[side] if 0 <= side < len(SIDES) else ""
     wears = room_wear.of(step, rid, patch, family, street=street, side=direction)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}

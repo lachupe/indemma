@@ -407,6 +407,18 @@ class AStreetsWallByWhatStandsBehindIt(MadeUpKits):
                 mock.patch.object(kit_face.p, "walled_building", side_effect=lambda held, rid: rid in behind):
             return kit_face.room_face(step, "1", SIDES.index("east"), False)
 
+    def test_a_kit_stated_on_a_court_side_builds_that_wall_without_a_house_behind_it(self):
+        step = world({"1": {}}, terrain="CITY")
+        patch = {"masonry": "worked", "wall_kits_by_side": {"north": "hall"}}
+        with mock.patch.object(step, "resolve", return_value=patch), mock.patch.object(wall_packs, "available", return_value=True), \
+                mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}), \
+                mock.patch.object(step.layout, "frame_of", return_value="space:court") as frame:
+            north = kit_face.room_face(step, "1", SIDES.index("north"), False)
+            self.assertEqual((north["cause"], north["built"], north["kit"]), ("building", True, "hall"))
+            self.assertEqual(kit_face.room_face(step, "1", SIDES.index("west"), False)["cause"], "stone")
+            frame.return_value = kit_face.WORLD
+            self.assertEqual(kit_face.room_face(step, "1", SIDES.index("north"), False)["cause"], "stone")
+
     def test_a_house_the_row_names_gives_its_street_wall_the_house_kit(self):
         self.assertEqual(self.street_face(("2",))["kit"], "hall_house")
 
