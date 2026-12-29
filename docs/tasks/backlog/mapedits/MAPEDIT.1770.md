@@ -14,11 +14,12 @@ verification: {"visual": "Walk through Bree and read the Log"}
 topic_plan: "self"
 fast_check: "room_card_smoke"
 deep_check: "room_card_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/npcs-stay-1769-1229"
 worktree: "mume3d-hs-size"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-size", "branch": "fix/npcs-stay-1769-1229", "started": "2026-12-29T22:16:14Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "81492117f3b2", "verdict": "land", "check": ["room_card_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-evening.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1770 — This message about position tracked by MMapper - it is not correct and it is not very much needed
@@ -142,3 +143,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1770.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-29 · 81492117f3b2 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 81492117f3b2
+- verdict: land
+- check: room_card_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-evening.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
