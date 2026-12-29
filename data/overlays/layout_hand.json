@@ -561,6 +561,10 @@
 		"mm:17860": {
 			"local": {"at": [216.0, -13.0, 3.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17860 a storey over the Sanctuary it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -14.0, 3.0]}
 		},
+		"mm:17870": {
+			"wall_kit": "havens_house",
+			"wall_kits_by_side": {"east": "havens_wall", "north": "havens_wall", "south": "havens_wall", "west": "havens_wall"}
+		},
 		"mm:17888": {
 			"local": {"at": [217.75, -6, -1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Living Chamber (17888) one storey under the Entrance Hall (3932). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -3.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
