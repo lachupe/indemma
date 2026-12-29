@@ -56,3 +56,7 @@ Engine run at 44923d6780: 9 pictures good (lid off inside, side in the way faint
 ## Note 2026-12-29
 
 Rerun on fix/see-through4-1229 @ 8a559241d7: gate_tower_smoke green; low cameras good. Waits for the user's look only.
+
+## Note 2026-12-29
+
+The user on the gate pictures (2026-12-29): "Tbad gate seems ok, the others though do nit let you see much. The image is distorted too much." Gate accepted; which other pictures and how faded walls should look: asked.
