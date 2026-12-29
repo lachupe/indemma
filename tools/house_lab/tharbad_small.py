@@ -265,7 +265,7 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
     reserved = gate_boxes(gem) + list(bridges.values()) + roads(town, gem) + [GALLOWS]
     bank_boxes = [b["box"] for b in river_plans(town, gem)]
     plans = []
-    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rooms"]))
+    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rect"], b["rooms"]))
     for building in ordered:
         x0, y0, x1, y1 = building["rect"]
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
