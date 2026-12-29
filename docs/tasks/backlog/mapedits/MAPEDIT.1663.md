@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "285f798ff242b906e940630e24090671"
 requested_at: "2026-12-28T17:17:34Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The Who and Where window is bigger, shows whois beside the list, and no longer keeps an old whois around"}
+topic_plan: "self"
+fast_check: "info_window_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1663 — WHO window is too small, whois section has to be bigger
