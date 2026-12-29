@@ -164,6 +164,7 @@ def canyon_step(ctx):
     ny_all = north_cells(ctx.box, rows_)
     cellx, celly = ctx.cellx, ctx.celly
     gorges = getattr(C, "gorges", None) or {}
+    halves = bed_halves(bodies, getattr(ctx.pc, "bed_half", None))
     for body in bodies:
         if body.get("gorge"):
             g = gorges.get(str(body["gorge"]["deck"]))
@@ -214,7 +215,7 @@ def canyon_step(ctx):
                 if m.any():
                     bed[m] += share[m] * _floor(ctx, i, sx[m], sy[m])
                     depth[m] += share[m] * float(row.get("depth") or 0.0)
-                    half[m] += share[m] * float(row.get("bed_half") or 0.0)
+                    half[m] += share[m] * halves.get(str(i), 0.0)
         letter = _letter(px - sx, py - sy)
         rim = bed + depth
         walled = np.zeros(len(jj), bool)
