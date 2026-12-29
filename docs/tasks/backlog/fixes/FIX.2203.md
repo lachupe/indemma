@@ -11,11 +11,12 @@ verification: {"scenario": "Herb Quay shows its planks, wharf edge and bollards 
 topic_plan: "self"
 fast_check: "waterfront_smoke"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2203-quay-edge-1228"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2203-quay-edge-1228", "started": "2026-12-28T18:31:05Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "721cbb6ab9bb", "verdict": "land", "check": ["waterfront_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-146.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2203 — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened
@@ -50,3 +51,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 721cbb6ab9bb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 721cbb6ab9bb
+- verdict: land
+- check: waterfront_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-146.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
