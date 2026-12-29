@@ -316,6 +316,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0581 — Chosen avatars are kept on the project's server as a list every joined client fetches](0581-chosen-avatars-are-kept-on-the-server-as-a-list.md) · accepted · data, hud, protocol, settings
 - [0584 — Sharing is three choices, each off until ticked](0584-sharing-is-three-choices-each-off-until-ticked.md) · accepted · data, hud, settings
 - [0592 — The player picks per kind what is sent and what is examined](0592-the-player-picks-per-kind-what-is-sent-and-what-is-examined.md) · accepted · data, hud, settings
+- [0594 — The high view does not go out by itself](0594-the-high-view-does-not-go-out-by-itself.md) · accepted · camera, ui, settings
 - [0585 — In Moria a window or shaft to the outside gives daylight even in a room marked dark](0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md) · accepted · caves, rendering, art
 - [0589 — Moria is hewn and polished stone, square tiles only where a room names them](0589-moria-is-hewn-and-polished-stone-square-tiles-only-where-a-room-names.md) · accepted · caves, culture, dwarves, floors, art
 - [0590 — The Doors of Durin have no window above them](0590-the-doors-of-durin-have-no-window-above-them.md) · accepted · caves, art
@@ -347,7 +348,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **bridges**: 0332, 0506, 0557
 - **bugs**: 0019
 - **caches**: 0289, 0291
-- **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
+- **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381, 0594
 - **canyons**: 0168, 0451, 0499
 - **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590
 - **ceilings**: 0186, 0190
@@ -456,7 +457,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **secrets**: 0504
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
-- **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581, 0584, 0592
+- **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581, 0584, 0592, 0594
 - **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553, 0561, 0576
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
@@ -485,7 +486,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503, 0560, 0587
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513
