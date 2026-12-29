@@ -70,7 +70,7 @@ func run() -> void:
 			was["always_times"] = was["timestamps"]
 			was.erase("timestamps")
 		if key == "log_auto":
-			was = {"in_log": false, "hidden": (was as Dictionary)["hidden"]}
+			was = {"in_log": false, "in_transcript": false, "hidden": (was as Dictionary)["hidden"]}
 		if key == "palette" and was is Dictionary and UiTheme.FORMER_NAMES.has(StringName(str((was as Dictionary).get("preset", "")))):
 			was = (was as Dictionary).duplicate()
 			was["preset"] = str(UiTheme.FORMER_NAMES[StringName(str(was["preset"]))])
