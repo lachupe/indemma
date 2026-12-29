@@ -11,11 +11,12 @@ verification: {"scenario": "the acceptance points hold in a test that is red bef
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2320-first-room-1229"
 worktree: "mume3d-bf-2320"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2320", "branch": "fix/2320-first-room-1229", "started": "2026-12-29T21:59:21Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "7f6fee6dc7df", "verdict": "land", "check": ["connected_profile_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2320 — First real room after login stays Undiscovered until a typed look
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Live test 2026-12-29
 
 Found in laptop live test 2026-12-29 (board ba18de5198b0 + correction 03cfb95585d3), USER REPORT: "he did not automatically learn the very first room". Login 13:47:37, room 117080 learned only at 13:47:59 after a typed look. Also pre-login start room 1 shows "Undiscovered" via MapExplorer.update_room_details() (map_explorer.gd:601-616) while game_away is empty. Live testing code read (likely, not proven): DiscoveryController.note_live_visit() empties _room_info_pending before discovery_character_matches(); a position arriving before the start profile is replaced by the character profile (check_observed deferred) uses up MUME Room.Info and apply_profile() does not count the room again. Check: start on another profile, log in without look -> first room must be learned.
+
+## Independent review 2026-12-30 · 7f6fee6dc7df · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 7f6fee6dc7df
+- verdict: land
+- check: connected_profile_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-173.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
