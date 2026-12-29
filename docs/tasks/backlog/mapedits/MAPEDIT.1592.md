@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Both alley mouths line up with one narrow street, both adjoining doors remain reachable."}
+topic_plan: "self"
+fast_check: "Compare all shared intervals, collisions and exit widths in the changed block."
+deep_check: "Inspect both approaches, the council and library doors and exterior preservation."
 ---
 
 # MAPEDIT.1592 — Fornost city — straighten Narrow Alley between Market Square and Arnor Square and keep the shop and library entrances clear
