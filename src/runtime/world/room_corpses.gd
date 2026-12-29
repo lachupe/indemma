@@ -76,6 +76,7 @@ func fell(view: EntityView, mob: Dictionary) -> void:
 		here.append(corpse)
 		_awake.append(corpse)
 	_note(corpse, view, mob)
+	show_as_thing(view, corpse.title)
 
 func player_fell(view: EntityView, name: String) -> void:
 	var corpse := Corpse.new()

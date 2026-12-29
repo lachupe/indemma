@@ -63,6 +63,7 @@ func short_checks() -> void:
 	await flee_checks()
 	await death_checks()
 	await unarmed_checks()
+	await dead_figure_checks()
 	await bash_line_checks()
 
 func feed_checks() -> void:
@@ -1246,6 +1247,26 @@ func death_checks() -> void:
 		"after the relocation to the death hall the pose is Char.Vitals' again: %s" % actor.target())
 	vitals.receive("Char.Vitals", {"position": "standing"})
 	check(actor.target() == "idle", "and follows it from there")
+	await end_fight(room)
+
+func dead_figure_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var chars: RoomChars = room["chars"]
+	var occupants: RoomOccupants = room["occupants"]
+	var director: CombatDirector = room["director"]
+	var view: EntityView = occupants.views[10]
+	director.on_picked(-1, 10)
+	director.on_shown(-1, 10)
+	check(view.marks.target_ring.visible and view.marks.chosen_ring.visible, "the living target wears its rings")
+	room["feed"].receive("MMapper.Combat.Event", {"kind": "death", "actor": "a burly orc", "text": "A burly orc is dead! R.I.P."})
+	check(view.plate.title == "corpse of %s" % RoomChars.plate_title(chars.occupants[10]), "the dead are named a corpse: %s" % view.plate.title)
+	check(not view.marks.target_ring.visible and not view.marks.chosen_ring.visible, "and lose the rings at once")
+	director.on_figure_drawn(10)
+	director.on_shown(-1, 10)
+	chars.apply_update({"id": 10, "labels": ["a"]})
+	await process_frame
+	check(not view.marks.target_ring.visible and not view.marks.chosen_ring.visible, "which do not come back")
+	check(view.plate.title.begins_with("corpse of "), "nor does the living name: %s" % view.plate.title)
 	await end_fight(room)
 
 func unarmed_checks() -> void:

@@ -415,7 +415,7 @@ func unexamined(mob: Dictionary) -> bool:
 
 ## The mark on the nameplate of the figure `id`, as unexamined() has it.
 func mark_one(id: int) -> void:
-	if chars != null and views.has(id) and is_instance_valid(views[id]) and chars.occupants.has(id):
+	if chars != null and views.has(id) and not _dead.has(id) and is_instance_valid(views[id]) and chars.occupants.has(id):
 		(views[id] as EntityView).plate.set_marked(unexamined(chars.occupants[id]))
 
 ## Every figure's mark again: on a new room, and when the mob database learns a description.
