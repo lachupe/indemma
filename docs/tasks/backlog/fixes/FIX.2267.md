@@ -12,40 +12,31 @@ verification: {}
 # FIX.2267 — A black panel stands in front of a house whose wall is see-through
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "The see through is a general problem for some places. Not just the ones i mentioned in the ticketa" (the user, 2026-12-29); found while the see-through walls were measured over the whole map.
+Outcome: no black panel in front of a house whose near wall is see-through. The dark behind a doorway stays when you look into it.
+Depends on: none
+Constraints: client only, no bake
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 111185 from outside (yaw 90, pitch 0.6): no black panel in front of the house.
+- The same doorway seen from inside the room still shows its dark.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+face_opening_smoke (it checks the parameter only); pictures of room 111185 from outside and from inside prove the drawing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Commit: fix/black-opening-1229 @ c9f41e44148b211d055572bd0251f6202035b0ea (same content as ebae2c6915, with the ticket trailer)
+Validation: fresh review 2026-12-29 says land once the pictures are seen; pictures and landing gate are queued
+Next action: look at the pictures, then PLEASE LAND
+Blockers / unverified: the pictures; a turned-round opening (rise below 0) has no check of its own
 
-## Cause and fix
+## Cause
 
-On main since 32a69d4a28 (FIX.1985): the dark drawn behind an opening is also drawn from its back, so it shows as a black panel through a see-through wall, e.g. room 111185. Fix: fix/black-opening-1229 @ ebae2c6915, the dark is drawn only from the side that looks into the opening. No bake. Pictures and landing gate ordered; fresh review running.
+The dark drawn behind an opening (32a69d4a28, FIX.1985) is also drawn from its back, so it shows through a see-through wall. The fix draws it only from the side that looks into the opening.
+
+## Seen
+
+Room 111185, before and after (storage/topics/house-kit-1228/pictures-black-panel.jpg): the black panel is gone, the doorway shows faintly through the wall. face_opening_smoke passed. The inside picture there has a shut door, so the dark seen from inside is ordered with open doors at 111187 and 111188 (hk-black-inside). Gate hk-black-gate2 waits.
