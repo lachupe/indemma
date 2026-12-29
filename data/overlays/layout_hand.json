@@ -5491,7 +5491,7 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:14306091": {
-			"local": {"at": [230.0, -186.0, 2.0], "evidence": "MAPEDIT.830 (the user, 2026-11-15, at Muddy Cellar 93650: \"place this room in the same instance as 93648 and next to it (north of it)\"): the Muddy Cellar north of In a Long, Dark Corridor 93648 (230,-187, storey 2), in the dungeons' instance, so the way north from the corridor meets it; it stood at its MMapper cell, nine rows away. Undo: drop this line (the user, 2026-11-14/15 (mapedit requests 830 at the Tharbad dungeons; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-tharbad-dungeon)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -177.0, 0.0]},
+			"local": {"at": [230.0, -186.0, 2.0], "evidence": "MAPEDIT.830 (the user, 2026-11-15, at Muddy Cellar 93650: \"place this room in the same instance as 93648 and next to it (north of it)\"): the Muddy Cellar north of In a Long, Dark Corridor 93648 (230,-187, storey 2), in the dungeons' instance, so the way north from the corridor meets it; it stood at its MMapper cell, nine rows away. Undo: drop this line (the user, 2026-11-14/15 (mapedit requests 830 at the Tharbad dungeons; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-tharbad-dungeon)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [230.0, -177.0, -1.0]},
 			"wall_kit": "old_stone_blind"
 		},
 		"mume:14316982": {
