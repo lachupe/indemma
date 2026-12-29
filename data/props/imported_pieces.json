@@ -18575,6 +18575,33 @@
 			"kit": "weapons",
 			"item": 1,
 			"what": "a steel double-bladed axe with runes on both blades, the weapon model, standing head up"
+		},
+		"hobbiton_small": {
+			"path": "res://assets/house_parts/small_towns/hobbiton.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/hobbiton_LOD1.glb",
+				"res://assets/house_parts/small_towns/hobbiton_LOD2.glb"
+			],
+			"width": 14.6641,
+			"depth": 14.8421,
+			"height": 3.8688,
+			"whole": {
+				"width": 14.6641,
+				"height": 3.8688,
+				"depth": 14.8421
+			},
+			"centre": false,
+			"kit": "small-towns-hobbiton-1228",
+			"item": 1,
+			"what": "Hobbiton Hill miniature from its real lanes: the road winding up one green hill, small round doors and windows set into its turf banks, hedged vineyards and vegetable beds, the forge, the old grange, an animal pen, hedges and trees, its ground running out into the grass",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
 		}
 	}
 }
