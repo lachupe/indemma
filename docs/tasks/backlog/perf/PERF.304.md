@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"scenario": "A capture run at full textures on a 16 GB card peaks near 11.5 GB of RAM again, and streaming still runs on small and shared cards"}
 topic_plan: "self"
 fast_check: "texture_stream_smoke"
 deep_check: "the same capture on main and on the branch, peak_mb compared"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "perf/304-whole-textures-1229"
+worktree: "mume3d-h304"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h304", "branch": "perf/304-whole-textures-1229", "started": "2026-12-29T01:46:57Z"}
 ---
 
 # PERF.304 — A running game holds 3.5 GB more memory since midday of 28 December
