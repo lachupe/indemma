@@ -53,3 +53,7 @@ indemma-reviewer f4ff6a37 LAND at bf2568aaf07f60888f412ec7f9509194d98fbf67; gate
 ## Validation
 
 tests/wave4_dialogs_smoke.gd verifies Warlords and Explorers buttons exist in GlobalReaderWindow.viewed_row and emit 'view warlords' and 'view explorers'.
+
+## Acceptance
+
+- Warlords button appears in News -> Viewed & Maps and sends 'view warlords'. - Explorers button appears in News -> Viewed & Maps and sends 'view explorers'.
