@@ -446,17 +446,33 @@ func _check_guardians(label: String, built: _Place.Built) -> void:
 	var bad := PackedStringArray()
 	for entry: Variant in TypedRead.arr(built.data, "guardians"):
 		var guardian := TypedRead.dict_of(entry)
+		var parts := TypedRead.arr(guardian, "lost").duplicate()
 		for piece: Variant in TypedRead.arr(guardian, "pieces"):
-			var planes := _Place._planes(TypedRead.arr(TypedRead.dict_of(piece), "keep"))
+			parts.append_array(TypedRead.arr(TypedRead.dict_of(piece), "parts"))
+		var shares: Array[Array] = []
+		for part: Variant in parts:
+			var planes := _Place.Figure.planes_of(TypedRead.arr_of(part))
+			shares.append(planes)
 			var held := built.figure.part(planes)
 			if held.points.is_empty() or not planes.is_empty() and not held.fresh.has(1):
-				bad.append("no broken face: %s" % piece)
+				bad.append("no broken face: %s" % part)
 			for plane: Plane in planes:
 				for point: Vector3 in held.points:
 					if plane.distance_to(point) > CUT_LIMIT:
-						bad.append("stone past its break at %v: %s" % [point, piece])
+						bad.append("stone past its break at %v: %s" % [point, part])
 						break
-	_none(bad, label + ": every guardian's piece ends at its break and shows raw stone there")
+		for point: Vector3 in built.figure.whole.points:
+			var inside := 0
+			var near := false
+			for share: Array in shares:
+				var most := -INF
+				for plane: Plane in share:
+					most = maxf(most, plane.distance_to(point))
+				near = near or absf(most) < CUT_LIMIT
+				inside += 1 if most <= 0.0 else 0
+			if inside != 1 and not near:
+				bad.append("stone at %v belongs to %d pieces" % [point, inside])
+	_none(bad, label + ": every guardian's pieces and lost stone make up the whole figure once and show raw stone at the break")
 
 
 func _crosses(hull: PackedVector2Array, from: Vector3, to: Vector3) -> bool:
