@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Seen on main 53af619a02, 2026-12-28 pictures x741a (5424 east, found), x741b (5424 from above), x742a and x742b (5426 east), run <storage>/rented/results/main-1228-213437-4040279/pics. MAPEDIT.741 (the user: "eastern stair is a secret and needs a doorleaf"): with the secret found, a pale arch top shows behind rock pieces, a boulder sits over the lintel into the ceiling; the fix b9995f74a5 is in these pictures. MAPEDIT.742 ("same thing with the stair E U"): the small stair up east from 5426 to 5425 ends at unbroken rock, no opening. Both tickets were closed as landed before these pictures. Wanted: 5424 east shows a clear stone door once found and a plain wall before; 5426 east opens where the stair climbs. MAPEDIT.1578 (the floor above the stair) waits for this.
+
+## Note 2026-12-29
+
+741: way_piece() in bake/side_pieces/side_kits.py lifted the gate of a doored stair to the upper floor and closed_round() walled up the space beneath it, while the flight begins at the lower floor. The gate now stands on the lower floor (branch fix/2240-stairs-1229, test in tests/test_side_kits.py). Two doored stair sides on the map: 5400|5424 and 109557|109560. Not baked or pictured yet. 742 (5426 east, a stair without a door) is still open: the kit wall leaves its gap, the client never cuts the lower room's own step face for a doorless stair (map_room_view.gd, room_faces.gd).
