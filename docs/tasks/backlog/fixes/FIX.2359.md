@@ -6,23 +6,23 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "connected_profile_smoke over a change of character in every packet order"}
+topic_plan: "self"
+fast_check: "connected_profile_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2359 — A change of character can count the first room for the character that left, or not at all
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by independent review 173 of FIX.2320 (30 Dec), by reading; nobody has seen it in play.
+Cause: CharVitals.clear() keeps the old `character` when a character leaves. If the next one's Room.Info and position come before Char.Name, note_visit() still takes it for the old one.
+Outcome: the first room is counted for the character who stands in it, in every order of the packets.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A leaves, B's Room.Info and position come before Char.Name: the room is not counted for A's profile.
+- The same order with B's profile already chosen on the account screen: B's first room is learned without a typed look.
 
 ## Validation
 
