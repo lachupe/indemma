@@ -154,7 +154,7 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 		var kind: String = str(plan["kind"])
 		match ROCK if ROCKY.has(kind) else kind:
 			ROCK:
-				height = rock_height(plan, own.x, own.z)
+				height = rock_drawn(view, plan, own)
 			HEWN, VAULT:
 				height = dome_height(plan, own.x, own.z) if bool(plan.get("domed", false)) else course_height(plan, own.z)
 	var top := height * TypedRead.num(plan, "scale")
@@ -383,24 +383,31 @@ static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	return along.y - along.x >= (rect.size.y if side % 2 == 0 else rect.size.x) - 0.01
 
 static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale: float = 1.0) -> ArrayMesh:
-	if relief.size() < ReliefMaths.LIFT_AT + 9 or mesh == null:
+	if mesh == null or not rises(relief):
 		return mesh
-	var rises: bool = false
-	for k: int in range(9):
-		rises = rises or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.005
-	if not rises:
-		return mesh
-	var basis := Basis(Vector3.UP, float(turn) * PI / 2.0)
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = finer(GpuReadback.arrays(mesh, surface), LIFT_SPAN)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in range(points.size()):
-			var at: Vector3 = basis * points[i]
-			points[i].y += GroundHeight.room_lift_at(relief, Vector2(at.x, at.z)) / scale
-		arrays[Mesh.ARRAY_VERTEX] = points
+		var arrays: Array = lifted_arrays(GpuReadback.arrays(mesh, surface), relief, turn, scale)
 		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
+
+static func rises(relief: PackedFloat32Array) -> bool:
+	if relief.size() < ReliefMaths.LIFT_AT + 9:
+		return false
+	for k: int in range(9):
+		if absf(relief[ReliefMaths.LIFT_AT + k]) > 0.005:
+			return true
+	return false
+
+static func lifted_arrays(flat: Array, relief: PackedFloat32Array, turn: int, scale: float) -> Array:
+	var basis := Basis(Vector3.UP, float(turn) * PI / 2.0)
+	var arrays: Array = finer(flat, LIFT_SPAN)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in range(points.size()):
+		var at: Vector3 = basis * points[i]
+		points[i].y += GroundHeight.room_lift_at(relief, Vector2(at.x, at.z)) / scale
+	arrays[Mesh.ARRAY_VERTEX] = points
+	return arrays
 
 const LIFT_SPAN: float = 4.0
 
@@ -1448,7 +1455,7 @@ static func swatch(family: String, kit: String = "") -> Vector2:
 static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, toward: Vector3,
 		colour: Color, uv: Vector2) -> void:
 	var normal: Vector3 = (b - a).cross(c - a)
-	if normal.dot(toward) > 0.0:
+	if turned_away(a, b, c, toward):
 		var swap: Vector3 = b
 		b = c
 		c = swap
@@ -1459,6 +1466,9 @@ static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, t
 	surface.add_vertex(a)
 	surface.add_vertex(b)
 	surface.add_vertex(c)
+
+static func turned_away(a: Vector3, b: Vector3, c: Vector3, toward: Vector3) -> bool:
+	return (b - a).cross(c - a).dot(toward) > 0.0
 
 static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 		toward: Vector3, colour: Color, uv: Vector2) -> void:
@@ -1980,45 +1990,113 @@ static func grid_lines(steps: int, from: float, to: float, cut: bool) -> PackedF
 		lines.sort()
 	return lines
 
+static func rock_lines(plan: Dictionary) -> Array[PackedFloat32Array]:
+	var hole: Rect2 = plan["hole"]
+	var steps := 16 if TypedRead.flag(plan, "crags") else 10
+	return [grid_lines(steps, hole.position.x, hole.end.x, hole.has_area()),
+		grid_lines(steps, hole.position.y, hole.end.y, hole.has_area())]
+
+static func rock_corner(plan: Dictionary, xs: PackedFloat32Array, zs: PackedFloat32Array, i: int, j: int) -> Vector3:
+	var hole: Rect2 = plan["hole"]
+	var x: float = xs[i]
+	var z: float = zs[j]
+	var on_cut: bool = hole.has_area() and (is_equal_approx(x, hole.position.x) or is_equal_approx(x, hole.end.x)
+		or is_equal_approx(z, hole.position.y) or is_equal_approx(z, hole.end.y))
+	if i > 0 and i < xs.size() - 1 and j > 0 and j < zs.size() - 1 and not on_cut:
+		var seed: int = int(plan["variant"]) * 7919 + 17
+		x += lattice(seed + 2, i, j) * minf(xs[i] - xs[i - 1], xs[i + 1] - xs[i]) * 0.3
+		z += lattice(seed + 3, i, j) * minf(zs[j] - zs[j - 1], zs[j + 1] - zs[j]) * 0.3
+	return Vector3(x, rock_height(plan, x, z), z)
+
+static func rock_holed(hole: Rect2, xs: PackedFloat32Array, zs: PackedFloat32Array, i: int, j: int) -> bool:
+	return hole.has_area() and hole.has_point(Vector2((xs[i] + xs[i + 1]) / 2.0, (zs[j] + zs[j + 1]) / 2.0))
+
+static func rock_cell(a: Vector3, b: Vector3, c: Vector3, d: Vector3, odd: bool) -> PackedVector3Array:
+	var faces := PackedVector3Array([a, b, d, b, c, d] if odd else [a, b, c, a, c, d])
+	for t: int in [0, 3]:
+		if turned_away(faces[t], faces[t + 1], faces[t + 2], Vector3.DOWN):
+			var swap: Vector3 = faces[t + 1]
+			faces[t + 1] = faces[t + 2]
+			faces[t + 2] = swap
+	return faces
+
+static func rock_drawn(view: MapRoomView, plan: Dictionary, point: Vector3) -> float:
+	var half: float = Grid.SIZE / 2.0
+	var at := Vector2(clampf(point.x, -half, half), clampf(point.z, -half, half))
+	var lines: Array[PackedFloat32Array] = rock_lines(plan)
+	var xs: PackedFloat32Array = lines[0]
+	var zs: PackedFloat32Array = lines[1]
+	var column: int = clampi(xs.bsearch(at.x, false) - 1, 0, xs.size() - 2)
+	var row: int = clampi(zs.bsearch(at.y, false) - 1, 0, zs.size() - 2)
+	var made: Dictionary[Vector2i, Vector3] = {}
+	for di: int in [0, -1, 1]:
+		for dj: int in [0, -1, 1]:
+			var i: int = column + di
+			var j: int = row + dj
+			if i < 0 or j < 0 or i > xs.size() - 2 or j > zs.size() - 2 or rock_holed(plan["hole"], xs, zs, i, j):
+				continue
+			for key: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
+				if not made.has(key):
+					made[key] = rock_corner(plan, xs, zs, key.x, key.y)
+			var faces: PackedVector3Array = rock_cell(made[Vector2i(i, j)], made[Vector2i(i + 1, j)],
+				made[Vector2i(i + 1, j + 1)], made[Vector2i(i, j + 1)], (i + j) % 2 == 1)
+			for t: int in [0, 3]:
+				var height: float = height_in(faces.slice(t, t + 3), PackedInt32Array([0, 1, 2]), at)
+				if not is_nan(height):
+					return lifted_height(view.ground_facts.relief, plan, faces.slice(t, t + 3), at, height)
+	return rock_height(plan, at.x, at.y)
+
+static func lifted_height(relief: PackedFloat32Array, plan: Dictionary, face: PackedVector3Array, at: Vector2, flat: float) -> float:
+	if not rises(relief):
+		return flat
+	var turn: int = TypedRead.int_of(plan, "turn")
+	var scale: float = TypedRead.num(plan, "scale")
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = face
+	var pieces: Array = lifted_arrays(arrays, relief, turn, scale)
+	var height: float = height_in(pieces[Mesh.ARRAY_VERTEX], pieces[Mesh.ARRAY_INDEX], at)
+	if is_nan(height):
+		return flat
+	var world: Vector3 = Basis(Vector3.UP, float(turn) * PI / 2.0) * Vector3(at.x, 0.0, at.y)
+	return height - GroundHeight.room_lift_at(relief, Vector2(world.x, world.z)) / scale
+
+static func height_in(points: PackedVector3Array, order: PackedInt32Array, at: Vector2) -> float:
+	for t: int in range(0, order.size() - 2, 3):
+		var a: Vector3 = points[order[t]]
+		var b: Vector3 = points[order[t + 1]]
+		var c: Vector3 = points[order[t + 2]]
+		var share: Vector3 = Geometry3D.get_triangle_barycentric_coords(Vector3(at.x, 0.0, at.y),
+			Vector3(a.x, 0.0, a.z), Vector3(b.x, 0.0, b.z), Vector3(c.x, 0.0, c.z))
+		if minf(share.x, minf(share.y, share.z)) >= -0.0001:
+			return a.y * share.x + b.y * share.y + c.y * share.z
+	return NAN
+
 static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	var hole: Rect2 = plan["hole"]
 	var cut: bool = hole.has_area()
-	var steps := 16 if TypedRead.flag(plan, "crags") else 10
-	var xs: PackedFloat32Array = grid_lines(steps, hole.position.x, hole.end.x, cut)
-	var zs: PackedFloat32Array = grid_lines(steps, hole.position.y, hole.end.y, cut)
+	var lines: Array[PackedFloat32Array] = rock_lines(plan)
+	var xs: PackedFloat32Array = lines[0]
+	var zs: PackedFloat32Array = lines[1]
 	var seed: int = int(plan["variant"]) * 7919 + 17
 	var corners: Array[Array] = []
 	var highest: float = -INF
 	for i: int in range(xs.size()):
 		var row: Array[Vector3] = []
 		for j: int in range(zs.size()):
-			var x: float = xs[i]
-			var z: float = zs[j]
-			var on_cut: bool = cut and (is_equal_approx(x, hole.position.x) or is_equal_approx(x, hole.end.x)
-				or is_equal_approx(z, hole.position.y) or is_equal_approx(z, hole.end.y))
-			if i > 0 and i < xs.size() - 1 and j > 0 and j < zs.size() - 1 and not on_cut:
-				x += lattice(seed + 2, i, j) * minf(xs[i] - xs[i - 1], xs[i + 1] - xs[i]) * 0.3
-				z += lattice(seed + 3, i, j) * minf(zs[j] - zs[j - 1], zs[j + 1] - zs[j]) * 0.3
-			var point := Vector3(x, rock_height(plan, x, z), z)
+			var point: Vector3 = rock_corner(plan, xs, zs, i, j)
 			highest = maxf(highest, point.y)
 			row.append(point)
 		corners.append(row)
 	for i: int in range(xs.size() - 1):
 		for j: int in range(zs.size() - 1):
-			var a: Vector3 = corners[i][j]
-			var b: Vector3 = corners[i + 1][j]
-			var c: Vector3 = corners[i + 1][j + 1]
-			var d: Vector3 = corners[i][j + 1]
-			if cut and hole.has_point(Vector2((xs[i] + xs[i + 1]) / 2.0, (zs[j] + zs[j + 1]) / 2.0)):
+			if rock_holed(hole, xs, zs, i, j):
 				continue
+			var faces: PackedVector3Array = rock_cell(corners[i][j], corners[i + 1][j], corners[i + 1][j + 1], corners[i][j + 1], (i + j) % 2 == 1)
 			var shade: float = 0.86 + 0.14 * (lattice(seed + 4, i, j) * 0.5 + 0.5)
 			var other: float = 0.86 + 0.14 * (lattice(seed + 5, i, j) * 0.5 + 0.5)
-			if (i + j) % 2 == 0:
-				triangle(surface, a, b, c, Vector3.DOWN, Color(shade, shade, shade), uv)
-				triangle(surface, a, c, d, Vector3.DOWN, Color(other, other, other), uv)
-			else:
-				triangle(surface, a, b, d, Vector3.DOWN, Color(shade, shade, shade), uv)
-				triangle(surface, b, c, d, Vector3.DOWN, Color(other, other, other), uv)
+			triangle(surface, faces[0], faces[1], faces[2], Vector3.DOWN, Color(shade, shade, shade), uv)
+			triangle(surface, faces[3], faces[4], faces[5], Vector3.DOWN, Color(other, other, other), uv)
 	var cap: float = float(plan.get("cap", INF))
 	var face_top: float = maxf(highest, minf(highest + FACE_OVER, cap))
 	for side: int in range(4):
@@ -2059,10 +2137,10 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 		for side: int in range(4):
 			var foot: Array[Vector3] = []
 			var fixed: float = [hole.position.x, hole.position.y, hole.end.x, hole.end.y][side]
-			var lines: PackedFloat32Array = zs if side % 2 == 0 else xs
+			var across: PackedFloat32Array = zs if side % 2 == 0 else xs
 			var lo: float = hole.position.y if side % 2 == 0 else hole.position.x
 			var hi: float = hole.end.y if side % 2 == 0 else hole.end.x
-			for at: float in lines:
+			for at: float in across:
 				if at < lo - 0.001 or at > hi + 0.001:
 					continue
 				var p: Vector3 = Vector3(fixed, 0.0, at) if side % 2 == 0 else Vector3(at, 0.0, fixed)
