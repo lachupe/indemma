@@ -34,7 +34,7 @@ class NoDungeonWhereAKitIsStated(unittest.TestCase):
     def test_a_face_without_a_piece_of_its_own_stands_in_by_what_it_is(self):
         """r8a (finding 8): the stand-in of a face's slot is read from the face's `pack` (KitFace.face_pack(), written by the edge bake), else its
         kit's base, else the bake stops."""
-        rock, hewn = self.stand_in("cave"), self.stand_in("")
+        rock, hewn = self.stand_in("cave"), self.stand_in("hewn")
         self.assertNotEqual(rock, hewn)
         self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["natural"], "kit": "", "family": "worked"}, "k", "a"), rock)
         self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["worked"], "kit": "", "family": "worked"}, "k", "a"), hewn)

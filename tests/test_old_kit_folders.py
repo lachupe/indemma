@@ -52,7 +52,7 @@ class OldKitFolders(unittest.TestCase):
 
     def test_every_fallback_piece_stands_outside_the_old_folders(self):
         for people in ("", "orcish", "dwarven"):
-            for words in ("", "a cave"):
+            for words in ("", "a cave", "hewn"):
                 files = wall_kits.row(wall_kits.natural_face(people, words))["files"]
                 for piece, file in files.items():
                     self.assertIsNone(OLD.match(wall_kits.kit_file(file)), (people, words, piece))

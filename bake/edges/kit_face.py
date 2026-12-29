@@ -646,7 +646,7 @@ def way_piece(record, family, piece):
                 return {"file": "look/%s/%s" % (face["look"], piece), "kit": "", "own": False, "piece": piece}
     if family != "natural" and not any(face_pack(face) for face in faces):
         return no_piece(piece)
-    return {"file": wall_kits.natural_way(piece, "cave" if family == "natural" else ""), "kit": "", "own": False, "piece": piece}
+    return {"file": wall_kits.natural_way(piece, "cave" if family == "natural" else "hewn"), "kit": "", "own": False, "piece": piece}
 
 
 CLIENT_ARCHES = ("ruin", "timber", "growth")

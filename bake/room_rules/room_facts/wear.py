@@ -311,6 +311,9 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     said["fitted"] = fitted_hall(w, rid)
     new, wall, desolated = wall_kits.renewed(family, kit, wall_look, materials, people, said)
     if not (any(look.hand_kit(w.overlay.data["rooms"].get(room)) for room in (rid, source)) or kit in (mine.get("wall_kits_by_side") or {}).values()):
+        if family == "worked" and not said["fitted"]:
+            own_words = str(w.catalogue.name(rid)), str(w.catalogue.field(rid, "description", ""))
+            new = wall_kits.dwarven_room_rock(new, *own_words) or new
         new = wall_kits.state_form(new, state)
     return new, wall, desolated
 

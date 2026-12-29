@@ -266,7 +266,24 @@ def ruling(rules, kit, look, materials, people, said):
 def natural_face(people, words):
     held = part("retired")["natural_face"]
     kits_of = held["people"].get(people) or held
-    return str(kits_of["rough" if re.search(held["rough_words"], words, re.IGNORECASE) else "worked"])
+    worked_words = held.get("worked_words")
+    worked = not re.search(held["rough_words"], words, re.IGNORECASE) and (
+        worked_words is None or kits_of.get("unsaid") == "worked" or bool(re.search(worked_words, words, re.IGNORECASE)))
+    return str(kits_of["worked" if worked else "rough"])
+
+
+def dwarven_room_rock(kit, name, description):
+    reads.touch(part_token("dwarven_default"))
+    if kit not in table().get("dwarven_default", {}).values():
+        return ""
+    held = part("retired")
+    words = "%s | %s" % (name, description)
+    if (re.search(held.get("dwarven_room_rough_words", r"(?!)"), words, re.IGNORECASE)
+            or re.search(held["natural_face"]["rough_words"], name, re.IGNORECASE)):
+        return natural_face("dwarven", "cave")
+    if re.search(held.get("dwarven_room_hewn_words", r"(?!)"), words, re.IGNORECASE):
+        return natural_face("dwarven", "")
+    return ""
 
 
 def built(kit):
@@ -304,7 +321,7 @@ def course_kits():
 
 def stand_in_walls():
     found = {}
-    for family, words in (("worked", ""), ("natural", "cave")) if table().get("retired", {}).get("natural_face") else ():
+    for family, words in (("worked", "hewn"), ("natural", "cave")) if table().get("retired", {}).get("natural_face") else ():
         files = row(natural_face("", words))["files"]
         found.update({kit_file(files[piece]): family for piece in ("wall", "wall_half", "wall_detail") if piece in files})
     return found

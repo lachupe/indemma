@@ -942,7 +942,7 @@ def own_kit(face, key, side):
     natural = face.get("family") == "natural" or rock and row.get("stone") != "hewn"
     if not (natural or face.get("pack") or face.get("kit")):
         raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
-    return wall_kits.natural_face("", "cave" if natural else "")
+    return wall_kits.natural_face("", "cave" if natural else "hewn")
 
 
 def own_module(module, face, key, side):
