@@ -203,6 +203,8 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 `tools/house_lab/pillar_parts.py` models the pillar of the Dunedain's stone, which `old_stone_parts` and `fornost_wall_parts` each write in their own finish: `pillar-foot` (0.6 high, a square plinth under rounded mouldings), `pillar-shaft` (3.0 high, three fluted drums, stretched to the ceiling), `pillar-head` (0.6, a bell with eight carved tongues under a square abacus), 1.13 across at foot and head, and a `-worn` form of each with broken corners and bitten drums. The `old_stone` and `fornost_*` kits, Tharbad's street walls and the `finish_*` kits of stone and metal name it.
 
+`python3 -m tools.house_lab.leaf_parts --out assets/house_parts` models the shared door leaves and timber gates, hung by the kits in `wall_kits.json`: `mannish/door-leaf` (planks, two iron straps and a ring), `mannish/gate-leaf-iron` (an arched barred gate), `timber/gate-leaf`, `old_stone/door-leaf` (the pair of the old-stone kits), `orc_camp/door-leaf-narrow` (the orcs' plain leaf), and the two look gates `timber/gate` and `timber/gate-rough`. `tools/doorway_openings.py` reads each leaf's shape and each gate's opening from the mesh.
+
 ## The inside walls of Fornost
 
 `python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000. The corner pier is 1.1 across.

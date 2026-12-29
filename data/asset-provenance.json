@@ -33501,6 +33501,8 @@
 				"ruin-wall, ruin-wall-broken, ruin-wall-window, ruin-wall-half, ruin-gate and ruin-corner are the project's own work (tools/house_lab/edhil_ruins.py) and wear the finish rivendell_stone of data/house_kit/materials.json. Remake: python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell"
 			]
 		},
+		{"id": "house-leaves-mannish", "name": "Mannish plank door leaf and iron gate leaf", "author": "project geometry, tools/house_lab/leaf_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/mannish", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["door-leaf and gate-leaf-iron are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"]},
+		{"id": "house-leaves-timber", "name": "Timber gates and their leaf", "author": "project geometry, tools/house_lab/leaf_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/timber", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["gate, gate-rough and gate-leaf are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"]},
 		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/havens_harbour", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
 		{
 			"id": "havens-beacons-1226",
@@ -33793,7 +33795,7 @@
 			"imported_formats": ["glb"],
 			"added": "2026-12-24",
 			"notes": [
-				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_*). Remake: python3 -m tools.house_lab.orc_camp_parts --out assets/house_parts/orc_camp"
+				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_*). Remake: python3 -m tools.house_lab.orc_camp_parts --out assets/house_parts/orc_camp; door-leaf-narrow is the project's own work (tools/house_lab/leaf_parts.py), remade by python3 -m tools.house_lab.leaf_parts --out assets/house_parts"
 			]
 		},
 		{
@@ -34014,7 +34016,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone (the pillar-* parts are modelled in tools/house_lab/pillar_parts.py)"
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone (the pillar-* parts are modelled in tools/house_lab/pillar_parts.py); door-leaf is the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"
 			]
 		},
 		{

@@ -97,6 +97,24 @@
    "shape": "square",
    "width": 2.06
   },
+  "house_parts/mannish/door-leaf": {
+   "depth": 0.25,
+   "height": 3.36,
+   "shape": "arch",
+   "width": 2.62
+  },
+  "house_parts/mannish/gate-leaf-iron": {
+   "depth": 0.12,
+   "height": 2.8,
+   "shape": "arch",
+   "width": 1.32
+  },
+  "house_parts/old_stone/door-leaf": {
+   "depth": 0.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
   "house_parts/orc_camp/camp-gate-leaf": {
    "depth": 0.72,
    "height": 5.2,
@@ -108,6 +126,12 @@
    "height": 3.4,
    "shape": "square",
    "width": 2.75
+  },
+  "house_parts/orc_camp/door-leaf-narrow": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
   },
   "house_parts/rivendell/door-leaf": {
    "depth": 0.12,
@@ -132,6 +156,12 @@
    "height": 3.34,
    "shape": "square",
    "width": 2.09
+  },
+  "house_parts/timber/gate-leaf": {
+   "depth": 0.2,
+   "height": 3.46,
+   "shape": "square",
+   "width": 1.43
   },
   "house_parts/town_finish/black-rock-leaf": {
    "depth": 0.12,
@@ -422,6 +452,18 @@
    "height": 3.0,
    "shape": "square",
    "width": 2.0
+  },
+  "house_parts/timber/gate": {
+   "depth": 1.3,
+   "height": 3.5,
+   "shape": "square",
+   "width": 2.95
+  },
+  "house_parts/timber/gate-rough": {
+   "depth": 0.61,
+   "height": 3.15,
+   "shape": "square",
+   "width": 2.1
   },
   "house_parts/town_finish/black-rock-gate": {
    "depth": 1.12,

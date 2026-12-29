@@ -25,8 +25,8 @@ TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # one leaf of a pair where `pair`), a board built to the opening (square, any size), or a leaf with no outline to fit (growth, rock, cloth,
 # furniture, an inlay: they stand in or before the opening whatever its shape: no form). "kit" draws its seat's model where the row names one.
 PLAIN_LEAF = "dungeonkit/gate-door"          # CaveKit.door_leaf(), drawn single (WayLid.hang_kit_leaf())
-KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("wallkits/timber/gate-leaf", True),
-               "iron_gate": ("wallkits/mannish/gate-leaf-iron", True), "portcullis": ("wallkits/mannish/gate-leaf-iron", True)}
+KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("house_parts/timber/gate-leaf", True),
+               "iron_gate": ("house_parts/mannish/gate-leaf-iron", True), "portcullis": ("house_parts/mannish/gate-leaf-iron", True)}
 BOARDS = ("plank", "pair", "slab", "field_gate", "palisade_gate")
 _leaves = {}
 
@@ -88,7 +88,7 @@ def aspect(model, width, height, pair, may_pair=True):
 # gets an arched leaf, never a board) and the shape waits on the model request named here (a row of docs/model-requests.md; FIX.922 waits on it).
 # report() shows them as WAITS_MODEL, never silently; misfits() does not count them. An entry goes when its model lands and the chooser
 # (WayOpening.fitted_leaf()) takes it.
-WAITS_MODEL = {PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+WAITS_MODEL = {PLAIN_LEAF: "module:door-leaf-arched-narrow", "house_parts/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
 WAITS = "waits-model"
 
 

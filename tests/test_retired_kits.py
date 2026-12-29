@@ -89,6 +89,11 @@ class RetiredKits(unittest.TestCase):
                     found.setdefault(own, set()).add(name)
         self.assertEqual(BORROWED_WHILE_UNMODELLED, found)
 
+    def test_no_shared_leaf_or_look_gate_borrows_an_old_part(self):
+        table = wall_kits.table()
+        self.assertEqual(set(), borrowed([table["leaves"], table["plain_leaves"]]))
+        self.assertEqual([], [own for own in table["look_gates"]["models"] if own.startswith(OLD_FOLDERS)])
+
     def test_no_hand_row_names_an_old_kit(self):
         rooms = json.loads((ROOT / "data" / "overlays" / "layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         wanted = old_kits() - DWARVEN_WAITING - CAVE_ROCK

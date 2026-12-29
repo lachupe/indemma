@@ -64,8 +64,8 @@ class Form(unittest.TestCase):
         leaves = door_fit.leaf_models()
         self.assertEqual(leaves[door_fit.PLAIN_LEAF]["shape"], "arch")
         self.assertEqual((leaves[door_fit.PLAIN_LEAF]["width"], leaves[door_fit.PLAIN_LEAF]["height"]), (3.0, 3.6), "CaveKit.LEAF_WIDTH x LEAF_HEIGHT")
-        self.assertEqual(leaves["wallkits/timber/gate-leaf"]["shape"], "square")
-        self.assertEqual(leaves["wallkits/mannish/gate-leaf-iron"]["shape"], "arch")
+        self.assertEqual(leaves["house_parts/timber/gate-leaf"]["shape"], "square")
+        self.assertEqual(leaves["house_parts/mannish/gate-leaf-iron"]["shape"], "arch")
 
     def test_a_square_leaf_in_an_arch_does_not_fit(self):
         for kind in ("plank", "pair", "slab", "field_gate", "palisade_gate", "timber_gate"):
@@ -496,7 +496,7 @@ class WaitsOnlyShrink(unittest.TestCase):
     stands, may only shrink. No entry may be added; an entry goes when its model is installed and WayOpening.fitted_leaf() takes it. Each
     entry's request stays a row of docs/model-requests.md that names its count and examples."""
 
-    ALLOWED = {door_fit.PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+    ALLOWED = {door_fit.PLAIN_LEAF: "module:door-leaf-arched-narrow", "house_parts/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
 
     def test_no_entry_is_added(self):
         for leaf, request in door_fit.WAITS_MODEL.items():
