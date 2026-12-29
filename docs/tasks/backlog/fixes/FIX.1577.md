@@ -72,3 +72,7 @@ Blockers / unverified: whether any of these sides is really blocked
 ## Note 2026-12-24
 
 2026-12-24 19:08: the six pictures of 12826 west and 38154 south were taken back unrun (the user: only pictures nobody can work without). The ticket waits for them: tools line in storage/topics/bugfixing-1223/shots-1577.sh; nothing in the way = close.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 12833 via FIX.1663; 12826, 38154 undecided. A fault seen again becomes a new ticket.
