@@ -139,47 +139,6 @@ static func bay_plot(lane: Vector4, units: Vector2, side: int, end: float) -> Re
 	centre[along] = end * (1.0 + run * 0.5) / units[along]
 	return Rect2(centre - size * 0.5, size)
 
-static func bay_finish(mesh: Mesh) -> Material:
-	if ModelMeshes.is_stand_in(mesh) or mesh.get_surface_count() != 1:
-		return null
-	var original := mesh.surface_get_material(0) as BaseMaterial3D
-	if original == null:
-		return null
-	var honed := original.duplicate() as BaseMaterial3D
-	honed.normal_scale *= 0.18
-	return honed
-
-static func bay_rib(tool: SurfaceTool, start: Vector2, control: Vector2, finish: Vector2, width: float) -> void:
-	var previous := PackedVector3Array()
-	for step: int in range(13):
-		var t := step / 12.0
-		var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
-		var tangent := (control - start).lerp(finish - control, t).normalized()
-		var half := width * (0.18 + 0.82 * sin(PI * t))
-		var across := Vector3(tangent.y, -tangent.x, 0.0) * half
-		var at := Vector3(point.x, point.y, 0.003)
-		var section := PackedVector3Array([at - across, at + Vector3.FORWARD * (half * 0.65 + 0.004), at + across])
-		if step > 0:
-			for i: int in range(2):
-				var normal := (section[i] - previous[i]).cross(previous[i + 1] - previous[i]).normalized()
-				HouseKitCrown.emit_quad(tool, previous[i], section[i], section[i + 1], previous[i + 1], normal)
-		previous = section
-
-static func bay_tracery() -> Mesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for hand: float in [-1.0, 1.0]:
-		var root := Vector2(hand * 1.5, 0.47)
-		var tip := Vector2(hand * 1.5, 3.48)
-		for bow: float in [0.83, 2.17]:
-			bay_rib(tool, root, Vector2(hand * bow, 1.85), tip, 0.039)
-		bay_rib(tool, root, Vector2(hand * 1.91, 1.68), Vector2(hand * 1.18, 2.28), 0.027)
-		bay_rib(tool, Vector2(hand * 1.83, 1.84), Vector2(hand * 1.13, 2.85), tip, 0.028)
-		bay_rib(tool, Vector2(hand * 1.17, 1.87), Vector2(hand * 1.09, 3.04), Vector2(0, 3.59), 0.041)
-		for rise: float in [0.35, 1.01]:
-			bay_rib(tool, Vector2(0, 0.68), Vector2(hand * 0.58, rise), Vector2(hand * 1.14, 0.68), 0.028)
-	return GpuReadback.made(tool)
-
 static func bay_levels(view: MapRoomView, plot: Rect2) -> Vector2:
 	var levels := Vector2(INF, -INF)
 	for x: float in [plot.position.x, plot.get_center().x, plot.end.x]:
@@ -265,9 +224,9 @@ static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String)
 	var cheek := CaveKit.mesh("wall_half", WallKits.base(kit), kit)
 	if front == null or cheek == null:
 		return
-	var finish := bay_finish(front)
-	var returns := bay_finish(cheek)
-	var tracery := bay_tracery()
+	var finish := HavensCarving.honed(front)
+	var returns := HavensCarving.honed(cheek)
+	var tracery := HavensCarving.new().well_window()
 	var group := AlleyHouses.new()
 	group.name = "AlleyHouses"
 	group.scale = Vector3(1.0 / units.x, 1.0, 1.0 / units.y)

@@ -27,6 +27,7 @@ func run() -> void:
 		view.free()
 	bay_clearance()
 	bay_footing()
+	havens_fronts()
 	verge_clearance()
 	end_test()
 
@@ -44,6 +45,40 @@ func verge_clearance() -> void:
 			check(PropSlots.fits_floor(at, radius), "The trunk stays inside its room")
 			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
 		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
+
+func havens_fronts() -> void:
+	var map := MapCatalogue.new()
+	var layout := map.layout
+	var rooms := PackedStringArray(["lane"])
+	var boards := {"path": HavensCarving.WOOD + "pale-wood-wall-half.glb"}
+	check(HavensCarving.profile(boards, layout, rooms).is_empty(), "Shared boards stay plain away from the Havens")
+	layout.frames.frame_of["lane"] = &"space:the-grey-havens"
+	check(HavensCarving.profile(boards, layout, rooms) == "pale-wood-wall-half", "Havens boards take the matching half-width carving")
+	var window := {"path": HavensCarving.STONE + "bay-window.glb", "cut": 0.5}
+	check(HavensCarving.profile(window, layout, rooms).is_empty(), "An altered opening cannot inherit full-width relief")
+	var pick := HavensCarving.variant("house", "lane", false)
+	check(pick == HavensCarving.variant("house", "quay", false), "A house keeps its ornament round the corner")
+	check(pick != HavensCarving.variant("house", "lane", true), "Mirrored bays vary the carving")
+	var kit := SideKitDraw.new()
+	for choice: int in range(HavensCarving.PATINA.size()):
+		var gate := kit.carving_of("gate", choice, 1.0)
+		var lantern := kit.carving_of("bay-lantern", choice, 1.0)
+		check(clear_opening(gate, 1.20, 0.0, 4.0), "Gate carvings stay on the jambs")
+		check(clear_opening(lantern, 1.675, 0.95, 3.78), "Lantern carvings leave the light open")
+		for flat: float in [1.0, 0.25]:
+			var leaves := kit.carving_of("bay-window", choice, flat)
+			check(leaves == kit.carving_of("bay-window", choice, flat), "Repeated bays share one relief mesh")
+			check(clear_opening(leaves, 0.90, 1.10, 2.45), "Raised leaves stay off the glass")
+			var face := -0.55 * flat
+			var box := leaves.get_aabb()
+			check(box.position.z < face and box.end.z > face and box.position.z >= face - 0.06, "Relief meets the stone on standing and lining faces")
+
+func clear_opening(mesh: Mesh, half: float, sill: float, brow: float) -> bool:
+	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	for point: Vector3 in points:
+		if absf(point.x) < half and point.y > sill and point.y < brow:
+			return false
+	return not points.is_empty()
 
 func bay_footing() -> void:
 	var view := LaneRoom.new(town(0.0))
