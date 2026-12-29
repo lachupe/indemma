@@ -1098,22 +1098,35 @@ static func roofs_over(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 
 
 static func build(roof: MapRoof, anchor_id: String) -> bool:
-	var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id)
-	var beside := TypedRead.arr(tower, "annex")
+	var beside := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
 	if not beside.is_empty() and roof.anchor_id == anchor_id:
-		var lean: Array[Dictionary] = [{"crown": {"rooms": [anchor_id], "placements": beside}, "shift": Vector3.ZERO}]
-		draw_plans(roof, anchor_id, lean, &"HouseKitAnnex")
+		stand_beside(roof, anchor_id, beside)
 	var over := roofs_over(roof, anchor_id)
 	if not over.is_empty():
 		var drawn := draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), over)
 		HouseKitRoofs.keep_true(roof, over)
 		return drawn
 	var targets := crowns_on(roof, anchor_id)
-	if targets.is_empty() or not draw_plans(roof, anchor_id, targets):
-		return false
-	if targets[0]["crown"] == tower and TypedRead.flag(tower, "clear_ceiling"):
-		roof.keeps_inside = true
-	return true
+	return not targets.is_empty() and draw_plans(roof, anchor_id, targets)
+
+
+static func stand_beside(roof: MapRoof, anchor_id: String, rows: Array) -> void:
+	var ground := MapRoof.new()
+	ground.name = "TowerGround"
+	var holder := roof.get_parent() as Node3D
+	if holder == null:
+		roof.add_child(ground)
+	else:
+		ground.transform = roof.transform
+		holder.add_child(ground)
+		var follow := RemoteTransform3D.new()
+		roof.add_child(follow)
+		follow.remote_path = follow.get_path_to(ground)
+		roof.tree_exiting.connect(ground.queue_free)
+	ground.add_to_group(MapRoof.STANDING_HOUSE)
+	MapRoof.standing_stood += 1
+	draw_plans(ground, anchor_id, [{"crown": {"rooms": [anchor_id], "family": "castle", "placements": rows}, "shift": Vector3.ZERO}])
+	MaterialLibrary.keep_under(ground)
 
 
 static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:

@@ -991,6 +991,4 @@ secret_lamp_smoke fast
 wall_look_roof_smoke fast
 auto_transcript_smoke fast
 tower_bodies_smoke fast
-dressing_flet_keep_out_smoke fast
-dressing_shrine_clearing_smoke fast
 see_through_smoke fast

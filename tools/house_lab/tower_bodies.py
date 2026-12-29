@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import re
+import struct
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
@@ -12,21 +14,26 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.side_pieces import frame_land_file
 
 TABLE_PATH = ROOT / "data" / "house_kit" / "tower_bodies.json"
 HOUSE_KIT = ROOT / "data" / "house_kit"
 SIDES = ("north", "east", "south", "west")
 STEPS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
+OPPOSITE = {"north": "south", "east": "west", "south": "north", "west": "east"}
 HALF = CELL_UNITS / 2
 THICK = 0.9
 OUTER = HALF + 0.2
 MIDDLE = OUTER - THICK / 2
 DEEP = 1.5
-DOOR_WIDE, DOOR_TALL = 4.4, 3.5
+DOOR_WIDE, DOOR_TALL = 4.4, 3.7
+SUNK = 0.5
+RAGGED = (3.6, 1.6, 2.6, 0.6)
 CAP = 0.3
-WORKS = r"(?:tower|watchtower|bell-tower|turret|castle|fort|fortress|keep|gatehouse|battlements?|rampart|citadel|stronghold)s?"
-STRONG = r"(?:tower|watchtower|bell-tower|turret|fort|fortress|gatehouse|battlements?|rampart|citadel|stronghold)s?"
+WORKS = r"(?:tower|watchtower|bell-tower|belfry|turret|castle|fort|fortress|keep|gatehouse|battlements?|rampart|citadel|stronghold)s?"
+STRONG = r"(?:tower|watchtower|bell-tower|belfry|turret|fort|fortress|gatehouse|battlements?|rampart|citadel|stronghold)s?"
 FILLER = r"(?:(?!(?:below|beneath|under|near|outside|behind|beside|from|to|towards?|shadow)\b)[\w'-]+ )"
 NAMED = re.compile(rf"\b{WORKS}\b", re.I)
 WRECK = re.compile(r"\b(?:toppled|fallen|collapsed)\b", re.I)
@@ -34,14 +41,34 @@ AWAY = re.compile(rf"\b(?:near|below|beneath|under|before|outside|behind|beside|
 STANDS_IN = re.compile(rf"\b(?:in|inside|within|atop|on top of|at the top of|at the base of|on the roof of|a floor of|ruins of)\s+(?:the |a |an |this ){FILLER}{{0,3}}?{STRONG}\b", re.I)
 WAYSIDE = re.compile(r"\b(?:path|trail|road|street|square|courtyard|yard|garden|plaza|clearing|forest|stair(?:s|way)? to)\b", re.I)
 TREE = re.compile(r"\b(?:flet|talan|boughs?|treetop|tree-?house)\b", re.I)
-POSTS = re.compile(r"\b(?:posts|stilts)\b", re.I)
+POSTS = re.compile(r"\b(?:posts|stilts)\b|\bon [\w ]{0,24}?\b(?:poles|beams)\b", re.I)
+BALCONY = re.compile(r"\bbalcony\b", re.I)
+PLATFORM = re.compile(r"\bplatform\b", re.I)
+STREET = re.compile(r"\b(?:street|road|path|trail)\b", re.I)
+RUIN_NAME = re.compile(r"\b(?:ruined|crumbling|shattered|broken|collapsed|decaying)\b", re.I)
+RUIN_TEXT = re.compile(r"crumbled away|half as high|roof (?:has |have )?fallen in|broken battlements|eroded battlements|roof has been decimated", re.I)
+OPEN_NAME = re.compile(r"\b(?:atop|top of|roof|rooftop|battlements?)\b", re.I)
+OPEN_TEXT = re.compile(r"\b(?:not enclosed|standing on (?:the|a) roof|embrasures|open to the sky)\b", re.I)
 WALL_WORDS = re.compile(r"\b(?:wall|walls|rampart|ramparts)\b", re.I)
 TOP_WORDS = re.compile(r"\b(?:top of|roof|rooftop|battlements?|parapets?|crenel\w*)\b", re.I)
 OUT_AREAS = re.compile(r"moria|rivendell", re.I)
 OWN_OUTSIDE = frozenset({"12969", "12970"})
-STUFF = {"dressed_stone": ("ashlar", "a89f8f"), "ashlar": ("ashlar", "a89f8f"), "rubble": ("rubble", "8f877a"), "timber": ("timber", "6e5945"), "plank": ("plank", "82755f")}
-PLAIN = ("stone", "9a9284")
+KITS = (("bree_brick", ("red_brick", "f0dcd0")), ("bree_stone", ("ashlar", "c6bca8")), ("bree_board", ("timber", "b8a48c")), ("bree_blind", ("plaster", "d8ccb4")),
+        ("fornost", ("ashlar", "dbd8ce")), ("old_stone", ("ashlar", "d6cfc2")), ("finish_log", ("log", "ffdfb5")), ("havens_timber", ("carved_wood", "e4dfd2")),
+        ("rivendell", ("pale_ashlar", "e8e4da")), ("orc_logs", ("log", "8a7560")), ("orc_hides", ("plank", "8a6c56")), ("orc_", ("rock", "8a847a")))
+STUFF = {"dressed_stone": ("ashlar", "b4ab9a"), "ashlar": ("ashlar", "b4ab9a"), "rough_stone": ("rubble", "c2bcae"), "rubble": ("rubble", "c2bcae"),
+         "hewn_rock": ("rock", "a8a298"), "brick": ("red_brick", "f0dcd0"), "timber": ("timber", "8a6c56"), "plank": ("plank", "ac9c88"),
+         "earth": ("rubble", "9a8466")}
+PLAIN = ("stone", "c8c4bc")
+WOODEN = re.compile(r"\bwooden (?:[\w-]+ )?(?:watch)?tower\b", re.I)
+UNDER_WALL = re.compile(r"\bunder the wall\b", re.I)
+BRICKED = re.compile(r"\bbuilt of (?:\w+ )?bricks?\b", re.I)
+HUES = {"black": "4c4a48", "white": "eae6dc", "red": "b0705a", "green": "8e9c80", "grey": "a4a29c", "gray": "a4a29c"}
+HUE_WORDS = re.compile(r"\b(black|white|red|green|grey|gray)(?:[ -](?!and\b|or\b)\w+)?[ -](?:stone|stones|marble|brick|bricks|walls?|tower)\b", re.I)
+WEAR = {"worn": 0.94, "neglected": 0.88, "abandoned": 0.84, "forgotten": 0.82, "ruined": 0.78}
 SLIT = "14110e"
+CAPS = frozenset({"tower_roof", "tower_parapet", "tower_merlon"})
+LEG = 0.5
 
 
 @dataclass(frozen=True)
@@ -64,6 +91,11 @@ class Room:
     mates: tuple[str, ...] = ()
     straight: bool = True
     flights: frozenset[str] = field(default_factory=frozenset)
+    kit: str = ""
+    tone: str = ""
+    state: str = ""
+    tint: tuple[float, ...] = (1.0, 1.0, 1.0)
+    bed: float = 0.0
 
 
 def named(room: Room) -> bool:
@@ -71,7 +103,7 @@ def named(room: Room) -> bool:
 
 
 def tower_room(room: Room) -> bool:
-    if WRECK.search(room.name):
+    if WRECK.search(room.name) or BALCONY.search(room.name):
         return False
     if not room.roofed and WAYSIDE.search(room.name):
         return False
@@ -97,8 +129,19 @@ def joined(low: Room, high: Room) -> bool:
     return tower_room(low) and tower_room(high)
 
 
-def stack(by_level: dict[int, Room], room: Room) -> list[Room]:
-    levels = sorted(z for z, other in by_level.items() if z >= 0 and not other.air)
+def hall(room: Room, at: dict) -> bool:
+    if not room.roofed or not room.key or room.air or tower_room(room):
+        return False
+    frame, x, y = spot_of(room)
+    for way in room.ways & set(SIDES):
+        other = at.get((frame, x + STEPS[way][0], y + STEPS[way][1], room.cell[2]))
+        if other is not None and other.roofed and not other.air and not tower_room(other):
+            return True
+    return False
+
+
+def stack(by_level: dict[int, Room], room: Room, halls: set[str]) -> list[Room]:
+    levels = sorted(z for z, other in by_level.items() if z >= 0 and not other.air and other.id not in halls)
     at = levels.index(room.cell[2])
     low = high = at
     while low > 0 and joined(by_level[levels[low - 1]], by_level[levels[low]]):
@@ -108,27 +151,38 @@ def stack(by_level: dict[int, Room], room: Room) -> list[Room]:
     return [by_level[z] for z in levels[low:high + 1]]
 
 
-def refusal(rooms: list[Room]) -> str:
-    if rooms[-1].cell[2] <= 0:
+def base_of(by_level: dict[int, Room], rooms: list[Room]) -> int:
+    under = [z for z, other in by_level.items() if 0 <= z < rooms[0].cell[2] and other.roofed and not other.air]
+    return max(under) + 1 if under else 0
+
+
+def refusal(rooms: list[Room], column: list[Room]) -> str:
+    top = rooms[-1]
+    if top.cell[2] <= 0:
         return "no storey above the ground"
     words = " ".join(f"{r.name} {r.text}" for r in rooms)
+    below = [r for r in column if 0 <= r.cell[2] < top.cell[2] and not r.air]
     if any(r.id in OWN_OUTSIDE for r in rooms):
         return "has its own closed outside"
     if any(r.bodied for r in rooms):
         return "already has a body"
     if any(OUT_AREAS.search(r.area) for r in rooms):
         return "Moria or Rivendell"
-    if any(r.cave for r in rooms):
+    buried = top.cave and not any(r.kit for r in rooms)
+    if rooms[0].cave and not tower_room(rooms[0]) or buried:
         return "cave or rock"
-    if any(r.tree for r in rooms) or TREE.search(words):
+    if any(r.tree for r in rooms) or TREE.search(words) or (not top.roofed and PLATFORM.search(top.name)):
         return "tree or platform"
-    if POSTS.search(words):
+    if POSTS.search(" ".join(f"{r.name} {r.text}" for r in (*below, *rooms))) or any(not r.roofed and r.name.startswith("Under ") for r in below):
         return "stands on posts"
     if any(not r.straight for r in rooms):
         return "rooms off their cells"
-    top = rooms[-1]
-    if not top.roofed and top.ways & set(SIDES) and WALL_WORDS.search(top.name):
+    if not top.roofed and top.ways & set(SIDES) and (WALL_WORDS.search(top.name) or re.search(r"\bbattlements?\b", top.name, re.I)):
         return "a wall top"
+    if below:
+        lowest = min(below, key=lambda r: r.cell[2])
+        if not lowest.roofed and STREET.search(lowest.name) and len(lowest.ways & set(SIDES)) >= 2:
+            return "over a street"
     return ""
 
 
@@ -139,17 +193,20 @@ def beside(spot: tuple, other: tuple) -> bool:
 def towers(at: dict) -> tuple[dict[tuple, list[Room]], dict[tuple, str]]:
     found: dict[tuple, dict[int, Room]] = defaultdict(dict)
     held = columns(at)
+    halls = {r.id for r in at.values() if hall(r, at)}
+    towered = {(spot_of(r), r.key) for r in at.values() if r.key and tower_room(r)}
+    halls -= {r.id for r in at.values() if (spot_of(r), r.key) in towered}
     for room in sorted(at.values(), key=lambda r: int(r.id)):
-        if room.cell[2] >= 0 and not room.air and tower_room(room):
+        if (room.cell[2] > 0 or room.cell[2] == 0 and room.roofed) and not room.air and tower_room(room):
             spot = spot_of(room)
-            found[spot].update({r.cell[2]: r for r in stack(held[spot], room)})
+            found[spot].update({r.cell[2]: r for r in stack(held[spot], room, halls)})
     taken: dict[tuple, list[Room]] = {}
     refused: dict[tuple, str] = {}
     for spot, by_level in found.items():
         rooms = [by_level[z] for z in sorted(by_level)]
         if rooms[-1].cell[2] <= 0:
             continue
-        why = refusal(rooms)
+        why = refusal(rooms, list(held[spot].values()))
         if why:
             refused[spot] = why
         else:
@@ -168,10 +225,10 @@ class Rows:
     def __init__(self) -> None:
         self.rows: list[dict] = []
 
-    def box(self, part: str, origin: tuple[float, float, float], size: tuple[float, float, float], material: str, colour: str) -> None:
+    def box(self, part: str, origin: tuple[float, float, float], size: tuple[float, float, float], material: str, colour: str, layer: str = "wall") -> None:
         if min(size) <= 0.001:
             return
-        self.rows.append({"key": f"tower/{len(self.rows)}", "part": part, "shape": "box", "role": "exterior", "layer": "wall",
+        self.rows.append({"key": f"tower/{len(self.rows)}", "part": part, "shape": "box", "role": "exterior", "layer": "roof" if part in CAPS else layer,
                           "origin": [round(v, 3) for v in origin], "size": [round(v, 3) for v in size], "yaw": 0.0, "pitch": 0.0,
                           "material": material, "colour": colour})
 
@@ -227,28 +284,64 @@ def doored(column: dict[int, Room], storey: int, side: str) -> bool:
     return room is not None and not room.air and side in room.ways
 
 
-def body(part: list[Room], stacks: dict[tuple, list[Room]], held: dict) -> list[dict]:
+def ruined(room: Room) -> bool:
+    return bool(RUIN_NAME.search(room.name) or RUIN_TEXT.search(room.text)) or room.kit.endswith("_ruined")
+
+
+def open_top(room: Room) -> bool:
+    return bool(OPEN_NAME.search(room.name) or OPEN_TEXT.search(room.text))
+
+
+def shaded(colour: str, by: float, tint: tuple[float, ...]) -> str:
+    return "".join(f"{min(255, round(int(colour[i:i + 2], 16) * by * tint[i // 2])):02x}" for i in (0, 2, 4))
+
+
+def stuff_of(rooms: list[Room]) -> tuple[str, str]:
+    kit = next((r.kit for r in rooms if r.kit), "")
+    walls = next((r.walls for r in rooms if r.walls in STUFF), "")
+    built = STUFF["timber"] if any(WOODEN.search(f"{r.name} {r.text}") for r in rooms) else STUFF.get(walls, PLAIN)
+    material, colour = next((pair for name, pair in KITS if kit.startswith(name)), built)
+    if any(BRICKED.search(r.text) for r in rooms):
+        material, colour = STUFF["brick"]
+    said = next((m.group(1).lower() for r in rooms for m in [HUE_WORDS.search(r.text)] if m), "")
+    hue = said or next((r.tone for r in rooms if r.tone in HUES), "")
+    tint = next((r.tint for r in rooms if r.tint != (1.0, 1.0, 1.0)), (1.0, 1.0, 1.0))
+    return material, shaded(HUES.get(hue, colour), WEAR.get(next((r.state for r in rooms if r.state in WEAR), ""), 1.0), tint)
+
+
+def broken_edge(rows: Rows, side: str, shift: tuple, span: tuple, floor: float, door: bool, turn: int, stuff: tuple) -> None:
+    step = (span[1] - span[0]) / len(RAGGED)
+    for i in range(len(RAGGED)):
+        near = span[0] + step * i
+        if door and abs(near + step / 2) < DOOR_WIDE / 2:
+            continue
+        along_side(rows, "tower_broken", side, shift, (near, near + step), floor, floor + RAGGED[(i + turn) % len(RAGGED)], MIDDLE, THICK, stuff)
+
+
+def body(part: list[Room], stacks: dict[tuple, list[Room]], held: dict, bases: dict[tuple, int]) -> list[dict]:
     anchor = part[0]
     level = anchor.cell[2]
     spots = {r.cell[:2] for r in part}
-    stuff = STUFF.get(next((r.walls for p in part for r in stacks[spot_of(p)] if r.walls in STUFF), ""), PLAIN)
+    stuff = stuff_of([r for p in part for r in stacks[spot_of(p)]])
     rows = Rows()
     for room in part:
         spot = room.cell[:2]
         rooms = {r.cell[2]: r for r in stacks[spot_of(room)]}
+        base = bases.get(spot_of(room), 0)
         top = max(rooms)
         high = top if level == 0 else level
         at_top = high == top
-        closed = rooms[high].roofed
+        broken = at_top and ruined(rooms[high])
+        closed = rooms[high].roofed and not broken and not (at_top and open_top(rooms[high]))
         shift = ((spot[0] - anchor.cell[0]) * CELL_UNITS, -(spot[1] - anchor.cell[1]) * CELL_UNITS)
-        foot = -level * LEVEL_HEIGHT - DEEP
-        for side in SIDES:
+        foot = -level * LEVEL_HEIGHT + min(-DEEP, room.bed - SUNK)
+        for turn, side in enumerate(SIDES):
             near = (spot[0] + STEPS[side][0], spot[1] + STEPS[side][1])
             if near in spots:
                 continue
             next_door = stacks.get((room.frame, *near), [])
             span = run_of(side, spot, spots)
-            for storey in range(0, high + 1 if closed else high):
+            for storey in range(base, high + 1 if closed else high):
                 if covered(next_door, level, storey):
                     continue
                 floor = (storey - level) * LEVEL_HEIGHT
@@ -263,16 +356,42 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], held: dict) -> list[
             if not at_top or covered(next_door, level, high):
                 continue
             head = (high - level) * LEVEL_HEIGHT + (LEVEL_HEIGHT if closed else 0.0)
+            if broken:
+                broken_edge(rows, side, shift, span, head, side in rooms[high].ways, turn + spot[0] + spot[1], stuff)
+                continue
             along_side(rows, "tower_corbel", side, shift, span, head - 0.55, head - 0.05, MIDDLE + 0.3, THICK, stuff)
             if closed:
                 merlons(rows, side, shift, span, head + CAP, stuff)
                 along_side(rows, "tower_parapet", side, shift, span, head - 0.05, head + CAP, MIDDLE, THICK, stuff)
-            elif TOP_WORDS.search(f"{rooms[high].name} {rooms[high].text}") and not rooms[high].parapet and side not in rooms[high].ways:
+            elif (open_top(rooms[high]) or TOP_WORDS.search(f"{rooms[high].name} {rooms[high].text}")) and not rooms[high].parapet and side not in rooms[high].ways:
                 along_side(rows, "tower_parapet", side, shift, span, head, head + 0.9, MIDDLE, THICK, stuff)
                 merlons(rows, side, shift, span, head + 0.9, stuff)
         if at_top and closed:
             head = (high - level + 1) * LEVEL_HEIGHT
             rows.box("tower_roof", (shift[0], head + CAP / 2 - 0.05, shift[1]), (CELL_UNITS - 2 * THICK + 0.4, CAP, CELL_UNITS - 2 * THICK + 0.4), *stuff)
+    return rows.rows
+
+
+def stilts(room: Room, column: dict[int, Room]) -> list[dict]:
+    level, stuff = room.cell[2], STUFF["timber"]
+    roofed = room.roofed and room.cell[2] == max(z for z, other in column.items() if not other.air)
+    rows = Rows()
+    foot = -level * LEVEL_HEIGHT + min(-DEEP, room.bed - SUNK)
+    head = LEVEL_HEIGHT if roofed else 1.1
+    inset = HALF - LEG
+    for x in (-inset, inset):
+        for z in (-inset, inset):
+            rows.box("tower_post", (x, (foot + head) / 2, z), (LEG, head - foot, LEG), *stuff)
+    for storey in range(1, level + 1):
+        floor = (storey - level) * LEVEL_HEIGHT
+        rows.box("tower_deck", (0.0, floor - 0.18, 0.0), (CELL_UNITS - 0.4, 0.28, CELL_UNITS - 0.4), *stuff)
+        held = column.get(storey)
+        for side in SIDES:
+            along_side(rows, "tower_brace", side, (0.0, 0.0), (-inset, inset), floor - 0.8, floor - 0.55, inset, 0.22, stuff)
+            if held is not None and side not in held.ways:
+                along_side(rows, "tower_rail", side, (0.0, 0.0), (-inset, inset), floor + 0.9, floor + 1.1, inset, 0.18, stuff)
+    if roofed:
+        rows.box("tower_roof", (0.0, LEVEL_HEIGHT + CAP / 2 - 0.05, 0.0), (CELL_UNITS - 0.2, CAP, CELL_UNITS - 0.2), *stuff)
     return rows.rows
 
 
@@ -285,7 +404,7 @@ def host_of(at: dict, room: Room, mates: dict) -> tuple[Room, set[str]] | None:
 
 
 def annex(room: Room, host: Room, walled: set[str]) -> list[dict]:
-    stuff = STUFF.get(room.walls, PLAIN)
+    stuff = stuff_of([room])
     shift = ((room.cell[0] - host.cell[0]) * CELL_UNITS, -(room.cell[1] - host.cell[1]) * CELL_UNITS)
     head = room.cell[2] * LEVEL_HEIGHT
     rows = Rows()
@@ -298,10 +417,35 @@ def annex(room: Room, host: Room, walled: set[str]) -> list[dict]:
             span = (max(span[0], -MIDDLE + THICK / 2), min(span[1], MIDDLE - THICK / 2))
         for storey in range(room.cell[2]):
             floor = storey * LEVEL_HEIGHT
-            wall(rows, side, shift, span, floor - (DEEP if storey == 0 else 0.0), floor + LEVEL_HEIGHT, floor, False, stuff)
+            wall(rows, side, shift, span, floor + (min(-DEEP, room.bed - SUNK) if storey == 0 else 0.0), floor + LEVEL_HEIGHT, floor, False, stuff)
             along_side(rows, "tower_slit", side, shift, (-0.2, 0.2), floor + 1.5, floor + 2.9, OUTER + 0.04, 0.08, ("paint", SLIT))
             along_side(rows, "tower_lintel", side, shift, (-0.55, 0.55), floor + 2.9, floor + 3.2, OUTER + 0.08, 0.16, stuff)
     rows.box("tower_roof", (shift[0], head - CAP / 2 - 0.05, shift[1]), (CELL_UNITS, CAP, CELL_UNITS), *stuff)
+    return rows.rows
+
+
+def curtain(at: dict, room: Room) -> list[dict]:
+    frame, x, y = spot_of(room)
+
+    def ground(dx: int, dy: int) -> Room | None:
+        return at.get((frame, x + dx, y + dy, 0))
+
+    rows = Rows()
+    for side, step in STEPS.items():
+        under = ground(*step)
+        away = (-step[0], -step[1])
+        if under is None or not UNDER_WALL.search(under.name):
+            continue
+        if any((frame, x + away[0], y + away[1], z) in at for z in (0, 1)):
+            continue
+        for edge, over in STEPS.items():
+            open_beside = [ground(*over), ground(away[0] + over[0], away[1] + over[1])]
+            if edge in (side, OPPOSITE[side]) or not all(r is not None and not r.roofed for r in open_beside):
+                continue
+            span = (-HALF, HALF - 0.2) if away[0] + away[1] < 0 else (-HALF + 0.2, HALF)
+            shift = (away[0] * CELL_UNITS, -away[1] * CELL_UNITS)
+            foot = min(-DEEP, room.bed - SUNK)
+            along_side(rows, "tower_curtain", edge, shift, span, foot, LEVEL_HEIGHT, MIDDLE, THICK, stuff_of([room]))
     return rows.rows
 
 
@@ -319,26 +463,42 @@ def plans(at: dict) -> tuple[dict[str, dict], dict[tuple, str]]:
             parts[(room.key or room.id, room.cell[2])].append(room)
     made: dict[str, dict] = {}
     held = columns(at)
-    for (key, level), part in sorted(parts.items()):
-        part.sort(key=lambda r: (r.id != key, int(r.id)))
-        every = [i for r in part for i in (r.id, *r.mates)]
-        if mates.get((key, level), len(every)) != len(every):
-            for room in part:
-                refused.setdefault(spot_of(room), "part of a larger house")
-            continue
-        rows = body(part, stacks, held)
-        made[part[0].id] = {"rooms": every, "storey": level, "placements": rows}
-        if not any(row["part"] == "tower_roof" for row in rows):
-            made[part[0].id]["clear_ceiling"] = True
+    bases = {spot: base_of(held[spot], rooms) for spot, rooms in stacks.items()}
+    hosted: dict[tuple, tuple[Room, set[str]]] = {}
     for spot, rooms in sorted(stacks.items()):
         foot = rooms[0]
         if foot.cell[2] <= 0 or any(0 <= z < foot.cell[2] for z in held[spot]):
             continue
         found = host_of(at, foot, mates)
         if found:
-            host, walled = found
-            entry = made.setdefault(host.id, {"rooms": [host.id, *host.mates], "storey": 0})
-            entry["annex"] = entry.get("annex", []) + annex(foot, host, walled)
+            hosted[spot] = found
+            bases[spot] = foot.cell[2]
+    for (key, level), part in sorted(parts.items(), key=lambda item: (item[0][1], item[0][0])):
+        part.sort(key=lambda r: (r.id != key, int(r.id)))
+        every = [i for r in part for i in (r.id, *r.mates)]
+        if mates.get((key, level), len(every)) != len(every):
+            for room in part:
+                refused.setdefault(spot_of(room), "part of a larger house")
+                bases[spot_of(room)] = level + 1
+            continue
+        rows = body(part, stacks, held, bases)
+        if rows:
+            made[part[0].id] = {"rooms": every, "storey": level, "family": "castle", "placements": rows}
+    for spot, (host, walled) in hosted.items():
+        foot = stacks[spot][0]
+        entry = made.setdefault(host.id, {"rooms": [host.id, *host.mates], "storey": 0, "family": "castle"})
+        held_rows = entry.get("annex", [])
+        stubs = annex(foot, host, walled) + [dict(row, origin=[row["origin"][0] + (foot.cell[0] - host.cell[0]) * CELL_UNITS, row["origin"][1],
+                                                              row["origin"][2] - (foot.cell[1] - host.cell[1]) * CELL_UNITS]) for row in curtain(at, foot)]
+        entry["annex"] = held_rows + [dict(row, key=f"tower/{len(held_rows) + i}") for i, row in enumerate(stubs)]
+    for spot in [s for s, why in refused.items() if why == "stands on posts"]:
+        column = held[spot]
+        upper = [r for z, r in sorted(column.items()) if z > 0 and not r.air]
+        if not all(r.straight for r in upper):
+            continue
+        del refused[spot]
+        for room in upper:
+            made[room.id] = {"rooms": [room.id, *room.mates], "storey": room.cell[2], "family": "castle", "placements": stilts(room, column)}
     return made, refused
 
 
@@ -359,6 +519,26 @@ def planned_rooms() -> set[str]:
     return held
 
 
+def land(world_data: Path):
+    head, heights = frame_land_file.split((world_data / "frame_land.bin").read_bytes())
+    per, reach = head["per"], OUTER / CELL_UNITS
+
+    def lowest(frame: str, x: int, y: int) -> float:
+        entry = head["frames"].get(frame)
+        if not entry:
+            return 0.0
+        found = []
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                column = math.floor((x + i * reach + 0.5 - entry["west"]) * per)
+                row = math.floor((entry["north"] + 0.5 - y - j * reach) * per)
+                if 0 <= column < entry["wide"] * per and 0 <= row < entry["deep"] * per:
+                    found.append(struct.unpack_from("<h", heights, entry["offset"] + 2 * (row * entry["wide"] * per + column))[0] / 100)
+        return round(min(found, default=0.0), 2)
+
+    return lowest
+
+
 def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
     from bake.layout_py import map_buildings, map_layout
     from tools.house_lab import laid_town
@@ -368,6 +548,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
     records = map_buildings.records(world, layout, catalogue.rooms, {})
     baked = json.loads(gzip.decompress((world_data / "rooms.json.gz").read_bytes()))["rooms"]
     bodied = planned_rooms()
+    bed = land(world_data)
     for cluster in records["clusters"].values():
         if cluster.get("roof", {}).get("model_over"):
             bodied.update(str(r) for r in cluster["rooms"])
@@ -377,15 +558,21 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
         rid = str(key)
         frame = map_layout.frame_of(layout, key)
         row = baked.get(rid, {})
-        cell = tuple(map_layout.cell_of(layout, key))
+        x, y, z = map_layout.cell_of(layout, key)
+        cell = (x, y, z + int(layout.lifted.subs.get(key, 0)))
         centre = map_layout.centre_of(layout, key)
         look = row.get("look", {})
+        materials = look.get("materials", {})
+        kit = str(row.get("kit", ""))
+        if hasattr(wall_kits, "renewed"):
+            kit = wall_kits.renewed(str(materials.get("family", "")), kit, str(row.get("wall_look", "")), materials, wall_kits.people_of(kit))[0]
         exits = row.get("exits", {})
         open_ways = {way for way, exit_ in exits.items() if exit_.get("visible", True) and "hidden" not in exit_.get("flag_words", [])}
         styles = [json.dumps(row.get("edge_styles", [])), json.dumps(look.get("hand", []))]
         shared[(frame, *cell)].append(Room(
             id=rid, name=catalogue.name(key), text=" ".join(str(row.get("text", "")).split()), area=catalogue.field(key, "area", ""),
-            cell=cell, roofed=row.get("sky") == "roofed", walls=str(look.get("materials", {}).get("walls", "")),
+            cell=cell, roofed=row.get("sky") == "roofed", walls=str(materials.get("walls", "")),
+            kit=kit, tone=str(materials.get("tone", "")), state=str(materials.get("state", "")), tint=tuple(row.get("wall_tint", (1.0, 1.0, 1.0))[:3]), bed=bed(frame, x, y),
             ways=frozenset(open_ways), parapet=any("parapet" in s or "battlement" in s for s in styles),
             tree=bool(row.get("tree_platform")), cave=bool(row.get("cave")) or bool(row.get("under_rock")),
             bodied=rid in bodied, key=str(records["keys"].get(key, "")), frame=frame,
@@ -416,10 +603,17 @@ def text_of(table: dict) -> str:
     return '{"crowns": {\n' + ",\n".join(lines) + "\n}}\n"
 
 
-def main(argv: list[str]) -> None:
-    world_data = Path(argv[1]) if len(argv) > 1 else ROOT / "data" / "world"
+def main(argv: list[str]) -> int:
+    args = [a for a in argv[1:] if a != "--check"]
+    world_data = Path(args[0]) if args else ROOT / "data" / "world"
     at = laid_rooms(world_data)
     table, refused = plans(at)
+    if "--check" in argv:
+        held = TABLE_PATH.read_text(encoding="utf-8") if TABLE_PATH.exists() else ""
+        if held == text_of(table):
+            return 0
+        print(f"{TABLE_PATH.relative_to(ROOT)} has drifted: run python3 tools/house_lab/tower_bodies.py")
+        return 1
     TABLE_PATH.write_text(text_of(table), encoding="utf-8")
     by_id = {r.id: r for r in at.values()}
     for anchor, plan in sorted(table.items(), key=lambda item: int(item[0])):
@@ -428,7 +622,8 @@ def main(argv: list[str]) -> None:
     for spot, why in sorted(refused.items()):
         rooms = [r for c, r in sorted(at.items()) if c[:3] == spot]
         print("NOT", ",".join(r.id for r in rooms), why, "|", rooms[0].name)
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    sys.exit(main(sys.argv))
