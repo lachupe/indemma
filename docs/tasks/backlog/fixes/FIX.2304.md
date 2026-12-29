@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "Show the stacked stair supports below the distant observatory from 7996, swap to real arches near the bridge and leave other rooms, room reach, stair clearance and cutaways unchanged."}
 topic_plan: "self"
 fast_check: "elven_lids_map_smoke"
 deep_check: "Compare arch from the valley and bridge after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-far-gallery-29"
+worktree: "mume3d-rv-stone-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stone-29", "branch": "fix/rv-far-gallery-29", "started": "2026-12-29T11:24:45Z"}
 ---
 
 # FIX.2304 — Keep the main house galleries under the observatory at valley distance
