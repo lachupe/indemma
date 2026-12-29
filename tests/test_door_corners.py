@@ -17,6 +17,8 @@ CELL = 0.02
 CORNER = 0.6
 LEAST = 0.06
 PLAIN = "../house_parts/mannish/door-leaf"
+BARS_STEP = 0.25
+BARS_SHORT = 0.15
 
 
 def mesh(name):
@@ -30,7 +32,7 @@ def hung(leaf, opening, pair):
     out = []
     for k in range(halves):
         placed = (leaf - low) / (high - low)
-        if k:
+        if pair and not k:
             placed[..., 0] = 1.0 - placed[..., 0]
         placed *= (wide, opening["height"], 1.0)
         placed[..., 0] += -opening["width"] / 2 + k * wide
@@ -57,6 +59,19 @@ def gates():
     yield "earth look", looks["earth"], plain
 
 
+def short_of_head(gate, leaf, opening):
+    """The most the leaf's top stays under the opening's head, over strips BARS_STEP wide."""
+    half = opening["width"] / 2
+    xs = np.arange(-half + CELL / 2, half, CELL)
+    ys = np.arange(CELL / 2, opening["height"] + CELL, CELL)
+    frame = doorway_openings.covered(gate, xs, ys) & (ys > opening["height"] / 2)[:, None]
+    head = np.where(frame.any(axis=0), ys[frame.argmax(axis=0)], ys[-1])
+    bars = doorway_openings.covered(leaf, xs, ys)
+    top = np.where(bars.any(axis=0), ys[::-1][bars[::-1].argmax(axis=0)], 0.0)
+    strips = int(round(BARS_STEP / CELL))
+    return max(float(head[k:k + strips].min() - top[k:k + strips].max()) for k in range(0, len(xs) - strips + 1, strips))
+
+
 class DoorCorners(unittest.TestCase):
     def openings(self, gate):
         got = doorway_openings.measure(os.path.join(ROOT, "assets", gate + ".glb"))
@@ -71,6 +86,14 @@ class DoorCorners(unittest.TestCase):
                 file = way_opening.model_name(leaf)
                 self.assertTrue(way_opening.model_fits(file, pair, True, opening))
                 self.assertLessEqual(sky(mesh(gate), hung(mesh(file), opening, pair), opening), LEAST)
+
+    def test_the_iron_bars_reach_the_arch_and_the_floor(self):
+        gate = wall_kits.part("look_gates")["models"]["rough"]
+        opening = self.openings(gate)
+        leaf = wall_kits.leaf_from({"leaf": "iron_gate"})
+        bars = hung(mesh(way_opening.model_name(leaf)), opening, True)
+        self.assertLessEqual(short_of_head(mesh(gate), bars, opening), BARS_SHORT)
+        self.assertLessEqual(float(mesh(way_opening.model_name(leaf))[..., 1].min()), CELL)
 
     def test_an_arched_leaf_in_a_square_opening_is_caught(self):
         gate = wall_kits.path_of("lorien_guard", "gate")[len("res://assets/"):-4]
