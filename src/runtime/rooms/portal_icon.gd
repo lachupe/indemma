@@ -1024,7 +1024,7 @@ func build_cairn(across: float, deep: float, look: Dictionary, record: Dictionar
 			mouth.append(part)
 		else:
 			stones.append(part)
-	for part: Array in PropPrefabs.merged_by_look(stones):
+	for part: Array in MoundModel.drawn_of("cairn|%s|%s" % [across, deep], stones):
 		var shape: Mesh = part[0]
 		var placed: Transform3D = part[1]
 		var material: Material = part[2]
