@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5662c612b32b3956b56995309fd3a37c"
 requested_at: "2026-12-29T00:11:36Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The dome's texture shows without stretched stripes from the reported view"}
+topic_plan: "self"
+fast_check: "test of the dome's texture mapping"
+deep_check: "picture of the reported view"
 ---
 
 # MAPEDIT.1685 — the texture is still quite distorted. Can we have a shader, which applies it properly, with proper d
@@ -114,7 +117,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The dome's texture shows without stretched or smeared stripes from the reported view
 
 ## Processing and acceptance
 
