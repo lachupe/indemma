@@ -408,12 +408,12 @@
 			"local": {"at": [245.0, -100.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [245, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
+		"mm:119855": {
+			"wall_kit": "old_stone_blind"
+		},
 		"mm:119962": {
 			"local": {"at": [114.0, -98.5, 0.0], "evidence": "FIX.2249: \"This room is easily double the size of all the other rooms combined\": three rooms of one cell, so six cells. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:entranceway-home", "was": [114.0, -99.0, 0.0]},
 			"size": {"cells": [3.0, 2.0], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
-		},
-		"mm:119855": {
-			"wall_kit": "old_stone_blind"
 		},
 		"mm:12": {
 			"local": {"at": [31.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Cobblers Market 12 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -38.0, -2.0]},
@@ -7005,16 +7005,16 @@
 			"elevation": 9.2,
 			"local": {"at": [449.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9320), its words: \"The hall rises to a crescendo on all sides.\". today x 448.5 y -92.5 1x1 storey 0 floor 0; after x 448.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [449.0, -92.0, 0.0]}
 		},
+		"mume:15605618": {
+			"local": {"at": [209.5, -190.75, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the entrance and its stair at the hidden door from the square. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 0.0]},
+			"size": {"cells": [2.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+		},
 		"mume:15605691": {
 			"hand": [
 				{"anchor": "floor", "at": [-4.2, 3.8], "evidence": "FEAT.883, Old camp 4597, its words: \"someone has built a shelter from old logs and grass here\"; \"remains of small animals lie in a heap behind the shelter\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 2.3, "pieces": ["mapedit_models_shelter_leaning_logs_woodsman"], "prop": "camp_shelter_logs", "tint": "none"},
 				{"anchor": "floor", "at": [-4.2, 6.8], "evidence": "FEAT.883, Old camp 4597, its words: \"someone has built a shelter from old logs and grass here\"; \"remains of small animals lie in a heap behind the shelter\". The choice and the spot are ours. Undo: drop this line", "facing": 180, "height": 0.4, "pieces": ["dungeon_bone_pile", "dungeon_skull_small", "dungeon_skull_small"], "prop": "camp_offal_small", "tint": "none"}
 			],
 			"suppress": ["tent", "bones"]
-		},
-		"mume:15605618": {
-			"local": {"at": [209.5, -190.75, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the entrance and its stair at the hidden door from the square. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 0.0]},
-			"size": {"cells": [2.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:15614459": {
 			"local": {"at": [603.0, -58.0, -2.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fungal Cavern (112162), its words: \"numerous shrubs are visible outside the cavern entrance to the east\", Lumbering Oaks (112161): \"The undergrowth has been flattened and trampled in the western part of the forest, at the feet of steep cliffs\". today x 610.5 y -60.5 1x1 storey -2 floor 0; after x 602.5 y -58.5 1x1 storey -2 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [611.0, -60.0, -2.0]},
@@ -8315,13 +8315,13 @@
 		"mume:1810333": {
 			"local": {"at": [236.0, -81.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Deep inside the Crypts 4601, east and north of 4599, moved with it one cell east and one north (235,-82 to 236,-81). Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [235.0, -82.0, 0.0]}
 		},
+		"mume:1810617": {
+			"local": {"at": [215.0, -189.0, 0.0], "evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Place The Staircase north of the bar (11532) beneath the roof (11582), with the cellar down. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -190.0, 0.0]}
+		},
 		"mume:1823052": {
 			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (stated) timber: \"This wooden shed has been\"; floor planks (stated) ground planks: \"squeaky wooden planks\"; built by orcish (implied) \"cruel weapons and armour pieces\"; roof timber (desc, its own words); FEAT.753: This wooden shed has been; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "stated", "roof": "implied"}, "roof": "hide"},
 			"suppress": ["archway"],
 			"wall_kit": "orc_logs"
-		},
-		"mume:1810617": {
-			"local": {"at": [215.0, -189.0, 0.0], "evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Place The Staircase north of the bar (11532) beneath the roof (11582), with the cellar down. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -190.0, 0.0]}
 		},
 		"mume:1828878": {
 			"elevation": 4.6,
@@ -14565,6 +14565,9 @@
 			"position": {"at": [527.0, -83.25, 0.0], "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126: \"this exact room may probably be instead NOT be an instance and be squeezed into its parent room to the north\"): the Decomposed Cottage 106126 squeezed into the south half of 106127's cell (527,-83), a plain room of the forest (\"Two and a half walls ... all that is left of this cottage\"), meeting Deep in the Mirkwood Tangle 106094 east (its hidden door). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [526.0, -86.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand"}
 		},
+		"mume:8322764": {
+			"sky": "underground"
+		},
 		"mume:8325376": {
 			"note": "FEAT.271: the building's model stands on this side; the reading's row is kept in the props layer",
 			"remove": ["baked:watermill@west#0"]
@@ -17618,17 +17621,14 @@
 			"state": "rejected"
 		},
 		"space:at-the-base-of-a-large-tree": {
-			"display": "miniature",
-			"evidence": "FIX.52 V (TODO 2.23, the user's answer of 2026-10-04 on the three honest outdoor rooms): Below the Tree (MMapper: 143,-85) straight under At the Base of a Large Tree (2202, 144,-85) by the East Road it is down from, a storey below in its own cell; the way up into the tree is a view of the terrain and stays as it is (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)",
-			"family": "stack",
-			"frame": {"base": [144, -85, 0]},
-			"front": "mume:13924857 north",
-			"name": "At the Base of a Large Tree",
+			"display": "instance",
+			"evidence": "MAPEDIT.1746 (the user, at Below the Tree 2201: \"make this place an instance I guess\"): the chamber inside the tree is an instance of its own, entered down from At the Base of a Large Tree 2202; 2202 is a plain room of the land again, so the flat miniature north of the East Road is gone (MAPEDIT.1745, \"this north terrain is broken\"). Undo: drop this line and put the space back in outside_towns.json (the user, 2026-12-29) (tools/place_by_hand.py, tree-hole-1229)",
+			"family": "cave",
+			"front": "mume:16417322 down",
+			"name": "Below the Tree",
 			"number": 1388,
 			"origin": "hand",
-			"parent": "",
-			"portals": {"mume:13924857 north": {"own": true}},
-			"rooms": ["mume:16417322", "mume:8322764"]
+			"rooms": ["mume:8322764"]
 		},
 		"space:at-the-bottom-of-a-lake": {
 			"display": "instance",
