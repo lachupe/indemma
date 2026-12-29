@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "a330cca1cf123771d78209481f168511"
 requested_at: "2026-12-29T16:16:19Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "The character stands beside the well, not inside it"}
 topic_plan: "self"
 fast_check: "test of the standing place beside the well"
 deep_check: "picture of the reported view"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
+stage: "handed-over"
+branch: "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9", "started": "2026-12-29T19:21:41Z"}
 ---
 
 # MAPEDIT.1765 — standing riiight in the very ugly model of the fountain
