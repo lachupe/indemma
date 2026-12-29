@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "Over the plank bridge from the east market arch and looking back from gate"}
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "deck_one_walk_smoke and measure wet span and dry abutments"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "mapedit/fornost-minas-29"
+worktree: "mume3d-fornost-minas"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-minas-29", "started": "2026-12-29T09:21:52Z"}
 ---
 
 # FIX.2275 — Minas Brethil — carry the local river under the plank bridge outside the east wall
