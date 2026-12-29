@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4c9c0cbdbbad53378717b3dc3b11fa01"
 requested_at: "2026-12-29T00:04:38Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "In 5118 the way down is an open hole with the stair seen in it, no lid."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1604 — Exit down covered, should be open
