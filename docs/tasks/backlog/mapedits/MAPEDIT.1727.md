@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "37c7345f5a0e0c2f79937ca1ee5ba1d8"
 requested_at: "2026-12-29T01:08:39Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "The reported view shows the acceptance line met"}
 topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/reports-fornost-1229"
+worktree: "mume3d-hs-fornost"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:05Z"}
 ---
 
 # MAPEDIT.1727 — I am not sure i like it this way either. Why does it work here and not in tharbad?
