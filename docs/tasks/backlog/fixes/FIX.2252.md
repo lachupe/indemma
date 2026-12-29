@@ -14,10 +14,10 @@ stage: "in-progress"
 branch: "fix/fornost-landing-2252"
 worktree: "mume3d-fornost-2252"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252", "started": "2026-12-29T03:03:41Z"}
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-review: {"reviewer": "Fornost landing independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "57b436bab0e6", "verdict": "hold", "check": ["test_cave_ground_landing.py"], "remaining": "Actor height field still reads 1.31875 m at the arrow while the visible floor is 0.03125 m. Align terrain sampling and verify.", "source": "storage/fornost-city29/landing-review.md", "holders": ["Fornost landing independent reviewer"], "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 requests: ["605de602ba55b452db4ce04b846928ac", "c7ea487e29e71d8e53dc8c690f305476", "5697625e299322936499acf0a492dba7"]
 dropped_requests: ["FIX.1652"]
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "Fornost landing independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "a97f797379ad", "verdict": "land", "check": ["test_cave_ground_landing.py"], "remaining": "Check recorded pond and tunnel views on the landing bake, including real discovery and descent. Water is separate.", "source": "storage/fornost-city29/landing-review.md", "held_by": ["Fornost landing independent reviewer"], "answers": "Height grid matches the packed discovered patch at all 48 samples, local wall base adjusts to floor while all sealed depths are preserved.", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
@@ -61,3 +61,17 @@ Compare triangle support at the endpoint and along the walk to the chamber with 
 ## Request link 2026-12-29
 
 Use the actual 29 December 4020 landing and 3852 rusted grate report cameras. FIX.1652 is a separate pond rendering issue, cited only for scope. (requests 605de602ba55b452db4ce04b846928ac, c7ea487e29e71d8e53dc8c690f305476, 5697625e299322936499acf0a492dba7. dropped FIX.1652, which held requests of its own that are not settled there)
+
+## Independent review 2026-12-29 · a97f797379ad · Fornost landing independent reviewer
+
+- reviewer: Fornost landing independent reviewer
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: a97f797379ad
+- verdict: land
+- check: test_cave_ground_landing.py
+- remaining: Check recorded pond and tunnel views on the landing bake, including real discovery and descent. Water is separate.
+- source: storage/fornost-city29/landing-review.md
+- held_by: Fornost landing independent reviewer
+- answers: Height grid matches the packed discovered patch at all 48 samples, local wall base adjusts to floor while all sealed depths are preserved.
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
