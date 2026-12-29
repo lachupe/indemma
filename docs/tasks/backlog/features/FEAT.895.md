@@ -10,6 +10,7 @@ verification: {"scenario": "Lookup window opens in the lower-right corner beside
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke, comms_window_move_smoke"
 deep_check: "landing gate"
+track: "UX & UI track"
 ---
 
 # FEAT.895 — Open the lookup window beside the right column like Communications, without overlap
