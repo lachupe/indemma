@@ -110,9 +110,9 @@ func distant_stair_gallery(map_data: MapCatalogue, index: BuildingIndex) -> void
 		view.free()
 		check(stand.visible, "Backing away restores the distant gallery at " + upper)
 	check(not window.far_galleries.has("8006"), "No distant deck is added over the fountain")
-	window.regime = ViewRegime.MAP
-	window.look_far(10)
-	check(window.far_galleries.is_empty(), "Map cutaways have no distant gallery")
+	window.current = ""
+	window.set_view_regime(ViewRegime.MAP)
+	check(window.far_galleries.is_empty(), "Leaving first person drops the galleries before any room refresh")
 	window.free()
 
 func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:

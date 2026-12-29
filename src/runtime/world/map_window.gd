@@ -92,6 +92,7 @@ func set_view_regime(next: StringName) -> void:
 	if eyes_now == was_eyes:
 		return
 	if not eyes_now:
+		sync_far_galleries(MapLayout.WORLD)
 		roofing.set_ceilings(false)
 	if catalogue != null and not current.is_empty():
 		refresh(current)
