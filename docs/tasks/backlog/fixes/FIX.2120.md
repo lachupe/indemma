@@ -12,10 +12,11 @@ fast_check: "the new regression test"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
-branch: "fix/2120-ended-effects-1228"
+stage: "handed-over"
+branch: "fix/2120-ended-effects-1228@14687a19954630eb0683927ec0f6ee9a874b26c0"
 worktree: "indemma-libs-2120"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "indemma-libs-2120", "branch": "fix/2120-ended-effects-1228", "started": "2026-12-29T09:02:35Z"}
+stage_note: "indemma-libs, no bake, review 151 LAND"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "indemma-libs-2120", "branch": "fix/2120-ended-effects-1228@14687a19954630eb0683927ec0f6ee9a874b26c0", "started": "2026-12-29T10:02:59Z"}
 ---
 
 # FIX.2120 — A line right after a whole stat leaves an ended effect standing; info can still drop wounds
