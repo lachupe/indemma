@@ -11,11 +11,12 @@ verification: {"scenario": "plot_house_smoke green with its check unchanged"}
 topic_plan: "self"
 fast_check: "plot_house_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2309-2295-steps-ground-1229"
 worktree: "mume3d-bf-2251"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2309-2295-steps-ground-1229", "started": "2026-12-29T12:43:45Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "b95ee0598e78", "verdict": "land", "check": ["plot_house_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-157.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2309 — Three houses are made a second time after they were built in steps (1704, 8015, 8058): plot_house_smoke is red on main
@@ -54,3 +55,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · b95ee0598e78 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: b95ee0598e78
+- verdict: land
+- check: plot_house_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-157.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
