@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a4db5d3319dcd2f41757b28800d3c9a1"
 requested_at: "2026-12-29T19:42:37Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Walk through Bree and read the Log"}
+topic_plan: "self"
+fast_check: "room_card_smoke"
+deep_check: "room_card_smoke"
 ---
 
 # MAPEDIT.1770 — This message about position tracked by MMapper - it is not correct and it is not very much needed
@@ -121,7 +124,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Log no longer says that MMapper tracks the position; guessed and searching are still told.
 
 ## Processing and acceptance
 
