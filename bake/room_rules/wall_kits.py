@@ -250,7 +250,7 @@ def under_roof(kit):
 def ruling(rules, kit, look, materials, people, said):
     name = str(said.get("name", "")).lower()
     words = name + " " + str(said.get("description", "")).lower().replace("\n", " ")
-    held = {"from": kit, "look": look, "people": people, "area": str(said.get("area", "")), "walls": str(materials.get("walls", "")), "state": str(materials.get("state", ""))}
+    held = {"from": kit, "look": look, "people": people, "area": str(said.get("area", "")), "town": str(said.get("town", "")), "walls": str(materials.get("walls", "")), "state": str(materials.get("state", ""))}
     how = materials.get("how")
     borrowed = isinstance(how, dict) and how.get("walls") == "building"
     for rule in rules:
@@ -289,9 +289,13 @@ def renewed(family, kit, look, materials, people, said=None):
     return ruled or str(looks.get(people, looks[""])), "", ""
 
 
+def aged(state):
+    return state in part("retired")["aged"]
+
+
 def state_form(kit, state):
     """The kit `kit` is drawn as in a room in `state` (wall_kits.json `forms`: its worn or ruined form, itself or a stated neighbour)."""
-    if not kit or state != "ruined" and state not in part("retired")["aged"]:
+    if not kit or state != "ruined" and not aged(state):
         return kit
     reads.touch(part_token("forms"))
     row = part("forms").get(kit)
@@ -323,6 +327,12 @@ def street_row(spaces):
 
 def street_kits(spaces, street):
     return {people: kits[street] for people, kits in street_row(spaces).get("kits", {}).items() if street in kits}
+
+
+def town_stone_beyond(spaces, frame, kit):
+    """True when `kit` is the street stone of a town that lies round a room but whose own ground the room's frame is not."""
+    row = street_row(spaces)
+    return not street_row([frame]) and (outer_kit(kit) or kit) in {placed for kits in row.get("kits", {}).values() for placed in kits.values()}
 
 
 def street_houses(spaces):

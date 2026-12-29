@@ -217,10 +217,16 @@ def lowest_alike(w, house, rid):
     return next((room for room in sorted(house, key=by_id) if worn(room) == mine), rid)
 
 
+def state_of(w, room):
+    materials = w.resolve(room).get("materials")
+    return str(materials.get("state") or "") if isinstance(materials, dict) else ""
+
+
 def renewal(w, rid, source, family, kit, wall_look, people):
     """wall_kits.renewed() for a wall of room `rid` that wears what room `source` states: the source's materials and words, so that a house is
-    renewed once (rooms of a house that each wear their own, alike, by the lowest of them), except that only a room's own ruin is ruined; the worn or ruined form of the kit follows the room's own state first. A room of no house also says its own
-    words, and its own stated walls and state count first."""
+    renewed once (rooms of a house that each wear their own, alike, by the lowest of them). The state is never another room's: a room of a house
+    takes an aged kit as its base only where the whole house is aged, and the worn or ruined form of the kit follows the room's own state. A room
+    of no house also says its own words, and its own stated walls count first."""
     mine = w.resolve(rid)
     own = mine.get("materials") if isinstance(mine.get("materials"), dict) else {}
     house = w.layout.house(rid) or []
@@ -229,23 +235,22 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     stated = w.resolve(source).get("materials")
     materials = dict(stated) if isinstance(stated, dict) else {}
     told = [source]
+    state = str(own.get("state") or "")
     if len(house) <= 1:
         told = list(dict.fromkeys((source, rid)))
         if own_walls(mine):
             materials["walls"] = own_walls(mine)
-        if own.get("state"):
-            materials["state"] = own["state"]
-    if own.get("state") == "ruined":
-        materials["state"] = "ruined"
-    elif materials.get("state") == "ruined":
-        del materials["state"]
+    materials.pop("state", None)
+    if state == "ruined" or len(house) <= 1 or all(wall_kits.aged(state_of(w, room)) for room in house):
+        materials["state"] = state
     near = [source, *sorted(house, key=by_id), rid]
     area = next((str(found) for found in (w.catalogue.field(room, "area", "") for room in near) if found), "")
-    said = {"area": area, "name": " ".join(str(w.catalogue.name(room)) for room in told),
+    town = "" if rid in street_keeps(w, rid) else w.layout.frame_of(rid)
+    said = {"area": area, "town": town, "name": " ".join(str(w.catalogue.name(room)) for room in told),
             "description": " ".join(str(w.catalogue.field(room, "description", "")) for room in told)}
     new, wall, desolated = wall_kits.renewed(family, kit, wall_look, materials, people, said)
     if not (any(look.hand_kit(w.overlay.data["rooms"].get(room)) for room in (rid, source)) or kit in (mine.get("wall_kits_by_side") or {}).values()):
-        new = wall_kits.state_form(new, str(own.get("state") or materials.get("state", "")))
+        new = wall_kits.state_form(new, state)
     return new, wall, desolated
 
 
@@ -293,6 +298,8 @@ def in_group(w, rid, patch, family):
     theirs = own(w, source, w.resolve(source), family)
     said_stone = PLACE_STONES if w.catalogue.field(rid, "terrain", "") == "INDOORS" else PLACE_STONES[:1]
     if own_walls(patch) in said_stone and theirs["look"] and not mine["look"]:
+        return mine
+    if wall_kits.town_stone_beyond(w.layout.spaces_round(rid), w.layout.frame_of(rid), theirs["kit"]):
         return mine
     if not peoples_kit(theirs["kit"]) and says_its_walls(w, rid, patch, mine["look"], theirs["look"]):
         return mine

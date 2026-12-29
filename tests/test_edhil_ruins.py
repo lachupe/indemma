@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
 from bake.edges import kit_face
 from bake.room_rules import wall_kits
@@ -13,9 +15,22 @@ from tests.test_wall_wear import World
 MARKET = "elven_edhil_ruined"
 HALL = "elven_edhil_hall_ruined"
 BLIND = "elven_edhil_blind_ruined"
+HAND_STATEMENTS = 39
 
 
 class EdhilRuins(unittest.TestCase):
+    def test_the_carved_ruins_keep_their_count(self):
+        hand = Path(__file__).resolve().parents[1] / "data" / "overlays" / "layout_hand.json"
+        rows = json.loads(hand.read_text(encoding="utf-8"))["rooms"].values()
+        named = [kit for row in rows for kit in (row.get("wall_kit"), *(row.get("wall_kits_by_side") or {}).values())
+                 if kit in (MARKET, HALL, BLIND)]
+        self.assertGreaterEqual(len(named), HAND_STATEMENTS)
+        for kit in (MARKET, HALL, BLIND):
+            self.assertIn(kit, named)
+            for state in ("", "ruined"):
+                self.assertEqual(kit, wall_kits.renewed("worked", kit, "", {"state": state}, "elven")[0])
+                self.assertEqual(kit, wall_kits.state_form(kit, state))
+
     def test_breached_and_ordinary_fronts_keep_the_same_clear_height(self):
         for kit, width in ((MARKET, 1.7), (HALL, 2.8)):
             with self.subTest(kit=kit):

@@ -30,6 +30,14 @@ class StateForms(unittest.TestCase):
             self.assertEqual(wall_kits.state_form(kit, ""), kit)
         self.assertEqual(wall_kits.state_form("", "ruined"), "")
 
+    def test_dwarven_work_is_left_as_it_is(self):
+        dwarven = [kit for kit, row in wall_kits.kits().items() if row.get("people") == "dwarven"]
+        self.assertTrue(dwarven)
+        for kit in dwarven:
+            for state in ["", "ruined", *wall_kits.part("retired")["aged"]]:
+                with self.subTest(kit=kit, state=state):
+                    self.assertEqual(wall_kits.state_form(kit, state), kit)
+
     def test_a_worn_board_wall_and_a_ruined_stone_wall_show_it(self):
         self.assertEqual(wall_kits.state_form("bree_board_blind", "neglected"), "finish_grimy_board")
         self.assertEqual(wall_kits.state_form("bree_stone_blind", "worn"), "old_stone_blind")

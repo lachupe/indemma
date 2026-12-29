@@ -135,8 +135,16 @@ class RetiredKits(unittest.TestCase):
         self.assertEqual("finish_black_rock", drawn("building"))
         self.assertNotEqual("finish_black_rock", drawn("stated"))
 
+    def test_tharbad_town_stone_is_for_the_rooms_of_the_town_itself(self):
+        def drawn(said):
+            return wall_kits.renewed("worked", "numenorean", "", {}, "numenorean", said)[0]
+
+        self.assertEqual("tharbad_town", drawn({"town": "space:tharbad"}))
+        for said in ({"area": "Tharbad", "town": "space:the-dungeons-of-tharbad"}, {"area": "Tharbad", "town": ""}):
+            self.assertNotEqual("tharbad_town", drawn(said), said)
+
     def test_tharbad_town_stone_leaves_the_rock_of_unbuilt_faces(self):
-        said = {"area": "Tharbad"}
+        said = {"town": "space:tharbad"}
         self.assertEqual("tharbad_town", wall_kits.renewed("worked", "numenorean", "", {}, "numenorean", said)[0])
         for walls in ("living_rock", "rough_stone", "hewn_rock", "earth"):
             for kit, look in (("", ""), ("", "rough"), ("", "earth"), ("cut_rock", "")):
@@ -231,6 +239,24 @@ class RetiredKits(unittest.TestCase):
         self.assertEqual({}, {key: found for key, found in houses.items() if len({kit for kit, _drawn, _state in found.values()}) > 1})
         self.assertEqual({}, {rid: (kit, drawn, state) for found in houses.values() for rid, (kit, drawn, state) in found.items()
                               if drawn not in (kit, wall_kits.state_form(kit, "worn"))})
+
+        stateless = [rid for rid in real if not (world.resolve(rid).get("materials") or {}).get("state")]
+        resolve = world.resolve
+
+        def alone(rid):
+            def read(room):
+                patch = resolve(room)
+                materials = patch.get("materials")
+                if room == rid or not isinstance(materials, dict):
+                    return patch
+                return dict(patch, materials={key: value for key, value in materials.items() if key != "state"})
+
+            worn = real[rid][0]
+            with mock.patch.object(world, "resolve", read):
+                return renewal(world, rid, worn["from"], wear.family_of(world, rid, resolve(rid)), worn["kit"], worn["look"], worn["culture"])[:2]
+
+        aged_by_others = {rid: (real[rid][1], alone(rid)) for rid in stateless if alone(rid) != real[rid][1]}
+        self.assertEqual({}, aged_by_others)
 
 
 if __name__ == "__main__":
