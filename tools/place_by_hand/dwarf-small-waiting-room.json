@@ -40,14 +40,14 @@
    "room": "map:14700",
    "frame": "space:a-waiting-room",
    "at": [
-    346.0,
+    345.875,
     -176.0,
     0.0
    ],
-   "evidence": "FEAT.897: \"Much smaller than the last one\": stays one cell, under a low ceiling.",
+   "evidence": "FEAT.897: \"Much smaller than the last one\" gives a 12 m square under a low ceiling. Keep the west doorway centred against the 16 m Silent Chamber. Undo: restore one cell at (346, -176, 0).",
    "size": [
-    1,
-    1
+    0.75,
+    0.75
    ]
   },
   {
