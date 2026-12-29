@@ -11762,6 +11762,26 @@
    "state": "settled"
   },
   {
+   "id": "house.tower_body",
+   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, so that no tower room hangs in the air, or why a tower gets none (a tree, posts, a wall top, a cave, a body of its own)",
+   "stage": "3 bake Python",
+   "owner": "tools/house_lab/tower_bodies.py:plans",
+   "record": "data/house_kit/tower_bodies.json (ordinary house-kit rows per storey anchor, written by the owner from the laid map)",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/houses/house_kit_crown.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_tower_bodies.py",
+    "tests/tower_bodies_smoke.gd"
+   ],
+   "drawn_check": "tools/house_lab/tower_bodies.py (prints every tower: its body and triangles, or why not)",
+   "ticket": "FEAT.887",
+   "state": "settled"
+  },
+  {
    "id": "house.kit_design",
    "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, shed, ruin, and a Dunlending's roundhouse, hall, byre), walls, state (kept, old, ramshackle by its words, a ruin with part of its roof), rooms, doorways, the part open to the air and a ruin's gaps, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin (by its name or its own fallen roof, fact house.ruin) is a ruin, and the people of the place (door_models.py builders()) decide the type before the asked model's look",
    "stage": "3 bake Python",

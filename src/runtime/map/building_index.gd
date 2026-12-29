@@ -4,6 +4,7 @@ extends RefCounted
 
 const PLANS := &"building_plans"
 const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
+const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -70,6 +71,7 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 	if map_data != null:
 		join_crown_groups()
 		connect_hillsides()
+		register_tower_rooms(map_data)
 	return candidates
 
 func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable(), street_kept := Callable(), reveals := Callable()) -> void:
@@ -489,6 +491,20 @@ func register_hillside_home(room: String, plan: Dictionary) -> void:
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
+
+static func tower_bodies() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "crowns")
+
+func register_tower_rooms(map_data: MapCatalogue) -> void:
+	var towers := tower_bodies()
+	for room: String in towers:
+		if TypedRead.arr(TypedRead.dict(towers, room), "placements").is_empty():
+			continue
+		if planned_clusters.has(room) or not map_data.room_table.has(room) or not _key(room).is_empty():
+			continue
+		planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [RectIndex.authored_cell(map_data.layout, room)], "capped": [false],
+				"ridge_x": true, "eaves": [[true, true, true, true]], "house": {}, "roof": {}}
+		planned_keys[room] = room
 
 func connect_hillsides() -> void:
 	for room: String in planned_clusters:

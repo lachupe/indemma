@@ -1090,13 +1090,22 @@ static func roofs_over(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 
 
 static func build(roof: MapRoof, anchor_id: String) -> bool:
+	var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id)
+	var beside := TypedRead.arr(tower, "annex")
+	if not beside.is_empty() and roof.anchor_id == anchor_id:
+		var lean: Array[Dictionary] = [{"crown": {"rooms": [anchor_id], "placements": beside}, "shift": Vector3.ZERO}]
+		draw_plans(roof, anchor_id, lean, &"HouseKitAnnex")
 	var over := roofs_over(roof, anchor_id)
 	if not over.is_empty():
 		var drawn := draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), over)
 		HouseKitRoofs.keep_true(roof, over)
 		return drawn
 	var targets := crowns_on(roof, anchor_id)
-	return not targets.is_empty() and draw_plans(roof, anchor_id, targets)
+	if targets.is_empty() or not draw_plans(roof, anchor_id, targets):
+		return false
+	if targets[0]["crown"] == tower and TypedRead.flag(tower, "clear_ceiling"):
+		roof.keeps_inside = true
+	return true
 
 
 static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
@@ -1111,6 +1120,10 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 				and TypedRead.arr(roof_plan, "rooms") == [anchor_id] and not TypedRead.arr(roof_plan, "placements").is_empty() \
 				and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, roof_plan):
 			targets.append({"crown": roof_plan, "shift": Vector3.ZERO})
+			return targets
+		var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id)
+		if roof.anchor_id == anchor_id and not TypedRead.arr(tower, "placements").is_empty():
+			targets.append({"crown": tower, "shift": Vector3.ZERO})
 			return targets
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")
@@ -1278,9 +1291,9 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 		holder.add_child(node)
 
 
-static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
+static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary], named: StringName = &"HouseKitCrown") -> bool:
 	var holder := Node3D.new()
-	holder.name = "HouseKitCrown"
+	holder.name = named
 	roof.add_child(holder)
 	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
 	var pour := draft.pour
