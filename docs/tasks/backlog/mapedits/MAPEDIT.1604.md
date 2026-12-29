@@ -14,10 +14,11 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/last-1229"
+stage: "handed-over"
+branch: "mapedit/shaft-walls-1229@41a28bc8f42091ae38c87fead616d5d9a019570b"
 worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:44:58Z"}
+stage_note: "handed over, needs no bake"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/shaft-walls-1229@41a28bc8f42091ae38c87fead616d5d9a019570b", "started": "2026-12-29T14:21:57Z"}
 ---
 
 # MAPEDIT.1604 — Exit down covered, should be open
