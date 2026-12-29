@@ -76,3 +76,7 @@ From MAPEDIT.741 (branch claude/mapedit-741-stairs): a doored walked flight now 
 ## Design 2026-12-27
 
 Looked into, nothing built: bigger than the scope above. Design: <storage>/mapedits-1227/ten/work-1578.md. Cause: place_of() in bake/cave_shell/rooms.py puts a hidden stair or slope into hidden and vertical but never into secrets, so no patch is built; the client already accepts a key room:down. Order: (1) the secret cut in the shell shader is plan-only and would also cut the storey below: test the storey, as its own change; (2) a trench along the flight's run (rooms.py record, a floor term for the patch only, a box from the run in secrets.py, scheduling in step.py), with a test that an unfound secret leaves the upper shell byte-identical; (3) the figure's floor height and collision over the open trench. Start after MAPEDIT.741 is baked and its stairs are seen in pictures.
+
+## Note 2026-12-29
+
+Built on mapedit/1578-secret-trench-1229 @ 48f2ec5dbf: once found, the hidden stair from 5424 gets a ramped cut in 5400's floor, and the walk follows an even slope at both stairs (5424/5400, 109560/109557). Not built: the standing height over the open cut, so a figure there would hover (up to 3 in 5400, 4.6 in 109557). Not seen in a bake or in Godot. Gate and independent review are running. Notes: storage/mapedits-1229/work-1578.md.
