@@ -606,8 +606,8 @@
 		},
 		"mume:1830571": {
 			"house_in_place": {"icon": "hut", "with": "mume:1830571"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.hearth.front.json",
+			"note": "FEAT.633: a small hut of logs, straw and earth with a small fireplace: a plank hut with a chimney (the kit has no log or earth wall here)"
 		},
 		"mume:1903660": {
 			"house_in_place": {"icon": "house", "with": "mume:11995625"},
