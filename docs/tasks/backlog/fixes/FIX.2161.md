@@ -5,16 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "inside pictures of 111188 and 111186 hold after the bake"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2161-kit-room-sides-1228"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2161-kit-room-sides-1228", "started": "2026-12-28T10:41:32Z"}
 track: "House kit track"
 ---
 
