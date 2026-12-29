@@ -32,4 +32,25 @@ func run() -> void:
 			"room %s, a city room under no sun death with an open row's key, is under the open sky: %s" % [id, rule.sky(id)])
 	check(rule.sky("14") == SkyRule.ROOFED and rule.indoor("14") and MapBuildings.encloses(map, overlay, "14"),
 		"the same room with a key outside the table stays roofed: %s" % rule.sky("14"))
+	bodies_of_water()
 	end_test(0)
+
+func bodies_of_water() -> void:
+	var rows := TypedRead.dict_of(JsonFile.read("res://tests/fixtures/parity/water_bodies.json"))
+	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
+	var rooms: Dictionary = rows["rooms"]
+	for id: String in rooms:
+		var exits: Dictionary = {}
+		for way: String in rooms[id][1]:
+			exits[way] = {"flags": ["EXIT"], "outgoing": rooms[id][1][way], "door_name": "", "door_flags": [], "fields": {}}
+		map.index_room({"room_id": id, "server_id": "9" + id, "name": "A Room", "attributes": {}, "map_position_enu": [int(id) % 10, int(id) / 10, 0],
+			"fields": {"terrain": [rooms[id][0]]}, "exits": exits})
+	var overlay := RoomLook.adopt(MapOverlay.new())
+	var sunless: Dictionary = rows["sunless"]
+	for first: String in sunless:
+		var rule := SkyRule.on(map, overlay)
+		rule.forget_pockets()
+		rule.sunless_water(first)
+		for id: String in sunless:
+			check_eq(rule.sunless_water(id), bool(sunless[id]), "water %s, asked after %s, is one body with its neighbours" % [id, first])

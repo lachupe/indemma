@@ -1,0 +1,88 @@
+{
+ "_about": "FIX.2254: one body of water, whichever way its exits lead. Both languages answer these rows whatever room is asked first (tests/test_room_facts.py, tests/room_sky_smoke.gd). Rooms 21 to 25 are an open swamp beside a tunnel and a meadow; 31 to 33 a lake a tunnel alone leads to; 41 and 42 a pool nothing but water touches.",
+ "rooms": {
+  "21": [
+   "SHALLOW",
+   {}
+  ],
+  "22": [
+   "SHALLOW",
+   {
+    "south": [
+     "21"
+    ],
+    "north": [
+     "24"
+    ]
+   }
+  ],
+  "23": [
+   "SHALLOW",
+   {
+    "west": [
+     "21"
+    ],
+    "east": [
+     "25"
+    ]
+   }
+  ],
+  "24": [
+   "TUNNEL",
+   {
+    "south": [
+     "22"
+    ]
+   }
+  ],
+  "25": [
+   "FIELD",
+   {
+    "west": [
+     "23"
+    ]
+   }
+  ],
+  "31": [
+   "WATER",
+   {}
+  ],
+  "32": [
+   "WATER",
+   {
+    "south": [
+     "31"
+    ]
+   }
+  ],
+  "33": [
+   "TUNNEL",
+   {
+    "south": [
+     "32"
+    ]
+   }
+  ],
+  "41": [
+   "WATER",
+   {}
+  ],
+  "42": [
+   "WATER",
+   {
+    "south": [
+     "41"
+    ]
+   }
+  ]
+ },
+ "sunless": {
+  "21": false,
+  "22": false,
+  "23": false,
+  "31": true,
+  "32": true,
+  "41": false,
+  "42": false
+ }
+}

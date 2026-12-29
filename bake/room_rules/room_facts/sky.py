@@ -2,8 +2,8 @@
 recommended answer to the sky question of 2026-12-06, pending the user's word: one reader, here, for every caller).
 
 The water bodies are filled once over the whole map, in the map's order (prepare()), each from a room the rule asks the water about
-(asks_water()): a body larger than WATER_ROOMS gives the rooms it reached the answer its first room's fill gave, the same for every
-chunk and every edit.
+(asks_water()). A body is every water room joined to it, whichever way the exits lead, so all its rooms have one answer whatever room
+is asked first (FIX.2254); a body larger than WATER_ROOMS is no cave lake.
 
 Memos as SkyRule.OnLayout keeps them: when the layout moves (the layout's beside_stamp(), OnLayout.beside_moved) the rooms' flanks and
 every answer Godot asks afresh (ASKED_FRESH) are dropped; the rock, walled, pocket and water memos hold until forget() (SkyRule.forget,
@@ -57,6 +57,7 @@ class Sky:
 
     def forget(self):
         self._rock, self._walled, self._sealed, self._water, self._flanked = {}, [{}, {}, {}], {}, None, {}
+        self._into = None
         self._beside_at = None
         self.facts.drop(ASKED_FRESH)
 
@@ -104,6 +105,19 @@ class Sky:
         for direction in WAYS:
             found.extend(self.catalogue.targets(rid, direction))
         return found
+
+    def water_ways(self, rid):
+        """The rooms `rid` leads to and those that lead to it: a body of water is one, whichever way its exits go."""
+        if self._into is None:
+            self._into = reads.unread(self._leading_in)
+        return self.ways(rid) + self._into.get(rid, [])
+
+    def _leading_in(self):
+        into = {}
+        for other in self.catalogue.rooms:
+            for to in dict.fromkeys(self.ways(other)):
+                into.setdefault(to, []).append(other)
+        return into
 
     def every_way(self, rid):
         found = []
@@ -306,7 +320,7 @@ class Sky:
         return rock > 0
 
     def prepare(self):
-        self._water = {}
+        self._water, self._into = {}, None
         for other in self.catalogue.rooms:
             if self.asks_water(other) and other not in self._water:
                 reads.begin()
@@ -334,10 +348,10 @@ class Sky:
         rock = ground = 0
         sunlit = self.water_says(rid) < 0
         head = 0
-        while head < len(queue) and len(body) <= WATER_ROOMS:
+        while head < len(queue):
             at = queue[head]
             head += 1
-            for other in self.ways(at):
+            for other in self.water_ways(at):
                 if other in seen:
                     continue
                 seen.add(other)
