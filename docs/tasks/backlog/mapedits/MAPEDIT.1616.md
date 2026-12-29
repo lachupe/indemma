@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d5bbf8c0675c223906948b1ca88250dd"
 requested_at: "2026-12-29T01:04:42Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "113524 shows a whole tunnel with floor, walls and ceiling; the hidden crack stays hidden."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1616 — the cave completely broke down
