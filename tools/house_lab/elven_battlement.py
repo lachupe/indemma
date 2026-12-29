@@ -15,7 +15,7 @@ EMBRASURE, DIP, PEAK, MERLON_HALF = 0.9, 0.04, 1.305, 0.58
 OPENINGS = tuple(-1.75 + 0.5 * k for k in range(8))
 OPEN_HALF, SILL, SPRING, APEX = 0.15, 0.24, 0.46, 0.66
 STRING_LOW, STRING_HIGH = 0.715, 0.775
-MERLON_MARKS = (0.0, 0.14, 0.29, 0.42, 0.505, MERLON_HALF, 0.79)
+MERLON_MARKS = (0.0, 0.25, 0.43, MERLON_HALF, 0.79)
 BREACH = ((-0.3, 1.45), (0.12, 0.93), (0.42, 0.7), (0.68, 0.88), (0.92, 0.52), (1.18, 0.6), (1.4, 0.43), (1.68, 0.77), (1.96, 1.45))
 
 FOOT = ((0.3, 0.0), (0.3, 0.085), (0.235, 0.115), (0.205, 0.15), (BODY, FOOT_HIGH + 0.02))
@@ -101,6 +101,8 @@ def body(made, xs, top, ruined):
 
 
 def coping(made, run, tone, seed):
+    bends = {round(m + way * off, 4) for m in (-1.0, 1.0) for off in MERLON_MARKS for way in (-1.0, 1.0)} | {0.0}
+    run = [run[0], *(x for x in run[1:-1] if x in bends), run[-1]]
     path = [np.array((x, crest(x), 0.0)) for x in run]
     rows = [[middle + (0.0, y, z) for z, y in COPING] for middle in path]
     count = len(COPING)
@@ -116,10 +118,10 @@ def coping(made, run, tone, seed):
 
 def colonnette(made, x, side, tone, seed):
     z = side * (BODY + 0.012)
-    wave = [1.0] * 6
-    rings = [((x, FOOT_HIGH - 0.01, z), 0.052, wave), ((x, FOOT_HIGH + 0.055, z), 0.028, wave), ((x, SPRING - 0.035, z), 0.026, wave),
+    wave = [1.0] * 5
+    rings = [((x, FOOT_HIGH - 0.01, z), 0.052, wave), ((x, FOOT_HIGH + 0.055, z), 0.027, wave),
              ((x, SPRING + 0.035, z), 0.055, wave)]
-    made.round(rings, tone, R.FRAME, seed, 6, capped=True)
+    made.round(rings, tone, R.FRAME, seed, 5, capped=True)
 
 
 def leaf(made, x, side, tone, seed):

@@ -9,7 +9,7 @@
  "models": [
   {
    "installed": {
-    "asset": "assets/wallkits/low_walls/parapet-elven.glb"
+    "asset": "assets/house_parts/rivendell/battlement.glb"
    },
    "judged_by": "render",
    "names": [
@@ -17,8 +17,7 @@
     "parapet",
     "city wall top"
    ],
-   "shows": "white elven parapet with a carved leaf band and two pointed-arch merlons",
-   "source": "meshy/wall-elven-parapet",
+   "shows": "low crenellated parapet of pale Rivendell stone, curved merlons over a row of pointed openings",
    "verdict": "accepted"
   }
  ],
