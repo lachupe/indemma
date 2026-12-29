@@ -204,6 +204,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Models, houses and kits
 
+- [0600 — A gate you walk through opens like a house: its lid comes off](0600-a-gate-you-walk-through-opens-like-a-house-its-lid-comes-off.md) · accepted · rendering, gates
 - [0573 — Stream texture detail and release unused Mobile shadows](0573-stream-model-texture-detail-within-a-graphics-memory-budget-and-releas.md) · accepted · memory, streaming, perf, models
 - [0575 — Adapt GPU detail to the active card and available shared memory](0575-adapt-gpu-detail-to-the-active-card-and-available-shared-memory.md) · accepted · memory, streaming, perf, graphics
 - [0540 — The inventory of generated models is derived from the things database](0540-the-inventory-of-generated-models-is-derived-from-the-things-database.md) · accepted · models, assets
@@ -387,6 +388,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **floors**: 0074, 0186, 0190, 0589
 - **folk**: 0215
 - **fonts**: 0489
+- **gates**: 0600
 - **gems**: 0318
 - **goals**: 0417
 - **graphics**: 0478, 0527, 0536, 0553, 0560, 0575, 0587
@@ -448,7 +450,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555, 0572
 - **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561, 0576
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585, 0600
 - **repositories**: 0470, 0514
 - **requests**: 0438
 - **review**: 0437
