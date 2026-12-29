@@ -22,7 +22,7 @@ Fit new Rivendell parts to the visible neighbours and vineyard fronts. Preserve 
 
 ## Acceptance
 
-Fit new Rivendell parts to the visible neighbours and vineyard fronts. Preserve openings, intended finishes and home privacy.
+- Fit new Rivendell parts to the visible neighbours and vineyard fronts. Preserve openings, intended finishes and home privacy.
 
 ## Validation
 
