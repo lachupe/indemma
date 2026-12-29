@@ -63,3 +63,10 @@ The user, 29 December 2026: "The buildings not really being a building was the i
 ## Decision, 29 December 2026 (House kit session)
 
 ADR 0501 (the user: buildings are joined only by an explicit hand statement, never because they touch) stands. The general grouping rule of the design is not built; its 119 candidates are read one by one and joined by hand lines. One fitted roof by extending block_roof.py. Design: storage/topics/old-kits-1229/ONE-BUILDING.md.
+
+## Round 2, 29 December 2026
+
+feat/house-one-building-1229 @ 6ab26f6862, pushed, not gated, not handed over (no Godot in this round).
+Done: step 1 (55 hand `one_roof` statements) and steps 0/2 (38 stored plain lids over 96 rooms; 22 fit the current
+world, 16 wait for a bake). Unverified: all GDScript and tests/plain_lids_smoke.gd never run, no bake, no pictures.
+Open: steps 3, 4, 5. Next action: gate the tip with Godot, one independent review, bake, shots.
