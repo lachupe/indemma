@@ -13,12 +13,13 @@ verification: {"scenario": "100528 from above shows no sky colour round the rock
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate and pictures"
-stage: "in-progress"
-branch: "fix/2176-cave-sky-1229"
-worktree: "mume3d-bf-2211"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2211", "branch": "fix/2176-cave-sky-1229", "started": "2026-12-29T09:03:16Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "f7690821d994", "verdict": "land", "check": ["instance_surround_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-154.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1229m@5aad5e52691047bf783fec95475e384e4fa1f458"
+worktree: "mume3d-bf-2211"
+stage_note: "no bake, reviewed LAND, gate PASSED 17/17 + 12 Python"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2211", "branch": "fix/bugfixing-nobake-1229m@5aad5e52691047bf783fec95475e384e4fa1f458", "started": "2026-12-29T11:48:51Z"}
 ---
 
 # FIX.2176 — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)
