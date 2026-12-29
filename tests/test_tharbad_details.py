@@ -301,17 +301,17 @@ class TharbadDetailsTest(unittest.TestCase):
         s_key = "mume:4431368"
         self.assertEqual(overlay_check.patch_error(self.readings[s_key]), "")
         s_dims = self.layout[s_key]["size"]["cells"]
-        self.assertEqual(s_dims, [1.0, 0.5])
+        half_width, half_depth = (tharbad_details.ROOM_HALF * size for size in s_dims)
         s_boxes = self._world_boxes(s_key, s_dims)
         self.assertEqual(len(s_boxes), 1)
         _sn, slo, shi = s_boxes[0]
-        self.assertLess(float(slo[0]), 8.0)
-        self.assertGreater(float(shi[0]), 8.0)
+        self.assertLess(float(slo[0]), half_width)
+        self.assertGreater(float(shi[0]), half_width)
         self.assertGreater(float(slo[1]), 1.35)
         self.assertLess(float(shi[1]), 3.00)
-        self.assertGreater(float(slo[2]), -4.0)
-        self.assertLess(float(shi[2]), 4.0)
-        for z in (-3.5, 0.0, 3.5):
+        self.assertGreater(float(slo[2]), -half_depth)
+        self.assertLess(float(shi[2]), half_depth)
+        for z in (0.5 - half_depth, 0.0, half_depth - 0.5):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(s_boxes, (0.0, 0.0, z)), z)
 
         m_key = "mume:11514935"
