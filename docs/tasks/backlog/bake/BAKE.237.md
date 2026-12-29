@@ -40,3 +40,7 @@ Next action: after nb5 is on main, dump, freeze, dump, lower the ceiling.
 ## Note 2026-12-29
 
 Dumped after nb10 (main 00cbffb4b0) and compared with the record of 2026-12-28 15:55: not 0 differences. Of 486 copies, 72 columns in 18 rooms stand on the same places but are taller (for example 4.5 to 5.68), and one room (server id 12295510) has its 14 boulders dealt anew, 10 of them on the old places. Everything else is equal. Whether the taller columns follow a landed change of the halls' ceilings is not checked. List: storage/topics/house-kit-1228/bake237-nb10.txt.
+
+## Answer of the dwarven session
+
+The higher halls are deliberate (ff8b31f568); the columns were then fitted to the vault ribs on purpose (1b82665e20, 3e12b4d388). A change of height alone with the feet in place is not a lost prop. Of the listed changes only the 14 boulders of room key 12295510, dealt anew, are not named by the answer.
