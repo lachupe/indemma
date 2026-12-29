@@ -432,7 +432,7 @@ func note_command(raw_command: String, from_dialog: bool = false) -> void:
 		_pending_section = "viewed"
 		_pending_post_number = -1
 		_pending_title = rest.capitalize()
-		_pending_force_mono = lower.contains("war") or lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
+		_pending_force_mono = lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
 		_await_doc()
 		_clear_captures()
 		return

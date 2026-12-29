@@ -94,11 +94,6 @@ const COMMANDS: String = "commands"
 const DATA: String = "data"
 const WORDINGS: String = "wordings"
 const KINDS: PackedStringArray = [TEXT, COMMANDS, DATA, WORDINGS]
-const KIND_NAMES: Dictionary[String, String] = {TEXT: "MUME's text", COMMANDS: "Commands you send (never the password)",
-	DATA: "Game data (health, group, room)", WORDINGS: "Wordings the project still looks for"}
-const ON_WORDS: String = "Capture on"
-const MENU_ON: int = 1
-const MENU_KIND_BASE: int = 10
 const STATUS_WORDS: String = "capturing: all"
 const STATUS_WANTED: String = "wanted"
 const STATUS_CAPTURED: String = "captured"
@@ -114,7 +109,6 @@ var allowed: bool = true
 var ask_consent: Callable = Callable()
 ## What is captured while the mode is on, by KINDS; the profile's own choice ("capture_kinds" in its preferences).
 var kinds: Dictionary[String, bool] = {TEXT: true, COMMANDS: true, DATA: true, WORDINGS: true}
-var menu := PopupMenu.new()
 ## user://captures; a test sets its own.
 var root: String = DEFAULT_ROOT
 ## The wishlist's entries, each with its regexes made: {id, entry, sent, line, known: [RegEx], before, after}.
@@ -128,8 +122,6 @@ var status: Dictionary = {}
 var problems: PackedStringArray = []
 ## The windows open now: {item, trigger, command, before, lines, left}.
 var windows: Array[Dictionary] = []
-var mark := MarkButton.new(&"record")
-var mark_layer := CanvasLayer.new()
 
 var _backlog: Array[String] = []
 ## A line of MUME's still without its end.
@@ -179,24 +171,8 @@ func bind_contexts(contexts: Contexts) -> void:
 func _ready() -> void:
 	load_wishlist(WISHLIST)
 	load_status()
-	mark_layer.name = "CaptureMark"
-	mark_layer.layer = 2
-	add_child(mark_layer)
-	mark.name = "CaptureMark"
-	mark.pressed.connect(open_menu)
-	menu.name = "CaptureMenu"
-	menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	menu.hide_on_checkable_item_selection = false
-	menu.id_pressed.connect(_on_menu_id)
-	mark.add_child(menu)
-	mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 2)
-	look_mark()
-	mark.visible = false
-	mark_layer.add_child(mark)
 	if ctx == null:
 		return
-	if ctx.ui.hud != null:
-		ctx.ui.hud.attach_capture_mark(mark, TopStrip.Mark.CAPTURE)
 	var link: MumeLink = ctx.session.link
 	if link != null:
 		var router: PackageRouter = ctx.session.router()
@@ -317,36 +293,6 @@ func set_allowed(on: bool) -> void:
 		return
 	allowed = on
 	follow_profile(ctx.session.profile() if ctx != null else {})
-	look_mark()
-
-## The menu under the icon (On, a line, the kinds); without consent the data collection program's page instead.
-func open_menu() -> void:
-	if not allowed:
-		toggle()
-		return
-	fill_menu()
-	mark.open_under(menu)
-
-func fill_menu() -> void:
-	menu.clear()
-	menu.add_check_item(ON_WORDS, MENU_ON)
-	menu.add_separator()
-	for index: int in KINDS.size():
-		menu.add_check_item(KIND_NAMES[KINDS[index]], MENU_KIND_BASE + index)
-	tick_menu()
-
-func tick_menu() -> void:
-	menu.set_item_checked(menu.get_item_index(MENU_ON), enabled)
-	for index: int in KINDS.size():
-		menu.set_item_checked(menu.get_item_index(MENU_KIND_BASE + index), kinds[KINDS[index]])
-
-func _on_menu_id(id: int) -> void:
-	if id == MENU_ON:
-		toggle()
-	elif id >= MENU_KIND_BASE and id < MENU_KIND_BASE + KINDS.size():
-		var kind: String = KINDS[id - MENU_KIND_BASE]
-		set_kind(kind, not kinds[kind])
-	tick_menu()
 
 ## The mode and the kinds into the profile's preferences.
 func keep_choice() -> void:
@@ -374,8 +320,6 @@ func set_enabled(on: bool) -> void:
 			note("#", "capture off")
 		write_all(true)
 	enabled = on
-	look_mark()
-	mark.visible = mark_wanted()
 	windows.clear()
 	_all_partial = ""
 	_secret_prompt = false
@@ -393,19 +337,6 @@ func follow_profile(profile: Dictionary) -> void:
 		kinds[kind] = TypedRead.flag(chosen, kind, true)
 	set_enabled(allowed and TypedRead.flag(prefs, "capture", true))
 
-## Whether the icon stands in the top strip: for every player since FEAT.865, so that what is captured is seen and
-## chosen there; green, not the red of 2026-10-10. The console's header says "capturing: all" for a developer.
-func mark_wanted() -> bool:
-	return ctx != null and ctx.ui.hud != null
-
-const ON_TIP: String = "Capture is on: a log of your play is kept on this computer. It is not sent anywhere.\nClick for on, off and what to keep"
-const OFF_TIP: String = "Capture is off: no log of your play is kept.\nClick for on, off and what to keep"
-const CONSENT_TIP: String = "Capture is off, needs your consent.\nClick to read what is collected"
-
-func look_mark() -> void:
-	mark.tooltip_text = ON_TIP if enabled else (OFF_TIP if allowed else CONSENT_TIP)
-	mark.look(&"good" if enabled else &"text_dim", enabled)
-
 func say(text: String) -> void:
 	if ctx != null and ctx.ui.hud != null and ctx.ui.hud.console != null:
 		ctx.ui.hud.console.write_to("info", text, HudStyle.markup_colour(&"text_dim"))
@@ -420,8 +351,6 @@ func _process(_delta: float) -> void:
 func process_frame_work(_delta: float) -> void:
 	if _all_due_ms >= 0 and Time.get_ticks_msec() >= _all_due_ms:
 		write_all()
-	if mark.visible != mark_wanted():
-		mark.visible = mark_wanted()
 	if ctx == null:
 		return
 	var console: ConsolePanel = ctx.ui.hud.console if ctx.ui.hud != null else null

@@ -719,4 +719,38 @@ func check_skill_intel() -> void:
 	intel.set_custom_pattern("ringwraith")
 	intel.feed_terminal("You shiver as a Ringwraith passes nearby.\n", true)
 	check(intel.custom_feed.count() == 1, "custom substring filter collects matching lines")
+
+	intel.shown = func() -> bool: return true
+	intel.note_command("track", true)
+	check(intel.holds({"tags": ["combat.skill"], "plain": "You carefully examine the ground around you, looking for tracks..."}),
+		"dialog track holds the combat.skill track-start line out of Log")
+	check(not intel.holds({"tags": ["combat.skill"], "plain": "You attempt to hide yourself."})
+		and not intel.holds({"tags": ["comm", "comm.tell"], "plain": "Elrond tells you 'hi'"}),
+		"dialog track does not hold unrelated skill or tell lines")
+	var before_no_tracks: int = room_updates.size()
+	intel.feed_terminal("You stop searching, you don't recognise any tracks.\no HP:Fine>", true)
+	check(room_updates.size() == before_no_tracks + 1 and (room_updates[-1][0] as Array).is_empty(),
+		"don't recognise any tracks updates room tracks to empty")
+	intel.note_command("track", true)
+	intel.feed_terminal("You stop searching, you don't recognize any tracks.\no HP:Fine>", true)
+	check(room_updates.size() == before_no_tracks + 2 and (room_updates[-1][0] as Array).is_empty(),
+		"don't recognize any tracks updates room tracks to empty")
+	intel.note_command("track", false)
+	check(not intel.holds({"tags": ["combat.skill"], "plain": "You carefully examine the ground around you, looking for tracks..."}),
+		"typed track does not hold the combat.skill line")
 	intel.free()
+
+	var reader := TextReaderState.new()
+	var opened_docs: Array[Dictionary] = []
+	reader.document_opened.connect(func(_scope: String, doc: Dictionary) -> void: opened_docs.append(doc))
+	reader.note_command("view war", true)
+	reader.feed_terminal("The War of the Ring rages across Middle-earth with long prose paragraphs describing the struggle.\no HP:Fine>", true)
+	check(not opened_docs.is_empty() and not bool(opened_docs[-1].get("mono", true)),
+		"view war prose is not forced into monospace")
+	reader.note_command("view conquerors", true)
+	reader.feed_terminal("Rank  Name    Points\n1     Hero    100\no HP:Fine>", true)
+	check(bool(opened_docs[-1].get("mono", false)), "view conquerors stays monospace")
+	reader.note_command("weather global", true)
+	reader.feed_terminal("Arda Weather Map\no HP:Fine>", true)
+	check(bool(opened_docs[-1].get("mono", false)), "weather global stays monospace")
+	reader.free()

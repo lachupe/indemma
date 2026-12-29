@@ -17,6 +17,7 @@ signal asking_changed
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
+const SKILL_TAG: String = "combat.skill"
 const QUESTS: String = "quests"
 const ACHIEVEMENTS: String = "achievements"
 const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
@@ -209,7 +210,10 @@ func holds(entry: Dictionary) -> bool:
 	if not _from_dialog and (dismissed or not (shown.is_valid() and bool(shown.call()))):
 		return false
 	var tags: Array = TypedRead.arr_of(entry.get("tags", []))
-	return tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG)
+	if tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG):
+		return true
+	return _from_dialog and _mode == "track_room" and tags.size() == 1 and str(tags[0]) == SKILL_TAG \
+		and str(entry.get("plain", "")).strip_edges().to_lower().begins_with("you carefully examine the ground around you")
 
 func hides_transcript() -> bool:
 	return not _mode.is_empty() and _from_dialog
@@ -362,7 +366,8 @@ func _try_hunt_status_line(trimmed: String) -> bool:
 static func _said_no_tracks(lines: PackedStringArray) -> bool:
 	for line: String in lines:
 		var lower: String = line.to_lower()
-		if lower.contains("no tracks") or lower.contains("can't track") or lower.contains("cannot track"):
+		if lower.contains("no tracks") or lower.contains("can't track") or lower.contains("cannot track") \
+				or lower.contains("don't recognise any tracks") or lower.contains("don't recognize any tracks"):
 			return true
 	return false
 
