@@ -27,6 +27,15 @@ Where the floors themselves have to slope, state the ground once on the space in
 past it the ground falls away; `rooms` stand on it, `ramps` hold a floor of their own over it, and the ground runs on under the rooms in `over`.
 Keep a lane to 17 percent, one metre in six. `tools/place_by_hand/rivendell_hillside.json` is the first one.
 
+## Stone stairs between street levels
+
+For a city street that leads directly to the next storey in the same instance, put
+`"fields": {"ways": {"north": "stairs"}}` on the lower room, using the direction of the existing exit.
+The rooms must touch along that side. The steps follow the shared part of the edge, so a narrow
+upper street can meet one half of a wider lower room. Leave the foot clear of props and vertical exits.
+Check both approaches and confirm the way receipt reports the stair. A rise of 2.5 metres or less
+does not draw a stone flight.
+
 ## place_by_hand.py
 
 **For**: write the user's hand placements (room positions, sizes, spaces) from a JSON spec into the shipped hand layer,
