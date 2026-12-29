@@ -16,6 +16,15 @@ ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "data/world"
 
 
+def gem_row(ident: str) -> dict:
+    return next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g["id"] == ident)
+
+
+def stands_at(row: dict) -> tuple[float, float]:
+    offset = row.get("offset", (0.0, 0.0))
+    return tuple(sum(cell[axis] for cell in row["cells"]) / len(row["cells"]) * small_ground.CELL + offset[axis] for axis in (0, 1))
+
+
 def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
     doc, verts, normals, _, indices = small_ground.read_glb(path.read_bytes())
     return doc, verts, normals, indices
@@ -48,8 +57,8 @@ class FornostSmallTests(unittest.TestCase):
             previous = len(indices)
             self.assertGreater(float(min(verts[:, 1])), -0.15)
             self.assertLessEqual(max(abs(verts[:, 0])), record["gem"]["size"][0] / 2)
-            self.assertLessEqual(max(verts[:, 2]), record["gem"]["size"][1] / 2)
-            self.assertLess(-min(verts[:, 2]), f.APPROACH[0][1] + 0.6)
+            self.assertLessEqual(-min(f.drawn(verts)[:, 2]), record["gem"]["size"][1] / 2)
+            self.assertLess(f.drawn(verts)[:, 2].max(), f.APPROACH[0][1] + f.APPROACH[0][2])
             self.assertTrue(np.all(np.isfinite(verts)))
             points = verts[indices]
             cross = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
@@ -69,11 +78,12 @@ class FornostSmallTests(unittest.TestCase):
         self.assertEqual(gate["lift_frame"], row["space"])
         halves = sorted(resolved[0]["parts"], key=lambda part: part["at"])
         self.assertEqual([half["piece"] for half in halves], [gate["outer_pair"], gate["outer_pair"]])
-        self.assertAlmostEqual(0.0, sum(half["at"][0] for half in halves))
+        self.assertAlmostEqual(2 * f.GATE_X, sum(half["at"][0] for half in halves))
+        self.assertAlmostEqual(f.GATE_X, f.load(f.PIECES)["pieces"]["fornost_small"]["gem"]["doors"][0]["at"])
         for half in halves:
             self.assertAlmostEqual(f.SOUTH, -half["at"][1])
-            self.assertAlmostEqual(f.LEAF_WIDTH / 2, abs(half["at"][0]), places=4)
-            self.assertLess(abs(half["at"][0]) + f.LEAF_WIDTH / 2, f.GATE_WIDTH / 2)
+            self.assertAlmostEqual(f.LEAF_WIDTH / 2, abs(half["at"][0] - f.GATE_X), places=4)
+            self.assertLess(abs(half["at"][0] - f.GATE_X) + f.LEAF_WIDTH / 2, f.GATE_WIDTH / 2)
             self.assertLess(f.LEAF_RECORD["height"] * half["scale"], f.GATE_LINTEL)
         self.assertAlmostEqual(f.GATE_WIDTH, resolved[0]["doors"][0]["width"], places=5)
         self.assertFalse(row.get("curtain"))
@@ -96,7 +106,7 @@ class FornostSmallTests(unittest.TestCase):
             width = record["width"] * half["scale"]
             thickness = record["depth"] * half["scale"] / 2
             x, north = half["at"]
-            sign = math.copysign(1.0, x)
+            sign = math.copysign(1.0, x - f.GATE_X)
             hinge = x + sign * width / 2
             for angle in range(81):
                 theta = math.radians(angle)
@@ -108,12 +118,12 @@ class FornostSmallTests(unittest.TestCase):
                         self.assertLess(swept_x, right)
                         self.assertGreater(swept_z, inside)
                         self.assertLess(swept_z, outside)
-        low = np.array([left, f.GROUND_LIFT, -outside]) + 0.00001
-        high = np.array([right, f.LEAF_HEIGHT, -inside]) - 0.00001
+        low = np.array([left, f.GROUND_LIFT, inside]) + 0.00001
+        high = np.array([right, f.LEAF_HEIGHT, outside]) - 0.00001
         record = f.load(f.PIECES)["pieces"]["fornost_small"]
         for path in [record["path"], *record["lod"]]:
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
-            triangles = verts[indices]
+            triangles = f.drawn(verts[indices])
             overlaps = np.all(triangles.max(axis=1) > low, axis=1) & np.all(triangles.min(axis=1) < high, axis=1)
             self.assertFalse(np.any(overlaps), path)
 
@@ -131,10 +141,14 @@ class FornostSmallTests(unittest.TestCase):
     def test_the_paved_road_runs_from_the_real_one_to_the_gate(self):
         if not (WORLD / "surface.json").is_file():
             self.skipTest("no baked world")
-        record, land = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.land_around(WORLD, f.GEM)
+        record, baked = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.socket_row(WORLD, f.GEM)
+        heights, (east, north) = small_ground.load_world_height_fine(WORLD), stands_at(gem_row(f.GEM))
+
+        def land(x: float, z: float) -> float:
+            return small_ground.sample_world_height(heights, (east + x) / small_ground.CELL, (north - z) / small_ground.CELL) - baked["level"]
         for path, above in zip([record["path"], *record["lod"]], (0.13, 0.15, 0.27), strict=True):
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
-            corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
+            corners = f.drawn(verts[indices])
             corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.01, axis=1)]
             spots = small_ways.curved(f.APPROACH, 0.2)
             for i, share in ((i, share) for i in range(len(spots)) for share in (-0.8, -0.45, 0.0, 0.45, 0.8)):
@@ -152,6 +166,24 @@ class FornostSmallTests(unittest.TestCase):
                 top = (a[:, 1] + second * (b[:, 1] - a[:, 1]) + third * (c[:, 1] - a[:, 1]))[under].max()
                 self.assertGreater(top, land(x, z), (path, x, z, "the road lies under the land"))
                 self.assertLess(top, land(x, z) + above, (path, x, z, "the road floats"))
+
+    def test_the_castle_and_its_tower_stand_beside_the_town_as_one_picture(self):
+        town, castle = gem_row(f.GEM), gem_row("gem.fornost-old-castle")
+        records = f.load(f.PIECES)["pieces"]
+        _, verts, _, _ = geometry(ROOT / records["fornost_small"]["path"].removeprefix("res://"))
+        east = stands_at(town)[0]
+        west_wall = east + float(f.drawn(verts)[:, 0].min())
+        castle_side = stands_at(castle)[0] + castle["size"][0] / 2.0
+        self.assertGreaterEqual(west_wall, castle_side)
+        self.assertLessEqual(west_wall - castle_side, 1.05)
+        town_bed = east - records["fornost_small"]["gem"]["size"][0] / 2.0 - socket_bed.BORDER
+        self.assertGreaterEqual(town_bed, castle_side + socket_bed.BORDER)
+        self.assertLess(abs(east + f.APPROACH[0][0] - 218 * small_ground.CELL), small_ground.CELL / 2)
+        tower = next(p for p in castle["parts"] if p["piece"] == "fr1128_citadel_tower")
+        tall = records[tower["piece"]]["height"] * tower["scale"]
+        self.assertLessEqual(tall, 2.5 * records["fornost_small"]["height"])
+        self.assertGreater(tall, records["fornost_small"]["height"])
+        self.assertLess(castle["size"][0], records["fornost_small"]["width"])
 
     def test_the_icon_keeps_its_outline_when_the_town_shares_the_minas_approach(self):
         plan = f.load(f.ICON_PLAN)
