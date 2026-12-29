@@ -12,36 +12,24 @@ verification: {}
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User “Continue fixes. Water and garden next” and “And no water flowing” at 4020. Carry an ankle-deep moving stream from the foot of the inlet in 4018 north through 4019 and east to 4020’s grating in Fornost Erain only. Keep the 3852 waterfall and climb. No change to the pond basin (FIX.1652), the castle or the separate Minas Brethil river. This first step does not cut the waist-deep source pool floor.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Connected, moving shallow water in the low tunnels, north then east, following actual shell ground. Agree on the two seams. Dry clear margins including the landing. No hint of hidden exits, water through side rock, new exits or altered map terrain.
+- One authored path shared between the water mesh and GroundField shallow query. Reuse existing water shader. No global terrain change, no effects in unrelated rooms. Register the fact and test movement direction, wet and dry points, boundaries and absent data. Preserve existing hidden door and climbing behaviour, including FIX.2252.
+- A true deep pool in 4018 needs a separate bed change. Keep the inlet shallows in this pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 4018, 4019, 4020, 3852
+
+Use cave_stream_smoke on synthetic legs, corner, dry bank and omitted course. Compare the drawn tunnel route against the field and the current frame at the grate. Check after package with FIX.2252.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The 18 December Fornost streets study lines 351–360 and current room descriptions specify this chain. See storage/fornost-city29/watertrace.md. Terrain substitutions damage the cave bed. Lead choice is a shallow course across the existing shell to keep routes intact. ADR 0496 keeps the castle separate.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Pending implementation.
