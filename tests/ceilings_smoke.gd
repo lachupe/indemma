@@ -1118,21 +1118,24 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 		check(laid.catalogue.room_table.has(id) and str(RoomCeiling.outline_of(laid.catalogue, laid.overlay, id)["kind"]) == RoomCeiling.CUT,
 			"%s has a rough-cut ceiling" % id)
 	for key: Variant in laid.overlay.data["rooms"]:
-		if not [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT].any(func(kind: String) -> bool: return (wanted[kind] as Array).size() < 3):
-			break
 		if not laid.catalogue.room_table.has(str(key)):
 			continue
 		var outline: Dictionary = RoomCeiling.outline_of(laid.catalogue, laid.overlay, str(key))
 		var rooms: Array = wanted.get(str(outline["kind"]), [])
-		if str(outline["kind"]) != RoomCeiling.CUT and wanted.has(str(outline["kind"])) and rooms.size() < 3 and not bool(outline.get("unseen", false)):
+		if str(outline["kind"]) != RoomCeiling.CUT and wanted.has(str(outline["kind"])) and not bool(outline.get("unseen", false)):
 			rooms.append(str(key))
 	for kind: String in wanted:
 		var sampled: int = 0
 		var apart: float = 0.0
 		var apart_at: String = ""
+		var used: Array[String] = []
+		var built: int = 0
 		for id: String in wanted[kind]:
+			if kind != RoomCeiling.CUT and (used.size() >= 3 or built >= 60):
+				break
 			if not laid.catalogue.room_table.has(id):
 				continue
+			built += 1
 			var near := MapWindow.new()
 			near.radius = 1
 			root.add_child(near)
@@ -1142,6 +1145,7 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 			near.roofing.set_ceilings(true)
 			var view: MapRoomView = near.views.get(id)
 			if view != null and drawn_ceiling(view) and not view.has_meta(CaveRoomField.SHELL):
+				used.append(id)
 				var faces: PackedVector3Array = view.ceiling.mesh.get_faces()
 				var into: Transform3D = view.ceiling.transform.affine_inverse()
 				for x: int in range(-2, 3):
@@ -1163,7 +1167,7 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 							apart_at = "%s at %s: told %.2f, drawn %.2f" % [id, Vector2(at.x, at.z), told, drawn]
 			near.queue_free()
 			await process_frame
-		print("Heights under %s ceilings of %s: %d points, furthest apart %.3f (%s)" % [kind, wanted[kind], sampled, apart, apart_at])
+		print("Heights under %s ceilings of %s: %d points, furthest apart %.3f (%s)" % [kind, used, sampled, apart, apart_at])
 		check(sampled >= 20 and apart <= 0.25, "height_over() is the drawn %s ceiling: %d points, %s" % [kind, sampled, apart_at])
 
 func drawn_ceiling(view: MapRoomView) -> bool:
