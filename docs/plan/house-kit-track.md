@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-28
+checked: 2026-12-29
 ---
 # House kit track — one building from the approach to the interior
 
@@ -9,7 +9,15 @@ reaffirmed the worldwide repair of ordinary buildings and the exterior miniature
 Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
 and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
 
-## Next check, 28 December 2026
+## Current priority, 29 December 2026
+
+The user asked to “switch all sides”. Continue [worldwide side replacement and inventory](house-kit-inventory-1229.md)
+under [FIX.2246, retiring old wall kits](../tasks/backlog/fixes/FIX.2246.md). Check every exterior, shared edge,
+interior and upper floor. Keep low walls and eaves as a separate follow-up through zero, including any outside the
+site register. Continue the Rivendell walk when the bake lands. Use the recount to direct conversion work ahead
+of further cosmetic passes. Keep existing holds on Moria layout work and Ost-in-Edhil edits.
+
+## Previous check, 28 December 2026
 
 [Follow-up plan and capture recovery](house-kit-stairs-1228.md). First show the entrance arch to observatory walk
 on the new Rivendell bake (MAPEDIT.1586 and FIX.2216), then verify the Blue Mountains marble stair and its
