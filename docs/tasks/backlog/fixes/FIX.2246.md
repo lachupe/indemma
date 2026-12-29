@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and evidence
+
+Request: the user, 2026-12-29: "Most importantly - old wall kit still being in use"; earlier that night: "make them ALL use new kit ... RETIRE ALL OLD KITS". Measured counts, cause and split: storage/topics/old-kits-1229/PLAN.md (census.py, visible.py, OLD-KITS.tsv).
