@@ -138,6 +138,11 @@ def rect_cells(room):
     return (float(room["x"]), float(room["y"]), float(room["x"]) + 1.0, float(room["y"]) + 1.0)
 
 
+def model_off(table):
+    return frozenset(room for house in table.get("houses") or () if house.get("house_stands")
+                     for room in house["rooms"] if room not in house["house_stands"])
+
+
 def model_boxes(world, over, edges):
     """{room: (west, south, east, north) world units of the side pass (a lattice corner c at c * GRID - GRID / 2)} of every room a building model
     stands over (`over` "building"), in the rooms of `world`: the model is drawn over its building's rooms (those of one model path a way joins,
@@ -169,7 +174,8 @@ def model_boxes(world, over, edges):
         size = model_size(paths[members[0]])
         if not size:
             continue
-        w, s, e, n = drawn_footprint([rect_cells(rooms[r]) for r in members], size)
+        stood = [r for r in members if r not in world.get("model_off", ())] or members
+        w, s, e, n = drawn_footprint([rect_cells(rooms[r]) for r in stood], size)
         for r in members:
             out[r] = (w - GRID / 2.0, s - GRID / 2.0, e - GRID / 2.0, n - GRID / 2.0)
     for shell in (world.get("shells") or {}).values():
