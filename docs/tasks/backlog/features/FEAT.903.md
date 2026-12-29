@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "House open with low solid walls and no glass; one lens of one size on every other solid object"}
 topic_plan: "self"
 fast_check: "see_through_smoke"
 deep_check: "wall_fade_cone_smoke"
+implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/one-lens-1229"
+worktree: "mume3d-hk-sight-1229"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hk-sight-1229", "branch": "feat/one-lens-1229", "started": "2026-12-29T20:48:38Z"}
 ---
 
 # FEAT.903 — The house you stand in opens with low cut walls; everything else in the way gets one lens
