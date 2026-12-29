@@ -464,7 +464,13 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 				piece.set_surface_override_material(index, kept[index + 1])
 		piece.remove_meta("storey_cut_materials")
 	if piece.has_meta("storey_cut_fade"):
-		piece.set_instance_shader_parameter(&"cut_y", STOREY_UNCUT)
+		if piece.material_override != null:
+			piece.material_override = cut_fade(piece.material_override, STOREY_UNCUT)
+		for index: int in range(piece.get_surface_override_material_count()):
+			var worn: Material = piece.get_surface_override_material(index)
+			if worn != null:
+				var whole: Material = cut_fade(worn, STOREY_UNCUT)
+				piece.set_surface_override_material(index, null if whole == piece.mesh.surface_get_material(index) else whole)
 		piece.remove_meta("storey_cut_fade")
 	if piece.has_meta("storey_cut_y"):
 		piece.remove_meta("storey_cut_y")
@@ -476,11 +482,22 @@ static func is_fade_material(mat: Material) -> bool:
 	var shaded := mat as ShaderMaterial
 	return shaded != null and shaded.shader == Palette.FADE_SHADER
 
+static func cut_fade(mat: Material, cut_y: float) -> Material:
+	var shaded := mat as ShaderMaterial
+	if shaded == null or shaded.shader not in [Palette.FADE_SHADER, Palette.HOUSE_WALL_FADE]:
+		return mat
+	return Palette.with_values(shaded, {&"cut_y": cut_y if cut_y < STOREY_UNCUT * 0.5 else null})
+
+static func keep_cut(piece: GeometryInstance3D) -> void:
+	if piece.has_meta("storey_cut_fade"):
+		piece.material_override = cut_fade(piece.material_override, float(piece.get_meta("storey_cut_y")))
+
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):
 		return false
 	if is_fade_material(piece.material_override):
-		return piece.has_meta("storey_cut_fade")
+		var worn: Variant = (piece.material_override as ShaderMaterial).get_shader_parameter(&"cut_y")
+		return piece.has_meta("storey_cut_fade") and worn != null and is_equal_approx(float(worn), cut_y)
 	if piece.material_override is ShaderMaterial:
 		return Palette.is_cut(piece.material_override)
 	return piece.has_meta("storey_cut_materials")
@@ -505,7 +522,7 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 		if piece.has_meta("storey_cut_materials"):
 			clear_storey_cut(piece)
 		if is_fade_material(piece.material_override):
-			piece.set_instance_shader_parameter(&"cut_y", cut_y)
+			piece.material_override = cut_fade(piece.material_override, cut_y)
 			piece.set_meta("storey_cut_fade", true)
 			piece.set_meta("storey_cut_y", cut_y)
 			if piece.has_meta("storey_hidden"):
@@ -523,7 +540,7 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 					var mat := piece.get_active_material(index) as ShaderMaterial
 					if mat != null:
 						if mat.shader == Palette.FADE_SHADER:
-							piece.set_instance_shader_parameter(&"cut_y", cut_y)
+							piece.set_surface_override_material(index, cut_fade(mat, cut_y))
 							piece.set_meta("storey_cut_fade", true)
 						else:
 							piece.set_surface_override_material(index, Palette.cut(mat, cut_y))

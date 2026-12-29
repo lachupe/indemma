@@ -2,10 +2,10 @@
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 uniform float opacity : hint_range(0.0, 1.0) = 0.24;
-instance uniform float cut_y = 1.0e6;
-instance uniform float cut_below = -1.0e6;
+uniform float cut_y = 1.0e6;
+uniform float cut_below = -1.0e6;
 #ifdef OPENED_SHELL
-instance uniform vec2 shell_middle = vec2(0.0);
+uniform vec2 shell_middle = vec2(0.0);
 #endif
 
 void fragment() {

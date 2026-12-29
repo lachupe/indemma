@@ -332,6 +332,57 @@ static func toned(tone: Color, saturation: float, alpha: float = 1.0, share: flo
 static func fades(material: ShaderMaterial) -> bool:
 	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
 
+const TWIN_OF := &"twin_of"
+const TWIN_VALUES := &"twin_values"
+static var _twins: Dictionary[String, WeakRef] = {}
+static var _sweep_at: int = 256
+
+static func with_values(material: ShaderMaterial, values: Dictionary[StringName, Variant]) -> ShaderMaterial:
+	var root: ShaderMaterial = material.get_meta(TWIN_OF, material)
+	var merged: Dictionary[StringName, Variant] = {}
+	if material.has_meta(TWIN_VALUES):
+		merged.assign(material.get_meta(TWIN_VALUES) as Dictionary)
+	merged.merge(values, true)
+	var kept: Dictionary[StringName, Variant] = {}
+	for property: Dictionary in root.shader.get_shader_uniform_list():
+		var parameter: StringName = property["name"]
+		if merged.get(parameter) != null:
+			kept[parameter] = merged[parameter]
+	if kept.is_empty():
+		return root
+	var key: String = "%d|%s" % [root.get_instance_id(), var_to_str(kept)]
+	var held: WeakRef = _twins.get(key)
+	var found: ShaderMaterial = held.get_ref() as ShaderMaterial if held != null else null
+	if found != null:
+		return found
+	var copy := root.duplicate() as ShaderMaterial
+	for parameter: StringName in kept:
+		copy.set_shader_parameter(parameter, kept[parameter])
+	copy.set_meta(TWIN_OF, root)
+	copy.set_meta(TWIN_VALUES, kept)
+	if _twins.size() >= _sweep_at:
+		_drop_unused_twins()
+	_twins[key] = weakref(copy)
+	return copy
+
+static func _drop_unused_twins() -> void:
+	for key: String in _twins.keys():
+		if _twins[key].get_ref() == null:
+			_twins.erase(key)
+	_sweep_at = maxi(256, _twins.size() * 2)
+
+static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
+	for held: StringName in [&"opaque_material", &"faded_material"]:
+		if piece.has_meta(held) and piece.get_meta(held) is ShaderMaterial:
+			piece.set_meta(held, with_values(piece.get_meta(held) as ShaderMaterial, values))
+	if piece.material_override is ShaderMaterial:
+		piece.material_override = with_values(piece.material_override as ShaderMaterial, values)
+
+static func values_of(twinned: ShaderMaterial) -> Dictionary[StringName, Variant]:
+	var values: Dictionary[StringName, Variant] = {}
+	values.assign(twinned.get_meta(TWIN_VALUES) as Dictionary)
+	return values
+
 static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	var copy := ShaderMaterial.new()
 	copy.shader = shader
@@ -340,6 +391,8 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	return copy
 
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
+	if material.has_meta(TWIN_OF):
+		return with_values(faded(material.get_meta(TWIN_OF) as ShaderMaterial, opacity), values_of(material))
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
@@ -359,6 +412,8 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	return copy
 
 static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
+	if material.has_meta(TWIN_OF):
+		return with_values(shelled(material.get_meta(TWIN_OF) as ShaderMaterial, opacity), values_of(material))
 	if material.shader == HOUSE_WALL:
 		return faded(material, opacity)
 	var key: String = "shell|%d|%.3f" % [material.get_instance_id(), opacity]
@@ -376,6 +431,10 @@ static func cuts(material: ShaderMaterial) -> bool:
 	)
 
 static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
+	if material.has_meta(TWIN_OF):
+		var values: Dictionary[StringName, Variant] = values_of(material)
+		values.erase(&"cut_y")
+		return with_values(cut(material.get_meta(TWIN_OF) as ShaderMaterial, cut_y), values)
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
