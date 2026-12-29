@@ -9,7 +9,7 @@ var failed: bool = false
 var app: MapExplorer
 
 func _initialize() -> void:
-	call_deferred("run")
+	run.call_deferred()
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -61,9 +61,9 @@ func start_rooms() -> Array[String]:
 
 func foundation_rooms() -> Array[String]:
 	var rooms: Array[String] = []
-	var clusters: Dictionary = TypedRead.dict(app.catalogue.layout.buildings, "clusters")
+	var clusters := TypedRead.dict(app.catalogue.layout.buildings, "clusters")
 	for key: String in clusters:
-		var cluster: Dictionary = app.window.buildings.building(key)
+		var cluster := app.window.buildings.building(key)
 		if TypedRead.flag(TypedRead.dict(TypedRead.dict(cluster, "roof"), "house"), "masonry_foundation"):
 			var inside: Array = TypedRead.arr(cluster, "rooms")
 			if inside.size() == 1 and app.catalogue.placed(str(inside[0])) and app.catalogue.layout.frame_of(str(inside[0])) == MapLayout.WORLD:
@@ -148,7 +148,7 @@ func compare(level: Dictionary[String, PackedFloat32Array], other: Dictionary[St
 		if not worst.has(kind) or absf(off) > absf(float(worst[kind][1])):
 			worst[kind] = [key, off, here, there]
 	for kind: String in seen:
-		var example: Array = worst.get(kind, [])
+		var example := TypedRead.arr(worst, kind)
 		if not example.is_empty():
 			print("Storey %d, %s: from storey 0 %s, from this start %s" % [storey, example[0], example[2].slice(0, 4), example[3].slice(0, 4)])
 		check(apart.get(kind, 0) == 0, "Started at storey %d, the %d of the kind '%s' stand as from storey 0: %d apart, the worst by %.2f" % [
