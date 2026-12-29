@@ -52,14 +52,12 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 16:16 +01:00
+Commit: fix/combat-face-on-engage-1229 @ 180339e66ab7c55767e4c484d4afb7c0b8b4fb4f
+Implemented: Added `CombatDirector.face_engaged()` (called from `pick_opponent()` and `on_figure_drawn()`, reset on disengage and `on_room_reset()`) to turn both the player and their opponent toward each other via `CombatBlows.face_off(self, actor, foe, true)` once per engaged opponent, plus a regression check in `tests/combat_smoke.gd`.
+Validation: PASS — independent review `2118575a` (LAND/PASS at `180339e66a`); `rented.sh gate fix/combat-face-on-engage-1229 --landing --add-test=combat_smoke.gd` PASSED (5/5 Godot smokes incl. `combat_smoke`, 12/12 Python modules, `gdlint` 0; gate record on arch).
+Next action: Coordinator lands `fix/combat-face-on-engage-1229 @ 180339e66ab7c55767e4c484d4afb7c0b8b4fb4f`.
+Blockers / unverified: none
 
 ## Independent review 2026-12-29 · 180339e66ab7 · indemma-reviewer (2118575a)
 
