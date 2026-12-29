@@ -76,3 +76,7 @@ When this lands, tell the session 'Rented machine handover': it lowered the rent
 ## Note 2026-12-29
 
 Cause: texture streaming (ADR 0573, PERF.278), merge 229ea933e6, between 57462a6cf2 and 1b3a1ecfb6. Paired run on the rented machine, only the two render files swapped: peak 14645 MB before, 11596 MB after; run storage/rented/results/probe-304-memory-1229-1229-033126-2933705. Not run: a small or shared card in pictures.
+
+## Note 2026-12-29
+
+Live test 2026-12-29 on the laptop by Live testing (board 7b4cdec17455; client 146bda4fbd), 13 of 20 minutes, the user closed the game: rss 9727 MB falling to 7415, swap of the process climbing 1566 -> 3222 -> 3938 MB, available memory 5605 -> 8589 MB, Chrome with 6.6 GB beside it. By the rule set beforehand (swap must not climb) this is a FAIL. Whether the game or the full machine causes the swapping is not separated. No link loss while watched; texture sharpness not judged. Log on the laptop: storage/topics/ux-ui/slow-start-1229.log.
