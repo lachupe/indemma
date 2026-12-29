@@ -32,7 +32,7 @@
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
 			{"kit": "elven_living_wood", "from": ["elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\btree\\b.{0,80}\\bcent(?:re|er) was hollowed\\b|\\btree's bark runs\\b|\\bsolid branches which form the floor\\b|\\bholes in the sturdy tree\\b"},
-			{"kit": "elven_living_wood", "people": ["elven", "silvan"], "from": ["", "elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\b(walls, roof and door are all made of living branches|branches of wood make the walls|walls and the roof here seem to be one single, thick bush|vegetation that makes up most of the walls|walls are made of thick vines)\\b"},
+			{"kit": "elven_living_wood", "people": ["elven", "silvan"], "from": ["", "elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\b(walls, roof and door are all made of living branches|walls and the roof here seem to be one single, thick bush|vegetation that makes up most of the walls|walls are made of thick vines)\\b"},
 			{"kit": "elven_living_wood", "people": ["elven", "silvan"], "from": ["", "elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\b(hollowed branch has been turned into a shrine|home has been built between the trunks|base of this ancient oak has been hollowed|hollow of the tree has been used as a secure hive)\\b"},
 			{"kit": "elven_living_wood", "area": ["the Old Forest Road"], "words": "\\bsurfaces are of living wood, not stone\\b"},
 			{"kit": "elven_living_wood", "town": ["space:valacel-s-room-of-respite"], "words": "\\boaken branches twist and turn\\b"},

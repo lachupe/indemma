@@ -177,8 +177,10 @@ func check_living_walls(row: Dictionary) -> void:
 				hanging += many.instance_count
 			elif many.mesh == screen:
 				lattice += many.instance_count
-			for i: int in many.instance_count:
-				var bounds: AABB = many.get_instance_transform(i) * many.mesh.get_aabb()
+			var rows := many.buffer
+			check(rows.size() == many.instance_count * 12, "each panel has a complete transform")
+			for i: int in range(0, rows.size(), 12):
+				var bounds: AABB = BatchPoses.from_rows(rows, i) * many.mesh.get_aabb()
 				var mid := Vector2(bounds.get_center().x, bounds.get_center().z)
 				var reach := Vector2(bounds.size.x, bounds.size.z) * 0.5
 				check(mid.dot(ahead) < 0.0 or absf(mid.dot(along)) - reach.dot(along.abs()) >= gap - 0.1, "the way through the screens stays open")

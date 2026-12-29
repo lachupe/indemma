@@ -156,10 +156,10 @@ static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) ->
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = mesh
 	many.instance_count = poses.size()
+	many.buffer = BatchPoses.to_rows(poses)
 	var largest: float = 0.0
-	for i: int in poses.size():
-		many.set_instance_transform(i, poses[i])
-		largest = maxf(largest, poses[i].basis.get_scale().x)
+	for pose: Transform3D in poses:
+		largest = maxf(largest, pose.basis.get_scale().x)
 	var node := DrawReach.batch(many, largest)
 	node.name = path.get_file().to_pascal_case()
 	node.material_override = HouseScans.piece_material(mesh)
