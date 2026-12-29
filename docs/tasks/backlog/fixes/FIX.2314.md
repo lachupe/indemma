@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "routes of the 126 ends start on the drawn steps"}
+topic_plan: "self"
+fast_check: "a route test red before the cure"
+deep_check: "landing gate and the bake"
 ---
 
 # FIX.2314 — On long and very short stairs the figure walks beside the steps or through the far floor
