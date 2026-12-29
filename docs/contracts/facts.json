@@ -21583,7 +21583,7 @@
     "src/runtime/hud/minimap.gd:draw_track_marks",
     "src/runtime/world/track_marks.gd:refresh",
     "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
-    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+    "src/runtime/hud/field_page.gd:rebuild_tracks"
    ],
    "mirrors": [],
    "forbid": [],

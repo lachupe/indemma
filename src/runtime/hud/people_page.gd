@@ -65,6 +65,7 @@ var _shown_player: String = ""
 var _shown_copy_text: String = ""
 var _last_card: WhoisCard = null
 var _last_lines: PackedStringArray = []
+var _whois_cache: Dictionary[String, Dictionary] = {}
 var _blocked_reason: String = ""
 
 func _init() -> void:
@@ -205,16 +206,42 @@ func prefill_search(named: String) -> void:
 	_keyboard_picked = false
 	_rebuild_list(false)
 
-func request_whois_for(named: String, emit_request: bool = true) -> void:
+func request_whois_for(named: String, emit_request: bool = true, manual: bool = false) -> void:
 	var clean: String = named.strip_edges()
 	if clean.is_empty():
 		return
-	_requested_whois = fold_name(clean)
+	var key: String = fold_name(clean)
+	_requested_whois = key
 	_requested_display = clean
 	_shown_player = clean
-	_show_pending_detail(clean)
+	if not manual and _whois_cache.has(key):
+		_render_cached(key)
+	else:
+		_show_pending_detail(clean)
 	if emit_request:
 		whois_requested.emit(clean)
+
+func has_cached_whois(named: String) -> bool:
+	return _whois_cache.has(fold_name(named))
+
+func show_cached_whois(named: String) -> bool:
+	var key: String = fold_name(named)
+	if not _whois_cache.has(key):
+		return false
+	_requested_whois = ""
+	_render_cached(key)
+	return true
+
+func cancel_pending_whois(named: String, reason: String = "") -> void:
+	_requested_whois = ""
+	if not reason.is_empty():
+		set_blocked_reason(reason)
+	if show_cached_whois(named):
+		return
+	if _last_card != null or not _last_lines.is_empty():
+		_render_whois(_last_lines, _last_card, _shown_player)
+	else:
+		_show_idle_detail()
 
 func show_whois(lines: PackedStringArray, card: WhoisCard, answered_for: String = "") -> void:
 	var target_folded: String = ""
@@ -225,10 +252,32 @@ func show_whois(lines: PackedStringArray, card: WhoisCard, answered_for: String 
 	elif not answered_for.is_empty():
 		target_folded = fold_name(answered_for)
 
+	if not target_folded.is_empty() and (card != null or not lines.is_empty()):
+		_whois_cache[target_folded] = {
+			"lines": lines.duplicate(),
+			"card": card,
+			"answered_for": answered_for,
+		}
+
 	# Late response for an earlier selection cannot overwrite the current selection.
 	if not _requested_whois.is_empty() and not target_folded.is_empty() and target_folded != _requested_whois:
 		return
 
+	if not _requested_whois.is_empty() and (card != null or not lines.is_empty()):
+		_requested_whois = ""
+
+	_render_whois(lines, card, answered_for)
+
+func _render_cached(key: String) -> void:
+	var entry: Dictionary = _whois_cache.get(key, {})
+	if entry.is_empty():
+		return
+	var cached_lines: PackedStringArray = entry.get("lines", PackedStringArray()) as PackedStringArray
+	var cached_card: WhoisCard = entry.get("card") as WhoisCard
+	var cached_for: String = TypedRead.text(entry, "answered_for")
+	_render_whois(cached_lines, cached_card, cached_for)
+
+func _render_whois(lines: PackedStringArray, card: WhoisCard, answered_for: String = "") -> void:
 	_last_card = card
 	_last_lines = lines.duplicate()
 	if card == null and lines.is_empty():
@@ -271,7 +320,7 @@ func show_whois(lines: PackedStringArray, card: WhoisCard, answered_for: String 
 		_shown_copy_text = _plain_card_text(card)
 		_sync_detail_actions(card.name)
 	else:
-		_shown_player = _requested_display if not _requested_display.is_empty() else answered_for
+		_shown_player = answered_for if not answered_for.is_empty() else _requested_display
 		detail_title.text = _shown_player if not _shown_player.is_empty() else "Player details"
 		detail_about.visible = false
 		detail_status.visible = false
@@ -294,6 +343,7 @@ func clear_all() -> void:
 	_shown_copy_text = ""
 	_last_card = null
 	_last_lines.clear()
+	_whois_cache.clear()
 	_asking_sources.clear()
 	_asking_whois = false
 	_blocked_reason = ""

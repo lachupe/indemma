@@ -8,6 +8,7 @@ signal open_disc_requested(title: String, disc_text: String)
 signal tab_pressed(tab: String)
 signal refresh_requested(tab: String)
 signal whois_lookup_requested(named: String)
+signal whois_refresh_requested(named: String)
 
 const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout custom"]
 const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
@@ -492,7 +493,8 @@ func _on_shell_refresh() -> void:
 	if active_tab == "whois":
 		var target: String = people_page.current_whois_target()
 		if not target.is_empty():
-			people_page.request_whois_for(target, true)
+			people_page.request_whois_for(target, false, true)
+			whois_refresh_requested.emit(target)
 			return
 		refresh_requested.emit(PlayerList.WHO)
 		return

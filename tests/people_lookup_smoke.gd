@@ -93,6 +93,13 @@ func check_interactive_lookup_and_ownership() -> void:
 	check(window.people_page.detail_title.text == "Bram the Quiet",
 		"matching response updates detail pane: %s" % window.people_page.detail_title.text)
 
+	# After matching reply completes, a subsequent typed MUME `whois <other>` is displayed (not dropped).
+	intel.note_command("whois Tolmir")
+	intel.feed_terminal("Tolmir is a Beorning.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.people_page.detail_bio.get_parsed_text().contains("Tolmir is a Beorning."),
+		"typed whois after an earlier UI lookup is displayed and not dropped: %s" % window.people_page.detail_bio.get_parsed_text())
+
 	# Escape closes lookup and restores prior usable input focus.
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
@@ -156,6 +163,32 @@ func check_full_app_entry_points_and_layout() -> void:
 	check(dialogs.is_intel_on("whois") and dialogs.skill_intel.people_page.search_input.text == "Bramur"
 		and link.sent.has("whois Bramur"),
 		"#whois Bramur prefills search and requests card immediately: %s" % [link.sent])
+	link.terminal_output.emit("Bramúr is a Beorning.\no HP:Fine>", "mud", true)
+	await settle(1)
+
+	# A -> B -> A within 60s reuses cached Whois without sticking on "Looking up...".
+	link.sent.clear()
+	app.commands.run("#whois Tolmir")
+	await settle(1)
+	link.terminal_output.emit("Tolmir is a Tall Man.\no HP:Fine>", "mud", true)
+	await settle(1)
+	link.sent.clear()
+	app.commands.run("#whois Bramur")
+	await settle(1)
+	check(link.sent.is_empty() and dialogs.skill_intel.people_page.detail_bio.get_parsed_text().contains("Bramúr is a Beorning.")
+		and not dialogs.skill_intel.people_page.detail_status.visible,
+		"re-selecting Bramur within freshness window shows cached card immediately without sticking on Looking up: sent=%s bio=%s" % [
+			link.sent, dialogs.skill_intel.people_page.detail_bio.get_parsed_text()])
+
+	# Header ↻ manual refresh on Whois bypasses freshness and dispatches whois <current>.
+	link.sent.clear()
+	app.readers.dialog_queries.clock = func() -> float: return app.readers.clock.seconds() + DialogQueries.MANUAL_COOLDOWN_S + 1.0
+	dialogs.skill_intel.shell.reset_refresh_debounce()
+	dialogs.skill_intel.refresh_button.pressed.emit()
+	app.readers.dialog_queries.clock = app.readers.clock.seconds
+	await settle(1)
+	check(link.sent == ["whois Bramur"],
+		"header Refresh on Whois bypasses freshness with manual=true: %s" % [link.sent])
 	link.terminal_output.emit("Bramúr is a Beorning.\no HP:Fine>", "mud", true)
 	await settle(1)
 

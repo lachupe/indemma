@@ -1017,3 +1017,6 @@ cave_stream_smoke fast
 pocket_leaf_smoke map timeout=900
 cave_open_floor_smoke fast
 dialog_queries_smoke fast
+dialog_queries_smoke fast
+people_lookup_smoke fast
+window_shell_smoke fast

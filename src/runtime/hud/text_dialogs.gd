@@ -360,16 +360,30 @@ func open_whois_command(args: String = "") -> void:
 		return
 	request_whois(clean)
 
-func request_whois(named: String) -> bool:
+func request_whois(named: String, manual: bool = false) -> bool:
 	var clean: String = named.strip_edges()
 	if clean.is_empty() or ctx == null:
 		return false
 	ensure_skill_intel().open_whois_lookup(clean, true)
 	if ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
-	var result: Dictionary = _submit_query_result("whois " + clean, WIN_INTEL, "whois", false, false)
-	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
+	var outcome: int = _dispatch_whois(clean, manual)
 	return outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED, DialogQueries.Outcome.ATTACHED, DialogQueries.Outcome.FRESH]
+
+func _dispatch_whois(clean: String, manual: bool) -> int:
+	var result: Dictionary = _submit_query_result("whois " + clean, WIN_INTEL, "whois", false, manual)
+	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
+	if outcome == DialogQueries.Outcome.FRESH:
+		if skill_intel != null and skill_intel.people_page.show_cached_whois(clean):
+			return outcome
+		# Marked fresh in DialogQueries but not cached in PeoplePage: fetch once with manual=true.
+		result = _submit_query_result("whois " + clean, WIN_INTEL, "whois", false, true)
+		outcome = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
+	if outcome in [DialogQueries.Outcome.REFUSED, DialogQueries.Outcome.COOLDOWN]:
+		var reason: String = TypedRead.text(result, "reason")
+		if skill_intel != null:
+			skill_intel.people_page.cancel_pending_whois(clean, reason)
+	return outcome
 
 func ensure_global_reader() -> GlobalReaderWindow:
 	if global_reader != null:
@@ -444,7 +458,8 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	skill_intel.command_requested.connect(_send_from_intel)
 	skill_intel.tell_requested.connect(_tell)
 	skill_intel.refresh_requested.connect(_on_intel_refresh)
-	skill_intel.whois_lookup_requested.connect(_on_whois_lookup)
+	skill_intel.whois_lookup_requested.connect(_on_whois_lookup.bind(false))
+	skill_intel.whois_refresh_requested.connect(_on_whois_lookup.bind(true))
 	skill_intel.closed.connect(func() -> void:
 		_queries().cancel_window(WIN_INTEL)
 		_show_queued())
@@ -471,10 +486,10 @@ func _on_intel_refresh(tab: String) -> void:
 	if tab in ["who", "where", "quests", "achievements"]:
 		_submit_query(tab, WIN_INTEL, tab, false, true)
 
-func _on_whois_lookup(named: String) -> void:
+func _on_whois_lookup(named: String, manual: bool = false) -> void:
 	var clean: String = named.strip_edges()
 	if not clean.is_empty():
-		_submit_query("whois " + clean, WIN_INTEL, "whois", false, false)
+		_dispatch_whois(clean, manual)
 
 func _on_tab_pressed(tab: String) -> void:
 	_forget_waiting(WIN_INTEL)
