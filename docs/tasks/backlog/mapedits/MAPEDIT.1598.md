@@ -10,13 +10,13 @@ verification: {"visual": "Close the apparent west gaps at 11512 and 11603, suppo
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-review: {"reviewer": "wallsreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "14cb748f8059", "verdict": "land", "check": ["test_outer_crowns.py", "test_tharbad_details.py", "test_side_hand.py"], "remaining": "Check gate approaches, windows, causeway, mansion and yard from both sides after bake.", "source": "storage/topics/tharbad-29/walls-review1.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "handed-over"
 branch: "mapedit/tharbad-inn-29"
 worktree: "mume3d-tharbad-inn-29"
 stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden."
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:12:28Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_outer_crowns.py", "test_tharbad_details.py", "test_side_hand.py"], "remaining": "Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1598 — Tharbad — Support the dark windows and close two west gaps
@@ -60,4 +60,16 @@ Undo by reverting the ticket change.
 - check: test_outer_crowns.py, test_tharbad_details.py, test_side_hand.py
 - remaining: Check gate approaches, windows, causeway, mansion and yard from both sides after bake.
 - source: storage/topics/tharbad-29/walls-review1.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Independent review 2026-12-29 · 9ac244c13505 · secondtown29-codex
+
+- reviewer: secondtown29-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 9ac244c13505
+- verdict: land
+- check: test_outer_crowns.py, test_tharbad_details.py, test_side_hand.py
+- remaining: Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.
+- source: storage/topics/tharbad-29/second-town29.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
