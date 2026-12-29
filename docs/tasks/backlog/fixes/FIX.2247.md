@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 track: "House kit track"
 verification: {"scenario": "At the 12 reported rooms the figure is seen, what stands in the way is faint, nothing goes away whole"}
 topic_plan: "self"
 fast_check: "tests/see_through_smoke.gd"
 deep_check: "17 views of reports-run.sh on the rented machine"
+implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "fix/see-through4-1229"
+worktree: "mume3d-hk-sight-1229"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hk-sight-1229", "branch": "fix/see-through4-1229", "started": "2026-12-29T18:42:10Z"}
 ---
 
 # FIX.2247 — One rule for what stands between camera and player: new house walls, crowns and roofs fade as the old walls did, none stays solid and none vanishes whole
