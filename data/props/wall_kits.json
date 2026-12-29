@@ -1085,7 +1085,7 @@
 			"files": {"wall": "../house_parts/lorien/guard-wall", "wall_half": "../house_parts/lorien/guard-wall-half", "wall_detail": "../house_parts/lorien/guard-wall-slit", "gate": "../house_parts/lorien/guard-gate", "corner": "../house_parts/lorien/guard-corner"},
 			"detail_share": 0.25,
 			"front": ["wall", "wall_detail"],
-			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
+			"pillar_parts": {"foot": "../house_parts/lorien/pillar-foot", "shaft": "../house_parts/lorien/pillar-shaft", "head": "../house_parts/lorien/pillar-head"},
 			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 },
 		"orc_logs": {

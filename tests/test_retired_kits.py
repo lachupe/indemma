@@ -18,8 +18,7 @@ OLD_KIT_ROWS = DWARVEN_WAITING | {
     "elven", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
 HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:3814097", "mume:8944781"}
-ELVEN_PILLAR_TO_MODEL = {"lorien_guard"}
-BORROWED_WHILE_UNMODELLED = {"elven/pillar-%s" % part: ELVEN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")}
+BORROWED_WHILE_UNMODELLED = {}
 DWARF_BUILT_ROOMS_STILL_OLD = {"5128"}
 
 

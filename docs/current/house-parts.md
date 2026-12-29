@@ -133,6 +133,7 @@ What a plan holds under its doorstep is its `plinth`, which the footing leaves o
 ## The flets and the rampart of Caras Galadhon
 
 `tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`.
+`tools/house_lab/lorien_pillar.py` builds there the pillar of the guard posts in three pieces: a root-footed mallorn trunk 0.72 thick with a silver band, a fluted shaft 2.0 high whose ribs turn one eighth, and a head of upswept boughs.
 `tools/house_lab/lorien_shrine.py` builds in the same folder the woodland shrine and its hanging glass, a reed curtain and a narrow ring of boards round a crown flet's trunk; `data/props/aloft_tree.json` says which room stands which.
 A body is kept out of each placed part's own box (`stand_clear.gd`), so the open shrine is several parts: each column and each span of its railing stands alone, and its floor apart. A part listed under `passable` is walked through.
 The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, on arms from it. A step rises 0.18 and turns 4.5 degrees.
