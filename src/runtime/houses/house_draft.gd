@@ -35,7 +35,7 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 		return house
 	var over := HouseKitCrown.roofs_over(roof, roof.anchor_id)
 	var plans := used_by(roof, over if not over.is_empty() else HouseKitCrown.crowns_on(roof, roof.anchor_id))
-	return HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, true) if not plans.is_empty() else null
+	return HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, not HouseKitRoofs.stays_inside(roof, plans)) if not plans.is_empty() else null
 
 
 static func of_shell(path: String, name: String) -> HouseDraft:

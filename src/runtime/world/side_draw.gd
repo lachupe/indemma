@@ -309,6 +309,7 @@ func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
 	var leans := region_leans()
 	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
 	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
+	leans["planted"] = SideFill.planted_spots(catalogue, attached.overlay if attached != null else null)
 	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
@@ -529,6 +530,9 @@ func _make_bank(bank: Array) -> void:
 	if bank[1] is Array:
 		bank[1] = BankMesh.mesh_of(bank[1] as Array)
 
+func boxes_cut(block: bool) -> bool:
+	return _kits.cuts_done(block)
+
 func kit_mesh(mesh_name: String) -> Mesh:
 	return _kits.mesh_of(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
 
@@ -536,6 +540,8 @@ func _make_kit(kit: Array) -> void:
 	var mesh_name: String = kit[3]
 	var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
 	var shape: Mesh = kit_mesh(mesh_name)
+	if TypedRead.flag(facts, "box"):
+		_kits.cut_ahead(mesh_name, facts, SideKitDraw.box_sizes(kit[6]).keys())
 	var look_index: int = kit[4]
 	if shape != null:
 		_kits.material_of(shape, mesh_name, pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else [], int(kit[5]), facts)

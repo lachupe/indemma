@@ -34,8 +34,6 @@ var speaker_chip := Button.new()
 var log_view := RichTextLabel.new()
 var scroll_row := HBoxContainer.new()
 var count_label := HudStyle.text("0 messages", HudStyle.TINY_SIZE, &"text_dim")
-var up_button := Button.new()
-var down_button := Button.new()
 var latest_button := Button.new()
 var reply_prefix := HudStyle.text("say", HudStyle.TINY_SIZE, &"text_dim")
 var reply_input := LineEdit.new()
@@ -143,6 +141,8 @@ func _init() -> void:
 	log_view.add_theme_font_size_override("mono_font_size", HudStyle.TINY_SIZE)
 	log_view.add_theme_font_override("mono_font", ShippedFonts.BOOK)
 	log_view.meta_clicked.connect(_on_meta_clicked)
+	for touched: Control in [log_view, log_view.get_v_scroll_bar()]:
+		touched.gui_input.connect(_on_lines_input)
 	frame.add_child(log_view)
 
 	scroll_row.name = "ScrollControls"
@@ -154,18 +154,6 @@ func _init() -> void:
 	count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	scroll_row.add_child(count_label)
-
-	HudStyle.window_button(up_button, "▲")
-	up_button.tooltip_text = "Scroll messages up"
-	up_button.custom_minimum_size.x = HudStyle.HIT
-	up_button.pressed.connect(func() -> void: scroll_step(-1))
-	scroll_row.add_child(up_button)
-
-	HudStyle.window_button(down_button, "▼")
-	down_button.tooltip_text = "Scroll messages down"
-	down_button.custom_minimum_size.x = HudStyle.HIT
-	down_button.pressed.connect(func() -> void: scroll_step(1))
-	scroll_row.add_child(down_button)
 
 	HudStyle.window_button(latest_button, "↓ Latest")
 	latest_button.tooltip_text = "Jump to newest message"
@@ -310,12 +298,14 @@ func bind(source: CommsFeed) -> void:
 	feed = source
 	if feed == null:
 		return
-	feed.message_added.connect(func(_entry: Dictionary) -> void:
+	feed.message_added.connect(func(entry: Dictionary) -> void:
 		if not visible:
 			_sync_controls()
 			return
 		if scroll_locked:
-			_new_below += 1
+			var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter)
+			if not rows.is_empty() and is_same(rows.back(), entry):
+				_new_below += 1
 			_sync_controls()
 		else:
 			rebuild())
@@ -496,17 +486,22 @@ func _restore_draft() -> void:
 	reply_input.caret_column = reply_input.text.length()
 	_drafts.erase(key)
 
-func scroll_step(direction: int) -> void:
+func _on_lines_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion == null or motion.button_mask != 0:
+		_read_place.call_deferred()
+
+func _read_place() -> void:
 	var bar: VScrollBar = log_view.get_v_scroll_bar()
-	if bar == null:
+	var held: bool = bar.value < bar.max_value - bar.page - 4.0
+	if held == scroll_locked:
 		return
-	var max_top: float = maxf(bar.min_value, bar.max_value - bar.page)
-	var step: float = maxf(bar.page * 0.7, 36.0) * float(direction)
-	bar.value = clampf(bar.value + step, bar.min_value, max_top)
-	scroll_locked = bar.value < max_top - 4.0
-	if not scroll_locked:
+	scroll_locked = held
+	if not held and _new_below > 0:
 		_new_below = 0
-	_sync_controls()
+		rebuild()
+	else:
+		_sync_controls()
 
 func jump_to_latest() -> void:
 	scroll_locked = false

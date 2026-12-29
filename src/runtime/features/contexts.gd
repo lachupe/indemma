@@ -454,6 +454,7 @@ class Commands extends RefCounted:
 	var stop_reason: Callable
 	var _send_auto: Callable
 	var _run: Callable
+	var host_pick_name: Callable
 
 	func run_through(runner: Callable) -> void:
 		_run = runner
@@ -464,6 +465,10 @@ class Commands extends RefCounted:
 	func run(command: String) -> void:
 		if _run.is_valid():
 			_run.call(command)
+
+	func pick_name(label: String, command: String, taker: Callable) -> void:
+		if host_pick_name.is_valid():
+			host_pick_name.call(label, command, taker)
 
 	func press(action: StringName, target: Dictionary = {}) -> bool:
 		return not _press.is_valid() or bool(_press.call(action, target))

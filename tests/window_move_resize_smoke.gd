@@ -198,6 +198,46 @@ func beside_the_column(hud: Hud, panel: Control, screen: Vector2i) -> void:
 	WindowFrame.forget(details)
 	WindowFrame.forget(panel)
 	await settle()
+	var program := DataProgramDialog.new()
+	hud.add_child(program)
+	program.open(false)
+	await dialog_beside_the_column(hud, program, "DataProgramDialog", screen)
+	var picture := RequestPictureDialog.new()
+	hud.add_child(picture)
+	picture.open()
+	await dialog_beside_the_column(hud, picture, "RequestPictureDialog", screen)
+
+func framed(dialog: Window) -> Rect2:
+	var border := dialog.get_theme_stylebox(&"embedded_border") as StyleBoxFlat
+	var title: float = dialog.get_theme_constant(&"title_height")
+	return Rect2(dialog.position, dialog.size).grow_individual(border.expand_margin_left,
+		maxf(title, border.expand_margin_top), border.expand_margin_right, border.expand_margin_bottom)
+
+func drag_dialog_right(hud: Hud, dialog: Window) -> void:
+	var title: float = dialog.get_theme_constant(&"title_height")
+	var grab: Vector2 = Vector2(dialog.position) + Vector2(dialog.size.x * 0.25, -title * 0.5)
+	await drag(grab, Vector2(hud.screen.x - 2.0, grab.y))
+	await settle()
+
+func dialog_beside_the_column(hud: Hud, dialog: Window, tag: String, screen: Vector2i) -> void:
+	await settle()
+	var column: Rect2 = hud.toolbox.get_global_rect()
+	var from: int = dialog.position.x
+	await drag_dialog_right(hud, dialog)
+	check(dialog.position.x > from and framed(dialog).end.x <= column.position.x,
+		"%s: %s dragged by its title stops beside the column: %s, column %s" % [screen, tag, framed(dialog), column])
+	hud.set_toolbox_shown(false)
+	await settle()
+	await drag_dialog_right(hud, dialog)
+	check(framed(dialog).end.x > column.position.x,
+		"%s: %s reaches under the hidden column: %s" % [screen, tag, framed(dialog)])
+	hud.set_toolbox_shown(true)
+	await settle()
+	check(framed(dialog).end.x <= column.position.x,
+		"%s: the column shown again moves %s clear: %s" % [screen, tag, framed(dialog)])
+	dialog.queue_free()
+	hud.window_rects.erase(tag)
+	await settle()
 
 func clear_of_column(panel: Control, column: Rect2) -> bool:
 	var taken: Rect2 = panel.get_global_rect()
