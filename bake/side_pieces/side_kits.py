@@ -1094,7 +1094,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     for p in above:
         p.held_up, p.lift = STACKED, 0.01
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
-        out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
+        out += seams(P, g, ground, looks, face_yaw, {k: faces[k]["kit"] for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")})
     return out
 
 
@@ -1370,14 +1370,16 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
     return door
 
 
-def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
+def seams(P, g, ground, looks, face_yaw, laid):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
     and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
-    width, height = MODULES[wall_kits.packs()["natural"] + "/" + SPUR]
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:
             continue
+        spur = TABLE.get(laid[face], {}).get("files", {}).get("spur")
+        file = wall_kits.kit_file(spur) if spur else wall_kits.packs()["natural"] + "/" + SPUR
+        width, height = bounds(file)[:2]
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
             if rng.random() > SEAM_SHARE:
@@ -1387,7 +1389,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
             x, y = g.xy(u, v)
             lx, ly = g.xy(u, 0.0)
             foot = float(min(ground.at([x, lx], [y, ly]))) - SEAM_SINK
-            out.append(piece(P, g, mesh_name(wall_kits.packs()["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
+            out.append(piece(P, g, mesh_name(file), "kit_seam", u, v, width * size, height * tall,
                              rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False, size))
     return out
 
