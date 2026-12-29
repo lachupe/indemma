@@ -130,8 +130,12 @@ class TowerRule(unittest.TestCase):
 
     def test_a_top_the_words_open_to_the_sky_gets_no_room_ceiling(self):
         def open_over(text, roof=""):
-            at = laid(room(2, "Atop the Tower", 1, roofed=True, text=text, roof=roof))
-            return towers.unceiled(towers.plans(at)[0], at)
+            found = []
+            for roofed in (True, False):
+                at = laid(room(2, "Atop the Tower", 1, roofed=roofed, text=text, roof=roof))
+                found.append(towers.unceiled(towers.plans(at)[0], at))
+            self.assertEqual(found[0], found[1], text)
+            return found[0]
 
         self.assertEqual(open_over("You are standing on the roof."), ["2"])
         self.assertEqual(open_over("The battlements around you are crumbling."), ["2"])
@@ -140,6 +144,12 @@ class TowerRule(unittest.TestCase):
         for roof in ("half", "holed"):
             self.assertEqual(open_over("Parts of the roof have fallen in.", roof), [], roof)
         self.assertEqual(open_over("Parts of the roof have fallen in.", "whole"), ["2"])
+
+    def test_the_bake_edges_a_top_under_the_sky_so_the_tower_draws_none(self):
+        for name, text in (("The Ruined Tower", "The battlements around you are crumbling."), ("Atop the Tower", "Battlements line the edge.")):
+            made = towers.plans(laid(room(2, name, 1, roofed=True, text=text)))[0]["2"]
+            self.assertFalse({"tower_broken", "tower_parapet", "tower_merlon"} & set(parts(made)), name)
+            self.assertIn("tower_wall", parts(made))
 
     def test_a_tower_on_poles_gets_posts_and_no_walls(self):
         made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, text="It rests on four wooden poles.")))[0]["2"]

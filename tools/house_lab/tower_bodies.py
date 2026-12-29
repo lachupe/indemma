@@ -299,7 +299,7 @@ def open_top(room: Room) -> bool:
 
 def open_sky(top: Room) -> bool:
     words = f"{top.name} {top.text}"
-    return top.roofed and top.roof not in ("half", "holed") and (ruined(top) or open_top(top)) and bool(SKY_WORDS.search(words)) and not ENCLOSED_WORDS.search(words)
+    return top.roof not in ("half", "holed") and (ruined(top) or open_top(top)) and bool(SKY_WORDS.search(words)) and not ENCLOSED_WORDS.search(words)
 
 
 def unceiled(table: dict, at: dict) -> list[str]:
@@ -386,13 +386,15 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], held: dict, bases: d
                 continue
             head = (high - level) * LEVEL_HEIGHT + (LEVEL_HEIGHT if closed else 0.0)
             if broken:
-                broken_edge(rows, side, shift, span, head, side in rooms[high].ways, turn + spot[0] + spot[1], stuff)
+                if not open_sky(rooms[high]):
+                    broken_edge(rows, side, shift, span, head, side in rooms[high].ways, turn + spot[0] + spot[1], stuff)
                 continue
             along_side(rows, "tower_corbel", side, shift, span, head - 0.55, head - 0.05, MIDDLE + 0.3, THICK, stuff)
             if closed:
                 merlons(rows, side, shift, span, head + CAP, stuff)
                 along_side(rows, "tower_parapet", side, shift, span, head - 0.05, head + CAP, MIDDLE, THICK, stuff)
-            elif (open_top(rooms[high]) or TOP_WORDS.search(f"{rooms[high].name} {rooms[high].text}")) and not rooms[high].parapet and side not in rooms[high].ways:
+            elif (not open_sky(rooms[high]) and not rooms[high].parapet and side not in rooms[high].ways
+                  and (open_top(rooms[high]) or TOP_WORDS.search(f"{rooms[high].name} {rooms[high].text}"))):
                 along_side(rows, "tower_parapet", side, shift, span, head, head + 0.9, MIDDLE, THICK, stuff)
                 merlons(rows, side, shift, span, head + 0.9, stuff)
         if at_top and closed:
