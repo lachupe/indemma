@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a9d0ff4655f6fd8bb1b533b9dde50c2"
 requested_at: "2026-12-29T16:08:40Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Looking at your score no longer plays the hurt sound"}
+topic_plan: "self"
+fast_check: "fight_sounds_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1760 — char makes "hurt" sounds when i score from time to time
