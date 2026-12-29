@@ -43,3 +43,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: seen in a real gate, storage/rented/results/fix-bugfixing-nobake-1229f-1229-071904-1778978/gate/tests/side_draw_smoke.log: "Attempting to initialize the wrong RID", then mem and m is null in the dummy renderer, with the main thread in house_scans.gd:84 (material_for). The test passed; six extra error lines, absent in the runs of the same smoke at 72fa9de07a and 3804f2a680. Probable reading, not proven: the dummy renderer's RID owners are not safe for two threads creating at once.
