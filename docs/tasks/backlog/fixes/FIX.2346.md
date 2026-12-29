@@ -43,3 +43,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec, pictures of the merged state (storage/topics/bugfixing-1224b/2312-merged.png): 7349 south shows the passage, 11595 north and 1384 north are pure black though the same drawer (CaveMouth.build_abutment_opening) makes them. Since f02b6da794 (an opening as wide as its way) the black at 1384 fills nearly the whole pier; check whether that width is meant there. Also check FIX.2347 against the new wooden leaf: 7349 no longer turns a stone rim.
