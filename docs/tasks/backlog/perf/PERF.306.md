@@ -10,11 +10,12 @@ verification: {"measurement": "Close with no redundant presents during save, no 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "closing_panel_smoke, unseen_window_smoke and shader_warmup_smoke"
 deep_check: "Vulkan final save, next load and matched quit timing"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
 stage: "in-progress"
 branch: "perf/quit-cache-1229"
 worktree: "mume3d-quit-cache-1229"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-quit-cache-1229", "branch": "perf/quit-cache-1229", "started": "2026-12-29T00:42:06Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+review: {"reviewer": "Codex GPT-6 /root/review306", "model": "Codex GPT-6 high", "day": "2026-12-29", "sha": "11d28518f37f", "verdict": "land", "check": ["closing_panel_smoke", "unseen_window_smoke", "shader_warmup_smoke", "no_early_open_smoke"], "measured": "RTX 5070 Ti Mobile ABBA. Closing panel 615 to 212.5 ms, presentation opportunities 11 to 0 in both pairs, ending twice, four whole caches and next start accepted 69.9 MiB. Total 3636.5 to 3522 ms, cache wait 2728.5 to 3237.5 ms. No demonstrated save speedup. Three warm reload compile stalls have no paired control. Gate 8/8 and 12 Python modules.", "source": "storage/perf/close-1229/review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.306 — Avoid redundant rendering while the final pipeline cache is saved
@@ -34,3 +35,15 @@ Facts render.pipeline_cache_saved (PipelineCacheSeal) and window.unseen_draw (Un
 ## Validation
 
 closing_panel_smoke, unseen_window_smoke, shader_warmup_smoke, no_early_open_smoke and a Vulkan cache write probe.
+
+## Independent review 2026-12-29 · 11d28518f37f · Codex GPT-6 /root/review306
+
+- reviewer: Codex GPT-6 /root/review306
+- model: Codex GPT-6 high
+- day: 2026-12-29
+- sha: 11d28518f37f
+- verdict: land
+- check: closing_panel_smoke, unseen_window_smoke, shader_warmup_smoke, no_early_open_smoke
+- measured: RTX 5070 Ti Mobile ABBA. Closing panel 615 to 212.5 ms, presentation opportunities 11 to 0 in both pairs, ending twice, four whole caches and next start accepted 69.9 MiB. Total 3636.5 to 3522 ms, cache wait 2728.5 to 3237.5 ms. No demonstrated save speedup. Three warm reload compile stalls have no paired control. Gate 8/8 and 12 Python modules.
+- source: storage/perf/close-1229/review.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
