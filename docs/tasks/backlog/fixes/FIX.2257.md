@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "The acceptance bullets hold in the named test and count"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2257 — Test runs without a window can crash (exit 134) when many threads read models at once
