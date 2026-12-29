@@ -183,6 +183,7 @@ const FACE_NOTCH: float = 1.3
 const FACE_HORN: float = 0.6
 
 const SHELL_MOUTH: float = 2.0
+const SHELL_ROCK_TOP: float = 2.6
 
 func land_spans_of(catalogue: MapCatalogue) -> Array:
 	return catalogue.layout.ground.land_spans(id)
@@ -465,9 +466,10 @@ const LAMPS: Dictionary = {
 }
 
 func build_quay_edges(catalogue: MapCatalogue) -> void:
-	if not MapLayout.unit_room(catalogue.layout, id):
-		return
-	build_inside_landing(catalogue)
+	var stretch: Vector2 = catalogue.layout.dims_of(id) * catalogue.layout.ground.relief_scale(id)
+	var unstretched: Basis = RectIndex.shape_back(stretch)
+	var size: Vector2 = stretch * Grid.SIZE
+	build_inside_landing(catalogue, unstretched, size)
 	if miniature:
 		return
 	var timber: bool = BakedRooms.flag(catalogue, id, "wharf")
@@ -475,25 +477,26 @@ func build_quay_edges(catalogue: MapCatalogue) -> void:
 	if timber:
 		var planks := RoomObjectView.new()
 		planks.name = "WharfFloor"
-		ObjectBridges.build_wharf_floor(planks, Grid.SIZE)
-		planks.position = Vector3.UP * DrawnGround.in_room(self, Vector3.ZERO)
 		var first: int = sides[0] if not sides.is_empty() else -1
 		if first < 0:
 			var water: Array = BakedRooms.record(catalogue, id, "waterfront").get("water_sides", [])
 			first = Grid.SIDES.find(str(water[0])) if not water.is_empty() else 1
-		if first == 0 or first == 2:
-			planks.rotation.y = PI / 2
+		var turned: bool = first == 0 or first == 2
+		ObjectBridges.build_wharf_floor(planks, Vector2(size.y, size.x) if turned else size)
+		planks.basis = unstretched * Basis(Vector3.UP, PI / 2 if turned else 0.0)
+		planks.position = Vector3.UP * DrawnGround.in_room(self, Vector3.ZERO)
 		add_child(planks)
 	for side: int in sides:
 		var edge := RoomObjectView.new()
 		edge.name = ("WharfEdge_" if timber else "QuayEdge_") + Grid.SIDES[side]
 		edge.elven_waterfront = culture == MapRoof.ELVEN_CULTURE
+		var length: float = size.y if side == 0 or side == 2 else size.x
 		if timber:
-			ObjectBridges.build_wharf_edge(edge, Grid.SIZE)
+			ObjectBridges.build_wharf_edge(edge, length)
 		else:
-			ObjectBridges.build_quay_edge(edge, Grid.SIZE)
+			ObjectBridges.build_quay_edge(edge, length)
 		edge.position = normals[side] * (Grid.SIZE / 2) + Vector3.UP * DrawnGround.in_room(self, normals[side] * (Grid.SIZE / 2 - 0.5))
-		edge.rotation.y = atan2(normals[side].x, normals[side].z)
+		edge.basis = unstretched * Basis(Vector3.UP, atan2(normals[side].x, normals[side].z))
 		add_child(edge)
 
 func build_vessel_rails(catalogue: MapCatalogue) -> void:
@@ -522,15 +525,15 @@ func side_record(side: int) -> Dictionary:
 		_side_records[side] = edge.to_dict().merged(edge.kit_facts, true) if edge != null else {}
 	return _side_records[side]
 
-func build_inside_landing(catalogue: MapCatalogue) -> void:
+func build_inside_landing(catalogue: MapCatalogue, unstretched: Basis, size: Vector2) -> void:
 	var landing: Dictionary = BakedRooms.record(catalogue, id, "inside_landing")
 	if not landing.is_empty():
 		var side: int = int(landing["side"])
 		var inside := RoomObjectView.new()
 		inside.name = "InsideLanding_" + Grid.SIDES[side]
-		ObjectBridges.build_inside_landing(inside, Grid.SIZE, str(landing["deck"]) == "stone")
+		ObjectBridges.build_inside_landing(inside, size.y if side == 0 or side == 2 else size.x, str(landing["deck"]) == "stone")
 		inside.position = normals[side] * (Grid.SIZE / 2) + Vector3.UP * DrawnGround.in_room(self, normals[side] * (Grid.SIZE / 2 - 2.0))
-		inside.rotation.y = atan2(normals[side].x, normals[side].z)
+		inside.basis = unstretched * Basis(Vector3.UP, atan2(normals[side].x, normals[side].z))
 		add_child(inside)
 
 func build_lamp() -> void:
@@ -884,6 +887,7 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	if drawer == "shell":
 		step["blind"] = shell_blind(catalogue, id, side)
 		step["blind_back"] = shell_depth(catalogue, id, side)
+		step["blind_low"] = Vector2(SHELL_MOUTH, SHELL_ROCK_TOP)
 	if drawer != "bake":
 		return step
 	var ways: BakedEdges = BakedEdges.of(catalogue)

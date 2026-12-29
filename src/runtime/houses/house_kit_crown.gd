@@ -539,9 +539,12 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 	return out
 
 
+const SHADE_STEPS: int = 16
+
 static func shade_of(house: String) -> float:
 	var spread := TypedRead.num(TypedRead.dict(HouseScans.spec_doc(), "variation"), "house")
-	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
+	var step: float = minf(floorf(fposmod(house.hash() * GOLDEN, 1.0) * SHADE_STEPS), SHADE_STEPS - 1)
+	return spread * (2.0 * step / (SHADE_STEPS - 1) - 1.0)
 
 
 static func turf_material(crowned: bool = false) -> Material:
@@ -1332,7 +1335,8 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		var src: Dictionary = entry["crown"]
 		roof.walls_room = roof.walls_room or walls_a_room(src)
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
-		roof.wall_head = TypedRead.dict(src, "wall_head")
+		if src.has("wall_head"):
+			roof.wall_head = TypedRead.dict(src, "wall_head")
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true
@@ -1354,8 +1358,8 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var first: bool = true
 	for node: MeshInstance3D in pour.nodes():
 		if is_old:
-			node.set_instance_shader_parameter("house_age", OLD)
-		node.set_instance_shader_parameter("house_shade", shade_of(anchor_id))
+			Palette.dress(node, {&"house_age": OLD})
+		Palette.dress(node, {&"house_shade": shade_of(anchor_id)})
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
@@ -1561,7 +1565,7 @@ class Hang:
 			return false
 		for node: MeshInstance3D in draft.pour.nodes():
 			if aged:
-				node.set_instance_shader_parameter("house_age", HouseKitCrown.OLD)
+				Palette.dress(node, {&"house_age": HouseKitCrown.OLD})
 			add_child(node)
 		return true
 
@@ -1630,7 +1634,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, body.material_of(mkey), "HouseKit")
 		DrawReach.cast(node)
 		if is_old:
-			node.set_instance_shader_parameter("house_age", OLD)
+			Palette.dress(node, {&"house_age": OLD})
 	var sunk := plan_foot_depth(src)
 	for mkey: String in foot.kinds:
 		var mesh := foot.mesh_of(mkey)
@@ -1644,7 +1648,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		plinth.set_meta("label", Placement.FOOT)
 		DrawReach.cast(plinth)
 		if is_old:
-			plinth.set_instance_shader_parameter("house_age", OLD)
+			Palette.dress(plinth, {&"house_age": OLD})
 		icon.add_child(plinth)
 		if sunk > 0.0:
 			plinth.set_meta(PLAN_FOOT_META, sunk)

@@ -1281,6 +1281,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 					continue
 				var material: Material = piece.get_meta("opaque_material") as Material
 				piece.material_override = Chamber.translucent_copy(material) if fade else material
+				Palette.keep_cut(piece)
 
 func lamp_count() -> int:
 	var count: int = 0

@@ -267,7 +267,17 @@ func check_finishes() -> void:
 	check(cut.surface_get_array_len(0) > original.surface_get_array_len(0), "Facet the high solid wall")
 
 
+func check_returns() -> void:
+	var ramp := Rect2(21, -44.5, 2.5, 2)
+	var landing := Rect2(19, -45.5, 2, 2)
+	for runs: Array in [Ceiling.returns_at(ramp, landing, 0), Ceiling.returns_at(landing, ramp, 2)]:
+		check(runs == [Vector3(0, Grid.SIZE * 0.5, -0.15)], "Keep the shared half of the descent clear")
+	check(Ceiling.returns_at(ramp, Rect2(19, -44.5, 2, 2), 0).is_empty(), "Keep the whole width of an aligned descent")
+	check(Ceiling.returns_at(ramp, Rect2(17, -45.5, 2, 2), 0).is_empty(), "Leave a distant portal alone")
+
+
 func run() -> void:
+	check_returns()
 	check_finishes()
 	check_mixed_site()
 	check_placement()

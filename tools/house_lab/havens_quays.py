@@ -49,7 +49,7 @@ def pier_barrier():
         box(mesh, x - 0.1, 0.0, -0.1, x + 0.1, 1.02, 0.1, WOOD)
         box(mesh, x - 0.12, 1.02, -0.12, x + 0.12, 1.08, 0.12, PALE)
     for y0, y1 in ((0.32, 0.46), (0.76, 0.90)):
-        box(mesh, -1.2, y0, -0.05, 1.2, y1, 0.05, PALE)
+        box(mesh, -1.1, y0, -0.05, 1.1, y1, 0.05, PALE)
     return mesh
 
 

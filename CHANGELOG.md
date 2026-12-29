@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-29 — Long walks through several towns no longer fill the console with endless errors.
+
+## 2026-12-29 — Widened quays have their planks, stone edges and bollards again.
+
+## 2026-12-29 — On the map a cave's way into another place no longer has a large dark panel standing over it.
+
+## 2026-12-29 — On graphics cards with plenty of memory the game needs about 3 GB less main memory.
+
+## 2026-12-29 — Low walls and roof edges that were plain grey boxes now show stonework.
+
 ## 2026-12-29 — With "Shift steps about in the room" on, Shift with W, A, S and D always walks, and the game says why when it cannot.
 
 ## 2026-12-29 — Houses with an openly described entrance keep their lamp and lit windows.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — The High Moors around Rivendell have thicker scrub and greener slopes into the valley.
 
 ## 2026-12-28 — The butchery and the abandoned store in Dol Guldur keep only the pieces their descriptions place there.
-
-## 2026-12-28 — Dol Guldur's orc camp, tunnels and caves show the racks, bones, rubbish, bedding and tools their descriptions name.
-
-## 2026-12-28 — Dark caves whose descriptions speak of stalactites now have them, above all under Dol Guldur.
-
-## 2026-12-28 — Fitted stonework, wall piers and vaults now extend to smaller dwarven halls, homes and tombs from the Blue Mountains to the Misty Mountains.
-
-## 2026-12-28 — More huts and small houses in the wilds and in Honburg show the wooden or log walls their words tell of.
-
-## 2026-12-28 — The garden path up to Rivendell's northern entrance climbs the hill, and its doors stand on it.
