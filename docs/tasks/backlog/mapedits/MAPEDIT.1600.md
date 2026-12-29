@@ -58,3 +58,7 @@ The 18 December Fornost study layout section 2.8 and streets section N. Lead des
 The user, 29 December: “Have you reconsidered the layout of the city? The front gate and its complex is pretty likely all in the wall or at best one building at the wall, could it be? Then the western part, openings next to the wall, missing west wall, this strange garden. Check the rest of the city, make a proper narrowness and placement plan Look at Bree for inspiration”
 
 This design follow-up leaves the branch unchanged. See indemma-knowledge readings/fornost-2026-12-29 at 9f7b012. 103 city ground plots, 110 reciprocal contacts. One gatehouse in the wall and a joined east wing. Preserve the guarded palisade and cliff, and test the western gap from both sides. Retain the single garden entrance. Use the schedule to adjust actual frontages as well as paving. No decision to move the outer icon. This takes priority over the next material pass.
+
+## City plan revisions
+
+The user, 2026-12-29: “I would squeeze, move do whatever to move this Dreary glade and its stair, but keep the square form for the walls. It seems possible.” “Also, Keep the towers at the gate same height. just make the eastern higher as well”. Prioritise a straight east wall at the existing market arch and matched high towers over the earlier stepped outline and lower eastern roof. Preserve Minas and the approach.
