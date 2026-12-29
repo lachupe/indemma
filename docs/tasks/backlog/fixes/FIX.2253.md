@@ -10,11 +10,12 @@ verification: {"test": "window_place_popup_smoke passes at 1280x720 and 1600x900
 topic_plan: "self"
 fast_check: "window_place_popup_smoke, window_move_resize_smoke"
 deep_check: "landing gate"
-implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
 stage: "in-progress"
 branch: "fix/ux-open-tickets-1229"
 worktree: "mume3d-ux-fixes"
 assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-ux-fixes", "branch": "fix/ux-open-tickets-1229", "started": "2026-12-29T09:10:23Z"}
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+review: {"reviewer": "indemma-reviewer agent (fresh context, read-only)", "model": "inherit", "day": "2026-12-29", "sha": "228bb1d7da", "verdict": "land", "check": ["window_place_popup_smoke", "window_move_resize_smoke"], "source": "storage/topics/ux-ui/review-open-tickets-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148"}
 ---
 
 # FIX.2253 — The map requests page opens 8 pixels too short (window_place_popup_smoke red on main since nb10)
@@ -53,3 +54,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 228bb1d7da · indemma-reviewer agent (fresh context, read-only)
+
+- reviewer: indemma-reviewer agent (fresh context, read-only)
+- model: inherit
+- day: 2026-12-29
+- sha: 228bb1d7da
+- verdict: land
+- check: window_place_popup_smoke, window_move_resize_smoke
+- source: storage/topics/ux-ui/review-open-tickets-1229.md
+- recorded_by: 140bbc14-855d-4f52-bd66-7b31a4632148
