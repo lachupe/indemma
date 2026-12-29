@@ -7,22 +7,23 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2324 — One window of the house at 117693 is lit unevenly: window_light_smoke is red on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by two Bugfixing workers in wide test runs; red on 7faf72b0cd's branch base and on 5aad5e5269 alike.
+Outcome: all glass of one window is lit alike; the cause and the landing that made the test red are named.
+Depends on: none
+Constraints: the test's check stays unchanged unless it is shown to be outdated by a recorded decision
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- window_light_smoke is green (today red: "117693: all glass of one window is lit alike: s1/north/10.76-14.76").
+- It is said what the player sees at 117693 in the evening.
 
 ## Validation
 
