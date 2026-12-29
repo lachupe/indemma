@@ -80,11 +80,15 @@
 			"room": "map:3893",
 			"frame": "space:fornost-erain",
 			"at": [
-				222.0,
+				221.75,
 				-5.0,
 				0.0
 			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The Small, Well-tended Gardens (3893), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Use the west half for the gardens so the east path still leads through the temple to Dreary Glade and its stair inside the straight city wall. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:102574",
@@ -280,51 +284,59 @@
 			"room": "map:104228",
 			"frame": "space:fornost-erain",
 			"at": [
-				221.0,
+				220.25,
 				-3.0,
 				0.0
 			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104228), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Widen this stretch of Arnor Lane to meet the bend to the north and the lane to the south while the house fronts shift west. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:104206",
 			"frame": "space:fornost-erain",
 			"at": [
-				223.0,
-				-3.0,
+				222.0,
+				-2.75,
 				0.0
 			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104206), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Share the last stretch of Arnor Lane with 104207 and leave a full plot east of the lane for the stable inside the straight city wall. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:108501",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.0,
+				-2.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Move the north stretch of Arnor Lane one plot west with its house fronts so they fit inside the straight city wall. Undo: drop this line and restore the previous Fornost placements together."
+		},
+		{
+			"room": "map:108502",
 			"frame": "space:fornost-erain",
 			"at": [
 				221.0,
 				-2.0,
 				0.0
 			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): A Bend in Arnor Lane (108501), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Move the north stretch of Arnor Lane one plot west with its house fronts so they fit inside the straight city wall. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
-			"room": "map:108502",
+			"room": "map:108503",
 			"frame": "space:fornost-erain",
 			"at": [
 				222.0,
 				-2.0,
 				0.0
 			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108502), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
-		},
-		{
-			"room": "map:108503",
-			"frame": "space:fornost-erain",
-			"at": [
-				223.0,
-				-2.0,
-				0.0
-			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108503), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Move the north stretch of Arnor Lane one plot west with its house fronts so they fit inside the straight city wall. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:104201",
@@ -340,15 +352,15 @@
 			"room": "map:104207",
 			"frame": "space:fornost-erain",
 			"at": [
-				223.0,
-				-3.75,
+				222.0,
+				-3.25,
 				0.0
 			],
 			"size": [
 				1.0,
 				0.5
 			],
-			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The End of Arnor Lane (104207), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894); squeezed into the north half of its cell, A Stone Hall and Astroc's Bedroom (north of the Circular Temple) in its south-east quarter"
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Keep the end of Arnor Lane in the south half below 104206, with the entrance hall to the south. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:102531",
@@ -461,7 +473,7 @@
 				"map:17860"
 			],
 			"display": "group",
-			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase by the gate of Fornost and the rooms up from it (17855-17860: the stair, the gate towers, Above the Gate, the Holy Chapel) are no miniature any more: a group (drawn as plain rooms of Fornost Erain), each room's line in spec fornost-hand-20261114, one cell north of where the miniature stood, each upper room a storey over the room it is up from. Was: FIX.52 V, a miniature at full size (the lifted-house recipe). Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)",
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase by the gate of Fornost and the rooms up from it (17855-17860: the stair, the gate towers, Above the Gate, the Holy Chapel) are no miniature any more: a group (drawn as plain rooms of Fornost Erain), each room's line in spec fornost-hand-20261114, one cell north of where the miniature stood. MAPEDIT.1634 (the user, 2026-12-29): Both tower roofs stand at level 3. The east ladder rises two storeys from landing 17855 to roof 17856. Was: FIX.52 V, a miniature at full size (the lifted-house recipe). Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)",
 			"front": "map:3864 west",
 			"portals": {
 				"map:3864 west": {
@@ -536,7 +548,21 @@
 		},
 		"space:the-circular-temple": {
 			"icon": "house",
-			"evidence": "FIX.64 (the user, 2026-10-04): The Circular Temple east of the Small, Well-tended Gardens (3893), a temple building (\"This circular temple contain statues\") with the glade and the base of a tower beside it, one storey: drawn as a house, not a door"
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and the stair in three 8 m plots east of the gardens, ending at the straight wall. Undo: drop this line and restore the previous temple icon line.",
+			"display": "miniature",
+			"front": "map:3893 east",
+			"portals": {
+				"map:3893 east": {
+					"at": [
+						222.75,
+						-5.0
+					],
+					"size": [
+						1.5,
+						1.0
+					]
+				}
+			}
 		}
 	},
 	"watch": [

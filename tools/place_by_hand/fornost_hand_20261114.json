@@ -182,9 +182,9 @@
 			"at": [
 				218.0,
 				-13.0,
-				2.0
+				3.0
 			],
-			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17856 a storey over the stair 17855 it is up from, 218,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Raise the east gate tower roof to match the west roof at level 3. The ladder still rises directly from the landing at 17855. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
 			"room": "map:17857",
