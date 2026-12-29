@@ -12,23 +12,33 @@ verification: {}
 # FIX.2270 — Guide: refresh outdated slides, fix inverted click_on_anyone, F11/slots, fighting tooltip, and two_keyboards
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-29): "Go over the wizard again, and check for discrepancies, wrong facts, outdated images" -> "I want you to fix this, not fix ticket it".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome:
+- Re-render `click_on_anyone.webp` with the `FEAT.797` mouse contract (Left = examine & actions, Right = target, Double click = random label) and clarify double-click to pick up loot in both `pages.json` and `guide_render.py`.
+- Update `skills_at_hand.webp` (`tools/guide_pages_b.py`) to match `F1`–`F10` and `F12` slots (`F11` reports a bug).
+- Update `report_a_problem.webp` (`tools/guide_pages_c.py`) to show the `F11` keycap and current top-right strip.
+- Re-render `fighting.webp` from a fresh capture so the orc hover tooltip reflects `FEAT.797`.
+- Update `finding_your_way` (`pages.json` + `tools/guide_pages_c.py`) to focus on the main map (`M`) rather than double-clicking the minimap, and refresh its top-right strip capture.
+- Move `two_keyboards` into `tools/guide_render.py` and re-render `two_keyboards.webp` with a current Forward+ capture (retiring the Dec 9 legacy image).
+- Re-render `the_stat_corner.webp` and `sound.webp` from fresh captures showing the current vertical lower-right tools column and current top-right consent/audio strip.
+- Update `prompting_keys` (`pages.json` + `prompting_keys.webp`) to mention `Tab` name completion (`FEAT.822`) and `the_built_in_client` (`pages.json`) to show `#notice $1 tells you`.
+
+Depends on: none
+Constraints: No comments in code; no absolute paths.
+
+Fact and owner: `data/guide/pages.json`, `tools/guide_render.py`, `tools/guide_pages_b.py`, `tools/guide_pages_c.py`, `assets/guide/`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All 9 updated `.webp` slides (`click_on_anyone`, `skills_at_hand`, `report_a_problem`, `fighting`, `finding_your_way`, `two_keyboards`, `the_stat_corner`, `sound`, `prompting_keys`) are re-rendered from fresh Forward+ captures on `origin/main` and visually inspected.
+- `tests/test_guide_keys.py`, `tests/test_uid_check.py`, `tests/test_tools_conventions.py`, `ruff_check.py`, and `guide_smoke.gd` + landing gate pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_guide_keys.py`
+- `tests/guide_smoke.gd`
+- `quick_gate.sh --landing --add-test=guide_smoke.gd` (or `rented.sh gate --landing --add-test=guide_smoke.gd`)
 
 ## Decisions and evidence
 
