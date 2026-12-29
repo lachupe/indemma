@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1613.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- 117078 shows one signboard, hanging from the street-lamp.
