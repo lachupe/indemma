@@ -10,13 +10,13 @@ verification: {"scenario": "As shipped a run leaves the height alone; a wheel tu
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/menu_smoke.gd, tests/map_smoke.gd, tests/third_person_camera_smoke.gd"
-stage: "in-progress"
-branch: "feat/726-high-view-moving-camera"
-worktree: "mume3d-cam-726"
-stage_note: "Implementing FEAT.726 high-view moving camera setting, two heights, wheel grace window, and tighter near follow"
-assignment: {"session": "Camera 726", "name": "Camera 726", "machine": "archalpha", "worktree": "mume3d-cam-726", "branch": "feat/726-high-view-moving-camera", "started": "2026-12-29T09:50:55Z"}
-implementers: ["Camera 726"]
 review: {"reviewer": "indemma-reviewer-medium (4f27666f-6f3a-47eb-94d0-8696c60e9855) + Fable (claude-fable-5-2)", "model": "inherit", "day": "2026-12-29", "sha": "a7b8d6d8ea", "verdict": "land", "check": ["travel_zoom_smoke", "menu_smoke", "map_smoke", "body_scale_smoke", "view_modes_smoke", "first_person_smoke", "third_person_camera_smoke"], "source": "storage/small-fixes-1225/review-726-final.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Camera 726"]
+stage: "handed-over"
+branch: "feat/726-high-view-moving-camera@a7b8d6d8ea21b3ee5d328edeabe44423c35374e6"
+worktree: "mume3d-cam-726"
+stage_note: "Fable + fresh reviews LAND, landing gate PASSED in 271 s, ADR 0594 published"
+assignment: {"session": "Camera 726", "name": "Camera 726", "machine": "archalpha", "worktree": "mume3d-cam-726", "branch": "feat/726-high-view-moving-camera@a7b8d6d8ea21b3ee5d328edeabe44423c35374e6", "started": "2026-12-29T11:16:28Z"}
 ---
 
 # FEAT.726 — High view: a setting for the camera on the move, with a resting height and a moving height
