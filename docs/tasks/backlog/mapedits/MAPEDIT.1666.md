@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "46662f0139ef319ac5eb2f02b329f121"
 requested_at: "2026-12-28T17:20:10Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The lower right windows show only the open group's tabs."}
+topic_plan: "self"
+fast_check: "info_window_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1666 — we should split this windows into groups already now.
