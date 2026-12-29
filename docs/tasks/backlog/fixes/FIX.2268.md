@@ -12,36 +12,24 @@ verification: {}
 # FIX.2268 — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked “Continue fixes. Water and garden next” and earlier “it says garden. Is there no city wall to the west?” Restore the Tranquil Garden 119733 from its words. Preserve the eastern gate and low walls, the cliff west, open sky, the 6 × 16 m plot, city boundary and the exterior. No new exits. No change to the cliff drain.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The garden shows flower beds, planted herbs and a small basin for the gently running water. Use a decorative garden feature with no invented drink interaction.
+- Keep the west cliff, gate swing, east approach and centre clear. Ground all placements within the narrow plot. No wall kit additions.
+- The room immediately to the east and the pond have no edits.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 119733, 3851, 3852
+
+Use exact_hand_smoke and prop_floor_clear_smoke and measure the actual bounds on this room. Check the look on the next package.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The 18 December Fornost inside study (119733) identifies an open walled garden, paths, herb beds and gentle running water. The source describes delicate flowers and herbs, with only the gate east. MAPEDIT.911 and FIX.1614 supply the plot and cliff. Lead choice is a compact ornamental fountain and paired beds. ADR 0210 exact hand placements, ADR 0496 separate interiors. Existing MapProps.lay_exact owns prop placement.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Pending bounded hand placement.
