@@ -1,0 +1,64 @@
+{
+	"name": "mapedit-20261229-tharbad-streets",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11511",
+			"frame": "space:tharbad",
+			"at": [
+				210.25,
+				-195.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Narrow north of Master Road to eight metres beside the Inner Yard. Keep the south bend open. Undo: drop this line"
+		},
+		{
+			"room": "map:11518",
+			"frame": "space:tharbad",
+			"at": [
+				210.25,
+				-194.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Keep the red marks on the same east wall of the eight metre alley and open out at the north bend. Undo: drop this line"
+		},
+		{
+			"room": "map:11564",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-189.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Give the Snake Alley turn twelve metres. Carry side:11564.S with the south edge and keep the north way full width between the two shops. Undo: drop this line"
+		}
+	],
+	"watch": [
+		11510,
+		11519,
+		11502,
+		11503,
+		11500,
+		11515,
+		11514,
+		11548,
+		11549,
+		11563,
+		11565,
+		11535,
+		11550,
+		11562
+	]
+}
