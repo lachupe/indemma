@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "Each reading layer and data/door_reads.json equals its tool's output and each changed row fits the room words"}
 topic_plan: "self"
 fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
-stage: "in-progress"
-branch: "fix/1664-refix-1224"
-worktree: "mume3d-refix-a"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/1664-refix-1224", "started": "2026-12-24T18:34:19Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "77626eca7e", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "remaining": "the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1664.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---

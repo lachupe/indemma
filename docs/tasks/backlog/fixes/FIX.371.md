@@ -5,12 +5,8 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 landed: "624ae509c11d 2026-12-20"
-stage: "in-progress"
-branch: "fix/371-refix-1224"
-worktree: "mume3d-refix-f"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/371-refix-1224", "started": "2026-12-24T17:56:59Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "1c4a0d0ef8", "verdict": "hold", "check": ["test_long_climb_ramp.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---

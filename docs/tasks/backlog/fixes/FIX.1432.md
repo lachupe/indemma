@@ -5,15 +5,11 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window and render scale 0.5, the game and both dev probes log no glow mip, unused-attachment or null-pipeline line"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
-stage: "in-progress"
-branch: "fix/1432-refix-1224"
-worktree: "mume3d-refix-c"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1432-refix-1224", "started": "2026-12-24T18:41:23Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "af9597be845a", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
 ---

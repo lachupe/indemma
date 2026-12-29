@@ -5,11 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
-stage: "in-progress"
-branch: "fix/936-input-stamps-1224"
-worktree: "mume3d-refix-i"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/936-input-stamps-1224", "started": "2026-12-24T18:07:21Z"}
+owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ead029ac0e", "verdict": "land", "check": ["test_place_reading.py", "test_stored_input_stamps.py"], "remaining": "the other stamps: map_sha256, map.sha1, map.sha256, groups_sha256, layout_inputs, rule_inputs, inputs", "source": "storage/topics/bugfixing-1224b/review-independent-936.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
