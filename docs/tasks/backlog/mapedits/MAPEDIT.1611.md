@@ -13,11 +13,12 @@ verification: {"visual": "No blue square of ground north of 5944; the house stan
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "Hardening", "House kit partner", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/caravanserai-house-1611-1229"
 worktree: "mume3d-hs-1611"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "mapedit/caravanserai-house-1611-1229", "started": "2026-12-29T23:35:43Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "Hardening", "House kit partner", "Ten map edits 1227", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "327227ec57af", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1611b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
@@ -147,3 +148,14 @@ Finished on fix/hk-caravanserai-1611@b6462f0520 but never handed over; not in in
 ## Note 2026-12-29
 
 Ground half reviewed LAND: fix/caravanserai-ground-1611-1229@15ad4862f2, joined in integration/reports-client-1230. House half: 'W W S S' from 5944 (346,-81) is 6164 (344,-83); being built for the next bake on mapedit/caravanserai-house-1611-1229.
+
+## Independent review 2026-12-30 · 327227ec57af · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 327227ec57af
+- verdict: land
+- check: named_house_lid_smoke
+- remaining: none
+- source: <storage>/tmp/hardening/review-1611b.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
