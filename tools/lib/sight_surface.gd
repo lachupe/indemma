@@ -226,7 +226,7 @@ static func kept_share(point: Vector3, eye: Vector3, figure: Vector3, width: flo
 	var offset: Vector3 = point - eye
 	var along: float = offset.dot(ray) / maxf(ray.length_squared(), 0.0001)
 	var reach: float = SightCone.cone_at(eye, figure, width, point).y
-	if reach <= 0.0:
+	if reach <= 0.0 or SightCone.House.under_sill(eye, figure, width, point):
 		return 1.0
 	var aside: Vector3 = offset - ray * along
 	var sideways: float = aside.dot(right)
