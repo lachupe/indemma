@@ -10,11 +10,12 @@ verification: {"visual": "Close the apparent west gaps at 11512 and 11603, suppo
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "in-progress"
 branch: "mapedit/tharbad-walls-29"
 worktree: "mume3d-tharbad-walls-29"
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-walls-29", "branch": "mapedit/tharbad-walls-29", "started": "2026-12-29T08:47:19Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "wallsreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "14cb748f8059", "verdict": "land", "check": ["test_outer_crowns.py", "test_tharbad_details.py", "test_side_hand.py"], "remaining": "Check gate approaches, windows, causeway, mansion and yard from both sides after bake.", "source": "storage/topics/tharbad-29/walls-review1.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1598 — Tharbad — Support the dark windows and close two west gaps
@@ -47,3 +48,15 @@ Inspect the whole rooms and approaches after bake.
 
 User “Yes, move the staircase into the city. Sewers start N D. Keep going through the plan.” Inspect the three report images. Confirm the wall backing the paired dark upper windows south of 11542 now that the inn staircase will be below that roof. Keep the 11603 causeway outside the city.
 Undo by reverting the ticket change.
+
+## Independent review 2026-12-29 · 14cb748f8059 · wallsreview-codex
+
+- reviewer: wallsreview-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 14cb748f8059
+- verdict: land
+- check: test_outer_crowns.py, test_tharbad_details.py, test_side_hand.py
+- remaining: Check gate approaches, windows, causeway, mansion and yard from both sides after bake.
+- source: storage/topics/tharbad-29/walls-review1.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
