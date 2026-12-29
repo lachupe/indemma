@@ -110,7 +110,9 @@ func open_top(room: Variant) -> bool:
 	if not reads_tops or not above(room).is_empty():
 		return false
 	var said: String = words(room)
-	return WordLists.rx("sky_rule.OPEN_TOP").search(said) != null and WordLists.rx("sky_rule.OVERHEAD").search(said) == null
+	if WordLists.rx("sky_rule.OVERHEAD").search(said) != null or WordLists.rx("sky_rule.DARK_BY_DAY").search(said) != null:
+		return false
+	return WordLists.rx("sky_rule.OPEN_TOP").search(said) != null
 
 func look_sky(room: Variant) -> String:
 	if open_by_hand(room):

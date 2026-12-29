@@ -78,6 +78,10 @@ class OpenTowerTops(unittest.TestCase):
                      "It has a vaulted roof.", "The space is enclosed."):
             self.assertEqual(read(TOP + " " + more), ROOFED, more)
 
+    def test_a_top_that_is_dark_even_by_day_keeps_the_roof(self):
+        for more in ("A force cloaks it in darkness, even in the full light of day.", "It lies dark even at noon."):
+            self.assertEqual(read(TOP + " " + more), ROOFED, more)
+
     def test_a_tower_room_with_a_room_above_stays_roofed(self):
         self.assertEqual(read(TOP, above=["2"]), ROOFED)
 

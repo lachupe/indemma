@@ -109,7 +109,9 @@ class Sky:
         if self.catalogue.targets(rid, "up"):
             return False
         said = self.words(rid)
-        return words.rx("sky_rule.OPEN_TOP").search(said) is not None and words.rx("sky_rule.OVERHEAD").search(said) is None
+        if words.rx("sky_rule.OVERHEAD").search(said) or words.rx("sky_rule.DARK_BY_DAY").search(said):
+            return False
+        return words.rx("sky_rule.OPEN_TOP").search(said) is not None
 
     def every_way(self, rid):
         found = []

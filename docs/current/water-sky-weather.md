@@ -133,7 +133,7 @@ or `underground`, taking the first that applies:
 
 An open tower top overrides a `roofed` answer: no way up, its words match `sky_rule.OPEN_TOP` (the top of a tower, a
 wall with embrasures, low battlements about you) and nothing in them matches `sky_rule.OVERHEAD` (a ceiling, chamber,
-room, window or roof). It also overrides a stated `roofed` where the same statements give `environment` outdoor. The
+room, window or roof), nor says it is dark even by day (`sky_rule.DARK_BY_DAY`). It also overrides a stated `roofed` where the same statements give `environment` outdoor. The
 space rules' reader does not apply it.
 
 The bake asks one reader per map, overlay and layout: `SkyRule.on(catalogue, overlay, layout)`, kept on the
