@@ -43,3 +43,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec: cured by the house kit's change c7bf621802 (house leaves instead of the dungeon kit's gate-door): 0 leaves still use the model on that base. Left over: the unused assets/dungeonkit/gate-door.glb and its row in data/render/model_stand_ins.json. Close when c7bf621802 is on main.
