@@ -12,23 +12,22 @@ verification: {}
 # FIX.2290 — With the Inventory window open the room's answer to the hidden examine shows in the Transcript every few seconds
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the Cockpit tickets session on the real wire format in a stand-in (client main 7faf72b0cd, library bb92635); the user on the same subject: "We need an option (on default) to hide the actual auto commands and their responses in transcript."
+Outcome: a command the client sends by itself is hidden together with its whole answer, the room name and exits of examine included.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the Inventory window open for a minute and the option on, no line of an examine the client sent itself shows in the Transcript; the player's own examine shows whole.
+- With the option off both the command and its answer show, so nothing stands there unexplained.
+- Whether an examine every 5 s is needed while nothing changed in the room is answered with a count (inventory.gd room_query, STALE_MS).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke with the recorded wire, red before. Audit script: storage/readings/live-marked-reads/audit.py.
 
 ## Decisions and evidence
 
