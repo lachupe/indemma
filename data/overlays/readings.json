@@ -8590,13 +8590,13 @@
 		"mume:14405000": {
 			"curated": true,
 			"suppress": ["column"],
-			"note": "FEAT.633 (Fornost F1, 3895 Guild Street): wide stone steps and flanking columns centred on the x=-4 south doorway to 3917.",
+			"note": "FEAT.633 (Fornost F1, 3895 Guild Street): wide stone steps and flanking columns centred on the x=0 south doorway to 3917.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_library_portico_steps"], "anchor": "floor", "at": [-4.0, -6.9], "facing": 180.0, "height": 0.2, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"A short but wide flight of stairs leads up to its entrance\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-7.14, -5.95], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-6.58, -7.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-1.42, -7.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-0.86, -5.95], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."}
+				{"prop": "rug", "pieces": ["fornost_library_portico_steps"], "anchor": "floor", "at": [0.0, -6.9], "facing": 180.0, "height": 0.2, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"A short but wide flight of stairs leads up to its entrance\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-6.28, -5.95], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-5.16, -7.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [5.16, -7.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [6.28, -5.95], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."}
 			]
 		},
 		"mume:9940865": {
@@ -8680,15 +8680,15 @@
 			"curated": true,
 			"note": "FEAT.633 (Fornost F5, 102579 Arcade of Shops): piled building materials in the southern half well clear of both northern exits.",
 			"hand": [
-				{"prop": "crate", "pieces": ["fornost_arcade_materials_stack"], "anchor": "floor", "at": [-2.8, -4.6], "facing": 0.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.633 (102579 Arcade of Shops): \"Building materials are piled up all over this place\"."},
-				{"prop": "crate", "pieces": ["fornost_arcade_materials_stack"], "anchor": "floor", "at": [2.8, -1.6], "facing": 180.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.633 (102579 Arcade of Shops): \"Building materials are piled up all over this place\"."}
+				{"prop": "crate", "pieces": ["fornost_arcade_materials_stack"], "anchor": "floor", "at": [-5.6, -4.6], "facing": 0.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.633 (102579 Arcade of Shops): \"Building materials are piled up all over this place\"."},
+				{"prop": "crate", "pieces": ["fornost_arcade_materials_stack"], "anchor": "floor", "at": [5.6, -1.6], "facing": 180.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.633 (102579 Arcade of Shops): \"Building materials are piled up all over this place\"."}
 			]
 		},
 		"mume:8932689": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F5, 102588 Marble Palace): unfinished marble blocks and scaffold along the west side.",
 			"hand": [
-				{"prop": "crate", "pieces": ["fornost_palace_marble_scaffold"], "anchor": "floor", "at": [-2.85, 0.0], "facing": 90.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (102588 Marble Palace): \"The inside of this palace also looks unfinished ... The west side isn't finished yet\"."}
+				{"prop": "crate", "pieces": ["fornost_palace_marble_scaffold"], "anchor": "floor", "at": [-5.7, 0.0], "facing": 90.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (102588 Marble Palace): \"The inside of this palace also looks unfinished ... The west side isn't finished yet\"."}
 			]
 		},
 		"mume:13072133": {"curated": true, "suppress": ["statue", "weapon_rack"], "hand": [{"prop": "statue", "pieces": ["vale_bronze_sword_bear"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 3.05, "tint": "none", "evidence": "FEAT.633 (9552 Blacksmith’s Home): \"Standing in the centre of this modest home, a ten foot tall shining bronze sculpture scrapes the ceiling\"; \"massive collage of swords, shields and armour ... massive bear, rearing up on its hind legs\"."}, {"prop": "weapon_rack", "pieces": ["vale_smith_wall_hooks"], "anchor": "wall", "side": "west", "along": 0.5, "off": 1.02, "up": 1.02, "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.633 (9552 Blacksmith’s Home): \"obsessively neat and ordered collection of small arms and light armour that hangs from perfect rows of hooks on the wall\"; closed west side keeps the north window and south and east ways clear."}], "note": "FEAT.633 Ingrove, 2026-12-26: substitute the bronze sculpture and neat arms hooks, retaining the actual shop service props and notice."},
