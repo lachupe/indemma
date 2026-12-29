@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "e212a1ce9adc9695698ec6a17cd10b8c"
 requested_at: "2026-12-29T00:13:50Z"
 reporter: "86c4c606"
@@ -13,7 +13,11 @@ verification: {"visual": "No blue square of ground north of 5944; the house stan
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner", "Ten map edits 1227"]
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "Hardening", "House kit partner", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/caravanserai-house-1611-1229"
+worktree: "mume3d-hs-1611"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "mapedit/caravanserai-house-1611-1229", "started": "2026-12-29T23:35:43Z"}
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
