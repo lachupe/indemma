@@ -10,13 +10,11 @@ verification: {"visual": "Use the free space north of the Grocery without blocki
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_roof_walk.py", "test_plots_today.py"], "remaining": "Inspect the shop after bake. Inn staircase move pending user decision. Unused-design check reports 61 unused plots both before and after.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "handed-over"
-branch: "mapedit/tharbad-mud-29"
-worktree: "mume3d-tharbad-shops-29"
-stage_note: "Combined Tharbad handover for Chapman\u2019s Lane, muddy crossing, Black Moon Street, open wall stairs and full-depth Grocery. Verify views in package, refresh town model on baked inputs. MAPEDIT.1591 remains open for pending inn decision."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-shops-29", "branch": "mapedit/tharbad-mud-29", "started": "2026-12-29T03:21:35Z"}
+stage: "in-progress"
+branch: "mapedit/tharbad-inn-29"
+worktree: "mume3d-tharbad-inn-29"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T08:43:11Z"}
 ---
 
 # MAPEDIT.1591 — Tharbad — Grocery north wall and inn staircase to the cellars
