@@ -344,6 +344,13 @@ func run() -> void:
 		var extent := Hall.column(height).get_aabb()
 		check(is_zero_approx(extent.position.y) and is_equal_approx(extent.end.y, height), "Fit column to measured vault")
 		check(extent.size.x <= 1.8 and extent.size.z <= 1.8, "Respect original column foot")
+		var half := Hall.SHAFT_WIDTH * Hall.CORE * 0.5
+		var vertices: PackedVector3Array = GpuReadback.arrays(Hall.column(height), 0)[Mesh.ARRAY_VERTEX]
+		var cuts: Dictionary = {}
+		for point: Vector3 in vertices:
+			if absf(point.x) < half * 0.7 and point.z > half * 0.8 and point.z < half - 0.01:
+				cuts[signf(point.x)] = true
+		check(cuts.has(-1.0) and cuts.has(1.0), "Cut a shadow channel on each side of the shaft face")
 		for finish: int in [Hall.Finish.MARBLE, Hall.Finish.THREADED, Hall.Finish.OBSIDIAN]:
 			var mesh := Hall.column(height, finish)
 			check(mesh != Hall.column(height) and mesh == Hall.column(height, finish), "Share only matching finishes")

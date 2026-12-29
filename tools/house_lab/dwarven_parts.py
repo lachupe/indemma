@@ -157,12 +157,10 @@ def wall(made):
         face(made, points if y else points[::-1], 0.92)
     if name == "wall-half-column":
         pier(made, support(0, HIGH, 0.68, 0.56, 0.88), z=-0.80, stretch=0.75 / 0.68)
-        diamond(made, 0, 3.55, 0.105, 0.80 + 0.75 * 0.88)
     if name == "wall-band":
         made.box((-2, 2.71, -0.937), (2, 3.27, -0.82), (0.62,) * 3, STONE, 0, 0.038)
-        for x in (-1.5, -0.5, 0.5, 1.5):
-            chevron(made, x, 2.8, 0.435, 0.32, 0.043, 0.937, -1)
-            diamond(made, x, 2.9, 0.075, 0.937)
+        for y in (2.79, 3.14):
+            made.box((-2, y, -0.968), (2, y + 0.045, -0.925), (0.91,) * 3, STONE, 0, 0.009)
 
 
 def gate(made):

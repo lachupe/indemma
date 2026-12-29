@@ -71,6 +71,5 @@ static func lining(cut: Mesh, into: Transform3D) -> Mesh:
 		for hand: float in [-1.0, 1.0]:
 			Hall.support(tool, Vector3(hand * (HALF + 0.14), BED, end), HEAD - 0.29 - BED, 0.86, 0.74, true, face)
 		Hall.block(tool, Vector3(0, HEAD + 0.28, end), Vector3(4.94, 0.18, 0.84), 0.94)
-		for mark: int in range(-2, 3):
-			Hall.lozenge(tool, Vector3(mark * 0.83, HEAD - 0.04, end) + face * 0.2, face, 0.44)
+		Hall.block(tool, Vector3(0, HEAD + 0.16, end) + face * 0.39, Vector3(3.9, 0.06, 0.1), 0.56)
 	return GpuReadback.made(tool)
