@@ -10,7 +10,6 @@ request_id: "7d86ce57a8d328431778cfbe0f5fdb23"
 requested_at: "2026-12-29T01:14:06Z"
 reporter: "86c4c606"
 track: "Hardening"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-fornost-1229"
 worktree: "mume3d-hs-fornost"
@@ -19,6 +18,8 @@ verification: {"visual": "The gate below room 17857 stays visible from above"}
 topic_plan: "self"
 fast_check: "gate_from_above_smoke"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["gate_from_above_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1739 — there the gate below is not seen anymore
@@ -136,3 +137,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1739.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-29 · e398ef2c61b6 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e398ef2c61b6
+- verdict: land
+- check: gate_from_above_smoke
+- remaining: pictures after the next bake
+- source: storage/tmp/hardening/review-fornost.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
