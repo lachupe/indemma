@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A room built at once leaves no waiting entry"}
+topic_plan: "self"
+fast_check: "a smoke red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2292 — A room built at once still counts as unfinished until a later sweep
