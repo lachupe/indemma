@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1732"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "5697625e299322936499acf0a492dba7"
 requested_at: "2026-12-29T01:10:31Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "FIX.2252"
 ---
 
 # MAPEDIT.1732 — rusted gate is exit UP, not down
@@ -126,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1732.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2252
+
+The same report of the user, already built there and handed over for the bake of 29 December
