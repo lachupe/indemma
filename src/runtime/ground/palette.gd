@@ -224,17 +224,26 @@ static func marked(name: StringName) -> Array[ShaderMaterial]:
 	return found
 
 static func lay_scan(material: ShaderMaterial, values: Dictionary[String, Variant]) -> void:
-	_scan(material, SCAN_SHADER, values)
-	for twin_cut: ShaderMaterial in _cuts_of(material):
-		_scan(twin_cut, SCAN_CUT_SHADER, values)
+	for held: ShaderMaterial in _with_loose(material):
+		_scan(held, SCAN_SHADER, values)
+		for twin_cut: ShaderMaterial in _cuts_of(held):
+			_scan(twin_cut, SCAN_CUT_SHADER, values)
 
 static func lift_scan(material: ShaderMaterial, pictures: Array) -> void:
 	var none: Dictionary[String, Variant] = {}
 	for name: String in pictures:
 		none[name] = null
-	_scan(material, SHADER, none)
-	for twin_cut: ShaderMaterial in _cuts_of(material):
-		_scan(twin_cut, CUT_SHADER, none)
+	for held: ShaderMaterial in _with_loose(material):
+		_scan(held, SHADER, none)
+		for twin_cut: ShaderMaterial in _cuts_of(held):
+			_scan(twin_cut, CUT_SHADER, none)
+
+static func _with_loose(material: ShaderMaterial) -> Array[ShaderMaterial]:
+	var found: Array[ShaderMaterial] = [material]
+	var copy: ShaderMaterial = _loose.get(material.get_instance_id())
+	if copy != null:
+		found.append(copy)
+	return found
 
 static func _cuts_of(material: ShaderMaterial) -> Array[ShaderMaterial]:
 	var found: Array[ShaderMaterial] = []

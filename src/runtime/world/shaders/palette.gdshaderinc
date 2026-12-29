@@ -421,6 +421,10 @@ float prop_amount(vec3 world) {
 	return stands_free || sight_all ? sight_amount(world) : 0.0;
 }
 
+bool prop_thinned(vec3 world, vec2 pixel) {
+	return !stands_free && !sight_all && sight_thinned(world, pixel);
+}
+
 const float LEAF_CELL = 0.3;
 const float LEAF_GROWTH = 2.5;
 const float LEAF_FINE = 0.35;

@@ -61,6 +61,12 @@ func loose_copies() -> void:
 	check(plain.get_shader_parameter("stands_free") != true, "What walls are drawn with stays unmarked")
 	check(Palette.loose(plain) == loose and Palette.loose(loose) == loose, "One marked copy per material")
 	check(Palette.faded(loose).get_shader_parameter("stands_free") == true, "The mark stays on the see-through twin")
+	Palette.lay_scan(plain, {"scan_layers": Vector3(1.0, 2.0, 0.0)})
+	check(loose.shader == plain.shader and loose.get_shader_parameter("scan_layers") == Vector3(1.0, 2.0, 0.0),
+		"A scan laid after the copy was made reaches the copy")
+	check(loose.get_shader_parameter("stands_free") == true, "and leaves it marked")
+	Palette.lift_scan(plain, ["scan_layers"])
+	check(loose.shader == plain.shader and loose.get_shader_parameter("scan_layers") == null, "A scan lifted leaves the copy too")
 	var leaves: ShaderMaterial = Palette.foliage(plain)
 	check(Palette.loose(leaves) == leaves, "Leaves keep their own rule")
 	check(SightCone.Props.free_standing(Vector3(1.0, 3.0, 1.0)), "A pillar stands free")

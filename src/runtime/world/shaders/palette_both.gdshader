@@ -20,7 +20,7 @@ void fragment() {
 		discard;
 	}
 	float opened = opens ? house_amount(world) : 0.0;
-	if (leaves_out(max(prop_amount(world), opened), lens, lens_pixel)) {
+	if (leaves_out(max(prop_amount(world), opened), lens, lens_pixel) || prop_thinned(world, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;

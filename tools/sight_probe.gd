@@ -1,6 +1,8 @@
 extends "res://tools/lib/tool_base.gd"
 
 const SightSurface := preload("res://tools/lib/sight_surface.gd")
+const SightRules := preload("res://tools/lib/sight_rules.gd")
+const STEEP: float = 1.2
 const SHOWN_METAS: Array[String] = ["rooms", "faded", "over_deck", "storey_cut_y", "storey_faded", "side_faded", "crown_owns", "over_shadow", "fades_over"]
 const CASES: Array[Array] = [
 	[64, "11543", 0.0, 40.0], [71, "11593", 0.0, 35.0], [73, "11599", 0.0, 35.0], [74, "11598", 0.0, 25.0], [84, "11596", 0.0, 40.0],
@@ -358,6 +360,10 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 		if cleared > 0.0:
 			opacity *= 1.0 - cleared
 			notes.append("shader leaves out %.2f" % cleared)
+		var thin: float = SightRules.thinned(piece, shaded, code, at, eye, feet, scale, app.rig.third)
+		if thin > 0.0:
+			opacity *= 1.0 - thin
+			notes.append("shader thins %.2f" % thin)
 	else:
 		notes.append("no material" if material == null else material.get_class())
 	var cutaway: Variant = piece.get_instance_shader_parameter("house_cutaway")
@@ -369,12 +375,7 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 	return opacity
 
 func cleared_at(shaded: ShaderMaterial, code: String, at: Vector3, eye: Vector3, feet: Vector3, scale: float) -> float:
-	var figure: Vector3 = SightCone.figure(feet, scale)
-	var amount: float = 0.0
-	if code.contains("palette_canopy_body") or (code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("prop_amount(")) and takes_holes(shaded):
-		amount = SightCone.Props.amount(eye, figure, SightCone.Props.radius_for(scale, false), at)
-	if code.contains("palette_canopy_body"):
-		amount = maxf(amount, SightCone.cone_amount(eye, figure, SightCone.radius(scale, false), at, 0.6))
+	var amount: float = SightRules.cleared(shaded, code, at, eye, feet, scale, app.rig.camera, app.rig.third)
 	if code.contains("rock_cut.gdshaderinc"):
 		var focus: Variant = shaded.get_shader_parameter("cut_focus")
 		var radius: Variant = shaded.get_shader_parameter("cut_radius")
@@ -383,10 +384,6 @@ func cleared_at(shaded: ShaderMaterial, code: String, at: Vector3, eye: Vector3,
 			var width: float = radius
 			amount = maxf(amount, rock_amount(eye, centre, width, at))
 	return amount
-
-func takes_holes(shaded: ShaderMaterial) -> bool:
-	var stands: Variant = shaded.get_shader_parameter("stands_free")
-	return app.rig.third or stands is bool and TypedRead.flag_of(stands)
 
 func rock_amount(eye: Vector3, focus: Vector3, radius: float, at: Vector3) -> float:
 	var line: Vector3 = focus - eye
@@ -445,7 +442,7 @@ func shader_says(piece: GeometryInstance3D, material: Material, at: Vector3, eye
 		var code: String = (material as ShaderMaterial).shader.code
 		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("prop_amount("):
 			var tilt: float = asin(clampf(app.rig.camera.global_basis.z.y, -1.0, 1.0))
-			var radius: float = SightCone.Props.radius_for(scale, false)
+			var radius: float = SightRules.prop_radius(app.rig.camera, scale, app.rig.third)
 			said.append("sight amount %.2f radius %.2f tilt %.2f" % [SightCone.Props.amount(eye, SightCone.figure(feet, scale), radius, at), radius, tilt])
 	return "; ".join(said)
 
@@ -752,8 +749,12 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 		if third and app.camera_controller.under_cover():
 			break
 		var start: float = app.rig.yaw
+		var tilted: float = app.rig.pitch
 		var turns: int = 4 if third else 8
-		for turn: int in turns:
+		for pose: int in turns if third else turns * 2:
+			var turn: int = pose % turns
+			var steep: bool = pose >= turns
+			app.rig.pitch = STEEP if steep else tilted
 			app.rig.yaw = start + TAU * turn / turns
 			app.rig.follow(app.actor, true)
 			app.rig.update_camera()
@@ -763,9 +764,10 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 			if entries.is_empty() or stale or nodes != get_node_count():
 				nodes = get_node_count()
 				entries = collect(app.actor.global_position)
-			var camera: String = "%s-%03d" % ["third" if third else "play", 360 * turn / turns]
+			var camera: String = "%s-%03d" % ["third" if third else ("steep" if steep else "play"), 360 * turn / turns]
 			for seen: Seen in measure(entries, room, home):
 				write_row(file, seen, room, camera)
+		app.rig.pitch = tilted
 	app.camera_controller.focus_room()
 	var line := PackedStringArray([room, str(holes.size())])
 	var said := PackedStringArray()
@@ -942,14 +944,15 @@ func measure(entries: Array[Entry], room: String, home: Dictionary[String, bool]
 				if hit.is_empty():
 					continue
 				var opacity: float = hit["opacity"]
-				if opacity > Palette.FADE_OPACITY + ABOVE_WALL:
+				if opacity >= 0.01:
+					var fault: String = "BLOCKED" if opacity > Palette.FADE_OPACITY + ABOVE_WALL else "THINNED"
 					var grade: String = "building" if kind in BUILDING else (kind if kind != "prop" else "other")
 					var path: String = fact["path"]
-					var blocked: Seen = note(found, ["BLOCKED", grade, kind, fact["owner"], fact["mesh"], path], ray, opacity, str(hit["face"]))
+					var blocked: Seen = note(found, [fault, grade, kind, fact["owner"], fact["mesh"], path], ray, opacity, str(hit["face"]))
 					blocked.upper = blocked.upper or above_the_storey(entry.piece, room)
 					if opacity >= blocked.opacity:
 						blocked.hit = hit_cells(entry.piece, hit, eye, feet, scale)
-				elif opacity < 0.01 and kind in BUILDING:
+				elif kind in BUILDING:
 					gone[ray] = true
 					gone_hit = hit
 		if not kind in BUILDING or (reason.is_empty() and gone.is_empty()):

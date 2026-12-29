@@ -16,6 +16,7 @@ class Props:
 	const RADIUS: float = 1.6
 	const CORE: float = 0.75
 	const SPARE: float = 0.35
+	const KNEE: float = 0.375
 	const LOOSE_WIDEST: float = 3.0
 	const LOOSE_SLENDER: float = 2.5
 
@@ -24,6 +25,11 @@ class Props:
 
 	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
+
+	static func thinned_out(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
+		if point.y < target.y - KNEE * width:
+			return 0.0
+		return (1.0 - SightCone.House.FAINT) * amount(eye, target, width, point)
 
 	static func free_standing(size: Vector3) -> bool:
 		var widest: float = maxf(absf(size.x), absf(size.z))

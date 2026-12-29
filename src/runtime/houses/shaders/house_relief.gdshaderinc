@@ -225,6 +225,11 @@ void fragment() {
 	if (house_blocking(world_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
 		discard;
 	}
+#ifndef HOUSE_FADE
+	if (house_thinned(world_position, FRAGCOORD.xy)) {
+		discard;
+	}
+#endif
 #ifdef HOUSE_WALL
 	if (world_position.y > cut_y) {
 		discard;

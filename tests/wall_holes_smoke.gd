@@ -113,6 +113,10 @@ func upper_walls_stand_where_no_lid_draws_them() -> void:
 	lid.stands_walls = true
 	lid.take_off(true)
 	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(drawn.visible, "a crown that keeps only posts standing leaves the room its walls")
+	lid.walls_room = true
+	lid.take_off(true)
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
 	check(not drawn.visible, "a crown whose walls stand keeps drawing them itself")
 
 	window.roofing.roofs.clear()
