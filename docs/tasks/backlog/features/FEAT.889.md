@@ -86,3 +86,7 @@ Architect (Moria Crossroads), 29 Dec 15:15, on the reference corner: keep pier s
 ## Note 2026-12-29
 
 Prepared 29 Dec, nothing run: (1) neighbours: Cargo Road 34358 at (83.75, -209.25, 0) 3.5 x 2.5 touches the hall and keeps the way south straight, the reviewed place would bend it; tunnel bend 34354 at 7.1; <storage>/durins-gate-1229/neighbours/neighbours.md. (2) The game's plain surface kind holds the polish without a shader change when asked for 0.37 / 0.18 / 0.38; its highlight is weaker; <storage>/durins-gate-1229/shader-and-cutaway.md. (3) Commits d54cb5b7d9 and 58f688619b are untested. Next step: <storage>/durins-gate-1229/RESUME.md.
+
+## Note 2026-12-29
+
+Prepared while the architect is away: the hall can be built with four great piers beside the way, to compare with the empty hall from the High view and from the floor. Branch feat/moria-durins-gate-1229 @ a538311943, not tested yet; test and one picture run wait until the release is through. Decisions wanted: storage/durins-gate-1229/RESUME.md
