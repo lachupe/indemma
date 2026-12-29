@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Models"
 verification: {"scenario": "Light draws the approved two-level replacements with intact bark and cutouts and Full stays unchanged"}
 topic_plan: "self"
 fast_check: "tree_foliage_smoke tree_kit_switch_smoke"
 deep_check: "Green Fields 3017 Light and Full model selection, material and level checks"
+implementers: ["01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "Models"]
+stage: "in-progress"
+branch: "feat/886-light-models-1229"
+worktree: "mume3d-light886"
+assignment: {"session": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "name": "Models", "machine": "archalpha", "worktree": "mume3d-light886", "branch": "feat/886-light-models-1229", "started": "2026-12-29T01:23:41Z"}
 ---
 
 # FEAT.886 — Ship the approved Light oak, beech, woven fence and thicket with their distant levels
