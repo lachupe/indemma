@@ -239,6 +239,16 @@ class WayMaterials(unittest.TestCase):
         overlay = {"rooms": {"1": {"materials": {"walls": "timber"}}, "2": {"materials": {"walls": "dressed_stone"}}}}
         self.assertEqual(self.material(rooms, overlay), "stone")
 
+    def test_an_unsaid_way_out_of_a_cave_is_the_caves_rock_unless_built_walls_are_read(self):
+        cave = pair("A Cave", "A Higher Cave", "CAVERN", "CAVERN", "A narrow hole is the only way up.")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"masonry": "worked"}}}), "rock")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"materials": {"walls": "hewn_rock"}}}}), "rock")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"materials": {"walls": "dressed_stone"}}}}), "stone")
+
+    def test_stairs_the_words_name_in_a_cave_stay_stone(self):
+        cave = pair("A Cave", "A Higher Cave", "CAVERN", "CAVERN", "Stairs lead up.")
+        self.assertEqual(self.material(cave), "stone")
+
     def test_what_is_said_stands_over_the_walls(self):
         rooms = pair("A Street", "A Gallery", "CITY", "CITY", "Wooden stairs lead up.")
         self.assertEqual(self.material(rooms, {"rooms": {"1": {"materials": {"walls": "dressed_stone"}}}}), "wood")
