@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Clear western channel from beneath streets, guild and shop. Connect wooden pier to open water and keep approaches playable."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1631 — Tharbad — Clear the western Greyflood and bring the pier to the water
