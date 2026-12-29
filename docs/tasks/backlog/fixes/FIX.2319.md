@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Live test 2026-12-29
+
+Found in laptop live test 2026-12-29 (Idwar, feat/899-ux-phase2-1229 @ 8de3a7263d, board ba18de5198b0), USER REPORT: marker lines appear in the Log about once a minute. MUME wraps the marked quiet info reply at ~80 cols into 2 lines (I<hex>[ Fornost| unknown at war| ... | 66 / | 66 | 127 | 127 ]I<hex>); core passes both as Terminal.Output + Log.Line and fails Input.Reply with no reply. Root cause inspected in mume3d-libs/mumetext/src/mumetext/MarkedInfo.cpp:133: fame regex requires (-?\d[\d,]*) so "unknown at war" makes marked_info::parse() return {}, causing QuietCapture::readMarkedLine() (QuietCapture.cpp:292-320) to release both lines unmasked. Needs indemma-libs C++ fix extending FEAT.819 (also check wrap boundaries without |). Do not hack in GDScript.
