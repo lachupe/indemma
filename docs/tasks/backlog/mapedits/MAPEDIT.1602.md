@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f8fe07292726bcca6886ac76f78ac4ea"
 requested_at: "2026-12-29T00:02:12Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "In 5110 the bridge ends inside the room; nothing leads out through the closed south side, and the ways north and east are open."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1602 — there is no exit s
