@@ -266,6 +266,16 @@ func walk(args: String, ghost: bool) -> String:
 	return ""
 
 func view(args: String) -> String:
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	if words.size() >= 1 and words[0] == "moving":
+		if words.size() == 2 and words[1] == "reset":
+			camera_controller.reset_high_heights()
+			return ""
+		var choice := StringName(words[1]) if words.size() == 2 else &""
+		if choice not in CameraController.HIGH_MOVING:
+			return "heights, one, little, route, or reset"
+		camera_controller.set_high_moving_camera(choice)
+		return ""
 	match args.strip_edges().to_lower():
 		"reset": camera_controller.reset_view()
 		"next": camera_controller.cycle_view(1)
@@ -274,7 +284,7 @@ func view(args: String) -> String:
 		"oblique": camera_controller.oblique_view()
 		"third": camera_controller.third_person()
 		"first": camera_controller.first_person_view()
-		_: return "next, prev, first, third, high, oblique or reset"
+		_: return "next, prev, first, third, high, oblique, moving or reset"
 	return ""
 
 ## #turn left|right: a quarter turn of the orbit camera, eased (FEAT.292).

@@ -386,12 +386,19 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				camera_controller.walk_camera = walking
 				ports.ui.remember_settings(),
 			func() -> bool: return camera_controller.walk_camera == walking, 25)
+	for moving: StringName in CameraController.HIGH_MOVING:
+		var chosen_moving: StringName = moving
+		entries.add_radio(StringName("view.high_moving.%s" % chosen_moving), camera_tab + "/Moving camera in the high view",
+			CameraController.HIGH_MOVING_NAMES[chosen_moving], func() -> void:
+				camera_controller.set_high_moving_camera(chosen_moving),
+			func() -> bool: return camera_controller.high_moving_camera == chosen_moving, 26)
+	entries.add(&"view.high_moving.reset", camera_tab, "Reset heights", camera_controller.reset_high_heights, 27, "#view moving reset")
 	for framing: StringName in CameraController.HIGH_FRAMINGS:
 		var chosen_framing: StringName = framing
 		entries.add_radio(StringName("view.high_framing.%s" % chosen_framing), camera_tab + "/High view framing",
 			CameraController.HIGH_FRAMING_NAMES[chosen_framing], func() -> void:
 				camera_controller.set_high_framing(chosen_framing),
-			func() -> bool: return camera_controller.high_framing == chosen_framing, 27)
+			func() -> bool: return camera_controller.high_framing == chosen_framing, 28)
 	entries.add_check(&"view.orthographic", camera_tab, "Orthographic view", ports.body.rig.toggle_projection,
 		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 30)
 	entries.add_separator(camera_tab, 40, "World display")
