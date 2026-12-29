@@ -5,18 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a2b318-4a37-79e0-95ef-ec1dca0e0de5"
+owner: "Bugfixing"
 requests: ["FEAT.633"]
-stage: "in-progress"
-branch: "fix/beorn-far-1931"
-worktree: "mume3d-beorn-far-1931"
-assignment: {"session": "01a2b318-4a37-79e0-95ef-ec1dca0e0de5", "name": "01a2b318-4a37-79e0-95ef-ec1dca0e0de5", "machine": "archalpha", "worktree": "mume3d-beorn-far-1931", "branch": "fix/beorn-far-1931", "started": "2026-12-26T16:06:08Z"}
-implementers: ["01a2b318-4a37-79e0-95ef-ec1dca0e0de5"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "2216b9b13767", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "Lands as fix/far-models-1227b with its stand-in rows", "source": "storage/topics/bugfixing-1224b/review-independent-53.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 verification: {"scenario": "far models of Beorn's farm within budget and true to width"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["01a2b318-4a37-79e0-95ef-ec1dca0e0de5", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1931-beorn-far-1229"
+worktree: "mume3d-bf-1931"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1931", "branch": "fix/1931-beorn-far-1229", "started": "2026-12-29T21:58:31Z"}
 ---
 
 # FIX.1931 — Beorn farm far models exceed the triangle budget and lose furniture width
