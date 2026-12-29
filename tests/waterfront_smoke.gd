@@ -278,6 +278,36 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 		await check_fish_quay()
 	if map.room_table.has("1662"):
 		await check_herb_quay()
+	for id: String in ["1662", "1650"]:
+		if map.room_table.has(id):
+			await check_quay_reach(map, id)
+
+func check_quay_reach(map: MapCatalogue, id: String) -> void:
+	await show(id)
+	var view: MapRoomView = app.window.view_of(id)
+	if view == null:
+		check(false, "%s is built" % id)
+		return
+	var size: Vector2 = map.layout.dims_of(id) * map.layout.ground.relief_scale(id) * Grid.SIZE
+	var planks: Node3D = view.get_node_or_null("WharfFloor") as Node3D
+	if planks != null:
+		var floor_size: Vector3 = drawn_box(planks).size
+		check(absf(floor_size.x - size.x) < 0.1 and absf(floor_size.z - size.y) < 0.1, "%s's planks cover its own rectangle (%s of %s)" % [id, floor_size, size])
+	var west: Node3D = view.get_node_or_null("WharfEdge_west" if planks != null else "QuayEdge_west") as Node3D
+	check(west != null, "%s has its water edge west" % id)
+	if west == null:
+		return
+	check(absf(drawn_box(west).size.z - size.y) < 1.0, "%s's edge runs the whole west side (%s of %s)" % [id, drawn_box(west).size, size])
+	check(west.global_basis.get_scale().is_equal_approx(Vector3.ONE), "%s's edge pieces are not stretched with the room (%s)" % [id, west.global_basis.get_scale()])
+
+func drawn_box(node: Node3D) -> AABB:
+	var whole := AABB()
+	var first: bool = true
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = mesh.global_transform * mesh.get_aabb()
+		whole = box if first else whole.merge(box)
+		first = false
+	return whole
 
 func check_fish_quay() -> void:
 	await show("1660")

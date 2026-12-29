@@ -210,6 +210,17 @@ static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: f
 	var cap := Vector3(skirt * 2.0 + 0.02, 0.12, depth + 0.04)
 	HouseKitCrown.add_course(holder, "Coping", [AABB(Vector3(-cap.x * 0.5, bounds.end.y - 0.02, depth * 0.5 - cap.z), cap)], limestone)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var kit := "havens_house"
+	var front := CaveKit.mesh("wall_detail", WallKits.base(kit), kit)
+	var cheek := CaveKit.mesh("wall_half", WallKits.base(kit), kit)
+	if front == null or cheek == null:
+		return []
+	var group := AlleyHouses.new()
+	window_bay(group, Vector3.ZERO, Vector3.FORWARD, 1.5, 0.3, front, cheek,
+		HavensCarving.honed(front), HavensCarving.honed(cheek), HavensCarving.new().well_window())
+	return [{"piece": group, "bare": true}]
+
 static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String) -> void:
 	var lane := HouseKitCrown.street_widths(view.id)
 	if lane.y <= 0.0 or not StreetDressing.lane_bend(catalogue, view.id).is_zero_approx():
