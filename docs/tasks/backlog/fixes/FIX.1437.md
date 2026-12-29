@@ -57,3 +57,7 @@ Found with FIX.1381 by rays through the shipped cave shell at tilt 0.8, distance
 ## Note 2026-12-24
 
 Count reproduced from the FIX.1381 table: 17 of 325 shown shell ways down are hidden from some turn at tilt 0.8: 2 at distance 18 (8144, 112166), 5 at 30, 17 at 52. seat() has only the hollow's depth, no rock height; a cure needs camera constants in the bake, would move up to 17 ways (15 linked columns, so both rooms' ends) and is not sure to work. Parked by the Bugfixing session: no player has reported it, none is a pit. Findings: storage topics/bugfixing-1223/b5-1437-findings.md.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 17 of 325 ways down hide the arrow from some turns.. A fault seen again becomes a new ticket.
