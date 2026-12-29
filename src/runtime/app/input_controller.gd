@@ -276,6 +276,14 @@ func view(args: String) -> String:
 			return "heights, one, little, route, or reset"
 		camera_controller.set_high_moving_camera(choice)
 		return ""
+	if words.size() >= 1 and words[0] == "reduce":
+		if words.size() == 2 and words[1] == "on":
+			camera_controller.set_reduce_camera_motion(true)
+			return ""
+		if words.size() == 2 and words[1] == "off":
+			camera_controller.set_reduce_camera_motion(false)
+			return ""
+		return "on or off"
 	match args.strip_edges().to_lower():
 		"reset": camera_controller.reset_view()
 		"next": camera_controller.cycle_view(1)
@@ -284,7 +292,7 @@ func view(args: String) -> String:
 		"oblique": camera_controller.oblique_view()
 		"third": camera_controller.third_person()
 		"first": camera_controller.first_person_view()
-		_: return "next, prev, first, third, high, oblique, moving or reset"
+		_: return "next, prev, first, third, high, oblique, moving, reduce or reset"
 	return ""
 
 ## #turn left|right: a quarter turn of the orbit camera, eased (FEAT.292).

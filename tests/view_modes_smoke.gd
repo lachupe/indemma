@@ -247,5 +247,38 @@ func run() -> void:
 		and is_equal_approx(app.zoom_base, app.camera_controller.high_preset().y)
 		and is_inf(app.travel_zoom.chosen),
 		"#view moving reset restores preset resting height and clears moving height")
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_LITTLE)
+	app.camera_controller.walk_camera = &"normal"
+	check(not app.camera_controller.reduce_camera_motion, "reduce_camera_motion defaults to false")
+	check(app.input_controller.view("reduce on") == "" and app.camera_controller.reduce_camera_motion,
+		"#view reduce on enables Reduce camera movement")
+	check(app.camera_controller.effective_high_moving() == TravelZoom.HIGH_ONE
+		and app.camera_controller.effective_walk_camera() == &"off"
+		and app.travel_zoom.high_mode == TravelZoom.HIGH_ONE
+		and not app.combat_camera.framing_enabled
+		and not app.combat_camera.shake_enabled
+		and not app.rig.pace_smooth_enabled,
+		"Reduce camera movement overrides moving camera, walk camera, combat framing/shake and pace smoothing")
+	app.combat_camera.shake(1.0)
+	check(not app.combat_camera.shaking(), "shake is ignored while Reduce camera movement is on")
+	check(bool(app.camera_controller.saved_settings().get("reduce_camera_motion", false)),
+		"reduce_camera_motion is saved in settings")
+	check(app.camera_controller.high_moving_camera == TravelZoom.HIGH_LITTLE
+		and app.camera_controller.walk_camera == &"normal",
+		"Reduce camera movement preserves underlying preferences")
+	check(app.input_controller.view("reduce off") == "" and not app.camera_controller.reduce_camera_motion,
+		"#view reduce off disables Reduce camera movement")
+	check(app.camera_controller.effective_high_moving() == TravelZoom.HIGH_LITTLE
+		and app.camera_controller.effective_walk_camera() == &"normal"
+		and app.travel_zoom.high_mode == TravelZoom.HIGH_LITTLE
+		and app.combat_camera.framing_enabled
+		and app.combat_camera.shake_enabled
+		and app.rig.pace_smooth_enabled,
+		"turning Reduce camera movement off restores saved preferences and motion features")
+	check(app.input_controller.view("reduce maybe") == "on or off", "#view reduce rejects invalid argument")
+	app.camera_controller.load_settings({"reduce_camera_motion": true})
+	check(app.camera_controller.reduce_camera_motion and not app.combat_camera.framing_enabled and not app.combat_camera.shake_enabled,
+		"load_settings restores reduce_camera_motion and applies it")
+	app.camera_controller.load_settings({})
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
