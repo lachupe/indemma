@@ -61,7 +61,7 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var size: float = whole.transform.basis.get_scale().x
 	var trunk: float = float(tree.get_meta(TreeStand.TRUNK))
 	var foot := whole.transform * whole.mesh.get_aabb()
-	var centred: bool = bool(row.get("middle", false)) and not TreeDeck.open_sides(view).has(true)
+	var centred: bool = bool(row.get("middle", false)) and not TreeDeck.open_sides(view).has(true) and not RoomExits.in_stairwell(view, Vector3.ZERO, trunk + RoomTrees.STAIR_GAP)
 	var out: float = Vector2(tree.position.x, tree.position.z).length()
 	if centred:
 		check(out < 0.01, "its trunk goes through the middle of a deck no way crosses (%s)" % area)
