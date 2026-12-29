@@ -11,13 +11,13 @@ verification: {"scenario": "A test helper run with GIT_DIR and GIT_WORK_TREE set
 topic_plan: "self"
 fast_check: "test_git_env"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "892d3373f213", "verdict": "land", "check": ["test_git_env.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "baking"
 branch: "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361"
 worktree: "mume3d-h2230"
 stage_note: "package nb15"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361", "started": "2026-12-29T02:29:50Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent), landing repair", "day": "2026-12-29", "sha": "7a9d403399ce", "verdict": "land", "check": ["test_git_env.py"], "source": "<storage>/tmp/hardening/review-2214b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
@@ -80,4 +80,14 @@ Scope of acceptance 1, set by the session Hardening after the review of 29 Dec: 
 - verdict: land
 - check: test_git_env.py
 - source: storage/tmp/hardening/review-2230-2214.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-29 · 7a9d403399ce · indemma-reviewer (fresh agent), landing repair
+
+- reviewer: indemma-reviewer (fresh agent), landing repair
+- day: 2026-12-29
+- sha: 7a9d403399ce
+- verdict: land
+- check: test_git_env.py
+- source: <storage>/tmp/hardening/review-2214b.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
