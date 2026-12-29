@@ -66,3 +66,7 @@ The independent reviewer agrees: no fault, inn and stables are two houses. Sourc
 ## Question for the user
 
 - Close as no fault?
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: nothing named. A fault seen again becomes a new ticket.
