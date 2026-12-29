@@ -102,11 +102,19 @@
 			"rooms": [
 				"map:115387"
 			],
-			"evidence": "Jaagern's Foundry (115387) a legend home: one room, entered from Path to the Fields (8045) by its south way, drawn only as a door there; the user, 2026-10-18: \"115387 legenhome, 99000 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 8045 south from [395.0, -30.0] to [395, -30]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Jaagern's Foundry (115387) a legend home: one room, entered from Path to the Fields (8045) by its south way, entered by a private door there; the user, 2026-10-18: \"115387 legenhome, 99000 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:8045 south",
 			"portals": {
 				"map:8045 south": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						395,
+						-30
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -301,7 +309,11 @@
 			"front": "map:105212 west",
 			"portals": {
 				"map:105212 west": {
-					"look": "door"
+					"look": "door",
+					"offset": [
+						-8.0,
+						26.25
+					]
 				}
 			}
 		},
@@ -1046,11 +1058,19 @@
 			"rooms": [
 				"map:103023"
 			],
-			"evidence": "Kazadoe's Praying Room (103023) a legend home: one room, entered from Path Bordered by Pine Trees (101329) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101329 north from [389.0, -18.0] to [388.75, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Kazadoe's Praying Room (103023) a legend home: one room, entered from Path Bordered by Pine Trees (101329) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101329 north",
 			"portals": {
 				"map:101329 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						388.75,
+						-18.5
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1060,11 +1080,19 @@
 			"rooms": [
 				"map:103024"
 			],
-			"evidence": "Mendez' Hall of Healing (103024) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101330 north from [390.0, -18.0] to [390.25, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Mendez' Hall of Healing (103024) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101330 north",
 			"portals": {
 				"map:101330 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						390.25,
+						-18.5
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1074,11 +1102,19 @@
 			"rooms": [
 				"map:115658"
 			],
-			"evidence": "Tindomiel's Garden of Twilight (115658) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101330 south from [390.0, -20.0] to [390.25, -20]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Tindomiel's Garden of Twilight (115658) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its south way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101330 south",
 			"portals": {
 				"map:101330 south": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						390.25,
+						-20
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1088,11 +1124,19 @@
 			"rooms": [
 				"map:103025"
 			],
-			"evidence": "A Pavilion (103025) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101331 north from [392.0, -18.0] to [392.5, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. A Pavilion (103025) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101331 north",
 			"portals": {
 				"map:101331 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						392.5,
+						-18.5
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1102,11 +1146,19 @@
 			"rooms": [
 				"map:103761"
 			],
-			"evidence": "Wabbly's Wizard Keep (103761) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101331 south from [392.0, -20.0] to [392.5, -20]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Wabbly's Wizard Keep (103761) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its south way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101331 south",
 			"portals": {
 				"map:101331 south": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						392.5,
+						-20
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1116,11 +1168,19 @@
 			"rooms": [
 				"map:103026"
 			],
-			"evidence": "Maverick's Sanctuary (103026) a legend home: one room, entered from Small Park among the Vineyards (101332) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101332 north from [394.0, -18.0] to [394.5, -18]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Maverick's Sanctuary (103026) a legend home: one room, entered from Small Park among the Vineyards (101332) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101332 north",
 			"portals": {
 				"map:101332 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						394.5,
+						-18
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1144,11 +1204,19 @@
 			"rooms": [
 				"map:103759"
 			],
-			"evidence": "Sjivi's Royal Bedchamber (103759) a legend home: one room, entered from Path Bordered by Pine Trees (101333) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101333 north from [396.0, -18.0] to [396, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Sjivi's Royal Bedchamber (103759) a legend home: one room, entered from Path Bordered by Pine Trees (101333) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101333 north",
 			"portals": {
 				"map:101333 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						396,
+						-18.5
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1172,11 +1240,19 @@
 			"rooms": [
 				"map:103162"
 			],
-			"evidence": "Angie's Dwelling Place (103162) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101334 north from [397.0, -18.0] to [397, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Angie's Dwelling Place (103162) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101334 north",
 			"portals": {
 				"map:101334 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						397,
+						-18.5
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1200,11 +1276,19 @@
 			"rooms": [
 				"map:103027"
 			],
-			"evidence": "A White Chamber (103027) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101335 north from [398.0, -18.0] to [398, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. A White Chamber (103027) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101335 north",
 			"portals": {
 				"map:101335 north": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						398,
+						-18.5
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},
@@ -1228,11 +1312,19 @@
 			"rooms": [
 				"map:104096"
 			],
-			"evidence": "A Small House (104096) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its east way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"evidence": "MAPEDIT.1596. 101335 east from [399.0, -22.0] to [399, -20.25]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. A Small House (104096) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its east way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
 			"front": "map:101335 east",
 			"portals": {
 				"map:101335 east": {
-					"look": "door"
+					"look": "door",
+					"at": [
+						399,
+						-20.25
+					],
+					"size": [
+						1.0,
+						1.0
+					]
 				}
 			}
 		},

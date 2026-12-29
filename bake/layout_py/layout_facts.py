@@ -278,6 +278,13 @@ def legend_house(f, record):
         kit = look.built_of(culture, True)[0]
     placed = wear.placed(f.w, entrance, inside, family, kit, culture) if known else ""
     wood = bool(placed) and wear.stands_in_wood(f.w, entrance, inside, family)
+    if front in f.catalogue.rooms and family == "worked":
+        side = record["front"]["dir"]
+        outside = f.w.resolve(front)
+        shell = (outside.get("wall_kits_by_side") or {}).get(side)
+        if shell:
+            placed = look.under_roof(shell)
+            wood = False
     anchor = front if front else entrance
     return {"culture": culture, "kit": placed or kit, "look": "timber" if wood else "",
             "roof": map_buildings.roof_facts(f.w, f.layout.rooms, [entrance], [gm.ZERO3I], [entrance, anchor])}
