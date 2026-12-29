@@ -6,13 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "100528 from above: no sky colour round the rock and no flat square tiles; the look out through the opening unchanged"}
 worker_size: "medium"
-topic_plan: "self"
-fast_check: "a rule smoke for the raised camera's background, to be written"
-deep_check: "pictures of 100528 from above and looking out"
 requests: ["FIX.1909"]
 track: "Bugfixing"
+verification: {"scenario": "100528 from above shows no sky colour round the rock and no flat hard-edged squares, and the look out of its way stays"}
+topic_plan: "self"
+fast_check: "a smoke red before the cure"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2176 — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)
