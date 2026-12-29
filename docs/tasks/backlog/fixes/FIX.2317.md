@@ -62,3 +62,7 @@ See storage/topics/rv-outdoor-28/elven-review.md and the room description. Keep 
 ## Gate replacement 2026-12-29
 
 User approved “Yes, replace the obsolete gate”. Stopped rv-ulmo-gate29 at 9345926161 after inherited lint failures. Only rv-ulmo-map-gate29 on e198203bbb with the corrected base is the landing candidate. rv-ulmo-handoff29 verifies the exact tip and gate before requesting landing.
+
+## Coordinator acceptance 2026-12-29
+
+82b15726ac7a accepts e198203bbb into the wide landing. No repeat or merge on this branch. 52 Python modules green, 8/9 engine checks passed, meshy_looks_smoke 625 checks including emission and waterline. Sole props_smoke failure hanging shackles 118890 covered by FIX.2232 at 01eca710ec already in integration. Check actual shots after bake.
