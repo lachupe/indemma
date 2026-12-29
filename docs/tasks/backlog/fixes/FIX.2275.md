@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Over the plank bridge from the east market arch and looking back from gate"}
+topic_plan: "self"
+fast_check: "test_frame_land.py"
+deep_check: "deck_one_walk_smoke and measure wet span and dry abutments"
 ---
 
 # FIX.2275 — Minas Brethil — carry the local river under the plank bridge outside the east wall
