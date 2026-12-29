@@ -25,6 +25,16 @@ class ShellReadFloors(unittest.TestCase):
         self.assertEqual(tone.floor_surface_of(room(laid="planks", ground=("", "mud"))), "mud")
         self.assertEqual(tone.floor_surface_of(room(laid="earth", stone="ice")), "ice")
 
+    def test_dust_alone_lays_no_earth_floor(self):
+        for words in ("Dry dust fills the air.", "A thick layer of dust covers the floor."):
+            self.assertEqual(tone.floor_surface_of(room(laid="earth", desc=words)), "", words)
+        for words in ("The floor is of dirt under the dust.", "The ground is composed of very fine grains of dust."):
+            self.assertEqual(tone.floor_surface_of(room(laid="earth", desc=words)), "earth", words)
+
+    def test_boards_rotted_away_in_the_mud_leave_mud(self):
+        self.assertEqual(tone.floor_surface_of(room(laid="planks", desc="The boards are now rotten and consumed by the mud.")), "mud")
+        self.assertEqual(tone.floor_surface_of(room(laid="planks", desc="An iron cover is nailed into the muddy, wooden floor.")), "wood")
+
     def test_a_floor_with_no_surface_keeps_the_walls(self):
         self.assertEqual(tone.floor_surface_of(room(laid="rock")), "")
 

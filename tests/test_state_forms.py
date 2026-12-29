@@ -1,6 +1,21 @@
 import unittest
 
 from bake.room_rules import wall_kits
+from bake.room_rules.room_facts import words
+
+
+class StateWords(unittest.TestCase):
+    def test_words_of_damage_to_the_building_show_on_the_walls(self):
+        for said in ("Cracked walls, shaded windows", "lack of upkeep", "the dilapidated rounded ceiling is", "weathered timber walls",
+                     "this is a small, shabby place", "time has taken its toll"):
+            with self.subTest(said=said):
+                self.assertTrue(words.rx("material_rule.STATE_ON_WALLS").search(said))
+
+    def test_an_old_or_dirty_thing_in_the_room_is_no_worn_wall(self):
+        for said in ("long-forgotten creatures", "Wagon tracks are in the mud", "Dark, stained wood lines the wall", "old timbers which seem sturdy",
+                     "dusty, cobweb-covered paintings", "decaying rope", "Small and cracked cobblestones", "shabby grass pallet"):
+            with self.subTest(said=said):
+                self.assertFalse(words.rx("material_rule.STATE_ON_WALLS").search(said))
 
 
 def current_kits():

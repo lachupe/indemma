@@ -33,6 +33,7 @@ from bake.room_rules.room_facts.layout import WORLD
 WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
 PLACE_STONES = ("dressed_stone", "marble")
+THING_STATES = ("worn", "neglected")
 ROCK_WALLS = ("hewn_rock", "living_rock")
 BORROWED_WALLS = re.compile(r'walls \w+ \(building\) as (.+?), (\d+) steps? away, (.+?: "[^"]*")')
 WALL_MATERIALS = {"timber": "wood", "earth": "earth", "rough_stone": "stone"}
@@ -221,8 +222,17 @@ def lowest_alike(w, house, rid):
 
 
 def state_of(w, room):
+    """The state the walls of room `room` show. A worn or neglected reading with quoted words shows on the walls only where those words tell of
+    damage to the building or the room (room_words STATE_ON_WALLS): an old or dusty thing in the room is no worn wall."""
     materials = w.resolve(room).get("materials")
-    return str(materials.get("state") or "") if isinstance(materials, dict) else ""
+    if not isinstance(materials, dict):
+        return ""
+    state = str(materials.get("state") or "")
+    if state in THING_STATES:
+        quoted = re.search(r'\b%s \(\w+\) "([^"]*)"' % state, str(materials.get("evidence", "")))
+        if quoted and not words.rx("material_rule.STATE_ON_WALLS").search(quoted.group(1)):
+            return ""
+    return state
 
 
 def lender(w, rid):
@@ -259,7 +269,7 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     stated = w.resolve(source).get("materials")
     materials = dict(stated) if isinstance(stated, dict) else {}
     told = [source]
-    state = str(own.get("state") or "")
+    state = state_of(w, rid)
     if len(house) <= 1:
         told = list(dict.fromkeys((source, rid)))
         if own_walls(mine):
