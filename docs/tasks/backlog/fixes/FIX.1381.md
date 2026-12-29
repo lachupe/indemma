@@ -80,3 +80,7 @@ Does not reproduce in the baked data at main bce1b9c746. The inferred cause (the
 ## State 2026-12-22
 
 Not reproduced on main bce1b9c746: of 24 camera turns at tilt 0.8 none hides 118893's arrow, nor any of the 86 cave pits (rays through the shipped cave_shell.bin). Both complaints are older than the shell rules that keep rock off arrows (62a98e8a9e, 5d222460cd). No code. Left: four pictures (<storage>/topics/stabilize-1221/shots/FIX.1381.views) after the 13:00 bake, then close on them.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Only a look.. A fault seen again becomes a new ticket.
