@@ -52,6 +52,8 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:a-small-farmhouse", "farmhouse", {"no_door": ("north",), "note": "walls not stated: boards are our choice; closed shutters are our choice"}),
     ("space:house-1390", "barn", {"no_door": ("north",), "note": "a small stable, built as a barn; boards are our choice"}),
     ("space:house-16852", "barn", {"no_door": ("east",), "note": "a barn with horse stables; boards are our choice"}),
+    ("space:house-18767", "hut", {"chimney": "left", "note": "a very large stove is built into the eastern wall; walls not stated, so the look of them is our choice"}),
+    ("space:mayor-of-newbury-s-office", "cottage", {"no_door": ("south",), "note": "the outside is not told, so its walls and roof are our choice"}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
