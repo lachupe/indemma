@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "c2de16147a440d4e328f06be0b099abe"
 requested_at: "2026-12-29T00:08:39Z"
 reporter: "86c4c606"
@@ -13,6 +13,11 @@ verification: {"visual": "The exit south of 5630 lines up with the stair of the 
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/last-1229"
+worktree: "mume3d-last-mapedits-1229"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:46:05Z"}
 ---
 
 # MAPEDIT.1609 — E S, the exit, is not adjuoint to the stair. The stair sits a bit more to the right
