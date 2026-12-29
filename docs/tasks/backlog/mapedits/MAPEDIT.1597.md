@@ -10,12 +10,13 @@ verification: {"visual": "The Illusionist\u2019s House, laboratory, library and 
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-stage: "in-progress"
-branch: "mapedit/tharbad-illusion-29"
-worktree: "mume3d-tharbad-illusion-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-illusion-29", "branch": "mapedit/tharbad-illusion-29", "started": "2026-12-29T08:46:49Z"}
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 review: {"reviewer": "illusionreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "e443d4f385c1", "verdict": "land", "check": ["test_plots.py", "test_specs_apply.py"], "remaining": "Check west jetty above Old Tower Street, roof descent, stair, concealed openings, one-way link and niche after bake.", "source": "storage/topics/tharbad-29/illusion-review1.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "handed-over"
+branch: "mapedit/tharbad-inn-29"
+worktree: "mume3d-tharbad-inn-29"
+stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Illusionist roof, 30 cm west jetty and descent, hidden doors, niche, turnback."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:12:20Z"}
 ---
 
 # MAPEDIT.1597 — Tharbad — Illusionist’s House, laboratory and hidden shelves
