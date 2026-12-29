@@ -55,3 +55,7 @@ Next action: after FIX.2152 has landed, measure the four ways with knob_way_smok
 - check: knob_way_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-153.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-29: 11595 north is right in pictures; 107235 west and 107238 east open and shut, but the open brushwood hangs in the air; 7349 south still shows bare rock. The rest is FIX.2312.
