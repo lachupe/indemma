@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 House kit partner, storage/topics/house-kit-proofread-1229/findings.md. HKP-S5-1 confirmed in the data: 29 window panes in fornost_crowns.json and 8 in ring_houses.json carry material stone (tools/house_lab/city_crowns.py: stone_to turns upper glass rows into base_course). HKP-S5-2 (homes.py _ramshackle() keeps the door on one side while laid() turns the house) and S5-3 are not confirmed yet. Fornost's crowns belong to the Fornost session.
+
+## Validation
+
+Named checks: test_city_crowns.py, test_homes.py, test_old_tower.py
