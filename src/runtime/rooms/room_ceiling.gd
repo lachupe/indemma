@@ -267,6 +267,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var columns: Array[Dictionary] = []
 	if fitted and mapped:
 		columns = overlay.room_items(catalogue, view.id, false)
+		for side: int in 4:
+			if room_sides[side] != WALL and run_skirts[side].is_empty():
+				run_skirts[side] = grade_returns(catalogue, view.id, side)
 	var stations: Array[float] = []
 	if fitted:
 		stations = DwarvenHall.column_stations(columns, turn, view.loose_hall_columns)
@@ -298,6 +301,36 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"roof": BakedRooms.roof_state(catalogue, view.id) if mapped else "",
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
+
+static func grade_returns(catalogue: MapCatalogue, id: String, side: int) -> Array:
+	var layout := catalogue.layout
+	var leads := catalogue.room_table.leads(id, Grid.SIDES[side])
+	if leads.size() != 1 or layout.ground == null:
+		return []
+	var other: String = leads[0]
+	if not catalogue.room_table.has(other) or layout.frame_of(other) != layout.frame_of(id) or layout.storey_of(other) == layout.storey_of(id):
+		return []
+	if not (layout.ground.on_slope(id) or layout.ground.on_slope(other)):
+		return []
+	return returns_at(layout.rect_of(id), layout.rect_of(other), side)
+
+static func returns_at(here: Rect2, there: Rect2, side: int) -> Array:
+	var runs: Array = []
+	if not is_equal_approx(RectIndex.side_line(here, side), RectIndex.side_line(there, (side + 2) % 4)):
+		return runs
+	var span := RectIndex.side_span(here, side)
+	var passable := RectIndex.overlap_along(here, there, side)
+	if passable.y <= passable.x or span.y <= span.x:
+		return runs
+	var half := Grid.SIZE * 0.5
+	var hole := (passable - Vector2.ONE * span.x) * Grid.SIZE / (span.y - span.x) - Vector2.ONE * half
+	if side >= 2:
+		hole = Vector2(-hole.y, -hole.x)
+	if hole.x > -half + 0.01:
+		runs.append(Vector3(-half, hole.x, -0.15))
+	if hole.y < half - 0.01:
+		runs.append(Vector3(hole.y, half, -0.15))
+	return runs
 
 static func same_span(a: Rect2, b: Rect2, side: int) -> bool:
 	var opposite := (side + 2) % 4
@@ -1477,7 +1510,9 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			var along: Vector3 = (ends[1] - ends[0]) / Grid.SIZE
 			var middle: Vector3 = (ends[0] + ends[1]) * 0.5
 			var section: Array[Vector3] = [middle + along * run.x, middle + along * run.y, ends[2]]
-			if rocky and whole < 0.0 and top - run.z > 1.5 and run.y - run.x > 2.4:
+			if run.z < 0.0 and TypedRead.flag(plan, "dwarven"):
+				DwarvenHall.return_wall(surface, section, run.z, top)
+			elif rocky and whole < 0.0 and top - run.z > 1.5 and run.y - run.x > 2.4:
 				crag(surface, section, run.z, top, uv, seed + roundi(run.x * 100))
 			else:
 				add_skirt(surface, plan, section, run.z, top, uv)

@@ -200,10 +200,22 @@ def street_keeps(w, rid):
     return frozenset(str(room) for room in wall_kits.street_row([w.layout.frame_of(rid)]).get("keeps", ()))
 
 
+def local_face(frame, family, kit):
+    row = wall_kits.place_row([frame])
+    if not isinstance(row, str):
+        return ""
+    return wall_kits.part("stand_ins")[row].get("faces", {}).get(family, {}).get(kit, "")
+
+
 def of(w, rid, patch, family, street="", side=""):
-    if (patch.get("wall_kits_by_side") or {}).get(side):
-        return own(w, rid, patch, family, side)
-    wears = in_group(w, rid, patch, family)
+    named = (patch.get("wall_kits_by_side") or {}).get(side)
+    wears = own(w, rid, patch, family, side) if named else in_group(w, rid, patch, family)
+    if not wears["look"]:
+        local = local_face(w.layout.frame_of(rid), family, wears["kit"])
+        if local:
+            return dict(wears, kit=local)
+    if named:
+        return wears
     if wears["roofed"] or wall_kits.placed_open(w.layout.spaces_round(rid)):
         kit = placed(w, rid, patch, family, wears["kit"], wears["culture"])
     elif street:

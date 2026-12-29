@@ -990,3 +990,4 @@ look_exchange_smoke fast
 secret_lamp_smoke fast
 wall_look_roof_smoke fast
 auto_transcript_smoke fast
+dwarven_galleries_smoke fast
