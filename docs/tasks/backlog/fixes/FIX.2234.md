@@ -74,3 +74,7 @@ Correction of the counts: main drew the kit cottage in three starts, not two (re
 - check: house_parts_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-153.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: three cold starts of the view at 1882 draw the green-roofed house (2234-sheet.png). The bad order itself is proven by the forced case in house_parts_smoke, not by the pictures.
