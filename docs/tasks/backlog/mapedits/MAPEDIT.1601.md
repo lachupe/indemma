@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1601.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- From 5104 the way 5103 north shows an opening at the play camera's distance.
