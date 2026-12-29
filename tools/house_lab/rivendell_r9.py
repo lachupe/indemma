@@ -96,12 +96,13 @@ def _hull_row(key: str, part: str, material: str, pts_world: list[tuple[float, f
     low, high = arr.min(axis=0), arr.max(axis=0)
     origin = (low + high) * 0.5
     local = arr - origin
+    interior = local.mean(axis=0)
     oriented = []
     for face in faces:
         verts = local[face]
         centre = verts.mean(axis=0)
         normal = np.cross(verts[1] - verts[0], verts[2] - verts[0])
-        oriented.append(list(reversed(face)) if float(np.dot(normal, centre)) < 0.0 else list(face))
+        oriented.append(list(reversed(face)) if float(np.dot(normal, centre - interior)) < 0.0 else list(face))
     row = {
         "key": key,
         "part": part,
