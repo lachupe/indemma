@@ -7,22 +7,23 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: rest of FIX.2312, counted 2026-12-29: 780 west, 8598 east, 14674 east, 106158 north, 106628 east, 107238 east, 108027 west, 111475 east, 111713 south and north, 111856 east, 112226 west, 113099 north, 114131 west, 119310 north, 119318 east.
+Outcome: the baked land in front of a rock mouth is level with its sill.
+Depends on: FIX.2312
+Constraints: the bake cures the land; knob_seat_smoke (no air under the rock) is not loosened; goes with a bake.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Mouths with land over the lowest quarter of the opening: 16 of 83 today, 0 after the bake, or each rest named with its reason.
+- knob_seat_smoke stays green.
 
 ## Validation
 
