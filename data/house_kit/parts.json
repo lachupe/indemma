@@ -215,8 +215,8 @@
    "surfaces": {"body": {"material": "cut_stone", "colour": "6a7079"}, "trim": {"material": "cut_stone", "colour": "80858d"}, "accent": {"material": "oak", "colour": "6b523b"}}
   },
   "fort_ruined_watchtower": {
-   "files": ["fort/ruined-watchtower"], "made": [9.108, 9.282, 9.564], "hold": [0.0, 0.0, 0.0], "size": [[9.108, 9.282, 9.564], [9.108, 9.282, 9.564]], "takes": ["fort_ruined_watchtower"],
-   "surfaces": {"body": {"material": "ashlar", "colour": "bdb8aa"}, "trim": {"material": "ashlar", "colour": "a39e8f"}, "accent": {"material": "oak", "colour": "8a7358"}}
+   "files": ["fort/ruined-watchtower"], "made": [9.939, 9.284, 9.665], "hold": [0.0, 0.0, 0.0], "size": [[9.939, 9.284, 9.665], [9.939, 9.284, 9.665]], "takes": ["fort_ruined_watchtower"],
+   "surfaces": {"body": {"material": "ashlar", "colour": "bdb8aa"}, "trim": {"material": "oak", "colour": "8a7358"}, "accent": {"material": "ashlar", "colour": "4d6134"}}
   },
   "fort_dark_tower": {
    "files": ["fort/dark-tower"], "made": [10.727, 14.782, 10.932], "hold": [0.0, 0.0, 0.0], "size": [[10.727, 14.782, 10.932], [10.727, 14.782, 10.932]], "takes": ["fort_dark_tower"],
