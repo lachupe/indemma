@@ -19,16 +19,20 @@ const TUFT_PIECE: String = "m1121_tussock"
 const ARMS_PIECE: String = "town_weapon_heap"
 const NOTCH_AT: float = 0.42
 const NOTCH_WIDE: float = 1.45
+const KERB_AT: float = 1.02
+const KERB_SIZE: float = 0.66
+const CROWN_FULL: float = 0.42
+const CROWN_ENDS: float = 0.82
 const RELIC_HEAPS: Array[Vector3] = [Vector3(0.08, 0.4, 0.95), Vector3(0.52, 1.5, 0.75), Vector3(0.62, 3.0, 0.85),
 	Vector3(0.62, 4.9, 0.75)]
 const STONE_TONE := Color(0.52, 0.53, 0.49)
 const MOSS_TONE := Color(0.4, 0.47, 0.32)
 const WEATHERED_TONE := Color(0.46, 0.44, 0.4)
 const FLAG_TONE := Color(0.57, 0.55, 0.51)
-const SLAB_TONE := Color(0.68, 0.66, 0.6)
+const SLAB_TONE := Color(1.18, 1.15, 1.06)
+const KERB_TONE := Color(1.45, 1.42, 1.3)
 const CORE_TONE := Color(0.22, 0.18, 0.14)
 const TURF_TINT := Color(1.0, 1.0, 1.0)
-const DRY_TINT := Color(1.0, 0.9, 0.72)
 const SOIL_TINT := Color(0.6, 0.47, 0.43)
 const DUG_TINT := Color(0.68, 0.46, 0.44)
 const DEEP_TINT := Color(0.46, 0.37, 0.34)
@@ -147,15 +151,17 @@ static func _tint(shape: Dictionary, point: Vector3, t: float) -> Color:
 			return DUG_TINT.lerp(TURF_TINT, smoothstep(0.82, 1.05, t + patchy * 0.08))
 		"great_stone":
 			var cut: bool = absf(point.x) < NOTCH_WIDE - 0.4 and point.z > float(shape["b"]) * NOTCH_AT - 0.15
-			return SOIL_TINT if cut else TURF_TINT
+			if cut:
+				return SOIL_TINT
 		"grave":
-			return SOIL_TINT if patchy > 0.6 and t < 0.9 else DRY_TINT.lerp(TURF_TINT, smoothstep(0.9, 1.1, t))
+			if patchy > 0.6 and t > CROWN_ENDS - 0.1 and t < 0.92:
+				return SOIL_TINT
 		"relics":
 			for heap: Vector3 in RELIC_HEAPS:
 				var spot: Vector3 = surface(shape, heap.x, heap.y)
-				if Vector2(point.x - spot.x, point.z - spot.z).length() < heap.z * 0.62:
+				if heap.x > 0.25 and Vector2(point.x - spot.x, point.z - spot.z).length() < heap.z * 0.62:
 					return SOIL_TINT
-	return TURF_TINT
+	return Color(TURF_TINT, smoothstep(CROWN_FULL, CROWN_ENDS, t + patchy * 0.08))
 
 static func _random(index: int, salt: int) -> float:
 	return fposmod(sin(float(index * 127 + salt * 311)) * 43758.5453, 1.0)
@@ -165,7 +171,7 @@ static func build(style: String) -> Array[Array]:
 	var parts: Array[Array] = []
 	var stony: bool = str(shape["style"]) in ["boulders", "crude"]
 	var core := Transform3D(Basis.from_scale(Vector3.ONE * (CORE_INSET if stony else 1.0)), Vector3.ZERO)
-	_part(parts, dome(shape), core, HouseKitCrown.turf_material(), "Mound")
+	_part(parts, dome(shape), core, HouseKitCrown.turf_material(true), "Mound")
 	match str(shape["style"]):
 		"boulders":
 			_cover_boulders(parts, shape)
@@ -179,12 +185,14 @@ static func build(style: String) -> Array[Array]:
 			_tufts(parts, shape, 12, 0.95, 1.12, 0.95)
 		"great_stone":
 			_great_stone(parts, shape)
-			_tufts(parts, shape, 14, 0.55, 1.12, 0.6)
+			_tufts(parts, shape, 14, 0.6, 0.86, 0.6)
+			_kerb(parts, shape, 18)
 		"relics":
 			_scatter_relics(parts, shape)
-			_tufts(parts, shape, 12, 0.3, 1.12, 0.55)
+			_kerb(parts, shape, 15)
 		_:
-			_tufts(parts, shape, 12, 0.45, 1.12, 0.65)
+			_tufts(parts, shape, 12, 0.55, 0.86, 0.65)
+			_kerb(parts, shape, 17)
 	return parts
 
 static func tall_cairn(across: float, deep: float) -> Array[Array]:
@@ -244,6 +252,16 @@ static func _tufts(parts: Array[Array], shape: Dictionary, count: int, low: floa
 			continue
 		var grown: float = size * (0.7 + _random(i, 6) * 0.65)
 		_set_down(parts, TUFT_PIECE, at - Vector3.UP * 0.05, Basis(Vector3.UP, _random(i, 7) * TAU).scaled(Vector3.ONE * grown), "Tuft")
+
+static func _kerb(parts: Array[Array], shape: Dictionary, count: int) -> void:
+	for i: int in range(count):
+		var angle: float = TAU * (i + (_random(i, 21) - 0.5) * 0.5) / count
+		var at: Vector3 = surface(shape, KERB_AT + (_random(i, 22) - 0.5) * 0.1, angle)
+		if str(shape["style"]) == "great_stone" and at.z > 0.4 and absf(at.x) < NOTCH_WIDE - 0.2:
+			continue
+		var grown: float = KERB_SIZE * (0.75 + _random(i, 23) * 0.55)
+		_rock(parts, Vector3(at.x, grown * 0.14, at.z), Vector3(_random(i, 24) - 0.5, 2.2, _random(i, 25) - 0.5).normalized(),
+			Vector3(grown, grown * 0.65, grown * 0.72), -angle + (_random(i, 26) - 0.5) * 0.9, KERB_TONE, "Kerb")
 
 static func _fallen(parts: Array[Array], shape: Dictionary, count: int, second: Color) -> void:
 	for i: int in range(count):
@@ -315,7 +333,7 @@ static func _ring_of_spears(parts: Array[Array], shape: Dictionary) -> void:
 
 static func _great_stone(parts: Array[Array], shape: Dictionary) -> void:
 	var face: float = float(shape["b"]) * NOTCH_AT
-	_rock(parts, Vector3(0.0, 0.54, face + 0.14), Vector3.UP.rotated(Vector3.RIGHT, -0.07), Vector3(1.75, 1.28, 0.55), 0.0,
+	_rock(parts, Vector3(0.0, 1.27, face + 0.1), Vector3.UP.rotated(Vector3.RIGHT, -0.04), Vector3(1.75, 2.75, 0.55), 0.0,
 		SLAB_TONE, "GreatStone", STONE_PIECE)
 	for side: float in [-1.0, 1.0]:
 		_rock(parts, Vector3(side * 1.02, 0.3, face + 0.1), Vector3.UP.rotated(Vector3.BACK, side * 0.12),
