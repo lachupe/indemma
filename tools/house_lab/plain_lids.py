@@ -21,6 +21,7 @@ OUT = "data/house_kit/plain_lids.json"
 FIRST = ("5615", "5087")
 CODEX = ("bree", "fornost", "tharbad", "rivendell", "moria")
 NOT_OURS = ("elven", "silvan")
+CLOTH = re.compile(r"\b(tents?|canvas)\b", re.I)
 NO_HOUSE = re.compile(r"\b(tent|pavilion|ship|boat|deck|corral|pen|yard|courtyard|balcony|basket|platform|dome)\b", re.I)
 HEARTH = re.compile(r"\b(kitchen|hearth|fireplace|forge|oven)", re.I)
 STONE = re.compile(r"stone|rock|brick")
@@ -28,6 +29,10 @@ WOOD = re.compile(r"wood|timber|log|plank|board")
 CROWN_FILES = ("bree_crowns", "fornost_crowns", "beorn_crowns", "shack_crowns", "roof_crowns")
 ROUND = 3
 NEAR = 0.01
+INSET = 0.06
+CLEAR = 0.1
+REACH = 0.06
+STOREYS_REACHED = 2
 RISE = 0.8
 TALLEST = 11.0
 SHAPE = {"wall_top": 4.15, "sag": 0.3, "lift": 0.2, "eave": 1.3, "verge": 1.0, "thick": 0.12, "gable": 0.5, "foot": 0.2}
@@ -152,7 +157,19 @@ def rectangle(world: World, rooms: list[str]) -> bool:
     return abs(area - (max(xs) - min(xs)) * (max(ys) - min(ys))) < NEAR
 
 
-def chosen(world: World, rooms: list[str]) -> tuple[list[str], list[str]] | str:
+def overlap(a: tuple, b: tuple) -> bool:
+    return min(a[2], b[2]) - max(a[0], b[0]) > NEAR and min(a[3], b[3]) - max(a[1], b[1]) > NEAR
+
+
+def same_frame(world: World, room: str) -> list[str]:
+    return [other for other in world.row if world.frame[other] == world.frame[room] and other in world.rooms]
+
+
+def storey_above(world: World, room: str) -> bool:
+    return any(level(world, other) > level(world, room) and overlap(rect(world, room), rect(world, other)) for other in same_frame(world, room))
+
+
+def chosen(world: World, rooms: list[str]) -> tuple[list[str], list[str], list[str]] | str:
     if any(room not in world.row or room not in world.rooms for room in rooms):
         return "no row"
     if len({world.frame[room] for room in rooms}) != 1:
@@ -165,6 +182,8 @@ def chosen(world: World, rooms: list[str]) -> tuple[list[str], list[str]] | str:
     clusters = [c for c in world.clusters.values() if set(c["rooms"]) & set(rooms)]
     if any(c["roof"].get("model_over") or c["roof"].get("smial") or c["roof"].get("elven_roof") or (c["roof"].get("house") or {}).get("model") for c in clusters):
         return "model or own roof"
+    if any(CLOTH.search(world.words(room)) for room in rooms):
+        return "tent or canvas"
     capped = capped_rooms(world, rooms)
     open_to_lid = [room for room in rooms if room not in capped and room not in world.towers and roofable(world, room)]
     if not open_to_lid:
@@ -179,7 +198,14 @@ def chosen(world: World, rooms: list[str]) -> tuple[list[str], list[str]] | str:
             return "several storeys"
         if not rectangle(world, lidded):
             return "other outline"
-    return lidded, [room for room in rooms if room not in lidded]
+    tops = []
+    for room in rooms:
+        if room in lidded or room in world.towers or world.row[room][8] != "roofed" or storey_above(world, room):
+            continue
+        if level(world, room) <= ground or not roofable(world, room):
+            return "a room would be left without a roof"
+        tops.append(room)
+    return lidded, [room for room in rooms if room not in lidded and room not in tops], tops
 
 
 def merged(rects: list[tuple]) -> list[tuple]:
@@ -225,7 +251,7 @@ def walls_of(world: World, rooms: list[str]) -> str:
 def look_of(cover: str, walls: str) -> dict:
     gable = {"stone": {"material": "stone"}, "plank": {"material": "plank"}, "plaster": {"material": "plaster"}}[walls]
     return {"covering": {"material": cover}, "trim": {"material": "timber"}, "cap": {"material": CAPS[cover]}, "gable": gable,
-            "made_of": {"hip_run": "cap"}, "ridge": "hip_run", "sizes": SIZES, "seat": SEAT, "root": 0.2, "lights": LIGHTS}
+            "made_of": {"hip_run": "cap"}, "ridge": "hip_run", "inset": INSET, "sizes": SIZES, "seat": SEAT, "root": 0.2, "lights": LIGHTS}
 
 
 def profile_for(half: float) -> B.Profile:
@@ -268,26 +294,76 @@ def chimney(world: World, rooms: list[str], rects: list[tuple], spot: tuple[floa
              "size": size, "yaw": 0.0, "pitch": 0.0}]
 
 
-def plan_for(world: World, lidded: list[str], bare: list[str]) -> dict:
+def eaves_stop(world: World, own: tuple, held: list[str], rects: list[tuple], bare: list[str], storey: int) -> set[tuple[str, str]]:
+    stopped = {("roof", side) for other in rects if other != own for side in touches(own, other)}
+    past = (SHAPE["eave"] + REACH) / CELL_UNITS
+    x0, y0, x1, y1 = own
+    strips = {"west": (x0 - past, y0, x0, y1), "east": (x1, y0, x1 + past, y1), "south": (x0, y0 - past, x1, y0), "north": (x0, y1, x1, y1 + past)}
+    for other in same_frame(world, held[0]):
+        roofed = world.row[other][8] == "roofed" or other in world.towers or other in world.own
+        rise = level(world, other) - storey
+        if other in held or not (0 < rise <= STOREYS_REACHED or (rise == 0 and (roofed or other in bare))):
+            continue
+        stopped |= {("roof", side) for side, strip in strips.items() if overlap(strip, rect(world, other))}
+    return stopped
+
+
+def block_rows(world: World, held: list[str], own: tuple, stopped: set, look: dict, spot: tuple[float, float], lift: float) -> list[dict]:
+    wide, deep = own[2] - own[0], own[3] - own[1]
+    cover = B.covers([B.Cell("roof", 0.0, 0.0, wide, deep)], stopped)[0]
+    step = ((own[0] + own[2]) / 2 - spot[0]) * CELL_UNITS, lift, (spot[1] - (own[1] + own[3]) / 2) * CELL_UNITS
+    built = B.Rows(cover, profile_for(min(wide, deep) * CELL_UNITS / 2), look, frozenset()).build()
+    return [moved(row, step) for row in built if row["shape"] != "anchor"]
+
+
+def extent(row: dict) -> tuple[list[float], list[float]]:
+    origin = row["origin"]
+    if row.get("points"):
+        return [[end(point[i] for point in row["points"]) + origin[i] for i in range(3)] for end in (min, max)]
+    wide, high, deep = row["size"]
+    turn, roll = math.radians(row["yaw"]), math.radians(row.get("roll", 0.0))
+    long = abs(math.cos(roll)) * wide + abs(math.sin(roll)) * high
+    half = ((abs(math.cos(turn)) * long + abs(math.sin(turn)) * deep) / 2, (abs(math.sin(roll)) * wide + abs(math.cos(roll)) * high) / 2,
+            (abs(math.sin(turn)) * long + abs(math.cos(turn)) * deep) / 2)
+    return [[origin[i] + sign * half[i] for i in range(3)] for sign in (-1, 1)]
+
+
+def through_a_floor(world: World, base: str, rows: list[dict], spot: tuple[float, float], storey: int) -> list[str]:
+    found = []
+    spans = [extent(row) for row in rows]
+    for other in same_frame(world, base):
+        if level(world, other) <= storey:
+            continue
+        floor = (level(world, other) - level(world, base)) * LEVEL_HEIGHT
+        x0, y0, x1, y1 = rect(world, other)
+        west, east = (x0 - spot[0]) * CELL_UNITS + CLEAR, (x1 - spot[0]) * CELL_UNITS - CLEAR
+        north, south = (spot[1] - y1) * CELL_UNITS + CLEAR, (spot[1] - y0) * CELL_UNITS - CLEAR
+        if any(hi[1] > floor + CLEAR and lo[0] < east and hi[0] > west and lo[2] < south and hi[2] > north for lo, hi in spans):
+            found.append(other)
+    return found
+
+
+def plan_for(world: World, lidded: list[str], bare: list[str], tops: list[str]) -> dict | None:
     base = lidded[0]
     x0, y0, x1, y1 = rect(world, base)
     spot = (x0 + x1) / 2, (y0 + y1) / 2
     rects = merged([rect(world, room) for room in lidded])
-    beside = [rect(world, room) for room in bare if world.frame[room] == world.frame[base] and level(world, room) >= level(world, base)]
     cover, walls = covering(world, lidded), walls_of(world, lidded)
     look = look_of(cover, walls)
+    blocks = [(lidded, own, rects, level(world, base)) for own in rects]
+    blocks += [([room], rect(world, room), [rect(world, room)], level(world, room)) for room in tops]
     rows = []
-    for n, own in enumerate(rects):
-        wide, deep = own[2] - own[0], own[3] - own[1]
-        stopped = {("roof", side) for other in [*rects, *beside] if other != own for side in touches(own, other)}
-        cell = B.Cell("roof", 0.0, 0.0, wide, deep)
-        held = B.covers([cell], stopped)[0]
-        step = ((own[0] + own[2]) / 2 - spot[0]) * CELL_UNITS, 0.0, (spot[1] - (own[1] + own[3]) / 2) * CELL_UNITS
-        built = B.Rows(held, profile_for(min(wide, deep) * CELL_UNITS / 2), look, frozenset()).build()
-        rows.extend(moved({**row, "key": f"{n}/{row['key']}"}, step) for row in built if row["shape"] != "anchor")
-    rows.extend(chimney(world, lidded, rects, spot))
+    for n, (held, own, mates, storey) in enumerate(blocks):
+        stopped = eaves_stop(world, own, held, mates, bare, storey)
+        lift = (storey - level(world, base)) * LEVEL_HEIGHT
+        built = block_rows(world, held, own, stopped, look, spot, lift)
+        if n == 0:
+            built += chimney(world, lidded, rects, spot)
+        if through_a_floor(world, base, built, spot, storey):
+            return None
+        rows.extend({**row, "key": f"{n}/{row['key']}"} for row in built)
     at = {}
-    for room in lidded:
+    for room in [*lidded, *tops]:
         a, b, c, d = rect(world, room)
         at[room] = [round((a + c) / 2 - spot[0], 4), round((b + d) / 2 - spot[1], 4), round(c - a, 4), round(d - b, 4)]
     return {"family": "plain_lid", "block": base, "frame": world.frame[base], "size": [1.0, 1.0], "true_size": True, "at": at,
@@ -305,6 +381,9 @@ def build(world: World) -> tuple[dict, dict[str, int]]:
             left[held] = left.get(held, 0) + 1
             continue
         plan = plan_for(world, *held)
+        if plan is None:
+            left["a floor above it"] = left.get("a floor above it", 0) + 1
+            continue
         roofs[plan["block"]] = plan
     return dict(sorted(roofs.items(), key=lambda item: int(item[0]))), left
 
@@ -313,6 +392,11 @@ def document(roofs: dict) -> str:
     of = {room: key for key, plan in roofs.items() for room in plan["at"]}
     body = ",\n".join(f"{json.dumps(key)}:{json.dumps(plan, separators=(',', ':'))}" for key, plan in roofs.items())
     return '{"schema":"house-plain-lids-1",\n"of":%s,\n"roofs":{\n%s\n}}\n' % (json.dumps(dict(sorted(of.items(), key=lambda item: int(item[0]))), separators=(",", ":")), body)
+
+
+def waiting(world: World, roofs: dict) -> list[str]:
+    baked = [set(cluster["rooms"]) for cluster in world.clusters.values()]
+    return [key for key, plan in roofs.items() if not any({*plan["at"], *plan["bare"]} <= rooms for rooms in baked)]
 
 
 def triangles(plan: dict) -> int:
@@ -324,11 +408,17 @@ def main() -> None:
     parser.add_argument("--world", default=str(ROOT / "data" / "world"))
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    roofs, left = build(World(Path(args.world)))
+    world = World(Path(args.world))
+    roofs, left = build(world)
     text = document(roofs)
     target = ROOT / OUT
     if args.check:
-        sys.exit(0 if target.is_file() and target.read_text(encoding="utf-8") == text else "plain lids differ from the generator")
+        said = [] if target.is_file() and target.read_text(encoding="utf-8") == text else ["plain lids differ from the generator"]
+        refused = waiting(world, roofs)
+        if refused:
+            said.append(f"REFUSED: {len(refused)} of {len(roofs)} lids are not one building in the bake of {args.world}, "
+                        f"the game draws the older roof there: {' '.join(refused)}")
+        sys.exit("\n".join(said) or 0)
     target.write_text(text, encoding="utf-8")
     counts = sorted(triangles(plan) for plan in roofs.values())
     batches = sorted(len({row["material"] + row.get("colour", "") for row in plan["placements"]}) for plan in roofs.values())

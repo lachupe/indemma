@@ -15,7 +15,7 @@ from tools.house_lab import plain_lids  # noqa: E402
 KIT = ROOT / "data" / "house_kit"
 WORLD = Path(os.environ.get("INDEMMA_WORLD", ROOT / "data" / "world"))
 DOOR_CLEAR = 4.05
-TRIANGLES = 5000
+TRIANGLES = 6000
 FINISHES = 6
 
 

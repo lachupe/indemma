@@ -398,12 +398,16 @@ class Rows:
     def shut(self, side: str) -> None:
         half = self.cell.reach("east" if side in ("north", "south") else "north")
         top = self.height(self.cell.reach(side)) - self.profile.thick / 2
-        self.wall(f"head/{side}", side, (-half, half), (top, top))
+        low, high = ("west", "east") if side in ("north", "south") else ("north", "south")
+        self.wall(f"head/{side}", side, (self.inset(low) - half, half - self.inset(high)), (top, top))
+
+    def inset(self, side: str) -> float:
+        return 0.0 if side in self.cover.over else self.look.get("inset", 0.0)
 
     def wall(self, key: str, side: str, ends: tuple[float, float], tops: tuple[float, float], low: float | None = None, flush: bool = False) -> None:
         d, g = SIDES[side], self.profile.gable
         t, low = self.cell.reach(side), self.profile.wall_top - 0.05 if low is None else low
-        out = t + (g / 2 if side in self.cover.over and not flush else 0.0)
+        out = t + (0.0 if flush else g / 2) if side in self.cover.over else t - self.inset(side)
         (a, b), e = ends, (abs(d[1]), abs(d[0]))
         corners = [(d[0] * r + e[0] * v, d[1] * r + e[1] * v) for v, r in ((a, t - g / 2), (b, t - g / 2), (b, out), (a, out))]
         rise = (tops[1] - tops[0]) / (b - a)
@@ -419,7 +423,8 @@ class Rows:
 
     def spots(self, fall: str, t0: float, t1: float) -> list[tuple[float, float]]:
         sign = 1.0 if sum(SIDES[fall]) > 0 else -1.0
-        return sorted((round(sign * t, 6), self.height(t) - self.profile.thick / 2) for t in (t0, t1))
+        held = lambda t: t - self.inset(fall) if abs(t - self.half) < 1e-6 else t
+        return sorted((round(sign * held(t), 6), self.height(t) - self.profile.thick / 2) for t in (t0, t1))
 
     def past_end(self, key: str, side: str, fall: str, flush: bool) -> None:
         under = self.profile.wall_top + self.look["sizes"]["eave_run"][1] - 0.1

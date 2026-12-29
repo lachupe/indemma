@@ -28,9 +28,10 @@ was written: a room may leave that set and never join it, unless it is new to th
 
 **Plain lids** (FEAT.896). `python3 tools/house_lab/plain_lids.py` writes `data/house_kit/plain_lids.json`: one roof plan per building of two or more
 rooms, the hand's `one_roof` groups included (`where-things-are-decided.md`), thatch, shingle or slate from the rooms' look, a gable of the walls' kind, a
-chimney where a room's text names a hearth, and boarded lights over an unknown room. The rooms keep their walls. No lid stands over a room under the sky, a
+chimney where a room's text names a hearth, and boarded lights over an unknown room.
+A lid stops short of rooms standing higher, never passes through a floor above it and is not laid over a tent or canvas. A tower body keeps standing beside a lid. The rooms keep their walls. No lid stands over a room under the sky, a
 tower body, a room with a crown, model or elven roof of its own, or in a city another session owns. `HouseKitRoofs.lid_fits` refuses a plan whose rooms are
-not all in the building at the drawn size and place it was written for; the older lid stands then. `--check` compares the stored file with the generator.
+not all in the building at the drawn size and place it was written for; the older lid stands then. `--check` compares the stored file with the generator and refuses, with a list, a lid the bake does not yet hold as one building.
 It is read by the game only, so a change needs no bake; a group the hand has newly joined is one building only after the next bake.
 
 The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.

@@ -212,14 +212,7 @@
 				[
 					"map:78443",
 					"map:78444",
-					"map:78445",
-					"map:78449"
-				],
-				[
-					"map:78444",
-					"map:78445",
-					"map:78448",
-					"map:78449"
+					"map:78445"
 				]
 			],
 			"evidence": "FEAT.896, one house by its own words; Kitchen: room 78444 \"front entry hall of the farmhouse\""
@@ -271,87 +264,7 @@
 			"one_roof": [
 				[
 					"map:4811",
-					"map:4813",
-					"map:4815",
-					"map:4816",
 					"map:4819"
-				],
-				[
-					"map:4811",
-					"map:4813",
-					"map:4815",
-					"map:4816",
-					"map:4820"
-				],
-				[
-					"map:4811",
-					"map:4813",
-					"map:4815",
-					"map:4818",
-					"map:4819"
-				],
-				[
-					"map:4811",
-					"map:4813",
-					"map:4815",
-					"map:4818",
-					"map:4820"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4814",
-					"map:4816",
-					"map:4819"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4814",
-					"map:4816",
-					"map:4820"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4814",
-					"map:4818",
-					"map:4819"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4814",
-					"map:4818",
-					"map:4820"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4815",
-					"map:4816",
-					"map:4819"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4815",
-					"map:4816",
-					"map:4820"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4815",
-					"map:4818",
-					"map:4819"
-				],
-				[
-					"map:4812",
-					"map:4813",
-					"map:4815",
-					"map:4818",
-					"map:4820"
 				]
 			],
 			"evidence": "FEAT.896, one house by its own words; A Noble's House: room 4811 \"a noble's house\""
@@ -421,14 +334,6 @@
 					"map:121626",
 					"map:121703",
 					"map:121719"
-				],
-				[
-					"map:121548",
-					"map:121575",
-					"map:121626",
-					"map:121703",
-					"map:121719",
-					"map:123189"
 				]
 			],
 			"evidence": "FEAT.896, one house by its own words; Large Farmhouse: room 121626 \"farmhands' quarters\""
@@ -440,12 +345,6 @@
 					"map:3149",
 					"map:3150",
 					"map:3151",
-					"map:3155"
-				],
-				[
-					"map:3148",
-					"map:3149",
-					"map:3150",
 					"map:3152",
 					"map:3155"
 				]
@@ -458,14 +357,6 @@
 					"map:3764",
 					"map:3765",
 					"map:3766",
-					"map:3780",
-					"map:3781",
-					"map:3782",
-					"map:3783"
-				],
-				[
-					"map:3764",
-					"map:3765",
 					"map:3767",
 					"map:3780",
 					"map:3781",
@@ -536,48 +427,12 @@
 					"map:11454",
 					"map:11455",
 					"map:11456",
-					"map:11460",
-					"map:11461",
-					"map:11462",
-					"map:11463",
-					"map:11464",
-					"map:17939"
-				],
-				[
-					"map:11453",
-					"map:11454",
-					"map:11455",
-					"map:11456",
-					"map:11460",
-					"map:11462",
-					"map:11463",
-					"map:11464",
-					"map:11465",
-					"map:17939"
-				],
-				[
-					"map:11453",
-					"map:11454",
-					"map:11455",
 					"map:11457",
 					"map:11460",
 					"map:11461",
 					"map:11462",
 					"map:11463",
-					"map:11464",
-					"map:17939"
-				],
-				[
-					"map:11453",
-					"map:11454",
-					"map:11455",
-					"map:11457",
-					"map:11460",
-					"map:11462",
-					"map:11463",
-					"map:11464",
-					"map:11465",
-					"map:17939"
+					"map:11464"
 				]
 			],
 			"evidence": "FEAT.896, one house by its own words; The Castle Stables: room 11449 \"the castle stables\"; Storage Room and Wine Cellar: room 11455 \"main entrance to the castle of minhiriath\""
@@ -611,17 +466,6 @@
 					"map:5089",
 					"map:5091",
 					"map:5092",
-					"map:5093",
-					"map:5095",
-					"map:5096",
-					"map:5099",
-					"map:103448"
-				],
-				[
-					"map:5087",
-					"map:5088",
-					"map:5089",
-					"map:5091",
 					"map:5093",
 					"map:5095",
 					"map:5096",

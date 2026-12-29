@@ -19089,7 +19089,7 @@
 		},
 		"space:front-hall": {
 			"evidence": "FEAT.896, one house by its own words; Kitchen: room 78444 \"front entry hall of the farmhouse\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
-			"one_roof": [["mume:13408172", "mume:13107156", "mume:5707488", "mume:14666315"], ["mume:13107156", "mume:5707488", "mume:786863", "mume:14666315"]],
+			"one_roof": [["mume:13408172", "mume:13107156", "mume:5707488"]],
 			"origin": "hand"
 		},
 		"space:gabildum-home": {
@@ -19496,7 +19496,7 @@
 		},
 		"space:hidden-valley": {
 			"evidence": "FEAT.896, one house by its own words; A Noble's House: room 4811 \"a noble's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
-			"one_roof": [["mume:6472865", "mume:6123819", "mume:6343306", "mume:10401678", "mume:10661997"], ["mume:6472865", "mume:6123819", "mume:6343306", "mume:10401678", "mume:8253891"], ["mume:6472865", "mume:6123819", "mume:6343306", "mume:15539048", "mume:10661997"], ["mume:6472865", "mume:6123819", "mume:6343306", "mume:15539048", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:10401678", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:10401678", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:15539048", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:15539048", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:10401678", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:10401678", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:15539048", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:15539048", "mume:8253891"]],
+			"one_roof": [["mume:6472865", "mume:10661997"]],
 			"origin": "hand"
 		},
 		"space:hidden-valley-2": {
@@ -21427,7 +21427,7 @@
 			"house_join": ["mm:123189", "mm:123190"],
 			"icon": "village",
 			"model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
-			"one_roof": [["mume:3744772", "mume:3427432", "mume:15029078", "mume:9663280", "mume:4805701", "mume:4307822"], ["mume:3744772", "mume:3427432", "mume:9663280", "mume:4805701", "mume:4307822", "mm:123189"]],
+			"one_roof": [["mume:3744772", "mume:3427432", "mume:15029078", "mume:9663280", "mume:4805701", "mume:4307822"]],
 			"origin": "hand",
 			"portals": {"mume:10535279 east": {"at": [220.0, -89.0], "evidence": "MAPEDIT.949 (the user, 2026-11-19 list: \"Add this compound to the same instance\"): the farmhands' quarters' door east from Rocky Slope 110312 goes into the same farmstead mark (one icon, not two). Pack-1119, 2026-11-19. Undo: drop this line", "look": "none", "size": [0.9, 0.9]}, "mume:2811693 south": {"at": [220.0, -89.0], "evidence": "MAPEDIT.948 (the user, 2026-11-19 list: \"place the icon properly in the world. it should get a farm icon though. field, two houses or so\"): the farmstead stands in the free cell (220,-89) south of Rocky Valley 110310 (the farm's way in, its way south) and east of Rocky Slope 110312 (the farmhands' door, its way east), 0.9 a side, facing the valley; the Large Farm's own cell is left to the instance. Pack-1119, 2026-11-19. Undo: drop this line", "facing": 0.0, "icon": "village", "size": [0.9, 0.9]}},
 			"rooms": ["mume:15029078", "mume:4307822", "mume:3427432", "mume:3744772", "mume:4805701", "mume:9663280", "mume:5844336", "mume:15142619"]
@@ -21504,7 +21504,7 @@
 			"family": "legend",
 			"front": "mume:10489673 west",
 			"name": "Living Room",
-			"one_roof": [["mume:11172262", "mume:10018549", "mume:15802418", "mume:10007780", "mume:8009250"], ["mume:11172262", "mume:10018549", "mume:15802418", "mume:7483250", "mume:8009250"]],
+			"one_roof": [["mume:11172262", "mume:10018549", "mume:15802418", "mume:10007780", "mume:7483250", "mume:8009250"]],
 			"origin": "hand",
 			"portals": {"mume:10489673 west": {"look": "door"}},
 			"rooms": ["mume:11172262", "mume:10018549", "mume:15802418", "mume:11088531", "mume:7483250", "mume:10007780", "mume:15794479", "mume:9158549", "mume:8009250"]
@@ -21713,7 +21713,7 @@
 			"front": "mume:5328134 east",
 			"name": "Minas Brethil",
 			"number": 1274,
-			"one_roof": [["mume:184276", "mume:9494431", "mume:10281782", "mume:1583265", "mume:6774078", "mume:13485669", "mm:3783"], ["mume:184276", "mume:9494431", "mm:3767", "mume:1583265", "mume:6774078", "mume:13485669", "mm:3783"]],
+			"one_roof": [["mume:184276", "mume:9494431", "mume:10281782", "mm:3767", "mume:1583265", "mume:6774078", "mume:13485669", "mm:3783"]],
 			"origin": "hand",
 			"parent": "space:fornost-erain",
 			"portals": {"mume:5328134 east": {"at": [224.0, -8.0], "size": [1.0, 1.0]}},
@@ -24583,7 +24583,7 @@
 			"evidence": "MAPEDIT.894 (the user, 2026-11-16, at At the Outer Castlegate 11446: \"actually the castle may also start here, including this room, room south, N E N etc\"): the castle instance (the keep, MAPEDIT.409/816) now begins at the outer gate: At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 south of it, Path to the Castle Keep 11447, Gate to the Castle Keep 11448, Old Barracks 11458 and Prison Cells 11459 north of the gate, the Castle Stables 11449 and the Forges 11452 south of it join the keep's 12 rooms; its way in is east from At the Old Well 99279 (the castle model now stands over the ward and the keep, 5 by 5 cells from 230.5 to 235.5, centre 233,-174). MAPEDIT.816 (coordinator, 2026-11-19): the whole-castle model Minhiriath_Castle_Whole (about 60 m, gatehouse on its front) stands over the ward and the keep, its gatehouse toward the way in. Undo: drop this line MAPEDIT.1297/1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms\"; answering the Cities Icons session: \"3 rooms are taken out, the others stay in the instance and build a 2 room icon for the castle ... place the castle next to the entrance and let me live-check\"): At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 leave the instance and are world rooms again, east of At the Old Well 99279; the castle's way in is now north from 11446 into Path to the Castle Keep 11447, and its outside is the two-cell icon gem.minhiriath-castle on the cells north of the road (231..232,-174), built from parts; the whole-castle model is no longer the icon (kept in the catalogue). MAPEDIT.1298 (the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): the island moves (+4,+4) beside the castle wall rooms (hand_mapedit.1298_castle_island_east.json), so this space's portal at the gate is now at (235.5,-170) and the icon on (235..236,-170). (the user, 2026-11-16 (MAPEDIT.894 at At the Outer Castlegate)) (tools/place_by_hand.py, hand-20261116-castle-gate); FEAT.896, one house by its own words; The Castle Stables: room 11449 \"the castle stables\"; Storage Room and Wine Cellar: room 11455 \"main entrance to the castle of minhiriath\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:12314225 north",
 			"kind": "keep",
-			"one_roof": [["mume:104542", "mume:6283647"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:6326687", "mume:15171373", "mume:1650603", "mume:14898107", "mume:2658156", "mume:4839264", "mume:2721265"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:6326687", "mume:15171373", "mume:14898107", "mume:2658156", "mume:4839264", "mume:4625539", "mume:2721265"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:14286168", "mume:15171373", "mume:1650603", "mume:14898107", "mume:2658156", "mume:4839264", "mume:2721265"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:14286168", "mume:15171373", "mume:14898107", "mume:2658156", "mume:4839264", "mume:4625539", "mume:2721265"]],
+			"one_roof": [["mume:104542", "mume:6283647"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:6326687", "mume:14286168", "mume:15171373", "mume:1650603", "mume:14898107", "mume:2658156", "mume:4839264"]],
 			"origin": "hand",
 			"portals": {"mume:12314225 north": {"at": [235.5, -170.0], "size": [2, 1]}}
 		},
@@ -24942,7 +24942,7 @@
 			"icon": "gate",
 			"name": "the Old Castle of the Lone-lands",
 			"number": 1526,
-			"one_roof": [["mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:571581", "mume:1578808", "mume:6762244", "mume:2215798", "mume:7671155", "mume:14088939"], ["mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:1578808", "mume:6762244", "mume:2215798", "mume:10195447", "mume:7671155", "mume:14088939"]],
+			"one_roof": [["mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:571581", "mume:1578808", "mume:6762244", "mume:2215798", "mume:10195447", "mume:7671155", "mume:14088939"]],
 			"origin": "hand",
 			"rooms": ["mume:481690", "mume:15499915", "mume:2997092", "mume:14768360", "mume:5498344", "mume:14532427", "mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:571581", "mume:1578808", "mume:6762244", "mume:2215798", "mume:8448576", "mume:10195447", "mume:7671155", "mume:777224", "mume:14088939"]
 		},

@@ -14,7 +14,34 @@ sys.path.insert(0, ROOT)
 from bake.layout_py import overlay_check, overlay_load, space_nesting  # noqa: E402
 
 SPEC = os.path.join(ROOT, "tools", "place_by_hand", "hand_feat896_one_house.json")
-EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
+ROOMS = os.path.join(ROOT, "data", "world", "rooms.json.gz")
+
+
+def houses(groups):
+    found = []
+    for group in groups:
+        house = set(group)
+        for other in [other for other in found if other & house]:
+            house |= other
+            found.remove(other)
+        found.append(house)
+    return found
+
+
+def open_ways(rooms):
+    return {room: {str(target) for way in (held.get("exits") or {}).values() if "hidden" not in (way.get("flag_words") or ())
+                   for target in way.get("targets") or ()} for room, held in rooms.items()}
+
+
+def openly_reached(ways, house):
+    reached = {target for room, targets in ways.items() if room not in house for target in targets if target in house}
+    queue = list(reached)
+    while queue:
+        for target in ways.get(queue.pop(), ()):
+            if target in house and target not in reached:
+                reached.add(target)
+                queue.append(target)
+    return reached
 
 
 def layout_of(entry):
@@ -41,24 +68,28 @@ class OneRoof(unittest.TestCase):
         for wrong in ([], [["mume:1"]], [["mume:1", "mume:1"]], ["mume:1", "mume:2"], [["map:1", "map:2"]]):
             self.assertFalse(overlay_check.valid_room_groups(wrong), wrong)
 
-    @unittest.skipUnless(os.path.exists(EDGES), "no baked world")
-    def test_no_shipped_group_holds_two_rooms_only_a_hidden_way_links(self):
-        hidden, open_ = set(), set()
-        with gzip.open(EDGES, "rt", encoding="utf-8") as handle:
-            for edge in json.load(handle)["edges"]:
-                if edge.get("b") is None:
-                    continue
-                said = edge.get("discovery") or {}
-                secret = any(said.get(word) for word in ("hidden", "secret", "secret_a", "secret_b"))
-                (hidden if secret else open_).add(frozenset((str(edge["a"]), str(edge["b"]))))
+    def test_lists_that_share_a_room_make_one_house(self):
+        self.assertEqual(houses([["1", "2"], ["3", "4"], ["2", "3"], ["5", "6"]]), [{"1", "2", "3", "4"}, {"5", "6"}])
+
+    def test_a_room_behind_a_hidden_way_is_not_reached(self):
+        rooms = {"1": {"exits": {"east": {"targets": ["2"]}}}, "2": {"exits": {"east": {"targets": ["3"], "flag_words": ["hidden"]}}},
+                 "3": {"exits": {"west": {"targets": ["2"]}}}}
+        self.assertEqual(openly_reached(open_ways(rooms), {"2", "3"}), {"2"})
+
+    @unittest.skipUnless(os.path.exists(ROOMS), "no baked world")
+    def test_no_shipped_house_holds_both_open_rooms_and_rooms_behind_a_hidden_way(self):
+        with gzip.open(ROOMS, "rt", encoding="utf-8") as handle:
+            ways = open_ways(json.load(handle)["rooms"])
         with open(SPEC, encoding="utf-8") as handle:
             spaces = json.load(handle)["spaces"]
         for space, entry in spaces.items():
             if not isinstance(entry["one_roof"], list):
                 continue
-            for group in entry["one_roof"]:
-                ids = {key.removeprefix("map:") for key in group}
-                self.assertFalse([sorted(pair) for pair in hidden - open_ if pair <= ids], space)
+            self.assertEqual(len(houses(entry["one_roof"])), len(entry["one_roof"]), f"{space}: one house is one list")
+            for house in houses(entry["one_roof"]):
+                ids = {key.removeprefix("map:") for key in house}
+                reached = openly_reached(ways, ids)
+                self.assertFalse(reached and sorted(ids - reached), space)
 
 
 if __name__ == "__main__":

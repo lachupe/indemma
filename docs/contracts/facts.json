@@ -11769,7 +11769,7 @@
    "mirrors": [],
    "drawn_check": "tests/test_plain_lids.py (stored data only; no picture yet)",
    "ticket": "FEAT.896",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "house.legend_garden",

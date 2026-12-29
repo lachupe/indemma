@@ -226,6 +226,8 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
 	else:
+		if not bodied.is_empty():
+			covered = covered.filter(func(cell: Vector3i) -> bool: return not bodied.has(rooms[cells.find(cell)]))
 		cover_from_walls()
 		if covering == CLOTH_COVERING:
 			build_cloth_roof(covered, present, anchor, ridge_x, look)
@@ -828,7 +830,7 @@ static func over_face(piece: Node, node: Node) -> bool:
 	return false
 
 func seat_on(height: float, lowest: float) -> void:
-	if covering == "turf" or (not fits_wall_top and get_node_or_null("HouseKitCrown") != null):
+	if covering == "turf" or (not fits_wall_top and bodied.is_empty() and get_node_or_null("HouseKitCrown") != null):
 		return
 	var amount: float = height - base
 	base = height
@@ -836,7 +838,7 @@ func seat_on(height: float, lowest: float) -> void:
 		finials[i].y += amount
 	var moving: Array[Node3D] = []
 	for piece: MeshInstance3D in pieces:
-		if piece != fascia and piece != bearing:
+		if piece != fascia and piece != bearing and (bodied.is_empty() or piece.get_parent().name != &"HouseKitCrown"):
 			moving.append(piece)
 	if fits_wall_top and window_panes != null:
 		moving.append(window_panes)
@@ -1621,6 +1623,8 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 
 var stands_walls: bool = false
 var walls_room: bool = false
+var walled_rooms: Array[String] = []
+var bodied: Array[String] = []
 
 func walls_stand() -> bool:
 	return stands_walls
