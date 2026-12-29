@@ -2,6 +2,7 @@
 # guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json
 import json
 import unittest
+from unittest.mock import patch
 
 from tools.house_lab import tower_bodies as towers
 
@@ -143,6 +144,14 @@ class TowerRule(unittest.TestCase):
         self.assertEqual(open_over("You are standing on the roof.", opened=False), [])
         self.assertEqual(open_over("The battlements hide the roof in deep darkness."), [])
 
+    def test_a_hide_room_has_no_body_until_the_canopy_stays_over_one(self):
+        at = laid(room(2, "A Guard Tower", 1, roofed=True, hide=True))
+        with patch.object(towers, "canopy_kept", return_value=False):
+            self.assertNotIn("2", towers.plans(at)[0])
+        with patch.object(towers, "canopy_kept", return_value=True):
+            self.assertIn("2", towers.plans(at)[0])
+
+    @patch.object(towers, "canopy_kept", lambda: True)
     def test_a_hide_roof_stays_the_only_roof(self):
         for fields in ({"hide": True}, {"text": "A leather canopy shades the floor."}):
             made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, **fields)))[0]["2"]

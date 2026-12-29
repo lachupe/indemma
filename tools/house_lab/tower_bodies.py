@@ -18,6 +18,8 @@ from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.side_pieces import frame_land_file
 
 TABLE_PATH = ROOT / "data" / "house_kit" / "tower_bodies.json"
+MAP_ROOF_PATH = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
+CANOPY_OVER_BODY = 'covering != "hide"'
 HOUSE_KIT = ROOT / "data" / "house_kit"
 SIDES = ("north", "east", "south", "west")
 STEPS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
@@ -120,6 +122,10 @@ class Room:
 
 def hidden_under(room: Room) -> bool:
     return room.hide or bool(HIDE_WORDS.search(room.text))
+
+
+def canopy_kept() -> bool:
+    return CANOPY_OVER_BODY in MAP_ROOF_PATH.read_text(encoding="utf-8")
 
 
 def open_yard(room: Room, floor: str) -> bool:
@@ -554,6 +560,7 @@ def curtain(at: dict, room: Room) -> list[dict]:
 
 def plans(at: dict) -> tuple[dict[str, dict], dict[tuple, str]]:
     stacks, refused = towers(at)
+    canopy = canopy_kept()
     parts: dict[tuple[str, int], list[Room]] = defaultdict(list)
     mates: dict[tuple[str, int], int] = defaultdict(int)
     for room in at.values():
@@ -583,7 +590,8 @@ def plans(at: dict) -> tuple[dict[str, dict], dict[tuple, str]]:
                 refused.setdefault(spot_of(room), "part of a larger house")
                 bases[spot_of(room)] = level + 1
             continue
-        rows = [] if part[0].crowned else body(part, stacks, held, bases)
+        bare = not canopy and any(hidden_under(r) for r in part)
+        rows = [] if part[0].crowned or bare else body(part, stacks, held, bases)
         if rows:
             made[part[0].id] = {"rooms": every, "storey": level, "family": "castle", "placements": rows}
     for spot, (host, walled) in hosted.items():
@@ -599,7 +607,7 @@ def plans(at: dict) -> tuple[dict[str, dict], dict[tuple, str]]:
         if not all(r.straight for r in upper):
             continue
         del refused[spot]
-        for room in (r for r in upper if not r.crowned):
+        for room in (r for r in upper if not r.crowned and (canopy or not hidden_under(r))):
             made[room.id] = {"rooms": [room.id, *room.mates], "storey": room.cell[2], "family": "castle", "placements": stilts(room, column)}
     return made, refused
 
