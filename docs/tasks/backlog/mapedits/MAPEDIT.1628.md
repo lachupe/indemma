@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a333e7c9d374e946357262b1bf147d65"
 requested_at: "2026-12-29T10:48:25Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "Compare the saved report-1628 camera with the complete baked room and inspect adjoining exits from both sides"}
+topic_plan: "docs/tasks/backlog/features/FEAT.844.md"
+fast_check: "dwarven_hall_smoke and overlay validation"
+deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
 ---
 
 # MAPEDIT.1628 — The actual entrance gate to the blue mountains could be bigger and fancier
