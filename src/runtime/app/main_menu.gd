@@ -476,6 +476,7 @@ func build_places(menu: EdgeMenu) -> void:
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
 	ports.ui.hud.link.waiting = session_controller.connect_held
+	ports.ui.hud.sound_strip.settings_requested.connect(open_settings.bind(SettingsWindow.SOUND))
 
 func read_input_state() -> Dictionary:
 	return {

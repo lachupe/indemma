@@ -376,6 +376,12 @@ func check_reader_state() -> void:
 	reader.update_room_fixtures(ground)
 	check(bool(reader.room_fixture["available"]) and reader.refresh_command_for_room() == "check",
 		"room fixture mailbox prepares check command")
+	ground.take_contents([{"line": "A large sign is posted upon the wall.", "name": "a sign"}])
+	reader.update_room_fixtures(ground)
+	for command: String in ["search quick", "search exit"]:
+		reader.note_command(command)
+		check(str(reader.room_fixture["kind"]) == "sign" and not reader.awaiting_reply(),
+			"a search that names no board is not read as a board's: %s" % command)
 	ground.free()
 	reader.free()
 

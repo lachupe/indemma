@@ -162,7 +162,8 @@ static func on_bash(dir: CombatDirector, event: Dictionary) -> void:
 	if (target != null and target == dir.actor) or (CombatFeed.is_you(target_name) and not CombatFeed.is_you(attacker_name)):
 		dir.jolt.emit(CombatDirector.JOLT)
 	floor_figure(dir, target, target_id)
-	CombatBlows.say(dir, target, "Bashed!", CombatDirector.INCOMING if target == dir.actor else CombatDirector.BYSTANDER)
+	CombatBlows.say(dir, target, "Bashed!", CombatDirector.INCOMING if target == dir.actor else CombatDirector.BYSTANDER,
+		FloatingText.LARGE if attacker != null and attacker == dir.actor else 1.0)
 
 ## A lunge -- the bash's charge, the backstab's thrust -- or, for a body with no clip for it, the
 ## figure's ordinary swing. Returns whether anything played.
@@ -405,7 +406,8 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		return
 	if not effect in CombatFeed.HARMS and phase in ["up", "refresh", "resisted"]:
 		dir.landings.tell(effect)
-	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
+	var renewed: bool = phase == "refresh" and (effect == "heal" or dir.places().side_of(effect) == "good")
+	if not effect in CombatFeed.HARMS and (phase == "up" or renewed):
 		var strength: String = Spells.named(str(event.get("effect", ""))) if effect == "heal" else ""
 		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who, "spell": strength})
 	if view == null:

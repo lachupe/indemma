@@ -2186,29 +2186,19 @@ static func dome_height(plan: Dictionary, x: float, z: float) -> float:
 
 static func dome_uv(plan: Dictionary, x: float, z: float) -> Vector2:
 	var half: float = Grid.SIZE / 2.0
-	var p := Vector2(clampf(x / half, -1.0, 1.0), clampf(z / half, -1.0, 1.0))
-	var t: float = maxf(absf(p.x), absf(p.y))
-	if t < 0.0001:
-		return Vector2(0.5, 0.5)
-	if float(plan["rise"]) <= 0.0001:
-		return Vector2(0.5, 0.5) + p * 0.5
-	var q: Vector2 = p / t
+	var at := Vector2(clampf(x, -half, half), clampf(z, -half, half))
+	var whole: float = dome_arc(plan, Vector2(half, 0.0))
+	return Vector2(0.5, 0.5) + at.normalized() * (0.5 * dome_arc(plan, at) / whole)
+
+static func dome_arc(plan: Dictionary, to: Vector2) -> float:
 	var total: float = 0.0
-	var reached: float = 0.0
 	var prev := Vector3(0.0, dome_height(plan, 0.0, 0.0), 0.0)
 	for k: int in range(1, DOME_ARC_STEPS + 1):
-		var s0: float = float(k - 1) / DOME_ARC_STEPS
-		var s1: float = float(k) / DOME_ARC_STEPS
-		var at := Vector3(q.x * half * s1, dome_height(plan, q.x * half * s1, q.y * half * s1), q.y * half * s1)
-		var seg: float = prev.distance_to(at)
-		if t >= s1:
-			reached += seg
-		elif t > s0:
-			reached += seg * ((t - s0) / (s1 - s0))
-		total += seg
+		var flat: Vector2 = to * (float(k) / DOME_ARC_STEPS)
+		var at := Vector3(flat.x, dome_height(plan, flat.x, flat.y), flat.y)
+		total += prev.distance_to(at)
 		prev = at
-	var w: float = reached / total if total > 0.0001 else t
-	return Vector2(0.5, 0.5) + q * (0.5 * w)
+	return total
 
 static func dome_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 		ua: Vector2, ub: Vector2, uc: Vector2, colour: Color) -> void:

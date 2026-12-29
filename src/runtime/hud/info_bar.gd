@@ -8,7 +8,6 @@ signal room_props_toggled(on: bool)
 signal row_clicked(kind: StringName, key: Variant)
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
-signal track_requested
 signal details_requested
 signal place_card_requested
 signal mode_toggled(modern: bool)
@@ -81,8 +80,6 @@ const PLACE_MARK_PATHS: Dictionary = {
 const PLACE_MARK_TIPS: Dictionary = {"Instance": "In an instance", "Miniature": "In a miniature", "Legend home": "In a legend's home"}
 var controls := HBoxContainer.new()
 var place_verbs := HBoxContainer.new()
-var track_button := Button.new()
-var _can_track: bool = false
 var _place_roles: Array[String] = []
 var description := RichTextLabel.new()
 var people_list := RoomList.new()
@@ -291,16 +288,11 @@ func _init() -> void:
 	controls.name = "RoomControls"
 	controls.add_theme_constant_override("separation", int(ID_GAP))
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls.visible = false
 	place_verbs.name = "PlaceVerbs"
 	place_verbs.add_theme_constant_override("separation", 2)
 	place_verbs.visible = false
 	controls.add_child(place_verbs)
-	HudStyle.bare_button(track_button, "Look for tracks", HudStyle.TINY_SIZE)
-	track_button.name = "LookForTracks"
-	track_button.focus_mode = Control.FOCUS_NONE
-	track_button.visible = false
-	track_button.pressed.connect(func() -> void: track_requested.emit())
-	controls.add_child(track_button)
 	room_id_label.visible = false
 	copy_id.visible = false
 	column.add_child(controls)
@@ -708,6 +700,7 @@ func show_place_verbs(roles: Array[String]) -> void:
 		button.pressed.connect(func() -> void: place_verb_pressed.emit(role))
 		place_verbs.add_child(button)
 	place_verbs.visible = not wanted.is_empty()
+	controls.visible = not wanted.is_empty()
 
 func place_verbs_read() -> PackedStringArray:
 	var words: PackedStringArray = []
@@ -730,6 +723,7 @@ func show_room(room_name: String, text: String, map_id: String = "", server_id: 
 		_deadly_left = 0.0
 		people_list.scroll_to(0.0)
 		things_list.scroll_to(0.0)
+		description.get_v_scroll_bar().value = 0.0
 	title.text = room_name
 	_map_id = map_id
 	_server_id = server_id
@@ -779,6 +773,7 @@ func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String 
 	place_column.visible = developer
 
 const PLACE_NAME_CHARS: int = 28
+const DESCRIPTION_LEAST: float = 60.0
 
 func place_text() -> String:
 	if not place_column.visible:
@@ -853,12 +848,30 @@ static func reflow(text: String) -> String:
 		paragraphs.append(current)
 	return "\n".join(paragraphs)
 
+func fit_description(tallest: float) -> void:
+	if not description.visible:
+		return
+	var whole: float = float(description.get_content_height())
+	var others: float = get_combined_minimum_size().y - description.get_combined_minimum_size().y + list_heights()
+	var room: float = floorf(maxf(tallest - others, minf(whole, DESCRIPTION_LEAST)))
+	var folded: bool = whole > room + 1.0
+	description.fit_content = not folded
+	description.scroll_active = folded
+	description.mouse_filter = Control.MOUSE_FILTER_STOP if folded else Control.MOUSE_FILTER_IGNORE
+	description.custom_minimum_size.y = room if folded else 0.0
+
 func wanted_height() -> float:
+	var hidden: float = 0.0
+	if description.visible and description.scroll_active:
+		hidden = maxf(float(description.get_content_height()) - description.custom_minimum_size.y, 0.0)
+	return get_combined_minimum_size().y + list_heights() + hidden
+
+func list_heights() -> float:
 	var rows: float = 0.0
 	for list: RoomList in [people_list, things_list]:
 		if list.visible:
 			rows += list.natural_height() + float(LINE_GAP)
-	return get_combined_minimum_size().y + rows
+	return rows
 
 func words_rect() -> Rect2:
 	if not is_visible_in_tree():
@@ -989,17 +1002,9 @@ func note_hit(actor: String) -> bool:
 			return people_list.pulse(row.get("key"))
 	return first != null and people_list.pulse(first)
 
-func set_can_track(on: bool) -> void:
-	_can_track = on
-	_sync_track_button()
-
-func _sync_track_button() -> void:
-	track_button.visible = _can_track and people_list.rows.is_empty() and people_list.message != NOT_OBSERVED
-
 func _show_lists() -> void:
 	things_list.visible = not things_list.rows.is_empty()
 	people_list.visible = not people_list.rows.is_empty() or not people_list.message.is_empty()
-	_sync_track_button()
 	for list: RoomList in [people_list, things_list]:
 		list.size_flags_stretch_ratio = maxf(list.natural_height(), list.line_height())
 	update_minimum_size()

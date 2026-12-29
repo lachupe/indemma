@@ -15,6 +15,8 @@ const INTEL_GROUPS: Array[Array] = [
 ]
 const WAITS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "weather"]
 const WAIT_SECONDS: float = 8.0
+const PEOPLE_SECONDS: float = 30.0
+const PEOPLE_BEAT_SECONDS: float = 1.0
 
 var ctx: Contexts = null
 var global_reader: GlobalReaderWindow = null
@@ -101,6 +103,18 @@ func _unread_sync_step(_delta: float) -> bool:
 		text_reader.silent_sync = false
 	return false
 
+func refresh_people() -> void:
+	if skill_intel == null or not skill_intel.is_visible_in_tree() or not _waiting_ask.is_empty():
+		return
+	var tab: String = skill_intel.active_tab
+	var intel: SkillIntelState = ctx.session.readers.skill_intel
+	if not skill_intel.people_pages.has(tab) or intel.since_asked(tab) < PEOPLE_SECONDS or _reply_awaited(tab):
+		return
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	if not ctx.session.gate.playing() or (reader != null and reader.pager_active):
+		return
+	ctx.commands.send_auto(tab, AutoCommands.SOURCE_PEOPLE)
+
 func _show_queued() -> void:
 	if ctx != null and ctx.session.readers != null and ctx.session.readers.skill_intel != null:
 		ctx.session.readers.skill_intel.queued_tab = _waiting_ask.get_slice(" ", 0)
@@ -109,6 +123,11 @@ func _ready() -> void:
 	if ctx == null:
 		return
 	add_child(inputs, false, Node.INTERNAL_MODE_FRONT)
+	var beat := Timer.new()
+	beat.wait_time = PEOPLE_BEAT_SECONDS
+	beat.autostart = true
+	beat.timeout.connect(refresh_people)
+	add_child(beat)
 	var readers: SessionReaders = ctx.session.readers
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed
@@ -155,6 +174,8 @@ func _ready() -> void:
 			if text_reader.total_global_unread() == 0:
 				unread_banner.dismiss())
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+			if _read_by_the_sign(scope, doc):
+				return
 			if text_reader.dismissed or text_reader.silent_sync or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
 			var sec: String = str(doc.get("section", "viewed"))
@@ -182,6 +203,9 @@ func _ready() -> void:
 			if not text_reader.dismissed and not subjects.is_empty() and _can_auto_open(global_reader):
 				open_news_section("help"))
 		text_reader.unread_sync_needed.connect(_queue_unread_sync)
+		text_reader.taken.connect(func(scope: String, lines: PackedStringArray) -> void:
+			if _took_in_sight(scope, lines) and _boards_hidden_in_transcript() and ctx.ui.console != null:
+				ctx.ui.console.take_from_log(lines))
 		text_reader.pager_changed.connect(func(active: bool, _prompt: String, _pct: int, _narrow: bool) -> void:
 			if active and text_reader.silent_sync:
 				ctx.commands.send_dialog("q", false))
@@ -473,6 +497,20 @@ func forget() -> void:
 	_hunting_info = {}
 	track_pill.hide()
 	unread_banner.dismiss()
+
+func _took_in_sight(scope: String, lines: PackedStringArray) -> bool:
+	if scope != TextReaderState.SCOPE_ROOM:
+		return is_news_open()
+	var card: ThingCard = ctx.ui.hud.thing_card
+	return is_reader_open() or (card != null and card.reads(lines))
+
+func _read_by_the_sign(scope: String, doc: Dictionary) -> bool:
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	var card: ThingCard = ctx.ui.hud.thing_card
+	if scope != TextReaderState.SCOPE_ROOM or str(doc.get("section", "")) != "sign" or bool(doc.get("paged", false)) \
+			or card == null or is_reader_open() or reader.dismissed or reader.silent_sync:
+		return false
+	return card.show_reading(str(doc.get("body", "")))
 
 func _can_auto_open(window: Control) -> bool:
 	if ctx == null:

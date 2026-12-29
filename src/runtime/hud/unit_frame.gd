@@ -60,8 +60,8 @@ const NAME_HEIGHT: float = 14.0
 const HERO_TALL: float = 1.0
 const HERO_BARS: float = 2.3
 const HERO_HP: float = 17.0
-const HERO_THIN: float = 9.0
-const HERO_GAP: float = 5.0
+const HERO_THIN: float = 13.0
+const HERO_GAP: float = 4.0
 const HERO_NAME: float = 18.0
 const HERO_MARK: float = 14.0
 const HERO_EFFECTS: float = 22.0
@@ -193,11 +193,9 @@ func layout_hero(side: float, bars: float = -1.0) -> void:
 	xp.visible = with_xp
 	_effects_rect = Rect2(column - HERO_MARK, y, bar_width + HERO_MARK, maxf(HERO_EFFECTS, PAD + tall - y))
 	var foot: float = maxf(_effects_rect.end.y, place_effects())
-	hp.centred = true
 	for bar: VitalBar in [hp, mana, moves]:
+		bar.centred = true
 		bar.segments = SEGMENTS
-	mana.show_text = false
-	moves.show_text = false
 	size = Vector2(column + bar_width + PAD, maxf(PAD + tall, foot) + PAD)
 	portrait.queue_redraw()
 	queue_redraw()

@@ -225,12 +225,15 @@ static func bind_clips(view: EntityView) -> void:
 		var found: String = row_clip(row, available)
 		if not found.is_empty():
 			view.clips[str(row[0])] = found
+	var named: Dictionary[String, String] = view.clips.duplicate()
 	for pose: String in EntityView.POSE_FALLBACK:
+		var lenders: Dictionary[String, String] = named if pose == "bashed" else view.clips
 		var fallback: String = EntityView.POSE_FALLBACK[pose]
 		var tried: Array[String] = [pose]
-		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried:
-			if view.clips.has(fallback):
-				view.clips[pose] = view.clips[fallback]
+		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried \
+				and (pose != "bashed" or fallback in EntityView.LYING_POSES):
+			if lenders.has(fallback):
+				view.clips[pose] = lenders[fallback]
 			tried.append(fallback)
 			fallback = str(EntityView.POSE_FALLBACK.get(fallback, ""))
 	view.action_clips.clear()

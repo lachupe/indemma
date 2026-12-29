@@ -82,7 +82,7 @@ func expire_stale_moves() -> void:
 		if not CharVitals.count_is_stale(_moves_heard_at[id], following.now()):
 			continue
 		_moves_heard_at.erase(id)
-		if members.has(id) and CharVitals.outdate(members[id]):
+		if members.has(id) and CharVitals.outdate(members[id], "mp"):
 			member_updated.emit(id, members[id], PackedStringArray([CharVitals.MOVES_OLD]))
 
 func receive(package: String, payload: Variant) -> void:
@@ -226,7 +226,7 @@ func apply_update(payload: Dictionary) -> void:
 	elif payload.has("mp"):
 		_hear_moves(id, payload)
 	elif RoomChars.differs(before.get("mapid"), member.get("mapid")):
-		CharVitals.outdate(member)
+		CharVitals.outdate(member, "mp")
 		_moves_heard_at.erase(id)
 	var changed: PackedStringArray = fields_changed(before, member)
 	if changed.is_empty():

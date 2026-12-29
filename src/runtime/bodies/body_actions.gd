@@ -423,9 +423,7 @@ func _arrived(token: int, to: String) -> void:
 		return
 	acting = ""
 	view.shown = to
-	# The stretches end on the very frame the lying and reclining poses were taken from; sitting up
-	# cross-legged and standing are settled into.
-	_next(0.0 if to in ["rest", "sleep", "bashed", "down"] else EntityView.SETTLE_SECONDS)
+	_next(0.0 if to in ["sleep", "bashed", "down"] else EntityView.SETTLE_SECONDS)
 
 ## Back to whatever the figure should be doing now: walking if it is on its way somewhere,
 ## otherwise its pose, reached through a transition where the body has one.

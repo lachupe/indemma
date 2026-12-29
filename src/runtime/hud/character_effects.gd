@@ -65,8 +65,7 @@ func refresh() -> void:
 	visible = source != null and source.visible
 	if source == null:
 		return
-	for cell: Button in cells.values():
-		cell.visible = false
+	var placed: Array[Button] = []
 	var names: Array = source.places.keys()
 	names.sort_custom(func(a: String, b: String) -> bool:
 		return source.order_of(a) < source.order_of(b) if source.order_of(a) != source.order_of(b) else a < b)
@@ -102,7 +101,11 @@ func refresh() -> void:
 			strike.on = source.state_of(key) == "faded"
 			strike.queue_redraw()
 		place_icon(button, key, index, columns, harmful)
+		placed.append(button)
 		index += 1
+	for cell: Button in cells.values():
+		if not cell in placed:
+			cell.visible = false
 	more.visible = not left_out.is_empty()
 	if more.visible:
 		more.text = "+%d" % left_out.size()
