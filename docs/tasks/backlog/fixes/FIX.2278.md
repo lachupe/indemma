@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings
+
+Found by the House kit partner (proofreader slice 6); details in storage/topics/house-kit-proofread-1229/findings.md, HKP-S6-1 to S6-5. The first two were read in the code and hold; the last three are the partner's reproductions, not repeated. 1) tools/house_lab/far.py far_of(): with no roof record, only rooms marked top get far walls, so a lower wing beside a smaller upper room has no distant block; no shipped house has that shape today. 2) hedge_parts.py skin(): the -X end cap is wound like the +X one; six bree_line hedge models show that end shaded from the wrong side. 3) house_waves.py census_move() drops house_in_place. 4) flight.py rows() uses the unrounded step count. 5) house_census.py extras() fails on an empty world.
