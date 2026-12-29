@@ -65,3 +65,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Acceptance
 
 The user: “I would squeeze, move do whatever to move this Dreary glade and its stair, but keep the square form for the walls. It seems possible.” “Also, Keep the towers at the gate same height. just make the eastern higher as well” “Ok, continue”. Follow readings/fornost-2026-12-29/placements.csv at knowledge 97a3bc9. Keep all 14 house fronts, no protrusion, both roofs at level 3, unchanged gate passage, landing, exterior and Minas. Verify layout, ring, vertical connection and spec replay.
+
+## Visual checks
+
+Capture rooms: 116183, 17856, 108503
