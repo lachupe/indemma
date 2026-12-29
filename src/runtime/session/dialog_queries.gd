@@ -505,11 +505,29 @@ func complete_for_reader(reader_name: String, owner: DialogQuery = null, success
 		return
 	complete_active(success, reason)
 
+const READER_KINDS: Dictionary = {
+	"skill_intel": ["who", "where", "whois", "quests", "achievements", "track", "scout", "locate"],
+	"text_reader": ["global_board", "room_board", "help_subjects", "local_map", "world_map", "local_weather", "world_weather", "board_action", "pager", "doc"],
+}
+
 func clear_reader(reader_name: String) -> void:
+	var kinds: Array = READER_KINDS.get(reader_name, [])
+	if reader_name.is_empty():
+		_fresh_at.clear()
+		_last_dispatch_at.clear()
+	elif not kinds.is_empty():
+		for kind: String in kinds:
+			invalidate_kind(kind)
+			for key: String in _last_dispatch_at.keys():
+				var parts: PackedStringArray = key.split("|")
+				if parts.size() >= 3 and parts[2] == kind:
+					_last_dispatch_at.erase(key)
 	if _active_terminal != null and (reader_name.is_empty() or _active_terminal.reader == reader_name):
 		var stale: DialogQuery = _active_terminal
 		_active_terminal = null
 		_by_key.erase(stale.key)
+		_fresh_at.erase(stale.key)
+		_last_dispatch_at.erase(stale.key)
 		stale.state = DialogQuery.State.CANCELLED
 		queue_changed.emit()
 		pump_deferred()
