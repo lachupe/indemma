@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "bc433a659566251b3ead05fbbce17ddb"
 requested_at: "2026-12-29T14:09:10Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "In 117660 the door reveal shows one surface and does n
 topic_plan: "self"
 fast_check: "a test over the door's reveal pieces that finds two faces in one plane, red before the cure"
 deep_check: "landing gate"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/2254-water-body-1229"
+worktree: "mume3d-h2254"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2254", "branch": "fix/2254-water-body-1229", "started": "2026-12-29T14:47:18Z"}
 ---
 
 # MAPEDIT.1640 — the door frame also flickers a bit
