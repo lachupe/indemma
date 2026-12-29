@@ -816,3 +816,6 @@ and one corner pier that reads the same from inside and outside, since the game 
 
 The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
 the two upper courses a raised wall is carried up in, and a gate with a timber lintel over an arch (`look_gates.models`).
+
+Every house part's triangles agree with their own normals (`tests/test_house_parts_winding.py` lists what remains), and the way through every gate
+`wall_kits.json` names is closed to both sides and above (`tests/test_gate_reveals.py`).

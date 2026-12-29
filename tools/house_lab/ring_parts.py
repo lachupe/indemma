@@ -155,8 +155,12 @@ class Part:
         """A round thing through `rings` [(middle, radius, [share of the radius a side])], its last ring drawn to a point where the radius is 0."""
         laid = []
         path = [np.asarray(m, float) for m, _, _ in rings]
+        last = None
         for i, (middle, radius, wave) in enumerate(rings):
-            ahead = unit(path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)])
+            raw = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
+            ahead = unit(raw) if np.linalg.norm(raw) > 1e-9 or last is None else last
+            sign = -1.0 if last is not None and ahead @ last < -0.99 else 1.0
+            ahead, last = ahead * sign, ahead * sign
             first = unit(np.asarray(east, float) - ahead * (ahead @ np.asarray(east, float)))
             second = np.cross(ahead, first)
             before, after = rings[max(i - 1, 0)], rings[min(i + 1, len(rings) - 1)]
@@ -167,7 +171,7 @@ class Part:
                 angle = turn + math.tau * k / sides
                 out = first * math.cos(angle) + second * math.sin(angle)
                 bark = 0.86 + 0.28 * ((k % sides) * 0.618 % 1.0)
-                row.append(self.vertex(np.asarray(middle, float) + out * radius * wave[k % sides], out + ahead * tilt, [c * bark for c in (tones[i] if tones else tone)], slot, seed))
+                row.append(self.vertex(np.asarray(middle, float) + out * radius * wave[k % sides], out * sign + ahead * tilt, [c * bark for c in (tones[i] if tones else tone)], slot, seed))
             laid.append(row)
         for low, high in pairwise(laid):
             for k in range(sides):
