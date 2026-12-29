@@ -11,11 +11,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2257-2189-pool-reads-1229"
 worktree: "mume3d-bf-2257"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2257", "branch": "fix/2257-2189-pool-reads-1229", "started": "2026-12-29T09:45:59Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "acc6b0df82dc", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-163.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2257 — Test runs without a window can crash (exit 134) when many threads read models at once
@@ -59,3 +60,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: the headless abort (exit 134) is an engine fault: the dummy renderer's RID owners are not thread safe (material_storage.h:53, mesh_storage.h:50, texture_storage.h:45; rid_owner.h:91), so any pool thread that makes resources beside the main thread can hit it; it cannot be cured in the client. Windowed there is no abort, but the same load hangs in KitLoad._load_here (6 of 6 with 320 models in one group task); cured on fix/2257-2189-pool-reads-1229 @ acc6b0df82 (6 of 6 pass). In review 163.
+
+## Independent review 2026-12-29 · acc6b0df82dc · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: acc6b0df82dc
+- verdict: land
+- check: kit_load_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-163.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
