@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3cde4047b3d25bb7a286a074ab9ff92a"
 requested_at: "2026-12-28T17:15:13Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Windows left of the status corner can now be dragged and resized further down"}
+topic_plan: "self"
+fast_check: "window_escape_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1660 — cannot resize the window in lower direction
