@@ -106,3 +106,7 @@ The leaf opens (one arch, one leaf). Still wrong: pale rocks with flat bottoms b
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 116749: one arch, one leaf. Still wrong: black openings in the rock wall just south of the gate, and a black slot along the south wall's foot.
+
+## Decisions and evidence
+
+2026-12-29: no longer happens. 224 sides have a mouth pocket, 0 of them a kit gate on the same side. 116749 east has one frame and one leaf, the leaf turns with the exit (tests/pocket_leaf_smoke.gd, green; lands with fix/bugfixing-nobake-1229m). The views of 2 December were not taken again.
