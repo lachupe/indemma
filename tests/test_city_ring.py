@@ -17,6 +17,7 @@ from unittest import mock
 
 import numpy as np
 
+from bake.edges.step import kit_table
 from bake.inputs import gate_assembly, town_ring
 from bake.shared import surface_rank
 from bake.side_pieces import city_ring as ring
@@ -1718,7 +1719,8 @@ class TownCourse(unittest.TestCase):
         world, edges = self.opening_world(4.0, True)
         R, pieces, _, _ = self.lay(world, edges)
         own, rec, g = self.own_kit_wall(gap=True)
-        answers, _, _ = self.wall_answers(R, pieces, world, edges, framed=[own])
+        with mock.patch.dict(sp.sk.TABLE, kit_table(), clear=True):
+            answers, _, _ = self.wall_answers(R, pieces, world, edges, framed=[own])
         faces = answers["outside:north|r:south"]["faces"]
         self.assertEqual([faces[f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
         bay = faces["b"]["cover"]["bay"]
