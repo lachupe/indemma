@@ -1,11 +1,13 @@
 ---
 id: "FIX.538"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-29"
+superseded_by: "FIX.1293"
 ---
 
 # FIX.538 — Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot
@@ -81,3 +83,7 @@ Blockers / unverified: none.
 - Not counted: this laptop cannot load the full map; the census of footed pieces is FIX.1304's first step on the test machine.
 - FIX.538 closes when FIX.1293 and FIX.1304 have both removed their feet and tests/test_entrance_no_foot.py forbids add_foot() and a
   `Placement.FOOT` piece everywhere (ratchet 0).
+
+## Superseded 2026-12-29 by FIX.1293
+
+the entrance part is done (FIX.1304); the remaining feet of houses, huts and towers are FIX.1293
