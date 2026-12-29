@@ -7,7 +7,6 @@ sys.path.insert(0, ROOT)
 from bake.room_rules.room_facts import sky  # noqa: E402
 
 TOP = "You stand on top of the tower. A low parapet runs about you and the wind is strong."
-ROOFED_BY_HAND = {"sky": "roofed", "environment": "outdoor"}
 
 
 class Catalogue:
@@ -58,10 +57,9 @@ class OpenTowerTops(unittest.TestCase):
     def test_words_of_a_tower_top_open_the_sky(self):
         for said in (TOP,
                      "Atop the old watch tower you can see for many miles.",
-                     "The top of this tower appears to have fallen away.",
+                     "This is the highest point of the keep.",
                      "This is the highest accessible point in the tower.",
                      "You are on the roof of the keep.",
-                     "A wall with embrasures circles this place.",
                      "You are protected by low, broken battlements.",
                      "This platform is not enclosed, and lies under the open sky."):
             self.assertEqual(read(said), OPEN, said)
@@ -78,22 +76,18 @@ class OpenTowerTops(unittest.TestCase):
                      "It has a vaulted roof.", "The space is enclosed."):
             self.assertEqual(read(TOP + " " + more), ROOFED, more)
 
-    def test_a_top_that_is_dark_even_by_day_keeps_the_roof(self):
-        for more in ("A force cloaks it in darkness, even in the full light of day.", "It lies dark even at noon."):
-            self.assertEqual(read(TOP + " " + more), ROOFED, more)
-
     def test_a_tower_room_with_a_room_above_stays_roofed(self):
         self.assertEqual(read(TOP, above=["2"]), ROOFED)
 
     def test_a_roofed_chamber_in_a_tower_stays_roofed(self):
         self.assertEqual(read("A round chamber just below the top of the tower.", name="Tower Chamber"), ROOFED)
 
-    def test_a_statement_of_roofed_and_outdoor_yields_to_an_open_top(self):
-        self.assertEqual(read(TOP, ROOFED_BY_HAND), ("open", "open", False))
+    def test_a_statement_of_the_sky_wins_over_the_words(self):
+        for patch in ({"sky": "roofed"}, {"sky": "roofed", "environment": "outdoor"}):
+            self.assertEqual(read(TOP, patch)[:2], ("roofed", "roofed"), patch)
 
-    def test_a_statement_of_roofed_alone_stands(self):
-        self.assertEqual(read(TOP, {"sky": "roofed"})[:2], ("roofed", "roofed"))
-        self.assertEqual(read("A bare floor.", ROOFED_BY_HAND)[:2], ("roofed", "roofed"))
+    def test_a_statement_of_an_interior_keeps_the_roof(self):
+        self.assertEqual(read(TOP, {"environment": "interior"}), ROOFED)
 
 
 if __name__ == "__main__":

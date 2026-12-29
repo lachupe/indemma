@@ -15,6 +15,12 @@ static func terrain_sky(terrain: String) -> String:
 	if terrain == "INDOORS":
 		return ROOFED
 	return OPEN
+
+static func open_words(said: String) -> bool:
+	if WordLists.rx("sky_rule.OVERHEAD").search(said) != null:
+		return false
+	return WordLists.rx("sky_rule.OPEN_TOP").search(said) != null
+
 const HOUSE_TYPES: String = "res://data/house_kit/house_types.json"
 const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const POCKET_ROOMS: int = 6
@@ -107,12 +113,7 @@ func environment_said(room: Variant) -> String:
 	return own_stated(room, "environment") if sunlit(room) else environment(room)
 
 func open_top(room: Variant) -> bool:
-	if not reads_tops or not above(room).is_empty():
-		return false
-	var said: String = words(room)
-	if WordLists.rx("sky_rule.OVERHEAD").search(said) != null or WordLists.rx("sky_rule.DARK_BY_DAY").search(said) != null:
-		return false
-	return WordLists.rx("sky_rule.OPEN_TOP").search(said) != null
+	return reads_tops and above(room).is_empty() and open_words(words(room))
 
 func look_sky(room: Variant) -> String:
 	if open_by_hand(room):
@@ -130,7 +131,7 @@ func sky(room: Variant) -> String:
 		return OPEN
 	var stated: String = sky_said(room)
 	if stated in SKIES:
-		return OPEN if stated == ROOFED and environment_said(room) == "outdoor" and open_top(room) else stated
+		return stated
 	if sunlit(room) and environment_said(room) != "interior":
 		return OPEN
 	var ground: String = terrain(room)
@@ -178,7 +179,7 @@ func inside_of(room: Variant, with_rock: bool) -> bool:
 		return false
 	var ground: String = terrain(room)
 	var inside: bool = Vocab.has_terrain("indoor", ground) or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
-	if inside and sky_said(room) != ROOFED and open_top(room):
+	if inside and not sky_said(room) in SKIES and environment_said(room).is_empty() and open_top(room):
 		inside = false
 	if ground == "INDOORS" and deathtrap(room):
 		inside = deathtrap_sky(room) != OPEN
