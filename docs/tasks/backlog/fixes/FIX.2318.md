@@ -6,10 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 topic_plan: "self"
 fast_check: "test_way_heights.py"
 deep_check: "Check open and blocked columns and the supporting terrace slab on level 3"
+verification: {"visual": "Climb the aligned ladder from the east landing to a supported roof with a clear hole"}
 ---
 
 # FIX.2318 — Support a two-storey ladder and masonry below a linked tower roof
