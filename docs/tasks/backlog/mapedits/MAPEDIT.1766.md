@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "763eca1606cd692c9c4f739bd22adc25"
 requested_at: "2026-12-29T16:19:07Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+track: "Hardening"
 ---
 
 # MAPEDIT.1766 — resting pose is not the best, would be better sitting somehow
