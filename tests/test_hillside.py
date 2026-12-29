@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.inputs import hillside_spec  # noqa: E402
-from bake.layout_py import map_layout, rect_index, space_elevation, town_hill  # noqa: E402
+from bake.layout_py import ground_records, map_layout, rect_index, space_elevation, town_hill  # noqa: E402
 from bake.shared import paths  # noqa: E402
 from bake.shared import relief_height as rm  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
@@ -154,6 +154,18 @@ class Floors(unittest.TestCase):
         patch = mock.patch.object(town_hill, "key_in", lambda _layout, rid, named: rid if rid in named else "")
         patch.start()
         self.addCleanup(patch.stop)
+
+    def test_an_indoor_lane_keeps_the_stated_slope_and_meets_both_landings(self):
+        reads = SimpleNamespace(sky=SimpleNamespace(indoor=lambda _rid: True), catalogue=SimpleNamespace(rooms={}))
+        with mock.patch.object(map_layout, "has_land", return_value=False), \
+                mock.patch.object(town_hill.ground_choice, "room_floor", lambda _layout, rid: self.rows[rid][5]):
+            relief, edge = ground_records.ground_shape(reads, self.layout, "lane")
+            self.assertTrue(len(relief))
+            self.assertEqual(len(edge), rm.GRID_SIZE)
+            for z, landing in ((8.0, "square"), (-8.0, "top")):
+                height = self.rows["lane"][5] + rm.grid_height(edge, (0.0, z))
+                self.assertAlmostEqual(height, self.rows[landing][5], places=4)
+            self.assertEqual(ground_records.ground_shape(reads, self.layout, "square", lift=[]), ([], []))
 
     def test_a_floor_is_measured_from_the_rooms_own_storey(self):
         self.assertAlmostEqual(town_hill.middle_height(self.layout, "lane"), 5.0)

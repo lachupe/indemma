@@ -65,6 +65,7 @@ var frontage: int = 0
 var sky: String = BakedRooms.OPEN
 var ceiled: bool = false
 var ceiling: MeshInstance3D
+var loose_hall_columns: Array[Vector3] = []
 var anchors: Dictionary = {}
 var lamp_source: Variant = null
 var stair_frames: Dictionary[String, Node3D] = {}

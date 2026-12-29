@@ -120,10 +120,84 @@ static func overlaps_alley(view: MapRoomView, box: AABB) -> bool:
 			return true
 	return false
 
+static func bay_plot(lane: Vector4, units: Vector2, side: int, end: float) -> Rect2:
+	var axis := side % 2
+	var along := 1 - axis
+	var far := StreetDressing.HALF * units[axis]
+	var run := CaveKit.SEGMENT
+	var outer := (run + 1.0) / units[along]
+	if outer > StreetDressing.HALF - StreetDressing.RUN_MIN or axis != int(lane.w):
+		return Rect2()
+	var near := maxf(lane.y * 0.5, StreetDressing.lane_edge(lane, end * outer, units[axis])) + 0.01
+	if far - near < 1.1 or far - near > 2.5:
+		return Rect2()
+	var size := Vector2.ZERO
+	var centre := Vector2.ZERO
+	size[axis] = (far - near) / units[axis]
+	size[along] = run / units[along]
+	centre[axis] = (far + near) * (0.5 if side >= 2 else -0.5) / units[axis]
+	centre[along] = end * (1.0 + run * 0.5) / units[along]
+	return Rect2(centre - size * 0.5, size)
+
+static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: float, front: Mesh, cheek: Mesh) -> void:
+	var holder := Node3D.new()
+	group.add_child(holder)
+	holder.basis = Basis.looking_at(-normal)
+	holder.position = centre
+	var bounds := front.get_aabb()
+	var window := MeshInstance3D.new()
+	window.mesh = front
+	window.position.z = -depth * 0.5 - bounds.position.z
+	holder.add_child(window)
+	var reach := depth - bounds.size.z + 0.08
+	for flank: float in [-1.0, 1.0]:
+		var panel := MeshInstance3D.new()
+		panel.mesh = cheek
+		panel.rotation.y = -flank * PI * 0.5
+		panel.scale.x = reach / cheek.get_aabb().size.x
+		panel.position = Vector3(flank * (bounds.size.x * 0.5 + cheek.get_aabb().position.z), 0.0, (depth - reach) * 0.5)
+		holder.add_child(panel)
+	var cap := Vector3(bounds.size.x + 0.08, 0.12, depth + 0.04)
+	HouseKitCrown.add_course(holder, "Coping", [AABB(Vector3(-cap.x * 0.5, bounds.end.y - 0.02, depth * 0.5 - cap.z), cap)], HouseScans.material_for("stone"))
+
+static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String) -> void:
+	var lane := HouseKitCrown.street_widths(view.id)
+	if lane.y <= 0.0 or not StreetDressing.lane_bend(catalogue, view.id).is_zero_approx():
+		return
+	var units := StreetDressing.breadth(catalogue, view.id)
+	var axis := int(lane.w)
+	for side: int in [axis, axis + 2]:
+		var direction: String = Grid.SIDES[side]
+		if view.open_sides[side] or direction in view.doors or not catalogue.room_table.leads(view.id, direction).is_empty():
+			return
+	var front := CaveKit.mesh("wall_detail", WallKits.base(kit), kit)
+	var cheek := CaveKit.mesh("wall_half", WallKits.base(kit), kit)
+	if front == null or cheek == null:
+		return
+	var group := AlleyHouses.new()
+	group.name = "AlleyHouses"
+	group.scale = Vector3(1.0 / units.x, 1.0, 1.0 / units.y)
+	for side: int in [axis, axis + 2]:
+		for end: float in [-1.0, 1.0]:
+			var plot := bay_plot(lane, units, side, end)
+			if not plot.has_area():
+				group.free()
+				return
+			var at := plot.get_center()
+			var level := DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
+			var centre := Vector3(at.x * units.x, level, at.y * units.y)
+			window_bay(group, centre, RectIndex.side_normal(side), plot.size[axis] * units[axis], front, cheek)
+			group.plots.append(plot)
+	view.add_child(group)
+
 static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var profile := HouseKitCrown.street_profile(view.id)
 	var fronts := TypedRead.dict(profile, "fronts")
-	if fronts.is_empty() or view.miniature or not StreetDressing.is_street(catalogue, view.id):
+	var kit := TypedRead.text(profile, "bay_kit")
+	if (fronts.is_empty() and kit.is_empty()) or view.miniature or not StreetDressing.is_street(catalogue, view.id):
+		return
+	if not kit.is_empty():
+		facing_bays(view, catalogue, kit)
 		return
 	if catalogue.layout.rect_of(view.id).size != Vector2.ONE or PlayZone.has(catalogue, view.id):
 		return

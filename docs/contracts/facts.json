@@ -2555,8 +2555,8 @@
    "id": "cave.shaft_bottom",
    "sees": "where a shaft with no room under it ends: on the floor the shafts joined to it fall onto, ice lit from beneath, its rock lighter towards it",
    "stage": "6 game",
-   "owner": "src/shared/map/storey_read.gd:joined_bottoms",
-   "record": "StoreyRead.shaft_ends(): cell to its top and its floor",
+   "owner": "src/runtime/world/shaft_bottom.gd:joined_bottoms",
+   "record": "ShaftBottom.shaft_ends(): cell to its top and its floor",
    "readers": [
     "src/runtime/world/shaft_bottom.gd"
    ],
@@ -9329,7 +9329,7 @@
   },
   {
    "id": "shell.batches",
-   "sees": "which parts of a cave shell the map camera draws (floor, walls, rim, cap, bed) and which only the eyes inside see (walls_high, ceiling, dark, a way's lid), a way up's lining among the inside ones",
+   "sees": "which parts of a cave shell the map camera draws (floor, walls, rim, cap, bed) and which only the eyes inside see (walls_high, ceiling, dark, a way's lid), a way up's lining among the inside ones; a way up onto land under the open sky has no lid, so the sky shows in it (ways.shows_sky(), FIX.1909)",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/packing.py:BATCHES",
    "record": "the shell's tiles: each G batch's material index into the store header's materials (packing.MATERIALS: cave|floor, cave|walls, cave|top, cave|high, cave|dark, cave|bed; the batch number is that index)",
@@ -10514,7 +10514,7 @@
   },
   {
    "id": "side.way",
-   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row, a hand cliff line and every cliff of the feature catalogue (its drops and clefts go down), the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence, where a phrase that names a drop outranks them unless the sentence says it of another side; a hand line outranks a reading and a hand line that states a way keeps it; the catalogue keeps the map's own height between a climb's two rooms over both; death steps, stated rises and terrain masses say their own",
+   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row, a reading's rises row on its side or on the whole room's sides, a hand cliff line and every cliff of the feature catalogue (its drops and clefts go down), the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence, where a phrase that names a drop outranks them unless the sentence says it of another side; a sentence that ends on every side but this one (all directions but north) is not read; a hand line outranks a reading and a hand line that states a way keeps it; the catalogue keeps the map's own height between a climb's two rooms over both; a rises row keeps its grade where the sides reading has no sense; death steps and terrain masses say their own",
    "stage": "5 bake Python (the planes stage)",
    "owner": "bake/side_plan/side_facts.py:facts_for_map",
    "record": "data/world/heights.json side_facts",
@@ -10529,7 +10529,8 @@
    "forbid": [],
    "guards": [
     "tests/test_side_way.py",
-    "tests/test_feature_way.py"
+    "tests/test_feature_way.py",
+    "tests/test_rises_way.py"
    ],
    "drawn_check": "bake/shape_checks.py side_facts_final() (on the drawn final land, whether the ground past each probed side fact stands over or under the floor as its way says, not whether the way is right; it reports, it does not fail)",
    "ticket": "FIX.1940",
@@ -12439,7 +12440,7 @@
   },
   {
    "id": "way.land_hole",
-   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a cave shell room's way down on the shown storey (the shell cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
+   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a drawn room's way down on the shown storey, a cave shell room's or a built hall room's (the room cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
    "stage": "6 game",
    "owner": "src/runtime/world/world_terrain.gd:set_cuts",
    "record": "",
@@ -12467,7 +12468,7 @@
     "tests/land_holes_smoke.gd",
     "tests/door_ways_down_smoke.gd"
    ],
-   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way) and tests/land_holes_smoke.gd (the frame-land cut at a cave shell room's way down: gathered by InstanceSurround.gather_some, handed on by land_of and made by SurroundMesh.make_all: cut at a drawn room, none at an undrawn room, a secret way not found, or a room in a water body, whose sheet stays)",
+   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way) and tests/land_holes_smoke.gd (the frame-land cut at a cave shell room's and a built hall room's way down: gathered by InstanceSurround.gather_some, handed on by land_of and made by SurroundMesh.make_all: cut at a drawn room, none at an undrawn room, a secret way not found, or a room in a water body, whose sheet stays)",
    "ticket": "FIX.879 (ADR 0247)",
    "state": "settled"
   },
@@ -12750,7 +12751,7 @@
   },
   {
    "id": "frame.way_out",
-   "sees": "where a frame's way out opens: every level way (an exit, not closed, not up or down) of a frame's room across its side into a room the frame does not hold, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only); where the room beyond has a road coming in from that way, a frame's land carries it from the room's side to the land's edge in the road's width, as paved road only (dirt and trail roads are not drawn yet; MAPEDIT.1507, InstanceSurround.way_roads())",
+   "sees": "where a frame's way out opens: every level way (an exit, not closed, not up or down) of a frame's room across its side into a room the frame does not hold, or out of the rock onto open land the frame holds elsewhere (112397 east, 100838 east; FIX.1909), one-way exits too, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only); where the room beyond has a road coming in from that way, a frame's land carries it from the room's side to the land's edge in the road's width, as paved road only (dirt and trail roads are not drawn yet; MAPEDIT.1507, InstanceSurround.way_roads())",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:frame_ways_out",
    "record": "data/world/frame_land.bin#ways_out",
@@ -12781,7 +12782,7 @@
     "tests/instance_surround_smoke.gd"
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell), test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown (the discovery patch reaches the mouth and meets the rock around it); bake/tools/cave_shell_census.py way_out_rock",
-   "ticket": "MAPEDIT.1417; FIX.1041",
+   "ticket": "MAPEDIT.1417; FIX.1041; FIX.1909",
    "state": "settled"
   },
   {
@@ -16059,19 +16060,21 @@
   },
   {
    "id": "char.per_character_state",
-   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply and the level floor",
+   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply, the level floor, character sheet and mode words",
    "stage": "game runtime",
    "owner": "src/runtime/session/char_vitals.gd:drop_character",
    "record": "not kept: CharVitals' status, level_reply, level_starts and the floor fields",
    "readers": [
     "src/runtime/session/char_vitals.gd",
+    "src/runtime/session/session_readers.gd",
     "src/runtime/app/profiles_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/connected_profile_smoke.gd",
-    "tests/xp_floor_smoke.gd"
+    "tests/xp_floor_smoke.gd",
+    "tests/status_line_smoke.gd"
    ],
    "drawn_check": "tests/connected_profile_smoke.gd (after a character with a sex, the next character named plays its own profile with its own portrait, not the one before's)",
    "ticket": "FIX.1015",
@@ -17055,19 +17058,21 @@
   },
   {
    "id": "char.moment",
-   "sees": "the character's own moments in the change notices at the lower right, each with its time: a death (MMapper's death event naming you), a level gained or lost (the level MUME states, Char.StatusVars or the reply to info MMXP at the experience the character has now) and experience lost (Char.Vitals' xp falling); never from a line's wording; nothing for a snapshot (coming into the game, another character, a forgotten session)",
+   "sees": "the character's own moments in the change notices at the lower right, each with its time: a death (MMapper's death event naming you), a level gained or lost (the level MUME states, Char.StatusVars or the reply to info MMXP at the experience the character has now) and experience lost (Char.Vitals' xp falling), with positive XP changes shown below the progress bars; never from a line's wording; nothing for a snapshot (coming into the game, another character, a forgotten session)",
    "stage": "game runtime",
    "owner": "src/runtime/session/char_moments.gd:on_vitals",
    "record": "",
    "readers": [
     "src/runtime/hud/effect_notices.gd",
+    "src/runtime/hud/status_corner.gd",
     "src/runtime/session/session_readers.gd",
     "src/runtime/app/session_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/char_moments_smoke.gd"
+    "tests/char_moments_smoke.gd",
+    "tests/hud_lower_right_smoke.gd"
    ],
    "drawn_check": "tests/char_moments_smoke.gd (the 2026-12-11 death feed of MMapper packages into the change notices: the experience lost, the death and the level lost as lines, the death and the level lost critical, each line's time in its tooltip; a level gained; snapshots none)",
    "ticket": "FIX.1083",
@@ -21233,21 +21238,26 @@
   },
   {
    "id": "cave.hidden_way_rock",
-   "sees": "whether the rock of a passage opens round a hidden way up or down: only where the way could not stand in the passage's own hollow or its spot is fixed (ADR 0504)",
+   "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504). The ground alone lies level where the way will stand, found or not, as at a hidden door (FIX.725, mesh.level_boxes()): the game reads its floors from the tiles",
    "stage": "cave shell",
-   "owner": "bake/cave_shell/ways.py:stands_open",
-   "record": "the seated way's `fits`, inside the cave shell step",
+   "owner": "bake/cave_shell/field.py:unfound",
+   "record": "a row of the shell's `secrets`, a joint one (`ways`) where the patches of ways overlap, of one room or of two across a side (a way back not found stays shut in it)",
    "readers": [
     "bake/cave_shell/field.py:kept_seats",
-    "bake/cave_shell/field.py:approaches"
+    "bake/cave_shell/field.py:approaches",
+    "bake/cave_shell/secrets.py:patches",
+    "bake/cave_shell/brows.py:pierced",
+    "bake/ways/way_records.py:set_shell",
+    "src/runtime/world/cave_secret_draw.gd:drawn"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_way_widths.py"
+    "tests/test_cave_shell_ways.py",
+    "tests/cave_secret_patches_smoke.gd"
    ],
-   "drawn_check": "tests/test_cave_way_widths.py test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does (the built roof, rim and rock are the same as with no way there, the floor only levelled under the way by at most a quarter of a unit)",
-   "ticket": "FEAT.776",
+   "drawn_check": "tests/test_cave_shell_ways.py Found (the tiles read as with no way there; the patch holds the way's hollow and hole and meets the tiles all round)",
+   "ticket": "FIX.1938",
    "state": "settled"
   },
   {
@@ -21661,6 +21671,26 @@
    ],
    "drawn_check": "tests/crest_ground_smoke.gd",
    "ticket": "FIX.2018",
+   "state": "settled"
+  },
+  {
+   "id": "side.step",
+   "sees": "which room a side is measured to where two rooms lie across it, and so its step, its upright face and whether the floors join: the one the way through it leads to (this room's exit, else a one-way coming in), else the one that stands at the side",
+   "stage": "3 layout",
+   "owner": "bake/layout_py/map_elevation.py:across",
+   "record": "",
+   "readers": [
+    "bake/layout_py/ground_records.py",
+    "bake/layout_py/map_presentation.py",
+    "bake/layout_py/face_depth.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_ground.py"
+   ],
+   "drawn_check": "tests/face_opening_smoke.gd (no upright face of a room beside stands in the doorway of a way that crosses it)",
+   "ticket": "FIX.2005",
    "state": "settled"
   }
  ],

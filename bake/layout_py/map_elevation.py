@@ -39,6 +39,16 @@ def climbs_between(rooms, rid, other):
     return False
 
 
+def led_to(view, layout, rid, side, beyond):
+    """Of the rooms across `side`, the one the way through it leads to: this room's exit, else a one-way coming in. With neither, the
+    one that stands at the side."""
+    standing = land_read.facing_in(layout, rid, beyond)
+    here = [str(room) for room in beyond]
+    led = [room for room in exit_rule.of_room(view.rooms, rid, map_layout.HORIZONTAL[side]) if room in here] \
+        or [room for room in here if rid in exit_rule.of_room(view.rooms, room, map_layout.HORIZONTAL[(side + 2) % 4])]
+    return standing if not led or standing in led else led[0]
+
+
 def across(view, layout, rid, side):
     """The step from the room to the one across `side`. Where either room is a lifted house, the two raises are measured from different
     grounds, so the step is the difference of the floors."""
@@ -47,7 +57,7 @@ def across(view, layout, rid, side):
     beyond = map_layout.beside(layout, rid, side)
     if not beyond:
         return {}
-    other = land_read.facing_in(layout, rid, beyond)
+    other = led_to(view, layout, rid, side, beyond)
     rise = raise_of(layout, other) - raise_of(layout, rid)
     gap = town_hill.side_gap(layout, rid, other, side)
     if gap is not None:
