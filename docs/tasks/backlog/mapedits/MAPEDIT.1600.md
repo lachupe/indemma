@@ -10,11 +10,12 @@ verification: {"visual": "East from market through the arch and north over bridg
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare all rooms and arch, bridge and gate route before and after"
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
 branch: "mapedit/fornost-minas-29"
 worktree: "mume3d-fornost-minas"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-minas-29", "started": "2026-12-29T09:19:08Z"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "24 rooms in Fornost, five level links via the east arch and a 6 m wide path", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # MAPEDIT.1600 — Fornost — place Minas Brethil beyond the east arch in the town instance
@@ -37,3 +38,16 @@ Use test_specs_apply.py, space_dump, room_fingerprint and layout checks on the r
 ## Evidence and decisions
 
 The 18 December Fornost study layout section 2.8 and streets section N. Lead design uses the existing east and north exits and a turn before the northbound span. Castle and town remain at their drawn locations in one shared frame. See storage/fornost-city29/minas-cells.md and minas.svg.
+
+## Independent review 2026-12-29 · 40272ca1c7c7 · minaslook
+
+- reviewer: minaslook
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 40272ca1c7c7
+- verdict: land
+- check: test_specs_apply.py
+- measured: 24 rooms in Fornost, five level links via the east arch and a 6 m wide path
+- remaining: Check approach and reverse after package bake
+- source: storage/fornost-city29/minas-review.md
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
