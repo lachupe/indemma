@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "88f0850d72911bcd71820bcb38d3895d"
 requested_at: "2026-12-29T19:40:14Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "From 120219 the shut gate stands in its arch with the 
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate of the joined client branch"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/bree-gate-client-1768-1229"
+worktree: "mume3d-hs-walls"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/bree-gate-client-1768-1229", "started": "2026-12-29T23:26:18Z"}
 ---
 
 # MAPEDIT.1768 — Where is the gate?
