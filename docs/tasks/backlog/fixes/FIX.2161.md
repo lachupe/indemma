@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, the user: "Concentrate on bugfixes, which require no bake. Until the next bake is planned that is". This one needs a bake: it waits for the next planned one.
+
+## Decisions and evidence
+
+29 Dec, the user: "All the house kits and town tickets assign to house kit track." Handed from Bugfixing to the House kit track. Earlier work: branch fix/2161-kit-room-sides-1228; read the notes above before starting anew.
