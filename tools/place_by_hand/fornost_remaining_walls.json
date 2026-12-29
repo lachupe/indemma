@@ -86,9 +86,12 @@
 			"room": "map:3777",
 			"frame": "space:fornost-erain",
 			"fields": {
-				"wall_kit": "fornost_blind"
+				"wall_kit": "fornost_blind",
+				"doorway_kits": {
+					"north": "old_stone_blind"
+				}
 			},
-			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Hall of Ancient Tales. Keep the carved masonry of the vaulted halls unbroken by random openings. Undo: drop this line (spec fornost-remaining-walls)."
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Hall of Ancient Tales. Keep the carved masonry of the vaulted halls unbroken by random openings. Keep the Númenórean arch requested in MAPEDIT.712 using the modern stone voussoirs of the castle. Undo: drop this line (spec fornost-remaining-walls)."
 		},
 		{
 			"room": "map:3778",
