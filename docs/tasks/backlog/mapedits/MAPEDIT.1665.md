@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5fa95a1f56e5f234a5cd13bcb905b3dd"
 requested_at: "2026-12-28T17:19:26Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The Who and Where window is bigger, shows whois beside the list, and no longer keeps an old whois around"}
+topic_plan: "self"
+fast_check: "info_window_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1665 — After reopening whois of the previous person is still stored in the lower part of the window. The ac
