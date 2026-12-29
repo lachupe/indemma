@@ -12,17 +12,18 @@ verification: {}
 # FIX.2348 — The Log and the Transcript can be told, each for itself, to size themselves again
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-29: "How do i tell it (log or transcript separately, to auto-resize? Original idea was to let room info and
+log/transcript to grow vs each ither. Transcript however needs more space".
+Outcome: one tick box each for the Log and the Transcript; dragging switches it off for that view, a double click on the edge switches it on.
+Follows MAPEDIT.1652, 1756 and 1759.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- "Auto-resize Log" and "Auto-resize Transcript" stand in the Log & Transcript settings and work apart from each other.
+- Dragging an edge switches only that view's box off; a double click on the edge switches it on.
+- The room info takes the height of its text; the view on auto takes the rest; the Transcript keeps at least half the screen's height.
+- The width on auto does not change when the fight line appears.
+- An existing Log keeps its size after the update.
 
 ## Validation
 
