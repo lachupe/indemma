@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1713"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "3e6bce04ee21df12a455a5f0b772ba94"
 requested_at: "2026-12-29T00:52:19Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "FIX.2247"
 ---
 
 # MAPEDIT.1713 — the walls disappear completelly in this case though. I mean the wall is there, but it disappears bec
@@ -127,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1713.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2247
+
+One cause: what stands between camera and player; the room is named in a note there
