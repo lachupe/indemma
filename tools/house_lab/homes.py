@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
@@ -20,6 +20,7 @@ COMPASS = ("south", "east", "north", "west")
 LOCAL_SIDES = ("front", "right", "back", "left")
 FOOT = 0.44
 FOOT_DEEP = 1.4
+BARN_FRAME = 3.7
 SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05, "mud": 0.05, "patch": 0.06, "stone": 0.06}
 RUN = 2.0
 INNER = 1.0
@@ -91,6 +92,12 @@ class Look:
         fields["window_groups"] = tuple(WindowGroup(*group) for group in fields.get("window_groups", ()))
         fields["doorways"] = tuple((word, at) for word, at in fields.get("doorways", ()))
         return cls(**fields)
+
+
+def fitted(look: Look, opening: list[float]) -> Look:
+    if look.door.startswith("barn"):
+        return replace(look, door="barn" if table()["doors"]["barn"][0] <= opening[0] else "barn_slim")
+    return look
 
 
 def spec_of(kind: str, text: str) -> dict:
@@ -448,7 +455,9 @@ class Build:
     def opening(self, key: str, side: str, at: float) -> None:
         look = self.look
         wide, high = table()["doors"][look.door]
-        self.lay(f"{key}/frame", "home_door_frame" if look.door == "home" else "barn_door_frame", self.on(side, at, high / 2, SKIN[look.wall]), SIDES[side], (0.0, 0.0, 0.0), "home_timber", look.trim)
+        frame = BARN_FRAME * wide / table()["doors"]["barn"][0] if look.door == "barn_slim" else 0.0
+        part = "home_door_frame" if look.door == "home" else "barn_door_frame"
+        self.lay(f"{key}/frame", part, self.on(side, at, high / 2, SKIN[look.wall]), SIDES[side], (frame, 0.0, 0.0), "home_timber", look.trim)
         half = wide / 2 + 0.12
         self.wall(side, -self.wide[side] / 2, at - half)
         self.wall(side, at + half, self.wide[side] / 2)

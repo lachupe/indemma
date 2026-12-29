@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from bake.ways import way_records
 from tools import house_drawers
-from tools.house_lab import home_site, homes, outer_homes
+from tools.house_lab import hobbit_plans, home_site, homes, outer_homes, refit_ways
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -282,6 +282,20 @@ class OuterCrownsTest(unittest.TestCase):
                 for face in row["faces"].values():
                     window = face["window"]
                     self.assertEqual(held["way_opening"], [window["width"], window["height"]])
+
+    def test_every_stored_outer_plan_has_the_opening_and_the_leaf_of_its_baked_way(self):
+        path = way_records.path_in(outer.EDGES_PATH.parent)
+        if not os.path.exists(path):
+            self.skipTest("no baked ways")
+        rows = way_records.read_sides(path)
+        for table in (outer.OUT_PATH, outer_homes.OUT_PATH, hobbit_plans.OUTER):
+            for space, held in json.loads(table.read_text(encoding="utf-8"))["spaces"].items():
+                if held.get("way"):
+                    with self.subTest(space=space):
+                        leaf, = [part for part in held["placements"] if part["part"] == "door_leaf"]
+                        facts = refit_ways.way_facts(space, held, rows)
+                        self.assertEqual(held.get("way_opening", leaf["size"][:2]), facts["way_opening"])
+                        self.assertEqual(held["leaf_kind"], facts["leaf_kind"])
 
     @unittest.skip("parked for FIX.2105 by the user, 2026-12-27: rocks stand at the old mountain hut until the next bake")
     def test_the_outer_homes_fit_their_ways_door_sides_and_sites(self):

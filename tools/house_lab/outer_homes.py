@@ -155,7 +155,7 @@ def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str
     for end in row["faces"].values():
         if [end["window"]["width"], end["window"]["height"]] != size:
             raise ValueError(f"{seed}: {key} has incompatible door openings")
-    laid = homes.laid(look, seed, face["dir"])
+    laid = homes.laid(homes.fitted(look, size), seed, face["dir"])
     return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
