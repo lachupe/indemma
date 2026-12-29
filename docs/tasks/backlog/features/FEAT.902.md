@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Under Tharbad's north gate the lid is off, the walls stay, the figure is seen; outside the gate stands whole"}
+topic_plan: "self"
+fast_check: "tests/gate_tower_smoke.gd"
+deep_check: "gate-run.sh views on the rented machine"
 ---
 
 # FEAT.902 — Gates you walk through open like houses: a ceiling and a lid that comes off while you stand inside
