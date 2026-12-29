@@ -2,7 +2,8 @@ class_name LidPlacement
 extends RefCounted
 static func of_house(catalogue: MapCatalogue, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
 	var anchor := TypedRead.text(cluster, "anchor")
-	if BuildingIndex.resolved(catalogue, "crowns").has(anchor):
+	var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor)
+	if BuildingIndex.resolved(catalogue, "crowns").has(anchor) or not TypedRead.arr(tower, "placements").is_empty():
 		return planned_transform(catalogue.layout, cluster, active, from)
 	return lid_transform(catalogue.layout, cluster, active, from)
 

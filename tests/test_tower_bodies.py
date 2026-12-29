@@ -213,6 +213,108 @@ class TowerRule(unittest.TestCase):
         self.assertEqual(towers.stuff_of([room(2, "A Tower", 1, walls="timber")])[0], "timber")
         self.assertEqual(towers.stuff_of([room(2, "A Tower", 1, text="Walls of black stone.")])[1], towers.HUES["black"])
 
+    def spans(self, entry, storey):
+        walls = [row for row in entry["placements"] if row["part"] == "tower_wall" and row["origin"][1] - row["size"][1] / 2 < storey * LEVEL + 1 < row["origin"][1] + row["size"][1] / 2]
+        return round(max(r["origin"][0] + r["size"][0] / 2 for r in walls) - min(r["origin"][0] - r["size"][0] / 2 for r in walls), 1)
+
+    def test_each_storey_is_as_wide_as_its_own_room(self):
+        wide = (-0.5, -0.5, 1.5, 0.5)
+        for lower, upper in ((wide, towers.UNIT), (towers.UNIT, wide)):
+            made = towers.plans(laid(room(1, "A Watchtower", 0, roofed=True, rect=lower), room(2, "A Tower Room", 1, roofed=True, rect=upper)))[0]
+            low, high = ((r[2] - r[0]) * towers.CELL_UNITS + 0.4 for r in (lower, upper))
+            self.assertEqual((self.spans(made["1"], 0), self.spans(made["1"], 1)), (round(low, 1), round(high, 1)))
+
+    def test_no_wall_comes_down_across_another_floor(self):
+        at = laid(room(1, "Castle Yard", 0), room(3, "A Storeroom", 0, x=1, roofed=True, key="3"),
+                  room(2, "In the Tower", 1, roofed=True, rect=(-0.5, -0.5, 1.0, 0.5)))
+        made = towers.plans(at)[0]
+        self.assertTrue(made["2"]["placements"])
+        self.assertEqual(through_floors(made, at), [])
+
+    def test_a_way_to_a_narrower_neighbour_is_opened_where_the_floors_touch(self):
+        below = room(1, "A Stairwell", 0, x=1, y=-1, roofed=True, key="1")
+        upper = room(2, "A Tower Room", 1, roofed=True, ways=frozenset({"south"}), rect=(-0.5, -0.5, 1.5, 0.5))
+        doors = towers.doors_of(upper, beyond={"south": below})
+        self.assertEqual(doors, ((0, -0.5, 0.5), (0, -0.5, 1.0)))
+        at = laid(below, towers.replace(upper, doors=doors))
+        self.assertEqual(shut_exits(towers.plans(at)[0], at), [])
+
+    def test_a_named_room_of_another_house_is_no_tower_storey(self):
+        top = room(2, "In the Tower", 1, roofed=True)
+        self.assertFalse(towers.joined(room(1, "Bakery", 0, roofed=True), top))
+        self.assertTrue(towers.joined(room(1, "Guard Room", 0, roofed=True), top))
+        self.assertTrue(towers.joined(room(1, "Bakery", 0, roofed=True, flights=frozenset({"up"})), top))
+
+    def test_a_room_sharing_the_cell_lends_no_way_to_another_house(self):
+        tower = room(1, "A Tower Room", 1, roofed=True)
+        other = room(2, "A Kitchen", 1, roofed=True, ways=frozenset({"north"}))
+        self.assertEqual(towers.merged([other, tower]).ways, frozenset())
+        self.assertEqual(towers.merged([towers.replace(other, key="1"), towers.replace(tower, key="1")]).ways, frozenset({"north"}))
+
+    def test_a_wall_the_words_call_missing_stays_broken(self):
+        made = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, text="The north wall is missing.")))[0]["2"]
+        north = [row for row in made["placements"] if row["origin"][2] < -towers.HALF / 2 and row["size"][2] < 1.5
+                 and row["origin"][1] > 0.0]
+        self.assertEqual({row["part"] for row in north} & {"tower_wall", "tower_slit", "tower_merlon"}, set())
+        self.assertIn("tower_broken", [row["part"] for row in north])
+
+    def test_words_that_deny_windows_cut_no_slits(self):
+        for text in ("There are no windows.", "It has no arrow slits or windows.", "Not a window is in sight."):
+            made = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, text=text)))[0]["2"]
+            self.assertNotIn("tower_slit", parts(made), text)
+
+    def test_a_room_under_a_drawn_roof_plan_gets_no_body_of_its_own(self):
+        made = towers.plans(laid(room(1, "A Watchtower", 0, roofed=True), room(2, "A Tower Room", 1, roofed=True, crowned=True)))[0]
+        self.assertEqual(sorted(made), ["1"])
+
+
+UNIT_CELL = towers.CELL_UNITS
+STANDING = ("tower_wall", "tower_broken", "tower_curtain", "tower_parapet", "tower_corbel")
+
+
+def boxes(table, at, part_names):
+    by_id = {r.id: r for r in at.values()}
+    for anchor, entry in table.items():
+        host = by_id[anchor]
+        ax, ay = towers.middle_of(host)
+        for row in entry.get("placements", []) + entry.get("annex", []):
+            if row["part"] not in part_names:
+                continue
+            x, y, z = row["origin"]
+            yield (anchor, row["part"], host.frame,
+                   (ax + x / UNIT_CELL, ay - z / UNIT_CELL), (row["size"][0] / UNIT_CELL, row["size"][2] / UNIT_CELL),
+                   (host.cell[2] + (y - row["size"][1] / 2) / LEVEL, host.cell[2] + (y + row["size"][1] / 2) / LEVEL),
+                   0 if abs(row["size"][2] - towers.THICK) < 0.002 else 1)
+
+
+def through_floors(table, at):
+    floors = towers.floors_of(at)
+    found = []
+    for anchor, part, frame, centre, size, (low, high), along in boxes(table, at, STANDING):
+        across = 1 - along
+        for level in range(int(low // 1), int(high // 1) + 1):
+            if not low < level + 1.0 / LEVEL < high:
+                continue
+            for floor in floors.get((frame, level), []):
+                shared = min(centre[along] + size[along] / 2, floor[along + 2]) - max(centre[along] - size[along] / 2, floor[along])
+                if floor[across] + towers.INTO < centre[across] < floor[across + 2] - towers.INTO and shared > 0.3 / UNIT_CELL:
+                    found.append((anchor, part, level))
+    return sorted(set(found))
+
+
+def shut_exits(table, at):
+    walls = [box for box in boxes(table, at, ("tower_wall", "tower_broken", "tower_curtain"))]
+    found = []
+    for spot, held in at.items():
+        for along, line, pos in held.doors or ():
+            level = held.cell[2] + 1.0 / LEVEL
+            for anchor, part, frame, centre, size, (low, high), runs in walls:
+                if (frame == held.frame and runs == along and low < level < high
+                        and abs(centre[1 - along] - line) < size[1 - along] / 2
+                        and min(centre[along] + size[along] / 2, pos + 2.0 / UNIT_CELL) - max(centre[along] - size[along] / 2, pos - 2.0 / UNIT_CELL) > 0.01 / UNIT_CELL):
+                    found.append((anchor, part, held.id, towers.SIDES[along], round(line, 3), round(pos, 3)))
+    return sorted(set(found))
+
 
 class TowerTable(unittest.TestCase):
     def setUp(self):
@@ -244,9 +346,23 @@ class TowerTable(unittest.TestCase):
             for row in entry.get("placements", []) + entry.get("annex", []):
                 self.assertEqual(row["layer"], "roof" if row["part"] in towers.CAPS else "wall", anchor)
 
-    @unittest.skipUnless((towers.ROOT / "data" / "world" / "rooms.json.gz").exists(), "no baked world")
+
+@unittest.skipUnless((towers.ROOT / "data" / "world" / "rooms.json.gz").exists(), "no baked world")
+class TowerTown(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.at = towers.laid_rooms(towers.ROOT / "data" / "world")
+        cls.table = json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["crowns"]
+
     def test_the_table_is_what_the_rule_makes_today(self):
-        self.assertEqual(towers.main(["tower_bodies", "--check"]), 0)
+        made = towers.plans(self.at)[0]
+        self.assertEqual(towers.TABLE_PATH.read_text(encoding="utf-8"), towers.text_of(made, towers.unceiled(made, self.at)))
+
+    def test_no_body_wall_crosses_a_floor(self):
+        self.assertEqual(through_floors(self.table, self.at), [])
+
+    def test_no_way_out_is_behind_a_body_wall(self):
+        self.assertEqual(shut_exits(self.table, self.at), [])
 
 
 if __name__ == "__main__":
