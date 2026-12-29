@@ -7079,6 +7079,9 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_house"
 		},
+		"mume:15917876": {
+			"wall_kit": "tharbad_town"
+		},
 		"mume:15923562": {
 			"local": {"at": [34.0, -40.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbad Khuzdul 24 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [32.0, -41.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -7485,7 +7488,8 @@
 		},
 		"mume:16383457": {
 			"local": {"at": [206.0, -196.5, 0.0], "evidence": "FIX.52 G: the Inner Yard two cells tall in its miniature's own frame, down to the miniature's south edge, so that it meets Master Road (11509), its way in (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:the-inner-yard", "was": [206.0, -196.0, 0.0]},
-			"size": {"cells": [1.0, 2.0], "evidence": "FIX.52 G; the size its position's evidence gives (tools/place_by_hand.py, tharbad)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 2.0], "evidence": "FIX.52 G; the size its position's evidence gives (tools/place_by_hand.py, tharbad)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"north": "tharbad_town", "south": "tharbad_town", "west": "tharbad_town"}
 		},
 		"mume:16383475": {
 			"position": {"at": [197.0, -83.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [197.0, -81.0, 0.0]},
@@ -7988,6 +7992,9 @@
 			"elevation": -9.2,
 			"local": {"at": [100.0, -209.0, 0.0], "evidence": "from ways reading C008 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C008 (mume:9302444 east mume:1782136): The text is plain: the Bend's east wall has openings for the freight bins and east of it you arrive At the Bottom of a Chute, which soars up into blackness and cannot be climbed, so the chute room lies below the Bend, yet both maps draw them level (z -98). Fix: Lower At the Bottom of a Chute (1782136) from Pandora (303,-81,-98) to about -102, two storeys under the Bend in Durin's Way; its east way to Narrow Accessway (5151629) comes down with it or that room is checked. [from (100, -209) at +0.0 to (100, -209) at -9.2, units over the main floor; Pandora's line: pandora:mume2015:4089]", "origin": "reading", "space": "space:moria", "was": [100.0, -209.0, 0.0]},
 			"note": "from ways reading C008 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:1788608": {
+			"wall_kit": "tharbad_town"
 		},
 		"mume:1789883": {
 			"position": {"at": [251.0, -78.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3442 one north (251,-79) to (251,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [251.0, -79.0, 0.0]}
@@ -12891,6 +12898,9 @@
 			"note": "Chezkla's Conservatory 116487: \"a glass room built high and nestled onto several branches\"",
 			"roof_state": "unknown"
 		},
+		"mume:7051622": {
+			"wall_kit": "tharbad_town"
+		},
 		"mume:7056240": {
 			"position": {"at": [200.0, -81.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [177.0, -108.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -13080,6 +13090,9 @@
 		"mume:7262178": {
 			"local": {"at": [379.875, -146.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"Here the small grotto leaves the passage\". today x 379.5 y -146.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [380.0, -146.0, 0.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
+		"mume:726649": {
+			"wall_kit": "tharbad_town"
 		},
 		"mume:7266861": {
 			"local": {"at": [392.0, -26.75, -1.0], "evidence": "8051 Grand Hallway: centre 392,-27 to 392,-26.75. Keep the north edge beside the Hall of Fire, leaving 8 m shared with each adjacent gallery. (MAPEDIT.1571, the user, 2026-12-27: \"Then of course follow the descriptions. Possibly look for ways to properly fit the cleric guild. Current is not really acceptable.\") (tools/place_by_hand.py, rivendell-cleric-guild)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -27.0, -1.0]},
