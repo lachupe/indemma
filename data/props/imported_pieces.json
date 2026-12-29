@@ -1,6 +1,7 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"dwarven_open_coffin": {"stand_in": "block", "path": "res://assets/house_parts/dwarven_tomb/open-coffin.glb", "width": 1.941, "depth": 1.8544, "height": 0.5, "centre": true, "kit": "dwarven-tomb", "item": 1, "what": "empty dwarf-sized wooden coffin with a tapered foot, weathered boards and a detached lid beside it"},
 		"alkarambar_column": {"stand_in": "post", "path": "res://assets/house_parts/alkarambar/column.glb", "width": 1.2, "height": 7.6, "depth": 1.2, "centre": false, "kit": "alkarambar", "item": 1, "what": "Fluted white alabaster shaft with eight spiral ribs cradling the marble capital"},
 		"alkarambar_pedestal": {"stand_in": "block", "path": "res://assets/house_parts/alkarambar/pedestal.glb", "width": 2.2, "height": 1.51, "depth": 2.2, "centre": false, "kit": "alkarambar", "item": 2, "what": "Stepped marble pedestal with the eight-pointed star of the sanctuary"},
 		"alkarambar_inscription": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/inscription.glb", "width": 4.0, "height": 0.85, "depth": 0.158, "centre": false, "kit": "alkarambar", "item": 3, "what": "Carved marble band of angular elven marks around a star", "wall_fade": true},
