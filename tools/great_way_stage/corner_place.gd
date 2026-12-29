@@ -425,11 +425,13 @@ class Work extends RefCounted:
 		var west := num("west")
 		var east := num("east") + TypedRead.num(TypedRead.dict(data, "door"), "deep")
 		var half := num("half") + 0.05
-		var crown := num("crown")
+		var crown := num("lid")
 		var sheet := GreatWay.Sheet.new()
 		sheet.quad(at(west, -half, crown), at(east, -half, crown), at(east, half, crown), at(west, half, crown), Vector3.DOWN, 0.0)
 		for x: float in [west, east]:
 			sheet.quad(at(x, -half, 0), at(x, half, 0), at(x, half, crown), at(x, -half, crown), Vector3.RIGHT, 0.0)
+		for n: float in [-half, half]:
+			sheet.quad(at(west, n, 0), at(east, n, 0), at(east, n, crown), at(west, n, crown), Vector3.BACK, 0.0)
 		_hang(sheet.mesh(night), night, "night").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -490,7 +492,7 @@ static func carved(model: String) -> StandardMaterial3D:
 	grey.generate_mipmaps()
 	var made := StandardMaterial3D.new()
 	made.albedo_texture = ImageTexture.create_from_image(grey)
-	made.albedo_color = Color(1.6, 1.6, 1.6)
+	made.albedo_color = Color(1.3, 1.3, 1.3)
 	made.normal_enabled = source.normal_enabled
 	made.normal_texture = source.normal_texture
 	made.vertex_color_use_as_albedo = true

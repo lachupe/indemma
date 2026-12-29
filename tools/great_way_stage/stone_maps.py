@@ -108,18 +108,18 @@ def veins(x, y, cells, seed, wide, gate):
 
 
 def granite(x, y):
-    pick, edge = grains(x, y, 1100, 11)
-    colour = mixed(flat(x, (134, 137, 141)), (164, 163, 160), step(0.35, 0.75, pick))
-    colour = mixed(colour, (186, 185, 181), step(0.86, 0.9, pick))
-    dark, _ = grains(x, y, 760, 21)
+    pick, edge = grains(x, y, 1900, 11)
+    colour = mixed(flat(x, (78, 82, 88)), (99, 101, 104), step(0.3, 0.75, pick))
+    colour = mixed(colour, (122, 123, 124), step(0.88, 0.93, pick))
+    dark, _ = grains(x, y, 1500, 21)
     patches = clouds(x, y, 40, 3, 31)
-    colour = mixed(colour, (46, 48, 52), step(0.93, 0.95, dark + (patches - 0.5) * 0.12) * 0.9)
-    colour = colour * (0.92 + 0.08 * step(0.0, 0.12, edge))[..., None]
+    colour = mixed(colour, (44, 47, 52), step(0.93, 0.96, dark + (patches - 0.5) * 0.12) * 0.6)
+    colour = colour * (0.95 + 0.05 * step(0.0, 0.12, edge))[..., None]
     broad = clouds(*warped(x, y, 51, 1.6), 14, 4, 53)
-    pale = step(0.52, 0.72, streaks(x, y, 61))
-    colour = colour * (0.72 + 0.56 * broad)[..., None]
-    colour = mixed(colour, (182, 182, 180), pale * 0.34)
-    return mixed(colour, (196, 196, 194), veins(x, y, 7, 71, 0.006, 0.5) * 0.45)
+    colour = colour * (0.7 + 0.6 * broad)[..., None]
+    colour = mixed(colour, (134, 136, 139), step(0.52, 0.74, streaks(x, y, 61)) * 0.36)
+    colour = mixed(colour, (168, 170, 172), veins(x, y, 7, 71, 0.007, 0.42) * 0.5)
+    return mixed(colour, (150, 152, 155), veins(x, y, 16, 81, 0.007, 0.45) * 0.35)
 
 
 def gabbro(x, y):
