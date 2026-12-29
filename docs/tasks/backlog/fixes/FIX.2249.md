@@ -53,3 +53,7 @@ fix/room-size-words-1229 @ f2ec12ba76: 35 rooms grow to what their words say, 32
 ## 29 December: built, in review
 
 fix/room-size-words-1229 @ 45dff50cbd: 67 rooms take the size their words say; six up/down rooms moved by a hand spec (stairs_fix.2249.json, being applied). 66 of 69 joins stay: Catacombs and Dunland's chasm are meant by their words, others are the user's own hand rows or city sessions'. Table: storage/topics/old-kits-1229/SIZES.md. Needs a bake.
+
+## Note 2026-12-29, applied
+
+fix/room-size-words-1229 @ 93ec9d30e4: the 12 hand placements applied on the engine (dry run 0, apply 0); full Python run: the same 33 red files as main 00cbffb4b0, plus test_status_disk (unrelated). Merged into integration/house-kit-bake-1229a. Not baked, not seen drawn. Pictures after the bake: 4815, 80015, 119962, 97411, 101422.
