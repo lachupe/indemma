@@ -67,3 +67,7 @@ In work on branch fix/no-old-kits-1229 (worktree mume3d-hk-nokits-1229): census 
 ## Living wood design approval, 29 December 2026
 
 User on the living-wood wall preview in House kit Rivendell — “Ow, nice. well, go with this concept”. Keep the sculpted bark, interwoven boughs and leaf details of 3cb32ec695 for the Wooden Foyer, Treehouse Hallway and Arcanum’s Branch, assigned by c92d22d25b. This approves the model direction only. Inspect the installed rooms after bake.
+
+## Note 2026-12-29
+
+29 Dec, user requests switching all sides. See [House kit inventory and recount](../../../plan/house-kit-inventory-1229.md), ledger 126f4df74a. On world-f63629d3 the corrected baseline is 6,705 exposed legacy sides touching 3,056 rooms, plus 214 low walls. The track retains low walls and eaves as a separate follow-up. Recount after the new side and cave-shell outputs are installed. Arch storage/topics/rv-outdoor-28/inventory/recount.py reproduced all 6,919 frame and edge pairs. Do not use the historical 6,834 figure as the denominator.
