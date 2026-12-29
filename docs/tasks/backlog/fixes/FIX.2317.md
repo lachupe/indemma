@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Fountain Square 8006 shows water and a soft glow from a central clear crystal."}
+topic_plan: "self"
+fast_check: "tests/test_fountain_water.py"
+deep_check: "Check the fountain in the square and from the courtyard."
 ---
 
 # FIX.2317 — Restore the water and soft crystal glow to Ulmo's fountain in Rivendell
