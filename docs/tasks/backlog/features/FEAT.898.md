@@ -12,17 +12,13 @@ verification: {}
 # FEAT.898 — Moria Cavern Crossroads 34322 | playable gathering floor, Long Stair sightlines and five High views
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user on 29 December 2026 asked for a gathering floor beside the Long Stair. See User direction below. Implement and measure a full-scale playable layout trial. Preserve room 34322 and its exits, the High preset and the existing map. The trial owns no new game facts. Follow ADRs 0567, 0583 and 0589.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both road rims see the common gathering stop with real piers in place. The former pier line obstructs both. Check approaches and safe floor at all crowd sizes.
+- Use the normal High camera at both ends of Durin’s Way, from the Long Stair, from the upper stair, and on the gathering floor.
+- Show those five views with 12, 24 and 36 player figures including resting figures. Keep the same five viewpoints and verify counts, footing and space to pass.
 
 ## Validation
 
