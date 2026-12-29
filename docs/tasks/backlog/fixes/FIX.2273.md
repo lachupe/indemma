@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The acceptance bullets hold in the named test and count"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2273 — A hilly room with a house door loses its hill and is drawn flat
