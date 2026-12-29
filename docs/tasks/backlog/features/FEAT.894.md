@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Validate GLB topology, dimensions, materials and triangle counts"
 deep_check: "Compare the four avenue placements and the shop against the original and the kit"
 implementers: ["01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "Models"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "models/894-felak-tree-1229"
 worktree: "mume3d-felak894"
-stage_note: "Private model study in storage/stone-tree-felak, no main branch changes."
+stage_note: "Approved four Felak Khazad stone trees and one at Nordri\u2019s Treasure Chest. Bake required. Verified both rooms\u2019 inputs, scene references and all three levels."
 assignment: {"session": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "name": "Models", "machine": "archalpha", "worktree": "mume3d-felak894", "branch": "models/894-felak-tree-1229", "started": "2026-12-29T09:43:02Z"}
 ---
 
