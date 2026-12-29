@@ -7,22 +7,22 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2349 — Rock ceilings are told up to a third of a metre away from where they are drawn
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while curing FIX.2338, measured 2026-12-29 (storage/topics/bugfixing-1224b/2338-findings.md); not reported by a player.
+Outcome: what hangs from or stands up to a rock ceiling meets the rock that is drawn.
+Depends on: FIX.2338
+Constraints: room_ceiling.gd: height_over() answers the exact rock_height() curve; build_rock() draws flat triangles between samples of it on a 10x10 grid (16 with crags). The bound of 0.25 m in ceilings_smoke is not raised.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Told against drawn, worst point: 37756 0.326, 37323 0.253, 42147 0.192 before; at most 0.25 after.
+- ROCK is back in heights_under_the_drawn of ceilings_smoke at 0.25.
+- A room on sloping ground is measured too: the test map has no ground records, so the lift (straight 4 m pieces drawn, exact curve told) was never measured.
 
 ## Validation
 
