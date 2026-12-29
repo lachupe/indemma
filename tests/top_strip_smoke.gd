@@ -212,13 +212,13 @@ func real_strip() -> void:
 		"offline: dashes in the same width: %s" % ping.rows)
 
 	stats.show_frames(steady, {})
-	check(stats.tooltip_text.contains("99th percentile 50.0 ms") and stats.tooltip_text.contains("median 10.0 ms"),
+	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.split("\n").size() == 2,
 		"hovering explains the frame times: %s" % stats.tooltip_text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(stats.card.visible and stats.card_words.text == stats.tooltip_text, "a click opens the same words as a panel")
 	stats.show_frames(quick, {})
-	check(stats.card.visible and stats.card_words.text.contains("slowest 0.0 ms"), "the open panel keeps updating: %s" % stats.card_words.text)
+	check(stats.card.visible and stats.card_words.text.contains("max 0.0"), "the open panel keeps updating: %s" % stats.card_words.text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(not stats.card.visible, "a second click closes it")
@@ -229,7 +229,7 @@ func real_strip() -> void:
 			"Close dialog closes the card beside %s" % card.anchor.name)
 	press_at(ping.get_global_rect().get_center())
 	await settle(2)
-	check(ping.card.visible and ping.card_words.text.contains("Packet loss"), "a click on the ping field explains ping and loss")
+	check(ping.card.visible and ping.card_words.text == ping.tooltip_text, "a click on the ping field opens the same figures")
 	press_at(Vector2(screen) * 0.5)
 	await settle(2)
 	check(not ping.card.visible, "a click elsewhere closes it")
