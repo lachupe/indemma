@@ -2137,7 +2137,9 @@ the room is. It is state, so the latest one is replayed to a frontend that subsc
 
 A listing may come cut short (FIX.1333): `MMapper.Room.Container`, `MMapper.Char.Equipment`, `.Inventory`, `.Container`,
 `.Stat`, `.Score` and `.Languages` then carry `"complete": false`. The key is there only then, never as `true`. It says that
-the reply ended at MUME's pager, or that a page was shown twice, so that rows may be missing or counted twice. A frontend
+the reply ended at MUME's pager, or that a page was shown twice, so that rows may be missing or counted twice.
+`.Stat` also carries it when its effects list was cut short by a game line, on the same grounds as the `info` sheet's
+missing `effects` (see `MMapper.Char.Score`, FIX.2120). A frontend
 may add and update from such a listing. It must not conclude from it that something is gone or that the list is now known.
 Indemma keeps the whole list it has; without one it goes on asking (equipment, inventory) or shows what came (containers).
 
@@ -2574,8 +2576,13 @@ The figures:
 | `You will climb if necessary.`, `You will try to climb even under unsafe conditions.`, `You will climb only when it is reasonably safe to do so.` | `climb`, the sentence |
 | `You are subjected to the following temporary effects:` and `- name` lines | `effects`, `wounds` |
 
-`effects` and `wounds` are sent only when the sheet was complete (its list read, or the prompt
-reached after the sheet's figures): then an empty array means none. The coins line alone (`You
+`effects` and `wounds` are sent only when the whole list was read (the list itself, or the prompt
+reached after the sheet's figures): then an empty array means none. A sheet whose effects list was
+cut short lacks both keys and may still lack `"complete": false`, which speaks of MUME's pager only:
+a game line came inside the list and a further row followed it, or the line changes an effect
+(fleeing, a bleed or wound line, an effect starting or ending), or more than 40 such lines or 200
+lines of reply came (FIX.2120). A frontend reads an `info` Score without `effects` as saying nothing
+about effects or wounds. The coins line alone (`You
 have 1,000 gold coins.`) does not open a sheet, since it may answer something else. A swim or climb
 sentence that opens a sheet is the reply to `swim` or `climb` (`climb` answers `You will try to climb
 even under unsafe conditions.`): it is published, but its line is not tagged `info`, so the Log ranks it
