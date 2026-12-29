@@ -117,7 +117,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 5104 the way 5103 north shows an opening at the play camera's distance.
 
 ## Processing and acceptance
 
@@ -130,7 +130,3 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1601.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
-
-## Acceptance
-
-- From 5104 the way 5103 north shows an opening at the play camera's distance.

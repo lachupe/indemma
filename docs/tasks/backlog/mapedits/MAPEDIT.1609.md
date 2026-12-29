@@ -115,7 +115,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The exit south of 5630 lines up with the stair of the next room.
 
 ## Processing and acceptance
 
@@ -128,7 +128,3 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1609.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
-
-## Acceptance
-
-- The exit south of 5630 lines up with the stair of the next room.

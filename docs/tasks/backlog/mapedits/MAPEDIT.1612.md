@@ -116,7 +116,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- 117627 shows a dock over a pond with visible water and a fishing rod.
 
 ## Processing and acceptance
 
@@ -129,7 +129,3 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1612.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
-
-## Acceptance
-
-- 117627 shows a dock over a pond with visible water and a fishing rod.
