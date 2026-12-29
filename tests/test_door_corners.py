@@ -19,6 +19,9 @@ LEAST = 0.06
 PLAIN = "../house_parts/mannish/door-leaf"
 BARS_STEP = 0.25
 BARS_SHORT = 0.15
+BESIDE = 0.15
+OVERLAPPED = 2.15
+TALL_CHECKED = 4.0
 
 
 def mesh(name):
@@ -94,6 +97,15 @@ class DoorCorners(unittest.TestCase):
         bars = hung(mesh(way_opening.model_name(leaf)), opening, True)
         self.assertLessEqual(short_of_head(mesh(gate), bars, opening), BARS_SHORT)
         self.assertLessEqual(float(mesh(way_opening.model_name(leaf))[..., 1].min()), CELL)
+
+    def test_no_sky_shows_through_a_gate_beside_its_opening(self):
+        for name, gate, _leaf in gates():
+            with self.subTest(name):
+                half = self.openings(gate)["width"] / 2
+                xs = np.arange(half + BESIDE, OVERLAPPED, CELL / 2)
+                xs = np.concatenate([-xs, xs])
+                ys = np.arange(CELL * 10, TALL_CHECKED, CELL * 2)
+                self.assertEqual(int((~doorway_openings.covered(mesh(gate), xs, ys)).sum()), 0)
 
     def test_an_arched_leaf_in_a_square_opening_is_caught(self):
         gate = wall_kits.path_of("lorien_guard", "gate")[len("res://assets/"):-4]

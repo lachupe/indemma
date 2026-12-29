@@ -286,6 +286,8 @@ def timber_gate(name):
                 made.box((min(way * (half + 0.02), way * (half + 0.39)), y, min(z - 0.015, z + 0.015)), (max(way * (half + 0.02), way * (half + 0.39)), y + 0.12, max(z - 0.015, z + 0.015)), iron, R.OUTER, y, 0.008)
                 for x in (half + 0.09, half + 0.31):
                     stud(made, way * x, y + 0.06, z + math.copysign(0.014, z), math.copysign(1, z), 0.03)
+        made.box((min(way * (half + 0.1), way * 2.19), 0.0, -0.03), (max(way * (half + 0.1), way * 2.19), 3.9, 0.03), R.oak(rng), R.BASE, 4.0, 0.0)
+    made.box((-2.19, 3.85, -0.03), (2.19, 4.1, 0.03), R.oak(rng), R.BASE, 4.5, 0.0)
     post_parts.sweep(made, [(-2.2, top + 0.2, 0.0), (0.0, top + 0.212, 0.0), (2.2, top + 0.2, 0.0)], UP, 0.2, 0.68, old_oak(rng), 5.2, 0.06)
     for k in range(12):
         a, b = -2.2 + 4.4 * k / 12, -2.2 + 4.4 * (k + 1) / 12

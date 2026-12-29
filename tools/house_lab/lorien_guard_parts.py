@@ -94,6 +94,8 @@ def gate(name: str) -> R.Part:
     _planks(made, -CLEAR_HALF, CLEAR_HALF, CLEAR_TOP + 0.22, GATE_HIGH, z0, z1)
     made.box((-CLEAR_HALF - 0.28, CLEAR_TOP, z0 - 0.06), (CLEAR_HALF + 0.28, CLEAR_TOP + 0.24, z1 + 0.06), L.pale(made.rng, 0.84, 0.03), R.BASE, 2.3, 0.02)
     made.box((-CLEAR_HALF - 0.28, CLEAR_TOP + 0.24, z0 - 0.07), (CLEAR_HALF + 0.28, CLEAR_TOP + 0.32, z1 + 0.07), L.silver(made.rng), R.OUTER, 2.7, 0.01)
+    for a, b, low in ((-GATE_HALF_LONG + 0.008, -CLEAR_HALF, 0.0), (CLEAR_HALF, GATE_HALF_LONG - 0.008, 0.0), (-CLEAR_HALF, CLEAR_HALF, CLEAR_TOP + 0.22)):
+        made.box((a, low, -0.02), (b, GATE_HIGH, 0.02), L.pale(made.rng, 0.62, 0.02), R.BASE, 3.1, 0.0)
     return made
 
 

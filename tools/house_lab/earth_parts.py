@@ -141,7 +141,8 @@ def arch(made):
                    np.array((0.0, 0.0, way)), tone, 0.37)
         down = np.array((-mid, -1.0, 0.0))
         for j in range(boards):
-            near, far = -deep + 2 * deep * j / boards, -deep + 2 * deep * (j + 1) / boards - 0.012
+            near, far, next_one = (-deep + 2 * deep * at / boards for at in (j, j + 1 - 0.035, j + 1))
+            H.face(made, [(a, head(a), far), (b, head(b), far), (b, head(b), next_one), (a, head(a), next_one)], down, (0.2, 0.17, 0.14), 0.37)
             H.face(made, [(a, head(a), near), (b, head(b), near), (b, head(b), far), (a, head(a), far)], down,
                    [c * (0.62 + 0.06 * (j % 2)) for c in R.oak(made.rng)], 0.37)
     for way in (1.0, -1.0):
@@ -167,7 +168,8 @@ def gate(name):
         def place(x, y, way=way, depth=depth):
             return (x, y, way * (GATE_DEPTH - depth(x, y)))
 
-        for xs, heights in (([x for x in cols if x <= -inner], ys), ([x for x in cols if x >= inner], ys),
+        behind = inner - 0.06
+        for xs, heights in (([x for x in cols if x <= -inner] + [-behind], ys), ([behind] + [x for x in cols if x >= inner], ys),
                             ([x for x in cols if -inner <= x <= inner], rows_of(outer, TOP, 0.16))):
             H.grid(made, [[place(x, y) for x in xs] for y in heights], (0.0, 0.0, way),
                    lambda j, i, xs=xs, heights=heights, depth=depth: soil_tone(xs[i], heights[j], depth(xs[i], heights[j])), 0.37)
