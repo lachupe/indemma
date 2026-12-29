@@ -34,6 +34,7 @@ const LAP_STEP: float = 0.016
 const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
 const ROOM_WALL: float = 2.0
 const BESIDE := "beside_the_roof"
+const WALLED := "walls_its_room"
 const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
@@ -1157,6 +1158,9 @@ static func bodies_beside(roof: MapRoof, anchor_id: String, over: Array[Dictiona
 		for target: Dictionary in primary:
 			for room: String in TypedRead.arr(TypedRead.dict(target, "crown"), "rooms"):
 				drawn[room] = true
+	var shown: Dictionary[String, bool] = {}
+	for target: Dictionary in primary:
+		not_yet_shown(TypedRead.arr(TypedRead.dict(target, "crown"), "placements"), shown)
 	var towers := BuildingIndex.tower_bodies()
 	var anchor := roof.cells[roof.rooms.find(anchor_id)]
 	for i: int in roof.rooms.size():
@@ -1171,11 +1175,21 @@ static func bodies_beside(roof: MapRoof, anchor_id: String, over: Array[Dictiona
 			var from_origin := layout.centre_of(room) - Vector2(anchor.x, anchor.y) - LidPlacement.drawn_over(layout, roof.rooms, roof.cells, anchor).position
 			shift = Vector3(from_origin.x * Grid.SIZE, shift.y, -from_origin.y * Grid.SIZE)
 		var body := shut_plan(roof.map_catalogue, tower, house_under(roof, anchor_id))
-		found.append({"crown": body, "shift": shift, BESIDE: true, "body_of": room})
+		var own := body.merged({"placements": not_yet_shown(TypedRead.arr(body, "placements"), shown)}, true)
+		found.append({"crown": own, "shift": shift, BESIDE: true, "body_of": room, WALLED: walls_a_room(body)})
 		var annex := TypedRead.arr(tower, "annex")
 		if room != anchor_id and not annex.is_empty():
 			found.append({"crown": {"rooms": [room], "family": "castle", "placements": annex}, "shift": shift, BESIDE: true, "body_of": room})
 	return found
+
+
+static func not_yet_shown(rows: Array, shown: Dictionary[String, bool]) -> Array:
+	var fresh := rows.filter(func(row: Variant) -> bool: return not shown.has(TypedRead.text(TypedRead.dict_of(row), "of")))
+	for row: Variant in fresh:
+		var of := TypedRead.text(TypedRead.dict_of(row), "of")
+		if not of.is_empty():
+			shown[of] = true
+	return fresh
 
 
 static func leaves_cells(roof: MapRoof, targets: Array[Dictionary]) -> bool:
@@ -1398,7 +1412,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		if beside:
 			var room := TypedRead.text(entry, "body_of", roof.anchor_id)
 			roof.bodied.append(room)
-			if walls_a_room(src):
+			if TypedRead.flag(entry, WALLED) or walls_a_room(src):
 				roof.walled_rooms.append(room)
 		else:
 			roof.walls_room = roof.walls_room or walls_a_room(src)
