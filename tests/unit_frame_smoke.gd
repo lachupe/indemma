@@ -215,7 +215,28 @@ func health_scale_check() -> void:
 	check(plate.position.x > 100.0 and plate.end.x >= 196.0 and plate.end.x <= 199.0, "and at the right end for figures set right: %s" % plate)
 	bar.grade("hurt", 5.0)
 	check(not bar.pulsing() and is_zero_approx(bar.pulse), "the pulse stops when health rises")
+	wimpy_mark_check(bar)
 	bar.queue_free()
+
+func wimpy_mark_check(bar: VitalBar) -> void:
+	for palette: StringName in UiTheme.names():
+		var ink: Color = UiTheme.colour(palette, VitalBar.MARK_TOKEN)
+		var apart: float = contrast_of(ink, VitalBar.MARK_CASING)
+		check(apart >= 7.0, "%s: the wimpy line stands out from its dark edge whatever the bar's colour: %.1f" % [palette, apart])
+		for token: StringName in [&"good", &"partial", &"warning", &"danger", &"title"]:
+			var from: float = distance_of(ink, UiTheme.colour(palette, token))
+			check(from >= MIN_APART, "%s: the wimpy line has a colour of its own, not %s: %.1f" % [palette, token, from])
+	bar.set_marker(0.2)
+	var line: Rect2 = bar.mark_rect(0.2)
+	check(line.size.x >= 3.0 and VitalBar.MARK_CASE >= 1.0 and absf(line.get_center().x - bar.x_of(0.2)) <= 1.0,
+		"the wimpy line is at least three pixels wide with a dark edge, at its share: %s" % line)
+	check(bar.mark_head(0.2)[0].y < -3.0, "its head stands over the bar, clear of the figures")
+	check(bar.beside_mark(bar.x_of(0.2)) and not bar.beside_mark(bar.x_of(0.4)), "a divider beside the line gives way to it, the others stay")
+	for share: float in [0.0, 1.0]:
+		var end: Rect2 = bar.mark_rect(share).grow_individual(VitalBar.MARK_CASE, 0.0, VitalBar.MARK_CASE, 0.0)
+		check(end.position.x >= 0.0 and end.end.x <= bar.size.x, "at %s of the bar the line stays whole inside it: %s" % [share, end])
+	bar.set_marker(-1.0)
+	check(not bar.beside_mark(bar.x_of(0.2)), "without a wimpy every divider stands")
 
 static func contrast_of(one: Color, other: Color) -> float:
 	var a: float = one.srgb_to_linear().get_luminance()
