@@ -98,7 +98,8 @@ func run() -> void:
 
 func check_miniature_foot_left_to_land(map: MapCatalogue, layout: MapLayout) -> void:
 	var mini_id := &"space:test-mini-cellar"
-	layout.frames.spaces[mini_id] = {"display": "miniature", "members": ["10", "11"], "front": {"room": "1", "dir": "east", "to": "10"}}
+	layout.frames.spaces[mini_id] = {"display": "miniature", "members": ["10", "11"]}
+	layout.doors.set_front_way(mini_id, {"room": "1", "dir": "east", "to": "10"})
 	map.index_room({"room_id": "10", "server_id": "9010", "name": "Front Room",
 		"map_position_enu": [1, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
 	map.index_room({"room_id": "11", "server_id": "9011", "name": "Cellar",
@@ -109,8 +110,7 @@ func check_miniature_foot_left_to_land(map: MapCatalogue, layout: MapLayout) -> 
 	layout.rects.centres["11"] = Vector2(1.0, 0.0)
 	layout.rects.sizes["10"] = Vector2.ONE
 	layout.rects.sizes["11"] = Vector2.ONE
-	layout.storeys["10"] = 0
-	layout.storeys["11"] = -1
+	check(layout.miniature_space(mini_id), "synthetic miniature is recognized as miniature_space")
 	var held: Dictionary[String, bool] = {"10": true}
 	var hidden_floor := func(_id: String) -> bool: return false
 	var shown_floor := func(_id: String) -> bool: return true
@@ -133,11 +133,15 @@ func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) 
 	var ground_node := Node3D.new()
 	ground_node.name = "Ground"
 	view.add_child(ground_node)
+	var piece_a := Node3D.new()
+	var piece_b := Node3D.new()
+	view.add_child(piece_a)
+	view.add_child(piece_b)
 	for i: int in range(4):
-		view.long_sides.append([])
 		var wall := Node3D.new()
 		view.wall_shells.append(wall)
 		view.add_child(wall)
+	view.long_sides[0] = [[piece_a, piece_b, Vector2(-0.5, 0.5)]]
 	window.views["2"] = view
 	var root_space := LocalSpaceRoot.new()
 	root_space.space = &"space:test-apart-hut"
@@ -150,6 +154,8 @@ func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) 
 	var serial_before: int = window.views_serial
 	window.update_owners("2")
 	check(not ground_node.visible, "turf_walled room hides Ground")
+	check(not piece_a.visible and not piece_b.visible, "turf_walled room hides long_sides pieces")
+	check(not window.guides.shows("2", 0), "turf_walled room hides WindowGuides on long_sides")
 	check(window.views_serial > serial_before, "hiding Ground bumps views_serial")
 	var serial_after_first: int = window.views_serial
 	window.update_owners("2")
