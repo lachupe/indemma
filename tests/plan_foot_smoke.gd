@@ -7,6 +7,12 @@ const FORTRESS: String = "space:the-last-bridge-fortress|5567:east"
 
 var failed: bool = false
 
+class Entering:
+	extends Node3D
+
+	var entry: Dictionary = {"room": "5567", "dir": "east"}
+	var catalogue: Variant = null
+
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
@@ -45,7 +51,51 @@ func run() -> void:
 	var reach: float = (icon.transform * Vector3(0.0, lowest(icon), 0.0)).y
 	check(reach <= land - ModelFooting.FOOT_SINK + 0.02, "the foot reaches the lowest land under it: %.2f, the land %.2f (built %.2f deep)" % [reach, land, plinth_bottom])
 	holder.free()
+	every_plinth()
 	end_test(1 if failed else 0)
+
+func every_plinth() -> void:
+	var air: float = 3.9
+	var seen: int = 0
+	for id: String in HouseKitCrown.portal_ids():
+		var rows := TypedRead.arr(HouseKitCrown.outer_row(id), "placements")
+		if not rows.any(func(row: Dictionary) -> bool: return TypedRead.text(row, "part") == "plinth"):
+			continue
+		seen += 1
+		var way := Entering.new()
+		var icon := PortalIcon.new()
+		way.add_child(icon)
+		check(HouseKitCrown.build_portal(icon, id.get_slice("|", 0)), id + " stands as its plan")
+		var stood := foot_points(icon)
+		var box: AABB = ModelFooting.bounds(icon)
+		ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+		ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+		var feet: Array[Node] = icon.get_children().filter(func(child: Node) -> bool: return Placement.is_foot(child))
+		check(feet.size() == 1, "%s: its plinth is its one foot, no crag under it: %d" % [id, feet.size()])
+		var sunk := foot_points(icon)
+		var moved: int = 0
+		var astray: int = 0
+		for at: int in mini(stood.size(), sunk.size()):
+			var from := stood[at]
+			var to := sunk[at]
+			if from.y >= -0.001:
+				moved += int(not to.is_equal_approx(from))
+			else:
+				astray += int(absf(to.x - from.x) > 0.001 or absf(to.z - from.z) > 0.001 or to.y > from.y + 0.001)
+		check(moved == 0, "%s: what stands above the floor stays where it was built: %d corners moved" % [id, moved])
+		check(astray == 0 and sunk.size() >= stood.size(), "%s: what lies under the floor only goes down: %d astray" % [id, astray])
+		check(lowest(icon) <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "%s: the foot reaches the lowest land: %.2f" % [id, lowest(icon)])
+		way.free()
+	check(seen > 0, "some plan stands on a plinth of its own")
+
+func foot_points(icon: PortalIcon) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for child: Node in icon.get_children():
+		if child is MeshInstance3D and Placement.is_foot(child):
+			var node := child as MeshInstance3D
+			for surface: int in node.mesh.get_surface_count():
+				found.append_array(node.transform * (GpuReadback.arrays(node.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	return found
 
 func lowest(icon: PortalIcon) -> float:
 	var low: float = INF
