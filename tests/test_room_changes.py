@@ -4,9 +4,9 @@ made up (tools/room_fingerprint.gd writes them in a package); plain git in a scr
     python3 -m unittest tests/test_room_changes.py
 """
 import json
+import shutil
 import struct
 import subprocess
-import shutil
 import sys
 import tempfile
 import unittest
