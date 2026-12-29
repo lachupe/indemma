@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Split from MAPEDIT.1686 (its second half); the running ahead is cured there. Waits for the user: Route at most 45, at half the speed? (recommended yes). Numbers: storage/tmp/hardening/review-cam.md finding 3
+
+## Note 2026-12-29
+
+Review of cc957c3540: HOLD, third person was capped at 45 too; corrected in 3b51652d26 (45 is the route's alone). The user reported too far and too fast (MAPEDIT.1686) and has not confirmed 45 and 30 a second: they are Hardening's numbers.
