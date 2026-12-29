@@ -111,7 +111,11 @@ func spiral_checks() -> void:
 		for low: float in [0.0, 0.1, 1.8, 1.9]:
 			check(KitStair.balustrade(up, low, stair, true) == null, "A low lid leaves no room for a rail")
 		var covered := KitStair.balustrade(up, reach, stair, true)
-		check(covered != null and covered.get_aabb().end.y < (reach if up else 0.0) - 0.4, "Covered rails stop below the closed temple hatch")
+		check(KitStair.carved_rail("rivendell_house", "stairs", "wood", stair, up, "", reach, true) == up, "Only the lower flight receives rails under a lid")
+		if up:
+			check(covered != null and covered.get_aabb().end.y < reach - 0.4, "Covered rails stop below the closed temple hatch")
+		else:
+			check(covered == null, "A lined shaft keeps the timber kerb without rails behind the lining")
 		var rail := KitStair.spiral_balustrade(up, reach)
 		var points: PackedVector3Array = GpuReadback.arrays(rail, 0)[Mesh.ARRAY_VERTEX]
 		var clear := true

@@ -297,7 +297,7 @@ static func rail_run(size: Vector2, up: bool, reach: float, under_lid: bool) -> 
 	var run := run_of(size, up)
 	if not under_lid:
 		return run
-	return run * (1.0 - LID_CLEARANCE / reach) if reach > LID_CLEARANCE else 0.0
+	return run * (1.0 - LID_CLEARANCE / reach) if up and reach > LID_CLEARANCE else 0.0
 
 static func balustrade(up: bool, reach: float, size: Vector2, under_lid := false) -> ArrayMesh:
 	if not room_for_sides(size) or rail_run(size, up, reach, under_lid) < 1.0:

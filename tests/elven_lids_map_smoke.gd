@@ -126,6 +126,11 @@ func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 		var frame := view.stair_frames.get(direction) as Node3D
 		var way: Node3D = frame.get_node_or_null("Way") as Node3D if frame != null else null
 		var parts: MeshInstance3D = way.get_node_or_null("StairParts") as MeshInstance3D if way != null else null
+		if room == "8015":
+			check(way != null and way.has_node("Timber") and way.has_node("Well") and parts == null,
+				"The temple keeps its timber kerb and lined opening without a flight rail piercing the shaft")
+			view.free()
+			continue
 		var stone := room == "105225"
 		check(parts != null and ((way.has_node("Stone") or way.has_node("Plain")) if stone else way.has_node("Timber")),
 			"Openwork rails keep the original stair material at " + room)
