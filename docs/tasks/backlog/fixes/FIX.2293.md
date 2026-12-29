@@ -12,17 +12,17 @@ verification: {}
 # FIX.2293 — With hidden auto commands switched off, the level check shows its raw answer (MMXP and numbers), not readable words
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the Cockpit tickets session in a stand-in (client main 7faf72b0cd, library bb92635).
+Outcome: the player never sees the raw marker line of the level check, whichever way the option stands.
+Depends on: none
+Constraints: no bake; new parsing belongs in the shared library
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the option off the check shows as readable words (level, experience to go) or not at all; never as the raw MMXP line.
+- With the option on nothing of it shows.
 
 ## Validation
 
