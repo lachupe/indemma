@@ -34,6 +34,9 @@ class RivendellRiver(unittest.TestCase):
         bank = self.level["6969"] - 0.2 + self.rise * (self.south - self.half)
         self.assertGreaterEqual(bank, self.gem["level"] + rivendell_small.BRIDGE["end"])
 
+    def test_the_water_stands_close_under_the_house(self):
+        self.assertLessEqual(self.gem["level"] - self.level["6969"], 4.0)
+
     def test_the_river_runs_down_and_the_falls_agree(self):
         stretch = ["7135", "6969", "6945", "6944", "6941", "6940", "6304", "6303"]
         levels = [self.level[i] for i in stretch]
