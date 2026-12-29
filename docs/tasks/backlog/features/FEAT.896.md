@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 verification: {"scenario": "A design with proof of which rooms stand as one building and how one fitted roof covers them; no grouping code lands without its proof table"}
 topic_plan: "self"
 fast_check: "python3 -m pytest tests/test_one_building_rule.py"
 deep_check: "bake of one place with shots, by the coordinator"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/house-one-building-1229"
+worktree: "mume3d-hk-building-1229"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-building-1229", "branch": "feat/house-one-building-1229", "started": "2026-12-29T09:52:59Z"}
 ---
 
 # FEAT.896 — A house is one building: rooms of one house share walls and one fitted roof, ruins get a broken body instead of nothing
