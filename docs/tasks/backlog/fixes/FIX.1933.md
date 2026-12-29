@@ -53,3 +53,7 @@ Split from FIX.1894 (two-frame model ways without a listed leaf, data/model_door
 ## Count
 
 26 Dec, from FIX.1894: 52 outer faces of shutting ways whose model has no leaf: towers 15, houses and huts 18, rock mouths 4, hollow trees 3, temple 2, other 5, no model named 5. List with models in storage/topics/bugfixing-1224b/1782-findings.md. Until then these look the same shut and open. tools/model_doors.py measure() is where 'this face has no leaf' would be measured.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 52 outer faces of shutting ways without a leaf.. A fault seen again becomes a new ticket.
