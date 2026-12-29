@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## 29 December: built, in review
 
 feat/tower-bodies-1229 @ a01d1f6e91: 37 of 101 towers get a body from ground to top, 7 have one, 39 have no upper storey in the laid map (5 of them hang: layout, FIX.2249), others with reasons in storage/topics/old-kits-1229/TOWER-BODY.md. No bake. Not seen yet.
+
+## Refactor under the allowances
+
+feat/tower-bodies-1229 @ 059ccc5af4 holds the see-through branch b6c4bc3320 and main 7faf72b0cd. The see-through helpers moved so that no file is over its allowance, and seven open tower tops lose the room ceiling. Not yet run in the engine; a fresh review is under way, then one engine run and one landing gate for both tickets.
