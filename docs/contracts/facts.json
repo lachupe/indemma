@@ -18877,7 +18877,8 @@
     "src/shared/rooms/model_set.gd:entry_in",
     "src/shared/rooms/model_set.gd:drawn_piece",
     "src/shared/rooms/nature_kit.gd:entry_of",
-    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels"
+    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels",
+    "tools/asset_census.py:add_piece_aliases"
    ],
    "mirrors": [],
    "forbid": [
@@ -18920,7 +18921,8 @@
    "guards": [
     "tests/graphics_settings_smoke.gd",
     "tests/reed_beds_smoke.gd",
-    "tests/tree_foliage_smoke.gd"
+    "tests/tree_foliage_smoke.gd",
+    "tests/test_asset_census.py"
    ],
    "drawn_check": "tests/reed_beds_smoke.gd (the selected reed mesh fits its bed height), tests/tree_foliage_smoke.gd (dedicated Light pairs draw both meshes with the near materials)",
    "ticket": "FIX.1117",

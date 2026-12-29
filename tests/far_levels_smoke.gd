@@ -99,7 +99,7 @@ func check_light_kit() -> void:
 		var piece: String = str(given)
 		var own: Dictionary = NatureKit.entry_of(piece, false)
 		var levels: Array[String] = NatureMeshes.lod_paths_of(own)
-		var drawn := ModelSet.drawn_piece(piece)
+		var drawn := NatureMeshes.drawn_piece(piece)
 		if drawn != piece or NatureMeshes.light_levels(own):
 			check_eq(NatureMeshes.model_path(piece), NatureKit.path_of(drawn, true), "%s keeps its dedicated Light levels" % piece)
 			check(is_equal_approx(NatureMeshes.drawn_radius_of(piece), NatureKit.radius_of(drawn, true)), "%s fits the rendered Light mesh" % piece)

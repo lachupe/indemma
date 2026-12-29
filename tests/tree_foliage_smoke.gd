@@ -142,7 +142,7 @@ func check_full(piece: String, source: String, file: String) -> void:
 func check_light(piece: String) -> void:
 	var entry := NatureMeshes.making_entry(piece)
 	check(not entry.has(TREES.PATH), "%s never requests the Full crown on Laptop" % piece)
-	if ModelSet.drawn_piece(piece) != piece:
+	if NatureMeshes.drawn_piece(piece) != piece:
 		check(NatureMeshes.light_levels(entry), "%s uses a dedicated Light crown" % piece)
 		return
 	var levels := NatureMeshes.lod_paths_of(NatureKit.entry_of(piece, false))

@@ -264,26 +264,30 @@ static func light_levels(entry: Dictionary) -> bool:
 static func starts_reduced(entry: Dictionary) -> bool:
 	return not light_levels(entry) and (TypedRead.flag(entry, "reduced") or TypedRead.flag(entry, "light"))
 
+static func drawn_piece(piece: String, light: bool = GraphicsSettings.room_build()["trees"] == "light") -> String:
+	return ModelSet.drawn_piece(piece, light)
+
 static func light_from_own_levels(piece: String) -> bool:
 	var entry := entry_of(piece, false)
 	var levels := lod_paths_of(entry)
-	return not levels.is_empty() and GraphicsWords.light() and not light_levels(entry) and ModelSet.drawn_piece(piece) == piece \
+	return not levels.is_empty() and GraphicsSettings.room_build()["trees"] == "light" \
+		and not light_levels(entry) and drawn_piece(piece, true) == piece \
 		and levels.all(func(path: String) -> bool: return ResourceLoader.exists(path))
 
 static func _grown(piece: String) -> float:
 	return height_of(piece) / height_of(piece, false)
 
 static func drawn_width_of(piece: String) -> float:
-	return width_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else width_of(ModelSet.drawn_piece(piece))
+	return width_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else width_of(drawn_piece(piece))
 
 static func drawn_depth_of(piece: String) -> float:
-	return depth_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else depth_of(ModelSet.drawn_piece(piece))
+	return depth_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else depth_of(drawn_piece(piece))
 
 static func drawn_radius_of(piece: String) -> float:
 	return drawn_width_of(piece) * 0.5
 
 static func model_path(piece: String) -> String:
-	return path_of(piece, false) if light_from_own_levels(piece) else path_of(ModelSet.drawn_piece(piece))
+	return path_of(piece, false) if light_from_own_levels(piece) else path_of(drawn_piece(piece))
 
 static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 	if reduced:
@@ -296,7 +300,7 @@ static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 		own["light"] = true
 		own[GROWN] = _grown(piece)
 		return own
-	var entry := entry_of(ModelSet.drawn_piece(piece))
+	var entry := entry_of(drawn_piece(piece))
 	if str(entry.get("path", "")).get_file() == "Light_Boulder.glb":
 		entry = entry.duplicate()
 		entry["source_form"] = path_of(piece, false).get_file()

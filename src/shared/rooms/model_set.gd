@@ -11,7 +11,7 @@ static func entry_in(piece: String, kit_light: bool) -> Dictionary:
 			name = light_of[name]
 	return {} if name == piece else ImportedPieces.row(name)
 
-static func drawn_piece(piece: String, light: bool = GraphicsWords.light()) -> String:
+static func drawn_piece(piece: String, light: bool) -> String:
 	if not light:
 		return piece
 	var models := PropNames.model_set()
