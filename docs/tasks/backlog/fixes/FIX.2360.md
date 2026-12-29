@@ -12,17 +12,21 @@ verification: {}
 # FIX.2360 — Cerin Amroth: mallorns stand again, trunks through openings in the flet deck
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, on the session's proposal to stand the mallorns again with openings in the platform:
+"Ok, bring them back and lets see how it looks like."
+Outcome: the mallorns a943d715f8 dropped under elven flets stand again; the flet deck is cut round each trunk. The
+commit's other parts (shrine, golden crowns, low side trees) stay.
+Depends on: none
+Constraints: walking space and ladder on the flet stay unblocked. Not to be landed before the user has seen pictures.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (`tools/facts.py who dressing_keep_outs.gd` names no fact).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A mallorn under a flet stands unless its trunk would cross the flet's exit lanes, its middle or its ladder opening.
+- The flet deck has an opening round each mallorn trunk that passes it.
+- Other tall trees under flets stay dropped.
+- The user gets pictures of rooms 21851, 21890 and 21807.
 
 ## Validation
 
