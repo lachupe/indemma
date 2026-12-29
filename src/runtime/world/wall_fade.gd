@@ -230,6 +230,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_SURROUND)
 	window.surround.update_view(camera, focus, window.transparent_walls)
+	window.chimney_shaft.see_past(camera, focus, window.transparent_walls)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_TOOLTIP)
 	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)

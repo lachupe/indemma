@@ -112,6 +112,26 @@ func ask(window: MapWindow, catalogue: MapCatalogue, layout: MapLayout) -> bool:
 static func in_window(at: Vector2, height: float, origin: Vector3i) -> Vector3:
 	return Vector3(at.x * Grid.SIZE, height, -at.y * Grid.SIZE) - RectIndex.units(origin)
 
+func see_past(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
+	if tower == null:
+		return
+	var eye: Vector3 = camera.get_camera_transform().origin
+	fade_tower(tower, see_through and visible and SightCone.Model.covers(tower.get_children(), eye, focus))
+
+static func fade_tower(node: Node3D, faded: bool) -> void:
+	if bool(node.get_meta("faded", false)) == faded:
+		return
+	node.set_meta("faded", faded)
+	for child: Node in node.get_children():
+		var part: MeshInstance3D = child as MeshInstance3D
+		if part.has_meta("dim"):
+			var dim: Material = part.get_meta("dim")
+			part.material_override = Chamber.translucent_copy(dim) if faded else dim
+			continue
+		var looks: Array[Material] = node.get_meta("looks")
+		for s: int in range(looks.size()):
+			part.set_surface_override_material(s, Chamber.translucent_copy(looks[s]) if faded else looks[s])
+
 ## The storey's shaft: the tower once, at the level that stands it, and the walls of each level's pocket.
 func build(catalogue: MapCatalogue, found: Array[Dictionary], origin: Vector3i) -> void:
 	for child: Node in get_children():
@@ -165,11 +185,13 @@ static func build_tower(found: Dictionary, origin: Vector3i) -> Node3D:
 		if apart > 0.0:
 			var dim: float = clampf(1.0 - apart / TOWER_DIM_REACH, 0.22, 1.0)
 			part.material_override = MaterialLibrary.standard(Color(TOWER_STONE.r * dim, TOWER_STONE.g * dim, TOWER_STONE.b * dim), 1.0, MaterialLibrary.NO_FOG | MaterialLibrary.MATTE)
+			part.set_meta("dim", part.material_override)
 		else:
 			for s: int in range(looks.size()):
 				part.set_surface_override_material(s, looks[s])
 		node.add_child(part)
 	node.set_meta("sections", last - first)
+	node.set_meta("looks", looks)
 	return node
 
 ## The model's own materials made matte (roughness 1, no metal, no specular), one per surface: the column and its stair

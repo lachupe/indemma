@@ -25,6 +25,7 @@ func run() -> void:
 	floor_over_head()
 	rails()
 	hidden_sides()
+	shaft_tower()
 	camera.free()
 	window.free()
 	end_test()
@@ -340,6 +341,42 @@ func rails() -> void:
 		var told: Variant = (node as MultiMeshInstance3D).get_instance_shader_parameter("house_cutaway")
 		check(told == true, "A rail between camera and figure fades: %s" % node.name)
 	deck.free()
+
+
+func shaft_tower() -> void:
+	var shaft := ChimneyShaft.new()
+	root.add_child(shaft)
+	var tower := Node3D.new()
+	shaft.add_child(tower)
+	shaft.tower = tower
+	var box := BoxMesh.new()
+	box.size = Vector3(4, 16, 4)
+	var stone: StandardMaterial3D = MaterialLibrary.standard(Color(0.5, 0.48, 0.45), 1.0, MaterialLibrary.MATTE)
+	var looks: Array[Material] = [stone]
+	tower.set_meta("looks", looks)
+	var lit := MeshInstance3D.new()
+	lit.mesh = box
+	lit.set_surface_override_material(0, stone)
+	tower.add_child(lit)
+	var dim := MeshInstance3D.new()
+	dim.mesh = box
+	dim.position = Vector3(0, -16, 0)
+	dim.material_override = stone
+	dim.set_meta("dim", stone)
+	tower.add_child(dim)
+	var focus := Vector3(0.0, 0.7, -8.0)
+	camera.position = focus + Vector3(0, 14, 18)
+	shaft.see_past(camera, focus, true)
+	var worn := lit.get_surface_override_material(0) as BaseMaterial3D
+	var under := dim.material_override as BaseMaterial3D
+	check(lit.visible and worn != stone and worn.albedo_color.a < 0.5, "A tower between camera and figure is drawn faint")
+	check(under != stone and under.albedo_color.a < 0.5, "The whole tower fades, its dark sections with it")
+	shaft.see_past(camera, focus + Vector3(200.0, 0.0, 0.0), true)
+	check(lit.get_surface_override_material(0) == stone and dim.material_override == stone, "The tower is solid again out of the way")
+	shaft.see_past(camera, focus, true)
+	shaft.see_past(camera, focus, false)
+	check(lit.get_surface_override_material(0) == stone, "No see-through, no faded tower")
+	shaft.free()
 
 
 func between_samples() -> void:
