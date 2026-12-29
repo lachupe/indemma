@@ -12,23 +12,21 @@ verification: {}
 # FIX.2291 — A tall model that loads late around the player stays closed, or keeps the size of its stand-in
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P2D-1, storage/topics/house-kit-proofread-1229/findings.md); by reading, not seen in the game.
+Outcome: when a prop is swapped for its real model, the list of shells round the player and their boxes are made new, and a shell that was open stays open.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A prop swapped for a tall shell is opened round the player without another step (red before).
+- An opened shell that is swapped stays open; its box is the new model's.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke on WindowRoofs and MapProps.redress().
 
 ## Decisions and evidence
 
