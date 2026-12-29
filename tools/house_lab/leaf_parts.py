@@ -151,7 +151,7 @@ def mannish_stone_leaf(name):
         tone = R.muted(rng, 0.84, 0.11, 0.035)
         slab(made, under + ends[0] + over + ends[1], -deep, deep, tone, R.BASE, rng.uniform(0, 8), rng.uniform(0.022, 0.034))
 
-    core = [(-half + 0.02, 0.01), (half - 0.02, 0.01), *((x, top(x) - 0.03) for x in np.linspace(half - 0.02, 0.02 - half, 15))]
+    core = [(-half + 0.004, 0.01), (half - 0.004, 0.01), *((x, top(x) - 0.004) for x in np.linspace(half - 0.004, 0.004 - half, 31))]
     slab(made, core, -0.075, 0.075, (0.5, 0.48, 0.45), R.BASE, 1.3, 0.006)
     low = 0.0
     courses = ((0.52, (0.18,)), (0.46, (-0.52, 0.66)), (0.5, (-0.08,)), (0.44, (-0.7, 0.44)), (0.5, (0.3,)), (0.46, (-0.4, 0.5)), (0.48, ()))
@@ -168,27 +168,33 @@ def iron_gate_leaf(name):
     rng, half = made.rng, 0.66
     iron = R.iron_tone(rng)
     bars = np.linspace(-half + 0.058, half - 0.058, 7)
+
+    def head(x):
+        return 2.3 + 1.11 * math.sqrt(max(0.0, 1.0 - ((x + half) / (2 * half)) ** 2))
+
     for i, x in enumerate(bars):
         stile = i in (0, len(bars) - 1)
         wide = 0.03 if stile else 0.019
-        crown = 2.58 - 0.3 * (x / half) ** 2
+        crown = head(x) - 0.225
         sides = 4 if stile else 6
         made.round([((x, 0.0, 0.0), wide, [1.0] * sides), ((x, crown, 0.0), wide, [1.0] * sides)], iron, R.OUTER, 0.8 + i, sides, turn=math.pi / 4, capped=True)
         collar = [((x, crown - 0.03, 0.0), wide * 1.1, [1.0] * 6), ((x, crown, 0.0), wide * 1.7, [1.0] * 6), ((x, crown + 0.03, 0.0), wide * 0.9, [1.0] * 6),
                   ((x, crown + 0.09, 0.0), wide * 1.9, [1.0] * 6), ((x, crown + 0.22, 0.0), 0.0, [1.0] * 6)]
         made.round(collar, iron, R.OUTER, 1.4, 6)
-    for y, high in ((0.16, 0.09), (0.52, 0.055), (1.34, 0.055), (1.58, 0.055), (2.34, 0.08)):
+    bend = [(x, head(x) - 0.32, 0.0) for x in np.linspace(-half, bars[-1], 14)]
+    made.round([(point, 0.028, [1.0] * 6) for point in bend], iron, R.OUTER, 2.7, 6, east=(0.0, 0.0, 1.0))
+    for y, high in ((0.1, 0.11), (0.52, 0.055), (1.34, 0.055), (1.58, 0.055), (2.34, 0.08)):
         made.box((-half, y - high / 2, -0.032), (half, y + high / 2, 0.032), iron, R.OUTER, y, 0.01)
     for way in (1, -1):
         for x in bars:
-            stud(made, x, 0.16, 0.032 * way, way, 0.018)
+            stud(made, x, 0.1, 0.032 * way, way, 0.018)
             stud(made, x, 2.34, 0.032 * way, way, 0.018)
     for a, b in pairwise(bars):
         torus(made, ((a + b) / 2, 1.46, 0.0), 0.078, 0.011, iron, R.OUTER, 4, 8)
     for k in (1, 3, 5):
         torus(made, (bars[k], 2.0, 0.0), 0.105, 0.011, iron, R.OUTER, 4, 10)
     for x, z in ((-half + 0.03, 0.06), (half - 0.03, -0.06)):
-        for y in (0.16, 2.34):
+        for y in (0.1, 2.34):
             made.box((x - 0.03, y - 0.03, min(0.0, z)), (x + 0.03, y + 0.03, max(0.0, z)), iron, R.OUTER, 0.6, 0.008)
     return made
 
@@ -280,6 +286,8 @@ def timber_gate(name):
                 made.box((min(way * (half + 0.02), way * (half + 0.39)), y, min(z - 0.015, z + 0.015)), (max(way * (half + 0.02), way * (half + 0.39)), y + 0.12, max(z - 0.015, z + 0.015)), iron, R.OUTER, y, 0.008)
                 for x in (half + 0.09, half + 0.31):
                     stud(made, way * x, y + 0.06, z + math.copysign(0.014, z), math.copysign(1, z), 0.03)
+        made.box((min(way * (half + 0.1), way * 2.19), 0.0, -0.03), (max(way * (half + 0.1), way * 2.19), 3.9, 0.03), R.oak(rng), R.BASE, 4.0, 0.0)
+    made.box((-2.19, 3.85, -0.03), (2.19, 4.1, 0.03), R.oak(rng), R.BASE, 4.5, 0.0)
     post_parts.sweep(made, [(-2.2, top + 0.2, 0.0), (0.0, top + 0.212, 0.0), (2.2, top + 0.2, 0.0)], UP, 0.2, 0.68, old_oak(rng), 5.2, 0.06)
     for k in range(12):
         a, b = -2.2 + 4.4 * k / 12, -2.2 + 4.4 * (k + 1) / 12

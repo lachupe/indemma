@@ -5,6 +5,7 @@ import json
 import math
 import os
 
+from bake.side_pieces.side_kits import LINING_DEPTH, LOOK_WALL_DEPTH, module_depth, whole_file
 from tools.house_lab import part_mesh as M
 
 KITS = "data/props/wall_kits.json"
@@ -13,13 +14,15 @@ TALL = 4.15
 MODULE = 4.0
 APART = 18.0
 ROW = 30.0
+STRETCH = 1.02
+LOOKS = ("earth", "timber", "rough")
 SWUNG = math.radians(100.0)
 STATIONS = (("bree", "bree_house"), ("bree-board", "bree_board"), ("old-stone", "old_stone"), ("fornost", "fornost_house"),
             ("fornost-ruined", "fornost_ruined"), ("tharbad", "tharbad_house"), ("orc-logs", "orc_logs"), ("orc-stone", "orc_stone"),
             ("edhil-ruin", "elven_edhil_ruined"))
 ROOMS = (("room-post", "bree_house"), ("room-old-stone", "old_stone"), ("room-old-stone-worn", "old_stone_ruined"),
          ("room-fornost", "fornost_house"), ("room-fornost-worn", "fornost_ruined"))
-LATER = (("hewn", "cut_rock", "wall_detail"), ("stone-leaf", "cut_stone", "wall"), ("hewn-orc-leaf", "cut_orc", "wall"), ("earth", "earth", "wall"),
+LATER = (("hewn", "cut_rock", "wall_detail"), ("stone-leaf", "cut_stone", "wall"), ("earth", "earth", "wall"),
          ("timber-gate", "timber", "wall"), ("rough-gate", "rough", "wall"), ("iron-gate", "iron", "wall"), ("lorien", "lorien_guard", "wall_detail"))
 LATER_ROOMS = (("room-hewn", "cut_rock"), ("room-earth", "earth"), ("room-lorien", "lorien_guard"))
 
@@ -42,7 +45,6 @@ class Scene:
         for look, wall, gate in (("timber", "bree/board-wall", "timber/gate"), ("rough", "old_stone/wall", "old_stone/gate")):
             files = {"wall": "../house_parts/" + wall, "wall_half": "../house_parts/%s-half" % wall, "gate": "../house_parts/" + gate}
             self.kits[look] = {"files": files, "own_leaf": leaves["timber_gate"]}
-        self.kits["cut_orc"] = dict(self.kits["cut_rock"], own_leaf=plain["orc_camp"])
         self.kits["cut_stone"] = dict(self.kits["cut_rock"], own_leaf=leaves["plain_stone"])
         self.kits["cut_rock"] = dict(self.kits["cut_rock"], own_leaf=leaves["plain"])
         self.kits["iron"] = dict(self.kits["old_stone"], own_leaf=leaves["iron_gate"])
@@ -67,13 +69,16 @@ class Scene:
         low, high = self.bounds(file)
         self.put(file, (x - (low[0] + high[0]) / 2, 0.0, z - (low[2] + high[2]) / 2))
 
-    def depth(self, kit):
-        return -self.bounds(self.file(kit, "wall"))[0][2]
+    def depth(self, file):
+        return -self.bounds(file)[0][2]
 
-    def reach(self, kit):
-        if "corner" not in self.kits[kit]["files"]:
-            return self.depth(kit) / 2
-        return min(self.depth(kit) / 2, self.bounds(self.file(kit, "corner"))[1][2])
+    def scale_across(self, file, look):
+        return LOOK_WALL_DEPTH if look else module_depth(file.removeprefix("wallkits/"))
+
+    def wall(self, file, at, turn, look=False):
+        self.put(file, at, turn, (STRETCH, 1.0, self.scale_across(file, look)))
+        if look or not whole_file(file.removeprefix("wallkits/")):
+            self.put(file, at, turn + math.pi, (STRETCH, 1.0, LINING_DEPTH / self.depth(file)))
 
     def pillar(self, kit, x, z):
         parts = self.kits[kit].get("pillar_parts")
@@ -108,12 +113,11 @@ class Scene:
 
     def station(self, name, kit, x, z, angle, walls):
         self.put(self.file(kit, "gate"), (x, 0.0, z))
-        self.put(walls[0], (x - MODULE, 0.0, z))
-        self.put(walls[1], (x + MODULE, 0.0, z))
-        half = self.reach(kit)
+        for side, file in zip((-1.0, 1.0), walls, strict=True):
+            self.wall(file, (x + side * MODULE, 0.0, z), math.pi, kit in LOOKS)
         for side in (-1.0, 1.0):
             if "corner" in self.kits[kit]["files"]:
-                self.corner(kit, x + side * 1.5 * MODULE, z - half)
+                self.corner(kit, x + side * 1.5 * MODULE, z)
         self.leaves(kit, x, z, angle)
         self.pillar(kit, x + 4.6, z + 1.8)
         aside = 3.5 if angle else 0.0
@@ -130,25 +134,27 @@ class Scene:
                 folder = os.path.dirname(wall)
                 self.station(name + "-closed", kit, 0.0, z, 0.0, (wall, folder + "/ruin-wall-window"))
                 self.station(name + "-open", kit, APART, z, SWUNG, (folder + "/ruin-wall-broken", self.file("rivendell_house", "wall")))
-                self.put(half, (APART + 9.0, 0.0, z))
+                self.wall(half, (APART + 9.0, 0.0, z), math.pi)
             else:
                 self.station(name + "-closed", kit, 0.0, z, 0.0, (wall, wall))
                 self.station(name + "-open", kit, APART, z, SWUNG, (wall, half if name.startswith("orc") else wall))
             self.view(name + "-corner", 9.5, z + 4.0, (6.0, 2.0, z - 0.3), 40.0)
+
+    def box(self, kit, wall, x, z):
+        for side in (-2.0, 2.0):
+            self.wall(wall, (x + side, 0.0, z - MODULE), math.pi, kit in LOOKS)
+            self.wall(wall, (x - MODULE, 0.0, z + side), -math.pi / 2, kit in LOOKS)
+            self.wall(wall, (x + MODULE, 0.0, z + side), math.pi / 2, kit in LOOKS)
 
     def rooms(self):
         z = -ROW * len(STATIONS)
         for index, (name, kit) in enumerate(ROOMS):
             x = APART * index
             wall = self.file(kit, "wall")
-            for side in (-2.0, 2.0):
-                self.put(wall, (x + side, 0.0, z - MODULE))
-                self.put(wall, (x - MODULE, 0.0, z + side), math.pi / 2)
-                self.put(wall, (x + MODULE, 0.0, z + side), -math.pi / 2)
-            out = MODULE + self.depth(kit) / 2
+            self.box(kit, wall, x, z)
             for sx in (-1.0, 1.0):
                 if "corner" in self.kits[kit]["files"]:
-                    self.corner(kit, x + sx * out, z - out)
+                    self.corner(kit, x + sx * MODULE, z - MODULE)
                 for pz in (-1.8, 1.2):
                     self.pillar(kit, x + sx * 1.9, z + pz)
             self.view(name, x, z + 7.5, (x, 1.9, z - 1.5), 25.0, 0.5)
@@ -168,8 +174,9 @@ class Scene:
         top = z - ROW
         wall = self.file("rivendell_house", "wall")
         for k, name in enumerate(("battlement", "battlement", "battlement-ruined")):
-            self.put(wall, (MODULE * k, 0.0, top))
-            self.put("house_parts/rivendell/" + name, (MODULE * k, TALL, top - self.depth("rivendell_house") / 2))
+            self.wall(wall, (MODULE * k, 0.0, top), math.pi)
+            body = (self.depth(wall) * self.scale_across(wall, False) - LINING_DEPTH) / 2
+            self.put("house_parts/rivendell/" + name, (MODULE * k, TALL, top + body), scale=(STRETCH, 1.0, 1.0))
         self.view("battlement-on-wall", 9.0, top + 12.0, (4.0, 4.0, top), 25.0)
 
     def later(self):
@@ -184,14 +191,10 @@ class Scene:
         for index, (name, kit) in enumerate(LATER_ROOMS):
             x = APART * index
             wall = self.file(kit, "wall")
-            for side in (-2.0, 2.0):
-                self.put(wall, (x + side, 0.0, z - MODULE))
-                self.put(wall, (x - MODULE, 0.0, z + side), math.pi / 2)
-                self.put(wall, (x + MODULE, 0.0, z + side), -math.pi / 2)
-            out = MODULE + self.reach(kit)
+            self.box(kit, wall, x, z)
             for sx in (-1.0, 1.0):
                 if "corner" in self.kits[kit]["files"]:
-                    self.corner(kit, x + sx * out, z - out)
+                    self.corner(kit, x + sx * MODULE, z - MODULE)
                 for pz in (-1.8, 1.2):
                     self.pillar(kit, x + sx * 1.9, z + pz)
             self.view(name, x, z + 7.5, (x, 1.9, z - 1.5), 25.0, 0.5)
@@ -200,8 +203,8 @@ class Scene:
         stone = "house_parts/earth_walls/"
         for k, name in enumerate(("wall", "wall-roots", "wall-half")):
             x = (0.0, MODULE, 1.75 * MODULE)[k]
-            self.put(stone + name, (x, 0.0, z))
-            self.put(stone + ("wall-half-course" if name == "wall-half" else "wall-course"), (x, TALL, z))
+            self.wall(stone + name, (x, 0.0, z), math.pi, True)
+            self.wall(stone + ("wall-half-course" if name == "wall-half" else "wall-course"), (x, TALL, z), math.pi, True)
         self.view("earth-raised", 6.0, z + 14.0, (3.0, 4.0, z), 25.0)
         self.view("earth-roots", MODULE + 1.0, z + 4.5, (MODULE, 2.2, z), 35.0, 0.0)
 

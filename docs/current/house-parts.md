@@ -538,7 +538,8 @@ draws them in the wood of `tone`; the `scene-stump-*` parts serve only that tool
 
 `python3 -m tools.house_lab.missing_parts_view` writes `missing_parts_view.json` for `ring_view.gd --scene=`: the parts that
 replaced borrowed wall-kit pieces, each beside its kit's wall with the doors closed and open, the pillars in rooms and the
-battlements; its `views` list holds the pictures to take.
+battlements, with every wall laid as the game lays it (its face to the room, its lining behind it, stretched to meet the next
+one); its `views` list holds the pictures to take.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
@@ -812,4 +813,4 @@ Hewn rock that is not dwarven work (`cut_rock`) takes `house_parts/hewn/` (`tool
 and one corner pier that reads the same from inside and outside, since the game turns no corner.
 
 The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
-the two upper courses a raised wall is carried up in, and a gate with a timber lintel (`look_gates.models`).
+the two upper courses a raised wall is carried up in, and a gate with a timber lintel over an arch (`look_gates.models`).
