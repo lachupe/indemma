@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+Request: the user, 2026-12-30: "I want them ticketed". From the red tests of package wide1229b (FIX.2357). elven_lids_map_smoke: 2 of 108 rooms with a planned roof do not draw it (1763, 1776). town_sides_smoke: the lids of 3774 Eastern Tower, 3775 Eastern Stairway and 3781 Western Stairway are short by 0.70.
