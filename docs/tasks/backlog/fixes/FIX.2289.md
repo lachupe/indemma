@@ -15,36 +15,13 @@ deep_check: "Inspect roof and shutter materials after combined import"
 # FIX.2289 — Face mirrored roof braces and shutters outward and fit chimney feet across the ridge
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+House kit user 29 December 2026. “Align with the Arch house kit session on the fixes, please. review”
+Arch assigned HKP-P2B-1, HKP-P2B-2 and HKP-S8-1 in 45fe8ca7367b. Reflections after winding calculation invert the strut and left shutter. Tall plans use the wrong chimney coordinate.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All seven Rivendell strut shells and both homestead shutters face outward without moving any vertex or changing their finish. On wide and deep elven roofs place the chimney collar by distance perpendicular to the ridge. Preserve existing wide roofs.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Compare signed component volumes on the tracked GLBs and collar height on 8 by 16 and 16 by 8 plans. The single combined house kit import stays with Arch.
