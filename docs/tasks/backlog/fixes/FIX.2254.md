@@ -10,12 +10,13 @@ verification: {"scenario": "A water room's answer is the same whatever room is a
 topic_plan: "self"
 fast_check: "test_room_facts"
 deep_check: "room_sky_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/2254-water-body-1229"
 worktree: "mume3d-h2254"
 stage_note: "29 Dec: one body of water whichever way its exits lead"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2254", "branch": "fix/2254-water-body-1229", "started": "2026-12-29T14:13:59Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "70a22df1e501", "verdict": "land", "check": ["test_room_facts.py"], "remaining": "the tests' largest body has 3 rooms, so the old 80-room limit is unguarded; one empty commit with the mirror line on top; gate; bake; a look at 112397", "source": "storage/tmp/hardening/review-2254.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
@@ -54,3 +55,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Found while measuring PERF.303 (independent review, 29 Dec). SkyRule.sunless_water() (tools/found_gd/rooms/sky_rule.gd) and Sky._fill_water() (bake/room_rules/room_facts/sky.py) walk the water from one room along its ways and write the answer for every room met. Where a way leads one way only, the walk begun in A meets B but not the other way round, so B's answer is whichever walk came last. Known case: 112394 leads nowhere; 112397 (beside a tunnel) and 112410 lead into it. The bake fills in a fixed order, so it always gives the same answer, but by order and not by rule; the Godot pass gave two answers in one run. Not traced by a run; not counted how many rooms are concerned. Acceptance: a water room's answer does not depend on the order of asking, in both languages; the rooms whose answer changes are listed and looked at. Bake input.
+
+## Independent review 2026-12-29 · 70a22df1e501 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 70a22df1e501
+- verdict: land
+- check: test_room_facts.py
+- remaining: the tests' largest body has 3 rooms, so the old 80-room limit is unguarded; one empty commit with the mirror line on top; gate; bake; a look at 112397
+- source: storage/tmp/hardening/review-2254.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
