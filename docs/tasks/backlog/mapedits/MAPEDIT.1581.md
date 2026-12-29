@@ -84,3 +84,7 @@ Well Passage runtime correction 081588d8ce passed gate, handover check, two revi
 ## Note 2026-12-29
 
 Follow-up after approved Well Passage. User: Looks better. Please go over both Harlond and Forlond and apply the same treatment to the rest of the elven kit. Add variation and detail, especially in Crab Alley. Make decisions yourself and push this topic. Align with the house kit session, as it does the same for rivendell. Agreed local coastal identity and building-scale variation via board 4a60f9c7bf92, de7312c0e291. Preserve widths and openings.
+
+## Note 2026-12-29
+
+2026-12-29 coastal pass on feat/havens-carving-1229 @59747acaa7 includes pending Well Passage 081588d8ce, fixes its shader warm declarations and merges 146bda4fbd. Reviewers carvecheck and carvefresh passed static geometry, frame and material isolation, combined laid-row rendering and shader warm-up. 51 Python tests passed including tests.test_warm_declared. 231 candidate wall edges across 172 Grey Havens rooms before filtering. Street captures and gate in progress. User asks that independent work always proceed during import and capture queues.
