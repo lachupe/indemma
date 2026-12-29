@@ -7,6 +7,7 @@ import re
 from bake.shared import keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import look, sky as sky_mod, words
 from bake.room_rules.room_facts.world import is_span, kind_of, prop_rules
 
@@ -37,9 +38,10 @@ EARTH_WALL_WORDS = ("wall", "walls", "bulwark", "bulwarks")
 RAIL_WORDS = ("balcony", "balconies", "balustrade", "balustrades", "railing", "railings")
 RAIL_OWN_WORDS = ("iron", "steel", "bronze", "wood", "wooden", "oak")
 WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost")
-WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "hides")
+WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "posts", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
                 "tree", "branches", "leaves")
+ABOVE_BATTLEMENTS = re.compile(r"\babove\s+(?:the\s+)?(?:\w+\s+)?battlements?\b", re.I)
 PLACE_STEPS = 6
 REGION_STEPS = 6
 SMIAL_REGIONS = ("shire",)
@@ -322,7 +324,8 @@ def watch_platform(w, rid):
     if terrain(w, rid) != "INDOORS":
         return False
     said = text(w, rid).lower()
-    if not words.names_word(said, WATCH_WORDS) or not words.names_word(said, WATCH_TIMBER) or words.names_word(said, WATCH_CLOSED):
+    closed_check = ABOVE_BATTLEMENTS.sub("", said)
+    if not words.names_word(said, WATCH_WORDS) or not words.names_word(said, WATCH_TIMBER) or words.names_word(closed_check, WATCH_CLOSED):
         return False
     return w.sky.look_sky(rid) == sky_mod.OPEN and not w.catalogue.undrawn(rid)
 
@@ -635,13 +638,17 @@ def is_home(w, rooms):
     return named and region_around(w, rooms) not in SMIAL_REGIONS
 
 
+def named_a_built_house(w, rooms):
+    return any(str(w.resolve(rid).get("house_model", "")).startswith(model_doors.PLANS) for rid in rooms)
+
+
 def is_smial(w, rooms):
     if region_around(w, rooms) not in SMIAL_REGIONS:
         return False
     said = "".join(" " + text(w, rid) for rid in rooms if rid in w.catalogue.rooms)
     if words.rx("smial.HOLE_WORDS").search(said):
         return True
-    if words.rx("smial.HOUSE_WORDS").search(said):
+    if words.rx("smial.HOUSE_WORDS").search(said) or named_a_built_house(w, rooms):
         return False
     return len(rooms) <= SMALL_HOUSE
 

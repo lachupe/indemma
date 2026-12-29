@@ -133,6 +133,7 @@ CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "havens_barricade": ("../house_parts/havens_harbour/archer-barricade", 1.0, 1.0),
           "rivendell_wood_rail": ("../house_parts/rivendell/wooden-balustrade-run", 1.0, 1.0),
           "lorien_rail": ("../house_parts/lorien/guard-rail", 1.0, 1.0),
+          "woodsman_rail": ("../house_parts/woodsman/rail", 0.98, 1.0),
           "lorien_screen": ("../house_parts/lorien/screen-slits", 2.08, 1.0),
           ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
 RAILS = frozenset(CRESTS) - {"earth"}
@@ -340,7 +341,7 @@ def decide(world, e):
         return None
     on_land = e.get("a") in rooms and (not e.get("b") or e["b"] in rooms)
     named = named_way(world, e)
-    if not named and not any(f.get("low") for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
+    if not named and not any(f.get("low") for f in faces if f) and not any(f.get("look") == "earth" for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
         return "field" if on_land and all(faces) else None
     if world.get("open_world") and not named and not model_inside(world, e):
         return None
@@ -489,7 +490,7 @@ def record(world, e):
             faces[k]["roofed"] = True
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
             faces[k]["inner"] = True
-        for name in ("across", "battlement", "art"):
+        for name in ("across", "battlement", "art", "spike_height"):
             if f.get(name):
                 faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
@@ -1107,11 +1108,16 @@ def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
     """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the face's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/side_pieces/battlements.py) is its merlon run instead, a face's `crest` (CRESTS: an earth wall top's
+    bake/side_pieces/battlements.py) is its merlon run instead (no taller than bl.MOST; where the room's words give its
+    spikes' height, the ring's palisade run, the taller stakes, `spike_height` over the floor), a face's `crest` (CRESTS: an earth wall top's
     turf, FIX.212, a balustrade, an elven town's low wall) its own: run()."""
     if faces["a"].get("battlement") == bl.RUN:
         file, high, _ = bl.piece_of(faces["a"].get("kit"), False)
-        return run(P, g, file, min(high, bl.MOST), look, yaw, ground, gaps, "battlement", faces)
+        said, high = faces["a"].get("spike_height"), min(high, bl.MOST)
+        if said:
+            from bake.side_pieces import city_ring
+            file, high = "../" + city_ring.stakes_file(), said + PARAPET_SINK
+        return run(P, g, file, high, look, yaw, ground, gaps, "battlement", faces)
     crest = next((f["crest"] for f in faces.values() if f.get("crest")), "")
     if crest:
         file, high, _ = CRESTS[crest]

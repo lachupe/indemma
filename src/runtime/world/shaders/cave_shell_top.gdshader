@@ -100,7 +100,8 @@ uniform float cut_radius = 0.0;
 uniform bool cut_near_only = false;
 uniform vec4 floor_holes[16];
 uniform int floor_hole_count = 0;
-uniform vec4 secret_cuts[24];
+uniform vec4 secret_cuts[32];
+uniform float secret_cut_storeys[32];
 uniform int secret_cut_count = 0;
 instance uniform float uncut = 0.0;
 uniform bool lost_face = false;
@@ -222,7 +223,7 @@ void fragment() {
 	}
 	if (uncut < 0.5) {
 		for (int i = 0; i < secret_cut_count; i++) {
-			if (world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
+			if (abs(shell_storey - secret_cut_storeys[i]) < 0.5 && world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
 				discard;
 			}
 		}

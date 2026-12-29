@@ -14,8 +14,9 @@ OUT = ROOT / "data" / "house_kit" / "hobbit"
 OUTER = ROOT / "data" / "house_kit" / "outer" / "hobbit.json"
 ROWS = Path(__file__).resolve().with_name("hobbit_rows.json")
 PART = "hobbit/"
-SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0)}
+SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0), "white-cottage": (12.0, 9.0), "wing-cottage": (12.0, 9.0)}
 PANE_BACK = 0.21
+QUARTERS = {"south": 0, "east": 1, "north": 2, "west": 3}
 SURFACES = (("body", "wall"), ("trim", "frame"), ("accent", "timber")), (("body", "roof"), ("trim", "comb"), ("accent", ""))
 
 
@@ -59,15 +60,17 @@ def plan(table, house):
             "doorways": ["front"], "faces": faces, "placements": rows}
 
 
-def turned(rows):
-    """The placements turned half a round about the plan's origin, so a door in the south front comes to stand in the north."""
+def turned(rows, quarters):
+    """The placements turned by quarter rounds about the plan's origin, so a door in the south front comes to stand in the east, the north or the west."""
+    cos, sin = ((1, 0), (0, 1), (-1, 0), (0, -1))[quarters]
     made = []
     for row in rows:
         row = dict(row)
-        (x, y, z), row["yaw"] = row["origin"], round((row["yaw"] + 180.0) % 360.0, 1)
-        row["origin"] = rounded((-x, y, -z))
+        (x, y, z), row["yaw"] = row["origin"], round((row["yaw"] + 90.0 * quarters) % 360.0, 1)
+        row["origin"] = rounded((x * cos + z * sin, y, z * cos - x * sin))
         if "pivot" in row:
-            row["pivot"] = rounded((-row["pivot"][0], row["pivot"][1], -row["pivot"][2]))
+            x, y, z = row["pivot"]
+            row["pivot"] = rounded((x * cos + z * sin, y, z * cos - x * sin))
         made.append(row)
     return made
 
@@ -75,11 +78,15 @@ def turned(rows):
 def outer_row(house, spec):
     """The plan a space's portal draws at its front: `house` with its door on the side its spec names, hung on the way the spec holds."""
     side = spec["door"]["side"]
-    placements = turned(house["placements"]) if side == "north" else house["placements"]
+    quarters = QUARTERS[side]
+    placements = turned(house["placements"], quarters) if quarters else house["placements"]
+    low, size = house["low"], house["size"]
+    if quarters % 2:
+        low, size = [low[2], low[1], low[0]], [size[2], size[1], size[0]]
     door = next(row for row in placements if row["part"] == "door_leaf")
     return {"key": house["key"], "family": house["family"], "old": house["old"], "rooms": spec["rooms"], "way": spec["way"], "way_opening": spec["way_opening"],
-            "leaf_kind": spec["leaf_kind"], "door_side": side, "door_foot": [door["origin"][0], 0.0, door["origin"][2]], "low": house["low"],
-            "size": house["size"], "placements": placements}
+            "leaf_kind": spec["leaf_kind"], "door_side": side, "door_foot": [door["origin"][0], 0.0, door["origin"][2]], "low": low,
+            "size": size, "placements": placements}
 
 
 def main():
