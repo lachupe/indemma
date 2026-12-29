@@ -1170,14 +1170,35 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 			skill_intel.place_at_default(SkillIntelWindow.default_rect(corner, log_right + MARGIN, maxf(under_map() + MARGIN, top_bar_end), MARGIN, comms_rect))
 	if is_instance_valid(prompt_field) and prompt_field.visible:
 		var bottom_offset: float = PromptField.DEFAULT_BOTTOM_OFFSET
+		var shift_x: float = 0.0
 		var prompt_min: Vector2 = prompt_field.get_combined_minimum_size()
-		var prompt_size: Vector2 = prompt_min.max(prompt_field.size)
-		var prompt_rect := Rect2(Vector2((screen.x - prompt_size.x) * 0.5, screen.y + bottom_offset - prompt_size.y), prompt_size)
-		if is_instance_valid(skill_intel) and skill_intel.visible and prompt_rect.intersects(Rect2(skill_intel.position, skill_intel.size)):
-			bottom_offset = minf(bottom_offset, maxf(skill_intel.position.y - MARGIN, top_bar_end + prompt_size.y) - screen.y)
-		if not is_equal_approx(prompt_field.offset_bottom, bottom_offset):
+		var prompt_rect := Rect2(Vector2((screen.x - prompt_min.x) * 0.5, screen.y + bottom_offset - prompt_min.y), prompt_min)
+		if is_instance_valid(skill_intel) and skill_intel.visible:
+			var intel_rect := Rect2(skill_intel.position, skill_intel.size)
+			if prompt_rect.intersects(intel_rect):
+				var above_bottom: float = intel_rect.position.y - MARGIN
+				if above_bottom - prompt_min.y >= top_bar_end:
+					bottom_offset = minf(bottom_offset, above_bottom - screen.y)
+				elif intel_rect.position.x - MARGIN - prompt_min.x >= MARGIN:
+					shift_x = intel_rect.position.x - MARGIN - prompt_min.x * 0.5 - screen.x * 0.5
+				elif intel_rect.end.x + MARGIN + prompt_min.x <= window_right():
+					shift_x = intel_rect.end.x + MARGIN + prompt_min.x * 0.5 - screen.x * 0.5
+				else:
+					bottom_offset = minf(bottom_offset, maxf(above_bottom, top_bar_end + prompt_min.y) - screen.y)
+		var want_left: float = shift_x - prompt_min.x * 0.5
+		var want_right: float = shift_x + prompt_min.x * 0.5
+		var want_top: float = bottom_offset - prompt_min.y
+		var needs_place: bool = (not is_equal_approx(prompt_field.offset_left, want_left)
+			or not is_equal_approx(prompt_field.offset_right, want_right)
+			or not is_equal_approx(prompt_field.offset_top, want_top)
+			or not is_equal_approx(prompt_field.offset_bottom, bottom_offset)
+			or not prompt_field.size.is_equal_approx(prompt_min))
+		if needs_place:
+			prompt_field.offset_left = want_left
+			prompt_field.offset_right = want_right
+			prompt_field.offset_top = want_top
 			prompt_field.offset_bottom = bottom_offset
-			prompt_field.offset_top = bottom_offset - prompt_min.y
+			prompt_field.reset_size()
 	if is_instance_valid(unread_banner) and unread_banner.visible:
 		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else right_edge(screen)
 		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)

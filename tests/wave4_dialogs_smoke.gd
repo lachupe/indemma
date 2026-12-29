@@ -357,7 +357,7 @@ func check_dialogs_and_layouts() -> void:
 		var intel_rect: Rect2 = skill_intel.get_global_rect()
 		var corner: Rect2 = hud.corner_region(WindowPlace.CORNER_LEAST)
 		check(not intel_rect.intersects(log_rect) and intel_rect.end.x <= hud.window_right() + 0.5
-			and is_equal_approx(intel_rect.end.x, corner.end.x) and intel_rect.end.y <= corner.end.y + 1.0,
+			and is_equal_approx(intel_rect.end.x, corner.end.x) and is_equal_approx(intel_rect.end.y, corner.end.y),
 			"the information window opens in the lower-right corner beside the toolbox at %s: %s in %s"
 			% [screen, intel_rect, corner])
 		check(skill_intel.get_parent() == hud.log_layer and hud.log_layer.layer < hud.popup_layer.layer
@@ -883,9 +883,18 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
 	var replies: Dictionary[String, String] = {"who": "Players\n-------\n      Birch the Smith", "quests": "Quests:\n\n  Find the bridge."}
+	var old_scale_size: Vector2i = root.content_scale_size
+	var many_players: PackedStringArray = ["Players", "-------"]
+	for idx: int in range(18):
+		many_players.append("      Player%02d the Tall" % idx)
+	var tall_who: String = "\n".join(many_players) + "\no HP:Fine>"
+	var tellers: PackedStringArray = ["Alden", "Beren", "Cirdan", "Dori", "Elrond", "Finrod"]
 	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = screen
-		await settle(4)
+		root.content_scale_size = screen
+		await settle(2)
+		app.hud.layout(Vector2(screen))
+		await settle(2)
 		var column: Rect2 = app.hud.toolbox.get_global_rect()
 		check(app.hud.toolbox.is_visible_in_tree() and column.position.y >= 0.0, "the toolbox is on screen at %s: %s" % [screen, column])
 		var areas: Dictionary[String, Rect2] = {"minimap": app.hud.shown_map()}
@@ -915,9 +924,13 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 		var who_btn: Button = app.hud.toolbox.button_of(&"toolbox.who")
 		var whois_btn: Button = app.hud.toolbox.button_of(&"toolbox.whois")
 		var prompt: PromptField = app.commands.prompt
+		var screen_rect := Rect2(Vector2.ZERO, Vector2(screen))
 		comms_btn.pressed.emit()
 		who_btn.pressed.emit()
+		link.feed([ProtocolFrames.terminal_output(tall_who, "mud", true)])
 		await settle(4)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
 		var comms_rect: Rect2 = dialogs.comms_drawer.get_global_rect()
 		var intel_rect: Rect2 = dialogs.skill_intel.get_global_rect()
 		var bars_rect: Rect2 = app.hud.bars.get_global_rect()
@@ -929,19 +942,68 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 			"CommsDrawer stays clear of Log, toolbox and bars at %s: %s" % [screen, comms_rect])
 		comms_btn.pressed.emit()
 		await settle(4)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
 		var alone_rect: Rect2 = dialogs.skill_intel.get_global_rect()
 		check(is_equal_approx(alone_rect.end.x, corner.end.x) and is_equal_approx(alone_rect.end.y, corner.end.y),
 			"closing Comms returns SkillIntelWindow to the lower-right corner at %s: %s vs %s" % [screen, alone_rect, corner])
-		whois_btn.pressed.emit()
-		await settle(4)
-		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()),
-			"Whois prompt clears SkillIntelWindow at %s (comms closed): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		for teller: String in tellers:
+			app.commands.note_candidate(teller, LastTeller.Tier.TELL)
+		app.commands.pick_name("whois", TextDialogs.WHOIS_COMMAND, func(_n: String) -> void: pass)
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		var pick_prompt_closed: Rect2 = prompt.get_global_rect()
+		check(prompt.pick_list.visible and prompt.pick_list_box.get_child_count() == 6,
+			"Whois prompt shows 6 teller rows at %s: visible=%s count=%d" % [screen, prompt.pick_list.visible, prompt.pick_list_box.get_child_count()])
+		check(not pick_prompt_closed.intersects(dialogs.skill_intel.get_global_rect()) and screen_rect.encloses(pick_prompt_closed),
+			"tall Whois pick list clears tall Who window at %s (comms closed): %s vs %s" % [screen, pick_prompt_closed, dialogs.skill_intel.get_global_rect()])
 		comms_btn.pressed.emit()
-		await settle(4)
-		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()),
-			"Whois prompt clears SkillIntelWindow at %s (comms open): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		var pick_prompt_open: Rect2 = prompt.get_global_rect()
+		check(not pick_prompt_open.intersects(dialogs.skill_intel.get_global_rect())
+			and not dialogs.skill_intel.get_global_rect().intersects(dialogs.comms_drawer.get_global_rect())
+			and screen_rect.encloses(pick_prompt_open),
+			"tall Whois pick list clears tall Who window at %s (comms open): %s vs %s" % [screen, pick_prompt_open, dialogs.skill_intel.get_global_rect()])
+		var tall_h: float = prompt.size.y
+		prompt.pick.text = "zzzzz"
+		prompt.pick.text_changed.emit("zzzzz")
+		await settle(2)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(not prompt.pick_list.visible and prompt.size.y < tall_h - 40.0,
+			"hiding pick list shrinks PromptField back down at %s: %s -> %s" % [screen, tall_h, prompt.size.y])
 		prompt.cancel()
 		comms_btn.pressed.emit()
 		dialogs.skill_intel.close()
+		app.commands.run("#prompt -value=hi say: say $0")
+		await settle(2)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(is_equal_approx(prompt.offset_bottom, PromptField.DEFAULT_BOTTOM_OFFSET)
+			and is_equal_approx((prompt.offset_left + prompt.offset_right) * 0.5, 0.0)
+			and prompt.size.y < tall_h - 40.0,
+			"reopening a single-line prompt resets offsets and height at %s: offsets=(%s,%s,%s,%s) size=%s" % [
+				screen, prompt.offset_left, prompt.offset_top, prompt.offset_right, prompt.offset_bottom, prompt.size])
+		prompt.cancel()
+		whois_btn.pressed.emit()
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()) and screen_rect.encloses(prompt.get_global_rect()),
+			"Whois button prompt clears SkillIntelWindow at %s (comms closed): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		comms_btn.pressed.emit()
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()) and screen_rect.encloses(prompt.get_global_rect()),
+			"Whois button prompt clears SkillIntelWindow at %s (comms open): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		prompt.cancel()
+		comms_btn.pressed.emit()
+		dialogs.skill_intel.close()
+		app.commands.forget_tellers()
 		app.readers.skill_intel.forget()
 		await settle(2)
+	root.content_scale_size = old_scale_size

@@ -236,3 +236,10 @@ func window_place() -> void:
 	var above: Rect2 = SkillIntelWindow.default_rect(corner, 620.0, 40.0, 8.0, corner)
 	check(not above.intersects(corner) and is_equal_approx(above.end.y, corner.position.y - 8.0)
 		and is_equal_approx(above.position.x, corner.position.x), "when narrow it sits above Communications: %s" % above)
+	var cramped: Rect2 = SkillIntelWindow.default_rect(corner, 620.0, 300.0, 8.0, corner)
+	check(cramped.position.x >= 620.0 and cramped.position.x >= 0.0,
+		"when neither left nor above fits it stays right of the Log: %s" % cramped)
+	var dragged_left := Rect2(Vector2(0.0, 420.0), Vector2(900.0, 220.0))
+	var stayed_on: Rect2 = SkillIntelWindow.default_rect(corner, 12.0, 300.0, 8.0, dragged_left)
+	check(stayed_on.position.x >= 12.0,
+		"when Communications is dragged far left it stays on screen right of min_left: %s" % stayed_on)

@@ -474,8 +474,15 @@ static func default_rect(corner: Rect2, min_left: float, top_limit: float, margi
 		if above_room >= WindowPlace.CORNER_LEAST.y:
 			var height: float = minf(corner.size.y, above_room)
 			return Rect2(Vector2(corner.position.x, above_bottom - height).round(), Vector2(corner.size.x, height).round())
-		var fallback_w: float = maxf(left_room, 0.0)
-		return Rect2(Vector2(right_edge - fallback_w, corner.end.y - corner.size.y).round(), Vector2(fallback_w, corner.size.y).round())
+		var right_start: float = other.end.x + margin
+		var right_room: float = corner.end.x - right_start
+		if right_room >= minf(corner.size.x, WindowPlace.CORNER_LEAST.x):
+			var right_w: float = minf(corner.size.x, right_room)
+			return Rect2(Vector2(corner.end.x - right_w, corner.end.y - corner.size.y).round(), Vector2(right_w, corner.size.y).round())
+		var safe_left: float = maxf(min_left, 0.0)
+		var safe_w: float = minf(corner.size.x, maxf(corner.end.x - safe_left, 0.0))
+		var safe_x: float = maxf(corner.end.x - safe_w, safe_left)
+		return Rect2(Vector2(safe_x, corner.end.y - corner.size.y).round(), Vector2(safe_w, corner.size.y).round())
 	return Rect2(corner.position.round(), corner.size.round())
 
 func set_covered(on: bool) -> void:
@@ -490,11 +497,11 @@ func is_open() -> bool:
 func place_at_default(target: Rect2) -> void:
 	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else target.size
 	WindowPlace.apply_class(self, room)
-	var wanted: Vector2 = WindowPlace.fit_content(self, room.y)
-	var tall: float = clampf(wanted.y, minf(WindowPlace.CORNER_LEAST.y, target.size.y), target.size.y)
+	var fit_size: Vector2 = WindowPlace.fit_content(self, room.y)
+	var tall: float = clampf(fit_size.y, minf(WindowPlace.CORNER_LEAST.y, target.size.y), target.size.y)
 	var minimum: Vector2 = get_combined_minimum_size()
 	size = Vector2(maxf(target.size.x, minimum.x), maxf(tall, minimum.y)).round()
-	position = Vector2(target.end.x - size.x, target.end.y - size.y).round()
+	position = Vector2(maxf(target.end.x - size.x, 0.0), target.end.y - size.y).round()
 	WindowFrame.settle(self, func() -> void:
 		var board: Hud = WindowPlace.hud_of(self)
 		if board != null:
