@@ -11,12 +11,13 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2251-2234-house-windows-cottage-1229"
-worktree: "mume3d-bf-2251"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2251-2234-house-windows-cottage-1229", "started": "2026-12-29T09:46:24Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "083f34b1f797", "verdict": "land", "check": ["room_windows_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1229m@5aad5e52691047bf783fec95475e384e4fa1f458"
+worktree: "mume3d-bf-2251"
+stage_note: "no bake, reviewed LAND, gate PASSED 17/17 + 12 Python"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/bugfixing-nobake-1229m@5aad5e52691047bf783fec95475e384e4fa1f458", "started": "2026-12-29T11:48:12Z"}
 ---
 
 # FIX.2251 — Rooms that are not one plain cell get no windows of their own (up to 73 rooms)
