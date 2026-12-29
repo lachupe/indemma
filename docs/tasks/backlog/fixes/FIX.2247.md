@@ -89,3 +89,7 @@ fix/no-wall-holes-1229 @ c1ba56f609 is ready for the engine run: no walls appear
 ## Before and after
 
 Before: hk-sight-rest on 817b7fc5c1. After: hk-holes-after on fix/no-wall-holes-1229 @ 903fac3e44, the same 100 rooms, with 18 pictures and timings in Bree. Compare with storage/topics/old-kits-1229/sight/compare-holes.py. Walls put away with their storey: at most 13,088 upper edges in 5,249 rooms, likely about 3,840 in 1,119; design in SIGHT-REST.md, not built; decide after the count.
+
+## First part handed over
+
+fix/see-through2-1229 lands inside feat/tower-bodies-1229 @ 89a646a233. The ticket stays open for the walls that go missing.
