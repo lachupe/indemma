@@ -82,3 +82,7 @@ Built on mapedit/1578-secret-trench-1229 @ 48f2ec5dbf: once found, the hidden st
 ## Review 2026-12-29
 
 Independent review of 48f2ec5dbf: LAND. 5400:down is the only new cut on the map; the even slope reaches exactly the four ends of this ticket; unfound, the rock is byte-identical. Hover: FIX.2336. Look at in the game after the bake: do the arrow and the fill light of the hidden stairs in 5424 and 109560 show while not found? The code builds them today already, by geometry inside the rock.
+
+## Note 2026-12-30
+
+Pictures of main 39ef2040aa (world of wide1229b), stair unfound and found. Unfound: 5424, 5400, 109560 and 109557 show whole walls and floors, no arrow and no light. Found: 109557 right, the floor opens onto the steps down to 109560. 5424 right, its door shows in the east wall. 5400 NOT right: the floor is cut, but from inside the room a lit green grass surface lies across the cut and hides the ramp (view 5400 eyes west); from above the cut looks dark. Its own fix ticket is filed. Views from above place the figure mid-room, so standing on the ramp (FIX.2336) is not shown by these pictures.
