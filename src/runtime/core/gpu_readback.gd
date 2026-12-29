@@ -65,6 +65,12 @@ static func _entries(mesh: Mesh, key: StringName) -> Array:
 	_lock.unlock()
 	return result
 
+static func marked(mesh: Mesh, key: StringName) -> bool:
+	_lock.lock()
+	var result: bool = mesh.has_meta(key)
+	_lock.unlock()
+	return result
+
 static func shared(mesh: Mesh, key: StringName) -> Array:
 	return _entries(mesh, key)
 

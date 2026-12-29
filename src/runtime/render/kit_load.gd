@@ -77,6 +77,11 @@ class Reader:
 			_abandoned = true
 			_known.erase(_reading)
 			dropped.append(_reading)
+		for finished: Dictionary in [_done, _failed]:
+			for resolved: String in finished.keys():
+				if not keeping.has(resolved):
+					finished.erase(resolved)
+					dropped.append(resolved)
 		_lock.unlock()
 		return dropped
 
@@ -453,6 +458,7 @@ static func late(path: String, call: Callable) -> void:
 	if found != null and not _s.arrived.has(resolved):
 		call.call(found)
 		return
+	ask(path)
 	if _s.failed.has(resolved):
 		call.call(null)
 		return
@@ -460,7 +466,6 @@ static func late(path: String, call: Callable) -> void:
 		_s.late[resolved] = []
 		_s.late_since[resolved] = Time.get_ticks_msec()
 	_s.late[resolved].append(call)
-	ask(path)
 
 static func instance(path: String, parent: Node, dress: Callable = Callable()) -> Node:
 	var packed: PackedScene = scene(path)
@@ -495,8 +500,11 @@ static func _swap_in(real: Resource, standing: Node, dress: Callable) -> void:
 		dress.call(made)
 
 static func into(target: Object, property: StringName, path: String) -> void:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		target.set(property, null)
+		return
 	if not playing():
-		target.set(property, _load_here(ModelTextures.resolve(path)) if ResourceLoader.exists(path) else null)
+		target.set(property, _load_here(ModelTextures.resolve(path)))
 		return
 	var resolved: String = ModelTextures.resolve(path)
 	var found: Resource = _in_memory(resolved)

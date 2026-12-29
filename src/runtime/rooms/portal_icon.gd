@@ -237,8 +237,13 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 		else float(record.get(ENTRANCE_TALL, EntranceModels.tallest_of(piece)))
 	var aside: float = front_aside(record, across)
 	if look == "cave_door":
+		var before: int = pieces.size()
 		build_cave_mouth(across, deep, model_look, aside)
 		if not place_model(NatureKit.path_of(piece), across, deep, CAVE_DOOR_TALL, aside, true, "Entrance"):
+			for each: MeshInstance3D in pieces.slice(before):
+				remove_child(each)
+				each.queue_free()
+			pieces.resize(before)
 			return false
 		for each: MeshInstance3D in pieces:
 			if str(each.name) == "Entrance":
