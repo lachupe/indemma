@@ -25,12 +25,13 @@
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
-			{"kit": "finish_black_stone", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|^(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b"},
+			{"kit": "finish_black_stone", "place": true, "from": ["mannish", "numenorean", "elven", "elven_house", ""], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks(?! (further|the|your|any|all)\\b)|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|^(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b|\\bwalls (are|is) painted black\\b"},
 			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
 			{"kit": "finish_black_rock", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"], "words": "\\bblack stone (bricks|walls)\\b|\\bblack (stone )?walls\\b|\\bwalls?( are)?( (made|constructed|built))? of black (stone|rock|slate)\\b|\\bwalls?\\b[^.]{0,80}\\beerie black\\b|\\beerie black\\b[^.]{0,60}\\b(ceiling|walls?)\\b"},
 			{"kit": "finish_black_rock", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["marble"], "words": "\\bwalls?( are)?( (made|constructed|built))? of black marble\\b"},
-			{"kit": "finish_smooth_rock", "from": ["mannish", "numenorean", "elven", "elven_house", "cut_rock"], "walls": ["hewn_rock", "living_rock"], "words": "\\bwalls?\\b[^.]{0,90}\\bpolished\\b|\\bpolished\\b[^.]{0,40}\\bwalls?\\b"},
+			{"kit": "finish_smooth_rock", "from": ["mannish", "numenorean", "elven", "elven_house", "cut_rock"], "walls": ["hewn_rock", "living_rock"], "words": "\\bwalls?\\b[^.]{0,90}\\bpolished\\b|\\bpolished\\b[^.]{0,40}\\bwalls?\\b|\\bwalls?\\b[^.]{0,40}\\bsmooth\\b[^.]{0,90}\\bby [a-z ]{0,25}\\bwater\\b"},
 			{"kit": "cut_rock", "from": ["mannish", "numenorean", "elven", "elven_house", "rivendell_wall"], "walls": ["hewn_rock", "living_rock"], "words": "(?<!blocks )(?<!bricks )(?<!slabs )(?<!stones )\\b(carved|hewn|hewed|cut|chiselled|chiseled|dug|delved|excavated|tunneled|tunnelled)( out| deep| straight| directly| roughly| crudely)? (out of|from|of|into|in|through) (the |this |a |an |solid |living |dense |native |very |sheer |bare |raw |grey |gray |black |white |red |dark |hard |soft |softer |surrounding |mountain |natural )*(rock|bedrock|granite|limestone|chalk|basalt|obsidian|mountain|mountainside|cliff|cliff face|hillside)\\b(?![- ](blocks?|bricks?|slabs?))(?![^.]{0,30}\\bby [a-z ]{0,20}\\bwater\\b)|\\b(hewn[- ]rock|rock[- ]hewn|bare rock|solid rock|living rock|natural rock|undressed rock|rock|rocky) walls?\\b|\\bwalls?( (?!blocks?\\b|bricks?\\b|slabs?\\b|stones\\b)[a-z]+){0,3} (of|from|into) (the |this |a |an |solid |living |dense |native |very |sheer |bare |raw |grey |gray |black |white |red |dark |hard |soft |softer |surrounding |mountain |natural )*(rock|bedrock|granite|limestone|chalk|basalt|obsidian|mountain|mountainside|cliff|cliff face|hillside)\\b(?![- ](blocks?|bricks?|slabs?))|\\b(roughly|smoothly|crudely) (hewn|carved|cut)( is (this|the))? (passage|passageway|tunnel|corridor)\\b|(?<![\\w-])hewn (passage|passageway|tunnel|corridor)\\b|\\b(rock|chalk) (cut|hewn) (out of|from) the (rock|hill|hillside|mountain|cliff)\\b|\\bbare (stone|rock)( can be seen)? forming the walls\\b|\\b(built|set) into the (chalk|bedrock|solid rock|living rock)\\b"},
+			{"kit": "cut_rock", "from": ["mannish", "numenorean", "elven", "elven_house", "rivendell_wall", "bree_stone_blind", "old_stone_blind", ""], "walls": ["", "rough_stone", "hewn_rock", "living_rock", "marble"], "words": "\\b(rough|roughly|crude|crudely)[- ](hewn|cut)( (walls?|tunnel|passage|passageway|corridor)\\b(?! (blocks?|slabs?|bricks?)\\b)| through the rock\\b)|\\bwalls? (of [a-z ]{0,30}(are|is) )?(of )?(very )?(rough|roughly)[- ](hewn|cut)\\b(?! (stone )?(blocks?|slabs?|bricks?)\\b)|\\b(tunnel|passage|passageway|corridor) is (very )?(rough|roughly)[- ](hewn|cut)\\b|\\b(crudely|roughly) (carved|hewn|cut|dug) out of the (very )?(ground|rock|hill|hillside)\\b"},
 			{"kit": "finish_log_post", "from": ["mannish"], "area": ["Dunland"], "walls": ["", "timber", "logs", "wattle", "earth", "living_wood"]},
 			{"kit": "old_stone_blind", "from": ["elven", "elven_house"], "words": "\\bdisused\\b|\\brough stone\\b|\\brock hardened\\b|\\bblack roots\\b"},
 			{"kit": "havens_timber", "from": ["elven", "elven_house"], "walls": ["", "timber", "logs", "wattle", "earth", "living_wood"], "name": "\\b(workshop|hut)\\b"},
@@ -316,7 +317,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_blind": {
-			"people": "mannish",
+			"glazed": "../house_parts/bree/wall-window", "people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -340,7 +341,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_board_blind": {
-			"people": "mannish",
+			"glazed": "../house_parts/bree/board-wall-window", "people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -365,7 +366,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"bree_stone_blind": {
-			"people": "mannish",
+			"glazed": "../house_parts/bree/stone-wall-window", "people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -527,7 +528,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_pale_wood_blind": {
-			"people": "mannish",
+			"glazed": "../house_parts/town_finish/pale-wood-wall-window", "people": "mannish",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -820,7 +821,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"tharbad_town": {
-			"people": "numenorean",
+			"glazed": "../house_parts/tharbad/street-wall-window", "people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -1022,7 +1023,7 @@
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
 		},
 		"rivendell_wall": {
-			"people": "elven",
+			"glazed": "../house_parts/rivendell/bay-window", "people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -1093,7 +1094,7 @@
 			}
 		},
 		"havens_wall": {
-			"people": "elven",
+			"glazed": "../house_parts/grey_havens/bay-window", "people": "elven",
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
@@ -1122,7 +1123,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_blind": {
-			"people": "numenorean",
+			"glazed": "../house_parts/fornost/wall-window", "people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
@@ -1170,7 +1171,7 @@
 			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone_blind": {
-			"people": "numenorean",
+			"glazed": "../house_parts/old_stone/wall-slit", "people": "numenorean",
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,

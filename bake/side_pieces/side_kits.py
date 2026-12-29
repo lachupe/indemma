@@ -492,7 +492,7 @@ def record(world, e):
             faces[k]["roofed"] = True
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
             faces[k]["inner"] = True
-        for name in ("across", "battlement", "art", "spike_height"):
+        for name in ("across", "battlement", "art", "spike_height", "glazed"):
             if f.get(name):
                 faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
@@ -899,6 +899,8 @@ def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False)
         source = drawn_by or face
         if source.get("bare") and "wall" in files:
             return wall_kits.kit_file(files["wall"])
+        if piece == "wall_detail" and source.get("glazed"):
+            return wall_kits.kit_file(solid_panel(row, wall_kits.window_file(face["kit"]), bool(blind or source.get("art"))))
         if blind is None:
             blind = bool(source.get("under_rock") or source.get("art"))
         if piece == "wall_detail" and variants:
@@ -1030,6 +1032,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     if split and not way and not gaps:
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     through = closing_slot(rec, g, list(gaps) + list(ceded))
+    glazed = any(f.get("glazed") for f in faces.values())
+    pane = min((i for i, (_, slot, _) in enumerate(slots) if slot == WALL), key=lambda i: abs(slots[i][0] - g.L / 2.0), default=-1) if glazed else -1
     for i, (u, slot, along) in enumerate(slots + through):
         across_way = i == len(slots)
         lows, climbs = with_crossing(rec, ground_sides(g, ground, u, SEGMENT / 2.0, faces))
@@ -1041,15 +1045,18 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not across_way and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
             module = front_module(rec, faces[face], u, g.L) or module if slot == WALL and not across_way else module
-            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i, no_air)))
+            module = DETAIL if i == pane and faces[face].get("glazed") else module
+            shown = dict(faces[face], glazed=i == pane) if faces[face].get("glazed") else faces[face]
+            chosen.append((k, face, rng, module, file_of(module, shown, g.key, face, i, no_air)))
         if not chosen:
             continue
         own = owner_of(chosen, rec)
         if paired:
-            closed = bool(no_air) or any(f.get("under_rock") or f.get("art") for f in faces.values())
+            closed = bool(no_air) or any(f.get("art") or f.get("under_rock") and i != pane for f in faces.values())
             own_at = next(j for j, item in enumerate(chosen) if item is own)
-            owner_face = faces[own[1]]
-            chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, of_a_pair(faces[f])))
+            owner_face = dict(faces[own[1]], glazed=i == pane)
+            own_module_here = DETAIL if i == pane else own[3]
+            chosen = [(k, f, rng, own_module_here, file_of(own_module_here, faces[f], g.key, own[1], i, closed, owner_face, of_a_pair(faces[f])))
                       for k, f, rng, module, file in chosen]
             own = chosen[own_at]
         k, face, rng, module, file = own

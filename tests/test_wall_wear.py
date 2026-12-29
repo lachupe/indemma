@@ -16,6 +16,13 @@ from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 class Catalogue:
     def __init__(self, terrains, words):
         self.said = {"terrain": terrains, "description": words}
+        self.rooms = dict.fromkeys(terrains)
+
+    def name(self, rid):
+        return ""
+
+    def exits_of(self, rid):
+        return ()
 
     def field(self, rid, name, fallback):
         return self.said.get(name, {}).get(rid, fallback)

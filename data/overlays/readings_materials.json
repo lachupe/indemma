@@ -7979,7 +7979,8 @@
   },
   "mm:99003": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as An Ancient Tomb, 1 step away, brown travertine slates: \"panelled with slates of fine\"; floor tiles (building) as An Ancient Tomb, 1 step away, ground tiles: \"A tessellated floor shows a\"; forgotten (implied) \"covered by a fine film\"; roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as An Ancient Tomb, 1 step away, brown travertine slates: \"panelled with slates of fine\"; floor tiles (building) as An Ancient Tomb, 1 step away, ground tiles: \"A tessellated floor shows a\"; forgotten (implied) \"covered by a fine film\"; roof stone (implied, its own words)",
+    "family": "worked",
     "floor": "tiles",
     "how": {
      "floor": "building",
@@ -7989,7 +7990,8 @@
     },
     "roof": "stone",
     "state": "forgotten",
-    "walls": "timber"
+    "tone": "warm",
+    "walls": "dressed_stone"
    }
   },
   "mume:10005063": {
@@ -40799,16 +40801,15 @@
   },
   "mume:13908081": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (stated) small shelves cut into the walls: \"shelves are cut into the walls\"; floor planks (implied) ground wood: \"table made from tree stumps\"; abandoned (implied) \"has fallen recently\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_wood (desc) name \"Inside the Hollow Oak\"; floor planks (implied) ground wood: \"table made from tree stumps\"; abandoned (implied) \"has fallen recently\"",
     "floor": "planks",
     "how": {
      "floor": "implied",
      "state": "implied",
-     "walls": "stated"
+     "walls": "desc"
     },
     "state": "abandoned",
-    "walls": "dressed_stone"
+    "walls": "living_wood"
    }
   },
   "mume:13908231": {
@@ -42971,17 +42972,19 @@
   },
   "mume:14193883": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) brown travertine slates: \"panelled with slates of fine\"; floor tiles (stated) ground tiles: \"A tessellated floor shows a\"; neglected (stated) \"Droppings of animals cover most\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) brown travertine slates: \"panelled with slates of fine\"; floor tiles (stated) ground tiles: \"A tessellated floor shows a\"; neglected (stated) \"Droppings of animals cover most\"; roof stone (building, the rooms of its building)",
+    "family": "worked",
     "floor": "tiles",
     "how": {
      "floor": "stated",
-     "roof": "implied",
+     "roof": "building",
      "state": "stated",
      "walls": "stated"
     },
-    "roof": "timber",
+    "roof": "stone",
     "state": "neglected",
-    "walls": "timber"
+    "tone": "warm",
+    "walls": "dressed_stone"
    }
   },
   "mume:14199635": {

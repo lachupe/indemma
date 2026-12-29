@@ -78,7 +78,7 @@ def wear_of_every_room(lines):
     return worn
 
 
-RETIRED_UNDER_A_PIN = {"113791": ("elven_house", "rivendell_wall"), "114537": ("elven", "rivendell_wall"), "13413": ("elven_house_ruined", "old_stone_ruined")}
+RETIRED_UNDER_A_PIN = {"113791": ("elven_house", "rivendell_wall"), "114537": ("elven", "rivendell_wall"), "13413": ("elven_house", "old_stone_ruined")}
 
 
 class ElvenOldKit(unittest.TestCase):

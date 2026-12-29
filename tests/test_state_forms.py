@@ -6,28 +6,42 @@ from bake.room_rules.room_facts import wear, words
 
 
 class StateWords(unittest.TestCase):
-    def test_words_of_damage_to_the_building_show_on_the_walls(self):
-        for said in ("Cracked walls, shaded windows", "lack of upkeep", "the dilapidated rounded ceiling is", "weathered timber walls",
-                     "this is a small, shabby place", "time has taken its toll"):
+    def test_words_of_damage_to_walls_boards_or_the_building_show_on_the_walls(self):
+        for said in ("Cracked walls, shaded windows.", "The house shows a lack of upkeep.", "Weathered timber walls close in.",
+                     "Time has taken its toll on the house.", "The planks in the walls are largely warped.",
+                     "The dilapidated rounded ceiling is low.", "This is a small, shabby place.", "You stand in the ruins of an old tower.",
+                     "Cracks run along the walls."):
             with self.subTest(said=said):
-                self.assertTrue(words.rx("material_rule.STATE_ON_WALLS").search(said))
+                self.assertTrue(words.damage_said("A Room", said))
 
-    def test_an_old_or_dirty_thing_in_the_room_is_no_worn_wall(self):
-        for said in ("long-forgotten creatures", "Wagon tracks are in the mud", "Dark, stained wood lines the wall", "old timbers which seem sturdy",
-                     "dusty, cobweb-covered paintings", "decaying rope", "Small and cracked cobblestones", "shabby grass pallet"):
+    def test_a_room_named_ruined_shows_it(self):
+        self.assertTrue(words.damage_said("Ruined Watchtower", "A cold wind blows."))
+
+    def test_an_old_or_damaged_thing_in_the_room_is_no_damaged_wall(self):
+        for said in ("Long-forgotten creatures lived here.", "Dark, stained wood lines the wall.", "Old timbers which seem sturdy.",
+                     "Dusty, cobweb-covered paintings hang here.", "A decaying rope lies here.", "Small and cracked cobblestones pave the way.",
+                     "A shabby grass pallet lies here.", "The door is rotten.", "The bedding is rotting.",
+                     "Broken vessels lie scattered about."):
             with self.subTest(said=said):
-                self.assertFalse(words.rx("material_rule.STATE_ON_WALLS").search(said))
+                self.assertFalse(words.damage_said("A Room", said))
 
-    def test_a_short_quote_is_judged_by_what_its_sentence_says_of_the_walls(self):
-        def told(description):
-            return SimpleNamespace(catalogue=SimpleNamespace(field=lambda room, key, fallback: description))
+    def test_walls_the_words_call_sound_or_uncracked_are_whole(self):
+        for said in ("The walls and rafters still seem sound.", "Although the room is old, there is not a crack to be seen on the walls."):
+            with self.subTest(said=said):
+                self.assertFalse(words.damage_said("A Room", said))
 
-        for description, shows in (("Mud has been tramped in here, and the planks in the walls are largely warped.", True),
-                                   ("Mud has been tramped in here. The walls are sound.", False),
-                                   ("Mud has been tramped in here, and old cots line the walls.", False),
-                                   ("Mud has been tramped into the well-worn floor between plain walls.", False)):
-            with self.subTest(description=description):
-                self.assertEqual(wear.damage_said(told(description), "1", "Mud has been"), shows)
+    def test_ruins_seen_elsewhere_damage_no_walls_here(self):
+        self.assertFalse(words.damage_said("A Street", "Behind the houses falling in ruins to the north, the road goes on."))
+
+    def test_a_state_without_words_of_damage_is_no_state_of_the_walls(self):
+        def told(description, state):
+            return SimpleNamespace(resolve=lambda room: {"materials": {"state": state}},
+                                   catalogue=SimpleNamespace(name=lambda room: "A Room", field=lambda room, key, fallback: description))
+
+        for state in ["ruined", *wall_kits.part("retired")["aged"]]:
+            with self.subTest(state=state):
+                self.assertEqual(wear.state_of(told("Dust and cobwebs cover everything.", state), "1"), "")
+                self.assertEqual(wear.state_of(told("The walls are cracked and crumbling.", state), "1"), state)
 
 
 def current_kits():
@@ -69,6 +83,19 @@ class StateForms(unittest.TestCase):
         self.assertEqual(wall_kits.state_form("bree_board_blind", "neglected"), "finish_grimy_board")
         self.assertEqual(wall_kits.state_form("bree_stone_blind", "worn"), "old_stone_blind")
         self.assertEqual(wall_kits.state_form("bree_stone_blind", "ruined"), "old_stone_ruined")
+
+
+class StatedWindows(unittest.TestCase):
+    def test_a_window_the_words_state_names_its_wall(self):
+        for text, sides in (("A small window in the southern wall overlooks the yard.", {"south"}),
+                            ("Narrow windows pierce the walls.", {"any"}),
+                            ("There are windows in all but the north wall.", {"east", "south", "west"})):
+            self.assertEqual(set(words.windows_said(text)), sides, text)
+
+    def test_a_denied_window_or_one_outside_the_wall_is_none(self):
+        for text in ("No arrow slits or windows adorn the walls.", "There are no windows here.",
+                     "A round window is set in the ceiling.", "The room has neither door nor window."):
+            self.assertEqual(set(words.windows_said(text)), set(), text)
 
 
 if __name__ == "__main__":

@@ -93,6 +93,12 @@ def windowed(kit):
     return any(file in windows() for file in details if file)
 
 
+def window_file(kit):
+    own = row(kit)
+    details = [own.get("glazed"), own.get("files", {}).get("wall_detail"), *own.get("variants", {}).get("wall_detail", [])]
+    return next((file for file in details if file and file in windows()), "")
+
+
 def has_piece(kit, piece):
     return piece in row(kit).get("files", {})
 
@@ -263,6 +269,11 @@ def ruling(rules, kit, look, materials, people, said):
     return ""
 
 
+def place_words():
+    reads.touch(part_token("retired"))
+    return [rule["words"] for rule in table()["retired"]["rules"] if rule.get("place")]
+
+
 def renewed(family, kit, look, materials, people, said=None):
     reads.touch(part_token("retired"))
     reads.touch(part_token("dwarven_default"))
@@ -294,7 +305,6 @@ def aged(state):
 
 
 def state_form(kit, state):
-    """The kit `kit` is drawn as in a room in `state` (wall_kits.json `forms`: its worn or ruined form, itself or a stated neighbour)."""
     if not kit or state != "ruined" and not aged(state):
         return kit
     reads.touch(part_token("forms"))
@@ -330,7 +340,6 @@ def street_kits(spaces, street):
 
 
 def town_stone_beyond(spaces, frame, kit):
-    """True when `kit` is the street stone of a town that lies round a room but whose own ground the room's frame is not."""
     row = street_row(spaces)
     return not street_row([frame]) and (outer_kit(kit) or kit) in {placed for kits in row.get("kits", {}).values() for placed in kits.values()}
 
@@ -347,7 +356,6 @@ def people_kit(kit):
 
 
 def people_of(kit):
-    """The people whose work a kit is: its row's `people`, else the people it stands in for (people_kit())."""
     return str(row(kit).get("people", "")) or people_kit(kit)
 
 

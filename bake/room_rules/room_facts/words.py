@@ -48,6 +48,51 @@ def walls_said(material, desc):
     return rx("material_rule.WALLS_SAID_%s" % material.upper()).search(" ".join(desc.split()))
 
 
+def said_of_damage(pattern, sentence):
+    for found in rx(pattern).finditer(sentence):
+        hit, before = found.group(0), sentence[:found.start()]
+        thing = rx("material_rule.STATE_NOT_DAMAGE").search(sentence)
+        if (rx("material_rule.STATE_DENIED").search(before) or rx("material_rule.STATE_DENIAL_WITHIN").search(hit)
+                or rx("material_rule.STATE_FROM_FALLING").search(hit) or thing and thing.start() < found.end() + 40
+                or rx("material_rule.STATE_ROAD").search(sentence) and rx("material_rule.STATE_ROAD_WEAR").search(hit)
+                or rx("material_rule.STATE_THING").search(sentence) and rx("material_rule.STATE_THING_WEAR").search(hit)
+                or rx("material_rule.STATE_OF_A_FITTING").search(before)
+                or rx("material_rule.STATE_OF_A_HANGING").search(sentence[found.end():])):
+            continue
+        return True
+    return False
+
+
+def damage_said(name, description):
+    if rx("material_rule.STATE_NAMED").search(name) and not rx("material_rule.STATE_NAMED_APART").search(name):
+        return name
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join(str(description).split())):
+        if rx("material_rule.STATE_SOUND").search(sentence):
+            continue
+        if said_of_damage("material_rule.STATE_ON_WALLS", sentence) or (
+                not rx("material_rule.STATE_ELSEWHERE").search(sentence) and said_of_damage("material_rule.STATE_ON_BUILDING", sentence)):
+            return sentence
+    return ""
+
+
+def windows_said(description):
+    sides = set()
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join(str(description).split())):
+        excepted = rx("window_rule.BUT").search(sentence)
+        if excepted and rx("window_rule.NONE").search(sentence[:excepted.start()]):
+            sentence = sentence[excepted.end():]
+        if not rx("window_rule.SAID").search(sentence) or rx("window_rule.NONE").search(sentence) or rx("window_rule.NOT_IN_THE_WALL").search(sentence):
+            continue
+        all_but = rx("window_rule.ALL_BUT").search(sentence)
+        if all_but:
+            sides |= {"north", "south", "east", "west"} - {all_but.group(1).lower()}
+            continue
+        named = {side.lower() for clause in re.split(r"[;,]", sentence) if rx("window_rule.SAID").search(clause)
+                 for side in rx("window_rule.SIDE").findall(clause)}
+        sides |= named or {"any"}
+    return frozenset(sides - {"any"} or sides)
+
+
 @code_ran.memo()
 def compiled(text):
     try:

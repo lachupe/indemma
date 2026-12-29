@@ -28,7 +28,9 @@ PLAIN_LEAF = "house_parts/mannish/door-leaf"
 KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("house_parts/timber/gate-leaf", True),
                "iron_gate": ("house_parts/mannish/gate-leaf-iron", True), "portcullis": ("house_parts/mannish/gate-leaf-iron", True)}
 BOARDS = ("plank", "pair", "slab", "field_gate", "palisade_gate")
+GATE_MODELS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "house_kit", "bree_crowns.json")
 _leaves = {}
+_gates = {}
 
 
 def leaf_models():
@@ -39,9 +41,23 @@ def leaf_models():
     return _leaves
 
 
+def gate_models():
+    if not _gates:
+        with open(GATE_MODELS) as handle:
+            _gates.update(json.load(handle).get("gate_models", {}))
+    return _gates
+
+
+def lifted(row):
+    frame = gate_models().get(row.get("key", ""), {}).get("lift_frame")
+    return bool(frame) and any(face.get("frame") == frame for face in (row.get("faces") or {}).values())
+
+
 def drawn(row):
     """What the leaf of side row `row` is drawn as: (form, model file, pair) -- form "arch" | "square" | "" (no outline), model "" for a
     board. A kit leaf's seat model (leaf.per_face[hinge].model) where the row names one, else its kind's."""
+    if lifted(row):
+        return SQUARE, "", False
     leaf = row.get("leaf") or {}
     kind = leaf.get("kind", "none")
     seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
