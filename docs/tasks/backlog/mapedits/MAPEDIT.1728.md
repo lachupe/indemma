@@ -10,7 +10,6 @@ request_id: "59351507c781b4605833c3592c1d472a"
 requested_at: "2026-12-29T01:08:56Z"
 reporter: "86c4c606"
 track: "Hardening"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-fornost-1229"
 worktree: "mume3d-hs-fornost"
@@ -19,6 +18,8 @@ verification: {"visual": "The cliff west of Fornost's gate stands no higher than
 topic_plan: "self"
 fast_check: "test_fornost_cliff.py"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_fornost_cliff.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1728 — Oww, this is way too high!
@@ -134,3 +135,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1728.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-29 · e398ef2c61b6 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e398ef2c61b6
+- verdict: land
+- check: test_fornost_cliff.py
+- remaining: pictures after the next bake
+- source: storage/tmp/hardening/review-fornost.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
