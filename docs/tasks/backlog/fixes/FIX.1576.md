@@ -57,3 +57,7 @@ Read, not proven: hill_edge() in bake/side_pieces/side_compose.py (line 465) sea
 ## Note 2026-12-24
 
 Parked without a change by the Bugfixing session, 2026-12-24. Two facts were mixed: 'the room is hill land' (owner land_hills.members_of()) and 'this side faces a hill' (owned by no step; hill_edge() in side_compose.py guesses it from the name). Measured by composing all sides in memory: reading only the owner's answer gave 8 better, 7 worse and 3 sides worse whose own words name the slope, of the sides judged; a sharper rule (name beside a hill and the side's sentence names a hill, or a drop of BANK_STEP) gave 4 better and 2 worse (110596 north, 14516 east). Not worth its code. Whoever takes it up needs an owner for 'this side faces a hill' from the land's heights. Evidence: <storage>/topics/bugfixing-1223/review-1576.md, b6-1576-rule2.py; the count of 128 in b6-1576-findings.md is wrong, it is 87.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: nothing planned. A fault seen again becomes a new ticket.
