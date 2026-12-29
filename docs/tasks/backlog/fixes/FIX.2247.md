@@ -97,3 +97,7 @@ fix/see-through2-1229 lands inside feat/tower-bodies-1229 @ 89a646a233. The tick
 ## Run over 100 rooms, before
 
 817b7fc5c1: 9 of 9 smokes; 100 of 100 rooms. Holes in clear sight, own room or building: 20 pieces in 9 rooms, nearly all cave gateways, where an opening belongs; the pictures of 103174, 110143, 119728, 1671, 1765, 37515, 7574 and 115999 show closed walls. Settled: the cave tops were a probe fault; the Chimney tower at 111035 fades. Still covering the figure in pictures: soil at 3141, trees at 107061 and 107062, the wall in front at 93651, a pillar at 34063, stairs at 16350, a rock at 104827. NEW FAULT, blocks landing of fix/see-through3-1229 and fix/no-wall-holes-1229: a solid black panel at 111185 (door-arrive.png, door-wait.png), not in the two earlier pictures of that view. Pictures: storage/topics/house-kit-1228/pictures-see-through-rest-1.jpg and -2.jpg.
+
+## Tharbad river rooms
+
+On request of the Rivendell/Tharbad session (MAPEDIT.1593, report 84): 11596 under the Weapon Shop 11556 joins 11593 and 11534 in the overhead checks. On main and on the fix the shop's roof opens, but its wall and the water surface still cover the figure.
