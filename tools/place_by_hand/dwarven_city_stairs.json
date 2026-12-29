@@ -1,0 +1,24 @@
+{
+	"name": "dwarven-city-stairs",
+	"who": "FEAT.844, Codex, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:18059",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {"place": {"exit:up": {"at": [-3.75, 0.0], "facing": 90.0, "scale": 3.75}}},
+			"evidence": "The great circular pit and gradual counterclockwise ascent. Put the 12 m well west of the centre of both two-cell rooms, with its one linked mouth facing east. Keep the centre route from the north clear."
+		},
+		{
+			"room": "map:18058",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {"place": {"exit:up": {"at": [0.0, 4.0], "facing": 270.0, "scale": 1.8}}},
+			"evidence": "The broad marble stair. Extend the flight along the north wall, keeping its western approach from Broad Tunnel and the cell approved in MAPEDIT.798."
+		},
+		{
+			"room": "map:44",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {"place": {"exit:down": {"at": [0.0, 4.0], "facing": 270.0, "scale": 1.8}}},
+			"evidence": "The guarded head of the same great stair. Keep the east to west crossing between Trader's Way and the hidden metal gate open and the cell approved in MAPEDIT.181."
+		}
+	]
+}
