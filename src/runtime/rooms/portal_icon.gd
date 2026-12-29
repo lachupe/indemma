@@ -302,6 +302,8 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		mark_door_leaf(path, found, seat)
 		for mouth: Vector3 in ChimneySmoke.model_mouths(path, seat * Transform3D(Basis(Vector3.UP, PI))):
 			smoke_at(mouth)
+		add_to_group(WaySeat.MODELS)
+		WaySeat.moved(self)
 	return true
 
 func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:

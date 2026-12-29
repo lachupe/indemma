@@ -890,6 +890,7 @@ def shrink(g, ps, s, z0):
         p.deep, p.moved = p.deep * s, p.moved * s
         p.u, p.v, p.r, p.wr, p.ar, p.h, p.lift = p.u * s, p.v * s, p.r * s, p.wr * s, p.ar * s, p.h * s, p.lift * s
         p.z = z0 + (p.z - z0) * s
+        p.under = None if p.under is None else z0 + (p.under - z0) * s
         p.x, p.y = g.xy(p.u, p.v)
     return ps
 
@@ -984,7 +985,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         counts["frames_unstood"] += 1
     elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
-        fp = fr.stand_frame(P, land, fp)
+        fp = fr.stand_frame(P, land, fp, fr.gate_course(ps, *P.entrance_gap(gv, rv), tags))
         fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)
         fp, _ = sw.out_of_water(fp, land)
         ps = ps + fp

@@ -510,44 +510,6 @@
    "state": "settled"
   },
   {
-   "id": "room.daylight",
-   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room; in an instanced frame every room with daylight, from words, roof or window, is by day at least as light as a window makes it",
-   "stage": "game runtime",
-   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
-   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
-   "readers": [
-    "tools/readings_light.py"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/lighting_smoke.gd",
-    "tests/test_readings_light.py"
-   ],
-   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
-   "ticket": "FIX.1929",
-   "state": "settled"
-  },
-  {
-   "id": "room.visible_window",
-   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's glazing or a kit wall's window piece (a RoomWindows window, drawn on the outer face alone, is none, and none is drawn on a wall whose kit pieces hold windows of their own); never a window into another room, never read from the ways a player has found",
-   "stage": "game runtime",
-   "owner": "src/runtime/rooms/room_glazing.gd:seen",
-   "record": "",
-   "readers": [
-    "src/runtime/render/map_lighting.gd:own_daylight"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/lighting_smoke.gd",
-    "tests/room_windows_smoke.gd"
-   ],
-   "drawn_check": "tests/room_windows_smoke.gd: a house-part bay window counts and an outer-face window lights nothing",
-   "ticket": "FIX.1949",
-   "state": "settled"
-  },
-  {
    "id": "room.under_rock",
    "sees": "whether a room or space is under rock (a cap, not a lid)",
    "stage": "2 found layer",
@@ -1965,25 +1927,6 @@
    "state": "settled"
   },
   {
-   "id": "kit.stands_on",
-   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
-   "stage": "3 bake Python",
-   "owner": "bake/side_pieces/side_kits.py:stands_on",
-   "record": "data/world/side_pieces.bin",
-   "readers": [
-    "bake/side_pieces/side_kits.py:modules",
-    "bake/side_pieces/side_kits.py:lay_posts"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_side_kits.py"
-   ],
-   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
-   "ticket": "FIX.1920",
-   "state": "settled"
-  },
-  {
    "id": "kit.course_height",
    "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room has one that lies under the rock, whose neighbour has no wall of its own, or beside a house over an open room, and not where the record carries a doorway, FIX.1754, FIX.1920, FIX.1907; a tall one is stacked of several, FIX.1977) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",
@@ -2945,7 +2888,7 @@
   },
   {
    "id": "way.wall_piece",
-   "sees": "what stands on a way's faces (wall, depth, flanks, seat, model leaf) as the side stage answered it",
+   "sees": "what stands on a way's faces (wall, depth, flanks, seat, the face behind a gate in the line that opens it too, model leaf) as the side stage answered it",
    "stage": "3 bake Python",
    "owner": "bake/ways/wall_pieces.py:put",
    "record": "piece way_wall, key the side row; laid by way_records.walled()",
@@ -3749,13 +3692,14 @@
   },
   {
    "id": "face.wall",
-   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a)",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a); and on an outer face of a building model's own door (a model: row with a leaf, a closed state and two frames), its seat there (faces.*.seat, way_records.seat_faces()): front, the row's leaf on the building front, the one value on which the client hangs that leaf, only where the building shows no door there (no front leaf in its model, no door modelled or painted on it (fact model.shown_door), no hole, no crown, no leaf of a gem in its socket: way_records.gem_doors() of surface.json sockets); line, the gate in the line, where the way's words or the course ask for one (door.read gate) and the face has a course: the face's leaf is then a field gate as high as the course (fact gate.height), with a square opening and no model, never the house door (line_gate()); behind, on the outer face of another way standing on the same stretch against that gate (side_pieces.line_backs()): the face is leafless, so one leaf stands in the gap (hang_nothing_behind()); open, an open gap, the building's own door staying its door. A building's own door never stands in a low course line. A hidden way takes no seat (ADR 0504), nor a doorless, gem, hung, leafless or falls face, nor a way with no model at it (except the gate in the line)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:face_walls",
    "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, in a kit wall faces.*.window.near (fact side.wall_span), faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/ways/way_records.py:set_walls, after the side stage)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/way_seat.gd",
     "bake/ways/way_records.py:set_walls"
    ],
    "mirrors": [],
@@ -3811,6 +3755,28 @@
    ],
    "drawn_check": "bake/side_pieces/side_pieces.py stage(): face_walls() on the laid pieces counts the leaf ways whose seat stands no wall; extras() stops the bake over tests/leaf_seat_ratchet.json most.unseated (only falls), and a seat whose own record closes its side and laid nothing is T8; tests/test_leaf_seat.py Ratchet reads the stamped rows",
    "ticket": "FIX.907 (slice 1 Cities: the owner, the seat, the writer; slice 2 Caves: way_sides.gd and WayObject readers)",
+   "state": "open"
+  },
+  {
+   "id": "gate.height",
+   "sees": "how tall a gate in a yard's course (fence, hedge, low stone wall) and its posts are: as tall as the course stands over the ground beside it, the lower of its two sides; one height in the world for all faces drawn in one frame, also where their rooms are drawn at a smaller scale (each face's number is in its own room's units); at most 1.4 where no course was measured (ADR 0596)",
+   "stage": "3 bake Python",
+   "owner": "bake/ways/way_records.py:gate_height",
+   "record": "data/world/ways.json.gz#sides rows' faces.*.course_top (measured by bake/side_pieces/side_pieces.py:course_tops with side_frame.top_beside, in the units of the face's room), leaf.size, leaf.per_face and window heights; the posts by side_frame.stand_frame from the same top_beside",
+   "readers": [
+    "src/runtime/rooms/way_object.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_leaf_seat.py",
+    "tests/test_door_leaf_fit.py",
+    "tests/test_side_frame.py",
+    "tests/test_side_pieces.py",
+    "tests/door_leaf_fit_smoke.gd"
+   ],
+   "drawn_check": "tests/test_leaf_seat.py (no shipped gate in a course is taller than the course)",
+   "ticket": "FIX.2036",
    "state": "open"
   },
   {
@@ -11529,6 +11495,45 @@
    "state": "settled"
   },
   {
+   "id": "model.front_doorway",
+   "sees": "where the way in of a model that carries no leaf of its own on its front stands, how wide and high it is, how deep it stands (at the edge of its mouth, never out at what flares before it) and its shape (arch or square): the doorway its front elevation measures (by hand with its source where the measure finds none), where the client hangs the way's leaf, of that shape and with no surround, for a face seated \"front\"; none measured, nothing hangs",
+   "stage": "5 planes stage (the side stage)",
+   "owner": "tools/model_doors.py:measure",
+   "record": "data/model_doors.json (`doorway` {width, height, sill, x, z, shape, and `by` where read by hand} in model file units; a model of COVERS keeps it under `bare.opening`)",
+   "readers": [
+    "src/runtime/rooms/way_seat.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/model_seat_smoke.gd",
+    "tests/test_model_seat.py",
+    "tests/test_model_doors_guard.py"
+   ],
+   "drawn_check": "tests/model_seat_smoke.gd (the leaf hung on a placed model against the table)",
+   "ticket": "FIX.2036",
+   "state": "open"
+  },
+  {
+   "id": "model.shown_door",
+   "sees": "whether a building shows a door of its own on its front that is no leaf_ node: one modelled or painted into its mesh or texture, read by eye; such a face takes the seat \"open\" and nothing is hung over it",
+   "stage": "5 planes stage (the side stage)",
+   "owner": "tools/model_doors.py:measure",
+   "record": "data/model_doors.json (`shown` faces of a model, from tools/model_doors.py:SHOWN)",
+   "readers": [
+    "bake/room_rules/model_doors.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_seat.py",
+    "tests/test_way_sides_carried.py"
+   ],
+   "drawn_check": "tests/test_way_sides_carried.py (the face of such a model is its own door)",
+   "ticket": "FIX.2036",
+   "state": "open"
+  },
+  {
    "id": "model.face_leaf",
    "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door on the face it stands on and WayObject the other face (WayObject.model_face(), FIX.1327); elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
    "stage": "5 planes stage (the side stage)",
@@ -12199,7 +12204,7 @@
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square, stepped by corbels, which takes a square leaf behind them except in the places data/props/wall_kits.json `stepped_heads.arched_in` keeps, or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves; the same file's `floors`, the floor a model brings, belong to surface.rank): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
    "owner": "bake/edges/way_opening.py:fitted_leaf",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a gate in a town ring's own wall course (face_walls()'s `gates`) has that cut also where the edge names an opening, its row marked `by.ring_gate` and held to it by bake/verification/way_rules.py:ring_restored(); an assembly's cut takes the form its leaf model was measured with (city_ring.hung_shape(): arch or open), the one cut shape set_walls() takes besides square and open, and only with leaf.hung (a way with no hung leaf takes open); the leaf is WayObject's, hung from that model, and tools/door_fit.py measures it against the cut and the hung model, not the edge's doorway piece; a fence, hedge or palisade ring round a place never overrides a kit doorway; a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); the door of a flet whose screen stands at its seat takes the screen opening from data/house_kit/mallorn_frames.json via bake/room_rules/aloft_tree.py:screen_opening(), also read by MallornFlet for its screen gap; a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, and where one face alone stands in such a course yard_face_gates() gives that face the gate (FIX.1239), never the front of a house whose model draws the way over an indoor wall (drawn_by_house(), FEAT.633); a built door leaf (not a field gate) in a way framed as a house whose every face stands in a yard's low course is that house's own door and takes neither the yard rules nor the side stage's cut (house_door()), since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a gate in a town ring's own wall course (face_walls()'s `gates`) has that cut also where the edge names an opening, its row marked `by.ring_gate` and held to it by bake/verification/way_rules.py:ring_restored(); an assembly's cut takes the form its leaf model was measured with (city_ring.hung_shape(): arch or open), the one cut shape set_walls() takes besides square and open, and only with leaf.hung (a way with no hung leaf takes open); the leaf is WayObject's, hung from that model, and tools/door_fit.py measures it against the cut and the hung model, not the edge's doorway piece; a fence, hedge or palisade ring round a place never overrides a kit doorway; a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); the door of a flet whose screen stands at its seat takes the screen opening from data/house_kit/mallorn_frames.json via bake/room_rules/aloft_tree.py:screen_opening(), also read by MallornFlet for its screen gap; a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height: fact gate.height, the opening open to the top), overriding the edge's answer on those rows, and where one face alone stands in such a course yard_face_gates() gives that face the gate (FIX.1239), never the front of a house whose model draws the way over an indoor wall (drawn_by_house(), FEAT.633); a built door leaf (not a field gate) in a way framed as a house whose every face stands in a yard's low course is that house's own door and takes neither the yard rules nor the side stage's cut (house_door()), since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
    "readers": [
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_city.py",
@@ -20557,6 +20562,50 @@
    "state": "settled"
   },
   {
+   "id": "material.piece_values",
+   "sees": "how one drawn piece differs from others wearing the same material (house shade, age, cut heights, see-through cut): held in plain uniforms of a shared copy of the material, so drawn pieces take no slot of the engine's instance table",
+   "stage": "runtime",
+   "owner": "src/runtime/ground/palette.gd:with_values",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/wall_fade.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/render/material_library.gd",
+    "tools/lib/house_lab_looks.gd",
+    "src/runtime/bodies/silhouettes.gd",
+    "src/runtime/rooms/prop_lights.gd",
+    "src/runtime/rooms/rock_held.gd",
+    "src/runtime/rooms/secret_dark.gd",
+    "src/runtime/rooms/way_looks/inlay_look.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "set_instance_shader_parameter\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "piece.set_instance_shader_parameter(&\"cut_y\", cut_y)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/house_roof_detail_smoke.gd",
+    "tests/shader_compile_smoke.gd"
+   ],
+   "drawn_check": "tests/house_roof_detail_smoke.gd: pieces wearing the same values share one material, one piece's cut leaves the shared material whole, and taking a value off returns the material worn before",
+   "ticket": "FIX.2243",
+   "state": "settled"
+  },
+  {
    "id": "landing.ticket_landed",
    "sees": "which tickets a landing lands (a `Fixes:` trailer of its commits) and which it is handed over for (a record at stage gate, package or baking whose `branch:` names it), and so which tickets reach the user's page as landed",
    "stage": "landing",
@@ -21280,6 +21329,73 @@
    "state": "open"
   },
   {
+   "id": "cave.rock_top",
+   "sees": "how high the low rock round a cave stands on the map, and where the dark panel behind its opening ends",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.top, set by bake/cave_shell/rooms.py",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/map_room_view.gd",
+     "of": "data/cave_shell_pilot.json",
+     "parity": "tests/test_cave_rock_top_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_rock_top_parity.py"
+   ],
+   "drawn_check": "tests/face_opening_smoke.gd (no cave's panel shows above the rock beside its opening)",
+   "ticket": "FIX.2231",
+   "state": "open"
+  },
+  {
+   "id": "house.smoke",
+   "sees": "which houses smoke from their chimneys, and which as a smithy",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/chimney_smoke.gd:hearth_of",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:draw_plans",
+    "src/runtime/rooms/map_roof.gd:smoke_at",
+    "src/runtime/rooms/map_roof.gd:add_chimney",
+    "src/runtime/rooms/map_roof.gd:smoke_smithy",
+    "src/runtime/rooms/portal_icon.gd:hearth",
+    "src/runtime/rooms/portal_icon.gd:place_shell"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/chimney_smoke_smoke.gd"
+   ],
+   "drawn_check": "tests/chimney_smoke_smoke.gd",
+   "ticket": "FEAT.882",
+   "state": "settled"
+  },
+  {
+   "id": "cave.outside_from_above",
+   "sees": "what stands round a cave's rock: its way out's sky and ground, or, from the raised camera in a space all under rock, the dark, with the ground left out only where the cave shell draws the rock and so leaves it a lone square",
+   "stage": "game light",
+   "owner": "src/runtime/render/map_lighting.gd:raised_view",
+   "record": "",
+   "readers": [
+    "src/runtime/world/instance_surround.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "tests": [
+    "tests/outdoor_ways_rule_smoke.gd",
+    "tests/instance_surround_smoke.gd"
+   ],
+   "drawn_check": "tests/instance_surround_smoke.gd",
+   "ticket": "FIX.2176",
+   "state": "settled"
+  },
+  {
    "id": "cave.vault",
    "sees": "how high the one vault over a hall of several cave rooms rises and how wide the smoke hole at its top is",
    "stage": "cave shell",
@@ -21614,6 +21730,63 @@
    ],
    "drawn_check": "tests/dwarven_hall_smoke.gd check_jewel_fruit() checks each pendant against its own bough and the carving's bounds",
    "ticket": "FEAT.844",
+   "state": "settled"
+  },
+  {
+   "id": "room.daylight",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), else the soft daylight of a visible window (room.visible_window), never in a DARK room; in an instanced frame every room with daylight, from words, roof or window, is by day at least as light as a window makes it",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
+   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
+   "readers": [
+    "tools/readings_light.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/test_readings_light.py"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
+   "ticket": "FIX.1929",
+   "state": "settled"
+  },
+  {
+   "id": "room.visible_window",
+   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's glazing or a kit wall's window piece (a RoomWindows window, drawn on the outer face alone, is none, and none is drawn on a wall whose kit pieces hold windows of their own); never a window into another room, never read from the ways a player has found",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_glazing.gd:seen",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:own_daylight"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/room_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd: a house-part bay window counts and an outer-face window lights nothing",
+   "ticket": "FIX.1949",
+   "state": "settled"
+  },
+  {
+   "id": "kit.stands_on",
+   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:stands_on",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:modules",
+    "bake/side_pieces/side_kits.py:lay_posts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
+   "ticket": "FIX.1920",
    "state": "settled"
   },
   {
@@ -22040,114 +22213,22 @@
    "state": "settled"
   },
   {
-   "id": "material.piece_values",
-   "sees": "how one drawn piece differs from others wearing the same material (house shade, age, cut heights, see-through cut): held in plain uniforms of a shared copy of the material, so drawn pieces take no slot of the engine's instance table",
-   "stage": "runtime",
-   "owner": "src/runtime/ground/palette.gd:with_values",
-   "record": "",
+   "id": "way.leaf_surround",
+   "sees": "a door leaf seated in a building's own doorway is drawn without the surround its model has round the boards",
+   "stage": "assets",
+   "owner": "tools/doorway_openings.py:surround",
+   "record": "data/leaf_skins.json",
    "readers": [
-    "src/runtime/houses/house_kit_crown.gd",
-    "src/runtime/rooms/map_roof.gd",
-    "src/runtime/rooms/portal_icon.gd",
-    "src/runtime/world/side_kit_draw.gd",
-    "src/runtime/world/wall_fade.gd",
-    "src/runtime/world/window_roofs.gd",
-    "src/runtime/render/material_library.gd",
-    "tools/lib/house_lab_looks.gd",
-    "src/runtime/bodies/silhouettes.gd",
-    "src/runtime/rooms/prop_lights.gd",
-    "src/runtime/rooms/rock_held.gd",
-    "src/runtime/rooms/secret_dark.gd",
-    "src/runtime/rooms/way_looks/inlay_look.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "set_instance_shader_parameter\\(",
-     "paths": [
-      "src/**/*.gd",
-      "tools/**/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "sample": [
-      "piece.set_instance_shader_parameter(&\"cut_y\", cut_y)"
-     ]
-    }
-   ],
-   "guards": [
-    "tests/house_roof_detail_smoke.gd",
-    "tests/shader_compile_smoke.gd"
-   ],
-   "drawn_check": "tests/house_roof_detail_smoke.gd: pieces wearing the same values share one material, one piece's cut leaves the shared material whole, and taking a value off returns the material worn before",
-   "ticket": "FIX.2243",
-   "state": "settled"
-  },
-  {
-   "id": "cave.rock_top",
-   "sees": "how high the low rock round a cave stands on the map, and where the dark panel behind its opening ends",
-   "stage": "cave shell",
-   "owner": "data/cave_shell_pilot.json",
-   "record": "rooms.Place.top, set by bake/cave_shell/rooms.py",
-   "readers": [
-    "bake/cave_shell/rooms.py",
-    "src/runtime/rooms/map_room_view.gd"
-   ],
-   "mirrors": [
-    {
-     "file": "src/runtime/rooms/map_room_view.gd",
-     "of": "data/cave_shell_pilot.json",
-     "parity": "tests/test_cave_rock_top_parity.py"
-    }
-   ],
-   "forbid": [],
-   "guards": [
-    "tests/test_cave_rock_top_parity.py"
-   ],
-   "drawn_check": "tests/face_opening_smoke.gd (no cave's panel shows above the rock beside its opening)",
-   "ticket": "FIX.2231",
-   "state": "open"
-  },
-  {
-   "id": "house.smoke",
-   "sees": "which houses smoke from their chimneys, and which as a smithy",
-   "stage": "game runtime",
-   "owner": "src/runtime/houses/chimney_smoke.gd:hearth_of",
-   "record": "",
-   "readers": [
-    "src/runtime/houses/house_kit_crown.gd:draw_plans",
-    "src/runtime/rooms/map_roof.gd:smoke_at",
-    "src/runtime/rooms/map_roof.gd:add_chimney",
-    "src/runtime/rooms/map_roof.gd:smoke_smithy",
-    "src/runtime/rooms/portal_icon.gd:hearth",
-    "src/runtime/rooms/portal_icon.gd:place_shell"
+    "src/runtime/rooms/way_seat.gd:unframed"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/chimney_smoke_smoke.gd"
+    "tests/test_leaf_skins.py",
+    "tests/model_seat_smoke.gd"
    ],
-   "drawn_check": "tests/chimney_smoke_smoke.gd",
-   "ticket": "FEAT.882",
-   "state": "settled"
-  },
-  {
-   "id": "cave.outside_from_above",
-   "sees": "what stands round a cave's rock: its way out's sky and ground, or, from the raised camera in a space all under rock, the dark, with the ground left out only where the cave shell draws the rock and so leaves it a lone square",
-   "stage": "game light",
-   "owner": "src/runtime/render/map_lighting.gd:raised_view",
-   "record": "",
-   "readers": [
-    "src/runtime/world/instance_surround.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "tests": [
-    "tests/outdoor_ways_rule_smoke.gd",
-    "tests/instance_surround_smoke.gd"
-   ],
-   "drawn_check": "tests/instance_surround_smoke.gd",
-   "ticket": "FIX.2176",
+   "drawn_check": "tests/model_seat_smoke.gd (the hung leaf has the triangles of its record)",
+   "ticket": "FIX.2036",
    "state": "settled"
   },
   {

@@ -400,7 +400,9 @@ def unstaged(row, cut=None, shells=(), free=None):
             out["frame"] = {"kind": "none", "file": "", "piece": ""}
     out.get("by", {}).pop("frame", None)
     for face in (out.get("faces") or {}).values():
-        for field in ("wall", "cover", "flanks", "model"):
+        if face.get("seat") == way_records.SEAT_BEHIND:
+            face.pop("leafless", None)
+        for field in ("wall", "cover", "flanks", "course_top", "model", "seat", "follows"):
             face.pop(field, None)
         for field in ("depth", "near") + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)

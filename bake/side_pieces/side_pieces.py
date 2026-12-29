@@ -339,7 +339,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved", "floor", "joins")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved", "floor", "joins", "under")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -354,6 +354,7 @@ class Piece:
         self.moved = 0.0
         self.floor = None
         self.joins = None
+        self.under = None
 
 
 def piece_height(kind, w, scale=1.0):
@@ -626,8 +627,10 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False, side=None):
             ring_y[c["along"]] = c["y"][c["along"], None] + t * np.sin(c["yaw"][c["along"]])[:, None]
         ok &= ~(gap_rule.sheer(ground, ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
     keep, lost = [], []
+    under = ground.at(c["x"], c["y"])
     for i, p in enumerate(ps):
         if ok[i]:
+            p.under = float(under[i])
             if r[i] != p.r:
                 k = r[i] / p.r
                 p.ar *= k
@@ -1298,7 +1301,7 @@ def candidates(c, key, given=()):
             out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
-            fp = fr.stand_frame(sys.modules[__name__], support, fp)
+            fp = fr.stand_frame(sys.modules[__name__], support, fp, fr.gate_course(ps, *entrance_gap(g, rec), tags))
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)
             fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
@@ -1516,7 +1519,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}
     arches = sorted(k for k, e in by_key.items() if pieces.get(k) and k in geos and fr.arch_stands(e, pieces[k], geos[k].L / 2.0, sides.get(k)))
     scales = {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}
-    return {"line_owners": sorted(c.line_owners & set(c.ways)), "offered": sorted(k for k in c.offered if not pieces.get(k)), "arches": arches, "rims": c.rims, "gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, scales), "line_spans": {k: line_span(geos[k], scales[k]) for k in pieces if k in geos}, "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
+    return {"line_owners": sorted(c.line_owners & set(c.ways)), "offered": sorted(k for k in c.offered if not pieces.get(k)), "arches": arches, "rims": c.rims, "gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, scales), "line_spans": {k: line_span(geos[k], scales[k]) for k in pieces if k in geos}, "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "scales": world.get("scales") or {}, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
 
 
@@ -1973,6 +1976,34 @@ def flanks_of(keys, owners, recs, home):
     return None, False, None
 
 
+def course_top(keys, owners, recs, home, rooms=()):
+    for k in keys:
+        rec, laid = recs.get(k) or {}, home.get(k) or {}
+        g, stood = (laid.get("geos") or {}).get(k), laid.get("pieces") or {}
+        course = [p for j in list(owners) + list(keys) for p in stood.get(j, ()) if fr.stands_in_course(p)]
+        if g is None or not course:
+            continue
+        k = min((float((laid.get("scales") or {}).get(room, 1.0)) for room in rooms), default=1.0)
+        uc, w = entrance_gap(g, rec) if rec.get("entrance") else (g.L / 2.0, 0.0)
+        top = fr.top_beside(course, uc, w * k, along=lambda p, g=g: g.uv(p.x, p.y)[0], scale=k)
+        if top is not None:
+            return float(top)
+    return None
+
+
+def course_tops(faces, laid_at, recs, home):
+    low, scales = {}, {}
+    for f, (keys, owners) in laid_at.items():
+        frame = faces[f].get("frame")
+        rooms = [str(face.get("room", "")) for face in faces.values() if face.get("frame") == frame]
+        top = course_top(keys, owners, recs, home, rooms)
+        if top is None:
+            continue
+        low[frame] = min(top, low.get(frame, top))
+        scales[frame] = next((home[k].get("scales") or {} for k in keys if k in home), {})
+    return {f: round(low[face.get("frame")] / float(scales[face.get("frame")].get(str(face.get("room", "")), 1.0)), 2) for f, face in faces.items() if face.get("frame") in low}
+
+
 def lower_beside(g, tallest, direction):
     stood = [i for i in (0, 1) if tallest[i] is not None]
     if not stood:
@@ -2250,6 +2281,22 @@ def reliefs_in(store_path):
     return {rid: list(baked_layout.plain(row).get("rl") or ()) for rid, row in held.items()}
 
 
+def line_backs(rooms, rows):
+    stands = {}
+    for key, row in sorted(rows.items()):
+        for f, face in sorted((row.get("faces") or {}).items()):
+            rid, side = str(face.get("room", "")), face.get("dir")
+            if face.get("frame") == "world" and side in pw.SIDES and rid in rooms:
+                stands.setdefault((pw.stretch_of(rooms, {"a": rid, "dir_a": side}), rooms[rid]["z"]), []).append((key, f))
+    backs = {}
+    for faces in stands.values():
+        for key, f in faces:
+            for other, g in faces:
+                if other != key:
+                    backs.setdefault(key, {})[f] = [other, g]
+    return backs
+
+
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset(), laid=None, take=None, passages=None):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
@@ -2376,12 +2423,14 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 rec = recs.get(own[hinge] or "") or {}
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
-        flanked, framed, lower = {}, False, {}
+        flanked, framed, lower, laid_at = {}, False, {}, {}
         if leaf_row(row) and key not in tower_gate:
             for f, face in faces.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
                 keys = [key, fk] if not key.endswith("|") else [key]
                 flanks, own_frame, tallest = flanks_of(keys, [over[k] for k in keys if over.get(k) and over[k] != k], recs, home)
+                if way_records.face_yard({"wall": walls[f]}):
+                    laid_at[f] = (keys, [over[k] for k in keys if over.get(k) and over[k] != k])
                 if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
                     flanked[f] = flanks
                     framed = framed or own_frame
@@ -2421,10 +2470,18 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed
+        for f, top in course_tops(faces, laid_at, recs, home).items():
+            answers[key]["faces"][f]["course_top"] = top
         for f in faces:
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:
                 answers[key]["faces"][f]["model"] = got
+        drawer = str(row.get("drawer", ""))
+        space = drawer[len("model:"):] if drawer.startswith("model:") else next((w[len("model:"):] for w in walls.values() if w.startswith("model:")), "")
+        if model_faces is not None and space and len(faces) == 2:
+            rooms = {f: str(face.get("room", "")) for f, face in faces.items()}
+            answers[key]["own_door"] = {f: model_faces.has_own_door(key, next(r for g, r in rooms.items() if g != f), space, faces[f]) for f in faces}
+            answers[key]["asks_gate"] = model_faces.asks_gate(key)
         keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
             through_wall = max(a["through"] for a in stands.values())
@@ -2540,10 +2597,14 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["way_through"] = through
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
     told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
+    gem_doors = [door for socket in way_records.sockets_of(world_io.surface_of(folder)) for door in way_records.gem_doors(socket)]
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
-                                                                    model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
+                                                                    model_doors.Faces(table, gem_doors), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
                                                                     plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
                                                                     shell_take(set((shell or {}).get("rooms") or ()), told), (shell or {}).get("passages"))
+    for key, back in line_backs(world["rooms"], world["way_sides"]).items():
+        if key in result["face_walls"]:
+            result["face_walls"][key]["back"] = back
     result["seat_unlaid"] = unlaid
     result["rock_unlaid"] = sorted(e["key"] for e in table["edges"] if (f := bf.fronts_of([e])) and f[0]["piece"] == bf.ROCK_DOOR and not bf.rock_laid(e, world["building_laid"]))
     result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])
