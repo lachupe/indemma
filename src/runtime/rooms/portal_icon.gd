@@ -1369,7 +1369,7 @@ func set_faded(value: bool) -> void:
 			piece.material_override = piece.get_meta("faded_material") as Material
 		else:
 			piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
-		WallFade.keep_cut(piece)
+		Palette.keep_cut(piece)
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:

@@ -1638,13 +1638,13 @@ func set_faded(value: bool) -> void:
 			Palette.wear(piece, Palette.with_values(material as ShaderMaterial, {&"house_cutaway": true if value else null}))
 			continue
 		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
-		WallFade.keep_cut(piece)
+		Palette.keep_cut(piece)
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
 				var own: Material = stack.get_meta("opaque_material") as Material
 				stack.material_override = seen_through(own, SightCone.NO_PLATE) if value else own
-				WallFade.keep_cut(stack)
+				Palette.keep_cut(stack)
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

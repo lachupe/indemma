@@ -334,9 +334,15 @@ static func fades(material: ShaderMaterial) -> bool:
 
 const TWIN_OF := &"twin_of"
 const TWIN_VALUES := &"twin_values"
-static var _twins: Dictionary[String, WeakRef] = {}
-static var _sweep_at: int = 256
-static var _uniforms: Dictionary[Shader, Dictionary] = {}
+const TWINS := &"worn_twins"
+const DECLARED := &"declared_uniforms"
+const STOREY_UNCUT: float = 1.0e6
+
+class Twins:
+	extends RefCounted
+	var owner: int = 0
+	var copies: Dictionary[String, WeakRef] = {}
+	var sweep_at: int = 16
 
 static func with_values(material: ShaderMaterial, values: Dictionary[StringName, Variant]) -> ShaderMaterial:
 	var root: ShaderMaterial = root_of(material)
@@ -353,8 +359,9 @@ static func with_values(material: ShaderMaterial, values: Dictionary[StringName,
 			kept[parameter] = merged[parameter]
 	if kept.is_empty():
 		return root
-	var key: String = "%d|%s" % [root.get_instance_id(), var_to_str(kept)]
-	var held: WeakRef = _twins.get(key)
+	var twins: Twins = twins_of(root)
+	var key: String = var_to_str(kept)
+	var held: WeakRef = twins.copies.get(key)
 	var found: ShaderMaterial = null
 	if held != null:
 		found = held.get_ref()
@@ -363,21 +370,32 @@ static func with_values(material: ShaderMaterial, values: Dictionary[StringName,
 	var copy := root.duplicate() as ShaderMaterial
 	for parameter: StringName in kept:
 		copy.set_shader_parameter(parameter, kept[parameter])
+	copy.set_meta(TWINS, null)
 	copy.set_meta(TWIN_OF, root)
 	copy.set_meta(TWIN_VALUES, kept)
-	if _twins.size() >= _sweep_at:
-		_drop_unused_twins()
-	_twins[key] = weakref(copy)
+	if twins.copies.size() >= twins.sweep_at:
+		_drop_unused_twins(twins)
+	twins.copies[key] = weakref(copy)
 	return copy
 
+static func twins_of(root: ShaderMaterial) -> Twins:
+	if root.has_meta(TWINS):
+		var held: Twins = root.get_meta(TWINS)
+		if held.owner == root.get_instance_id():
+			return held
+	var made := Twins.new()
+	made.owner = root.get_instance_id()
+	root.set_meta(TWINS, made)
+	return made
+
 static func uniforms_of(shader: Shader) -> Dictionary[StringName, bool]:
-	if not _uniforms.has(shader):
+	if not shader.has_meta(DECLARED):
 		var names: Dictionary[StringName, bool] = {}
 		for property: Dictionary in shader.get_shader_uniform_list():
 			var parameter: StringName = property["name"]
 			names[parameter] = true
-		_uniforms[shader] = names
-	var known: Dictionary[StringName, bool] = _uniforms[shader]
+		shader.set_meta(DECLARED, names)
+	var known: Dictionary[StringName, bool] = shader.get_meta(DECLARED)
 	return known
 
 static func wears(material: ShaderMaterial, values: Dictionary[StringName, Variant], uniforms: Dictionary[StringName, bool]) -> bool:
@@ -397,11 +415,22 @@ static func wear(piece: GeometryInstance3D, material: Material) -> void:
 	if piece.material_override != material:
 		piece.material_override = material
 
-static func _drop_unused_twins() -> void:
-	for key: String in _twins.keys():
-		if _twins[key].get_ref() == null:
-			_twins.erase(key)
-	_sweep_at = maxi(256, _twins.size() * 2)
+static func _drop_unused_twins(twins: Twins) -> void:
+	for key: String in twins.copies.keys():
+		if twins.copies[key].get_ref() == null:
+			twins.copies.erase(key)
+	twins.sweep_at = maxi(16, twins.copies.size() * 2)
+
+static func cut_fade(mat: Material, cut_y: float) -> Material:
+	var shaded := mat as ShaderMaterial
+	if shaded == null or shaded.shader not in [FADE_SHADER, HOUSE_WALL_FADE]:
+		return mat
+	return with_values(shaded, {&"cut_y": cut_y if cut_y < STOREY_UNCUT * 0.5 else null})
+
+static func keep_cut(piece: GeometryInstance3D) -> void:
+	if piece.has_meta("storey_cut_fade"):
+		var cut_y: float = piece.get_meta("storey_cut_y")
+		wear(piece, cut_fade(piece.material_override, cut_y))
 
 static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
 	for held: StringName in [&"opaque_material", &"faded_material"]:

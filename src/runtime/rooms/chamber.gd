@@ -84,7 +84,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 			if not faded_materials.has(key):
 				faded_materials[key] = translucent_copy(material)
 			mesh.material_override = faded_materials[key]
-			WallFade.keep_cut(mesh as GeometryInstance3D)
+			Palette.keep_cut(mesh as GeometryInstance3D)
 
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []
