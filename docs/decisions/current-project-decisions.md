@@ -163,7 +163,7 @@ Check the ticket and later decisions before reopening an old item.
 
 ## Loading, streaming, graphics
 
-- Detailed trees retain the original wood with new foliage aligned across distance levels. Light stays unchanged during the laptop trial (0560).
+- Detailed trees retain the original wood with new foliage aligned across distance levels. Light uses the approved oak, beech, woven fence and thicket at two levels. Other Light models keep their existing selection (0560, 0587).
 
 - Presets select distinct nearby texture detail. Keep visible characters at Medium, stream from RAM and drop dedicated Mobile shadow meshes while shadows are off (0573).
 - Every model loads before play and is never released; constructed rooms get a 4-8 GB cache (0469). The minimap's starting view
