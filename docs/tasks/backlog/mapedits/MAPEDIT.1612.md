@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1816362f94370459f25b36b14bd6316e"
 requested_at: "2026-12-28T23:57:41Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "117627 shows a dock over a pond with visible water and a fishing rod."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1612 — Seriously, where is the pond? Where is fishing?
