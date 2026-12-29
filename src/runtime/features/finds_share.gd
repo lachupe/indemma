@@ -230,7 +230,7 @@ func offer_when_quiet() -> bool:
 	return true
 
 func open_program() -> void:
-	dialog.open(shares, contact, examined())
+	dialog.open(shares if asked else DataProgramDialog.default_shares(), contact, examined())
 
 func examined() -> Dictionary[String, bool]:
 	var out: Dictionary[String, bool] = {}

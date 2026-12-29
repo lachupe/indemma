@@ -117,6 +117,13 @@ func run() -> void:
 	var waiting: Dictionary = share.queue_request(request(first))
 	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("tick"),
 		"without tickets shared a request is held, nothing is queued, and the player is asked")
+	check(share.dialog.chosen() == DataProgramDialog.default_shares() and share.dialog.contact.editable,
+		"first offer defaults Send, tickets, and avatar/profile ON")
+	check(share.dialog.table.examined() == {"items": false, "mobs": false, "objects": false},
+		"first offer defaults auto-examine OFF")
+	share.dialog.select_topic(FindsShare.LOOK)
+	check(share.dialog.pane.explanation_body.text == DataProgramDialog.LOOK_WORDS,
+		"selecting a topic updates the right-hand explanation pane")
 	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
 	check(share.contact.is_empty(), "Not now keeps no contact")
