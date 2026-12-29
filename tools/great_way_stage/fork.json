@@ -79,7 +79,7 @@
     {"road":"west","along":27.8,"across":-0.82,"spread":0.4,"count":7,"size":0.36},
     {"road":"left","along":148.0,"across":0.78,"spread":0.5,"count":8,"size":0.42},
     {"road":"left","along":131.0,"across":-0.8,"spread":0.5,"count":8,"size":0.42},
-    {"road":"right","along":14.6,"across":-0.76,"spread":0.4,"count":6,"size":0.34}
+    {"road":"right","along":12.6,"across":-0.76,"spread":0.4,"count":6,"size":0.34}
   ],
   "rents": [
     [[-16,4.6],[-15.1,5.3],[-14.3,5.0],[-13.2,6.4],[-12.4,6.3],[-11.3,7.5],[-10.2,7.3],[-9.4,8.6],[-8.2,8.3]],
