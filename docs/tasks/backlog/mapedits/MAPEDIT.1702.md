@@ -116,7 +116,8 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In 93651 keep the town miniature's street fill outside the sentry house floor. Check the original cameras of MAPEDIT.1702 and the linked MAPEDIT.1703.
+- Keep the threshold and street continuous. Rebuild and check all three generated pieces against the same freshly baked layout.
 
 ## Processing and acceptance
 
