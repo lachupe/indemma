@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "An ended effect goes after a foreign line behind stat; a line inside info drops no wound"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 track: "Bugfixing"
+implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2120-ended-effects-1228"
+worktree: "indemma-libs-2120"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "indemma-libs-2120", "branch": "fix/2120-ended-effects-1228", "started": "2026-12-29T09:02:35Z"}
 ---
 
 # FIX.2120 — A line right after a whole stat leaves an ended effect standing; info can still drop wounds
