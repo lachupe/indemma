@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## 29 December: joined with FIX.2246
 
 feat/missing-house-parts-1229 @ df9db6ece4 carries both works. Model on nb10: 6,834 old visible sides, 3,150 gone, 3,684 left (dwarven 3,127 of all kinds, natural cave faces 552, 5 single ones). Not rendered or baked yet.
+
+## Second pictures
+
+71 pictures of the refitted pieces look right: doors fill their openings, the iron gate fits its arch, hewn rock and earth turn their face to the room. test_door_fit fails three cases (3373/3855 and 18815), the same rooms as on main. Next: merged through the readings branch into integration/house-kit-bake-1229a.
