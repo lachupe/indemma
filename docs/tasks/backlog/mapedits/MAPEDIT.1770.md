@@ -10,6 +10,7 @@ request_id: "a4db5d3319dcd2f41757b28800d3c9a1"
 requested_at: "2026-12-29T19:42:37Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1770 — This message about position tracked by MMapper - it is not correct and it is not very much needed

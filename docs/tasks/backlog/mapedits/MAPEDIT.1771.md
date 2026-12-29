@@ -10,6 +10,7 @@ request_id: "db5c6ea1a7be263e5e772d0c08072f70"
 requested_at: "2026-12-29T19:43:15Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1771 — why is there "beckon" in the lower left corner of the smiley selector?

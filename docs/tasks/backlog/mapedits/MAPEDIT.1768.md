@@ -10,6 +10,7 @@ request_id: "88f0850d72911bcd71820bcb38d3895d"
 requested_at: "2026-12-29T19:40:14Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1768 — Where is the gate?

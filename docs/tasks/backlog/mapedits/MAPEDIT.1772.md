@@ -10,6 +10,7 @@ request_id: "2f7d6a15d1aeb1f540e72b3295e3a59d"
 requested_at: "2026-12-29T19:57:12Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1772 — why is the color of tell to me different and has a background?

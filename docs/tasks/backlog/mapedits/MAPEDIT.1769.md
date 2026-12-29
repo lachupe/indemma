@@ -10,6 +10,7 @@ request_id: "050f3a001dc7ccd53926dbeb83da4ab1"
 requested_at: "2026-12-29T19:40:38Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1769 — We should fix NPCs, they shouldn't all turn around and to you as soon as you turn on FPS mode
