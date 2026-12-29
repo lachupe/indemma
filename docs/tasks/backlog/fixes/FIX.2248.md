@@ -13,23 +13,17 @@ track: "House kit track"
 # FIX.2248 — Indoor places still on the old automatic layout, and towers drawn as hanging floors: census, order, then place by hand
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user reports hanging tower floors at 5046 and 17860, plus old automatic indoor layouts. Check the existing tower bodies against the room text and the installed bake. Preserve the open views, entrances, stairs and roofs described in each room. Keep the broader layout census separate from these two reports.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 5046 and its upper tower 5045 have continuous visible support down to the castle yard. The player can see north and reach both stairs.
+- Fornost 17860 has an open battlement with walls and supports under it through 17859 and 17858. The stair and banner remain visible where described.
+- List remaining indoor layout candidates by priority and keep the ticket open while required layout work remains.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use tests/test_tower_bodies.py and tower_bodies_smoke.gd. Verify both original cameras on the fresh bake and inspect walls and entrances from below.
 
 ## Decisions and evidence
 
