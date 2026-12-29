@@ -52,11 +52,15 @@ static func use_of(catalogue: MapCatalogue, rooms: Array) -> Use:
 	return use_told(services, " ".join(names))
 
 
-static func use_told(services: PackedStringArray, names: String) -> Use:
+static func words_of(names: String) -> PackedStringArray:
 	var letters := ""
 	for mark: String in names.to_lower():
 		letters += mark if mark >= "a" and mark <= "z" else " "
-	var said := letters.split(" ", false)
+	return letters.split(" ", false)
+
+
+static func use_told(services: PackedStringArray, names: String) -> Use:
+	var said := words_of(names)
 	for use: Use in RANKED:
 		for service: String in SERVICES[use]:
 			if services.has(service):

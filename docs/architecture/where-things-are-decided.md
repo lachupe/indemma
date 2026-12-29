@@ -784,4 +784,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which room a side is measured to where two rooms lie across it, and so its step, its upright face and whether the floors join: the one the way through it leads to (this room's exit, else a one-way coming in), else the one that stands at the side (`side.step`) | 3 layout | `bake/layout_py/map_elevation.py:across` | none | settled (FIX.2005) |
 | how one drawn piece differs from others wearing the same material (house shade, age, cut heights, see-through cut): held in plain uniforms of a shared copy of the material, so drawn pieces take no slot of the engine's instance table (`material.piece_values`) | runtime | `src/runtime/ground/palette.gd:with_values` | none | settled (FIX.2243) |
 | how high the low rock round a cave stands on the map, and where the dark panel behind its opening ends (`cave.rock_top`) | cave shell | `data/cave_shell_pilot.json` | none | open (FIX.2231) |
+| which houses smoke from their chimneys, and which as a smithy (`house.smoke`) | game runtime | `src/runtime/houses/chimney_smoke.gd:hearth_of` | none | settled (FEAT.882) |
 <!-- end of the facts table -->
