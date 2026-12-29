@@ -12,10 +12,11 @@ fast_check: "a smoke for DrawnGround.in_room over a known cut"
 deep_check: "pictures of a figure on the open cut in 5400 and 109557 after the bake with MAPEDIT.1578"
 requests: ["MAPEDIT.1578"]
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "fix/2336-cut-height-1229"
+stage: "handed-over"
+branch: "fix/2336-cut-height-1229@c7cca4ea26fc54ba8becc6079fca5fe6640f0fe9"
 worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "fix/2336-cut-height-1229", "started": "2026-12-29T15:20:53Z"}
+stage_note: "second review LAND; gate red on FIX.2232 only"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "fix/2336-cut-height-1229@c7cca4ea26fc54ba8becc6079fca5fe6640f0fe9", "started": "2026-12-29T16:00:51Z"}
 ---
 
 # FIX.2336 — Figures crossing a found secret's floor cut hover at the closed floor's height
