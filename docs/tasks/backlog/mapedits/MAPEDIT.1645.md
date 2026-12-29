@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f6edaf2d7b49caf0b8d9fbb4aeffc1a7"
 requested_at: "2026-12-29T14:52:18Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "News and sign readings no longer fill the Log once their window shows them"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1645 — news reading results show up in the log
