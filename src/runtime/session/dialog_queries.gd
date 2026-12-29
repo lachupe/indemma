@@ -101,6 +101,15 @@ var _now_offset: float = 0.0
 func _init() -> void:
 	name = "DialogQueries"
 
+func _exit_tree() -> void:
+	reset_session()
+	clock = Callable()
+	gate = null
+	terminal_dispatcher = Callable()
+	terminal_busy_source = Callable()
+	pager_active_source = Callable()
+	tracking_source = Callable()
+
 func now() -> float:
 	var base: float = TypedRead.num_of(clock.call(), 0.0) if clock.is_valid() else default_clock.seconds()
 	return base + _now_offset
