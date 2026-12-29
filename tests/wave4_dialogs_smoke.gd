@@ -355,10 +355,11 @@ func check_dialogs_and_layouts() -> void:
 			"bare track opens SkillIntelWindow on Track tab")
 		var log_rect: Rect2 = console.get_global_rect()
 		var intel_rect: Rect2 = skill_intel.get_global_rect()
-		check(not intel_rect.intersects(log_rect) and intel_rect.position.x >= log_rect.end.x
-			and intel_rect.end.x <= hud.status_corner.left() and intel_rect.size.y <= maxf(log_rect.size.y * SkillIntelWindow.LOG_SHARE, skill_intel.get_combined_minimum_size().y) + 1.0,
-			"the information window stands between the Log and the stat corner, 3/4 of the Log's height or its own least at %s: %s beside %s"
-			% [screen, intel_rect, log_rect])
+		var corner: Rect2 = hud.corner_region(WindowPlace.CORNER_LEAST)
+		check(not intel_rect.intersects(log_rect) and intel_rect.end.x <= hud.window_right() + 0.5
+			and is_equal_approx(intel_rect.end.x, corner.end.x) and intel_rect.end.y <= corner.end.y + 1.0,
+			"the information window opens in the lower-right corner beside the toolbox at %s: %s in %s"
+			% [screen, intel_rect, corner])
 		check(skill_intel.get_parent() == hud.log_layer and hud.log_layer.layer < hud.popup_layer.layer
 			and not skill_intel.is_in_group(DialogStack.GROUP),
 			"the information window is a background window under every pop-up and no dialog of Escape's")
@@ -909,3 +910,38 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 			check(app.console.channel == "log" and app.readers.important_log.held == held + 1 and not "\n".join(app.console.lines_of("log")).contains(line)
 				and "\n".join(app.console.lines_of("main")).contains(line), "%s keeps its reply in the transcript only at %s" % [command, screen])
 			tool.pressed.emit()
+		var corner: Rect2 = app.hud.corner_region(WindowPlace.CORNER_LEAST)
+		var comms_btn: Button = app.hud.toolbox.button_of(&"game.comms")
+		var who_btn: Button = app.hud.toolbox.button_of(&"toolbox.who")
+		var whois_btn: Button = app.hud.toolbox.button_of(&"toolbox.whois")
+		var prompt: PromptField = app.commands.prompt
+		comms_btn.pressed.emit()
+		who_btn.pressed.emit()
+		await settle(4)
+		var comms_rect: Rect2 = dialogs.comms_drawer.get_global_rect()
+		var intel_rect: Rect2 = dialogs.skill_intel.get_global_rect()
+		var bars_rect: Rect2 = app.hud.bars.get_global_rect()
+		var log_rect: Rect2 = app.console.get_global_rect()
+		check(not intel_rect.intersects(comms_rect), "SkillIntelWindow does not overlap CommsDrawer at %s: %s vs %s" % [screen, intel_rect, comms_rect])
+		check(not intel_rect.intersects(log_rect) and not intel_rect.intersects(column) and intel_rect.end.y <= bars_rect.position.y + 0.5,
+			"SkillIntelWindow stays clear of Log, toolbox and bars beside Comms at %s: %s" % [screen, intel_rect])
+		check(not comms_rect.intersects(log_rect) and not comms_rect.intersects(column) and comms_rect.end.y <= bars_rect.position.y + 0.5,
+			"CommsDrawer stays clear of Log, toolbox and bars at %s: %s" % [screen, comms_rect])
+		comms_btn.pressed.emit()
+		await settle(4)
+		var alone_rect: Rect2 = dialogs.skill_intel.get_global_rect()
+		check(is_equal_approx(alone_rect.end.x, corner.end.x) and is_equal_approx(alone_rect.end.y, corner.end.y),
+			"closing Comms returns SkillIntelWindow to the lower-right corner at %s: %s vs %s" % [screen, alone_rect, corner])
+		whois_btn.pressed.emit()
+		await settle(4)
+		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()),
+			"Whois prompt clears SkillIntelWindow at %s (comms closed): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		comms_btn.pressed.emit()
+		await settle(4)
+		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()),
+			"Whois prompt clears SkillIntelWindow at %s (comms open): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		prompt.cancel()
+		comms_btn.pressed.emit()
+		dialogs.skill_intel.close()
+		app.readers.skill_intel.forget()
+		await settle(2)

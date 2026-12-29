@@ -39,7 +39,6 @@ const TEXT_PAGES: Dictionary[String, Dictionary] = {
 	"achievements": {"button": "Refresh", "tip": "Ask MUME for your achievements", "empty": "Press Refresh to read what you have achieved", "command": "achievements"},
 }
 const BODY_HEIGHT: float = 170.0
-const LOG_SHARE: float = 0.75
 
 var title := HudStyle.label("", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -463,12 +462,21 @@ func refresh_all() -> void:
 	_rebuild_custom()
 	_sync_asking()
 
-static func default_rect(log_rect: Rect2, log_right: float, right_limit: float, floor_y: float, margin: float) -> Rect2:
-	var left: float = log_right + margin
-	var width: float = clampf(log_rect.size.x * LOG_SHARE, 0.0, maxf(right_limit - margin - left, 0.0))
-	var bottom: float = minf(log_rect.end.y, floor_y)
-	var height: float = minf(log_rect.size.y * LOG_SHARE, maxf(bottom - margin, 0.0))
-	return Rect2(Vector2(left, bottom - height).round(), Vector2(width, height).round())
+static func default_rect(corner: Rect2, min_left: float, top_limit: float, margin: float, other: Rect2 = Rect2()) -> Rect2:
+	if other.has_area() and other.intersects(corner):
+		var right_edge: float = other.position.x - margin
+		var left_room: float = right_edge - min_left
+		if left_room >= minf(corner.size.x, WindowPlace.CORNER_LEAST.x):
+			var width: float = minf(corner.size.x, left_room)
+			return Rect2(Vector2(right_edge - width, corner.end.y - corner.size.y).round(), Vector2(width, corner.size.y).round())
+		var above_bottom: float = other.position.y - margin
+		var above_room: float = maxf(above_bottom - top_limit, 0.0)
+		if above_room >= WindowPlace.CORNER_LEAST.y:
+			var height: float = minf(corner.size.y, above_room)
+			return Rect2(Vector2(corner.position.x, above_bottom - height).round(), Vector2(corner.size.x, height).round())
+		var fallback_w: float = maxf(left_room, 0.0)
+		return Rect2(Vector2(right_edge - fallback_w, corner.end.y - corner.size.y).round(), Vector2(fallback_w, corner.size.y).round())
+	return Rect2(corner.position.round(), corner.size.round())
 
 func set_covered(on: bool) -> void:
 	if covered == on:
@@ -479,12 +487,14 @@ func set_covered(on: bool) -> void:
 func is_open() -> bool:
 	return wanted
 
-func place_at_default(default_rect: Rect2) -> void:
-	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else default_rect.size
+func place_at_default(target: Rect2) -> void:
+	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else target.size
 	WindowPlace.apply_class(self, room)
-	WindowPlace.fit_content(self, room.y)
-	size = default_rect.size.max(get_combined_minimum_size())
-	position = Vector2(default_rect.position.x, default_rect.end.y - size.y)
+	var wanted: Vector2 = WindowPlace.fit_content(self, room.y)
+	var tall: float = clampf(wanted.y, minf(WindowPlace.CORNER_LEAST.y, target.size.y), target.size.y)
+	var minimum: Vector2 = get_combined_minimum_size()
+	size = Vector2(maxf(target.size.x, minimum.x), maxf(tall, minimum.y)).round()
+	position = Vector2(target.end.x - size.x, target.end.y - size.y).round()
 	WindowFrame.settle(self, func() -> void:
 		var board: Hud = WindowPlace.hud_of(self)
 		if board != null:

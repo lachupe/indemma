@@ -136,6 +136,7 @@ var comms_drawer: Control = null
 var comms_pinned: bool = false
 var comms_look := CommsLook.new()
 var skill_intel: SkillIntelWindow = null
+var prompt_field: PromptField = null
 var track_pill: Control = null
 var window_rects: Dictionary = {}
 var unread_banner: Control = null
@@ -359,6 +360,7 @@ func _ready() -> void:
 	art_corner.visibility_changed.connect(info.hide_art_preview)
 	minimap.corner_size_changed.connect(func() -> void: layout(screen))
 	minimap.corner_size_kept.connect(func() -> void: windows_resized.emit())
+	windows_resized.connect(queue_layout)
 	strip.visibility_changed.connect(queue_layout)
 	compass.map = minimap
 	top.add_child(compass)
@@ -752,6 +754,10 @@ func mount(panel: Node, kind: Mount, dismiss: Callable = Callable()) -> void:
 				Mount.MODAL:
 					add_popup(control, true)
 				Mount.OVERLAY:
+					if control is PromptField:
+						prompt_field = control as PromptField
+						prompt_field.visibility_changed.connect(queue_layout)
+						prompt_field.minimum_size_changed.connect(queue_layout)
 					add_overlay(control)
 				Mount.BACKGROUND:
 					log_layer.add_child(control)
@@ -1075,10 +1081,10 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		map_corner.position.y + minf(map_corner.size.y, default_map_side))
 	var free_bottom: float = action_rest_top()
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
+	windows.place_all()
 	place_text_overlays(log_right, corner_left, bars_top, awareness_right)
 	grounds.refresh()
 	place_door_actions()
-	windows.place_all()
 	laid_out.emit()
 	FrameBudget.end(&"hud.layout")
 
@@ -1158,9 +1164,20 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 		pill_bottom = track_pill.position.y - MARGIN
 	if is_instance_valid(skill_intel):
 		skill_intel.set_covered(transcript_covers_screen())
-		if skill_intel.visible and console != null:
-			var log_rect := Rect2(console.position, console.size)
-			skill_intel.place_at_default(SkillIntelWindow.default_rect(log_rect, log_right, corner_left, pill_bottom, MARGIN))
+		if skill_intel.visible:
+			var corner: Rect2 = corner_region(WindowPlace.CORNER_LEAST)
+			var comms_rect: Rect2 = Rect2(comms_drawer.position, comms_drawer.size) if is_instance_valid(comms_drawer) and comms_drawer.visible else Rect2()
+			skill_intel.place_at_default(SkillIntelWindow.default_rect(corner, log_right + MARGIN, maxf(under_map() + MARGIN, top_bar_end), MARGIN, comms_rect))
+	if is_instance_valid(prompt_field) and prompt_field.visible:
+		var bottom_offset: float = PromptField.DEFAULT_BOTTOM_OFFSET
+		var prompt_min: Vector2 = prompt_field.get_combined_minimum_size()
+		var prompt_size: Vector2 = prompt_min.max(prompt_field.size)
+		var prompt_rect := Rect2(Vector2((screen.x - prompt_size.x) * 0.5, screen.y + bottom_offset - prompt_size.y), prompt_size)
+		if is_instance_valid(skill_intel) and skill_intel.visible and prompt_rect.intersects(Rect2(skill_intel.position, skill_intel.size)):
+			bottom_offset = minf(bottom_offset, maxf(skill_intel.position.y - MARGIN, top_bar_end + prompt_size.y) - screen.y)
+		if not is_equal_approx(prompt_field.offset_bottom, bottom_offset):
+			prompt_field.offset_bottom = bottom_offset
+			prompt_field.offset_top = bottom_offset - prompt_min.y
 	if is_instance_valid(unread_banner) and unread_banner.visible:
 		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else right_edge(screen)
 		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)
