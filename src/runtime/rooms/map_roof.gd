@@ -1620,6 +1620,7 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	labels.append(label)
 
 var stands_walls: bool = false
+var walls_room: bool = false
 
 func walls_stand() -> bool:
 	return stands_walls

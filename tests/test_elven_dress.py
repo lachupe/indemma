@@ -84,6 +84,33 @@ class ElvenDress(unittest.TestCase):
                 shape = elven_roofs.shape_for(LOOKS, place, look, "")
                 self.assertEqual(shape, SHAPE if look == "weathered_shingle" else elven_roofs.shape_of(LOOKS))
 
+    def test_valley_inlay_follows_the_tracery_and_sits_on_the_visible_beam_face(self):
+        local = elven_roofs.looks_for(LOOKS, LOOKS["places"][RIVENDELL])
+        look = elven_roofs.finish_of(local, SHAPE, "weathered_shingle")
+        colours = set()
+        for motif, design in look["dress"]["motifs"].items():
+            chosen = {**look, "dress": {**look["dress"], "tracery": [motif]}}
+            for side, (dx, dz) in B.SIDES.items():
+                wearer = D.Wearer("house", (D.Front(side, 0.0),), OWN_WALLS)
+                for over in (tuple(B.SIDES), ()):
+                    cover = B.Cover(B.Cell("1", 0, 0), (), (side,), over, ())
+                    rows = D.rows_of(cover, PROFILE, chosen, wearer=wearer)
+                    beam, = [r for r in rows if r["part"] == "gable_tie"]
+                    face = dx * beam["origin"][0] + dz * beam["origin"][2] + beam["size"][2] / 2
+                    relief = [r for r in rows if r["part"] == "gable_inlay"]
+                    self.assertTrue(relief)
+                    self.assertIn(motif, {r["part"] for r in rows})
+                    self.assertEqual({r["colour"] for r in relief}, {design["inlay"]})
+                    colours.add(beam["colour"])
+                    for row in relief:
+                        depths = [dx * (row["origin"][0] + x) + dz * (row["origin"][2] + z) for x, _, z in row["points"]]
+                        self.assertLess(min(depths), face)
+                        self.assertGreater(max(depths), face)
+                        self.assertEqual(row["role"], "cutaway")
+                        self.assertGreater(row["origin"][1] - row["size"][1] / 2, PROFILE.wall_top)
+        self.assertGreater(len(colours), 1)
+        self.assertFalse(any(row["part"] == "gable_inlay" for row in dressed(("south",), [D.Front("south", 0.0)])))
+
     def test_only_a_whole_cell_wears_a_post_on_top(self):
         for size, posts in (((1.0, 1.0), 1), ((1.0, 0.5), 0), ((0.5, 1.0), 0), ((0.5, 0.5), 0)):
             self.assertEqual(sum(row["key"] == "finial/top" for row in dressed((), size=size)), posts, size)

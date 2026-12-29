@@ -14,6 +14,9 @@ import numpy as np
 from bake.shared import grid, surface_rank
 
 CELL_MIDDLE = 0.5
+PINE_GRADE = 1.6
+GENTLE_SEED_RATE = 70
+STEEP_SEED_RATE = 136
 
 
 def held(hill, rid):
@@ -55,6 +58,13 @@ def lay(hill, order, tops, owner, open_kind, kind, water, height, px, py):
     return laid | takes
 
 
+def pine_footing(heights):
+    nw, ne, sw, se = (heights[:, :, j, i] for j, i in ((0, 0), (0, 1), (1, 0), (1, 1)))
+    across = np.maximum(np.abs(nw - ne), np.abs(sw - se))
+    along = np.maximum(np.abs(nw - sw), np.abs(ne - se))
+    return np.hypot(across, along) <= PINE_GRADE * grid.UNIT
+
+
 def woodland(hill, land, px, py, open_kind):
     if not hill.groves:
         return []
@@ -63,14 +73,17 @@ def woodland(hill, land, px, py, open_kind):
     around = np.lib.stride_tricks.sliding_window_view(np.pad(clear, 2), (5, 5))
     clear = around.all(axis=(-2, -1))
     heights = np.lib.stride_tricks.sliding_window_view(np.pad(land.height, 1, mode="edge"), (3, 3))
-    clear &= np.ptp(heights, axis=(-2, -1)) < 3.2
+    gentle = np.ptp(heights, axis=(-2, -1)) < 3.2
+    rooted = pine_footing(heights)
     sites = []
     for cx, cy, rx, ry, species in hill.groves:
         radius = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-        for j, i in zip(*np.nonzero(clear & (radius < 1)), strict=True):
+        footing = rooted if species == "pine" else gentle
+        for j, i in zip(*np.nonzero(clear & footing & (radius < 1)), strict=True):
             seed = (round(x[j, i] * 256) * 73856093 ^ round(y[j, i] * 256) * 19349663) & 0xFFFFFFFF
             seed = (seed ^ seed >> 16) * 2654435761 & 0xFFFFFFFF
-            if (seed & 255) < 70 * (1 - radius[j, i]):
+            rate = GENTLE_SEED_RATE if gentle[j, i] else STEEP_SEED_RATE
+            if (seed & 255) < rate * (1 - radius[j, i]):
                 sites.append((seed, int(j), int(i), species))
     trees = []
     for seed, j, i, species in sorted(sites):

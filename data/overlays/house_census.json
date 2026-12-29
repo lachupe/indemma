@@ -36,11 +36,6 @@
 			"house_model": "res://assets/props/meshy-houses/Barn.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
-		"mm:119764": {
-			"house_in_place": {"icon": "house", "with": "mm:119764"},
-			"house_model": "res://assets/props/meshy-houses/Elven_House.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
-		},
 		"mm:119959": {
 			"house_in_place": {"icon": "house", "with": "mm:119959"},
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",

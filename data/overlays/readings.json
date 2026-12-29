@@ -3153,10 +3153,10 @@
 			"note": "hand entry, 2026-10-10 (the falls package): the hidden way north to Below a Waterfall (7457), a door with no name, is open: it passes behind the waterfall's curtain, no boulder hung in it (RoomSides.stated_open())"
 		},
 		"mume:15145329": {
-			"waterfall": {"basin": 10.0, "drop": 12.2, "evidence": "FEAT.633. 8026 places the great cataract east of the spur and 8027 sees the river churn down to the east. Ten metres beyond the path, from the gorge rim to the recessed pool. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
+			"waterfall": {"basin": 10.0, "cascade": "bruinen-gorge", "drop": 34.0, "evidence": "FIX.2265. From 8026 and 8027 the great cataract plunges several hundred yards east of the spur. Fit the drop to the eastern cliff at the scale of the valley, into the pool ten metres beyond the path, then follow the lower channel to 8030.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
 		},
 		"mume:8229673": {
-			"waterfall": {"behind": "opening", "drop": 6.1, "evidence": "FEAT.633. 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
+			"waterfall": {"behind": "opening", "cascade": "bruinen-gorge", "drop": 6.1, "evidence": "FIX.2265. After the great cataract and cascades, 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
 		},
 		"mume:4061045": {
 			"waterfall": {"side": "west", "partner": "across", "role": "top", "behind": "opening", "origin": "hand", "evidence": "hand entry, 2026-10-10 (MAPEDIT.25, the user: \"12353 and 12354 should look like a normal waterfall falling into 12353. To the east there might be some dark opening behind the waterfall, nothing else\"): the Cascade of the River Glanduin (12354) falls west into At the Bottom of the Falls (12353), the room beside it; a dark opening in the rock behind the curtain"}
@@ -3595,7 +3595,7 @@
 			"curated": true,
 			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below. Open sky added for FEAT.633 (2026-12-26).",
 			"hand": [
-				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [0.5, 0.94], "facing": 180.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
+				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [0.56, 0.89], "facing": 180.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
 			]
 		},
 		"mm:17859": {
@@ -3731,16 +3731,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Grand Entryway (115011, rivendell), a building: proofreading class A1 (I1), \"step into the circular entryway\"; roofed and indoors."
 		},
 		"mume:243347": {
-			"add": ["bridge:marble@east"],
+			"add": ["bridge:marble@north"],
 			"look_sky": "open",
 			"curated": true,
-			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo.",
-			"hand": [
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-4.2, 1.72], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge NW hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [4.2, 1.72], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge NE hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-4.2, -1.72], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge SW hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [4.2, -1.72], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge SE hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""}
-			]
+			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo. MAPEDIT.1595 and FIX.2064, 2026-12-29. Turn north and carry both hedges on the curving deck."
 		},
 		"mume:6795791": {
 			"environment": "interior",

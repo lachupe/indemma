@@ -58,6 +58,8 @@ const POOL_DEPTH: float = 1.1
 const BASIN_DEPTH: float = 1.8
 const POOL_SPREAD: float = 0.8
 const POOL_SEGMENTS: int = 16
+const BASIN_CENTRE: float = 0.35
+const BEND_STEPS: int = 32
 
 var shown: bool = true
 var falls: Array[Dictionary] = []
@@ -74,9 +76,12 @@ var _partners: Array[String] = []
 var _entries: Dictionary[String, Dictionary] = {}
 var _placed: Dictionary[String, Dictionary] = {}
 var _reads: Array[String] = []
+var _sources: Dictionary[String, String] = {}
+var material: ShaderMaterial
 
 func _init() -> void:
 	name = "Waterfalls"
+	material = WaterShaders.bind_reach(self, ShaderMaterial.new())
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"waterfalls")
@@ -104,6 +109,31 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 
 static func is_water(map: MapCatalogue, id: String) -> bool:
 	return map.room_table.has(id) and BakedRooms.water_terrain(map, id, "FIELD") in Vocab.terrain("water_and_under")
+
+static func cascade_sources(entries: Dictionary[String, Dictionary], layout: MapLayout) -> Dictionary[String, String]:
+	var basins: Dictionary[String, String] = {}
+	var sources: Dictionary[String, String] = {}
+	for id: String in entries:
+		var course := TypedRead.text(entries[id], "cascade")
+		if not course.is_empty() and entries[id].has("basin"):
+			basins[course] = id
+	for id: String in entries:
+		var source: String = basins.get(TypedRead.text(entries[id], "cascade"), "")
+		if not source.is_empty() and not entries[id].has("basin") and layout.frame_of(source) == layout.frame_of(id):
+			sources[id] = source
+	return sources
+
+static func cascade_rooms(desired: Array[String], sources: Dictionary[String, String], policy: DiscoveryPolicy) -> Array[String]:
+	var rooms: Array[String] = desired.duplicate()
+	for lower: String in sources:
+		var upper: String = sources[lower]
+		if not policy.mapped(lower) or not policy.mapped(upper):
+			continue
+		if lower in desired and upper not in rooms:
+			rooms.append(upper)
+		elif upper in desired and lower not in rooms:
+			rooms.append(lower)
+	return rooms
 
 func stale(window: MapWindow) -> bool:
 	if _seen.differs(window):
@@ -137,6 +167,7 @@ func rebuild() -> void:
 		return
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
+		_sources = cascade_sources(_entries, window.catalogue.layout)
 	if _seen.differs(window):
 		_placed.clear()
 	_seen.take(window)
@@ -150,11 +181,8 @@ func rebuild() -> void:
 			kept[shape_key(fall, node.has_node("Spray"))] = node
 	falls.clear()
 	skipped.clear()
-	_rooms.clear()
 	_partners.clear()
-	for id: String in window.desired:
-		if _entries.has(id):
-			_rooms.append(id)
+	_rooms = cascade_rooms(_fall_rooms, _sources, policy)
 	var field := FigureWalk.over_rooms(window)
 	var by_pair: Dictionary[String, Dictionary] = {}
 	var found: Array[Dictionary] = []
@@ -176,6 +204,19 @@ func rebuild() -> void:
 		fall["rooms"] = [id]
 		by_pair[pair] = fall
 		found.append(fall)
+	for id: String in _sources:
+		var source: String = _sources[id]
+		var upper := TypedRead.dict(by_pair, source + "|" + source)
+		var lower := TypedRead.dict(by_pair, id + "|" + id)
+		if not upper.is_empty() and TypedRead.flag(lower, "sheet"):
+			var outlet: Vector3 = lower["lip"]
+			var direction: Vector3 = lower["out"]
+			var line := cascade_line(upper, outlet, direction)
+			if not line.is_empty():
+				upper["channel"] = line
+				upper["outlet_width"] = lower["width"]
+				upper["outlet_direction"] = direction
+				lower["fed"] = true
 	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return (a["lip"] as Vector3).distance_squared_to(here) < (b["lip"] as Vector3).distance_squared_to(here))
@@ -201,7 +242,7 @@ func rebuild() -> void:
 static func shape_key(fall: Dictionary, spray: bool) -> String:
 	return var_to_str([fall["top"], fall["foot"], fall["side"], fall["profile"], fall["width"], fall["scale"],
 		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false), fall.get("sheet", false),
-		TypedRead.num(fall, "basin")])
+		TypedRead.num(fall, "basin"), fall.get("channel"), fall.get("outlet_width"), fall.get("outlet_direction"), fall.get("fed")])
 
 func placed(window: MapWindow, field: GroundField, id: String) -> Dictionary:
 	var before: Dictionary = _placed.get(id, {})
@@ -444,7 +485,8 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	if not opening and not window.catalogue.known_targets(id, Grid.SIDES[side]).is_empty():
 		return {"why": "a way leaves by that side"}
 	var shown_opening := opening and not DiscoveryPolicy.of(window.catalogue).way_unknown(window.catalogue, id, Grid.SIDES[side])
-	if not window.views.has(id):
+	var on_sheet := is_water(window.catalogue, id) and FrameLandFile.sheet_room(window.catalogue.layout, id)
+	if not window.views.has(id) and not (entry.has("cascade") and (entry.has("basin") or (on_sheet and _sources.has(id)))):
 		return {"why": "not built in detail"}
 	var placed: Transform3D = window.placement(id)
 	var normal: Vector3 = NORMALS[side]
@@ -457,7 +499,7 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	var scale: float = window.drawn_scale(id)
 	var half: float = Grid.SIZE * 0.5
 	var shift: Vector3 = along * hand_shift(entry, side)
-	var sheet: bool = is_water(window.catalogue, id) and FrameLandFile.sheet_room(window.catalogue.layout, id)
+	var sheet: bool = on_sheet
 	var basin := TypedRead.num(entry, "basin") * scale
 	var foot := Vector3(NAN, NAN, NAN)
 	if basin > 0.0:
@@ -647,6 +689,14 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		DrawReach.none(pool)
 		DrawReach.camera_end(pool, SHEET_REACH)
 		node.add_child(pool)
+	if fall.has("channel"):
+		var river := MeshInstance3D.new()
+		river.name = "Channel"
+		river.mesh = cascade_mesh(fall["channel"], TypedRead.num(fall, "basin"), TypedRead.num(fall, "outlet_width"), fall["outlet_direction"])
+		river.material_override = material
+		DrawReach.none(river)
+		DrawReach.camera_end(river, SHEET_REACH)
+		node.add_child(river)
 	if bored:
 		node.add_child(hole_of(hole_mesh(fall), HOLE_TINT))
 	if str(fall.get("behind", "")) == "opening":
@@ -673,6 +723,47 @@ static func face_of(fall: Dictionary) -> MeshInstance3D:
 	DrawReach.camera_end(face, SHEET_REACH)
 	return face
 
+static func cascade_line(upper: Dictionary, outlet: Vector3, direction: Vector3) -> PackedVector3Array:
+	var profile: PackedVector3Array = upper["profile"]
+	var towards: Vector3 = upper["out"]
+	var start := profile[profile.size() - 1] + towards * TypedRead.num(upper, "basin") * BASIN_CENTRE
+	var distance := (outlet - start).dot(direction)
+	var points := PackedVector3Array()
+	if distance <= 0.0 or start.y <= outlet.y:
+		return points
+	var turn := outlet - direction * distance
+	turn.y = start.y
+	for k: int in range(BEND_STEPS + 1):
+		var t := float(k) / BEND_STEPS
+		var point := start.lerp(turn, 1.0 - pow(1.0 - t, 2.5)) + direction * distance * t * t * (1.15 - 0.15 * t)
+		var step := (smoothstep(0.22, 0.3, t) + smoothstep(0.46, 0.54, t) + smoothstep(0.7, 0.78, t)) / 3.0
+		point.y = lerpf(start.y, outlet.y, lerpf(t, step, 0.6))
+		points.append(point)
+	return points
+
+static func cascade_mesh(line: PackedVector3Array, basin: float, width: float, outlet_direction: Vector3) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var uvs := PackedVector2Array()
+	var last := line.size() - 1
+	for k: int in range(line.size()):
+		var flow := line[mini(k + 1, last)] - line[maxi(k - 1, 0)]
+		var speed := clampf(WaterReachesScript.RUN_BASE + absf(flow.y) * WaterReachesScript.RUN_PER_RAMP, 0.0, 1.0)
+		flow.y = 0.0
+		flow = outlet_direction if k == last else flow.normalized()
+		var half := lerpf(basin * 1.15, width * 0.5, smoothstep(0.7, 0.9, float(k) / last))
+		var side := Vector3(-flow.z, 0.0, flow.x) * half
+		vertices.append(line[k] - side)
+		vertices.append(line[k] + side)
+		for _edge: int in 2:
+			colours.append(Color(flow.x * 0.5 + 0.5, flow.z * 0.5 + 0.5, speed, 1.0))
+			uvs.append(Vector2.ZERO)
+		if k < last:
+			var i := k * 2
+			indices.append_array(PackedInt32Array([i, i + 2, i + 1, i + 1, i + 2, i + 3]))
+	return WaterReachesScript.sheets_mesh(vertices, colours, uvs, uvs, indices)
+
 static func pool_material() -> Material:
 	return MaterialLibrary.standard(Color.WHITE, 0.1, MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
 
@@ -687,7 +778,7 @@ static func pool_mesh(fall: Dictionary) -> ArrayMesh:
 	var basin := TypedRead.num(fall, "basin")
 	if basin > 0.0:
 		reach = basin * 0.65
-		centre = section[section.size() - 1] + out * basin * 0.35
+		centre = section[section.size() - 1] + out * basin * BASIN_CENTRE
 		half *= 1.35
 	var tint: Color = fall["tint"]
 	var tool := SurfaceTool.new()
@@ -773,6 +864,7 @@ static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var section: PackedVector3Array = fall["profile"]
 	var base: Vector3 = placed[0] - out * FACE_BACK * scale
 	var top: float = section[0].y - 0.08 * scale - base.y
+	var fed := TypedRead.flag(fall, "fed")
 	var half: float = float(fall["width"]) * 0.5 * FACE_WIDTH
 	var cliff := TypedRead.flag(fall, "wall") and TypedRead.num(fall, "drop") > WALL_HIGH * scale
 	var columns: int = 16 if cliff else 10
@@ -793,10 +885,16 @@ static func face_mesh(fall: Dictionary) -> ArrayMesh:
 				var back := float(maxi(row - front, 0)) / front
 				var shoulder := smoothstep(0.55, 1.0, absf(u * 2.0 - 1.0))
 				var crag := hashed(base, salt + 31)
-				x *= 1.25 + 0.25 * back + 0.18 * crag
-				push += top * (back * 1.45 + shoulder * (0.25 + 0.2 * crag))
-				y *= (1.0 - back * back) * (1.0 - shoulder * shoulder)
-				y += top * 0.18 * crag * shoulder * v * (1.0 - back) * (1.0 - shoulder)
+				if fed:
+					x *= 1.85 + 0.4 * back + 0.12 * crag
+					push += Grid.SIZE * scale * back + shoulder * (0.55 + crag) * scale
+					y += (0.8 + crag) * shoulder * v * scale
+					y *= (1.0 - smoothstep(0.75, 1.0, back)) * (1.0 - smoothstep(0.6, 1.0, shoulder))
+				else:
+					x *= 1.25 + 0.25 * back + 0.18 * crag
+					push += top * (back * 1.45 + shoulder * (0.25 + 0.2 * crag))
+					y *= (1.0 - back * back) * (1.0 - shoulder * shoulder)
+					y += top * 0.18 * crag * shoulder * v * (1.0 - back) * (1.0 - shoulder)
 				shade *= 0.68 + 0.22 * crag + 0.12 * v
 			tool.set_color(Color(FACE.r * shade, FACE.g * shade, FACE.b * shade))
 			tool.add_vertex(base + along * x + Vector3.UP * y - out * push)
@@ -836,6 +934,7 @@ static func sheet_mesh(fall: Dictionary) -> ArrayMesh:
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
 	var fallen: float = 0.0
+	var fed := TypedRead.flag(fall, "fed")
 	for row: int in range(line.size()):
 		if row > 0:
 			fallen += line[row].distance_to(line[row - 1])
@@ -851,12 +950,15 @@ static func sheet_mesh(fall: Dictionary) -> ArrayMesh:
 			if row < 2:
 				wobble += (hashed(lip, 700 + row * 16 + column) - 0.5) * 2.0 * LIP_WANDER * scale * (1.0 - 0.5 * row)
 			var point: Vector3 = line[row] + along * x + out * (bow + wobble)
-			if row == 0:
+			if fed and row == 0:
+				x = lerpf(-half, half, u)
+				point = lip + along * x
+			elif row == 0:
 				point.y += (hashed(lip, 400 + column) - 0.5) * 0.1 * scale
 			points.append(point)
 			var torn: float = LIP_TEAR * scale * (0.6 * hashed(lip, 900 + column) + pow(2.0 * u - 1.0, 2.0)) \
 				* (1.0 - smoothstep(0.0, 2.0 * scale, fallen))
-			uvs.append(Vector2(x, fallen - torn))
+			uvs.append(Vector2(x, fallen if fed else fallen - torn))
 			uv2s.append(Vector2(maxf(left, right), length))
 			colours.append(colour)
 	for row: int in range(line.size() - 1):
@@ -879,7 +981,8 @@ static func path_of(fall: Dictionary) -> PackedVector3Array:
 	var section: PackedVector3Array = fall["profile"]
 	var scale: float = float(fall["scale"])
 	var line := PackedVector3Array()
-	if str(fall.get("behind", "")) == "opening":
+	var fed := TypedRead.flag(fall, "fed")
+	if fed or str(fall.get("behind", "")) == "opening":
 		var edge: int = 0
 		for k: int in range(section.size()):
 			if section[k].y >= section[0].y - 0.3 * scale:
@@ -888,7 +991,7 @@ static func path_of(fall: Dictionary) -> PackedVector3Array:
 		while first > 0 and Vector2(section[first - 1].x - section[edge].x, section[first - 1].z - section[edge].z).length() <= FLAT_RUN * scale:
 			first -= 1
 		for k: int in range(first, edge + 1):
-			line.append(section[k] + Vector3.UP * LIFT * scale)
+			line.append(section[k] if fed else section[k] + Vector3.UP * LIFT * scale)
 		var from: Vector3 = section[edge]
 		var fall_drop: float = from.y - section[section.size() - 1].y
 		var push_out: float = (PUSH + PUSH_PER_DROP * fall_drop) * scale

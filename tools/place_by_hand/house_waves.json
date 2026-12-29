@@ -7954,23 +7954,6 @@
 },
 {
 "rooms": [
-"119764"
-],
-"name": "The Chamber of Secrets",
-"kind": "other",
-"where": "whole cell",
-"wave": 1,
-"culture": "elven",
-"state": "intact",
-"pad_move": null,
-"drawn": "kit walls",
-"town": true,
-"status": "in place",
-"why": "it stands by a town: its place in the town's layout stays",
-"model": "res://assets/props/meshy-houses/Elven_House.glb"
-},
-{
-"rooms": [
 "119766"
 ],
 "name": "Retired Warrior's Home",

@@ -76,18 +76,41 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 	under.append(below)
 	return slot
 
-static func gallery_at(catalogue: MapCatalogue, upper: String, court: String) -> Dictionary:
+static func frame_gallery(frame: StringName) -> Dictionary:
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	return TypedRead.dict(TypedRead.dict(places, str(frame)), "gallery")
+
+const BANK_SLAB_DEPTH := 0.42
+
+static func bank_gallery(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+	var frame := catalogue.layout.frame_of(view.id)
+	if frame == MapLayout.WORLD or view.terrain != "CITY" or not view.vertical_exits.is_empty():
+		return false
+	var gallery := frame_gallery(frame)
+	if not TypedRead.arr(gallery, "bank_bays").has(OverlayKeys.stable_key(catalogue, view.id)):
+		return false
+	var slab := terrace_slab(BANK_SLAB_DEPTH, GALLERY_IVORY)
+	var box := slab.mesh as BoxMesh
+	box.size = Vector3(Grid.SIZE, box.size.y, Grid.SIZE)
+	slab.material_override = HouseKitCrown.shared_crown_material("white_stone", "f6f1df")
+	RoomGroundFrame.ground_node(view).add_child(slab)
+	build_gallery(view, catalogue, "", gallery, BANK_SLAB_DEPTH, box.size)
+	return true
+
+static func gallery_at(catalogue: MapCatalogue, upper: String, court: String, stair: bool = false) -> Dictionary:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(upper)
 	if frame == MapLayout.WORLD or layout.storey_of(upper) != layout.storey_of(court) + 1 or BakedRooms.sky(catalogue, court) != BakedRooms.OPEN:
 		return {}
-	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
-	var gallery := TypedRead.dict(TypedRead.dict(places, str(frame)), "gallery")
-	if gallery.is_empty() or not TypedRead.arr(gallery, "courts").has(OverlayKeys.stable_key(catalogue, court)):
+	var gallery := frame_gallery(frame)
+	if TypedRead.text(gallery, "kit").is_empty():
 		return {}
-	if not layout.rect_of(court).encloses(layout.rect_of(upper)):
-		return {}
-	return {} if TypedRead.text(gallery, "kit").is_empty() else gallery
+	var key := OverlayKeys.stable_key(catalogue, court)
+	if stair:
+		return gallery if TypedRead.arr(gallery, "stair_bays").has(key) and layout.rect_of(upper).encloses(layout.rect_of(court)) else {}
+	if TypedRead.arr(gallery, "courts").has(key) and layout.rect_of(court).encloses(layout.rect_of(upper)):
+		return gallery
+	return {}
 
 static func walled_storey(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.flag(catalogue, id, "encloses") and BakedRooms.flag(catalogue, id, "built") and BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED
@@ -114,7 +137,8 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	var under: Array[String] = []
 	var gap: float = terrace_gap(catalogue, view.id, under)
 	if gap <= 0.0:
-		build_shelf(view, catalogue)
+		if not bank_gallery(view, catalogue):
+			build_shelf(view, catalogue)
 		return
 	var slab: MeshInstance3D
 	if under[0] == view.id and BakedRooms.flag(catalogue, view.id, "earth_wall_top"):
@@ -127,9 +151,17 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if not gallery.is_empty():
 		var box := slab.mesh as BoxMesh
 		box.size = Vector3(Grid.SIZE, box.size.y, Grid.SIZE)
-		build_gallery(view, catalogue, under[0], gallery, gap)
+		build_gallery(view, catalogue, under[0], gallery, gap, box.size)
 	if "down" in view.vertical_exits:
-		open_over(slab, RoomExits.stair_hole(view))
+		var hole := RoomExits.stair_hole(view)
+		open_over(slab, hole)
+		var down := TypedRead.dict(view.anchors, "exit:down")
+		var lower := TypedRead.text(down, "column")
+		if hole.has_area() and not lower.is_empty() and catalogue.layout.frame_of(lower) == catalogue.layout.frame_of(view.id):
+			var supports := gallery_at(catalogue, view.id, lower, true)
+			if not supports.is_empty():
+				slab.material_override = HouseKitCrown.shared_crown_material("white_stone", "f6f1df")
+				build_gallery(view, catalogue, lower, supports, gap, slab.mesh.get_aabb().size, WayShape.stairwell_rect("down", down))
 	RoomGroundFrame.ground_node(view).add_child(slab)
 
 static func shelf_path(view: MapRoomView, catalogue: MapCatalogue) -> String:
@@ -296,33 +328,267 @@ static func shelf_mesh(hole: Rect2, banks: Array[Vector2], rise: float, wing := 
 					RoomCeiling.quad(tool, tops[p], tops[q], feet[q], feet[p], -normal, shade, Vector2.ZERO)
 	return GpuReadback.commit(tool)
 
-static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, gallery: Dictionary, gap: float) -> void:
+static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, gallery: Dictionary, gap: float, size: Vector3, stair := Rect2()) -> void:
 	var layout := catalogue.layout
 	var frame := layout.frame_of(view.id)
-	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, court, frame)
+	var bank := court.is_empty()
+	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
+	var rise := INF if bank else floor_y - SpaceRead.floor_in_frame(layout, court, frame)
 	var above := layout.rect_of(view.id)
-	var below := layout.rect_of(court)
-	var parts := CaveKit.pillar_parts(TypedRead.text(gallery, "kit"), OverlayKeys.stable_key(catalogue, court))
+	var below := above if bank else layout.rect_of(court)
+	var parts := CaveKit.pillar_parts(TypedRead.text(gallery, "kit"), OverlayKeys.stable_key(catalogue, view.id if bank else court))
 	if parts.is_empty():
 		return
 	var holder := RoomGroundFrame.land_frame(view)
 	var heads: Array[Vector3] = []
 	var inset := below.size * 0.40
+	var well := Rect2()
+	var opening := Rect2()
+	if stair.has_area() or bank:
+		inset = below.size * 0.5 - Vector2.ONE * (GALLERY_SETBACK / Grid.SIZE)
+	if stair.has_area():
+		well = Rect2(stair.position * above.size, stair.size * above.size)
+		var hole := RoomExits.stair_hole(view)
+		opening = well.merge(Rect2(hole.position * above.size, hole.size * above.size))
+	var feet: Array[Vector2] = []
 	for east: float in [-inset.x, inset.x]:
 		for north: float in [-inset.y, inset.y]:
 			var foot := below.get_center() + Vector2(east, north)
-			if not above.has_point(foot):
+			if above.has_point(foot):
+				feet.append(foot)
+	var corners := feet.size()
+	if stair.has_area():
+		for foot: Vector2 in stair_feet(catalogue, court, above, below):
+			if not feet.has(foot):
+				feet.append(foot)
+	if bank:
+		for sign_value: float in [-1.0, 1.0]:
+			if below.size.x > 1.0:
+				feet.append(below.get_center() + Vector2(0.0, sign_value * inset.y))
+			if below.size.y > 1.0:
+				feet.append(below.get_center() + Vector2(sign_value * inset.x, 0.0))
+	for i: int in range(feet.size()):
+		var drop := rise
+		if bank:
+			drop = floor_y - FrameLandFile.of(catalogue).bed_at(frame, feet[i])
+			if not is_finite(drop) or drop <= gap:
 				continue
-			var offset := (foot - above.get_center()) * Grid.SIZE
-			var column := Node3D.new()
-			column.name = "GalleryColumn"
-			column.position = Vector3(offset.x, -rise, -offset.y)
-			MapProps.stand_parts(column, view, parts, rise - gap)
-			holder.add_child(column, true)
-			heads.append(Vector3(offset.x, -gap, -offset.y))
-	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Grid.SIZE, rise - gap)
+			rise = minf(rise, drop)
+		var offset := (feet[i] - above.get_center()) * Grid.SIZE
+		var column := Node3D.new()
+		column.name = "GalleryColumn" if i < corners else "GalleryPier"
+		column.position = Vector3(offset.x, -drop, -offset.y)
+		MapProps.stand_parts(column, view, parts, drop - gap)
+		if i >= corners and opening.has_area():
+			var base := column.transform * MapProps.extent_of(column)
+			if opening.intersects(Rect2(Vector2(base.position.x, base.position.z), Vector2(base.size.x, base.size.z))):
+				column.free()
+				continue
+		holder.add_child(column, true)
+		heads.append(Vector3(offset.x, -gap, -offset.y))
+	if heads.is_empty():
+		return
+	if bank:
+		var span := above.size * Grid.SIZE
+		dress_landing(holder, Rect2(-span * 0.5, span), span, gap, Rect2(), heads, span, rise - gap, -1)
+	if stair.has_area():
+		MapRoomView.gallery_daylight(holder, (below.get_center() - above.get_center()) * Grid.SIZE, below.size * Grid.SIZE, rise, gap, gallery)
+		var centre := (below.get_center() - above.get_center()) * Vector2(1.0, -1.0) * Grid.SIZE
+		var extent := below.size * Grid.SIZE
+		var daylight := Grid.SIDES.find(TypedRead.text(gallery, "stair_daylight"))
+		var bay := Rect2(centre - extent * 0.5, extent)
+		dress_landing(holder, bay, above.size * Vector2(size.x, size.z), gap, opening, heads, above.size * Grid.SIZE, rise - gap, daylight)
+	brace_gallery(holder, TypedRead.dict(gallery, "brace"), heads, above.size * Vector2(size.x, size.z), rise - gap, well)
 
-static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float) -> void:
+const GALLERY_IVORY := Color("fff3d4")
+const GALLERY_HONEY := Color("ebca86")
+const GALLERY_PATINA := Color("537c77")
+
+const GALLERY_SETBACK := 1.25
+const ARCH_CHEEK := 0.39
+const CROWN_OUTSET := 0.60
+
+static func stair_feet(catalogue: MapCatalogue, court: String, above: Rect2, below: Rect2) -> Array[Vector2]:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(court)
+	var inset := GALLERY_SETBACK / Grid.SIZE
+	var rim := above.grow(-inset)
+	var feet: Array[Vector2] = []
+	for room: String in layout.taken_by(below, frame, layout.storey_of(court) - 1):
+		if gallery_at(catalogue, court, room, true).is_empty():
+			continue
+		var support := layout.rect_of(room).grow(-inset)
+		for x: float in [support.position.x, support.end.x]:
+			for y: float in [support.position.y, support.end.y]:
+				var foot := Vector2(x, y)
+				if not rim.grow(0.001).has_point(foot) or rim.grow(-0.001).has_point(foot):
+					continue
+				feet.append(foot)
+	return feet
+
+static func landing_arcade(surface: SurfaceTool, heads: Array[Vector3], extent: Vector2, height: float, clear: Rect2, daylight: int) -> void:
+	var spring := minf(1.63, height - 2.5)
+	if spring < 0.75:
+		return
+	for side: int in range(Grid.SIDES.size()):
+		var normal := RectIndex.side_normal(side)
+		var along := normal.cross(Vector3.UP)
+		var edge := extent.dot(Vector2(normal.x, normal.z).abs()) * 0.5 - GALLERY_SETBACK
+		var seats: Array[float] = []
+		for head: Vector3 in heads:
+			if is_equal_approx(head.dot(normal), edge):
+				seats.append(head.dot(along))
+		seats.sort()
+		for i: int in range(1, seats.size()):
+			var start := normal * edge + along * seats[i - 1]
+			var finish := normal * edge + along * seats[i]
+			var area := Rect2(Vector2(start.x, start.z), Vector2.ZERO).expand(Vector2(finish.x, finish.z))
+			var outset := CROWN_OUTSET if side == daylight else 0.0
+			if area.merge(Rect2(area.position + Vector2(normal.x, normal.z) * outset, area.size)).grow(ARCH_CHEEK).intersects(clear):
+				continue
+			var crown := 0.18 if side == daylight else 0.44
+			landing_arch(surface, start, finish, normal, spring, crown, outset)
+
+static func landing_arch(surface: SurfaceTool, start: Vector3, finish: Vector3, normal: Vector3, spring: float, crown: float, outset: float) -> void:
+	var count := 24
+	var axis := (finish - start).normalized()
+	var bed := normal * 0.28
+	var cheek := normal * 0.34
+	for foot: Vector3 in [start, finish]:
+		var stem := foot + Vector3.DOWN * spring
+		var face := -axis if foot == start else axis
+		RoomCeiling.quad(surface, foot - cheek, foot + cheek, stem + bed, stem - bed, face, GALLERY_IVORY, Vector2.ZERO)
+	var a := start
+	var drop := spring
+	for i: int in range(1, count + 1):
+		var angle := PI * i / count
+		var b := start.lerp(finish, (1.0 - cos(angle)) * 0.5) + normal * (outset * sin(angle) * sin(angle))
+		var next := spring - (spring - crown) * sin(angle)
+		var low := a + Vector3.DOWN * drop
+		var high := b + Vector3.DOWN * next
+		RoomCeiling.quad(surface, low - bed, low + bed, high + bed, high - bed, Vector3.DOWN, GALLERY_IVORY, Vector2.ZERO)
+		for side: float in [-1.0, 1.0]:
+			var face := normal * side
+			var left := low + face * 0.28
+			var right := high + face * 0.28
+			for step: Vector2 in [Vector2(0.045, 0.36), Vector2(0.085, ARCH_CHEEK), Vector2(0.11, 0.34), Vector2(0.14, 0.34)]:
+				var offset := face * step.y + Vector3.UP * step.x
+				var tint := GALLERY_IVORY
+				if is_equal_approx(step.x, 0.085):
+					tint = GALLERY_HONEY
+				elif is_equal_approx(step.x, 0.11):
+					tint = GALLERY_PATINA
+				RoomCeiling.quad(surface, left, right, high + offset, low + offset, face, tint, Vector2.ZERO)
+				left = low + offset
+				right = high + offset
+			var stone := GALLERY_IVORY if i % 2 == 1 else Color("f5e5c4")
+			RoomCeiling.quad(surface, left, right, b + face * 0.34, a + face * 0.34, face, stone, Vector2.ZERO)
+		a = b
+		drop = next
+
+static func dress_landing(holder: Node3D, bay: Rect2, span: Vector2, gap: float, opening: Rect2, heads: Array[Vector3], extent: Vector2, height: float, daylight: int) -> void:
+	var slab := Rect2(-span * 0.5, span)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var clear := opening.grow(0.06) if opening.has_area() else Rect2()
+	var ceiling := slab.intersection(bay)
+	var made := false
+	for part: Rect2 in RectCut.less(ceiling, clear):
+		if minf(part.size.x, part.size.y) > 0.9:
+			landing_panel(surface, part.grow(-0.09))
+			made = true
+	if not made:
+		return
+	for side: int in range(Grid.SIDES.size()):
+		var normal := RectIndex.side_normal(side)
+		var outward := Vector2(normal.x, normal.z)
+		var mask := outward.abs()
+		var strip := (Vector2.ONE - mask) * span + mask * 0.01
+		var rim := outward * (span - strip) * 0.5
+		var face := ceiling.intersection(Rect2(rim - strip * 0.5, strip))
+		if not face.has_area():
+			continue
+		for edge: Rect2 in RectCut.less(face, clear):
+			var along := normal.cross(Vector3.UP)
+			var width := edge.size.dot(Vector2(along.x, along.z).abs())
+			if width > 0.4:
+				var centre := edge.get_center()
+				landing_frieze(surface, Vector3(centre.x, 0.0, centre.y) + normal * 0.005, normal, along, width, gap + TERRACE_TOP)
+	landing_arcade(surface, heads, extent, height, clear, daylight)
+	var ribs := MeshInstance3D.new()
+	ribs.name = "GalleryTracery"
+	ribs.mesh = GpuReadback.commit(surface)
+	ribs.material_override = MaterialLibrary.standard(Color.WHITE, 0.82, MaterialLibrary.VERTEX_COLOURS)
+	ribs.position = Vector3.DOWN * gap
+	holder.add_child(ribs)
+
+static func landing_panel(surface: SurfaceTool, panel: Rect2) -> void:
+	var centre := panel.get_center()
+	var origin := Vector3(centre.x, 0.0, centre.y)
+	var axis := Vector3.RIGHT if panel.size.x > panel.size.y else Vector3.BACK
+	var across := axis.cross(Vector3.UP)
+	var length := maxf(panel.size.x, panel.size.y)
+	var breadth := minf(panel.size.x, panel.size.y)
+	var rows := ceili(breadth / 5.5)
+	var width := breadth / rows
+	for i: int in range(rows):
+		var mid := origin + across * (width * (i + 0.5) - breadth * 0.5)
+		landing_bay(surface, mid, axis, across, length, width)
+
+static func landing_bay(surface: SurfaceTool, origin: Vector3, axis: Vector3, across: Vector3, length: float, width: float) -> void:
+	var count := ceili(length / 5.5)
+	var step := length / count
+	for sign_: float in [-1.0, 1.0]:
+		var edge := origin + across * (width * 0.5 - 0.09) * sign_
+		landing_rib(surface, edge - axis * length * 0.5, edge + axis * length * 0.5, across * 0.08, across * 0.08)
+	for i: int in range(count):
+		var mid := origin + axis * (step * (i + 0.5) - length * 0.5)
+		for sign_: float in [-1.0, 1.0]:
+			var bow := across * (width * 0.5 - 0.22) * sign_
+			var a := mid - axis * step * 0.48 + across * 0.005 * sign_
+			var start := across * 0.005
+			for j: int in range(1, 9):
+				var t := j * 0.125
+				var b := mid + axis * (step * 0.96 * (t - 0.5)) + bow * (4.0 * t * (1.0 - t)) + across * 0.005 * sign_
+				var normal := (across * (step * 0.96) - axis * (width - 0.44) * sign_ * (2.0 - 4.0 * t)).normalized()
+				var end := across * 0.005 if j == 8 else normal * 0.05
+				landing_rib(surface, a, b, start, end)
+				start = end
+				a = b
+
+static func landing_rib(surface: SurfaceTool, a: Vector3, b: Vector3, start: Vector3, end: Vector3) -> void:
+	var depth := Vector3.DOWN * 0.062
+	for side: float in [-1.0, 1.0]:
+		var left := start * side
+		var right := end * side
+		RoomCeiling.quad(surface, a + left, b + right, b + right * 0.42 + depth, a + left * 0.42 + depth, Vector3.DOWN, GALLERY_IVORY, Vector2.ZERO)
+	RoomCeiling.quad(surface, a + depth - start * 0.42, b + depth - end * 0.42, b + depth + end * 0.42, a + depth + start * 0.42, Vector3.DOWN, GALLERY_PATINA, Vector2.ZERO)
+
+static func landing_frieze(surface: SurfaceTool, centre: Vector3, normal: Vector3, along: Vector3, length: float, height: float) -> void:
+	var foot := centre - along * length * 0.5
+	var run := along * length
+	var up := Vector3.UP * height
+	var a := foot
+	for profile: Vector2 in [Vector2(0.12, 0.045), Vector2(0.22, 0.045), Vector2(0.29, 0.014), Vector2(0.71, 0.014), Vector2(0.78, 0.045), Vector2(0.88, 0.045), Vector2(1.0, 0.0)]:
+		var b := foot + up * profile.x + normal * profile.y
+		var tint := GALLERY_PATINA if is_equal_approx(profile.x, 0.71) else GALLERY_IVORY
+		RoomCeiling.quad(surface, a, a + run, b + run, b, normal, tint, Vector2.ZERO)
+		a = b
+	var count := ceili(length / 0.95)
+	for i: int in range(count):
+		var root := foot + run * ((i + 0.5) / count) + up * 0.33 + normal * 0.015
+		for side: float in [-1.0, 1.0]:
+			var stem := run * (0.44 * side / count) + up * 0.34
+			var tip := root + stem
+			var middle := root + stem * 0.5
+			var ridge := middle + normal * 0.022
+			for turn: float in [-1.0, 1.0]:
+				var shoulder := middle + up * (0.14 * turn)
+				var tint := GALLERY_IVORY if turn > 0 else GALLERY_HONEY
+				RoomCeiling.triangle(surface, root, ridge, shoulder, normal, tint, Vector2.ZERO)
+				RoomCeiling.triangle(surface, tip, ridge, shoulder, normal, tint, Vector2.ZERO)
+
+static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector3], span: Vector2, height: float, well: Rect2) -> void:
 	if brace.is_empty() or heads.is_empty():
 		return
 	var spec := TypedRead.dict(TypedRead.dict(HouseKitParts.table(), "pieces"), TypedRead.text(brace, "slot"))
@@ -346,7 +612,12 @@ static func brace_gallery(holder: Node3D, brace: Dictionary, heads: Array[Vector
 				continue
 			var scale := Vector3(1.0, drop / bounds.size.y, reach / bounds.size.z)
 			var axes := Basis(Vector3.UP, CaveKit.facing(normal)) * Basis.from_scale(scale)
-			poses.append(Transform3D(axes, head + normal * stem_offset - axes * root))
+			var pose := Transform3D(axes, head + normal * stem_offset - axes * root)
+			if well.has_area():
+				var box := pose * bounds
+				if well.intersects(Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))):
+					continue
+			poses.append(pose)
 	if poses.is_empty():
 		return
 	var batch := MultiMesh.new()

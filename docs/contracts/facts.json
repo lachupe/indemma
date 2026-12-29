@@ -17144,7 +17144,7 @@
   },
   {
    "id": "building.storey_slot",
-   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
+   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court or a landing over a designated open stair bay in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_plinths.gd:terrace_gap",
    "record": "",
@@ -17523,6 +17523,25 @@
    ],
    "drawn_check": "tests/io_queue_smoke.gd (path-scoped read_text and settle return immediately without waiting on an unrelated slow IoQueue.run job)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "water.cascade",
+   "sees": "the path of water between an upstream cliff basin and the downstream waterfall lip within one frame",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/waterfalls.gd:cascade_line",
+   "record": "wall waterfall readings sharing a cascade name, basin sampled from the frame bed and outlet lip from the room of water",
+   "readers": [
+    "src/runtime/world/waterfalls.gd:cascade_mesh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/waterfalls_smoke.gd",
+    "tests/test_overlay_check.py"
+   ],
+   "drawn_check": "tests/waterfalls_smoke.gd connected_cascade (same level at the pool, continuous downhill course and exact lip)",
+   "ticket": "FIX.2265",
    "state": "settled"
   },
   {

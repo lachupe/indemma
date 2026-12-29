@@ -64,7 +64,7 @@ SPACE_FIELDS = {
 }
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
-WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach")
+WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach", "size")
 PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
@@ -144,7 +144,7 @@ BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "
 AMOUNT_WORDS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
-WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind")
+WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade")
 HEX = "0123456789abcdefABCDEF"
 
 
@@ -896,6 +896,10 @@ def valid_places(value):
         way = item in ("exit:up", "exit:down")
         if not isinstance(placed, dict) or not valid_placement(placed, WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
             return False
+        if way and "size" in placed:
+            size = placed["size"]
+            if not isinstance(size, list) or len(size) != 2 or not all(finite_number(n) and 1.0 <= float(n) <= 2.0 * ROOM_HALF for n in size):
+                return False
         if way and "reach" in placed and not (finite_number(placed["reach"]) and 0.0 < float(placed["reach"]) <= 2.0 * grid.LEVEL_HEIGHT):
             return False
     return True
@@ -971,8 +975,11 @@ def valid_waterfall(value):
         return False
     if "drop" in value and "hole" in value:
         return False
+    if "cascade" in value and ("drop" not in value or not isinstance(value["cascade"], str) or not value["cascade"].strip()):
+        return False
     height = "drop" if "drop" in value else "hole"
-    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= grid.CELL_UNITS):
+    limit = grid.CELL_UNITS * (4 if "cascade" in value and "basin" in value else 1)
+    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= limit):
         return False
     if "basin" in value and ("drop" not in value or "behind" in value or not finite_number(value["basin"])
                              or not 1.0 <= float(value["basin"]) <= grid.CELL_UNITS):

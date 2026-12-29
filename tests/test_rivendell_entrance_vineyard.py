@@ -99,6 +99,27 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         self.assertLessEqual(float(s_hi[1]), 4.48)
         self.assertGreaterEqual(rivendell_entrance_vineyard.ENT_SOFFIT_APEX_Y, 3.30)
 
+    def test_paint_and_silver_face_both_approaches(self) -> None:
+        for _key, fname, shape in ENT_PARTS:
+            surface, = part_mesh.read(LANDMARKS / fname)
+            triangles = surface["triangles"]
+            corners = surface["vertices"][triangles]
+            a, b, c = corners.transpose(1, 0, 2)
+            projected = np.cross(b - a, c - a)[:, 2] / 2
+            red, green, blue = surface["tones"][triangles[:, 0], :3].T
+            for sign in (-1, 1):
+                with self.subTest(piece=fname, approach=sign):
+                    area = sign * projected
+                    relief = (area > 0) & ((sign * corners[:, :, 2]).min(axis=1) > 0.32)
+                    jade = (green > 0.55) & (red < green * 0.5) & (blue < green)
+                    gold = (red > 0.75) & (green > 0.5) & (blue < 0.3)
+                    self.assertGreater(area[relief & jade].sum(), 0.025)
+                    self.assertGreater(area[relief & gold].sum(), 0.05)
+                    if shape == "arch":
+                        silver = (blue > green) & (green > red) & (red > 0.75)
+                        plaque = (sign * corners[:, :, 2]).min(axis=1) > 0.42
+                        self.assertGreater(area[relief & plaque & silver].sum(), 0.5)
+
     def test_catalogue_stand_ins_and_provenance_match(self) -> None:
         pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]

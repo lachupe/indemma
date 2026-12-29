@@ -68,6 +68,12 @@ The water comes from three sources.
      states the height of the hole it leaves by, drawn as a dark hole in
      the rock of the frame's land past that side; with no such rock there the fall is an ordinary one.
      A climb laid on that side stands close beside the hole (`HOLE_ASIDE`, bake/ways/ground_placed.py), not a cell away.
+   - Two wall falls in one frame may share a `cascade` name. The upper one has a recessed `basin`
+     in the frame land. The lower one feeds a room of water. Its lip and the surface of the upper pool
+     set the endpoints of the channel. The terrain must contain its bend. Only the basin fall in such
+     a pair can have a `drop` taller than one cell, up to four cells. The curtain over a hidden opening
+     keeps its own discovery state. The visible lower reach also draws the mapped upstream cataract,
+     even with its path on a higher storey.
    - No fall under `MIN_DROP`. None where neither room is water and no stream channel is painted at the side.
    - A fall to a storey not drawn hangs a storey down. The spray stands only where the foot is drawn.
    - Built only for the window's rooms, and only rebuilt when the rooms change (`stale()`). There are caps on
