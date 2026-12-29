@@ -39,3 +39,7 @@ Inspect the whole rooms and approaches after bake.
 
 119659 stays north of the water approach and south of 11553. The south open_water side has no adjoining reach today. Investigate the lower river and keep the west gate between inside and outside water. MAPEDIT.480 asked for a wall to the west, check decision before replacing it.
 Undo by reverting the ticket change.
+
+## Note 2026-12-29
+
+Lead proposal, no wall reversal. Retain the existing low west wall (MAPEDIT.480) with river beyond per the December report. In a simplified local frame with room positions from the 224-room survey, the west gate bend puts 64/64 samples in water west and south vs 0/64 today, while keeping the guild and bank dry. See <storage>/topics/tharbad-29/dock-probe.py and dock-probe.txt. Verify west gate headroom and both directions post-bake.
