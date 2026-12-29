@@ -14,12 +14,13 @@ verification: {"visual": "the user's view, before and after, shows the acceptanc
 topic_plan: "self"
 fast_check: "map-edit checks"
 deep_check: "landing gate and pictures"
-stage: "in-progress"
-branch: "mapedit/1583-pond-hall-1228"
-worktree: "mume3d-bf-1583"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:53Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "ce7601a6321a", "verdict": "land", "check": ["test_rejected_drying_rail.py"], "source": "storage/topics/bugfixing-1224b/review-independent-143.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "mapedit/1584-1585-bake-1229@1cf5c12c5971970ec640dbcc1b2b53bd09b3d5e4"
+worktree: "mume3d-bf-1583"
+stage_note: "gate 21/22, known red shackles 118890; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1584-1585-bake-1229@1cf5c12c5971970ec640dbcc1b2b53bd09b3d5e4", "started": "2026-12-29T03:09:41Z"}
 ---
 
 # MAPEDIT.1584 — this model has to go
