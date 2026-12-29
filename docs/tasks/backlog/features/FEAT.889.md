@@ -58,3 +58,7 @@ Blockers / unverified: arrows after the move, west portal, Cargo Road and Wareho
 ## Note 2026-12-29
 
 Look trial round 2, 29 December 2026. Branch feat/moria-durins-gate-1229 @ ad1ef8408d; great_way_gate_smoke 15 checks ok; 11 pictures in <storage>/durins-gate-1229/shots/g2. Second review in <storage>/durins-gate-1229/review-2.md, its findings 1 to 6 fixed. The darkness is tuned per picture stop: the map needs a dark that follows the figure. Open before the map: capped cut on the broken statue, level wall courses beside the stair, the plaza's south opening to 34354, both directions at 34358/34359, 34354 and 14967. Waits for the user's look.
+
+## Note 2026-12-29
+
+Stone review by 01a2ba4d, 29 December 2026: no blocker in 2e771005b5; flight lengths, bearing at the landing, cheeks, rib stations, statue bases and the 8 m throat match the plan. Since then the stair stones went from 2.0 to 6.0 long (ad1ef8408d): show them that before the map.
