@@ -60,3 +60,7 @@ Rerun on fix/see-through4-1229 @ 8a559241d7: gate_tower_smoke green; low cameras
 ## Note 2026-12-29
 
 The user on the gate pictures (2026-12-29): "Tbad gate seems ok, the others though do nit let you see much. The image is distorted too much." Gate accepted; which other pictures and how faded walls should look: asked.
+
+## Note 2026-12-29
+
+Handed over 2026-12-29: fix/see-through4-1229 @ 8a559241d7. Gate reds are the same 20 checks as on integration/bake-1229-1300 @ edaa4de377.
