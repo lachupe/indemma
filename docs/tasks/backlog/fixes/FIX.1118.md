@@ -108,3 +108,7 @@ r113543-west.png, -south.png and -orbit.png in storage/rented/results/tmp-shots-
 ## Bugfixing 12-25: by placement data, no picture yet
 
 Read from the baked side pieces and the code, not proven by a picture or a dump: the edge 113543 south holds nine rock pieces (three m1121_rock_slab, one m1121_rock_angular, five m1121_boulder). The code path keeps the model's own texture; that texture is low in contrast (standard deviation about 10 of 255), so the plain look seems to come from the model itself. The three pictures runs gave nothing. Next: one view of 113543 with a dump after the 13:00 bake, to name the blocks. Only if they are these models: replacing them is a look decision for the user (about 36,000 pieces of each on the map); candidates single_rock_formation and single_rock_stack_cracked, triangles and sizes not compared.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: look at the grey blocks after a bake with FIX.1632. A fault seen again becomes a new ticket.
