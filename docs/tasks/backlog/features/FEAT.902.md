@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "Under Tharbad's north gate the lid is off, the walls stay, the figure is seen; outside the gate stands whole"}
 topic_plan: "self"
 fast_check: "tests/gate_tower_smoke.gd"
 deep_check: "gate-run.sh views on the rented machine"
+implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/gate-lids-1229"
+worktree: "mume3d-hk-sight-1229"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hk-sight-1229", "branch": "feat/gate-lids-1229", "started": "2026-12-29T18:40:35Z"}
 ---
 
 # FEAT.902 — Gates you walk through open like houses: a ceiling and a lid that comes off while you stand inside
