@@ -133,6 +133,7 @@ What a plan holds under its doorstep is its `plinth`, which the footing leaves o
 ## The flets and the rampart of Caras Galadhon
 
 `tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`.
+`tools/house_lab/lorien_pillar.py` builds there the pillar of the guard posts in three pieces: a root-footed mallorn trunk 0.72 thick with a silver band, a fluted shaft 2.0 high whose ribs turn one eighth, and a head of upswept boughs.
 `tools/house_lab/lorien_shrine.py` builds in the same folder the woodland shrine and its hanging glass, a reed curtain and a narrow ring of boards round a crown flet's trunk; `data/props/aloft_tree.json` says which room stands which.
 A body is kept out of each placed part's own box (`stand_clear.gd`), so the open shrine is several parts: each column and each span of its railing stands alone, and its floor apart. A part listed under `passable` is walked through.
 The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, on arms from it. A step rises 0.18 and turns 4.5 degrees.
@@ -183,13 +184,31 @@ The three rows say `even`: a front of smooth plaster is one coat, so its bays, d
 A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, and an end standing square on the front shows through the next bay's face as a hairline.
 `pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
 
+## The elven battlement
+
+`python3 -m tools.house_lab.elven_battlement --out assets/house_parts/rivendell` models the parapet of the Elves' stone towers and wall walks: `battlement` and `battlement-ruined`, 4 long, 1.35 high, 0.6 thick, with eight pointed lights, a colonnette between them, curved merlons under a swept coping and a leaf on each. `bake/side_pieces/battlements.py` gives it to the elven, Rivendell and Havens kits; Caras Galadhon keeps its own.
+
+## The ruined carved walls
+
+`python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell` models the Elves' walls of Ost-in-Edhil after the fall, in pale weathered `rivendell_stone`: `ruin-wall` (cracked, with its arcade and frieze), `ruin-wall-broken` (the top fallen in the middle, both ends whole), `ruin-wall-window`, `ruin-wall-half`, `ruin-gate` (a pointed arch 1.7 wide and 3.6 high) and `ruin-corner`, each in the measures of the Rivendell bays. The three `elven_edhil_*ruined` kits wear them.
+
 ## The inside walls of Bree
 
 `assets/house_parts/bree/` holds the walls Bree's plaster and timber houses wear inside: warm lime plaster in an oak frame, its posts, braces and plates as wide as those of the outsides (`tools/house_lab/framing.py`), in the same scans. `blender -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree` models a wall, a half wall, a wall with a shuttered window, a corner pier, a square doorway (2.0 wide, 2.7 high, 1.28 deep, so it covers the ends of the walls beside it) and one plank leaf of its pair. The same five wall pieces stand there as `board-*` with upright planks in place of the plaster (`wall` 480 triangles, `gate` 1,432). `data/props/wall_kits.json` names them as `bree_house` and `bree_board` (now and then a window), `bree_blind` and `bree_board_blind` (none). `python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree` models three more in the same measures, with the same door leaf: `stone-*` (coursed grey-brown stone, `bree_stone` with a small high window, `bree_stone_blind`), `footed-*` (stone 1.52 high under a lime and timber frame, `bree_footed`, no window) and `brick-*` (the red brick scan over a stone foot, `bree_brick`). A house gets one by a hand `wall_kit` on a room of it, where its words fit; `tools/place_by_hand/bree_house_walls.json` lists every house with its words: 18 in plaster, 12 in boards (the other rooms of the Prancing Pony among them), the guard tower, the Shaded Stone Building, the City Barracks and Harpstone Haven in stone, the Sorcerer's Stone Tower on its stone foot, the weaponsmith's in brick. A house whose words name no wall gets plaster. Rooms whose words name a finish wear one of `assets/house_parts/town_finish/` (below); rooms of logs or dwarven halls and hobbit holes keep their own walls.
 
+## The oak post
+
+`python3 -m tools.house_lab.post_parts --out assets/house_parts/bree` models the post of the Bree and Mannish halls in three parts that stack (`post-foot` 0.3 high on a padstone, `post-shaft` 2.2, `post-head` 1.35 with its crossed bolsters and four knee braces, 1.96 across): hewn oak with chamfered edges, finish `bree_timber`. Every kit's `pillar_parts` and `LOOK_PILLARS` in `wall_kits.gd` name it. A part whose one material names a finish of `data/house_kit/materials.json` is drawn in that finish wherever a kit's mesh is drawn (`RoomTone.kit_surface`).
+
+## The stone pillar
+
+`tools/house_lab/pillar_parts.py` models the pillar of the Dunedain's stone, which `old_stone_parts` and `fornost_wall_parts` each write in their own finish: `pillar-foot` (0.6 high, a square plinth under rounded mouldings), `pillar-shaft` (3.0 high, three fluted drums, stretched to the ceiling), `pillar-head` (0.6, a bell with eight carved tongues under a square abacus), 1.13 across at foot and head, and a `-worn` form of each with broken corners and bitten drums. The `old_stone` and `fornost_*` kits, Tharbad's street walls and the `finish_*` kits of stone and metal name it.
+
+`python3 -m tools.house_lab.leaf_parts --out assets/house_parts` models the shared door leaves and timber gates, hung by the kits in `wall_kits.json`: `mannish/door-leaf` (planks, two iron straps and a ring), `mannish/gate-leaf-iron` (an arched barred gate), `timber/gate-leaf`, `old_stone/door-leaf` (the pair of the old-stone kits), `orc_camp/door-leaf-narrow` (the orcs' plain leaf), and the look gate `timber/gate`. A kit doorway whose kit names no leaf wears `leaves.plain` (`mannish/door-leaf`), and a stone or secret door `leaves.plain_stone` (`mannish/door-leaf-stone`, the same arched outline in courses of dressed stone); both rows say `single`, so one leaf fills the opening whatever its width. `tools/doorway_openings.py` reads each leaf's shape and each gate's opening from the mesh.
+
 ## The inside walls of Fornost
 
-`python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000.
+`python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000. The corner pier is 1.1 across.
 `data/props/wall_kits.json` names four kinds: `fornost_blind` (smooth), `fornost_mended` (patched now and then), `fornost_house` (patches and windows) and `fornost_ruined` (worn and broken). A house gets one by a hand `wall_kit`, chosen from its words; `tools/place_by_hand/fornost_house_walls.json` lists all 42 with them. A house whose words name no wall gets `fornost_house`; windowless or unworn rooms (the soldiers' quarters, the Savoury Tavern, the Circular Temple with its tower stairs) `fornost_blind`; the Poorhouse and Olly's Tavern `fornost_mended`; the stables with their missing walls `fornost_ruined`. The guardhouse cabin (3903) has plank walls (`bree_board_blind`), the passage under the city wall (3855) the stone of its gate towers (`old_stone_blind`). The gate towers keep the older, coarser `old_stone`.
 
 ## The finishes single houses and halls name
@@ -506,7 +525,7 @@ part class as Bree's line (`orc_parts.py` holds the logs, lashings, hides, skull
 
 - **Stockade**: runs of 8 m (two mixes and a patched one) and a corner crib, 6 m of leaning stakes on an earth foot. The rows `orc-camp` and `orc-camp-patched` of `gate_assembly.json` make a `ring_course` of them,
   with the metal gate: two black leaves with a dragon in blood (one leaf, turned for the other; hinge at x = 0), a timber frame, and two twisted stone pillars that differ. `orc_stake_post` is a gate post that stands alone.
-- **Buildings**: the wall kits `orc_logs`, `orc_hides`, `orc_watch` (waist-high, for tower tops) and `orc_stone`, bays of 4 and 2 m and 4.15 m high, each with its doorway; the leaf is `door-leaf`. A room asks for one by `wall_kit`.
+- **Buildings**: the wall kits `orc_logs`, `orc_hides`, `orc_watch` (waist-high, for tower tops) and `orc_stone`, bays of 4 and 2 m and 4.15 m high, each with its doorway; the leaf is `door-leaf`. A corner of walls gets a post over the joint: `corner-logs` (bound logs, 1,096 triangles) or `corner-stone` (quoins with two rusted bands, 1,302), 1.26 across. A room asks for one by `wall_kit`.
 - **Roofs**: a room whose `materials.roof` is `hide` gets the lids `lid-span`, `lid-end` and `lid-single`: hides sagging between bent poles.
 - **Rail**: the crest `orc_rail`, a lashed rail at the edge of a wall walk (`side_kinds`, `make`).
 - **Yard**: `orc_meat_rail` and `orc_skull_pole`.
@@ -516,6 +535,10 @@ A piece has three materials at most, so parts that need others are files of thei
 and the logs' own vertex tones make them grey, fresh cut, barked or charred.
 `python3 -m tools.house_lab.orc_camp_scene` writes `orc_camp_view.json`, the camp for `ring_view.gd --scene=`. Its `growth` rows name tree and undergrowth pieces of the catalogue, drawn through `DressingLook` as the game
 draws them in the wood of `tone`; the `scene-stump-*` parts serve only that tool scene.
+
+`python3 -m tools.house_lab.missing_parts_view` writes `missing_parts_view.json` for `ring_view.gd --scene=`: the parts that
+replaced borrowed wall-kit pieces, each beside its kit's wall with the doors closed and open, the pillars in rooms and the
+battlements; its `views` list holds the pictures to take.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
@@ -780,3 +803,9 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 | `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
 | `rail` 2.0 of a stair | the flight's line | the way's record, one per way |
 | `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
+
+Hewn rock that is not dwarven work (`cut_rock`) takes `house_parts/hewn/` (`tools/house_lab/hewn_parts.py`): wall, half wall, a seamed bay, gate
+and one corner pier that reads the same from inside and outside, since the game turns no corner.
+
+The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
+the two upper courses a raised wall is carried up in, and a gate with a timber lintel (`look_gates.models`).

@@ -25,27 +25,11 @@ from test_elven_old_kit import baked_views  # noqa: E402
 OLD_FOLDERS = ("wallkits/", "cavekit/", "dungeonkit/")
 KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
 DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"}
-CAVE_ROCK = {"cut_rock"}
-OLD_KIT_ROWS = DWARVEN_WAITING | CAVE_ROCK | {
-    "elven", "elven_edhil_blind_ruined", "elven_edhil_hall_ruined", "elven_edhil_ruined", "elven_house", "elven_house_ruined",
+OLD_KIT_ROWS = DWARVEN_WAITING | {
+    "elven", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
-HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:3814097", "mume:8944781"}
-NUMENOREAN_PILLAR_TO_MODEL = {
-    "finish_black_rock", "finish_mossy_brick", "finish_mould", "finish_old_brick", "finish_rust_tube", "finish_smooth_rock",
-    "fornost_blind", "fornost_house", "fornost_mended", "fornost_ruined", "old_stone", "old_stone_blind", "old_stone_ruined",
-    "tharbad_house", "tharbad_town"}
-TIMBER_POST_TO_MODEL = {
-    "bree_blind", "bree_board", "bree_board_blind", "bree_brick", "bree_footed", "bree_house", "bree_stone", "bree_stone_blind",
-    "finish_blue_board", "finish_blue_plaster", "finish_blue_plaster_inside", "finish_drape", "finish_drape_inside",
-    "finish_gapped_board", "finish_green_board", "finish_green_plaster", "finish_green_plaster_inside", "finish_grimy_board",
-    "finish_hedge_board", "finish_log_post", "finish_mahogany", "finish_mahogany_inside", "finish_oak_panel", "finish_ochre_board",
-    "finish_pale_wood", "finish_pale_wood_blind", "finish_red_plaster", "finish_silver_stone", "finish_sooty_brick",
-    "finish_stall", "finish_wool", "finish_yellow_board", "finish_yellow_plaster", "tall_board_opening"}
-ELVEN_PILLAR_TO_MODEL = {"lorien_guard"}
-BORROWED_WHILE_UNMODELLED = {
-    **{"numenorean/pillar-%s" % part: NUMENOREAN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")},
-    **{"timber/post-%s" % part: TIMBER_POST_TO_MODEL for part in ("foot", "shaft", "head")},
-    **{"elven/pillar-%s" % part: ELVEN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")}}
+HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:8944781"}
+BORROWED_WHILE_UNMODELLED = {}
 DWARF_BUILT_ROOMS_STILL_OLD = {"5128"}
 
 
@@ -88,7 +72,7 @@ def names_in(node, wanted):
 
 def targets(held):
     by_kit = {kit for choices in [*held["kits"].values(), *held["looks"].values()] for kit in choices.values()}
-    return by_kit | {rule["kit"] for rule in held["rules"]} | set(held["natural"].values()) | {held["carved_ruins"]["kit"]}
+    return by_kit | {rule["kit"] for rule in held["rules"]} | set(held["natural"].values())
 
 
 def baked_world(baked):
@@ -111,9 +95,9 @@ class RetiredKits(unittest.TestCase):
         for part in ("places", "streets", "stand_ins"):
             self.assertEqual(set(), names_in(wall_kits.table()[part], old_kits()), part)
 
-    def test_the_choosing_rule_never_gives_an_old_wall_but_dwarven_work_and_cave_rock(self):
+    def test_the_choosing_rule_never_gives_an_old_wall_but_dwarven_work(self):
         old = old_kits()
-        for kit in sorted(old - DWARVEN_WAITING - CAVE_ROCK):
+        for kit in sorted(old - DWARVEN_WAITING):
             for state in ("", "worn", "ruined"):
                 for walls in ("", "timber", "dressed_stone", "brick", "logs", "hide"):
                     for people in ("", "mannish", "elven", "orcish", "dunedain"):
@@ -133,6 +117,13 @@ class RetiredKits(unittest.TestCase):
         self.assertNotEqual("cut_rock", drawn("Dark rock walls surround you.", walls="dressed_stone"))
         self.assertEqual("old_stone_ruined", drawn("Dark rock walls surround you.", state="ruined"))
 
+    def test_tharbad_town_stone_leaves_the_rock_of_unbuilt_faces(self):
+        said = {"area": "Tharbad"}
+        self.assertEqual("tharbad_town", wall_kits.renewed("worked", "numenorean", "", {}, "numenorean", said)[0])
+        for walls in ("living_rock", "rough_stone", "hewn_rock", "earth"):
+            for kit, look in (("", ""), ("", "rough"), ("", "earth"), ("cut_rock", "")):
+                self.assertEqual((kit, look, ""), wall_kits.renewed("natural", kit, look, {"walls": walls}, "numenorean", said), (kit, look, walls))
+
     def test_the_dwarven_default_is_the_only_row_that_waits(self):
         self.assertLessEqual(set(wall_kits.table()["dwarven_default"]), DWARVEN_WAITING)
 
@@ -144,9 +135,14 @@ class RetiredKits(unittest.TestCase):
                     found.setdefault(own, set()).add(name)
         self.assertEqual(BORROWED_WHILE_UNMODELLED, found)
 
+    def test_no_shared_leaf_or_look_gate_borrows_an_old_part(self):
+        table = wall_kits.table()
+        self.assertEqual(set(), borrowed([table["leaves"], table["plain_leaves"]]))
+        self.assertEqual([], [own for own in table["look_gates"]["models"] if own.startswith(OLD_FOLDERS)])
+
     def test_no_hand_row_names_an_old_kit(self):
         rooms = json.loads((ROOT / "data" / "overlays" / "layout_hand.json").read_text(encoding="utf-8"))["rooms"]
-        wanted = old_kits() - DWARVEN_WAITING - CAVE_ROCK
+        wanted = old_kits() - DWARVEN_WAITING
         named = {room for room, fields in rooms.items()
                  if any(names_in(fields.get(key), wanted) for key in ("wall_kit", "wall_kits_by_side", "doorway_kits"))}
         self.assertEqual(HAND_ROWS_LEFT_TO_THEIR_PLACE, named)
@@ -157,7 +153,7 @@ class RetiredKits(unittest.TestCase):
             self.skipTest("no baked world")
         with gzip.open(baked) as stream:
             rooms = json.load(stream)["rooms"]
-        old = old_kits() - DWARVEN_WAITING - CAVE_ROCK
+        old = old_kits() - DWARVEN_WAITING
         still = []
         for rid, room in rooms.items():
             materials = room.get("look", {}).get("materials") or {}
@@ -205,12 +201,15 @@ class RetiredKits(unittest.TestCase):
                   if plain and plain.get("of") in (None, rid) and (plain["kit"], plain["look"]) == (real[rid][0]["kit"], real[rid][0]["look"])
                   and (face["kit"], face["look"]) != real[rid][1]]
         self.assertEqual([], differ[:20], len(differ))
+        with mock.patch.object(wall_kits, "state_form", lambda kit, state: kit):
+            unaged = {rid: renewal(world, rid, worn["from"], wear.family_of(world, rid, world.resolve(rid)), worn["kit"], worn["look"], worn["culture"])[0]
+                      for rid, (worn, _kit) in real.items()}
         houses = {}
-        for rid, (worn, kit) in real.items():
+        for rid, (worn, _kit) in real.items():
             house = world.layout.house(rid)
             state = (world.resolve(rid).get("materials") or {}).get("state", "")
             if house and state != "ruined" and not worn["hand"]:
-                houses.setdefault((min(house), worn["kit"], worn["look"]), {})[rid] = kit
+                houses.setdefault((min(house), worn["kit"], worn["look"]), {})[rid] = unaged[rid]
         self.assertEqual({}, {key: found for key, found in houses.items() if len(set(found.values())) > 1})
 
 

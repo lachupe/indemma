@@ -1252,11 +1252,13 @@ def chosen_face(rec):
 
 
 def across_box(file):
-    """(lo, hi) of doorway piece `file` across the side in the model's own frame, -z toward the room it is built for: its box, or the depth a look's
-    built gate has (wall_kits.look_gates(), as DoorwayOpenings.look_depth())."""
     if file.startswith(LOOK):
-        half = float(wall_kits.look_gates()["depth"]) / 2.0
-        return -half, half
+        built = wall_kits.look_gates()
+        model = built["models"].get(file.split("/")[1], "")
+        if not model:
+            half = float(built["depth"]) / 2.0
+            return -half, half
+        file = model
     lo, hi = box(file)
     return lo[2], hi[2]
 

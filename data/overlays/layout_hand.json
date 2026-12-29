@@ -9867,7 +9867,7 @@
 			"sky": "open"
 		},
 		"mume:3814097": {
-			"wall_kit": "numenorean"
+			"wall_kit": "tharbad_town"
 		},
 		"mume:3819258": {
 			"local": {"at": [606.0, -54.0, -2.0], "evidence": "FEAT.776 room scale: its words: \"the tunnel is only as high and as wide as the gate is\". today x 605.5 y -55.5 1x1 storey -3. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [615.0, -55.0, -2.0]},

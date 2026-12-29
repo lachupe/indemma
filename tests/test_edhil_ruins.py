@@ -49,6 +49,6 @@ class EdhilRuins(unittest.TestCase):
             pieces.update(row.get("variants", {}).get("wall_detail", ()))
             with self.subTest(kit=kit):
                 self.assertEqual({side_kits.bounds(wall_kits.kit_file(part))[:2] for part in pieces}, {(4.0, 4.15)})
-                self.assertIn("elven_house_ruined/wall-ruined", pieces)
+                self.assertIn("../house_parts/rivendell/ruin-wall-broken", pieces)
                 self.assertIn(wall_kits.row("rivendell_wall")["files"]["wall"], pieces)
-                self.assertLessEqual(pieces & wall_kits.windows().keys(), {"elven_house_ruined/wall-window-empty"})
+                self.assertLessEqual(pieces & wall_kits.windows().keys(), {"../house_parts/rivendell/ruin-wall-window"})

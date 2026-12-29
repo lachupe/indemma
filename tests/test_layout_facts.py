@@ -61,7 +61,7 @@ def facts(rooms, regions, region, indoor=()):
 
 
 class ALegendsHomeInAPlace(unittest.TestCase):
-    TABLE: ClassVar[dict] = {"schema": 1, "retired": {"families": [], "kept_people": [], "natural": {}, "carved_ruins": {"kit": "", "kits": []}, "kits": {}, "looks": {}, "rules": [], "aged": []}, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
+    TABLE: ClassVar[dict] = {"schema": 1, "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": []}, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
              "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}}}
 
     def kit(self, patch, around, hand=None):

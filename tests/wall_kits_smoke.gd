@@ -527,10 +527,11 @@ func check_courses() -> void:
 				node.free()
 	check(with_course >= 12, "The dwarven, elven, mannish and orcish kits have their courses: %d" % with_course)
 	for piece: String in ["wall", "wall_half"]:
-		var timber: Mesh = WallPieces.course(piece, MaterialRule.TIMBER)
-		check(timber != null and absf(timber.get_aabb().size.y - WallPieces.mesh(piece, MaterialRule.TIMBER).get_aabb().size.y) < 0.05,
-			"A timber %s has its plain course, as tall as the wall" % piece)
-	check(WallPieces.course("wall", MaterialRule.EARTH) == null and CaveKit.course("cut_rock", "wall") == null, "A look and a kit without one have none")
+		for look: String in [MaterialRule.TIMBER, MaterialRule.EARTH]:
+			var plain: Mesh = WallPieces.course(piece, look)
+			check(plain != null and absf(plain.get_aabb().size.y - WallPieces.mesh(piece, look).get_aabb().size.y) < 0.05,
+				"%s %s has its plain course, as tall as the wall" % [look, piece])
+	check(WallPieces.course("wall", MaterialRule.CANVAS) == null and CaveKit.course("cut_rock", "wall") == null, "A look and a kit without one have none")
 
 func check_resolve() -> void:
 	var map: MapCatalogue = build_map()

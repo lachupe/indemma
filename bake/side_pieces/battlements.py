@@ -35,11 +35,14 @@ PIECES = {
     "old_stone_ruined": ("../house_parts/old_stone/battlement-ruined", 1.38, 1.0),
     "mannish_ruined": (PROPS + "meshy-models-1123/Battlement_Mannish_Ruined", 1.38, 0.6),
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
-    "elven": ("low_walls/parapet-elven", 1.7, 1.0),
+    "elven": ("../house_parts/rivendell/battlement", 1.35, 1.0),
+    "elven_ruined": ("../house_parts/rivendell/battlement-ruined", 1.35, 1.0),
     "kept": ("../house_parts/old_stone/battlement", 1.38, 1.0),
     "earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
     "earth_stakes": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
+
+ELVEN_STONE = ("elven", "rivendell", "havens")
 
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
                "palette": "", "plain": False, "roofed": False, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
@@ -137,8 +140,10 @@ def piece_of(kit, ruined):
     if kit in PIECES:
         return PIECES[kit]
     if ruined:
-        return PIECES["numenorean_ruined" if kit.startswith(("numenorean", "elven", "dwarven")) else "mannish_ruined"]
-    return PIECES["elven" if kit.startswith("elven") else "kept"]
+        if kit.startswith(ELVEN_STONE):
+            return PIECES["elven_ruined"]
+        return PIECES["numenorean_ruined" if kit.startswith(("numenorean", "dwarven")) else "mannish_ruined"]
+    return PIECES["elven" if kit.startswith(ELVEN_STONE) else "kept"]
 
 
 def stake_height(text):

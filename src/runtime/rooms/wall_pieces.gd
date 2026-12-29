@@ -69,12 +69,15 @@ const MODELS: Dictionary = {
 		"wall_detail": "res://assets/house_parts/bree/board-wall.glb"},
 	"rough": {"wall": "res://assets/house_parts/old_stone/wall.glb", "wall_half": "res://assets/house_parts/old_stone/wall-half.glb",
 		"wall_detail": "res://assets/house_parts/old_stone/wall.glb"},
+	"earth": {"wall": "res://assets/house_parts/earth_walls/wall.glb", "wall_half": "res://assets/house_parts/earth_walls/wall-half.glb",
+		"wall_detail": "res://assets/house_parts/earth_walls/wall-roots.glb"},
 }
 ## A look's plain upper course by piece, what a wall raised with its ceiling is carried up in (course()): the house
 ## parts' plain wall itself.
 const COURSES: Dictionary = {
 	"timber": {"wall": "res://assets/house_parts/bree/board-wall.glb", "wall_half": "res://assets/house_parts/bree/board-wall-half.glb"},
 	"rough": {"wall": "res://assets/house_parts/old_stone/wall.glb"},
+	"earth": {"wall": "res://assets/house_parts/earth_walls/wall-course.glb", "wall_half": "res://assets/house_parts/earth_walls/wall-half-course.glb"},
 }
 
 ## The plain upper course of `piece` ("wall", "wall_half") in `look` (COURSES), or null.

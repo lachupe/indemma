@@ -2,7 +2,7 @@ class_name RoomArches
 extends RefCounted
 
 const RUIN_FILE: String = "res://assets/props/meshy-desolation-models/Ruin_Doorway_Mannish.glb"
-const TIMBER_FILE: String = "res://assets/house_parts/bree/board-gate.glb"
+const TIMBER_FILE: String = "res://assets/house_parts/timber/gate.glb"
 
 static func choice(arch: Dictionary, opening: bool, door: bool) -> Dictionary:
 	if not opening or door or arch.is_empty():
@@ -67,7 +67,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 		mesh = CaveKit.loaded("ruin/doorway", RUIN_FILE)
 		file = RUIN_FILE
 	elif bool(picked.get("wood", false)):
-		mesh = CaveKit.loaded("timber/gate", TIMBER_FILE)
+		mesh = CaveKit.loaded("house_parts/timber/gate", TIMBER_FILE)
 		file = TIMBER_FILE
 	if mesh == null and model.is_empty():
 		mesh = CaveKit.mesh(piece, "worked", kit)

@@ -4,8 +4,7 @@ from bake.room_rules import wall_kits
 
 
 def current_kits():
-    held = wall_kits.part("retired")
-    replaced = set(held["kits"]) | set(held["carved_ruins"]["kits"])
+    replaced = set(wall_kits.part("retired")["kits"])
     return [kit for kit in wall_kits.kits() if kit not in replaced]
 
 

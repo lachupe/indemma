@@ -31,7 +31,6 @@ const SEGMENT: float = 4.0
 static var _cache: Dictionary[String, Mesh] = {}
 const FILE_KEY: String = "cave_file:"
 const OPEN_KEY: String = "cave_open:"
-const LEAF_KEY: String = "cave_leaf"
 
 static func path_of(piece: String, family: String) -> String:
 	var file: String = str(PIECES.get(piece, ""))
@@ -140,7 +139,6 @@ static func preload_entries() -> Array[Array]:
 		_add_preload(entries, seen, FILE_KEY + path, path)
 	for path: String in KitStair.all_files():
 		_add_preload(entries, seen, FILE_KEY + path, path)
-	_add_preload(entries, seen, LEAF_KEY, LEAF_FILE, "door")
 	return entries
 
 static func adopt(meshes: Dictionary) -> int:
@@ -350,11 +348,6 @@ static func doorway_cells(open: Dictionary[Vector2i, bool], columns: int, rows: 
 		row += 1
 	return cells
 
-const LEAF_FILE: String = "res://assets/dungeonkit/gate-door.glb"
-const LEAF_WIDTH: float = 3.0
-const LEAF_HEIGHT: float = 3.6
-const LEAF_THICKNESS: float = 0.8
-
 static func kit_leaf(kit: String, name: String = "") -> Mesh:
 	var own: WallKits.Leaf = WallKits.leaf_of(kit, name)
 	return loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
@@ -364,5 +357,6 @@ static func leaf_fit(door: Mesh, size: Vector2, thickness: float) -> Transform3D
 	var stretch := Vector3(size.x / maxf(bounds.size.x, 0.01), size.y / maxf(bounds.size.y, 0.01), thickness / maxf(bounds.size.z, 0.01))
 	return Transform3D(Basis.from_scale(stretch), Vector3(-bounds.get_center().x * stretch.x, -bounds.position.y * stretch.y, -bounds.position.z * stretch.z))
 
-static func door_leaf() -> Mesh:
-	return ModelMeshes.of(LEAF_KEY, _first_mesh.bind(LEAF_FILE, "door")) if ResourceLoader.exists(LEAF_FILE) else null
+static func door_leaf(stony: bool = false) -> Mesh:
+	var plain: WallKits.Leaf = WallKits.plain_leaf(stony)
+	return loaded("plain/leaf/%s" % plain.path.get_file(), plain.path)

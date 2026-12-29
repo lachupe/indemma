@@ -74,7 +74,7 @@ func run() -> void:
 		["iron_gate", facts({"named": "", "look": "barred"}), "a door of bars"],
 		["iron_gate", facts({"named": "", "look": "barred"}, {"side_kind": "stone", "kit": stone}), "bars in a kit doorway"],
 		["portcullis", facts({"named": "portcullis", "called": "portcullis"}), "a portcullis by its name"],
-		["kit", facts({"named": "door", "called": "door"}, {"side_kind": "stone", "kit": stone}), "the dungeon kit's plain leaf in a built wall"],
+		["kit", facts({"named": "door", "called": "door"}, {"side_kind": "stone", "kit": stone}), "the plain house leaf in a built wall"],
 		["kit", facts({"named": "door", "called": "door"}, {"side_kind": "stone", "kit": dwarven}), "the dwarven kit's own leaf"],
 		["slab", facts({"named": "panel", "called": "panel", "family": "wall"}, {"side_kind": "stone", "kit": stone}), "a panel of the wall turns"],
 		["kit", facts({"named": "", "secret": true}, {"side_kind": "stone", "kit": stone}),
