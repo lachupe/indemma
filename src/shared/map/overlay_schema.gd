@@ -39,7 +39,7 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
-const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
+const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach", "size"]
 const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
@@ -612,6 +612,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				var way: bool = item in ["exit:up", "exit:down"]
 				if not value[item] is Dictionary or not valid_placement(value[item], WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
 					return false
+				if way and (value[item] as Dictionary).has("size"):
+					var dimensions: Variant = value[item]["size"]
+					if not dimensions is Array or (dimensions as Array).size() != 2:
+						return false
+					for axis: Variant in dimensions:
+						if not finite_number(axis) or float(axis) < 1.0 or float(axis) > 2.0 * ROOM_HALF:
+							return false
 				if way and (value[item] as Dictionary).has("reach") and not (finite_number(value[item]["reach"])
 						and float(value[item]["reach"]) > 0.0 and float(value[item]["reach"]) <= 2.0 * Grid.LEVEL_HEIGHT):
 					return false
@@ -783,9 +790,12 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				return false
 			if value.has("drop") and value.has("hole"):
 				return false
+			if value.has("cascade") and (not value.has("drop") or not value["cascade"] is String or TypedRead.text(value, "cascade").strip_edges().is_empty()):
+				return false
 			var height := "drop" if value.has("drop") else "hole"
+			var limit := Grid.SIZE * (4.0 if value.has("cascade") and value.has("basin") else 1.0)
 			if value.has(height) and (value.get("partner", "across") != "wall" or not finite_number(value[height])
-					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > Grid.SIZE):
+					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > limit):
 				return false
 			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
 					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
@@ -798,7 +808,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 							or (part == "along" and absf(float(value[part])) > 0.5):
 						return false
 					continue
-				if not part in ["side", "partner", "role", "basis", "origin", "evidence", "corner", "behind"] or not value[part] is String:
+				if not part in ["side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade"] or not value[part] is String:
 					return false
 			return true
 		"envelope":

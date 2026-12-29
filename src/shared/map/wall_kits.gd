@@ -53,7 +53,7 @@ static func packs() -> Dictionary:
 	return table()["packs"]
 
 static func stand_in(family: String) -> String:
-	var held: Dictionary = table()["stand_ins"]
+	var held: Dictionary = table()["pack_stand_ins"]
 	return str(held.get(family, held[DEFAULT_FAMILY]))
 
 static func way_files() -> Dictionary:

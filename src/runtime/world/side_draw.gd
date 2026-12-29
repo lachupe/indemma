@@ -179,11 +179,13 @@ func _process(_delta: float) -> void:
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
 			var over_rooms: Dictionary = fade.over_rooms if fade != null else {}
 			var cut_rooms: Dictionary = fade.cut_rooms if fade != null else {}
+			var crowned: Dictionary[String, bool] = fade.crowned_rooms() if fade != null else {}
 			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
+			key.append(crowned.hash())
 			if key != _fade_key:
 				_fade_key = key
 				if fade != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms, crowned):
 						fade.kit_walls_changed()
 				if window.catalogue.room_table.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here), camera if window.transparent_walls else null)
@@ -214,6 +216,7 @@ func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) ->
 				_grade_tiles[tile] = true
 				if tile not in affected:
 					affected.append(tile)
+	_fade_key = []
 	for key: Vector4i in built:
 		built[key].visible = shown_tile(key)
 	if not affected.is_empty():
@@ -410,6 +413,7 @@ func follow_inside(room: String, standing: String = "") -> void:
 		return
 	_kits.here = room
 	_kits.standing = _room_now
+	_fade_key = []
 	SideKitDraw.follow_inside(built, room, _room_now)
 
 func shows(edge: int) -> bool:
@@ -474,7 +478,7 @@ func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 			continue
 		holder.set_meta(SideKitDraw.MASKED_META, not shown)
 		for layer: Node in holder.get_children():
-			(layer as Node3D).visible = shown
+			(layer as Node3D).visible = shown and not layer.has_meta("crown_owns")
 		_fade_key = []
 
 func kit_prepared(posed: Dictionary) -> Dictionary:
@@ -530,6 +534,9 @@ func _make_bank(bank: Array) -> void:
 	if bank[1] is Array:
 		bank[1] = BankMesh.mesh_of(bank[1] as Array)
 
+func boxes_cut(block: bool) -> bool:
+	return _kits.cuts_done(block)
+
 func kit_mesh(mesh_name: String) -> Mesh:
 	return _kits.mesh_of(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
 
@@ -537,6 +544,8 @@ func _make_kit(kit: Array) -> void:
 	var mesh_name: String = kit[3]
 	var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
 	var shape: Mesh = kit_mesh(mesh_name)
+	if TypedRead.flag(facts, "box"):
+		_kits.cut_ahead(mesh_name, facts, SideKitDraw.box_sizes(kit[6]).keys())
 	var look_index: int = kit[4]
 	if shape != null:
 		_kits.material_of(shape, mesh_name, pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else [], int(kit[5]), facts)

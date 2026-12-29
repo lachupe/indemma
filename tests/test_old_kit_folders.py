@@ -64,8 +64,8 @@ class OldKitFolders(unittest.TestCase):
             pieces = re.findall(r'"(\w+)":', handle.read().split("const PIECES: Dictionary = {", 1)[1].split("}", 1)[0])
         with open(os.path.join(HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
             table = json.load(handle)
-        self.assertEqual(set(table["packs"]), set(table["stand_ins"]))
-        for family, kit in table["stand_ins"].items():
+        self.assertEqual(set(table["packs"]), set(table["pack_stand_ins"]))
+        for family, kit in table["pack_stand_ins"].items():
             files = wall_kits.row(kit)["files"]
             self.assertEqual(family, wall_kits.row(kit)["base"])
             self.assertEqual(UNMADE, {piece for piece in pieces if piece not in files and not (piece.startswith("gate") and "gate" in files)}, kit)

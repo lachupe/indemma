@@ -1270,6 +1270,7 @@ func hide_frame() -> FrameState:
 	for view: MapRoomView in views.values():
 		view.visible = false
 	for roof: MapRoof in roofing.roofs.values():
+		roof.set_faded(false)
 		roof.visible = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		root.visible = false

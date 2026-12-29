@@ -230,7 +230,7 @@
 		"../house_parts/town_finish/pale-wood-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
-	"stand_ins": {"natural": "dwarven_cavern", "worked": "old_stone"},
+	"pack_stand_ins": {"natural": "dwarven_cavern", "worked": "old_stone"},
 	"wide_open_ways": false,
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock", "gate_small": "gate-small", "gate_carved": "gate-carved"},
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
@@ -327,7 +327,7 @@
 				"space:freebooters-society": ["mume:686516"],
 				"space:dwarven-council": ["mume:11655391"],
 				"space:a-dark-hall": ["mm:13165", "mm:13166", "mm:13167", "mm:13168", "mm:13169", "mm:13170", "mm:13171", "mm:13172"],
-				"space:entrance-of-a-tomb": ["mume:15503280", "mume:2016067"],
+				"space:entrance-of-a-tomb": ["mume:15503280", "mume:2016067", "mume:1706169"],
 				"space:the-troll-caves": [
 					"mume:10608069", "mume:6578299", "mume:10723594", "mume:706440", "mume:569466", "mume:6314924", "mume:12701170",
 					"mume:14774662", "mume:7449853", "mume:13844462", "mume:8903096", "mume:7518890", "mume:10653840", "mume:9156384",

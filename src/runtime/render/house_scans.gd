@@ -2,7 +2,7 @@ class_name HouseScans
 extends RefCounted
 
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
-const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
+const RELIEF_SHADER: Shader = Palette.RELIEF_SHADER
 const BOARDS: Dictionary[String, Texture2D] = {
 	"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp"),
 	"oak_bark": preload("res://assets/house_parts/oak-bark.webp"),

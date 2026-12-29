@@ -91,6 +91,8 @@
 	"layout_placement.TRUNK_WORDS": "\\b(?:fallen (?:tree|trunk|log|oak|beech)s?|tree trunks?|fallen,? (?:\\w+ )?trunks?)\\b",
 	"layout_placement.WEB_WORDS": "\\b(?:cobwebs?|webs?|webbed|spiders?)\\b",
 	"layout_placement.WILLOW_WORDS": "\\bwillows?\\b",
+	"sky_rule.OPEN_TOP": "\\b(?:not enclosed|open (?:to the )?sk(?:y|ies)|on the roof of|(?:atop|on top of) (?:the|this|a) (?:[a-z-]+ ){0,2}(?:tower|turret|keep)|highest (?:[a-z-]+ ){0,2}point (?:in|of) the (?:tower|turret|keep)|(?:protected|sheltered|surrounded) by (?:[a-z-]+,? ){0,3}(?:battlements|parapets?))\\b",
+	"sky_rule.OVERHEAD": "\\b(?:ceilings?|chambers?|rooms?|windows?|tunnels?|roof (?:above|overhead)|(?:covered|sheltered) by [^.]*\\broof|(?:arched|barrel|thatched|vaulted|partial)[ -]roof|parts? of the roof|(?<!not )enclosed)\\b",
 	"space_kind.TOWN_NAMES": "\\b(?:town|city)\\b",
 	"space_kind.VILLAGE_NAMES": "\\b(?:village|hamlet)s?\\b",
 	"local_space_root.ROCK_NAME": "\\b(?:caves?|caverns?|mines?|tunnels?|delvings?|grottos?|grottoes|crypts?|catacombs?|barrows?|burrows?|underhill|cliffs?|rocks?|hills?|mountains?|chasms?|shafts?)\\b",
