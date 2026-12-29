@@ -109,6 +109,12 @@ func _init() -> void:
 	HudStyle.cut_with_dots(status_label)
 	foot_row.add_child(status_label)
 
+	var gap := Control.new()
+	gap.name = "Gap"
+	gap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot_row.add_child(gap)
+
 	footer_hint_label.name = "Hint"
 	footer_hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer_hint_label.visible = false
@@ -137,6 +143,7 @@ func set_title(window_title: String) -> void:
 
 func set_tabs(tabs: Array[Dictionary], active_id: String = "") -> void:
 	_tab_ids.clear()
+	tab_bar.set_block_signals(true)
 	tab_bar.clear_tabs()
 	for spec: Dictionary in tabs:
 		var id: String = TypedRead.text(spec, "id")
@@ -145,9 +152,12 @@ func set_tabs(tabs: Array[Dictionary], active_id: String = "") -> void:
 		tab_bar.add_tab(label)
 	tab_bar.visible = _tab_ids.size() > 1
 	if not active_id.is_empty():
-		select_tab(active_id, false)
+		var idx: int = _tab_ids.find(active_id)
+		if idx >= 0:
+			tab_bar.current_tab = idx
 	elif _tab_ids.size() > 0:
 		tab_bar.current_tab = 0
+	tab_bar.set_block_signals(false)
 
 func select_tab(id: String, emit_signal_flag: bool = false) -> void:
 	var idx: int = _tab_ids.find(id)
