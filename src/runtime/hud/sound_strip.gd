@@ -172,14 +172,14 @@ func show_state() -> void:
 	volume_button.fill = level
 	volume_button.on = muted
 	volume_slider.set_value_no_signal(level)
-	volume_slider.modulate = Color.WHITE if not muted else HudStyle.fade(0.5)
+	volume_slider.modulate = HudStyle.fade(1.0 if not muted else 0.5)
 	_percent.text = "Muted" if muted else "%d%%" % roundi(level * 100.0)
 	for row: Array in CHANNELS:
 		var on_key: StringName = row[0]
 		var level_key: StringName = row[1]
 		var on: bool = settings.on(on_key)
 		var at: float = settings.level(level_key)
-		var tint: Color = Color.WHITE if (on and not muted) else HudStyle.fade(0.5)
+		var tint: Color = HudStyle.fade(1.0 if (on and not muted) else 0.5)
 		ticks[on_key].set_pressed_no_signal(on)
 		sliders[level_key].set_value_no_signal(at)
 		sliders[level_key].modulate = tint
