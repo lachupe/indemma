@@ -12,6 +12,12 @@ static func hang(model: MeshInstance3D, piece: String, sockets: Array) -> void:
 	model.add_child(fruit)
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var fruit := MeshInstance3D.new()
+	fruit.mesh = build([[0.0, 0.0, 0.0]])
+	return [{"piece": fruit}]
+
+
 static func build(sockets: Array) -> Mesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
