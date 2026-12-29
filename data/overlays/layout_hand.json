@@ -2586,6 +2586,7 @@
 		},
 		"mume:11622118": {
 			"dressed": true,
+			"local": {"at": [81.0, -93.0, 0.0], "evidence": "FEAT.897: the tunnel stays north of the coffins. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-old-tomb)", "origin": "hand", "space": "space:entrance-to-the-old-tomb", "was": [81.0, -93.0, 0.0]},
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Fine white stonework lines either wall of the tunnel\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
@@ -6390,6 +6391,10 @@
 			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
+		"mume:15503280": {
+			"local": {"at": [304.25, -171.25, 0.0], "evidence": "FEAT.897: \"This place is quite big\": a cell and a half each way, grown north and east so both ways keep their place. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-entrance-tomb)", "origin": "hand", "space": "space:entrance-of-a-tomb", "was": [304.0, -171.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.897: \"This place is quite big\": a cell and a half each way, grown north and east so both ways keep their place. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-entrance-tomb)", "in": "local", "origin": "hand"}
+		},
 		"mume:15515798": {
 			"position": {"at": [453.0, -54.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail Leading Upwards (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [453.0, -55.0, 0.0]}
 		},
@@ -7526,6 +7531,9 @@
 		"mume:16706799": {
 			"wall_kit": "old_stone"
 		},
+		"mume:1670764": {
+			"local": {"at": [81.0, -95.0, 0.0], "evidence": "FEAT.897: \"this small tomb\": stays one cell. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-old-tomb)", "origin": "hand", "space": "space:entrance-to-the-old-tomb", "was": [81.0, -95.0, 0.0]}
+		},
 		"mume:16717939": {
 			"wall_kit": "mannish_ruined"
 		},
@@ -7608,6 +7616,9 @@
 		"mume:1699739": {
 			"local": {"at": [396.0, -13.75, 0.0], "evidence": "8047 Cleric Guild: local centre 396,-13.625 to 396,-13.75. Increase depth from 4 to 8 m. The projected south edge moves from -27.75 to -27.5, clear of the Fountain Square. (MAPEDIT.1571, the user, 2026-12-27: \"Then of course follow the descriptions. Possibly look for ways to properly fit the cleric guild. Current is not really acceptable.\") (tools/place_by_hand.py, rivendell-cleric-guild)", "origin": "hand", "space": "space:cleric-guild", "was": [396.0, -14.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "8047 Cleric Guild; the size its position's evidence gives (tools/place_by_hand.py, rivendell-cleric-guild)", "in": "local", "origin": "hand"}
+		},
+		"mume:1706169": {
+			"local": {"at": [303.0, -171.0, 0.0], "evidence": "FEAT.897: stays west of the entrance. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-entrance-tomb)", "origin": "hand", "space": "space:entrance-of-a-tomb", "was": [303.0, -171.0, 0.0]}
 		},
 		"mume:1713858": {
 			"local": {"at": [376.0, -126.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): moved so its ways still meet. Undo: back to 1x1 at (375.0, -126.0) there (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [376.0, -126.0, -3.0]}
@@ -7866,6 +7877,9 @@
 			"local": {"at": [448.0, -66.0, -1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Large Corridor (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [449.0, -66.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"},
 			"wall_kit": "finish_smooth_rock"
+		},
+		"mume:2016067": {
+			"local": {"at": [304.0, -170.0, 0.0], "evidence": "FEAT.897: stays north of the entrance. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-entrance-tomb)", "origin": "hand", "space": "space:entrance-of-a-tomb", "was": [304.0, -170.0, 0.0]}
 		},
 		"mume:2028320": {
 			"position": {"at": [404.0, -56.0, 0.0], "evidence": "Branch of the Bruinen (7602) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -56.0, 0.0]}
@@ -8621,6 +8635,10 @@
 		"mume:2983837": {
 			"position": {"at": [247.0, -79.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Lower Forest 4632 one north (247,-80) to (247,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [247.0, -80.0, 0.0]}
 		},
+		"mume:2990595": {
+			"local": {"at": [346.25, -174.75, 0.0], "evidence": "FEAT.897: \"A grand table, plain and strong, stands almost as long as the room itself\" in \"this huge hall\": a cell and a half each way, the doorway from the Waiting Room kept. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [346.0, -175.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.897: \"A grand table, plain and strong, stands almost as long as the room itself\" in \"this huge hall\": a cell and a half each way, the doorway from the Waiting Room kept. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "in": "local", "origin": "hand"}
+		},
 		"mume:2990930": {
 			"wall_kit": "old_stone_blind"
 		},
@@ -9135,6 +9153,9 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mume:3518277": {
+			"local": {"at": [345.0, -175.0, 0.0], "evidence": "FEAT.897: stays, the Great Hall opening east of it. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [345.0, -175.0, 0.0]}
+		},
 		"mume:3525512": {
 			"door_leaves": {"south": "burnished black metal"}
 		},
@@ -9145,6 +9166,9 @@
 		},
 		"mume:3531715": {
 			"wall_kit": "old_stone_ruined"
+		},
+		"mume:3532715": {
+			"local": {"at": [344.0, -175.0, 0.0], "evidence": "FEAT.897: stays west of the Waiting Room. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [344.0, -175.0, 0.0]}
 		},
 		"mume:3533200": {
 			"elevation": 6.0,
@@ -12486,6 +12510,10 @@
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: the guards' house, 1591 \"a sturdy but amazingly light material which blends in with the local flora\"; \"A window opens to the north\"; culture elven (implied) the Elven Village; floor flagstones (building) kept, the guards' house's \"the floor is hard and smooth\". Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "flagstones", "how": {"culture": "implied", "floor": "building"}},
 			"wall_kit": "finish_pale_wood"
 		},
+		"mume:7093907": {
+			"local": {"at": [346.0, -176.0, 0.0], "evidence": "FEAT.897: \"Much smaller than the last one\": stays one cell, under a low ceiling. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [346.0, -176.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.897: \"Much smaller than the last one\": stays one cell, under a low ceiling. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "in": "local", "origin": "hand"}
+		},
 		"mume:70944": {
 			"local": {"at": [351.0, -36.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -25.0, 1.0]}
 		},
@@ -13759,6 +13787,13 @@
 		"mume:8494939": {
 			"local": {"at": [26.5, -36.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Vig's Shop 0 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [25.0, -39.0, -2.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:8497530": {
+			"local": {"at": [81.0, -94.0, 0.0], "evidence": "FEAT.897: \"Five stone coffins, one next to the other, stand in line across the room\" in a \"large chamber\": a cell and a half wide. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-old-tomb)", "origin": "hand", "space": "space:entrance-to-the-old-tomb", "was": [81.0, -94.0, 0.0]},
+			"size": {"cells": [1.5, 1.0], "evidence": "FEAT.897: \"Five stone coffins, one next to the other, stand in line across the room\" in a \"large chamber\": a cell and a half wide. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-old-tomb)", "in": "local", "origin": "hand"}
+		},
+		"mume:849902": {
+			"local": {"at": [345.0, -176.0, 0.0], "evidence": "FEAT.897: stays south of the Waiting Room. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [345.0, -176.0, 0.0]}
 		},
 		"mume:8502270": {
 			"local": {"at": [606.0, -58.0, -3.0], "evidence": "FEAT.776 room scale: its words: \"Very little care was used in the burrowing\". today x 605.5 y -58.5 1x1 storey -4. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [614.0, -60.0, -3.0]},

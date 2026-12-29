@@ -9976,6 +9976,70 @@
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 90.0, "height": 0.4, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [3.2, 1.2], "facing": 241.0, "height": 0.35, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"}
 			]
+		},
+		"mume:2990595": {
+			"ceiling_rise": 8.0,
+			"suppress": ["table", "chair"],
+			"hand": [
+				{"prop": "table:feast", "pieces": ["bmh_feast_table"], "anchor": "floor", "at": [-6.75, 0.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 15 m in a 24 m hall. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["bmh_feast_table"], "anchor": "floor", "at": [-4.25, 0.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 15 m in a 24 m hall. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["bmh_feast_table"], "anchor": "floor", "at": [-1.75, 0.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 15 m in a 24 m hall. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["bmh_feast_table"], "anchor": "floor", "at": [0.75, 0.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 15 m in a 24 m hall. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["bmh_feast_table"], "anchor": "floor", "at": [3.25, 0.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 15 m in a 24 m hall. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["bmh_feast_table"], "anchor": "floor", "at": [5.75, 0.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 15 m in a 24 m hall. Undo: drop this line"},
+				{"prop": "throne:marble", "pieces": ["bmh_marble_throne"], "anchor": "floor", "at": [8.0, 0.0], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"with a noble chair at one end\": the chair at the east end, facing along the board. Undo: drop this line"},
+				{"prop": "column", "at": [-6.0, 7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [-6.0, -7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [-2.0, 7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [-2.0, -7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [2.0, 7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [2.0, -7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [6.0, 7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [6.0, -7.5], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"}
+			]
+		},
+		"mume:3518277": {
+			"ceiling_rise": 4.0
+		},
+		"mume:3532715": {
+			"ceiling_rise": 3.0
+		},
+		"mume:7093907": {
+			"ceiling_rise": 1.5
+		},
+		"mume:849902": {
+			"ceiling_rise": 2.0
+		},
+		"mume:8497530": {
+			"ceiling_rise": 4.0,
+			"suppress": ["sarcophagus"],
+			"hand": [
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-7.6, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.8, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.8, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [7.6, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"}
+			]
+		},
+		"mume:1670764": {
+			"ceiling_rise": 1.5
+		},
+		"mume:15503280": {
+			"ceiling_rise": 4.0,
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-7.5, 7.5], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the tomb entrance (12918): \"the tomb seems to be in a worse state of preservation\": fallen stone only on the side of the worse part, clear of both ways. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-7.5, -6.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the tomb entrance (12918): \"the tomb seems to be in a worse state of preservation\": fallen stone only on the side of the worse part, clear of both ways. Undo: drop this line"}
+			]
+		},
+		"mume:2016067": {
+			"ceiling_rise": 2.0
+		},
+		"mume:1706169": {
+			"ceiling_rise": 2.5,
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-4.0, 4.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the crumbling part (12920): \"some parts of the already broken ceiling to fall down\": what has fallen lies on the floor, the way east left open. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-3.0, -5.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the crumbling part (12920): \"some parts of the already broken ceiling to fall down\": what has fallen lies on the floor, the way east left open. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
