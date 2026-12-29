@@ -66,3 +66,7 @@ Stone review by 01a2ba4d, 29 December 2026: no blocker in 2e771005b5; flight len
 ## Note 2026-12-29
 
 The user on look round 2, 29 December 2026: "I am not sure about the colors selected for the floor tiles, does not look very dwarven to me. Check with the design, check with the architecture concept." "The dwarven gates for sure had NOT window above them." "Also this square tile set used everywhere is NOT correct. Moria walls are hewn, polished and porcessed stone - align as well". The Codex Moria session is the architect and reviews idea and implementation. ADR 0589, 0590. Proposal for round 3: <storage>/durins-gate-1229/IDEA-3.md, waits for the architect.
+
+## Note 2026-12-29
+
+The user, 29 December 2026, with pictures of gabbro (speckled dark and pale crystals, streaked and mottled green, white and black within one stone): "Yeah, but THIS is what ment by this colours, not that each single tile has its own colors". So the plaza's colours lie inside the stone: every slab is the same speckled, streaked, polished rock. Replaces the per-slab palette of proposal B.
