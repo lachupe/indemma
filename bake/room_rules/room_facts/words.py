@@ -76,7 +76,7 @@ def damage_said(name, description):
 
 
 def windows_said(description):
-    sides = set()
+    sides, amount = set(), ""
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join(str(description).split())):
         excepted = rx("window_rule.BUT").search(sentence)
         if excepted and rx("window_rule.NONE").search(sentence[:excepted.start()]):
@@ -87,10 +87,23 @@ def windows_said(description):
         if all_but:
             sides |= {"north", "south", "east", "west"} - {all_but.group(1).lower()}
             continue
-        named = {side.lower() for clause in re.split(r"[;,]", sentence) if rx("window_rule.SAID").search(clause)
-                 for side in rx("window_rule.SIDE").findall(clause)}
-        sides |= named or {"any"}
-    return frozenset(sides - {"any"} or sides)
+        sides |= {side.lower() for side in rx("window_rule.SIDE").findall(sentence)}
+        if rx("window_rule.EACH").search(sentence):
+            amount = "each"
+        elif amount != "each" and rx("window_rule.MANY").search(sentence):
+            amount = "many"
+        amount = amount or "one"
+    return frozenset(sides or ({amount} if amount else ()))
+
+
+def windows_chosen(said, free):
+    if "each" in said:
+        return list(free)
+    if "many" in said:
+        return list(free[:max(1, len(free) - 1)])
+    if "one" in said:
+        return list(free[:1])
+    return [side for side in free if side in said]
 
 
 @code_ran.memo()

@@ -86,9 +86,30 @@ class StateForms(unittest.TestCase):
 
 
 class StatedWindows(unittest.TestCase):
+    def test_an_unnamed_window_keeps_a_plain_wall_where_two_or_more_could_take_one(self):
+        walls = ["north", "east", "south", "west"]
+        for count in range(5):
+            free = walls[:count]
+            self.assertEqual(words.windows_chosen({"one"}, free), free[:1])
+            many = words.windows_chosen({"many"}, free)
+            self.assertEqual(len(many), max(count - 1, min(count, 1)))
+            self.assertEqual(words.windows_chosen({"each"}, free), free)
+        self.assertEqual(words.windows_chosen({"east", "west"}, ["north", "east"]), ["east"])
+        self.assertEqual(words.windows_chosen({"south"}, ["north", "east"]), [])
+
     def test_a_window_the_words_state_names_its_wall(self):
         for text, sides in (("A small window in the southern wall overlooks the yard.", {"south"}),
-                            ("Narrow windows pierce the walls.", {"any"}),
+                            ("Narrow windows pierce the walls.", {"many"}),
+                            ("A squarish hole in the wall serves as the only window.", {"one"}),
+                            ("There is only one window, and to either side of it there's a narrow bed.", {"one"}),
+                            ("An old, heavy armchair stands beside the only window in this room.", {"one"}),
+                            ("The door has a window on each side, not offering a view.", {"one"}),
+                            ("Several small window frames are left open.", {"many"}),
+                            ("There is a window in every wall.", {"each"}),
+                            ("In the eastern wall, a small window looks out. Some chairs set beside the window.", {"east"}),
+                            ("A wooden table stands by the eastern wall, just beneath a small window.", {"east"}),
+                            ("A poem was written on the eastern wall, above a window.", {"east"}),
+                            ("This bedroom's windows face west, towards the house, and north.", {"west", "north"}),
                             ("There are windows in all but the north wall.", {"east", "south", "west"})):
             self.assertEqual(set(words.windows_said(text)), sides, text)
 

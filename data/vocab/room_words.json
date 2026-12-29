@@ -307,5 +307,7 @@
 	"window_rule.BUT": "(?i)\\b(?:except|save for|apart from|other than)\\b",
 	"window_rule.NOT_IN_THE_WALL": "(?i)\\b(?:windows?|slits?|hole)\\b[^.;,]{0,20}?\\b(?:in|through) (?:the )?(?:ceiling|roof)\\b|\\bwindowed (?:hole|opening)\\b|\\bdoor\\b,? (?:(?:inset|fitted|set) )?with (?:a|an)(?: [\\w-]+){0,2} window\\b|\\bwindow (?:set )?in(?:to)? (?:the|a) door\\b|\\bfrom one window to another\\b|\\bwindows? of (?:the )?(?:\\w+ )?(?:huts|houses|buildings|shops|homes)\\b|\\bmuch like\\b[^.;]*\\bwindows?\\b",
 	"window_rule.SIDE": "(?i)\\b(north|south|east|west)(?:ern|wards?|erly)?\\b",
+	"window_rule.EACH": "(?i)\\b(?:each|every|all(?: the| four| of the)?) (?:of the )?(?:four )?walls?\\b",
+	"window_rule.MANY": "(?i)\\b(?:windows|arrow[- ]?slits|loopholes)\\b|\\b(?:several|many|two|three|four|numerous)\\b[^.;,]{0,20}?\\bwindow",
 	"window_rule.ALL_BUT": "(?i)\\b(?:(?:every|each|all(?: the)?) (?:walls?|sides?) (?:but|except)(?: for)?|all but)(?: the)? (north|south|east|west)"
 }

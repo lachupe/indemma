@@ -818,11 +818,33 @@ def filled_with_art(step, rid, side):
                for art in keyed_table.value(walls, step.catalogue.keys[rid], "pieces", default=()))
 
 
+def way_between_sides(step, rid, side, beside):
+    def leads(room, direction, to=""):
+        entry = step.catalogue.exits_of(room).get(direction, {})
+        return p.visible_exit(entry) and bool(entry.get("outgoing")) and (not to or to in entry.get("outgoing", ()))
+
+    return leads(rid, SIDES[side]) or any(other in step.catalogue.rooms and leads(other, SIDES[(side + 2) % 4], rid) for other in beside)
+
+
+def takes_a_window(step, rid, side):
+    beside = step.layout.beside(rid, side)
+    if way_between_sides(step, rid, side, beside):
+        return False
+    face = of(step, rid, side)
+    if not face.get("roofed") or any(other in step.catalogue.rooms and stated(step, other, (side + 2) % 4).get("roofed") for other in beside):
+        return False
+    return bool(wall_kits.window_file(wall_kits.face_kit(str(face["kit"]), False))) and not filled_with_art(step, rid, SIDES[side])
+
+
 def window_stated(step, record, face, other, rid, side):
     if rid not in step.catalogue.rooms or not face.get("roofed") or other.get("roofed") or record.get("exit_a") or record.get("exit_b"):
         return False
     said = words.windows_said(step.catalogue.field(rid, "description", ""))
-    return bool(said & {side, "any"}) and bool(wall_kits.window_file(face["face_kit"]))
+    if not said or not wall_kits.window_file(face["face_kit"]):
+        return False
+    if said & {"one", "many", "each"}:
+        return side in words.windows_chosen(said, [name for i, name in enumerate(SIDES[:4]) if takes_a_window(step, rid, i)])
+    return side in said
 
 
 def wear(step, record, narrowing):
