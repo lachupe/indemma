@@ -1114,6 +1114,7 @@ func read_the_sign() -> void:
 	app.session_controller.run_line("read sign")
 	link.feed([ProtocolFrames.terminal_output("Mind the step.\r\no HP:Fine>", "mud", true)])
 	await settle(3)
-	check(card.up() and card.key == 1 and reading.text == "Mind the step.",
+	var second := card.card.find_child("Reading", true, false) as Label
+	check(card.up() and card.key == 1 and second != null and second.text == "Mind the step.",
 		"with two signs in the room the reading stands on the sign whose card is up: %d %s" % [card.key, card.text()])
 	card.close()
