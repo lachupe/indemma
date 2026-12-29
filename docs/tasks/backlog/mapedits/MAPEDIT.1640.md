@@ -156,3 +156,7 @@ Built on fix/see-through4-1229 @ 838cbc568f (House kit), with FIX.2247: the fill
 ## Note 2026-12-29
 
 Arch House kit took it (20:15): cure written on fix/see-through4-1229 with a regression check, not run in the engine yet; it goes with the FIX.2247 run. No bake needed.
+
+## Note 2026-12-29
+
+structure_dial_smoke green at 8a559241d7. The still pictures from inside 117660 do not show the reported frame closely, so the flicker itself is not yet confirmed as gone; needs the reported camera in motion.
