@@ -781,9 +781,9 @@
 			"boundaries": {"north": "stone"},
 			"doorway_kits": {"north": "numenorean"},
 			"local": {"at": [230.1875, -3.5625, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): The Hall of Ancient Tales is a roofed stone hall with a fireplace, 10 by 30 metres, separate from the small cave beyond its north arch. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -4.0, 0.0]},
-			"look_sky": "roofed",
 			"note": "doorway_kits: MAPEDIT.712 (the user, 2026-11-14: \"exit to the north is just plain, non numenorean archway, without wall.\"; 2026-12-23, asked whether this one way gets the hall's doorway: \"make it numenorean archway\"). The cave across owns the wall, so its rock arch stood here. Undo: drop the line",
-			"size": {"cells": [0.625, 1.875], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.875], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"sky": "roofed"
 		},
 		"mm:3783": {
 			"local": {"at": [227.8125, -4.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the quarters on the western side of the great hall directly north of the War Room. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -4.0, 0.0]},
@@ -14376,8 +14376,8 @@
 		},
 		"mume:9000210": {
 			"local": {"at": [229.0, -4.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the secret south door centred on the courtyard. The carved arching vault of the Grand Hall of Red covers this hall at courtyard level. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [233.0, -4.0, 0.0]},
-			"look_sky": "roofed",
-			"size": {"cells": [1.75, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.75, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"sky": "roofed"
 		},
 		"mume:9001428": {
 			"culture": "orcish",

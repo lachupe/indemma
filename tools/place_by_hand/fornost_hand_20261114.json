@@ -369,7 +369,7 @@
 				1.0
 			],
 			"fields": {
-				"look_sky": "roofed"
+				"sky": "roofed"
 			},
 			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the secret south door centred on the courtyard. The carved arching vault of the Grand Hall of Red covers this hall at courtyard level. Undo: restore the previous Minas Brethil placements together."
 		},
@@ -437,7 +437,7 @@
 				1.875
 			],
 			"fields": {
-				"look_sky": "roofed"
+				"sky": "roofed"
 			},
 			"evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): The Hall of Ancient Tales is a roofed stone hall with a fireplace, 10 by 30 metres, separate from the small cave beyond its north arch. Undo: restore the previous Minas Brethil placements together."
 		},
