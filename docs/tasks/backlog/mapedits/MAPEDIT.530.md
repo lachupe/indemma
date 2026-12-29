@@ -160,3 +160,7 @@ Approval from House Kit b37bd60271ea. New 6-column marble portico, paired 2.8 m 
 - remaining: Visual verification on the next baked world remains pending.
 - source: Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Picture check 2026-12-29
+
+Picture check on main 7faf72b0cd, 2026-12-29 (offline captures at 12343, 12344, 12345): the temple model stands at the entrance with its double door; 12344 and 12345 are one inside place of two joined rooms, entered from 12343, with a labelled way south back out. What the ticket asked for is there. Waits only for the user's look.
