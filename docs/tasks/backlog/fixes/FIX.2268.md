@@ -10,12 +10,13 @@ verification: {"visual": "Garden at 119733 from its east gate, and west edge"}
 topic_plan: "self"
 fast_check: "exact_hand_smoke"
 deep_check: "prop_floor_clear_smoke and measure garden beds and gate"
-stage: "in-progress"
-branch: "fix/fornost-garden-29"
-worktree: "mume3d-fornost-garden"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-garden", "branch": "fix/fornost-garden-29", "started": "2026-12-29T08:47:36Z"}
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 review: {"reviewer": "gardenlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "8c1bfdf71aae", "verdict": "land", "check": ["exact_hand_smoke", "fixture_verbs_smoke", "prop_floor_clear_smoke"], "remaining": "Check ground contact, swinging gate and garden from both sides in release", "source": "storage/fornost-city29/garden-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "handed-over"
+branch: "fix/fornost-garden-29@8c1bfdf71aae2c31f0269b285e5118a5ba207380"
+worktree: "mume3d-fornost-garden"
+stage_note: "Godot runtime fixture drew 6 exact props in 119733. Stock dump unchanged as reads package. Checked static disjoint bounds, central 6m clear, full visual pending. See storage/fornost-city29/garden-fixture.log."
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-garden", "branch": "fix/fornost-garden-29@8c1bfdf71aae2c31f0269b285e5118a5ba207380", "started": "2026-12-29T09:00:02Z"}
 ---
 
 # FIX.2268 — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain
