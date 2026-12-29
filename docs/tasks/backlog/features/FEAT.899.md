@@ -10,6 +10,7 @@ verification: {"scenario": "6 right-column buttons open their windows, dialog qu
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke,wave4_text_core_smoke,info_window_smoke"
 deep_check: "landing gate + live check"
+track: "UX & UI track"
 ---
 
 # FEAT.899 — Trim right column to 6 window buttons, sync News unread on read, and filter dialog queries
