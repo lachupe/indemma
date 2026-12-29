@@ -810,6 +810,14 @@ static func rekey_text(text: String, map: MapCatalogue) -> Dictionary:
 					for value: Variant in entry[field]:
 						keys.append(member_key(value, map, "spaces/%s/%s" % [target, field], changes, kept, counts, "members"))
 					entry[field] = keys
+			if entry.get("one_roof") is Array:
+				var groups: Array = []
+				for group: Array in entry["one_roof"]:
+					var keys: Array = []
+					for value: Variant in group:
+						keys.append(member_key(value, map, "spaces/%s/one_roof" % target, changes, kept, counts, "members"))
+					groups.append(keys)
+				entry["one_roof"] = groups
 			if entry.get("seed") is String:
 				entry["seed"] = member_key(entry["seed"], map, "spaces/%s/seed" % target, changes, kept, counts, "seeds")
 			if entry.get("anchor") is Dictionary:

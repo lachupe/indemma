@@ -58,7 +58,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "one_roof", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -277,6 +277,12 @@ def valid_model(value):
     return value.startswith(RES) and drawn and resource_exists(value)
 
 
+def valid_room_groups(value):
+    return isinstance(value, list) and len(value) > 0 and all(
+        isinstance(group, list) and len(group) >= 2 and all(valid_room_key(key) for key in group) and len(set(map(str, group))) == len(group)
+        for group in value)
+
+
 def valid_portal_field(field, given, said, across):
     if field == "at":
         return isinstance(given, list) and len(given) == 2 and finite_number(given[0]) and finite_number(given[1])
@@ -379,6 +385,8 @@ def valid_space_value(kind, value):
         return among(value, TOWN_GATES)
     if kind == "space_flag":
         return isinstance(value, bool)
+    if kind == "one_roof":
+        return isinstance(value, bool) or valid_room_groups(value)
     if kind == "space_walls":
         return among(value, SPACE_WALLS)
     if kind == "model_rim":
