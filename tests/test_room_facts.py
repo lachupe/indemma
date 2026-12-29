@@ -347,6 +347,26 @@ class Rules(unittest.TestCase):
     def test_water_walled_by_rock_is_sunless(self):
         self.assertEqual(self.w.sky.sky("2"), "underground")
 
+    def test_a_body_of_water_is_one_whichever_way_its_exits_lead(self):
+        with open(os.path.join(ROOT, "tests", "fixtures", "parity", "water_bodies.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)
+        rooms = {int(rid): ["9" + rid, "A Room", "Moria", terrain, (int(rid) % 10, int(rid) // 10, 0),
+                            {way: [int(to) for to in into] for way, into in exits.items()}, {}, "A plain room."]
+                 for rid, (terrain, exits) in rows["rooms"].items()}
+        with tempfile.TemporaryDirectory(prefix="room_facts_bodies_") as tmp:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            w = World(catalogue, Overlay.load(catalogue, os.path.join(tmp, "project")), People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            self.assertEqual({rid: w.sky.sunless_water(rid) for rid in rows["sunless"]}, rows["sunless"])
+            for first in rows["sunless"]:
+                w.sky._water = {}
+                for rid in w.sky._fill_water(first):
+                    self.assertEqual(w.sky._water[rid], rows["sunless"][rid], (first, rid))
+
     def test_a_water_room_whose_sky_is_stated_or_sunlit_starts_no_water_body(self):
         rooms = {
             21: ["121", "A Fast River", "Moria", "WATER", (0, 0, 0), {"east": [22], "north": [23]}, {}, "The river runs fast."],
