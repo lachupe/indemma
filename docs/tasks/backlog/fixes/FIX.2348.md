@@ -10,6 +10,8 @@ verification: {"scenario": "Each view resizes itself or keeps the dragged size, 
 topic_plan: "self"
 fast_check: "hud_resize_smoke"
 deep_check: "log_settings_smoke"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["hud_resize_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-size.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2348 — The Log and the Transcript can be told, each for itself, to size themselves again
@@ -49,3 +51,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 44de256e4b93 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 44de256e4b93
+- verdict: land
+- check: hud_resize_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-size.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
