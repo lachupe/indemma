@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e11d28fcf0e9e0de1ef4ebe0f1905383"
 requested_at: "2026-12-29T01:07:21Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported view shows the acceptance line met"}
+topic_plan: "self"
+fast_check: "the module of the changed bake step or data file"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1725 — erm, it looked much much better on the screenshots. Is it before the bake?
@@ -117,7 +120,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Fornost approach at room 3373 matches the screenshots the reporter means, or the difference is named to the reporter
 
 ## Processing and acceptance
 
