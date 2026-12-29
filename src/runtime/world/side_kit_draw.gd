@@ -1387,7 +1387,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
 				for piece: Node in holder.get_children():
 					if piece is GeometryInstance3D and TypedRead.arr(plan, "rooms").size() > 0:
-						(piece as GeometryInstance3D).set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0])))
+						Palette.dress(piece as GeometryInstance3D, {&"house_shade": HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0]))})
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)
@@ -1684,15 +1684,13 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 					if not mesh.has_meta("over_shadow"):
 						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
 						DrawReach.none(mesh)
-					mesh.material_override = WallFade.see_through(opaque, WallFade.DECK_OPACITY)
-					mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
+					Palette.wear(mesh, Palette.cut_fade(WallFade.see_through(opaque, WallFade.DECK_OPACITY), cut_y))
 				else:
 					if mesh.has_meta("over_shadow"):
 						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
 						mesh.remove_meta("over_shadow")
 					if faded:
-						mesh.material_override = Chamber.translucent_copy(opaque)
-						mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
+						Palette.wear(mesh, Palette.cut_fade(Chamber.translucent_copy(opaque), cut_y))
 					elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
 						mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
 					else:

@@ -601,14 +601,13 @@ func update_shells(eye: Vector3) -> void:
 const LID_OVER: float = 3.4
 const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
+const SHELL_FLOOR_STEP: float = 0.05
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not open:
 			if mesh.has_meta("shell_open"):
-				mesh.set_instance_shader_parameter(&"cut_y", WallFade.STOREY_UNCUT)
-				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 				mesh.material_override = mesh.get_meta("shell_own") as Material
 				mesh.remove_meta("shell_open")
 			continue
@@ -620,9 +619,10 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 			mesh.set_meta("shell_open", true)
 			mesh.material_override = Palette.shelled(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
 				else MaterialLibrary.see_through(own, SHELL_ALPHA)
-		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
-		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
-		mesh.set_instance_shader_parameter(&"shell_middle", Vector2(middle.x, middle.z))
+		var floor_step: float = snappedf(floor_y, SHELL_FLOOR_STEP)
+		if mesh.material_override is ShaderMaterial:
+			Palette.wear(mesh, Palette.with_values(mesh.material_override as ShaderMaterial, {&"cut_y": floor_step + LID_OVER,
+				&"cut_below": floor_step + BASE_UNDER, &"shell_middle": Vector2(middle.x, middle.z)}))
 
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
