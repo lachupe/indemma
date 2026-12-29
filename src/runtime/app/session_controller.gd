@@ -91,7 +91,6 @@ var relayed_unread: Dictionary[String, int] = {}
 var actions: ActionModel = null
 var _facts_due: bool = false
 var friends := FriendRules.new()
-var _friends_store: ProfileStore
 var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
 var track_marks := TrackMarks.new()
@@ -640,20 +639,14 @@ func setup_friends() -> void:
 	friends.database = mob_db
 	combat.friends = friends
 	friends.changed.connect(queue_facts)
-	friends.marked.connect(save_friends)
 	vitals.status_changed.connect(update_side)
 	profiles_controller.follow_profiles()
 	open_friends(ports.session.profiles(), ports.session.profile())
 
-func open_friends(store: ProfileStore, profile: Dictionary) -> void:
-	_friends_store = store
+func open_friends(_store: ProfileStore, profile: Dictionary) -> void:
 	_friends_profile = profile
-	friends.hand = ProfileFriends.list_of(profile)
 	update_side()
 	queue_facts()
-
-func save_friends() -> void:
-	ProfileFriends.save(_friends_store, _friends_profile, friends.hand)
 
 func update_side() -> void:
 	var table: ProfileRaces = ports.session.race_table() as ProfileRaces

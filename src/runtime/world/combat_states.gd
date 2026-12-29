@@ -162,7 +162,8 @@ static func on_bash(dir: CombatDirector, event: Dictionary) -> void:
 	if (target != null and target == dir.actor) or (CombatFeed.is_you(target_name) and not CombatFeed.is_you(attacker_name)):
 		dir.jolt.emit(CombatDirector.JOLT)
 	floor_figure(dir, target, target_id)
-	CombatBlows.say(dir, target, "Bashed!", CombatDirector.INCOMING if target == dir.actor else CombatDirector.BYSTANDER)
+	CombatBlows.say(dir, target, "Bashed!", CombatDirector.INCOMING if target == dir.actor else CombatDirector.BYSTANDER,
+		FloatingText.LARGE if attacker != null and attacker == dir.actor else 1.0)
 
 ## A lunge -- the bash's charge, the backstab's thrust -- or, for a body with no clip for it, the
 ## figure's ordinary swing. Returns whether anything played.
