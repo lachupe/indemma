@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 29 Dec: reproduced against a throwaway repository: test_publish_pending writes user.name and commit.gpgsign into the repository GIT_DIR names, and git init with GIT_WORK_TREE set writes core.worktree. 91 Python test files name git, 72 of them init, clone or worktree. Cure in one place: tests/__init__.py drops git's location variables before any test module loads. Red before, green after: test_git_env.
+
+## Note 2026-12-29
+
+Scope of acceptance 1, set by the session Hardening after the review of 29 Dec: covered is every start the repository's own runners and the manual use (python3 -m unittest tests.X, tests/py_tests.sh, the quick gate), the reported case among them. NOT covered: python3 tests/test_x.py and unittest discover -s tests, which never import the tests package; no runner uses them, and covering them would need a line in about 900 test files. Counted: 91 test files call git, 72 make a repository.
