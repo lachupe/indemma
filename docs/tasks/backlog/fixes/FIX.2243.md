@@ -16,7 +16,7 @@ branch: "fix/2243-shader-slots-1229"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2243-shader-slots-1229", "started": "2026-12-29T01:23:54Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "3804f2a6807f", "verdict": "land", "check": ["shader_compile_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-149.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "cd0b87150704", "verdict": "land", "check": ["rock_held_cut_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-152.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2243 — The table for per-object shader values overflows: endless instance_buffer_pos errors in the console, and cuts, lamps and house shades go wrong
@@ -69,3 +69,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-29: stage A (e797cdd9d1) landed on main 146bda4fbd with nb14. Stage B on fix/2243-shader-slots-b-1229 in work.
+
+## Independent review 2026-12-29 · cd0b87150704 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: cd0b87150704
+- verdict: land
+- check: rock_held_cut_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-152.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
