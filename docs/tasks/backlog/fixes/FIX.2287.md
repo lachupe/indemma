@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Measured 2026-12-29 (third review of the house parts)
+
+tests/test_house_parts_winding.py (branch feat/missing-house-parts-1229) holds an exceptions table of models that still have turned faces or faces open to the lit side. Counts are turned / open to the lit side / real slits (a see-through gap), and why each file is listed. camp-gate-pillar-left: 123 turned (0.83 m2), 105 open (0.46 m2), 4 slits of 146 cm2, all above 3 m. camp-gate-pillar-right: 111 (0.49 m2), 85 (0.35 m2), 9 slits of 286 cm2, 203 cm2 of them below 3 m. These are the 13 slits to mend; the other listed faces of the two pillars are outer faces of logs, nearly all with another log's face within 3 cm behind, so they read as a small step and nothing shows through. bay-logs-mended: 23 turned, 21 open, 3 slits of 218 cm2 below 3 m. mallorn-bole: 37 (1.09 m2), 31 (0.81 m2), 1 slit of 187 cm2 above 3 m. stockade-patched: 6, 3, 1 slit of 88 cm2. bay-logs-half: 21, 17, 1 slit of 39 cm2. No slits, listed for turned or open faces alone: lid-end 26 (10 open), stockade-a 14 (14), stockade-b 4 (3), bay-watch 1 (1), earth_walls/gate 2 (0). lorien_blades is skipped by name as two-sided; whether the client draws it from both sides is not checked. All from ray and winding measurements on the model files; no look in the client.
