@@ -1674,7 +1674,7 @@ func decks_take_every_kit_tree(catalogue: MapCatalogue, overlay: MapOverlay, id:
 	for rows: DressingRows in plan.rows:
 		if not NatureKit.is_kit_tree(rows.kind, site.light):
 			continue
-		for pose: Transform3D in rows.poses(rows.count):
+		for pose: Transform3D in rows.poses():
 			planted += 1
 			if not keep_outs.under_a_roof(rows.kind, pose, site.light):
 				return false
