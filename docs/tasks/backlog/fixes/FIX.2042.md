@@ -10,12 +10,13 @@ verification: {"scenario": "119239 north reads as ice in a picture"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2042-ice-patch-1227"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/2042-ice-patch-1227", "started": "2026-12-27T18:02:53Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "d0231fa5c24b", "verdict": "land", "check": ["test_cave_ice_rooms.py"], "remaining": "A gate on the joint branch, the bake (shell and step 8), then a look at 8608, 60219, 119239 and 14962, and test_readings_shipped_plain_run.py again.", "source": "storage/topics/bugfixing-1224b/review-independent-93.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
+worktree: "mume3d-bf-935"
+stage_note: "trial bake and gate passed on the same tree; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:00:46Z"}
 ---
 
 # FIX.2042 — Ice cave 119239: an ochre patch of other stone over the north door
