@@ -91,6 +91,57 @@
 			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Use the west half for the gardens so the east path still leads through the temple to Dreary Glade and its stair inside the straight city wall. Undo: drop this line and restore the previous Fornost placements together."
 		},
 		{
+			"room": "map:3892",
+			"frame": "space:the-circular-temple",
+			"at": [
+				222.75,
+				-1.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale."
+		},
+		{
+			"room": "map:116183",
+			"frame": "space:the-circular-temple",
+			"at": [
+				223.25,
+				-1.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale."
+		},
+		{
+			"room": "map:116184",
+			"frame": "space:the-circular-temple",
+			"at": [
+				223.75,
+				-1.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"fields": {
+				"scale": 1.0
+			},
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale."
+		},
+		{
 			"room": "map:102574",
 			"frame": "space:fornost-erain",
 			"at": [
@@ -562,7 +613,8 @@
 						1.0
 					]
 				}
-			}
+			},
+			"scale": 1.0
 		}
 	},
 	"watch": [

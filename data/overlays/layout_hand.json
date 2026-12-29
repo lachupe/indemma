@@ -198,9 +198,15 @@
 			"masonry": "hewn"
 		},
 		"mm:116183": {
+			"local": {"at": [223.25, -1.0, 0.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale. (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:the-circular-temple", "was": [224.0, -1.0, 0.0]},
+			"scale": 1.0,
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"},
 			"wall_kit": "old_stone_blind"
 		},
 		"mm:116184": {
+			"local": {"at": [223.75, -1.0, 0.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale. (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:the-circular-temple", "was": [225.0, -1.0, 0.0]},
+			"scale": 1.0,
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"},
 			"wall_kit": "old_stone_blind"
 		},
 		"mm:116555": {
@@ -1977,6 +1983,9 @@
 			"suppress": ["altar"]
 		},
 		"mume:11020068": {
+			"local": {"at": [222.75, -1.0, 0.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale. (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:the-circular-temple", "was": [223.0, -1.0, 0.0]},
+			"scale": 1.0,
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"},
 			"wall_kit": "fornost_blind"
 		},
 		"mume:11021670": {
@@ -23670,7 +23679,8 @@
 			"front": "mume:14610018 east",
 			"icon": "house",
 			"origin": "hand",
-			"portals": {"mume:14610018 east": {"at": [222.75, -5.0], "size": [1.5, 1.0]}}
+			"portals": {"mume:14610018 east": {"at": [222.75, -5.0], "size": [1.5, 1.0]}},
+			"scale": 1.0
 		},
 		"space:the-cliff-trail": {
 			"display": "instance",
