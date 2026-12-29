@@ -219,12 +219,12 @@ def gate(name):
     made = R.Part(name)
     made.dirt = R.foot_dirt(0.55, 0.05, 0.6)
     seed = 0.61
-    outline = [(-CLEAR, 0.0), (-CLEAR, 1.0), (-CLEAR, 2.0), (-CLEAR, SPRING - 0.3)]
-    outline += [(x, head(x)) for x in sorted({way * CLEAR * share for share in (*BOW, 0.0) for way in (-1.0, 1.0)})]
-    outline += [(CLEAR, SPRING - 0.3), (CLEAR, 2.0), (CLEAR, 1.0), (CLEAR, 0.0)]
-    cols = sorted({-GATE_HALF, -2.02, -1.84, -1.68, -1.52, GATE_HALF, 2.02, 1.84, 1.68, 1.52} | {x for x, _ in outline}
-                  | {-0.73, -0.25, 0.25, 0.73})
-    ys = rows_of(0.0, TOP)
+    crown = sorted({way * CLEAR * share for share in (*BOW, 0.0) for way in (-1.0, 1.0)} | {-0.73, -0.25, 0.25, 0.73})
+    spring = head(CLEAR)
+    jamb = [y for y in rows_of(0.0, TOP) if y < spring - 0.05]
+    ys = jamb + [spring + (TOP - spring) * k / 7 for k in range(8)]
+    outline = [(-CLEAR, y) for y in jamb] + [(x, head(x)) for x in crown] + [(CLEAR, y) for y in reversed(jamb)]
+    cols = sorted({-GATE_HALF, -2.02, -1.84, -1.68, -1.52, GATE_HALF, 2.02, 1.84, 1.68, 1.52, *crown})
     for way in (1.0, -1.0):
         def depth(x, y, way=way):
             chamfer = 0.0
@@ -237,7 +237,7 @@ def gate(name):
 
         for part in ([x for x in cols if x <= -CLEAR], [x for x in cols if -CLEAR <= x <= CLEAR], [x for x in cols if x >= CLEAR]):
             middle = part[0] >= -CLEAR and part[-1] <= CLEAR
-            heights = [[head(x) + (TOP - head(x)) * k / 5 for k in range(6)] if middle else ys for x in part]
+            heights = [[head(x) + (TOP - head(x)) * k / 7 for k in range(8)] if middle else ys for x in part]
             points = [[place(x, heights[i][j], depth(x, heights[i][j])) for i, x in enumerate(part)] for j in range(len(heights[0]))]
             grid(made, points, (0.0, 0.0, way), lambda j, i: stone_tone(part[i], heights[i][j], depth(part[i], heights[i][j])), seed)
         strokes(made, (-GATE_HALF + 0.1, 0.3), (GATE_HALF - 0.1, TOP - 0.1), depth, place, (0.0, 0.0, way), 46, seed,

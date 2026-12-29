@@ -412,7 +412,7 @@
    "width": 1.8
   },
   "house_parts/hewn/gate": {
-   "depth": 1.02,
+   "depth": 0.98,
    "height": 3.4,
    "shape": "arch",
    "width": 2.75
