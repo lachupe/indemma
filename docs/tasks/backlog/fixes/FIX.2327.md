@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"scenario": "Check lids open and restore across Fornost rooms and houses including Minas"}
 topic_plan: "self"
 fast_check: "Check every roof cluster and its room membership"
 deep_check: "Godot map cutaway sweep"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "mapedit/fornost-castle-29"
+worktree: "mume3d-fornost-minas"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-castle-29", "started": "2026-12-29T13:57:38Z"}
 ---
 
 # FIX.2327 — Fornost — verify roof cutaways across new houses and rooms including Minas

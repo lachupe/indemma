@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "Inspect the gate through courtyard and 10 by 30 m hall, with tower stacks aligned"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare solved footprints and doorway runs"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "mapedit/fornost-castle-29"
+worktree: "mume3d-fornost-minas"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-castle-29", "started": "2026-12-29T13:57:38Z"}
 ---
 
 # MAPEDIT.1637 — Fornost — reshape Minas Brethil inside its walls
