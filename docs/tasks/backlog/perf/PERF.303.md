@@ -6,8 +6,11 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"measurement": "GroundChoice.records() over the whole map before and after, every key of every room compared"}
+topic_plan: "self"
+fast_check: "found_equivalence_smoke"
+deep_check: "layout_pipeline_smoke"
 ---
 
 # PERF.303 — The choice of grounds takes about 60 s on every load that lays the map out anew (bake and layout tests)
