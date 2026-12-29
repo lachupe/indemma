@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a3f28afcff343b29c9dda236289b2bf6"
 requested_at: "2026-12-29T16:16:53Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 track: "Hardening"
+verification: {"visual": "When an innkeeper refuses to rent, the inn window now shows what the innkeeper said"}
+topic_plan: "self"
+fast_check: "trade_windows_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1767 — does not show up in the innkeeper menu, that innkeepr wont let you rent
