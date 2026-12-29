@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "From the map no dark panel stands above or beside a cave's way into another space, and from inside the way is dark"}
+topic_plan: "self"
+fast_check: "face_opening_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2231 — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)
