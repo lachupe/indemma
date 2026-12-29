@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Woodland Shrine 21915 petals stay legible on both faces without overlapping glass."}
+topic_plan: "self"
+fast_check: "tests/test_lorien_shrine.py"
+deep_check: "Inspect regenerated shrine pane faces at oblique angles."
 ---
 
 # FIX.2316 — Separate the Woodland Shrine stained glass petals from the pane in Lórien
