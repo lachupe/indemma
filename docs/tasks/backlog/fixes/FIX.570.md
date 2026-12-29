@@ -89,3 +89,7 @@ Re-fix 2026-12-24, fix/570-refix-1224 @ b73be214ea. Cause of the tall pale point
 ## Review 2026-12-25
 
 fix/570-refix-1224 @ b73be214ea not landed: 15257 north is drawn by course_cover(), not by hang_rock_screen(), so the change does not touch it and lowers 52 other secret-door screens (against FIX.492). Next: find what draws the tall stones of 15257-side-north.png (the side's own pieces or the found door's heap leaf). storage/bake-review-1221/checks/review-nobake-b-1225.md
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: pale boulders by the heap, one fir at 15257. A fault seen again becomes a new ticket.
