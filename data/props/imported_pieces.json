@@ -11898,6 +11898,12 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 26,
+			"jewel_sockets": [
+				[0.300, 0.457, 0.000], [0.296, 0.482, 0.122], [0.226, 0.574, 0.226],
+				[0.000, 0.599, 0.320], [-0.119, 0.574, 0.286], [-0.226, 0.583, 0.226],
+				[-0.320, 0.535, 0.000], [-0.296, 0.481, -0.122], [-0.226, 0.570, -0.226],
+				[0.000, 0.601, -0.320], [0.122, 0.580, -0.296], [0.226, 0.577, -0.226]
+			],
 			"what": "a tree carved of stone, round crown as deep as wide, with jewel fruit (Felak Khazad: \"lined with trees of stone ... fruit carved from fine opals, sapphires, diamonds\")"
 		},
 		"bmh_travel_gear_wall": {

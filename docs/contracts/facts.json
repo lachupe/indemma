@@ -1167,6 +1167,7 @@
     "src/runtime/rooms/room_walls.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/tower_passages.gd",
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_town.gd",
     "src/runtime/rooms/room_hedges.gd",
@@ -1192,6 +1193,25 @@
    "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, also after a secret found and after new knowledge, which make them anew) and finds_change_the_facts (a room entered or a secret door found changes the facts of the rooms beside it) and columns_hold_changed_rooms (a changed room answers its new facts, the others keep theirs)",
    "ticket": "FEAT.664",
    "state": "open"
+  },
+  {
+   "id": "prop.tower_passages",
+   "sees": "where a hollow mountain tower opens onto its hall. The model stands over the shared floor with passages cut in every open side of the room shell. Both faces of each cut carry stone jambs and a lintel fitted to the depth of the rock",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/tower_passages.gd:fit",
+   "record": "data/props/rules.json tower_passages on a statue appearance",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/tower_passages_smoke.gd"
+   ],
+   "drawn_check": "tests/tower_passages_smoke.gd checks both directions through the carved mesh and its lining, the stone above and at closed sides, and separation of cached shells",
+   "ticket": "FEAT.844",
+   "state": "settled"
   },
   {
    "id": "performance.switches",
@@ -21548,6 +21568,25 @@
    ],
    "drawn_check": "tests/exact_hand_smoke.gd check_overhang() (the surface of the drawn ledge is the land's rock skin)",
    "ticket": "MAPEDIT.1342",
+   "state": "settled"
+  },
+  {
+   "id": "prop.jewel_fruit",
+   "sees": "where cut jewels hang under the boughs of a carved tree, following the model at its own scale and within its existing bounds",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "pieces.jewel_sockets holds attachment points in the centred model's local coordinates",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:kit_piece",
+    "src/runtime/rooms/jewel_fruit.gd:hang"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/dwarven_hall_smoke.gd"
+   ],
+   "drawn_check": "tests/dwarven_hall_smoke.gd check_jewel_fruit() checks each pendant against its own bough and the carving's bounds",
+   "ticket": "FEAT.844",
    "state": "settled"
   },
   {
