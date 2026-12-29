@@ -72,6 +72,8 @@ func examine_switches(root_folder: String) -> void:
 	var table: ShareTable = share.dialog.table
 	share.open_program()
 	check(table.looks.keys() == Array(Collector.KINDS) and table.sends.keys() == FindsShare.FINDS, "Send for five kinds, Examine for three")
+	check(not table.looks[FindsShare.MOBS].button_pressed, "Examine starts off while Send starts on")
+	table.sends[FindsShare.MOBS].button_pressed = false
 	check(table.looks[FindsShare.MOBS].disabled, "no Examine without Send")
 	share.dialog.everything_button.pressed.emit()
 	check(share.shares == DataProgramDialog.all_of(true) and not share.collector.active(), "Share everything sends every kind and examines none")

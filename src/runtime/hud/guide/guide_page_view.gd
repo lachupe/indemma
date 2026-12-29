@@ -438,7 +438,7 @@ func _layout_question(area: Rect2, place: Callable, k: float) -> void:
 	var left: float = area.position.x + pic_w + 36.0
 	var words_w: float = area.position.x + area.size.x - left
 	if consent_pane != null:
-		consent_pane.apply_scale(maxi(1, roundi(WORDS_SIZE * k)), maxi(1, roundi(WORDS_HEADING * k)), LogoScreen.TEXT_COLOUR)
+		consent_pane.apply_scale(maxi(1, roundi(WORDS_SIZE * k)), maxi(1, roundi(WORDS_SIZE * 1.15 * k)), LogoScreen.TEXT_COLOUR)
 		consent_pane.custom_minimum_size = Vector2(roundf(words_w * k), roundf(area.size.y * k))
 	place.call(words_scroll, Rect2(left, area.position.y, words_w, area.size.y))
 	words_scroll.visible = words.get_child_count() > 0

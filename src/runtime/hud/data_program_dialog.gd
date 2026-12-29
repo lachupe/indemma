@@ -59,14 +59,14 @@ class ConsentPane extends VBoxContainer:
 	var right_col := VBoxContainer.new()
 	var table := ShareTable.new()
 	var ticks: Dictionary[String, CheckBox] = {}
-	var contact := LineEdit.new()
+	var contact: LineEdit = null
 	var explanation_title := Label.new()
 	var explanation_body := Label.new()
 	var active_topic: String = ""
 	var topic_buttons: Dictionary[String, Button] = {}
 	var _topics: Dictionary[String, Array] = {}
 	var _topic_group := ButtonGroup.new()
-	var _contact_box := VBoxContainer.new()
+	var _contact_box: VBoxContainer = null
 	var _headings: Array[Label] = []
 
 	func _init(show_contact: bool = true, guide_style: bool = false) -> void:
@@ -116,6 +116,7 @@ class ConsentPane extends VBoxContainer:
 			var tick := CheckBox.new()
 			tick.name = part.capitalize()
 			tick.text = label
+			tick.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			tick.focus_mode = Control.FOCUS_NONE
 			tick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if guide_style:
@@ -127,9 +128,11 @@ class ConsentPane extends VBoxContainer:
 			left_col.add_child(row_box)
 			ticks[part] = tick
 			if part == FindsShare.TICKETS and show_contact:
+				_contact_box = VBoxContainer.new()
 				_contact_box.add_theme_constant_override("separation", 3)
 				var ask := HudStyle.text(CONTACT_ASK, HudStyle.SMALL_SIZE, &"text_dim")
 				_contact_box.add_child(ask)
+				contact = LineEdit.new()
 				contact.name = "Contact"
 				contact.placeholder_text = CONTACT_HINT
 				contact.max_length = CONTACT_LIMIT
@@ -239,8 +242,9 @@ class ConsentPane extends VBoxContainer:
 		for part: String in ticks:
 			ticks[part].button_pressed = shares.get(part, false)
 		table.show_examined(examined)
-		contact.editable = ticks[FindsShare.TICKETS].button_pressed
-		contact.text = known_contact
+		if contact != null:
+			contact.editable = ticks[FindsShare.TICKETS].button_pressed
+			contact.text = known_contact
 		left_scroll.scroll_vertical = 0
 		select_topic(FINDS_ID)
 
@@ -282,7 +286,7 @@ func _init() -> void:
 	table = pane.table
 	ticks = pane.ticks
 	contact = pane.contact
-	pane.custom_minimum_size = Vector2(float(DIALOG_WIDTH - 32), PANE_HEIGHT)
+	pane.custom_minimum_size = Vector2(0.0, PANE_HEIGHT)
 	add_child(pane)
 	ok_button_text = CHOSEN
 	nothing_button = add_button(NOTHING)
