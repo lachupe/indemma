@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1655"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-29T15:36:57Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1654"
 ---
 
 # MAPEDIT.1655 — search quick opens room reader??
@@ -122,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1655.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1654
+
+The same event reported twice: Alt+1 is bound to search quick, which opened the Room Reader
