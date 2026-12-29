@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 worker_size: "medium"
 requests: ["FIX.1909"]
 track: "Bugfixing"
@@ -13,6 +13,11 @@ verification: {"scenario": "100528 from above shows no sky colour round the rock
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate and pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2176-cave-sky-1229"
+worktree: "mume3d-bf-2211"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2211", "branch": "fix/2176-cave-sky-1229", "started": "2026-12-29T09:03:16Z"}
 ---
 
 # FIX.2176 — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)
