@@ -12,17 +12,18 @@ verification: {}
 # FIX.2312 — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the rest of FIX.2169, seen in its pictures on 2026-12-29 (storage/topics/bugfixing-1224b/2169-sheet.png); no words of the user.
+Outcome: once found, each of the three shows an opening in the rock that its door fills when shut and leaves free when open; nothing hangs in the air.
+Depends on: FIX.2169
+Constraints: client if possible; unfound nothing shows (ADR 0504); never a single archway (ADR 0427)
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 7349 south, found: a dark opening in the cliff at the height where the player stands or swims; shut it is filled, open it is free. Why the opening lies inside the rock is named.
+- 107235 west and 107238 east, open: the brushwood lies or leans beside the mouth, no pole hangs in the air; shut, it is not wider than the mouth.
+- Pictures shut and open; a check that the opening is not covered by rock, red before.
 
 ## Validation
 
