@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "indemma-reviewer a0cd3d0ace7452482", "model": "opus", "day": "2026-12-29", "sha": "6d5cfbd46989", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "the user confirms that Shift and W walk on their own machine: the cause is likely, not proven", "source": "<storage>/topics/chasm-light/keys-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
 ---
 
 # FIX.2241 — Shift stepping gives way to a player's own Shift+letter binding and refuses without a word
@@ -49,3 +50,15 @@ Blockers / unverified: <explicit, or none>
 ## Request and findings 2026-12-29
 
 The user, 2026-12-29, release 0.5.1, switch on, Observatory in Rivendell (8058): "I enabled it, but it still does not work"; "It says not connected to the mapper"; "I am in a room with only exit D, shift + W doesnt move me"; "But the whole idea was to walk freely, around the room, as in normal fps game or so". Measured: in 8058 the walk itself works, 8.0 units in all eight directions, nothing refused (probe/room-steps-1229). So the press does not reach it. Likely, not proven on the user machine: RoomSteps.takes() gave way to a player binding on Shift+letter, whose line then went out and answered "Not connected to MMapper." Changed: with the switch on Shift with W A S D always walks, and a refusal says why.
+
+## Independent review 2026-12-29 · 6d5cfbd46989 · indemma-reviewer a0cd3d0ace7452482
+
+- reviewer: indemma-reviewer a0cd3d0ace7452482
+- model: opus
+- day: 2026-12-29
+- sha: 6d5cfbd46989
+- verdict: land
+- check: room_steps_smoke
+- remaining: the user confirms that Shift and W walk on their own machine: the cause is likely, not proven
+- source: <storage>/topics/chasm-light/keys-review.md
+- recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
