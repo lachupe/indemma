@@ -6,23 +6,25 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "each cause of a switch shows one notice with its reason, and one click restores the mode"}
+topic_plan: "self"
+fast_check: "a smoke over each cause of a switch"
+deep_check: "landing gate"
 ---
 
 # FIX.2358 — Discovery mode switches on or off without a clear notice, its reason or a way back
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 29 Dec, through Orga Small: a clear notice with the reason and a one-click way back whenever Discovery mode switches on or off. The user was confused by it today.
+Outcome: every switch of Discovery mode, by the menu, a key, a change of profile or character, or at login, says that it switched, why, and offers one click back.
+Constraints: ADR 0504 (hidden ways are never given away: the notice names no hidden way or room). The mode stays the profile's own choice; the rules of docs/current/hud-and-input.md, "Discovery mode", do not change.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each switch, whatever caused it, shows one notice: on or off, what the map shows now, and the reason (your click, this character's own setting, a new character).
+- One click in the notice restores the mode from before, saved for the same profile.
+- No switch shows no notice: a login or character change that leaves the mode as it was stays quiet.
+- Clicking back does not start a chain of notices.
 
 ## Validation
 
