@@ -675,7 +675,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | the selected global tab, article, index highlight and post navigation refer to one section (`reader.active_section`) | game runtime | `src/runtime/hud/global_reader_window.gd:select_section` | none | settled (FIX.1145) |
 | Find takes the reader to the rendered line of each match in wrapped text (`reader.find_position`) | game runtime | `src/runtime/hud/reader_pane.gd:_scroll_to_match` | none | settled (FIX.1145) |
 | each moving notice has the same bounds for its drawing and its tooltip (`hud.notice_row`) | game runtime | `src/runtime/hud/effect_notices.gd:line_rect` | none | settled (FIX.1151) |
-| text window actions use the session gate and the shared command sender, including pager steps (`reader.window_send`) | game runtime | `src/runtime/hud/text_dialogs.gd:_try_send` | none | settled (FIX.1152) |
+| text window actions use the session gate and the shared command sender, including pager steps (`reader.window_send`) | game runtime | `src/runtime/hud/text_dialogs.gd:_submit_query_result` | none | settled (FIX.1152) |
 | the text and skill readers receive complete MUD lines with partial lines confined to one session (`reader.terminal_lines`) | game runtime | `src/runtime/session/session_readers.gd:feed_terminal` | none | settled (FIX.1152) |
 | a closing window can release its unsent quiet requests without disturbing another owner (`console.pending_window`) | game runtime | `src/runtime/session/quiet_read.gd:cancel_pending` | none | settled (FIX.1152) |
 | a Show reply belongs to the requested stock number and shop visit (`shop.description`) | game runtime | `src/runtime/hud/shop_window.gd:shown_for` | none | settled (FIX.1152) |

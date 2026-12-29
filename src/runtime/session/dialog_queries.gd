@@ -21,7 +21,7 @@ enum Outcome {
 const MANUAL_COOLDOWN_S: float = 2.0
 const DEFAULT_TIMEOUT_S: float = 8.0
 
-## Default freshness windows in seconds per dataset kind (DESIGN.md §3.1).
+## Default freshness windows in seconds per dataset kind.
 const FRESHNESS_S: Dictionary[String, float] = {
 	"who": 30.0,
 	"where": 10.0,
@@ -50,7 +50,6 @@ const BOARD_WRITE_VERBS: PackedStringArray = ["catchup", "reset", "write", "post
 
 const UNRELATED_EVENT_MARKERS: PackedStringArray = [
 	" tells you '",
-	" tells the group '",
 	" narrates '",
 	" shouts '",
 	" yells '",
@@ -180,6 +179,8 @@ static func is_unrelated_event_line(plain_line: String) -> bool:
 	var trimmed: String = plain_line.strip_edges()
 	if trimmed.is_empty():
 		return false
+	if LastTeller.is_group_tell(trimmed):
+		return true
 	var lower: String = trimmed.to_lower()
 	for prefix: String in UNRELATED_EVENT_PREFIXES:
 		if lower.begins_with(prefix):
@@ -444,7 +445,7 @@ func _terminal_busy() -> bool:
 	return terminal_busy_source.is_valid() and TypedRead.flag_of(terminal_busy_source.call(), false)
 
 func _enqueue_deferred(query: DialogQuery, reason: String) -> Dictionary:
-	# Replace an older unsent selection for the same window (DESIGN.md §3.1 rule 7).
+	# Replace an older unsent selection for the same window.
 	if not query.window_id.is_empty():
 		for i: int in range(_deferred.size() - 1, -1, -1):
 			var prev: DialogQuery = _deferred[i]
