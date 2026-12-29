@@ -35,7 +35,7 @@ func _init() -> void:
 	row.add_child(message_label)
 
 	HudStyle.window_button(open_button, "Open News", &"primary")
-	open_button.tooltip_text = "Open unread boards in Global Reader"
+	open_button.tooltip_text = "Read the unread posts"
 	open_button.pressed.connect(func() -> void:
 		_hide_timer.stop()
 		hide()

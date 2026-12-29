@@ -331,6 +331,7 @@ func _ready() -> void:
 	contexts.commands._press = session_controller.actions.press
 	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))
 	contexts.commands._run = func(command: String) -> void: commands.run(command)
+	contexts.commands.host_pick_name = func(label: String, command: String, taker: Callable) -> void: commands.pick_name(label, command, taker)
 	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
 	contexts.map._overlay = func() -> MapOverlay: return overlay
 	contexts.map._window = func() -> MapWindow: return window
