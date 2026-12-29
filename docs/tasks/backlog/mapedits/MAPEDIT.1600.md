@@ -52,3 +52,7 @@ The 18 December Fornost study layout section 2.8 and streets section N. Lead des
 - remaining: Check approach and reverse after package bake
 - source: storage/fornost-city29/minas-review.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## City placement study, 2026-12-29
+
+The user, 29 December: “Have you reconsidered the layout of the city? The front gate and its complex is pretty likely all in the wall or at best one building at the wall, could it be? Then the western part, openings next to the wall, missing west wall, this strange garden. Check the rest of the city, make a proper narrowness and placement plan Look at Bree for inspiration”\n\nDesign follow-up, not a change to this branch. See indemma-knowledge readings/fornost-2026-12-29 at 9f7b012. 103 city ground plots, 110 reciprocal contacts. One gatehouse in the wall and a joined east wing. Preserve the guarded palisade and cliff, and test the western gap from both sides. Retain the single garden entrance. Use the schedule to adjust actual frontages as well as paving. No decision to move the outer icon. This takes priority over the next material pass.
