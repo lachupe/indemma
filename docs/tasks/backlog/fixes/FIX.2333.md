@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope 2026-12-29
+
+What is left of FIX.793, closed by the user on 2026-12-29. Measured on nb12: 17 doubled positions in 6 places: 14411 north and east (each key with itself), 109553|109559, 103262|8615, 102808|102844, 60224|60230; and 4 overlapping miniature sides at space:road-to-the-hill (2427, 2428, 2432, 2463; MAPEDIT.1319). First measure again after the bake of 2026-12-29: integration/house-kit-bake-1229a changes walls at all of them but 14411 and 2432. Branch from main after that bake. Look also at the acceptance rooms of FIX.793 not checked at its closing: 109774, 6169, 116335, 13420, 13143, 13404 west, 13235 north, 5047, 5048. Gaps, not doubles, unsorted: side_closers_census lists 74 closed sides with no closer in 53 rooms.
