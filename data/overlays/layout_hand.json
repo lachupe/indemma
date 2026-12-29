@@ -8659,6 +8659,13 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Beautiful paintings covers the stonewall to the west\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:2600327": {
+			"hand": [
+				{"anchor": "floor", "at": [0.0, 0.0], "evidence": "by hand: \"a large sharpening wheel in the centre of the room ... a stone wheel, powered by a crank on one side\"", "facing": 0.0, "height": 1.4, "pieces": ["bmh_grinding_wheel"], "prop": "grinding_wheel", "tint": "none"},
+				{"anchor": "floor", "at": [-2.4, 3.2], "evidence": "by hand: \"a table sits in the corner, along with two chairs and a footstool\": the footstool; which corner is our choice", "facing": 0.0, "height": 0.45, "pieces": ["single_stool_timber"], "prop": "chair", "tint": "none"},
+				{"along": 0.5, "anchor": "wall", "evidence": "by hand: \"the double edged axe that hangs from the wall\"; the wall across from the door is our choice", "facing": 0.0, "height": 1.1, "off": 0.3, "pieces": ["single_double_axe"], "prop": "weapon_rack", "side": "west", "tint": "none", "up": 1.3}
+			],
+			"local": {"at": [61.0, -55.0, 0.0], "evidence": "878's words name a sharpening wheel, a footstool and a double edged axe on the wall; the table and two chairs are read from them already. Its place is set by hand to fit the cabin outside: 6.4 m by 8 m is our choice for \"the interior of the cabin is large\" (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)", "origin": "hand", "space": "space:house-878", "was": [61.0, -55.0, 0.0]},
+			"size": {"cells": [0.4, 0.5], "evidence": "878's words name a sharpening wheel, a footstool and a double edged axe on the wall; the table and two chairs are read from them already. Its place is set by hand to fit the cabin outside; the size its position's evidence gives (tools/place_by_hand.py, house-kit-places2-1228)", "in": "local", "origin": "hand"},
 			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:2602442": {
@@ -13492,6 +13499,11 @@
 			"local": {"at": [112.125, -206.0, -6.0], "evidence": "from ways reading R036 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R036 (flat today): \"The third tunnel descends steeply to the east.\" (stated: down steep, mume:573587 east mume:2303562) [from (112.125, -206) at -27.6 to (112.125, -206) at -23.6, units over the main floor; Pandora's line: pandora:mume2015:4351]", "origin": "reading", "space": "space:moria", "was": [112.125, -206.0, -6.0]},
 			"note": "from ways reading R036 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:7686856": {
+			"local": {"at": [327.0, -169.0, 1.0], "evidence": "\"you enter the remains of what must have been the town's watchtower\": the upper storey over the guard house, the same 7 m square, broken stone walls round it (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)", "origin": "hand", "space": "space:house-12969", "was": [327.0, -169.0, 1.0]},
+			"size": {"cells": [0.4375, 0.4375], "evidence": "\"you enter the remains of what must have been the town's watchtower\"; the size its position's evidence gives (tools/place_by_hand.py, house-kit-places2-1228)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_ruined"
+		},
 		"mume:768729": {
 			"local": {"at": [297.0, -201.0, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the piers and the Empty Harbour, south of the causeway row (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [297.0, -199.0, -2.0]}
 		},
@@ -15446,6 +15458,11 @@
 		},
 		"mume:9622723": {
 			"wall_kit": "old_stone_ruined"
+		},
+		"mume:9623216": {
+			"local": {"at": [327.0, -169.0, 0.0], "evidence": "\"a small guard house\", \"built only for a couple of guards\": the closed ground storey of the tower, 7 m square, whole stone walls; the stone is our choice (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)", "origin": "hand", "space": "space:house-12969", "was": [327.0, -169.0, 0.0]},
+			"size": {"cells": [0.4375, 0.4375], "evidence": "\"a small guard house\", \"built only for a couple of guards\"; the size its position's evidence gives (tools/place_by_hand.py, house-kit-places2-1228)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone"
 		},
 		"mume:9628124": {
 			"wall_kit": "finish_log_post",
@@ -20054,8 +20071,9 @@
 			"rooms": ["mume:10259622", "mume:8178697"]
 		},
 		"space:house-12969": {
+			"by": "hand",
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12969 A Ruined Watchtower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12969 A Ruined Watchtower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); by hand: \"a ruined watchtower ... what must have been the town's watchtower\" over \"the guard house\": outside it stands as a square broken stone tower with one door to the east; the square plan and the stone are our choice (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)",
 			"front": "mume:3736581 west",
 			"house_model": true,
 			"icon": "tower",
