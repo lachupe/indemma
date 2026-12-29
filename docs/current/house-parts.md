@@ -533,6 +533,10 @@ and the logs' own vertex tones make them grey, fresh cut, barked or charred.
 `python3 -m tools.house_lab.orc_camp_scene` writes `orc_camp_view.json`, the camp for `ring_view.gd --scene=`. Its `growth` rows name tree and undergrowth pieces of the catalogue, drawn through `DressingLook` as the game
 draws them in the wood of `tone`; the `scene-stump-*` parts serve only that tool scene.
 
+`python3 -m tools.house_lab.missing_parts_view` writes `missing_parts_view.json` for `ring_view.gd --scene=`: the parts that
+replaced borrowed wall-kit pieces, each beside its kit's wall with the doors closed and open, the pillars in rooms and the
+battlements; its `views` list holds the pictures to take.
+
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
 tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower
