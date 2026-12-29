@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Second round
+
+fix/read-but-not-drawn-1229 @ 8f96d2265d holds the parts branch and integration/house-kit-bake-1229a. All nine review points and five decisions done; table of 60 rooms in the hand-back, before and after of the tie rows in storage/topics/old-kits-1229/TIE-ROWS.tsv. Left: the Rivendell ruin pieces fail their test, a short second review, then the bake branch.
