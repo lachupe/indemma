@@ -91,3 +91,7 @@ The same upright gap stands at 9204 east, right of the arch (FIX.1669's second a
 - check: side_fill_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-131.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-29
+
+Seen on main 53af619a02, 2026-12-28 picture x1538a: 37927 north still has a block of the higher room's wall hanging in the upper half of the doorway; 37926 south and 37905 north are open (x1538b, x1538c). MAPEDIT.1538 is closed; this ticket carries what is left. Pictures: <storage>/rented/results/main-1228-213437-4040279/pics.
