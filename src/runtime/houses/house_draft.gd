@@ -9,7 +9,7 @@ var use := WindowLight.Use.HOME
 var stock: HouseKitParts.Stock
 var pour: HouseKitCrown.Pour
 var panes: HouseKitCrown.Panes
-var sides: Array[HouseKitCrown.SidePlan] = []
+var sides: Array[HouseKitCrown.CutSide] = []
 var laid: bool = false
 var task: int = -1
 var lay_scale: float = 1.0
@@ -112,7 +112,7 @@ func lay() -> void:
 
 func pours() -> Array[HouseKitCrown.Pour]:
 	var all: Array[HouseKitCrown.Pour] = [pour]
-	for side: HouseKitCrown.SidePlan in sides:
+	for side: HouseKitCrown.CutSide in sides:
 		all.append(side.pour)
 	return all
 

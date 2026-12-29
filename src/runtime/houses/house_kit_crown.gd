@@ -936,7 +936,7 @@ class WallSide:
 	var rows: Array = []
 
 
-class SidePlan:
+class CutSide:
 	extends RefCounted
 
 	var line: WallSide
@@ -993,12 +993,12 @@ static func wall_rows(src: Dictionary) -> Array:
 
 
 static func side_plans(entry: Dictionary, name: String, use: WindowLight.Use, only_shown: bool, lod_scale: float,
-		stock: HouseKitParts.Stock) -> Array[SidePlan]:
+		stock: HouseKitParts.Stock) -> Array[CutSide]:
 	var src := TypedRead.dict(entry, "crown")
 	var shift: Vector3 = entry["shift"]
-	var made: Array[SidePlan] = []
+	var made: Array[CutSide] = []
 	for line: WallSide in wall_sides(wall_rows(src)):
-		var side := SidePlan.new()
+		var side := CutSide.new()
 		side.line = line
 		side.shift = shift
 		side.beside = TypedRead.flag(entry, BESIDE)
@@ -1033,9 +1033,9 @@ static func _face_of(piece: Dictionary) -> Vector4:
 	return Vector4(axis, origin[axis], origin[2 - axis] - half, origin[2 - axis] + half)
 
 
-static func keep_wall_source(roof: MapRoof, sides: Array[SidePlan], nodes: Array[MeshInstance3D],
+static func keep_wall_source(roof: MapRoof, sides: Array[CutSide], nodes: Array[MeshInstance3D],
 		dress: Dictionary[StringName, Variant]) -> void:
-	for side: SidePlan in sides:
+	for side: CutSide in sides:
 		for node: MeshInstance3D in nodes:
 			if node.has_meta(MapRoof.STANDS_WALL) and node.has_meta(BESIDE) == side.beside:
 				roof.wall_sources.append({"side": side, "like": node, "dress": dress})

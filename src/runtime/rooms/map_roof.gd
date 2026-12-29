@@ -1695,7 +1695,7 @@ func open_walls(camera: Camera3D, focus: Vector3, on: bool, storey_floor: float)
 
 func has_wall_panes() -> bool:
 	return wall_sources.any(func(source: Dictionary) -> bool:
-		var plan: HouseKitCrown.SidePlan = source["side"]
+		var plan: HouseKitCrown.CutSide = source["side"]
 		return not plan.panes.poses.is_empty())
 
 func lay_sides() -> void:
@@ -1703,7 +1703,7 @@ func lay_sides() -> void:
 		if not is_instance_valid(source["like"]):
 			continue
 		var like: MeshInstance3D = source["like"]
-		var plan: HouseKitCrown.SidePlan = source["side"]
+		var plan: HouseKitCrown.CutSide = source["side"]
 		var dress: Dictionary[StringName, Variant] = source["dress"]
 		var made: Array[GeometryInstance3D] = []
 		for node: MeshInstance3D in plan.pour.nodes():
