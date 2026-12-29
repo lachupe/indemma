@@ -11,6 +11,7 @@ const DRAWN_FRAMES: int = 2
 const DRAWN_MOST_MS: int = 400
 
 var region := Callable()
+var _visible_draws: int = 0
 var card := PanelContainer.new()
 var bar := Meter.new(&"accent")
 var line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -54,14 +55,18 @@ func show_step(step: String) -> void:
 	visible = true
 	place()
 
-## Shows `step` and waits until it is on screen: an unfocused window draws few of its frames, a hidden one none, so
-## drawn frames are counted, for a while at most.
+func _count_visible_draw() -> void:
+	if RenderingServer.render_loop_enabled and DisplayServer.window_can_draw() and is_visible_in_tree():
+		_visible_draws += 1
+
 func drawn(step: String) -> bool:
 	show_step(step)
 	if DisplayServer.get_name() == "headless":
 		return false
 	var until: int = Time.get_ticks_msec() + DRAWN_MOST_MS
-	var from: int = Engine.get_frames_drawn()
-	while Engine.get_frames_drawn() < from + DRAWN_FRAMES and Time.get_ticks_msec() < until:
+	_visible_draws = 0
+	RenderingServer.frame_post_draw.connect(_count_visible_draw)
+	while _visible_draws < DRAWN_FRAMES and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
-	return Engine.get_frames_drawn() >= from + DRAWN_FRAMES
+	RenderingServer.frame_post_draw.disconnect(_count_visible_draw)
+	return _visible_draws >= DRAWN_FRAMES

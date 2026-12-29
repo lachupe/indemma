@@ -1049,6 +1049,8 @@ func _ensure_window_pacing() -> void:
 func _end_without_the_free() -> void:
 	if watchdog != null:
 		watchdog.hold(&"quit", "the quit", Watchdog.QUIT_MOST_S)
+	window.set_process(false)
+	ground_cover.set_process(false)
 	var displayed: bool = await closing_panel.drawn(ClosingPanel.SHADERS)
 	QuitClock.mark("the closing line is on screen" if displayed else "the closing line could not be confirmed")
 	var started: int = Time.get_ticks_msec()
