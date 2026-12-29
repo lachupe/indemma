@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a1c9cd5b0f0b14854b7032d6b739685"
 requested_at: "2026-12-29T15:57:22Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "News and sign readings no longer fill the Log once their window shows them"}
+topic_plan: "self"
+fast_check: "thing_card_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1752 — oh boy, can we hide this sign post reading result somehow?? But not line by line?
