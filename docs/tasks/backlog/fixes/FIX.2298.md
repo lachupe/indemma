@@ -10,13 +10,13 @@ verification: {"test": "Harlond load_havens_data includes 119419 and 1695, add_g
 topic_plan: "self"
 fast_check: "test_havens_small_landmarks.py"
 deep_check: "bc410bdf rebuilds havens_*.glb after merge"
-stage: "in-progress"
-branch: "fix/havens-small-planted-1229"
-worktree: "mume3d-hk-partner"
-stage_note: "HKP-S10-2 source-only off 1229a"
-assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/havens-small-planted-1229", "started": "2026-12-29T11:17:08Z"}
-implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
 review: {"reviewer": "6e4edd69", "model": "gemini-neon", "day": "2026-12-29", "sha": "4f432f7269d8", "verdict": "land", "check": ["test_havens_small_landmarks.py"], "remaining": "bc410bdf rebuilds havens_*.glb after merge", "source": "storage/topics/house-kit-proofread-1229/review-FIX.2298-4f432f7269.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
+stage: "handed-over"
+branch: "fix/havens-small-planted-1229@4f432f7269d8697cd45c20a6707d9002c0cdd12c"
+worktree: "mume3d-hk-partner"
+stage_note: "source-only off 1229a; review LAND; handed to bc410bdf for GLB rebuild"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/havens-small-planted-1229@4f432f7269d8697cd45c20a6707d9002c0cdd12c", "started": "2026-12-29T11:24:37Z"}
 ---
 
 # FIX.2298 — Harlond small icon: restore Vineyard Home planted flower and garden beds
