@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## 111064 belongs here (2026-12-26)
 
 The lone raised point at 7337,2083 (111064 west, from FIX.1770) is one of these. Its tile stage solves a two-column ridge; the join lowers all of it but this row (11.07 among about 9). Which join step spares it needs one planes run with world_bake.py --snapshots; compare the planes.* probes at that column and row. Lone points do not gather on the tile lines (18 columns, 26 rows, 18.7 if even). See storage/topics/bugfixing-1224b/1770-findings.md.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Sorting and curing needles, including 111064 (from FIX.1694). A fault seen again becomes a new ticket.
