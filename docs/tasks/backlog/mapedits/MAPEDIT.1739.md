@@ -10,15 +10,15 @@ request_id: "7d86ce57a8d328431778cfbe0f5fdb23"
 requested_at: "2026-12-29T01:14:06Z"
 reporter: "86c4c606"
 track: "Hardening"
-verification: {"visual": "The reported view shows the acceptance line met"}
-topic_plan: "self"
-fast_check: "the module of the changed bake step or data file"
-deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-fornost-1229"
 worktree: "mume3d-hs-fornost"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:41Z"}
+verification: {"visual": "The gate below room 17857 stays visible from above"}
+topic_plan: "self"
+fast_check: "gate_from_above_smoke"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1739 — there the gate below is not seen anymore
