@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Split from MAPEDIT.1765 (the reporter, 2026-12-29: "standing riiight in the very ugly model of the fountain"). The standing place is cured there; the model havens_osse_well itself is not. For the models session.
