@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1734"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "c7ea487e29e71d8e53dc8c690f305476"
 requested_at: "2026-12-29T01:11:40Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "FIX.2252"
 ---
 
 # MAPEDIT.1734 — or rather the landing in the cave, when you come from below. but then there is also no exit down. An
@@ -129,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1734.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2252
+
+The same report of the user, already built there and handed over for the bake of 29 December
