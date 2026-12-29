@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1703"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "5a2306a209d4b36e2977ae47c41c8199"
 requested_at: "2026-12-29T00:45:27Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1702"
 ---
 
 # MAPEDIT.1703 — i mean the ground is broken
@@ -129,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1703.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1702
+
+The user's second line on the same floor
