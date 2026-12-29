@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance points hold in a test that is red before the cure"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2306 — Applying play updates replaces lists, so one player's update can wipe the rooms another player found
@@ -21,8 +24,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Applying a second player's update keeps the rooms and lines the first one added.
+- An older client's update removes nothing main has gained.
+- An existing creature whose race or side changes is shown for review instead of written.
 
 ## Validation
 
