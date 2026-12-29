@@ -22375,6 +22375,24 @@
    "drawn_check": "tests/test_room_words_size.py (no check reads a drawn room: only the rectangles of made-up maps)",
    "ticket": "FIX.2249",
    "state": "settled"
+  },
+  {
+   "id": "character.age_stage",
+   "sees": "which of MUME's seven ages the character is in (or ancient) and how far into it, by race and kindred (https://mume.org/help/age, read 2026-09-29)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_sheet.gd:age_stage",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/character_sheet_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/character_sheet_smoke.gd"
+   ],
+   "drawn_check": "tests/character_sheet_smoke.gd",
+   "ticket": "MAPEDIT.1647",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
