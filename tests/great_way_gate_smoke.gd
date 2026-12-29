@@ -1,0 +1,198 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+
+const _Place = preload("res://tools/great_way_stage/place.gd")
+const _Gate = preload("res://tools/great_way_stage/gate_place.gd")
+const STOPS: Array[Vector3] = [Vector3(-16.0, 0.0, 0.0), Vector3(16.0, 4.6, 0.0), Vector3(40.0, 9.2, 0.0)]
+const STEP_LIMIT := 0.2101
+const BODY := 0.4
+const BODY_HIGH := 2.6
+const LINE_GAP := 0.1
+const FLOOR_REACH := 0.35
+const CELL := 4.0
+const TREAD := 0.6
+const RISE := 0.2
+const FLIGHT_STEPS := 23
+const SECOND_FLIGHT := 18.2
+const HALF_STEPS := 30.0
+const WEAR := 0.03
+const AWAY := 21.0
+const PITCH := 0.8
+const BLACK := 0.005
+const AIM_TRIANGLES := 60000
+
+
+var failed: bool = false
+
+
+class Soup extends RefCounted:
+	var points := PackedVector3Array()
+	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
+
+	func add(a: Vector3, b: Vector3, c: Vector3) -> void:
+		var index := points.size()
+		points.append(a)
+		points.append(b)
+		points.append(c)
+		var low := a.min(b).min(c)
+		var high := a.max(b).max(c)
+		for i: int in range(floori(low.x / CELL), floori(high.x / CELL) + 1):
+			for j: int in range(floori(low.z / CELL), floori(high.z / CELL) + 1):
+				var seat := Vector2i(i, j)
+				var held: PackedInt32Array = cells.get(seat, PackedInt32Array())
+				held.append(index)
+				cells[seat] = held
+
+	func vertical(from: Vector3, direction: Vector3) -> PackedFloat32Array:
+		var found := PackedFloat32Array()
+		var held: PackedInt32Array = cells.get(Vector2i(floori(from.x / CELL), floori(from.z / CELL)), PackedInt32Array())
+		for index: int in held:
+			var met: Variant = Geometry3D.ray_intersects_triangle(from, direction, points[index], points[index + 1], points[index + 2])
+			if met != null:
+				var spot: Vector3 = met
+				found.append(spot.y)
+		return found
+
+	func top(from: Vector3) -> float:
+		var found := -INF
+		for y: float in vertical(from, Vector3.DOWN):
+			found = maxf(found, y)
+		return found
+
+	func blocked(from: Vector3, to: Vector3) -> bool:
+		for i: int in range(0, points.size(), 3):
+			if Geometry3D.segment_intersects_triangle(from, to, points[i], points[i + 1], points[i + 2]) != null:
+				return true
+		return false
+
+
+func run() -> void:
+	var built := _Gate.build(_Place.read("gate"))
+	var soup := Soup.new()
+	for child: Node in built.root.get_children():
+		var instance := child as MeshInstance3D
+		if instance != null:
+			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+	check(soup.points.size() / 3 == built.triangles(), "%d triangles built, %d drawn" % [built.triangles(), soup.points.size() / 3])
+	_check_stops(soup)
+	_check_steps(soup)
+	_check_walks(soup)
+	_check_pictures(built, soup)
+	_check_dark(built)
+	print("great_way_gate_smoke: %d triangles, aim under %d" % [built.triangles(), AIM_TRIANGLES])
+	print("great_way_gate_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
+	built.root.free()
+	end_test(1 if failed else 0)
+
+
+func _pour(soup: Soup, mesh: ArrayMesh, xform: Transform3D) -> void:
+	for surface: int in mesh.get_surface_count():
+		var faces := mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+		var order := PackedInt32Array()
+		if faces[Mesh.ARRAY_INDEX] != null:
+			order = faces[Mesh.ARRAY_INDEX]
+		if order.is_empty():
+			for i: int in points.size():
+				order.append(i)
+		for i: int in range(0, order.size(), 3):
+			soup.add(xform * points[order[i]], xform * points[order[i + 1]], xform * points[order[i + 2]])
+
+
+func _check_stops(soup: Soup) -> void:
+	for stop: Vector3 in STOPS:
+		var level := soup.top(stop + Vector3(0.013, FLOOR_REACH, 0.011))
+		check(absf(level - stop.y) <= WEAR, "stop %v: floor at %.3f" % [stop, level])
+
+
+func _check_steps(soup: Soup) -> void:
+	var off := PackedStringArray()
+	var narrow := PackedStringArray()
+	for flight: int in 2:
+		for k: int in FLIGHT_STEPS:
+			var x := (0.0 if flight == 0 else SECOND_FLIGHT) + TREAD * (k + 0.5)
+			var height := RISE * (flight * FLIGHT_STEPS + k + 1)
+			for n: float in [-29.9, -12.0, 0.0, 12.0, 29.9]:
+				var level := soup.top(Vector3(x, height + FLOOR_REACH, n + 0.011))
+				if absf(level - height) > WEAR:
+					off.append("x %.2f n %.1f: %.3f, not %.2f" % [x, n, level, height])
+			for n: float in [-HALF_STEPS - 0.1, HALF_STEPS + 0.1]:
+				if soup.top(Vector3(x, height + 2.0, n)) - height < RISE:
+					narrow.append("x %.2f n %.1f" % [x, n])
+	_none(off, "46 steps of 0.2 rise and 0.6 tread")
+	_none(narrow, "steps 60 wide between cheeks")
+
+
+func _check_walks(soup: Soup) -> void:
+	var walks: Array[PackedVector3Array] = [
+		PackedVector3Array([Vector3(-31.0, 0.0, 0.0), Vector3(63.0, 9.2, 0.0)]),
+		PackedVector3Array([Vector3(63.0, 9.2, 0.0), Vector3(-31.0, 0.0, 0.0)]),
+		PackedVector3Array([Vector3(40.0, 9.2, 0.0), Vector3(40.0, 9.2, 31.0)]),
+		PackedVector3Array([Vector3(-16.0, 0.0, 24.0), Vector3(-16.0, 0.0, 39.5)])]
+	var bad := PackedStringArray()
+	for route: PackedVector3Array in walks:
+		var ahead := Vector3(route[1].x - route[0].x, 0.0, route[1].z - route[0].z)
+		var long := ahead.length()
+		ahead /= long
+		for lane: float in [-BODY, 0.013, BODY]:
+			var last := route[0].y
+			for i: int in ceili(long / LINE_GAP) + 1:
+				var spot := route[0] + ahead * minf(long, LINE_GAP * i + 0.003) + ahead.cross(Vector3.UP) * lane
+				var level := soup.top(Vector3(spot.x, last + FLOOR_REACH, spot.z))
+				if absf(level - last) > STEP_LIMIT:
+					bad.append("at %v from %.3f to %.3f" % [spot, last, level])
+					continue
+				last = level
+				for y: float in soup.vertical(Vector3(spot.x, level + 0.03, spot.z), Vector3.UP):
+					if y < level + BODY_HIGH:
+						bad.append("at %v blocked %.2f over the floor" % [spot, y - level])
+			if absf(last - route[1].y) > WEAR:
+				bad.append("ends at %.3f, not %.3f" % [last, route[1].y])
+	_none(bad, "the axis both ways, the plaza south line and the throat walk with no step over 0.21 and no gap")
+
+
+func _check_pictures(built: _Place.Built, soup: Soup) -> void:
+	var off := PackedStringArray()
+	var hidden := PackedStringArray()
+	for entry: Variant in TypedRead.arr(built.data, "pictures"):
+		var picture := TypedRead.dict_of(entry)
+		var tag := TypedRead.text(picture, "name")
+		var stand := built.point(TypedRead.arr(picture, "stand"))
+		if absf(soup.top(stand + Vector3(0.013, FLOOR_REACH, 0.011)) - stand.y) > WEAR:
+			off.append(tag)
+		if TypedRead.text(picture, "kind") != "game":
+			continue
+		var ahead := built.point(TypedRead.arr(picture, "look")) - stand
+		ahead.y = 0.0
+		var eye := stand + OrbitRig.FOLLOW_OFFSET - ahead.normalized() * AWAY * cos(PITCH) + Vector3.UP * AWAY * sin(PITCH)
+		print("great_way_gate_smoke: %s camera at x %.1f north %.1f height %.1f" % [tag, eye.x, -eye.z, eye.y])
+		if eye.x <= -31.0 or eye.x >= 63.0 or absf(eye.z) >= 31.0 or eye.y >= 45.0:
+			hidden.append("%s: camera outside the room at %v" % [tag, eye])
+		for way: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			if soup.blocked(eye, eye + way):
+				hidden.append("%s: stone within 1.0 of the camera" % tag)
+		for target: Vector3 in [Vector3(0.0, 0.3, 0.0), Vector3(0.0, 1.8, 0.0), Vector3(1.0, 1.0, 0.0), Vector3(-1.0, 1.0, 0.0),
+				Vector3(0.0, 1.0, 1.0), Vector3(0.0, 1.0, -1.0)]:
+			if soup.blocked(eye, stand + target):
+				hidden.append("%s: stone between camera and %v" % [tag, stand + target])
+	_none(off, "every picture stand is on the floor")
+	_none(hidden, "the game camera has a clear way to every stop")
+
+
+func _check_dark(built: _Place.Built) -> void:
+	var lit := PackedStringArray()
+	var floors := built.root.get_node(^"floors") as MeshInstance3D
+	var faces := (floors.mesh as ArrayMesh).surface_get_arrays(0)
+	var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
+	for i: int in points.size():
+		var spot := points[i]
+		var edge := absf(spot.z) > 29.95 or spot.x < -31.95 or spot.x > 63.95 or absf(spot.x) < 0.06 or absf(spot.x - 32.0) < 0.06
+		if edge and colours[i].get_luminance() > BLACK:
+			lit.append("%v %.3f" % [spot, colours[i].get_luminance()])
+	_none(lit, "floor edges, wall bases and stair ends are black")
+
+
+func _none(found: PackedStringArray, message: String) -> void:
+	check(found.is_empty(), "%s: %d, first: %s" % [message, found.size(), "; ".join(found.slice(0, 4))])

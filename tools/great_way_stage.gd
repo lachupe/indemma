@@ -1,7 +1,8 @@
 extends "res://tools/capture_console.gd"
 
 const _Place = preload("res://tools/great_way_stage/place.gd")
-const PLACES: Array[String] = ["fork", "scary", "bridge"]
+const _Gate = preload("res://tools/great_way_stage/gate_place.gd")
+const PLACES: Array[String] = ["fork", "scary", "bridge", "gate"]
 const EYE_FOV := 75.0
 const WIDE_FOV := 95.0
 
@@ -33,7 +34,7 @@ func _place(name: String, out: String) -> void:
 		var picture := TypedRead.dict_of(entry)
 		if built == null:
 			await console.run("#goto %d" % TypedRead.int_of(data, "room"))
-			built = _Place.build(data)
+			built = _Gate.build(data) if name == "gate" else _Place.build(data)
 			built.root.position = app.actor.global_position - built.origin()
 			root.add_child(built.root)
 			app.window.visible = false
