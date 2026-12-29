@@ -366,6 +366,7 @@ func hobbit_hole_models() -> void:
 	check("Turf" in long_names and "Door" in long_names and not "Model" in long_names, "A long one is the hill: %s" % [long_names])
 	long.free()
 	cosy_homes()
+	doors_to_the_green()
 	var hills: int = 0
 	var models: int = 0
 	for village: int in range(6):
@@ -373,6 +374,23 @@ func hobbit_hole_models() -> void:
 			hills += 1 if str(part[2]) == "HillTurf" else 0
 			models += 1 if str(part[2]).begins_with("HillModel_") else 0
 	check(hills == 0 and models > 0, "A Shire village's houses are hobbit-house models, no built hill (the user, 2026-10-10): %d hills, %d models" % [hills, models])
+
+func doors_to_the_green() -> void:
+	var lots_seen: int = 0
+	var turned_away: Array[String] = []
+	var model: Dictionary = SmialModel.choose("house:test", TownModel.HILL_GROUND)
+	var out: Vector3 = model.get("out", Vector3.FORWARD)
+	for village: int in range(12):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = village
+		for lot: Dictionary in TownModel.green_lots(Vector2(8.0, 8.0), rng):
+			var door: Vector3 = TownModel.hill_place(lot).basis * out
+			var facing: float = Vector2(door.x, door.z).normalized().dot((TownModel.GREEN - (lot["at"] as Vector2)).normalized())
+			lots_seen += 1
+			if facing < 0.99:
+				turned_away.append("%d at %s: %.2f" % [village, lot["at"], facing])
+	check(lots_seen >= 36 and turned_away.is_empty(), "Every hobbit hole of a Shire village shows its door to the green: %d of %d do not, %s" % [
+		turned_away.size(), lots_seen, turned_away.slice(0, 3)])
 
 func cosy_homes() -> void:
 	var square := Rect2(-8.0, -8.0, 16.0, 16.0)
