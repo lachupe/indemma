@@ -13,9 +13,9 @@ landed: "369596246582 2026-12-21"
 review: {"reviewer": "independent Sonnet review 1580 and 1159", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "83d2c19d1a09", "verdict": "land", "check": ["test_summit_land.py"], "remaining": "pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260", "source": "<storage>/mapedits-1227/ten/review-1159.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Ten map edits 1227", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "handed-over"
-branch: "mapedit/1159-peaks-1228@83d2c19d1a09ae973d1ae8d1379e11ea6a44e4c9"
+branch: "bake/ten-mapedits-1229@ba7c104bc80f8cc5b60833a00a0977ce9e55a9b5"
 worktree: "mume3d-mapedit-1159-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1159-1228", "branch": "mapedit/1159-peaks-1228@83d2c19d1a09ae973d1ae8d1379e11ea6a44e4c9", "started": "2026-12-28T21:32:02Z"}
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1159-1228", "branch": "bake/ten-mapedits-1229@ba7c104bc80f8cc5b60833a00a0977ce9e55a9b5", "started": "2026-12-29T06:07:03Z"}
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
