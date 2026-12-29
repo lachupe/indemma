@@ -36,3 +36,7 @@ Next action: after nb5 is on main, dump, freeze, dump, lower the ceiling.
 ## Note 2026-12-28
 
 2026-12-28: converted on the dwarven session's final version: fix/hand-lines-237-final-1228 @ 8ab4906676 (177 lines, 358 left, ceiling 402; gate passed; review: the data edit is sound). Placement NOT yet proven: hand lines reach the game only through a bake, so the dump taken today shows the old lines. After the bake: tools/props_placed_dump.gd on the 50 rooms (storage/topics/house-kit-1228/bake237.py rooms), then bake237.py compare storage/ered1228/placements.json.gz NEW: expect 341 hand rows and 0 differences before it lands.
+
+## Note 2026-12-29
+
+Dumped after nb10 (main 00cbffb4b0) and compared with the record of 2026-12-28 15:55: not 0 differences. Of 486 copies, 72 columns in 18 rooms stand on the same places but are taller (for example 4.5 to 5.68), and one room (server id 12295510) has its 14 boulders dealt anew, 10 of them on the old places. Everything else is equal. Whether the taller columns follow a landed change of the halls' ceilings is not checked. List: storage/topics/house-kit-1228/bake237-nb10.txt.
