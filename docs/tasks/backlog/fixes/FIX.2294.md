@@ -12,17 +12,17 @@ verification: {}
 # FIX.2294 — Hung things such as cobwebs drop to the floor or shift when their model loads late
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P2E-4 and P2E-5, storage/topics/house-kit-proofread-1229/findings.md); by reading, not seen in the game.
+Outcome: a hung prop keeps its place when MapProps.redress() swaps in its real model.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A cobweb hung by exact numbers stands at the same place before and after the swap (red before).
+- A thing hung on rock is seated at the swap by the same catalogue as at the first build.
 
 ## Validation
 
