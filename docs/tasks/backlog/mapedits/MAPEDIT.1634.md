@@ -6,10 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare the solved rooms, house frontages, east wall and tower ladder against the approved plan"
+verification: {"visual": "Straight east wall, all 14 fronts, east crown matches west with climb from landing"}
 ---
 
 # MAPEDIT.1634 — Fornost straight east wall, Dreary Glade and matching high gate towers
