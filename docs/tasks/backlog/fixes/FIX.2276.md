@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Reported, not confirmed yet
+
+House kit partner, HKP-S4-1 to S4-6 in storage/topics/house-kit-proofread-1229/findings.md: tools/house_lab/plan.py _steps() leaves a 0.1 m gap on narrow_house and country_house and overlaps at the castle gate; _ceilings() and _battlements() both build over one room; party_spans() is latent. Check in the code before fixing.
