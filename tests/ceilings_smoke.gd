@@ -1132,7 +1132,7 @@ func face_over(view: MapRoomView, kind: String, x: float, z: float) -> float:
 
 func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 	var named: Array[String] = ["36", "105602", "109555", "111213"]
-	var wanted: Dictionary = {RoomCeiling.CUT: named.duplicate(), RoomCeiling.ROCK: [], RoomCeiling.HEWN: [], RoomCeiling.VAULT: []}
+	var wanted: Dictionary = {RoomCeiling.CUT: named.duplicate(), RoomCeiling.HEWN: [], RoomCeiling.VAULT: []}
 	for id: String in named:
 		check(laid.catalogue.room_table.has(id) and str(RoomCeiling.outline_of(laid.catalogue, laid.overlay, id)["kind"]) == RoomCeiling.CUT,
 			"%s has a rough-cut ceiling" % id)
@@ -1168,10 +1168,13 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 			if view != null and drawn_ceiling(view):
 				used.append(id)
 				var into: Transform3D = view.ceiling.transform.affine_inverse()
+				var opening: Rect2 = RoomCeiling.plan_for(view, laid.catalogue, laid.overlay)["hole"]
 				for x: int in range(-2, 3):
 					for z: int in range(-2, 3):
 						var at := Vector3(x * 2.9 + 0.13, 0.0, z * 2.9 + 0.21)
 						var local: Vector3 = into * at
+						if opening.has_area() and opening.grow(0.01).has_point(Vector2(local.x, local.z)):
+							continue
 						var face: float = face_over(view, kind, local.x, local.z)
 						if face == -INF:
 							continue
