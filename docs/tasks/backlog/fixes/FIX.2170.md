@@ -55,3 +55,7 @@ Next action: measure both colours at 34382 south
 - check: cave_way_drawn_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-153.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: pictures judged by the Bugfixing session, before and after: 34382 no longer shows the dark slab beside the frame; the door wall in 8137 has the tone of the rock. In fix/bugfixing-nobake-1229m @ 5aad5e5269, waiting to land.
