@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Mended
+
+HKP-S12-1. Slab 0.0056 m -> 0.16 m, boards 12 mm proud, on integration/house-kit-bake-1229a; eaves cut back 0.22 m to stay on the plot. test_the_boards_lie_on_top_of_every_roof_slab. Not seen in a picture yet.
