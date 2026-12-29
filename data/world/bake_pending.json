@@ -1,0 +1,12 @@
+{
+ "pending": [
+  [
+   "props",
+   "its data changed: data/items/room_objects.json"
+  ],
+  [
+   "world",
+   "input data/items/room_objects.json"
+  ]
+ ]
+}

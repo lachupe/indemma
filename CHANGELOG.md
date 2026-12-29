@@ -6,6 +6,110 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-29 — The room is no longer printed each time the Inventory window or the coin look asks about it, and an open Inventory window no longer fills the transcript with room descriptions.
+
+## 2026-12-29 — Openings in rock are no longer buried in the ground, under bridges too, and their brushwood fits them and lies beside them when pulled away.
+
+## 2026-12-29 — An open way into the rock under a bridge shows a short passage that fades into shadow.
+
+## 2026-12-29 — A found opening in a cave stays clear of rock when more of the cave loads.
+
+## 2026-12-29 — Holds, ropes, rungs and ledges on upright stretches of tall climbs face the cliff.
+
+## 2026-12-29 — Small stones on cave floors no longer look hollow.
+
+## 2026-12-29 — Starting the game upstairs or underground no longer leaves rooms and entrances standing above or below the land.
+
+## 2026-12-29 — The transcript keeps the size you drag it to and no longer covers the room description panel.
+
+## 2026-12-29 — The Log and the Transcript can each resize themselves to the space the room info leaves, with a box for each behind the gear; dragging an edge turns that off and a double click on the edge turns it on again.
+
+## 2026-12-29 — While you walk, ride or run, the camera keeps your character in the middle part of the view with more of the way ahead in sight, and no longer jumps when you set off.
+
+## 2026-12-29 — A creature that dies is at once named as a corpse and loses its target rings.
+
+## 2026-12-29 — Looking at your score no longer plays the hurt sound.
+
+## 2026-12-29 — Renewing a spell such as armour or shield makes its sound again.
+
+## 2026-12-29 — Searching in a room with a sign no longer opens the Room Reader.
+
+## 2026-12-29 — What a sign says now appears on a small card next to the sign, and stays on the sign whose card is open.
+
+## 2026-12-29 — News and sign readings no longer fill the Log once their window shows them.
+
+## 2026-12-29 — The volume button in the top strip now has a slider and an on/off box for music, ambience, effects and notifications.
+
+## 2026-12-29 — Filtering aliases and other rules finds words inside their commands and shows the matching line.
+
+## 2026-12-29 — The list of replaced built-in keys under Bindings is now one line, with the details on pointing at it.
+
+## 2026-12-29 — In Slots & Quick you can edit what a slot runs, choose its icon and set its key; setting a key no longer removes the slot's other keys.
+
+## 2026-12-29 — A quick button whose number key you bound yourself now says so in its hint.
+
+## 2026-12-29 — Buttons past the twelve action cells stay on the same line when there is room, and a wide Log no longer pushes the last one onto a second line.
+
+## 2026-12-29 — In the Halls of Awaiting the quick action bar offers Leave instead of the pray buttons.
+
+## 2026-12-29 — Food you eat now disappears from your inventory at once.
+
+## 2026-12-29 — Picking up several potatoes or other things MUME lists together now works, and growing carrots and potatoes can be picked from the ground list.
+
+## 2026-12-29 — The buttons for marking a figure as a friend or not to be angered are removed.
+
+## 2026-12-29 — The Look for tracks button under the exits is removed; tracking from the room menu, the figure and the keys stays as before.
+
+## 2026-12-29 — Warlords and Explorers lists have their own buttons under News, Viewed & Maps.
+
+## 2026-12-29 — Your hit-point bar in the fight line matches your opponent's and is easier to read, and your mana and moves bars show their numbers.
+
+## 2026-12-29 — In a fight your hit points show MUME's word instead of an outdated figure once a hit has landed that MUME gave no new count for.
+
+## 2026-12-29 — The frame under your portrait stays compact while showing mana and moves, and pointing at an effect under your portrait shows what it is.
+
+## 2026-12-29 — Opening the stat details now fetches every ability set and your training choices.
+
+## 2026-12-29 — The character sheet shows which of the seven ages you are in and how far into it.
+
+## 2026-12-29 — When an innkeeper refuses to rent, the inn window now shows what the innkeeper said.
+
+## 2026-12-29 — A resting character now sits cross-legged on the ground.
+
+## 2026-12-29 — A bashed animal now falls on its side and a stunned one lowers its head; your own bash is announced in large letters.
+
+## 2026-12-29 — You no longer stand inside a well or statue that appears after you arrive.
+
+## 2026-12-29 — Escape now closes the time, frame rate and ping cards, and the hungry, thirsty and other condition tooltips no longer name where the news came from.
+
+## 2026-12-29 — The frame rate and ping cards now show just the figures.
+
+## 2026-12-29 — Windows left of the status corner can now be dragged and resized further down.
+
+## 2026-12-29 — The Who and Where window is bigger, refreshes by itself while open, and shows whois beside the list.
+
+## 2026-12-29 — The news and help window keeps its tabs on one line when there is room, and has a Fog button for the weather.
+
+## 2026-12-29 — Windows opened on top of each other now step aside so each title stays visible and the action bar stays uncovered.
+
+## 2026-12-29 — A long room description or a crowded fight stays fully visible above the transcript.
+
+## 2026-12-29 — Settings rows line up on the right, and a shortcut hint sits beside its tick box.
+
+## 2026-12-29 — The stonework of painted domes now runs round them in even rings.
+
+## 2026-12-29 — With fine ground detail on, stone walls and gates no longer gain their surface detail a moment after they come into view.
+
+## 2026-12-29 — Your own reports are now sent before the automatic finds, have their own larger limit, and the game says when the server delays them.
+
+## 2026-12-29 — In rough-cut cave rooms, columns now reach the ceiling.
+
+## 2026-12-29 — While parts of the scene are missing, the game runs at about 30 frames a second for a moment and fills them in; before, walls and houses could stay missing for minutes.
+
+## 2026-12-29 — No more white slab over your character under an upper room.
+
+## 2026-12-29 — Standing in the north gate of Tharbad, its top comes off as a house roof does and the gate stays around you.
+
 ## 2026-12-29 — none needed, bake verification only.
 
 ## 2026-12-29 — The wimpy line on your health bar is wider and blue, with a small arrowhead over the bar, so you can see it at a glance.
@@ -193,107 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — the Placid Pond south of Bree has water, and its pier stands on it
 
 ## 2026-12-29 — Dwarven halls, mines and cave fallbacks are built of the new walls.
-
-## 2026-12-29 — Watch towers no longer flicker at the top, and timber, hide-roofed and yard rooms look as their descriptions say.
-
-## 2026-12-29 — A small dwarven great hall now has its long table and noble chair, five stone coffins stand in line in an old tomb, and a crumbling tomb has fallen stone.
-
-## 2026-12-29 — An unfound secret door in a Rivendell or Edhil house wall no longer shows as a smooth patch.
-
-## 2026-12-29 — once applied, the Long Tunnel under Weathertop is a long passage of three cells to its stone end and the chamber behind it
-
-## 2026-12-29 — Watch towers no longer flicker at the top, and timber, hide-roofed and yard rooms look as their descriptions say.
-
-## 2026-12-29 — the glass dome over the vale of Rivendell no longer vanishes when seen from a little way off
-
-## 2026-12-29 — Chimney pots on the Beornings' houses are red brick instead of plain grey
-
-## 2026-12-29 — Beorn's hall has solid wing roofs again
-
-## 2026-12-29 — Fountains and basins in Lorien and the Ingrove are whole again, with no pieces missing from their bowls.
-
-## 2026-12-29 — The river in the gorge under Rivendell stands higher, closer under the house.
-
-## 2026-12-29 — The Bruinen under Rivendell runs in a narrower bed, so the house's bridge reaches both banks and the house stands on ground.
-
-## 2026-12-29 — none needed, a test only
-
-## 2026-12-29 — fountains that the room says are running now have water in their basins, falling from the upper bowl.
-
-## 2026-12-29 — No cliff is raised across the one side a room calls open in an otherwise walled or sheer place.
-
-## 2026-12-29 — Walls, battlements and large rocks between the camera and your character now turn see-through instead of hiding them.
-
-## 2026-12-29 — Timber supports and columns in caves stop under the rock over them instead of running up into it
-
-## 2026-12-29 — A hidden door named for a board or planks in a wall now shows as a wooden board once found, not a stone slab.
-
-## 2026-12-29 — The doorway at the head of the Tower Stairwell stands over its stair.
-
-## 2026-12-29 — In a room up a tree with no way across it, the trunk now rises through the middle of the platform.
-
-## 2026-12-29 — The doors of the Elven ruins at Ost-in-Edhil are grey and weathered instead of freshly varnished.
-
-## 2026-12-29 — The Prancing Pony shows one signboard at its door, not two.
-
-## 2026-12-29 — The ruined Elven walls of Ost-in-Edhil are now coursed stone throughout, so each wall reads as one building.
-
-## 2026-12-29 — Refreshed outdated guide slides to match current mouse clicks (left examine, right target, double-click label), F11 bug reporting, main-map navigation, vertical lower-right tools, and updated two_keyboards.
-
-## 2026-12-29 — Black stone walls are black instead of brown, and show white mortar where the room describes it.
-
-## 2026-12-29 — Roofs that hide your character's legs now fade too, and faded house walls and turf roofs no longer turn blank or white.
-
-## 2026-12-29 — More towers and lighthouses, including the old ruined tower on the East Road, now stand as whole buildings instead of floating rooms.
-
-## 2026-12-29 — A small river now runs under the wooden bridge where the path from Fornost turns north to Minas Brethil.
-
-## 2026-12-29 — A stone path now leads from Fornost's east arch to the bridge and gates of Minas Brethil without changing instances.
-
-## 2026-12-29 — Stone pillars no longer show daylight between the shaft and its head or foot.
-
-## 2026-12-29 — In open watchtowers and ruined towers the walls turn see-through instead of vanishing.
-
-## 2026-12-29 — In the overhead view walls and buildings no longer get holes around your character, and stairs no longer stay see-through by mistake.
-
-## 2026-12-29 — On top of a tower the walls turn see-through instead of vanishing.
-
-## 2026-12-29 — The Illusionist’s ladder clears the eaves above Old Tower Street.
-
-## 2026-12-29 — The west door on Bridge Overlook leads to the Chamber of Secrets in Rivendell.
-
-## 2026-12-29 — Open tower tops keep walls of their own stone instead of a wooden rail or a low field wall.
-
-## 2026-12-29 — Tharbad’s mansion now meets its yard wall, the causeway has a low stone edge, and the dark upper windows hang under the roof.
-
-## 2026-12-29 — Open tower tops keep walls of their own stone instead of a wooden rail or a low field wall.
-
-## 2026-12-29 — The roof walk clears the Illusionist’s new timber frontage.
-
-## 2026-12-29 — A shallow current runs north and east through the damp tunnels under Fornost, beside the grate landing.
-
-## 2026-12-29 — Posts no longer poke down into the room below.
-
-## 2026-12-29 — You no longer arrive standing inside a winding stair.
-
-## 2026-12-29 — The patio above the courtyard has its steel railing again.
-
-## 2026-12-29 — Rooms no longer get walls or hedges from ruins and hedges they only see far off.
-
-## 2026-12-29 — Old tree stumps in a field no longer give it a ruined wall.
-
-## 2026-12-29 — Ice caves no longer show patches of ochre rock on their walls and floors.
-
-## 2026-12-29 — Icy cave floors no longer show pinkish patches lying on the ice.
-
-## 2026-12-29 — A floor no longer shows a hole where nothing is known to lead down.
-
-## 2026-12-29 — A hidden way up no longer shows its stair or ladder before you find it.
-
-## 2026-12-29 — Walls beside stairs and higher ground no longer leave a black upright gap.
-
-## 2026-12-29 — A half-fallen roof now opens on the side the room's own words name.
-
-## 2026-12-29 — Broken stone ceilings now show ragged gaps with sky through them, and fallen stones below.
-
-## 2026-12-29 — Tall grass stands taller.
