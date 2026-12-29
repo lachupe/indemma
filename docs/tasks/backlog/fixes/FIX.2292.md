@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A room built at once leaves no waiting entry"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/loading-faults-1229"
+worktree: "mume3d-bf-2311"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/loading-faults-1229", "started": "2026-12-29T15:37:55Z"}
 ---
 
 # FIX.2292 — A room built at once still counts as unfinished until a later sweep
