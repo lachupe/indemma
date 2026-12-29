@@ -7,22 +7,20 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2347 — The grey stone rim of the gate door swings open together with its planks
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by Bugfixing on pictures (round three of FIX.2312, picture d); not reported by a player.
+Outcome: only the leaf turns; the stone rim stays in the wall. The rim is part of the leaf mesh: assets/dungeonkit/gate-door.glb, node door. It serves every kit leaf without a model of its own: 784 ways (422 timber, 182 stone, 176 rock, 3 iron, 1 marble) and the portal leaves stone and iron.
+Depends on: none
+Constraints: needs another leaf model or an edited one, so the store and the user's yes for a store push; ask FEAT.739 (house kit) first, plain doors already wear a house leaf since c7bf621802, which may lower the count
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An open gate door shows its frame in the wall and only the leaf turned.
 
 ## Validation
 
