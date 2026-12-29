@@ -1159,6 +1159,13 @@
 			"author": "the user",
 			"made": "2026-12-27",
 			"request": "MAPEDIT.941"
+		},
+		{
+			"id": "LF.2",
+			"room": "21915",
+			"reason": "The woodland shrine: a ring of white paving with a rail stands round the altar; the tilted ground rose through half the floor and the rail on its north-west side. Its own words pave the circle, so its floor is level. Undo: drop this row",
+			"author": "Claude Code",
+			"made": "2026-12-29"
 		}
 	],
 	"not_hill": [

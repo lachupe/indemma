@@ -97,6 +97,16 @@ static func piece_finish(mesh: Mesh) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(spec_doc(), "pieces"), said.resource_name) if said != null else {}
 
 
+static func glass_material(mesh: Mesh) -> StandardMaterial3D:
+	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
+	var kind := TypedRead.text(TypedRead.dict(spec_doc(), "glass_pieces"), said.resource_name) if said != null else ""
+	if kind.is_empty():
+		return null
+	var entry := TypedRead.dict(TypedRead.dict(spec_doc(), "materials"), kind)
+	return MaterialLibrary.standard(Color.WHITE, TypedRead.num(entry, "rough", 1.0),
+		MaterialLibrary.ALPHA | MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
+
+
 static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
 	var finish := piece_finish(mesh)
 	if finish.is_empty():

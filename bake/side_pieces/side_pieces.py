@@ -1007,7 +1007,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     wall_extra, bridge_sides = {}, {}
     unproven = {}
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}
-    interface |= sc_city.laid_keys(edges, aloft_tree.laid_rooms())
+    interface |= sc_city.laid_keys(edges, aloft_tree.laid_rooms(), aloft_tree.walled_rooms())
     gems = sc_city.gem_keys(world, edges) - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}
     touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
@@ -1244,7 +1244,7 @@ def candidates(c, key, given=()):
             if rec["blocker"] == cn.CANOPY:
                 faces = sc.faces_of(world, by_key[key])
                 at = cn.platform_of(world, faces)
-                rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces)) if at else rec
+                rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces), mallorn=cn.mallorn(world, faces)) if at else rec
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
                 (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key], rec.get("by") == "town_edge" and not world.get("diked")), land_closed) if sb.solid_hedge(sys.modules[__name__], world, by_key.get(key), rec["blocker"], rec.get("by")) else \
                 (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)
@@ -1503,7 +1503,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     for key in opened:
         rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
     city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)
+    sc_city.keep_rings(sys.modules[__name__], world, edges, aloft_tree.walled_rings(), pieces, geos, c.support, [*c.ways.values(), *bridges, *beside], counts)
     counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
+    shut = {k for k in pieces if by_key.get(k, {}).get("kind") in ("closed", "void") and "entrance" not in (sides.get(k) or {})}
+    cn.under_decks(sys.modules[__name__], world, pieces, c.support, geos, shut, [*c.ways.values(), *bridges, *beside])
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
     c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]
@@ -2254,7 +2257,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     take = take or shell_take(frozenset(), {})
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, apart_rings, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
     shown = sm.shown_in(passes)
-    city_laid, screened = aloft_tree.laid_rooms(), aloft_tree.screened_flets()
+    city_laid, screened = aloft_tree.self_walled(), aloft_tree.screened_flets()
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
     course_face, ring_recs, ring_depth, ring_info, frame_ways, gaps = {}, {}, {}, {}, {}, {}
     for r in passes:

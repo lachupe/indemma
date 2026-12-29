@@ -120,6 +120,7 @@
     "orc_tower": {"base": {"material": "orc_wood"}, "outer": {"material": "orc_skin"}, "frame": {"material": "orc_mud"}},
     "orc_bone": {"base": {"material": "orc_wood"}, "outer": {"material": "orc_bone"}, "frame": {"material": "orc_skin"}}
   },
+  "glass_pieces": {"lorien_glass": "clear_glass"},
   "variation": {"house": 0.07},
   "shades": {
     "wall": [1.0, 0.76], "wall_half": [1.0, 0.76], "plain_end": [1.0, 0.76], "plinth": [0.78, 0.94], "storey_course": [0.9, 0.74]

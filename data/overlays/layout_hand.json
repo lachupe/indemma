@@ -13519,6 +13519,10 @@
 			"local": {"at": [605.75, -63.25, 0.0], "evidence": "FEAT.776 room scale: its words: \"The walls of this enormous tunnel-like cavern\". today x 605.5 y -64.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -64.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
+		"mume:7863595": {
+			"position": {"at": [420.0, -160.0, 1.0], "evidence": "An open flet one storey above 21570, the foot of its ladder. 21951: 'The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.' / 'The only entrance into this home is the rope ladder leading up the trunk of the great tree.' 21570 Golden Wood: 'Upon closer inspection, a thin rope ladder can be seen, its colours merging with the grey bark of the tree.' Undo: drop this line (spec hand-20261228-elven-home-21951) (decided by House kit from the reading, 2026-12-28) (tools/place_by_hand.py, hand-20261228-elven-home-21951)", "origin": "hand", "was": [411.0, -156.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "An open flet one storey above 21570, the foot of its ladder. 21951; the size its position's evidence gives (tools/place_by_hand.py, hand-20261228-elven-home-21951)", "origin": "hand"}
+		},
 		"mume:7871354": {
 			"masonry": "hewn",
 			"note": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the burrow is dug earth held by beams (\"beams of wood installed to prevent the earth above from collapsing\", \"a tiny earth cave\" west). Undo: drop this field and its note"
@@ -16696,6 +16700,11 @@
 			"front": "mume:517309 south",
 			"origin": "hand",
 			"portals": {"mume:517309 south": {"at": [185.0, -79.25], "size": [0.8, 0.45]}}
+		},
+		"space:an-elven-home": {
+			"evidence": "A talan is an open platform, not a room in a box of its own: 'The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.' Its ladder stands at 21570: 'a thin rope ladder can be seen, its colours merging with the grey bark of the tree.' Undo: drop this entry (spec hand-20261228-elven-home-21951) (decided by House kit from the reading, 2026-12-28) (tools/place_by_hand.py, hand-20261228-elven-home-21951)",
+			"origin": "hand",
+			"state": "rejected"
 		},
 		"space:an-empty-passage": {
 			"evidence": "a level of Moria: rooms of the one Moria instance (patch:mume:1399634), by hand (TODO 1.18). \"bigger cities should be instances. Bigger cities, bigger zones, or heavy underground zones. All should be instances. If there are miniatures in them, they can be parts of that zone.\" (the user, 2026-09-29, TODO 1.18)",

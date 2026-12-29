@@ -133,6 +133,8 @@ What a plan holds under its doorstep is its `plinth`, which the footing leaves o
 ## The flets and the rampart of Caras Galadhon
 
 `tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`.
+`tools/house_lab/lorien_shrine.py` builds in the same folder the woodland shrine and its hanging glass, a reed curtain and a narrow ring of boards round a crown flet's trunk; `data/props/aloft_tree.json` says which room stands which.
+A body is kept out of each placed part's own box (`stand_clear.gd`), so the open shrine is several parts: each column and each span of its railing stands alone, and its floor apart. A part listed under `passable` is walked through.
 The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, on arms from it. A step rises 0.18 and turns 4.5 degrees.
 The rampart is a stretch of 16 m with its foot on Y = 0 and the outside at +Z: walk at 4.5, crest at 5.62, bed of the fosse at -6.55, water at -6.12. The stretches a to d share the shape of their ends, so any order closes; each has blades of grass and a `-far` form. A shader bends them to the ring (`curved_run.gdshaderinc`).
 The stretch `a` carries the gate: its skin is cut before both ends of the passage, as wide as the front (`FRONT_HALF`). `gate-landing` is all the stone (an upright front with cheek walls at each end, the lane, the landing, the bridge), `gate-frame` the timber of the passage, `gate-far` both as plain faces beyond 75 m, `gate-leaf` one leaf of the Great Gates.

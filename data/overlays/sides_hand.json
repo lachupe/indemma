@@ -947,6 +947,16 @@
    ],
    "origin": "hand",
    "evidence": "115515, the cleared land before the same stockade: \"There is some twisted and thorny undergrowth left, and the land here resembles more a barren field now than a forest\"; no field wall and no bare hillside stands beside the trail to the gate. FEAT.753 (the user, 2026-12-24: \"the orc camp may be built\"). Undo: drop this line."
+  },
+  "shrine-21915-closed-sides": {
+   "kind": "hedge",
+   "sides": [
+    "21902 north",
+    "21916 east",
+    "21920 south"
+   ],
+   "origin": "hand",
+   "evidence": "The elven homes review, house-kit lead, 2026-12-29: exits decide passage, so a side of the Woodland Shrine (21915) without an exit is closed by trees or hedge standing outside its marble ring, on the neighbour's side. Undo: drop this line."
   }
  }
 }
