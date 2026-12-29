@@ -78,11 +78,11 @@ func shows(holder: Node3D, lit: bool, message: String) -> void:
 			lamps += 1
 			var lamp: OmniLight3D = drawn.get_meta(PropLights.PORCH_LAMP)
 			check((float(lamp.get_meta("energy")) > 0.0) == lit, message + ": the lamp's light")
-			var glow: Variant = drawn.get_instance_shader_parameter("glow_strength")
+			var glow: Variant = (drawn.material_override as ShaderMaterial).get_shader_parameter("glow_strength")
 			check(glow != null and (float(glow) > 0.0) == lit, message + ": the lamp's glow")
 		elif drawn is MultiMeshInstance3D:
 			windows += 1
-			var dark: Variant = drawn.get_instance_shader_parameter(SecretDark.PANE_PARAMETER)
+			var dark: Variant = (drawn.material_override as ShaderMaterial).get_shader_parameter(SecretDark.PANE_PARAMETER)
 			check((dark == null or float(dark) == 0.0) == lit, message + ": the windows")
 			check(drawn.visible, message + ": the window frames stay")
 	check(lamps == 1 and windows == 1, message + ": one porch lamp and its windows are there")
@@ -132,7 +132,16 @@ func stairway(from: String, direction: String) -> void:
 	LegendHouse.darken_secret_front(built, map, record)
 	shows(built, true, what + ", built after the find")
 
+func one_way_dark_only() -> void:
+	var map: MapCatalogue = made_up({}, {})
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	var dark: Node3D = porch(map)
+	var lit: Node3D = lit_holder()
+	shows(dark, false, "the house of the way not found")
+	shows(lit, true, "its neighbour, which has no such way")
+
 func run() -> void:
+	one_way_dark_only()
 	for make: Callable in [porch, roof, legend]:
 		var map: MapCatalogue = made_up({}, {})
 		var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)

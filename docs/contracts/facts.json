@@ -20336,16 +20336,6 @@
       "src/**/*.gdshaderinc"
      ],
      "allow": [],
-     "known": [
-      "src/runtime/world/shaders/cave_shell_top.gdshader",
-      "src/runtime/world/shaders/inlay_lines.gdshader",
-      "src/runtime/world/shaders/lamp_glow.gdshader",
-      "src/runtime/world/shaders/rock_held.gdshaderinc",
-      "src/runtime/world/shaders/shell_cells.gdshaderinc",
-      "src/runtime/world/shaders/stand_in.gdshaderinc",
-      "src/runtime/world/shaders/window_glow.gdshader"
-     ],
-     "removed_by": "FIX.2243 stage B",
      "sample": [
       "instance uniform float cut_y = 1.0e6;"
      ]
@@ -20374,12 +20364,17 @@
     "src/runtime/world/wall_fade.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/render/material_library.gd",
-    "tools/lib/house_lab_looks.gd"
+    "tools/lib/house_lab_looks.gd",
+    "src/runtime/bodies/silhouettes.gd",
+    "src/runtime/rooms/prop_lights.gd",
+    "src/runtime/rooms/rock_held.gd",
+    "src/runtime/rooms/secret_dark.gd",
+    "src/runtime/rooms/way_looks/inlay_look.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "set_instance_shader_parameter\\(&?\"(house_|cut_|shell_middle)",
+     "pattern": "set_instance_shader_parameter\\(",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd"

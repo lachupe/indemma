@@ -48,7 +48,7 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 		if not _built.has(id) and not _asked.has(id):
 			_asked[id] = true
 			_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), CaveShellMeshes.batches_of.bind(draw.file, rows[key]["block"]),
-				take_up.bind(id, draw.file.look_of(frame), rows[key], ends_of(rows, key)))
+				take_up.bind(id, draw.file.look_of(frame), ends_of(rows, key)))
 		standing.append_array(standing_for(rows, key, built))
 	for key: String in standing.slice(0, MOST):
 		var id: String = "%s|%s" % [frame, key]
@@ -110,11 +110,11 @@ static func ends_of(rows: Dictionary, key: String) -> Array:
 			out.append(["%s:%s" % [row["other"], row.get("back", "")], row["end"]])
 	return out
 
-func take_up(batches: Variant, id: String, colour: String, row: Dictionary, ends: Array) -> void:
+func take_up(batches: Variant, id: String, colour: String, ends: Array) -> void:
 	if not _asked.erase(id) or not batches is Array or _draw == null:
 		return
 	var meshes: Array = CaveShellMeshes.meshes_of(batches)
-	_draw.dress(meshes, colour)
+	_draw.dress(meshes, colour + CaveShellDraw.UNCUT)
 	var node := Node3D.new()
 	node.name = "Secret_%d" % _built.size()
 	for layer: Array in [["map", meshes[0][0]], ["inside", meshes[1][0]]]:
@@ -125,8 +125,6 @@ func take_up(batches: Variant, id: String, colour: String, row: Dictionary, ends
 			part.layers |= RenderLayers.PAINTED_ROCK_LAYER
 			DrawReach.none(part)
 			part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-			part.set_instance_shader_parameter(&"uncut", 1.0)
-			part.set_instance_shader_parameter(&"shell_storey", float(row["storey"]))
 			node.add_child(part)
 	for held: Array in ends:
 		var end: MeshInstance3D = end_of(held[1])

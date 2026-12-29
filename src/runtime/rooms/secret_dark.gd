@@ -42,7 +42,7 @@ func follow() -> void:
 			PropLights.put_porch_out(drawn, _dark)
 		elif drawn is MultiMeshInstance3D and drawn.material_override is ShaderMaterial \
 				and (drawn.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
-			drawn.set_instance_shader_parameter(PANE_PARAMETER, 1.0 if _dark else 0.0)
+			Palette.dress(drawn, {PANE_PARAMETER: 1.0 if _dark else null})
 
 func _on_secrets(_id: String, _way: String) -> void:
 	follow()
