@@ -1,0 +1,29 @@
+{
+ "schema": "house-kit-level-errors-1",
+ "parts": {
+  "hobbit/great-house-walls": [
+   0.044,
+   0.208
+  ],
+  "hobbit/great-house-roof": [
+   0.04,
+   0.237
+  ],
+  "hobbit/stone-hall-walls": [
+   0.041,
+   0.244
+  ],
+  "hobbit/stone-hall-roof": [
+   0.035,
+   0.25
+  ],
+  "hobbit/stone-cottage-walls": [
+   0.044,
+   0.256
+  ],
+  "hobbit/stone-cottage-roof": [
+   0.049,
+   0.25
+  ]
+ }
+}
