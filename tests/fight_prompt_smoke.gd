@@ -125,6 +125,29 @@ func gandalf_tanks() -> void:
 	check(bar.own_health.visible and bar.own_health.figures.is_empty() and bar.own_health.word == "Hurt" and bar.own_health.estimated,
 		"with only MUME's word, the word and an estimated bar: %s" % bar.own_health.word)
 	say("Char.Vitals", {"hp": 66, "maxhp": 66, "hp-string": null})
+	unseen_hits()
+
+func hear_blow(event: Dictionary) -> void:
+	vitals.receive(Protocol.MMAPPER_COMBAT_EVENT, event)
+	bar.refresh()
+
+func unseen_hits() -> void:
+	var time: Array[float] = [vitals.now() + 1.0]
+	vitals.clock = func() -> float: return time[0]
+	var hit: Dictionary = {"kind": "blow", "actor": "An orc", "target": "you", "outcome": "hit", "part": "body"}
+	say("Char.Vitals", {"hp": 65, "hp-string": "fine"})
+	hear_blow(hit)
+	check(bar.own_health.figures == "65/66", "the hit a count came with leaves it known: %s" % bar.own_health.figures)
+	time[0] += 1.0
+	hear_blow({"kind": "blow", "actor": "An orc", "target": "you", "outcome": "dodge"})
+	hear_blow({"kind": "blow", "actor": "An orc", "target": "Gandalf", "outcome": "hit"})
+	check(bar.own_health.figures == "65/66", "a dodge, or a hit on another, leaves it known: %s" % bar.own_health.figures)
+	hear_blow(hit)
+	check(bar.own_health.figures.is_empty() and bar.own_health.word == "Fine" and bar.own_health.estimated,
+		"a later hit with no new count leaves MUME's word alone: %s %s" % [bar.own_health.figures, bar.own_health.word])
+	say("Char.Vitals", {"hp": 45, "hp-string": "hurt"})
+	check(bar.own_health.figures == "45/66" and not bar.own_health.estimated, "the next count is shown again: %s" % bar.own_health.figures)
+	say("Char.Vitals", {"hp": 66, "maxhp": 66, "hp-string": null})
 
 func you_tank() -> void:
 	say("Char.Vitals", {"buffer": "you", "buffer-hits": "fine"})
