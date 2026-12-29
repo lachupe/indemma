@@ -21,6 +21,7 @@ func run() -> void:
 	check_costs()
 	check_small_request()
 	check_memory()
+	check_whole()
 	var source := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
 	stream = Stream.new()
 	for tier: String in ["minimum", "low", "medium", "high"]:
@@ -77,6 +78,31 @@ func run() -> void:
 	await check_budget()
 	eye.free()
 	end_test()
+
+class Card extends RefCounted:
+	var reading: PackedInt64Array
+
+	func sample() -> PackedInt64Array:
+		return reading
+
+func whole_with(capacity_gib: int, used_gib: int, tier: String = "high", shared: bool = false) -> bool:
+	var asked := Stream.new()
+	var card := Card.new()
+	card.reading = PackedInt64Array([capacity_gib << 30, capacity_gib << 30, used_gib << 30])
+	asked.quality = tier
+	asked.memory.shared = shared
+	asked.memory.heap = card
+	return asked.whole_on_card()
+
+func check_whole() -> void:
+	check(whole_with(16, 1), "a card with room for every picture keeps no copies in memory")
+	check(not whole_with(8, 1) and not whole_with(4, 0), "a smaller card streams")
+	check(not whole_with(16, 12), "a card another program fills streams")
+	check(not whole_with(16, 1, "medium"), "a lower texture setting still limits what is loaded")
+	check(not whole_with(16, 1, "high", true), "a card that shares the machine's memory streams")
+	var unread := Stream.new()
+	unread.quality = "high"
+	check(not unread.whole_on_card(), "a card that tells nothing streams")
 
 func ctex_header(path: String, kind: int, image: Image) -> FileAccess:
 	var file := FileAccess.open(path, FileAccess.WRITE)

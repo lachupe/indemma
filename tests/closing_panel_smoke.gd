@@ -36,7 +36,9 @@ func run() -> void:
 	check(not panel.visible, "the closing line is hidden in play")
 	var shares: Array[float] = []
 	for step: String in ClosingPanel.STEPS:
-		await panel.drawn(step)
+		var displayed: bool = await panel.drawn(step)
+		if DisplayServer.get_name() == "headless":
+			check(not displayed, "headless cannot confirm a closing frame")
 		shares.append(panel.bar.share())
 		check(panel.visible and panel.line.text == step, "the line names the step: %s" % step)
 	check(panel.card.get_rect().get_center().distance_to(panel.size * 0.5) <= 1.0, "with no region of its own the card stands mid-screen")

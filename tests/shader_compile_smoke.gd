@@ -34,22 +34,14 @@ extends "res://tests/test_support.gd"
 const FRAMES_EACH: int = 4
 const BAKE_SHADERS: String = "res://bake"
 const COMPATIBILITY: String = "gl_compatibility"
-const NO_INSTANCE_UNIFORM_SHADERS: PackedStringArray = [
-	"res://src/runtime/world/shaders/palette.gdshaderinc",
-	"res://src/runtime/world/shaders/palette_opaque.gdshaderinc",
-	"res://src/runtime/world/shaders/palette.gdshader",
-	"res://src/runtime/world/shaders/palette_both.gdshader",
-	"res://src/runtime/world/shaders/palette_cutout.gdshader",
-	"res://src/runtime/world/shaders/palette_bush_cards.gdshader",
-	"res://src/runtime/world/shaders/palette_bush_albedo.gdshaderinc",
-	"res://src/runtime/world/shaders/palette_canopy.gdshader",
-	"res://src/runtime/world/shaders/palette_canopy_body.gdshaderinc",
-	"res://src/runtime/world/shaders/palette_leaf_cards.gdshader",
-	"res://src/runtime/world/shaders/palette_cut.gdshader",
-	"res://src/runtime/world/shaders/palette_scan.gdshaderinc",
-	"res://src/runtime/world/shaders/palette_scan.gdshader",
-	"res://src/runtime/world/shaders/palette_scan_cut.gdshader",
-	"res://src/runtime/world/shaders/way_piece.gdshader",
+const INSTANCE_UNIFORM_STAGE_B: PackedStringArray = [
+	"res://src/runtime/world/shaders/cave_shell_top.gdshader",
+	"res://src/runtime/world/shaders/inlay_lines.gdshader",
+	"res://src/runtime/world/shaders/lamp_glow.gdshader",
+	"res://src/runtime/world/shaders/rock_held.gdshaderinc",
+	"res://src/runtime/world/shaders/shell_cells.gdshaderinc",
+	"res://src/runtime/world/shaders/stand_in.gdshaderinc",
+	"res://src/runtime/world/shaders/window_glow.gdshader",
 ]
 
 ## Every error the shader compilers log while the test runs (a SHADER ERROR, or an error naming a shader, as a GL
@@ -124,7 +116,7 @@ func run() -> void:
 		if shader != null:
 			shaders.append({"name": path, "shader": shader})
 	shaders.append_array(check_includes(shaders, includes, painted))
-	check_no_palette_instance_uniforms()
+	check_no_instance_uniforms()
 
 	# The shading language itself, which even the headless renderer runs when a shader is first handed to it.
 	for entry in shaders:
@@ -219,13 +211,22 @@ func check_includes(shaders: Array[Dictionary], includes: PackedStringArray, pai
 		wrapped.append({"name": path + " (alone)", "shader": shader})
 	return wrapped
 
-func check_no_palette_instance_uniforms() -> void:
+func check_no_instance_uniforms() -> void:
 	var rx := RegEx.new()
 	rx.compile("\\binstance\\s+uniform\\b")
-	for path: String in NO_INSTANCE_UNIFORM_SHADERS:
-		var text: String = FileAccess.get_file_as_string(path)
-		check(text != "", "%s is readable for instance uniform check" % path)
-		check(rx.search(text) == null, "%s must not declare instance uniform (overflows 4096 instance buffer)" % path)
+	var folders: Array[String] = ["res://src"]
+	var holders: PackedStringArray = []
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for below: String in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(below))
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() in ["gdshader", "gdshaderinc"] and rx.search(FileAccess.get_file_as_string(folder.path_join(file))) != null:
+				holders.append(folder.path_join(file))
+	for path: String in holders:
+		check(path in INSTANCE_UNIFORM_STAGE_B, "%s must not declare instance uniform (the engine's instance table overflows)" % path)
+	for path: String in INSTANCE_UNIFORM_STAGE_B:
+		check(path in holders, "%s holds no instance uniform any more: take it off the list" % path)
 
 ## A camera looking at the origin, a light with shadows (so the shadow pass is built too) and an environment
 ## whose sky each sky shader takes in turn.
