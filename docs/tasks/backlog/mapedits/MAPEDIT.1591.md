@@ -10,11 +10,12 @@ verification: {"visual": "Use the free space north of the Grocery without blocki
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "in-progress"
 branch: "mapedit/tharbad-inn-29"
 worktree: "mume3d-tharbad-inn-29"
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T08:43:11Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "innreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "44c1d04bd576", "verdict": "land", "check": ["test_roof_walk.py", "test_tharbad_small_baked.py"], "remaining": "After bake regenerate the miniature and inspect the Grocery, inn, stair, alley, cellar and north approach.", "source": "storage/topics/tharbad-29/inn-review1.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1591 — Tharbad — Grocery north wall and inn staircase to the cellars
@@ -63,3 +64,15 @@ Full-depth Grocery and integrated lane in b8c610ba1c. Roof/door checks passed. T
 ## Note 2026-12-29
 
 User decision 2026-12-29 “Yes, move the staircase into the city. Sewers start N D. Keep going through the plan.” Supersedes MAPEDIT.426 for 116474. Place it directly north of 11532, with the transition down to 116475. Keep other sewer rooms in their frame.
+
+## Independent review 2026-12-29 · 44c1d04bd576 · innreview-codex
+
+- reviewer: innreview-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 44c1d04bd576
+- verdict: land
+- check: test_roof_walk.py, test_tharbad_small_baked.py
+- remaining: After bake regenerate the miniature and inspect the Grocery, inn, stair, alley, cellar and north approach.
+- source: storage/topics/tharbad-29/inn-review1.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
