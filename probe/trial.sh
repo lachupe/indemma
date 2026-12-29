@@ -7,12 +7,12 @@ say() { echo "trial: $(date +%H:%M:%S) $*"; }
 say "started at $(git rev-parse HEAD)"
 python3 -m bake.far.far_levels --machine || exit 1
 say "model doors"
-python3 tools/model_doors.py > "$out/model_doors.log" 2>&1
+python3 "$probe/fill_inside.py" > "$out/model_doors.log" 2>&1
 code=$?
-say "model doors exit $code"; head -n 2 "$out/model_doors.log"
+say "model doors exit $code"; cat "$out/model_doors.log"
 (( code == 0 )) || exit "$code"
-git diff --stat -- data/model_doors.json data/model_skins.json
-cp data/model_doors.json data/model_skins.json "$out/"
+git diff --stat -- data/model_doors.json
+cp data/model_doors.json "$out/"
 if ! python3 -m bake.layout_py.found_fresh --map="$PWD/data/map"; then
   say "found refresh"
   tools/found_refresh.sh --map="$PWD/data/map" > "$out/found_refresh.log" 2>&1
@@ -78,5 +78,5 @@ if [[ -f "$out/plots.names" ]]; then
   while read -r name; do grep -rlF "$name" "$out/world" | head -n 5; done < "$out/plots.names"
   while read -r name; do rm -f "data/house_kit/plots/$name.json"; done < "$out/plots.names"
 fi
-git checkout -q -- data/overlays/found.json data/overlays/readings_sides.json data/model_doors.json data/model_skins.json
+git checkout -q -- data/overlays/found.json data/overlays/readings_sides.json data/model_doors.json
 say "done"
