@@ -25,4 +25,6 @@ Keep the Elven roof silhouette, echo the Havens craft in a valley palette, add v
 
 ## Validation
 
+Capture rooms: 8036, 8037, 101335, 101336
+
 Check tests.test_elven_dress, the regenerated roof set, and the walk after the bake.
