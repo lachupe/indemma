@@ -129,14 +129,17 @@ class TowerRule(unittest.TestCase):
         self.assertNotIn("tower_roof", parts(made))
 
     def test_a_top_the_words_open_to_the_sky_gets_no_room_ceiling(self):
-        def open_over(text):
-            at = laid(room(2, "Atop the Tower", 1, roofed=True, text=text))
+        def open_over(text, roof=""):
+            at = laid(room(2, "Atop the Tower", 1, roofed=True, text=text, roof=roof))
             return towers.unceiled(towers.plans(at)[0], at)
 
         self.assertEqual(open_over("You are standing on the roof."), ["2"])
         self.assertEqual(open_over("The battlements around you are crumbling."), ["2"])
         self.assertEqual(open_over("The ceiling is low below the battlements."), [])
         self.assertEqual(open_over("A lantern hangs here."), [])
+        for roof in ("half", "holed"):
+            self.assertEqual(open_over("Parts of the roof have fallen in.", roof), [], roof)
+        self.assertEqual(open_over("Parts of the roof have fallen in.", "whole"), ["2"])
 
     def test_a_tower_on_poles_gets_posts_and_no_walls(self):
         made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, text="It rests on four wooden poles.")))[0]["2"]
@@ -166,6 +169,9 @@ class TowerRule(unittest.TestCase):
 class TowerTable(unittest.TestCase):
     def setUp(self):
         self.table = json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["crowns"]
+
+    def test_a_half_fallen_roof_keeps_its_ceiling(self):
+        self.assertNotIn("116457", json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["unceiled"])
 
     def test_every_storey_is_boxes_inside_the_small_structure_cap(self):
         for anchor, entry in self.table.items():

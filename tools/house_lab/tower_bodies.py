@@ -100,6 +100,7 @@ class Room:
     tint: tuple[float, ...] = (1.0, 1.0, 1.0)
     bed: float = 0.0
     elsewhere: bool = False
+    roof: str = ""
 
 
 def named(room: Room) -> bool:
@@ -298,7 +299,7 @@ def open_top(room: Room) -> bool:
 
 def open_sky(top: Room) -> bool:
     words = f"{top.name} {top.text}"
-    return top.roofed and (ruined(top) or open_top(top)) and bool(SKY_WORDS.search(words)) and not ENCLOSED_WORDS.search(words)
+    return top.roofed and top.roof not in ("half", "holed") and (ruined(top) or open_top(top)) and bool(SKY_WORDS.search(words)) and not ENCLOSED_WORDS.search(words)
 
 
 def unceiled(table: dict, at: dict) -> list[str]:
@@ -597,7 +598,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
         styles = [json.dumps(row.get("edge_styles", [])), json.dumps(look.get("hand", []))]
         shared[(frame, *cell)].append(Room(
             id=rid, name=catalogue.name(key), text=" ".join(str(row.get("text", "")).split()), area=catalogue.field(key, "area", ""),
-            cell=cell, roofed=row.get("sky") == "roofed", walls=str(materials.get("walls", "")),
+            cell=cell, roofed=row.get("sky") == "roofed", roof=str(row.get("roof_state", "")), walls=str(materials.get("walls", "")),
             kit=kit, tone=str(materials.get("tone", "")), state=str(materials.get("state", "")), tint=tuple(row.get("wall_tint", (1.0, 1.0, 1.0))[:3]), bed=bed(frame, x, y),
             ways=ways, parapet=any("parapet" in s or "battlement" in s for s in styles),
             tree=bool(row.get("tree_platform")), cave=bool(row.get("cave")) or bool(row.get("under_rock")),

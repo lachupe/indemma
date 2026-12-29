@@ -5,6 +5,7 @@ extends RefCounted
 const PLANS := &"building_plans"
 const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
+const ROOF_GONE: String = "gone"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -492,8 +493,8 @@ func register_hillside_home(room: String, plan: Dictionary) -> void:
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
 
-static func unceiled_tower(id: String) -> bool:
-	return TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "unceiled").has(id)
+static func roofless(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.roof_state(catalogue, id) == ROOF_GONE or TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "unceiled").has(id)
 
 static func tower_bodies() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "crowns")
