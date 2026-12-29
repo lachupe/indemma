@@ -13,6 +13,7 @@ func run() -> void:
 			down_checks(kind, variant)
 	for kind: String in UP_KINDS:
 		up_checks(kind)
+	vine_checks()
 	shell_checks()
 	round_stairwell_checks()
 	grand_stair_checks()
@@ -36,6 +37,27 @@ func points_of(mesh: ArrayMesh) -> PackedVector3Array:
 	for surface: int in range(mesh.get_surface_count()):
 		out.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 	return out
+
+func vine_checks() -> void:
+	for direction: String in ["up", "down"]:
+		var anchor: Dictionary = anchor_of("climb", 0, WayMouth.FINISHED)
+		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		RoomWaysBuilder.shape(m, "climb", direction, WayShape.size_of(anchor), "vine", "worked", false, anchor)
+		var reach: float = WayShape.reach_of(anchor, direction)
+		var mesh: ArrayMesh = m.timber_mesh()
+		check(mesh != null, "climbing vine %s has a stem" % direction)
+		if mesh == null:
+			continue
+		var green: bool = false
+		var colours: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		for colour: Color in colours:
+			if colour.g > colour.r * 1.6 and colour.g > colour.b:
+				green = true
+				break
+		check(green, "climbing vine %s has green leaves" % direction)
+		var bounds: AABB = mesh.get_aabb()
+		check(bounds.position.y <= (0.01 if direction == "up" else -reach + 0.01), "vine reaches its foot")
+		check(bounds.end.y >= (reach - 0.01 if direction == "up" else 0.65), "vine reaches the top and rises above the rim")
 
 func down_checks(kind: String, variant: int) -> void:
 	var anchor: Dictionary = anchor_of(kind, variant)

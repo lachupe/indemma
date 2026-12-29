@@ -103,7 +103,7 @@ func bake_sides(id: String) -> Array[Dictionary]:
 	return sides
 
 static func runs_of(catalogue: MapCatalogue, facts: Dictionary) -> Array:
-	var shut: bool = facts.has("shut_runs") and catalogue != null and catalogue.side_concealed(TypedRead.dict(facts, "way"))
+	var shut: bool = facts.has("shut_runs") and HouseDoor.kept_from(catalogue, TypedRead.dict(facts, "way"), TypedRead.text(facts, "room"))
 	return TypedRead.arr(facts, "shut_runs" if shut else "runs")
 
 static func located_spans(spans: Array, face: Dictionary) -> Array:
@@ -148,6 +148,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 		var way := TypedRead.dict(WayRecords.sides(catalogue), key)
 		if pieces != null and not wall.is_empty() and DiscoveryPolicy.row_conceals(way) and HouseDoor.in_whole_wall(catalogue, way, id):
 			found.back()["way"] = way
+			found.back()["room"] = id
 			found.back()["shut_runs"] = pieces.own_wall_runs(layout, id, key, floor, true)
 		var course := TypedRead.dict(courses, key)
 		if not course.is_empty():

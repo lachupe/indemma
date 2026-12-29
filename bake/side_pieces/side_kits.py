@@ -46,6 +46,7 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
 from __future__ import annotations
 
 import copy
+import itertools
 import math
 import os
 import random
@@ -546,6 +547,8 @@ def way_through(world, e, opening):
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
     walk = walk_line.crossing(world, e)
+    if e.get("door") and (e.get("flight_a") or e.get("flight_b")):
+        rec = dict(rec, flight=True)
     return dict(rec, walk=walk) if walk else rec
 
 
@@ -603,12 +606,14 @@ def seat(pieces, ground):
     into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
     slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
-    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
+    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). A post over a room of a lower storey (`ground.under`) is held
+    out of it (over_lower_room()), drawn down or raised, and a course wholly inside it is taken out. Then each return is sized (closed_steps()).
+    `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
     stands = {}
     for key in sorted(pieces):
         own = ground.of(key)
-        stands.setdefault(id(own), (own, []))[1].extend(p for p in pieces[key] if p.role.startswith("kit_"))
+        stands.setdefault(id(own), (own, []))[1].extend(p for p in pieces[key] if p.role.startswith("kit_") and getattr(p, "joins", None) is None)
     lows = []
     for own, ps in stands.values():
         if not ps:
@@ -616,18 +621,30 @@ def seat(pieces, ground):
         x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
         t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
         under = np.asarray(own.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
-        lows.extend(zip(ps, under))
+        lows.extend((p, low, own) for p, low in zip(ps, under))
     if not lows:
         return 0
-    drawn = 0
-    for p, low in lows:
-        if p.z > low and not getattr(p, "held_up", False):
-            p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
+    drawn, inside = 0, set()
+    for p, low, own in lows:
+        foot = float(low) if p.z > low and not getattr(p, "held_up", False) else p.z
+        if p.role == "kit_post":
+            foot = piece_footing.over_lower_room(p, foot, float(low), ground, own.at)
+        if foot == p.z:
+            continue
+        raised = foot > p.z
+        p.h, p.z = p.h + p.z - foot, round(foot, 3)
+        if not raised:
             drawn += 1
+        elif p.h <= TIER_SINK:
+            inside.add(id(p))
+        elif p.lift <= 0.0:
+            p.held_up, p.lift = STACKED, 0.01
     for key in sorted(pieces):
-        gone = under_lifted(pieces[key])
+        gone = under_lifted([p for p in pieces[key] if getattr(p, "joins", None) is None]) | {id(p) for p in pieces[key] if id(p) in inside}
         if gone:
             pieces[key] = [p for p in pieces[key] if id(p) not in gone]
+        if any(getattr(p, "joins", None) is not None for p in pieces[key]):
+            pieces[key] = closed_steps(pieces[key])
     return drawn
 
 
@@ -1016,7 +1033,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     face_yaw = math.atan2(g.nx, -g.ny)
     ahead = along_of(g, face_yaw)
     runs = (ahead, -ahead)
-    out, above, tiered, courses, closing = [], [], False, [], []
+    out, above, tiered, courses, closing, spans = [], [], False, [], [], []
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
@@ -1083,17 +1100,73 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             del out[slot_from:]
         else:
             courses.append(out[slot_from:])
+            solid = file_of(WALL, faces[own[1]], g.key, own[1], i, True)
+            spans.append((u - along / 2.0, u + along / 2.0, out[slot_from:], solid))
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         door = way_piece(P, g, rec, ground, looks, face_yaw, way, out)
         out.append(door)
         out += closed_round(g, door, out, closing, above)
     if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, out, True))
+    out += returns(P, g, spans)
     step_apart(g, courses)
     for p in above:
         p.held_up, p.lift = STACKED, 0.01
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, {k: faces[k]["kit"] for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")})
+    return out
+
+
+def unmet(a, right, b, left):
+    spans = [(max(a.z, b.z), min(a.z + a.h, b.z + b.h))]
+    for p, others in ((a, right), (b, left)):
+        for q in others:
+            if q.role == KIT and abs(q.v - p.v) < abs(a.v - b.v) / 2.0:
+                spans = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
+                spans = [(foot, top) for foot, top in spans if top > foot]
+    return [(foot, top) for foot, top in spans if top - foot > TIER_SINK + 0.01]
+
+
+def returns(P, g, spans):
+    out = []
+    for (_, end, left, near), (start, _, right, far) in itertools.pairwise(spans):
+        if abs(end - start) > TILE_LEAST:
+            continue
+        for a, b in itertools.product([p for p in left if p.role == KIT], [p for p in right if p.role == KIT]):
+            if abs(a.v - b.v) <= LIFT_IN / 2.0:
+                continue
+            fore = a if abs(a.v) > abs(b.v) else b
+            aft = b if fore is a else a
+            file = near if fore is a else far
+            yaw = math.atan2(-g.dx, g.dy) if aft is b else math.atan2(g.dx, -g.dy)
+            wide, shift = laid_width(file, abs(a.v - b.v) + FACE_DEPTH)
+            v = (a.v + b.v) / 2.0 + shift * (math.cos(yaw) * g.nx + math.sin(yaw) * g.ny)
+            foot = max(a.z, b.z)
+            back = piece(P, g, mesh_name(file), KIT, end, v, wide, max(min(a.z + a.h, b.z + b.h) - foot, 0.0), yaw, fore.tint >> 8, fore.tint & 255,
+                         foot, False, module_depth(file))
+            back.joins = (a, left, b, right)
+            out.append(back)
+    return out
+
+
+def closed_steps(ps):
+    """One key's pieces `ps` with each return (returns(): `joins`) sized from the modules as they now stand: a copy for every height the two
+    segments share and neither covers on the other's line, none where they share none."""
+    kept = {id(p) for p in ps}
+    out = []
+    for p in ps:
+        joins = getattr(p, "joins", None)
+        if joins is None:
+            out.append(p)
+            continue
+        a, left, b, right = joins
+        if id(a) not in kept or id(b) not in kept:
+            continue
+        for foot, top in unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept]):
+            q = copy.copy(p)
+            q.z, q.h, q.lift, q.joins = round(float(foot), 3), float(top - foot), max(a.lift, b.lift), None
+            if not any((o.u, o.v, o.z, o.h) == (q.u, q.v, q.z, q.h) for o in out):
+                out.append(q)
     return out
 
 
@@ -1351,12 +1424,13 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0, rec.get("faces"), walls=False)
-    raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
+    flight = bool(rec.get("flight")) and not blind
+    raised = way["piece"] == "gate" and rec.get("door") and not flight and lows[k] > lows[2] + TIER_SINK
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
     across, lifted, stands = 0.0, raised, False
     course, level = course_beside(g, laid), bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
-    if course and (foot < course[0] - sstand.FLOOR_AGREE or (raised and course[0] > course[1])):
+    if course and not flight and (foot < course[0] - sstand.FLOOR_AGREE or (raised and course[0] > course[1])):
         across = 0.0 if level else course[2]
         foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True
     walk = None if blind else rec.get("walk")
@@ -1437,7 +1511,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         row = TABLE.get(rec.get("post") or "") or {}
         if rec.get("blocker") != KIT or rec.get("low") or rec.get("row") or not ps or "corner" not in (row.get("files") or {}) or row.get("base") != rec["family"]:
             continue
-        from bake.side_pieces import city_ring
+        from bake.side_pieces import city_ring, piece_footing
         if all(city_ring.is_ring_piece(p) for p in ps):
             continue
         g = geos[key]
@@ -1464,6 +1538,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         for foot, tall, lifted in parts:
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
             p.x, p.y, p.held_up = x, y, lifted and len(parts) > 1
+            p.floor = round(float(piece_footing.own_floor(lows, built)), 3)
             if not lifted and foot > parts[0][0]:
                 p.held_up, p.lift = STACKED, 0.01
             posts.append(p)

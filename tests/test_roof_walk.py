@@ -22,7 +22,11 @@ EXITS = {
     11586: {"north": 11588, "east": 11587, "west": 11585, "down": 11583},
     11585: {"east": 11586, "down": 11529}, 11587: {"west": 11586, "down": 11846}, 11588: {"south": 11586, "down": 12063}}
 FALLS = {(11581, "west"), (11584, "east"), (11586, "north"), (11585, "down"), (11587, "down"), (11588, "down")}
-OVER = {"mume:3370452": ("mume:1505020", (0.0, 0.0)), "mume:13998700": ("mume:8262753", (0.0, 4.0)), "mume:4289277": ("mume:7045573", (-4.0, 0.0))}
+OVER = {
+    "house": ("mume:3370452", "mume:1505020", (0.0, 0.0)),
+    "shop": ("mume:13998700", "mume:8262753", (0.0, 0.0)),
+    "inn": ("mume:4289277", "mume:7045573", (-4.0, 0.0)),
+}
 
 
 def read(path):
@@ -101,9 +105,9 @@ class RoofWalkTest(unittest.TestCase):
     def test_the_kit_roof_lies_under_the_walk(self):
         designs = [name for name in plot_houses.stored(plot_houses.OUT) if "-walk" in name]
         self.assertEqual(len(designs), len(OVER))
-        for home, (walk, (east, south)) in OVER.items():
-            half = "100x100" if home == "mume:3370452" else "100x50" if home == "mume:13998700" else "50x100"
-            design = plot_houses.built(next(name for name in designs if f"-{half}-{self.walked[home]['roof']}-" in name))
+        for kind, (home, walk, (east, south)) in OVER.items():
+            name, = (name for name in designs if name.startswith(kind + "-") and f"-{self.walked[home]['roof']}-" in name)
+            design = plot_houses.built(name)
             self.assertTrue(design["walked"])
             rise = self.walks[walk].get("rise", 0.0)
             for piece in design["placements"]:

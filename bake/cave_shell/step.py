@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
+from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -95,7 +95,7 @@ def storey_parts(f, place, storey):
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
     (ways.opened())."""
-    return ways.opened(mesh.open_voids(mesh.build(f), place.open_over(storey)), place, storey)
+    return ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)
 
 
 PLAN_ROOMS = 25
@@ -132,6 +132,9 @@ def frame_prep(inputs):
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
             "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
+    shafts = shaft_edge.lines(place)
+    if shafts:
+        info["shafts"] = shafts
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)

@@ -48,6 +48,10 @@ HEART_PAST = 14.0
 FOOT_LEAN = 0.7
 HEAD_LEAN = 1.9
 DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
+SHAFT_PULLED = ("floor", "bed", "ceiling", "dark", "lid")
+SHAFT_CUT, SHAFT_KEEP = 0.4, 0.6
+SHAFT_LIP = 3.0
+SHAFT_LIPS = ("floor", "walls", "walls_high", "rim", "ceiling", "bed")
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
 CAP_SHORT, CAP_WANDER, CAP_ASIDE = 0.1, 2.0, 1.0
@@ -386,11 +390,16 @@ def graded(f, px, py, fl, ce):
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
 
 
+def floor_passages(f):
+    yield from getattr(f, "passages", ())
+    yield from getattr(f, "hidden_landings", ())
+
+
 def ramped(f, px, py, fl, ce):
     """(floor, ceiling) with the storey's side passages (FIX.795 step 3, field.passage_ramp()): over each passage's hollow the ground is its
     ramp, from the lower room's floor at its foot to the upper room's at its head, and the roof keeps the height it had over it; both ease
     back over PASSAGE_FADE past the hollow. The piece the game lays on the passage's line stands on that ground."""
-    for r, foot, head, span in getattr(f, "passages", []):
+    for r, foot, head, span in floor_passages(f):
         ramp, off = fields.passage_ramp(px, py, foot, head, span)
         reach = f.way_radius(r) + fields.PASSAGE_PAST
         t = np.clip((off - reach) / PASSAGE_FADE, 0.0, 1.0)
@@ -558,7 +567,7 @@ def stands_flat(f, X, Y):
         out = np.minimum(out, np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
     for ax, ay in ways.arrow_points(f.place, f.storey):
         out = np.minimum(out, np.clip((np.hypot(X - ax, Y - ay) - ways.ARROW_HALF) / WAY_LEVEL, 0.0, 1.0))
-    for r, foot, head, span in getattr(f, "passages", []):
+    for r, foot, head, span in floor_passages(f):
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
         out = np.minimum(out, np.clip((off - f.way_radius(r)) / WAY_LEVEL, 0.0, 1.0))
     for x0, y0, x1, y1 in thresholds(f):
@@ -807,13 +816,7 @@ def water_lines(over):
 
 def by_void(f, px, py):
     """1 at an open shaft's edge (rooms.Place.open_over(): the column under a void), falling to 0 at VOID_NEAR units from it."""
-    rects = f.place.open_over(f.storey)
-    if not rects:
-        return np.zeros(px.shape)
-    near = np.full(px.shape, 1e9)
-    for x0, y0, x1, y1 in rects:
-        near = np.minimum(near, np.abs(fields.outline_rect(px, py, x0, y0, x1, y1)))
-    return np.clip(1.0 - near / VOID_NEAR, 0.0, 1.0)
+    return np.clip(1.0 - np.abs(f.shaft(px, py)) / VOID_NEAR, 0.0, 1.0)
 
 
 def open_at(f, px, py):
@@ -1909,22 +1912,47 @@ def walls(f, loops, own, seed, mouths):
     return low, high, (np.concatenate(rim_v), np.concatenate(rim_i)), end, end_high, feet, heads, lines
 
 
-def open_voids(parts, rects):
-    if not rects:
+def open_voids(parts, f):
+    """`parts` with the column of an open shaft left open: the ground and the roof drawn onto its edge (shaft_edge.ShaftEdge), every other part's triangles
+    gone where their middles stand well inside it."""
+    from bake.cave_shell import ways
+    shaft = f.shaft
+    if not shaft:
         return parts
-    seams = fields.void_seams(list(dict.fromkeys(rects)), lap=1e-3)
-    out = {}
+
+    def past(px, py):
+        return shaft(px, py) + SHAFT_CUT
+    out, pulled = {}, set()
     for name, (v, n, tri) in parts.items():
-        mid = v[tri].mean(axis=1)
-        px, py = mid[:, 0], -mid[:, 2]
-        inside = np.zeros(len(tri), bool)
-        for x0, y0, x1, y1 in rects:
-            inside |= (px > x0) & (px < x1) & (py > y0) & (py < y1)
-        for x0, y0, x1, y1 in seams:
-            inside |= (px > x0) & (px < x1) & (py > y0) & (py < y1)
-        if (~inside).any():
-            out[name] = (v, n, tri[~inside])
-    return out
+        tri = np.asarray(tri).reshape(-1, 3)
+        if name in SHAFT_PULLED and len(tri):
+            inside = past(v[:, 0], -v[:, 2]) < 0
+            kept = tri[~inside[tri].any(axis=1)]
+            edge = np.intersect1d(np.unique(tri[inside[tri].any(axis=1)]), np.unique(kept))
+            pulled |= ways.point_keys(v[edge])
+            tri = kept
+        elif len(tri):
+            mid = v[tri].mean(axis=1)
+            tri = tri[past(mid[:, 0], -mid[:, 2]) > -SHAFT_KEEP]
+        if len(tri):
+            out[name] = (v, n, tri)
+    return without_lips(ways.drawn_onto(out, pulled, past), f)
+
+
+def without_lips(parts, f):
+    """`parts` without the strips of the hollow that only the shaft opened, past the rock's top over the rooms: they hung in the air round it."""
+    rooms = f.without_shaft()
+    kept = {}
+    for name, (v, n, tri) in parts.items():
+        tri = np.asarray(tri).reshape(-1, 3)
+        if name in SHAFT_LIPS and len(tri):
+            mid = v[tri].mean(axis=1)
+            px, py = mid[:, 0], -mid[:, 2]
+            near = np.flatnonzero(f.shaft(px, py) < SHAFT_LIP)
+            tri = np.delete(tri, near[rooms(px[near], py[near]) > SHAFT_LIP], axis=0)
+        if len(tri):
+            kept[name] = (v, n, tri)
+    return kept
 
 
 def drawn_back(px, py, tri, go, qx, qy, rx, ry):
@@ -2320,7 +2348,8 @@ def declared(f, px, py):
     wide = ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
     opened = [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1])
               for _r, _d, o in getattr(f, "mouths", [])]
-    rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
+    out |= f.shaft(px, py) < DECLARED_NEAR
+    rects = [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
               if o.storey >= f.storey and not o.shell and o not in f.place.voids]
     for x0, y0, x1, y1 in rects:

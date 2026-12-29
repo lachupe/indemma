@@ -206,7 +206,9 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     patch = step.resolve(rid)
     town_wall = kind == "stone" and bool(said.get("town_side", False))
     roofed_here = roofed_side(step, rid, beside)
-    built = roofed_here or town_wall
+    direction = SIDES[side] if 0 <= side < len(SIDES) else ""
+    hand_wall = kind == "stone" and not beside and direction in (patch.get("wall_kits_by_side") or {}) and layout.frame_of(rid) != WORLD
+    built = roofed_here or town_wall or hand_wall
     cause = "cave"
     rock = family = p.cave_masonry(step, rid, side, beside)
     if family and builds_its_own(step, rid):
@@ -217,7 +219,6 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     street = street_of(step, rid, beside) if built and kind == "stone" else ""
-    direction = SIDES[side] if 0 <= side < len(SIDES) else ""
     wears = room_wear.of(step, rid, patch, family, street=street, side=direction)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
@@ -718,6 +719,8 @@ def wall_gates(record, wall):
 def from_its_wall(record, way):
     faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
     wall = faces[wall_kits.standing_face(faces)]
+    if not built_face(wall) and not record.get("moria"):
+        wall = next((face for face in faces.values() if face.get("inner") and face.get("kit") and built_face(face)), wall)
     if not of_rock(way.get("file", "")) or not built_face(wall):
         return way
     for stands in wall_gates(record, wall):
@@ -868,11 +871,18 @@ def laid_apart(step, record):
     return split_way.apart(record, {rid: layout.frame_of(rid) for rid in rooms}, rows, {})
 
 
-def stand(record, narrowing, holds="", stated="", apart=False):
+def lined_in_moria(step, record):
+    if not any((record.get("kit_" + face) or {}).get("inner") for face in ("a", "b")):
+        return False
+    rooms = (str(record.get(face, "")) for face in ("a", "b"))
+    return any(step.overlay.region_of(step.catalogue, rid) == "moria" for rid in rooms if rid in step.catalogue.rooms)
+
+
+def stand(record, narrowing, holds="", stated="", apart=False, moria=False):
     if record["kind"] not in ("closed", "void"):
-        record.update({"doorway": in_stated_kit(stated)} if stated else doorways({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart}))
+        record.update({"doorway": in_stated_kit(stated)} if stated else doorways({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart, "moria": moria}))
     elif void_way(record):
-        record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
+        record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing, "moria": moria})
     blind_arch = blind(record)
     if blind_arch:
         record["blind"] = blind_arch
@@ -898,5 +908,5 @@ def annotate(step, record):
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
-        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), stated_kit(step, record), laid_apart(step, record))
+        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), stated_kit(step, record), laid_apart(step, record), lined_in_moria(step, record))
     framed(record)

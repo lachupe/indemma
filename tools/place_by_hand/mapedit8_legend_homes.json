@@ -301,7 +301,8 @@
 			"front": "map:105212 west",
 			"portals": {
 				"map:105212 west": {
-					"look": "door"
+					"look": "door",
+					"offset": [-8.0, 26.25]
 				}
 			}
 		},

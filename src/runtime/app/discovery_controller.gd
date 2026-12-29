@@ -88,13 +88,19 @@ func note_live_visit(id: String, from: String, walked: String = "") -> void:
 		queue_discovery_refresh([id])
 	zones.room_entered(ports.map.catalogue(), ports.session.knowledge(), id, discovery_enabled())
 	if ports.map.catalogue().room_table.has(from) and from != id:
-		var ways: Array[String] = []
-		for direction: String in ports.map.catalogue().room_table.exits(from):
-			if id in ports.map.catalogue().room_table.leads(from, direction): ways.append(direction)
+		var ways: Array[String] = ways_into(ports.map.catalogue(), from, id, walked)
 		if ways.size() == 1:
 			learn_discovery_secret(from, ways[0], "traversed", id)
 			note_exit_used(from, ways[0])
 	learn_discovery_exits(_discovery_info.get("exits", {}), id)
+
+static func ways_into(catalogue: MapCatalogue, from: String, id: String, walked: String) -> Array[String]:
+	var ways: Array[String] = []
+	for direction: String in catalogue.room_table.exits(from):
+		if id in catalogue.room_table.leads(from, direction): ways.append(direction)
+	if walked in ways:
+		return [walked]
+	return ways
 
 ## A way walked live, MUME confirming the step (FEAT.11): kept in the profile's knowledge, and in Discovery mode the
 ## road signs of that way stand from now on (DiscoveryPolicy.signs_shown()): the room left is built again where a sign
@@ -432,11 +438,12 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 	var targets: Array[String] = ports.map.catalogue().room_table.leads(id, direction)
 	var room_exits: Dictionary = ports.map.catalogue().room_table.exits(id)
 	var door: bool = ExitRule.map_door(TypedRead.dict(room_exits, direction))
-	if (door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to):
-		var target: String = targets[0]
+	var came_to: bool = evidence == "traversed" and targets.has(crossed_to)
+	if came_to or ((door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to)):
+		var target: String = crossed_to if came_to else targets[0]
 		var back: String = BakedRooms.opposite(direction)
 		var reverse: Array[String] = ports.map.catalogue().room_table.leads(target, back)
-		if reverse.size() == 1 and reverse[0] == id and ports.session.knowledge().record_secret(ports.map.catalogue(), target, back, "same-door"):
+		if reverse.has(id) and (came_to or reverse.size() == 1) and ports.session.knowledge().record_secret(ports.map.catalogue(), target, back, "same-door"):
 			DiscoveryPolicy.of(ports.map.catalogue()).learn(target, back)
 			changed.append(target)
 			learned = true

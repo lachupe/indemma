@@ -130,6 +130,26 @@ func run() -> void:
 		check(lighting.current[key] == walled[key], "an unfound hidden way looks as a room with no way there: " + key)
 	policy.configure(catalogue, {}, false)
 	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and once known it leads outdoors")
+	var rows := WayRecords.sides(catalogue)
+	var as_read := rows.duplicate()
+	for pair: Array in WayRecords.sides_of(catalogue, "19"):
+		var row := (rows[str(pair[0])] as Dictionary).duplicate(true)
+		for face: Dictionary in row["faces"].values():
+			face["secret"] = true
+			face["covered"] = face["room"] == "19"
+		rows[str(pair[0])] = row
+	policy.configure(catalogue, {}, true)
+	policy.visit("20")
+	check(not WayRecords.side_concealed(catalogue, "19", "east") and not OutdoorWays.leads_outdoors(catalogue, "19", "east"),
+		"a way seen only from the other side does not lead outdoors from the room it is covered in")
+	lighting.enter(catalogue, overlay, "19", true)
+	check(not lighting.way_out and not lighting.outside_seen and lighting.open_sides().is_empty(), "no sky, plain or rain stands behind that cover")
+	for key: String in ["background", "zenith", "horizon", "fog_color", "ambient", "fog", "exposure"]:
+		check(lighting.current[key] == walled[key], "and it looks as a room with no way there: " + key)
+	policy.learn("19", "east")
+	check(OutdoorWays.leads_outdoors(catalogue, "19", "east"), "and found, it leads outdoors")
+	rows.merge(as_read, true)
+	policy.configure(catalogue, {}, false)
 
 	lighting.enter(catalogue, overlay, "22", true)
 	check(OutdoorWays.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),

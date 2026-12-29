@@ -33,6 +33,7 @@
 		"wood": "\\b(?:wooden|wood|timber|timbered|planks?|oak|oaken|pine|beams?)\\b",
 		"stone": "\\b(?:stone|stones|marble|granite|hewn|carved|masonry|brick|flagstones?)\\b",
 		"rock": "\\b(?:rock|rocky)\\b",
+		"vine": "\\b(?:climb(?:ed)? (?:up |down )?(?:the |a |these )?(?:\\w+ ){0,2}vines?|vines?\\b[^.;]{0,100}\\bclimb (?:it|them))\\b",
 		"iron": "\\b(?:iron|metal|steel)\\b"
 	}
 }
