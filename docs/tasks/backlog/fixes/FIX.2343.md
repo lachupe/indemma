@@ -11,11 +11,12 @@ verification: {"scenario": "A found secret opening is open at once"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/cave-climbs-secrets-1229"
 worktree: "mume3d-bf-2342"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2342", "branch": "fix/cave-climbs-secrets-1229", "started": "2026-12-29T16:40:03Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "0e0866752eea", "verdict": "land", "check": ["cave_secret_patches_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-167.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2343 — A found secret opening in a cave can stay covered by rock until you walk on
@@ -52,3 +53,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 0e0866752eea · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 0e0866752eea
+- verdict: land
+- check: cave_secret_patches_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-167.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
