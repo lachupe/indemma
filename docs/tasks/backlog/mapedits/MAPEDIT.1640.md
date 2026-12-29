@@ -144,3 +144,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Hardening, from the picture: the left reveal of the door opening shows fine even stripes of two surfaces, which looks like two faces lying in one plane. Not proven yet.
+
+## Note 2026-12-29
+
+Cause, seen in the picture four times enlarged (storage/topics/hardening-1229/1640-door-zoom.png): regular horizontal bands of light plaster and dark timber alternate over the outer part of the west cheek of the opening, the pattern of two faces in one plane. They are the wall fill round the doorway and the jamb of the planned timber frame. docs/current/house-parts.md says the fill is set back one lap (HouseKitCrown.LAP_STEP) behind the frame on the outer face; the cheeks of the opening seem not to be. Not checked in the code or by a run. Thin light slits also show between leaf and frame, above and at the hinge side.
