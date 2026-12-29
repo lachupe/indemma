@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "093a14c24c590f9bfd41216b2f4fe992"
 requested_at: "2026-12-29T00:45:20Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "At 93651 no miniature ground intersects the sentry hou
 topic_plan: "self"
 fast_check: "tests/test_tharbad_small.py"
 deep_check: "Regenerate Tharbad miniature on fresh world, check test_tharbad_small_baked.py and compare both reported cameras"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-tharbad-floor-29"
+worktree: "mume3d-rv-tharbad-floor-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-tharbad-floor-29", "branch": "fix/rv-tharbad-floor-29", "started": "2026-12-29T18:51:55Z"}
 ---
 
 # MAPEDIT.1702 — this room is still kinda off
