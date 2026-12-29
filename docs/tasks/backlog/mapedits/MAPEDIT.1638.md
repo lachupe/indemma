@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dfa533f80b1877afdda694435c98a851"
 requested_at: "2026-12-29T14:06:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported view shows the acceptance line met"}
+topic_plan: "self"
+fast_check: "the module of the changed bake step or data file"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1638 — Am i stil loading or is the house broken?
@@ -128,7 +131,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In room 117076 every wall face the camera can see has its plaster; no face is missing
 
 ## Processing and acceptance
 
