@@ -248,9 +248,14 @@ func build_lead() -> Control:
 	title_line.visible = false
 	name_line.add_child(title_line)
 	identity.add_child(name_line)
-	for line: Label in [lead_line, bio_line]:
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		identity.add_child(line)
+	var rank_line := HBoxContainer.new()
+	rank_line.name = "RankLine"
+	rank_line.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	rank_line.add_child(lead_line)
+	rank_line.add_child(age_gauge)
+	identity.add_child(rank_line)
+	bio_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	identity.add_child(bio_line)
 	bio_line.visible = false
 	var renown_row := HBoxContainer.new()
 	renown_row.name = "RenownFront"
@@ -265,7 +270,6 @@ func build_lead() -> Control:
 	renown_label.custom_minimum_size.x = 120.0
 	renown_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	renown_row.add_child(renown_label)
-	renown_row.add_child(age_gauge)
 	block.add_child(identity)
 	bodies["who"] = identity
 	var top_right := HBoxContainer.new()
