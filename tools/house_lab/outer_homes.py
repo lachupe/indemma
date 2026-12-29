@@ -76,6 +76,8 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-11935", "barn", {"wear": homes.WORN_BARN, "note": "its way in says it stands in a state of disrepair; which parts show it is our choice"}),
     ("space:flimsy-hut", "hut", {"wall": "board"}),
     ("space:rundown-entryway", "cabin", {"wall": "board", "sag": True, "note": "walls not stated: boards are our choice"}),
+    ("space:house-878", "cabin", {"wall": "board", "depth": 6.4, "porch": False, "footing": False, "chimney": "",
+                                  "note": "a large inside and many windows, as its words say; plank walls, thatch on the timber roof, and no stone foot, porch or chimney, to keep the triangles low, are our choice; no hearth is in its words"}),
 )
 
 
@@ -179,6 +181,7 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
         look = replace(look, chimney=side, ends=ends)
     if "paint" in overrides:
         look = replace(look, paint=homes.said(homes.table()["said_paint"], overrides["paint"]))
+    look = replace(look, porch=overrides.get("porch", look.porch), footing=overrides.get("footing", look.footing))
     if "window_sides" in overrides:
         look = replace(look, window_sides=overrides["window_sides"], dormer=False)
     if "fallen" in overrides:

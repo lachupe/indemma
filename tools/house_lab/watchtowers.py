@@ -513,7 +513,36 @@ def rubble(mesh, rng, spec):
                 break
 
 
-KINDS = {"white_tower": white_tower, "isengard_guardtower": isengard_guardtower, "dark_tower": dark_tower}
+def ruined_watchtower(shape):
+    mesh = Mesh(shape["file"])
+    rng, half, thick = mesh.rng, shape["body"] / 2, shape["thick"]
+    door, outer = shape["door"], shape["across"] / 2
+    front, head = door["wide"] / 2 + 0.6, door["tall"] + 0.6
+    for i, (frame, _) in enumerate(faces_of((-half, half, -half, half))):
+        reach = half if i < 2 else half - thick
+        crest = shape["crest"][i]
+        size = 2 * reach / len(crest)
+        for k, high in enumerate(crest):
+            a, b = -reach + k * size, -reach + (k + 1) * size
+            spans = [(a, b, 0.0)]
+            if i == 0:
+                spans = [(p, q, 0.0) for p, q in ((a, min(b, -front)), (max(a, front), b)) if q - p > 0.01]
+                if a < front and b > -front:
+                    spans.append((max(a, -front), min(b, front), head))
+            for p, q, low in spans:
+                mesh.block(frame, (p, q), (low, high - 0.2), (-thick, -0.03), grey(rng.uniform(0.6, 0.74), 0.01), "body", CORE)
+        holes = [(-front, front, 0.0, head)] if i == 0 else []
+        courses(mesh, frame, -half, half, 0.0, max(crest), 0.62, 1.15, hard_grey, holes, proud=0.04, joint=0.018,
+                top=lambda s, crest=crest, reach=reach: crest[min(len(crest) - 1, max(0, int((s + reach) / (2 * reach) * len(crest))))], lost=0.04)
+    inner = half - thick
+    mesh.box((-inner, shape["floor"] - 0.2, -inner), (inner, shape["floor"], inner), grey(0.8), "accent", CORE)
+    doorway(mesh, door["wide"] / 2, door["tall"], outer, -half + 0.1, 0.55, 0.55, 0.0, hard_grey, "trim")
+    mesh.box((-front, 0.0, -outer - 0.2), (front, 0.09, -outer + 0.3), grey(0.7), "trim", MIDDLE)
+    rubble(mesh, rng, shape["rubble"])
+    return mesh
+
+
+KINDS = {"white_tower": white_tower, "isengard_guardtower": isengard_guardtower, "dark_tower": dark_tower, "ruined_watchtower": ruined_watchtower}
 
 
 def shapes():
@@ -526,7 +555,7 @@ def made(shape):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Models the White Tower, Isengard's guard tower and the Dark Tower from data/house_kit/forts.json (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the White Tower, Isengard's guard tower, the Dark Tower and the ruined watchtower from data/house_kit/forts.json (docs/current/house-parts.md)")
     parser.add_argument("--out", type=Path, default=forts.FOLDER)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
