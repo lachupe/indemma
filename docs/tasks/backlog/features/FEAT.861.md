@@ -1,7 +1,7 @@
 ---
 id: "FEAT.861"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit"]
 landed: "afd13fdd763e 2026-12-29"
 landed_work: "c6f6669b6688"
 review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_outlying_elven.py", "test_homes.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "afd13fdd763e 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Visual verification on the next baked world remains pending. \u00b7 planned: scenario \u00b7 Room-specific elven architecture follows the readings without changing movement or exposing hidden rooms"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.861 — Remaining outlying elven places fit the current elven house kit
@@ -63,3 +63,9 @@ Elven places census and checks in storage/topics/elven-1228/outlying.md. Rural e
 - remaining: Visual verification on the next baked world remains pending.
 - source: Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

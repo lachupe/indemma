@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1607"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 landed: "db18f0915337 2026-12-29"
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1607 — exit d also covered
@@ -144,3 +144,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Pictures of 7bb70f4b01 are right: 5615 has a round stone rim and stone courses going down (m5615, m5615o, m5615t); 5118 and the natural edge of 5619 are still right. /home/aza/mume/storage/rented/results/mapedit-1607-built-opening-1229-1229-160425-2490700
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1627"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop 
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 landed: "db23fd83bd37 2026-12-29"
 landed_work: "b20e3ad93274"
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1627 — very square opening
@@ -127,3 +127,9 @@ Pre-bake report of 29 December 2026. Compare the recorded camera and the whole r
 ## Note 2026-12-29
 
 Checked by Hardening 2026-12-29 21:25: every commit of feat/dwarf-bm-reports-1229@b20e3ad932 is contained in integration/bake-1229-1300; waits for that bake's landing and a look.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.871"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8c932278-6290-5937-8caa-55442753f239", "Cockpit tickets"]
 landed: "9b124ef845d7 2026-12-28"
 landed_work: "9b124ef845d7"
 review: {"reviewer": "speech-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "9b124ef845d7", "verdict": "land", "check": ["client_actions_smoke", "indemma-libs:TestLineEngine"], "remaining": "speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule", "source": "<storage>/readings/feat-871/review.md", "topic": {}, "recorded_by": "8c932278-6290-5937-8caa-55442753f239", "landed": "9b124ef845d7 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: speech only, no room or movement rule; a separate MMapper sends no ranges; a tell wrapped before its quote silences its rule \u00b7 planned: scenario \u00b7 Only the intended occurrence triggers a rule, including on legacy input"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.871 — Use exact XML context in line rules where identical text has different meanings
@@ -55,3 +55,9 @@ The FEAT.820 review found range production in the shared core and no rule consum
 ## Note 2026-12-28
 
 Context comes from the embedded core only (Terminal.Output xml); the MMapper GUI sends none and keeps the old behaviour. Decision: ADR 0582. Core-to-rule replay cut at every byte: <storage>/readings/feat-871/end_to_end.txt.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

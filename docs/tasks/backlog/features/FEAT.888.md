@@ -1,15 +1,15 @@
 ---
 id: "FEAT.888"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "c0ef92c338ab 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.888 --session=ID"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.888 — House parts the new kits still borrow from the old ones: posts, pillars, leaves, gates, hewn rock, earth, an elven battlement
@@ -64,3 +64,9 @@ Run hk-parts4 on 98eba3284e: 13 pictures, 100 Python tests passed. Elven battlem
 ## Dwarven pieces: measured profiles
 
 Asked by the dwarven session, 12-29: any new dwarven house piece matches the pier section, shop and civil profiles in mume3d-knowledge/proposals/dwarven-architecture-2026-12-29 (a2b0acb): the shaft cuts and corbel proportions of the carved wall half column in FEAT.844. No dwarven piece is in work here now.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,15 +1,15 @@
 ---
 id: "FEAT.887"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "25437e49036c 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.887 --session=ID"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.887 — A tower has a body: walls from the ground to its top room, crown or roof, so no tower room hangs in the air
@@ -72,3 +72,9 @@ feat/tower-bodies-1229 @ 89a646a233: landing gate PASSED, PLEASE LAND sent to th
 ## Walls of the top rooms
 
 dc672702f0: reviewed LAND (REVIEW-TOWER-WALLS.md), after two faults in 89a646a233 and 99caad2464 where rooms on 27 and more towers lost their own walls. Pictures hk-tower-walls2 and gate hk-tower-gate4 run. FIX.2247 must stay open after the landing, although 99caad2464 carries its trailer: tell the coordinator.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

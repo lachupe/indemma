@@ -1,7 +1,7 @@
 ---
 id: "FEAT.893"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "14ca18705623 2026-12-29"
 landed_work: "c8e0764eb1db"
 review: {"reviewer": "stonefirst and stonehigh", "model": "Codex", "day": "2026-12-29", "sha": "c8e0764eb1db", "verdict": "land", "check": ["test_rivendell_parts.py"], "remaining": "Check leaf and star gates from both directions.", "source": "storage/topics/rv-outdoor-28/stonehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "14ca18705623 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check leaf and star gates from both directions."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.893 — Give Rivendell arches distinct Elven relief and variation
@@ -45,3 +45,9 @@ Check tests.test_rivendell_parts and the walk after bake.
 - remaining: Check leaf and star gates from both directions.
 - source: storage/topics/rv-outdoor-28/stonehigh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

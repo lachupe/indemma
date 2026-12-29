@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1159"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-
 landed: "83d2c19d1a09 2026-12-29"
 landed_work: "0443c7f06cf0"
 review: {"reviewer": "independent Sonnet review 1580 and 1159", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "83d2c19d1a09", "verdict": "land", "check": ["test_summit_land.py"], "remaining": "pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260", "source": "<storage>/mapedits-1227/ten/review-1159.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "83d2c19d1a09 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
@@ -192,3 +192,9 @@ Seen on main da3e28cd31: more trees and shrubs, but from the top one looks up at
 ## Note 2026-12-29
 
 Missed the night bake nb10 (2026-12-28): the hand-over went to the session Bake instead of the coordinator. Goes in the 13:00 bake of 2026-12-29: after nb10 lands, merge main and send PLEASE LAND to the coordinator. Not baked or pictured yet.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

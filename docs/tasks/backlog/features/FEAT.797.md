@@ -1,7 +1,7 @@
 ---
 id: "FEAT.797"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "feature"
@@ -15,8 +15,8 @@ implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "1d3cc1f5-008d-4257-be83-
 landed: "ae905d2e84ba 2026-12-28"
 landed_work: "45d88ad5db21"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "test_export_filters.py"], "remaining": "Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d", "landed": "ae905d2e84ba 2026-12-28"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried. \u00b7 planned: scenario \u00b7 Left click examines and opens the actions with a blue marker, right click sets the red target, double click labels with a new random word, and the fight line has Label ff"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
@@ -99,3 +99,9 @@ User: "We missed double click, indeed. Let double click label with a new label. 
 ## Note 2026-12-29
 
 Live test 2026-12-29 by the session Live testing (board bcedd6746b5f; client 146bda4fbd, libs adbec8f392), on Barliman and a barman: left click sent only "examine butterbur" / "examine barman" and opened the actions; right click sent nothing and set the target; "label barliman kazoo" and "label barman widget" were answered Ok. and stood over the right figures. Not tested: the real double click (its command #label was run instead) and two figures of one name.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

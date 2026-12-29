@@ -1,7 +1,7 @@
 ---
 id: "FEAT.877"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI", "session of th
 landed: "8f42ec2fb241 2026-12-29"
 landed_work: "d591b300a563"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-29", "sha": "e09b6b9665e0", "verdict": "land", "check": ["wave4_dialogs_smoke", "last_teller_smoke", "test_static_lambda_connect.py"], "source": "storage/topics/ux-ui/review-corner-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d", "landed": "8f42ec2fb241 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged e09b6b9665e0) \u00b7 planned: scenario \u00b7 Where pressed while Who is awaited is asked once Who is answered; no control of these windows is a bare sign"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.877 — Lower right tools and their windows: questions wait their turn, plain names, no dead buttons
@@ -74,3 +74,9 @@ Pictures of the new look (probe/uxui-corner-after-1228 @ 27b3096e45, before the 
 ## Note 2026-12-29
 
 Correction: the pictures could not be sent to the user from this session; they lie in storage/topics/ux-ui/corner-1229 and the user was given the path.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

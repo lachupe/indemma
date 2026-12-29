@@ -1,7 +1,7 @@
 ---
 id: "FEAT.899"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "UX & UI track"
 implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
 landed: "db18f0915337 2026-12-29"
 review: {"reviewer": "indemma-reviewer agents (34b29989 core FEAT.899/FIX.2199, 4d75ad0e follow-ups & rebase through 7e9455dbba; identical code on 8456c26c09)", "model": "inherit", "day": "2026-12-29", "sha": "8456c26c0914", "verdict": "land", "check": ["wave4_dialogs_smoke", "wave4_text_core_smoke", "info_window_smoke", "login_dialog_smoke", "start_screen_smoke", "offline_world_smoke", "menu_smoke", "architecture_smoke"], "source": "storage/topics/ux-ui/review-899-phase2-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148", "landed": "db18f0915337 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged 8456c26c0914) \u00b7 planned: scenario \u00b7 6 right-column buttons open their windows, dialog queries filter cleanly, News unread updates on read"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.899 — Trim right column to 6 window buttons, sync News unread on read, and filter dialog queries
@@ -74,3 +74,9 @@ Blockers / unverified: live probe waiting on Arch `godot_slot.sh` queue.
 - check: wave4_dialogs_smoke, wave4_text_core_smoke, info_window_smoke, login_dialog_smoke, start_screen_smoke, offline_world_smoke, menu_smoke, architecture_smoke
 - source: storage/topics/ux-ui/review-899-phase2-1229.md
 - recorded_by: 140bbc14-855d-4f52-bd66-7b31a4632148
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

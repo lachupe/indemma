@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1587"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Inspect approaches after bake"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "d4d6b6688bb1 2026-12-29"
 review: {"reviewer": "grade-first and grade-fresh", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Inspect 6 approaches after bake. Stacked-only probe flags 104152 up, town rules and planner pass.", "source": "storage/topics/rv-outdoor-28/grade-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "d4d6b6688bb1 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect 6 approaches after bake. Stacked-only probe flags 104152 up, town rules and planner pass."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1587 — Rivendell — fit the Bruinen terrace stair and two pine climbs beside the paths
@@ -58,3 +58,9 @@ Work in space:rivendell-2 on the combined stair tip. Evidence in storage/topics/
 - remaining: Inspect 6 approaches after bake. Stacked-only probe flags 104152 up, town rules and planner pass.
 - source: storage/topics/rv-outdoor-28/grade-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

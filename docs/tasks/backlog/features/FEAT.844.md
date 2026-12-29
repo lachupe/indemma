@@ -1,7 +1,7 @@
 ---
 id: "FEAT.844"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 landed: "03c9c11dd787 2026-12-29"
 landed_work: "b128c3b0ee7d"
 review: {"reviewer": "city_review_high", "model": "Codex", "day": "2026-12-29", "sha": "a759e3af39bc", "verdict": "land", "check": ["test_way_placement.py", "tower_passages_smoke", "way_mouth_smoke", "dwarven_hall_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Release bake, placed wall census, route and stair clearance and views including crown and column bearings", "source": "Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "03c9c11dd787 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Release bake, placed wall census, route and stair clearance and views including crown and column bearings; a review of what landed (1 commit(s) with changes after the judged a759e3af39bc)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
@@ -130,3 +130,9 @@ Reviewed through 3f82c27f0d. At the 2 by 1 stair site the west half fits a 12 m 
 - remaining: Release bake, placed wall census, route and stair clearance and views including crown and column bearings
 - source: Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

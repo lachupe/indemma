@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.405"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,10 +11,8 @@ requested_at: "2026-11-07T01:12:21Z"
 covered_by: "FIX.379"
 landed: "75eaca60e239 2026-12-25"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "db4100ef-af00-4bec-9d3f-636144b5ce6f", "mapedit-405"]
-stage: "in-progress"
-branch: "mapedit/405-1227"
-worktree: "mume3d-mapedit-405-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-405-1227", "branch": "mapedit/405-1227", "started": "2026-12-27T22:25:27Z"}
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.405 — this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastio
@@ -117,3 +115,9 @@ Looked into today; it waits on FIX.379 (the dam on the Greyflood).
 ## Pictures 2026-12-28
 
 Seen on main da3e28cd31: the pool 11250 and the dam 11251 stand at one height, the river east of the dam (11252) lies a step lower, with the drop between them. As the user asked. From below, the falling water reads as a clear blue sheet over reeds, not as a dam of its own. Pictures: <storage>/rented/results/main-1227-232832-3419598/pics/dam.png, dam-side.png, dam-below.png.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1633"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 landed: "9d7ab078cd60 2026-12-29"
 landed_work: "0b2085230250"
 review: {"reviewer": "riverreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "1edb6208ae24", "verdict": "land", "check": ["test_tharbad_details.py", "test_hand_exits_meet.py"], "remaining": "Post-bake inspection. PK retreats around Snake and Shadows, concealed doors, north fronts and room_materials_smoke.", "source": "storage/topics/tharbad-29/river-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "9d7ab078cd60 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Post-bake inspection. PK retreats around Snake and Shadows, concealed doors, north fronts and room_materials_smoke.; a review of what landed (1 commit(s) with changes after the judged 1edb6208ae24)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1633 — Tharbad — Give side streets varied widths while keeping combat routes open
@@ -58,3 +58,9 @@ Undo by reverting the ticket change.
 - remaining: Post-bake inspection. PK retreats around Snake and Shadows, concealed doors, north fronts and room_materials_smoke.
 - source: storage/topics/tharbad-29/river-review2.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

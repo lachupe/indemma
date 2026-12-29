@@ -1,7 +1,7 @@
 ---
 id: "FEAT.890"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "76ee260a551b 2026-12-29"
 landed_work: "76ee260a551b"
 review: {"reviewer": "filfirst and filhigh", "model": "Codex", "day": "2026-12-29", "sha": "76ee260a551b", "verdict": "land", "check": ["test_elven_dress.py"], "remaining": "Inspect on the combined roofs from the valley and vineyard.", "source": "storage/topics/rv-outdoor-28/filhigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "76ee260a551b 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect on the combined roofs from the valley and vineyard."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FEAT.890 — Give Rivendell coherent carved gables and distinct Elven ornamental details
@@ -46,3 +46,9 @@ Check tests.test_elven_dress, the regenerated roof set, and the walk after the b
 - remaining: Inspect on the combined roofs from the valley and vineyard.
 - source: storage/topics/rv-outdoor-28/filhigh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
