@@ -10,11 +10,12 @@ verification: {"test": "chimney_smoke_smoke: pending"}
 topic_plan: "self"
 fast_check: "chimney_smoke_smoke"
 deep_check: "warm_kinds_smoke, plain_roof_smoke and pictures by day and night"
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "in-progress"
 branch: "feat/chimney-smoke-1228"
 worktree: "mume3d-chimney-smoke"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-chimney-smoke", "branch": "feat/chimney-smoke-1228", "started": "2026-12-28T20:47:17Z"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-29", "sha": "83336d3a4892", "verdict": "land", "check": ["chimney_smoke_smoke"], "source": "review agent, three passes, 2026-12-29; only the smithy's shade changed after it", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.882 — Smoke from the chimneys of houses, and over the weaponsmiths' and armourers' workshops
@@ -38,3 +39,14 @@ Fact and owner: new: house.smoke (`src/runtime/houses/chimney_smoke.gd:hearth_of
 
 - `chimney_smoke_smoke`; `warm_kinds_smoke`, `plain_roof_smoke`, `smial_roofs_smoke` for regressions.
 - Pictures by day and at night, looked at.
+
+## Independent review 2026-12-29 · 83336d3a4892 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-29
+- sha: 83336d3a4892
+- verdict: land
+- check: chimney_smoke_smoke
+- source: review agent, three passes, 2026-12-29; only the smithy's shade changed after it
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
