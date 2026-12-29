@@ -293,7 +293,7 @@ func high_span() -> void:
 	check(feet.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
 	check(profile[16] > 2.8 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "High crown with street-level ends")
 	WallFade.fade_all(span, true)
-	check(not feet.has_meta("solid_materials") and road.has_meta("solid_materials"), "Only the span over the swimmer fades")
+	check(not feet.has_meta(PieceSurfaces.DECK) and road.has_meta(PieceSurfaces.DECK), "Only the span over the swimmer fades")
 	WallFade.fade_all(span, false)
 	var surface := GpuReadback.triangles(road.mesh)
 	var landing := GpuReadback.triangles(feet.mesh)
@@ -569,7 +569,7 @@ func mud_crossing() -> void:
 	var treads := deck.get_node("Treads") as MeshInstance3D
 	WallFade.fade_all(deck, true)
 	for part: Node in deck.find_children("*", "MeshInstance3D", true, false):
-		check(part.has_meta("solid_materials"), "The boardwalk opens over a swimmer: %s" % part.name)
+		check(part.has_meta(PieceSurfaces.DECK), "The boardwalk opens over a swimmer: %s" % part.name)
 	WallFade.fade_all(deck, false)
 	var walk := (deck.get_node("BridgeModel") as MeshInstance3D).get_aabb().merge(treads.get_aabb())
 	check(walk.position.x < -8 and walk.end.x > 8, "planks reach both banks")

@@ -562,10 +562,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			continue
 		var in_way: bool = window.transparent_walls and lid.blocks(eye, focus)
 		lid.set_faded(in_way)
-		if bool(walls.get_meta("faded", false)) != in_way:
-			walls.set_meta("faded", in_way)
-			var opaque: Material = walls.get_meta("opaque_material") as Material
-			walls.material_override = Chamber.translucent_copy(opaque) if in_way else opaque
+		PieceSurfaces.fade(walls, PieceSurfaces.IN_WAY, in_way)
 
 ## The shells (shells_of()) hidden now.
 var hidden_shells: Array[Node3D] = []
@@ -600,30 +597,21 @@ const BASE_UNDER: float = 0.25
 const SHELL_FLOOR_STEP: float = 0.05
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
+	var floor_step: float = snappedf(floor_y, SHELL_FLOOR_STEP)
+	var values: Dictionary[StringName, Variant] = {&"cut_y": floor_step + LID_OVER, &"cut_below": floor_step + BASE_UNDER,
+		&"shell_middle": Vector2(middle.x, middle.z)}
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		if not open:
-			if mesh.has_meta("shell_open"):
-				mesh.material_override = mesh.get_meta("shell_own") as Material
-				mesh.remove_meta("shell_open")
-			continue
-		if not mesh.has_meta("shell_open"):
-			var own: Material = mesh.get_active_material(0)
-			if own == null:
-				continue
-			mesh.set_meta("shell_own", mesh.material_override)
-			mesh.set_meta("shell_open", true)
-			mesh.material_override = Palette.shelled(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
-				else MaterialLibrary.see_through(own, SHELL_ALPHA)
-		var floor_step: float = snappedf(floor_y, SHELL_FLOOR_STEP)
-		if mesh.material_override is ShaderMaterial:
-			Palette.wear(mesh, Palette.with_values(mesh.material_override as ShaderMaterial, {&"cut_y": floor_step + LID_OVER,
-				&"cut_below": floor_step + BASE_UNDER, &"shell_middle": Vector2(middle.x, middle.z)}))
+		PieceSurfaces.claim(node as MeshInstance3D, PieceSurfaces.SHELL, values if open else null)
 
+static func shell_look(look: Material, values: Dictionary[StringName, Variant]) -> Material:
+	var shaded := look as ShaderMaterial
+	return Palette.with_values(Palette.shelled(shaded, SHELL_ALPHA), values) if shaded != null else MaterialLibrary.see_through(look, SHELL_ALPHA)
+
+const SHELLS: StringName = &"shells"
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
-	if view.has_meta("shells") and int(view.get_meta("shells_of", 0)) == (props.get_instance_id() if props != null else 0):
-		return view.get_meta("shells")
+	if view.has_meta(SHELLS) and int(view.get_meta("shells_of", 0)) == (props.get_instance_id() if props != null else 0):
+		return view.get_meta(SHELLS)
 	var found: Array[Node3D] = []
 	if props != null:
 		var middle: Vector3 = view.global_position
@@ -640,7 +628,7 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 					and box.has_point(middle + Vector3.UP * 0.5):
 				holder.set_meta("shell_box", box)
 				found.append(holder as Node3D)
-	view.set_meta("shells", found)
+	view.set_meta(SHELLS, found)
 	view.set_meta("shells_of", props.get_instance_id() if props != null else 0)
 	return found
 

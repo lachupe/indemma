@@ -776,11 +776,6 @@ func fit_bearings() -> void:
 		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
 		Palette.dress(bearing, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
-		if faded:
-			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-				Palette.dress(bearing, {&"house_cutaway": true})
-			else:
-				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
 	if bearing != null:
@@ -1588,6 +1583,8 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	add_child(view)
 	pieces.append(view)
 	labels.append(label)
+	if faded:
+		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
 
 var stands_walls: bool = false
 var walls_room: bool = false
@@ -1652,18 +1649,17 @@ func set_faded(value: bool) -> void:
 	_worn_top = top
 	show_windows()
 	for piece: MeshInstance3D in pieces:
-		var material: Material = piece.get_meta("opaque_material") as Material
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-			Palette.wear(piece, Palette.with_values(material as ShaderMaterial, {&"house_cutaway": true if value else null}))
-			continue
-		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
-		Palette.keep_cut(piece)
+		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
-				var own: Material = stack.get_meta("opaque_material") as Material
-				stack.material_override = seen_through(own, SightCone.NO_PLATE) if value else own
-				Palette.keep_cut(stack)
+				PieceSurfaces.fade(stack, PieceSurfaces.IN_WAY, value, look_in_way)
+
+func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
+		return Palette.with_values(shaded, {&"house_cutaway": true})
+	return seen_through(material, _worn_top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE)
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

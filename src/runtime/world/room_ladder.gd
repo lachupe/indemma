@@ -42,6 +42,7 @@ var window: MapWindow
 var resting_pool: RestingPool
 var reach_preload: ReachPreload
 var local_spaces: LocalSpaces
+var wall_fade: WallFade
 var _building: Dictionary[String, Piecework] = {}
 var _ahead: Array[Piecework] = []
 var _props: Array[int] = []
@@ -139,6 +140,7 @@ func _replace_prop(nearest: MapRoomView) -> bool:
 	FrameBudget.begin(&"room.replace", nearest.id)
 	if draw.call(nearest):
 		props_replaced += 1
+		wall_fade.props_replaced(nearest)
 	FrameBudget.end(&"room.replace")
 	_note_piece(nearest.id, RoomRung.PROPS, started)
 	return true

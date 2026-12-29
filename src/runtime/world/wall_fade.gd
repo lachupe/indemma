@@ -36,7 +36,7 @@ var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var clear_volume := AABB()
 var _cut_views: Dictionary[int, Vector2] = {}
-var _cut_spaces: Dictionary[int, float] = {}
+var _cut_spaces: Dictionary[int, Array] = {}
 var _cuts_for: Array = []
 var _decks_for: Array = []
 var _decks: Array[String] = []
@@ -137,6 +137,15 @@ func look_again(id: String, view: MapRoomView = null) -> void:
 	if view != null and view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 
+func props_replaced(view: MapRoomView) -> void:
+	view.remove_meta(WindowRoofs.SHELLS)
+	if window.views.get(view.id) != view:
+		return
+	_roofs_for = []
+	_cut_views.erase(view.get_instance_id())
+	_cuts_for = []
+	look_again(view.id)
+
 ## How far from a room's middle anything of it can reach: its corners and its tallest walls, for
 ## telling whether it is on screen; and its walls' measuring points, for how near it is.
 const ROOM_REACH: float = 13.0
@@ -225,11 +234,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	var holding: bool = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		spaces_for.append(root.get_instance_id())
-		for lid: MapRoof in root.roofs.values():
-			spaces_for.append(lid.get_instance_id())
-		spaces_for.append(root.icon.get_instance_id() if root.icon != null else 0)
-		spaces_for.append(root.cap.get_instance_id() if root.cap != null else 0)
-		spaces_for.append(root.shell.get_instance_id() if root.shell != null else 0)
+		spaces_for.append_array(root.lids_key())
 		spaces_for.append(root.body_room.hash())
 		holding = holding or root.cap_faded
 	if holding or spaces_for != _spaces_for:
@@ -274,10 +279,7 @@ static func stair_covers(stair: MeshInstance3D, eye: Vector3, points: Array[Vect
 	return false
 
 static func fade_stair(stair: MeshInstance3D, faded: bool) -> void:
-	if faded:
-		PieceSurfaces.claim(stair, PieceSurfaces.IN_WAY, true)
-	elif stair.has_meta(PieceSurfaces.IN_WAY):
-		PieceSurfaces.claim(stair, PieceSurfaces.IN_WAY, null)
+	PieceSurfaces.fade(stair, PieceSurfaces.IN_WAY, faded)
 
 func fade_reach(camera: Camera3D) -> float:
 	if not window.transparent_walls:
@@ -462,12 +464,13 @@ func cut_spaces() -> void:
 			_cut_spaces.erase(sid)
 	for sid: int in wanted_spaces:
 		var cut_y: float = wanted_spaces[sid]
-		if _cut_spaces.has(sid) and is_equal_approx(_cut_spaces[sid], cut_y):
-			continue
 		var root: LocalSpaceRoot = instance_from_id(sid) as LocalSpaceRoot
-		if root != null and is_instance_valid(root):
+		if root == null or not is_instance_valid(root):
+			continue
+		var state: Array = [cut_y, root.lids_key()]
+		if _cut_spaces.get(sid) != state:
 			apply_storey_cut(root, cut_y)
-			_cut_spaces[sid] = cut_y
+			_cut_spaces[sid] = state
 
 static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[String, float]:
 	var cuts: Dictionary[String, float] = {}
@@ -512,81 +515,14 @@ static func is_fade_material(mat: Material) -> bool:
 	return shaded != null and (shaded.shader == Palette.FADE_SHADER or shaded.shader == Palette.HOUSE_WALL_FADE)
 
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
-	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):
-		return false
-	if piece.has_meta("storey_faded"):
-		var record: Array[Array] = piece.get_meta("storey_faded")
-		return Chamber.surfaces_faded(piece, record)
-	if is_fade_material(piece.material_override):
-		var worn: Variant = (piece.material_override as ShaderMaterial).get_shader_parameter(&"cut_y")
-		return piece.has_meta("storey_cut_fade") and worn != null and is_equal_approx(float(worn), cut_y)
-	if piece.material_override is ShaderMaterial:
-		return Palette.is_cut(piece.material_override)
-	return piece.has_meta("storey_cut_materials")
+	return PieceSurfaces.claims(piece, PieceSurfaces.CUT_AT, cut_y)
 
 static func apply_storey_cut(node: Node, cut_y: float) -> void:
 	var active: bool = cut_y < STOREY_UNCUT * 0.5
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
 		var piece := child as MeshInstance3D
-		if piece.has_meta("shell_open"):
-			continue
-		if not active:
-			PieceSurfaces.clear_storey_cut(piece)
-			continue
-		if piece.mesh == null:
-			continue
-		var box: AABB = piece.global_transform * piece.get_aabb()
-		if box.end.y <= cut_y:
-			PieceSurfaces.clear_storey_cut(piece)
-			continue
-		if PieceSurfaces.is_stair(piece):
-			PieceSurfaces.claim(piece, PieceSurfaces.CUT_AT, cut_y)
-			continue
-		if is_cut_applied(piece, cut_y):
-			continue
-		if piece.has_meta("storey_cut_materials") or piece.has_meta("storey_faded"):
-			PieceSurfaces.clear_storey_cut(piece)
-		if is_fade_material(piece.material_override):
-			piece.material_override = Palette.cut_fade(piece.material_override, cut_y)
-			piece.set_meta("storey_cut_fade", true)
-			piece.set_meta("storey_cut_y", cut_y)
-		elif supports_cut_y(piece):
-			var kept: Array = [piece.material_override]
-			for index: int in range(piece.get_surface_override_material_count()):
-				kept.append(piece.get_surface_override_material(index))
-			piece.set_meta("storey_cut_materials", kept)
-			if piece.material_override != null:
-				piece.material_override = Palette.cut(piece.material_override as ShaderMaterial, cut_y)
-			else:
-				for index: int in range(piece.get_surface_override_material_count()):
-					var mat := piece.get_active_material(index) as ShaderMaterial
-					if mat != null:
-						if is_fade_material(mat):
-							piece.set_surface_override_material(index, Palette.cut_fade(mat, cut_y))
-							piece.set_meta("storey_cut_fade", true)
-						else:
-							piece.set_surface_override_material(index, Palette.cut(mat, cut_y))
-			piece.set_meta("storey_cut_y", cut_y)
-		elif piece.visible:
-			piece.set_meta("storey_faded", Chamber.fade_surfaces(piece))
-			piece.set_meta("storey_cut_y", cut_y)
-
-static func supports_cut_y(piece: MeshInstance3D) -> bool:
-	if piece.material_override != null:
-		return material_supports_cut_y(piece.material_override)
-	if piece.mesh == null:
-		return false
-	var count: int = piece.mesh.get_surface_count()
-	if count == 0:
-		return false
-	for i: int in range(count):
-		var mat: Material = piece.get_active_material(i)
-		if mat == null or not material_supports_cut_y(mat):
-			return false
-	return true
-
-static func material_supports_cut_y(mat: Material) -> bool:
-	return Palette.cuts(mat as ShaderMaterial)
+		var above: bool = active and piece.mesh != null and (piece.global_transform * piece.get_aabb()).end.y > cut_y
+		PieceSurfaces.claim(piece, PieceSurfaces.CUT_AT, cut_y if above else null)
 
 ## What stands over the body's room `id` and is seen through while it is there (update_bridge()): the deck over it
 ## (LayoutLand.deck_over(): the bridge it runs under, a deck in its cell well over its floor), then every room of each
@@ -680,60 +616,10 @@ const DECK_OPACITY: float = 0.17
 static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> void:
 	for child: Node in node.find_children("*", "GeometryInstance3D", true, false):
 		var piece := child as GeometryInstance3D
-		var single := child as MeshInstance3D
-		var batch := child as MultiMeshInstance3D
-		if on == piece.has_meta("solid_materials") or (single == null and (batch == null or batch.multimesh == null or batch.multimesh.mesh == null)):
-			continue
-		# A bridge's abutments stand on the ground at the deck's ends, beside the river, not over it: seen through,
-		# they stood as two tall panes of glass either side of the swimmer.
-		if on and piece.name == BridgeAbutment.NODE_NAME:
-			continue
-		var surfaces: int = single.get_surface_override_material_count() if single != null else 0
-		var first: Material = piece.material_override
-		if first == null:
-			first = single.get_active_material(0) if single != null else batch.multimesh.mesh.surface_get_material(0)
-		var own := first as ShaderMaterial
-		var stair: bool = single != null and PieceSurfaces.is_stair(single)
-		var by_surface: bool = piece.material_override == null and single != null
-		if on and not stair and own != null and not Palette.lies_over(own) and not (by_surface and any_lies_over(single)):
-			continue
 		if not on:
-			var was: Array = piece.get_meta("solid_materials")
-			if stair:
-				PieceSurfaces.claim(single, PieceSurfaces.DECK, null)
-			else:
-				piece.material_override = was[0]
-				for index: int in range(mini(was.size() - 1, surfaces)):
-					single.set_surface_override_material(index, was[index + 1])
-			piece.remove_meta("solid_materials")
-			if piece.has_meta("solid_shadow"):
-				DrawReach.put_back(piece, piece.get_meta("solid_shadow"))
-				piece.remove_meta("solid_shadow")
-			continue
-		var kept: Array = [piece.material_override]
-		for index: int in range(surfaces):
-			kept.append(single.get_surface_override_material(index))
-		piece.set_meta("solid_materials", kept)
-		piece.set_meta("solid_shadow", int(piece.cast_shadow))
-		DrawReach.none(piece)
-		if stair:
-			PieceSurfaces.claim(single, PieceSurfaces.DECK, opacity)
-			continue
-		if piece.material_override != null or single == null:
-			if first != null:
-				piece.material_override = over_head(first, opacity)
-			continue
-		for index: int in range(surfaces):
-			var active: Material = single.get_active_material(index)
-			if active is StandardMaterial3D or Palette.lies_over(active as ShaderMaterial):
-				single.set_surface_override_material(index, over_head(active, opacity))
-
-static func any_lies_over(piece: MeshInstance3D) -> bool:
-	for index: int in range(piece.get_surface_override_material_count()):
-		var active: Material = piece.get_active_material(index)
-		if active is StandardMaterial3D or Palette.lies_over(active as ShaderMaterial):
-			return true
-	return false
+			PieceSurfaces.claim(piece, PieceSurfaces.DECK, null)
+		elif piece.name != BridgeAbutment.NODE_NAME and PieceSurfaces.opens_over_head(piece):
+			PieceSurfaces.claim(piece, PieceSurfaces.DECK, opacity)
 
 static func over_head(material: Material, opacity: float) -> Material:
 	var shaded := material as ShaderMaterial

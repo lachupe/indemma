@@ -23,7 +23,6 @@ const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf
 const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_held.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
-const CUT: StringName = &"storey_cut"
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
@@ -444,18 +443,13 @@ static func cut_fade(mat: Material, cut_y: float) -> Material:
 		return mat
 	return with_values(shaded, {&"cut_y": cut_y if cut_y < STOREY_UNCUT * 0.5 else null})
 
-static func keep_cut(piece: GeometryInstance3D) -> void:
-	if piece.has_meta("storey_cut_fade"):
-		var cut_y: float = piece.get_meta("storey_cut_y")
-		wear(piece, cut_fade(piece.material_override, cut_y))
-
 static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
 	for held: StringName in [&"opaque_material", &"faded_material"]:
 		if piece.has_meta(held) and piece.get_meta(held) is ShaderMaterial:
 			var worn: ShaderMaterial = piece.get_meta(held)
 			piece.set_meta(held, with_values(worn, values))
-	if piece.material_override is ShaderMaterial:
-		wear(piece, with_values(piece.material_override as ShaderMaterial, values))
+	PieceSurfaces.redress(piece, func(own: Material) -> Material:
+		return with_values(own as ShaderMaterial, values) if own is ShaderMaterial else own)
 
 static func values_of(twinned: ShaderMaterial) -> Dictionary[StringName, Variant]:
 	var values: Dictionary[StringName, Variant] = {}
@@ -580,12 +574,8 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
 	copy.set_shader_parameter("cut_y", cut_y)
-	copy.set_meta(CUT, true)
 	_faded[key] = copy
 	return copy
-
-static func is_cut(material: Material) -> bool:
-	return material != null and material.has_meta(CUT)
 
 static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderMaterial:
 	return leaf_twin(material, from_above, 0.0)

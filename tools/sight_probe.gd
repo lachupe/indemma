@@ -3,7 +3,8 @@ extends "res://tools/lib/tool_base.gd"
 const SightSurface := preload("res://tools/lib/sight_surface.gd")
 const SightRules := preload("res://tools/lib/sight_rules.gd")
 const STEEP: float = 1.2
-const SHOWN_METAS: Array[String] = ["rooms", "faded", "over_deck", "storey_cut_y", "storey_faded", "side_faded", "crown_owns", "over_shadow", "fades_over"]
+const SHOWN_METAS: Array[String] = ["rooms", "faded", "over_deck", "storey_cut_y", "deck_opacity",
+	"side_faded", "shell_open", "crown_owns", "fades_over"]
 const CASES: Array[Array] = [
 	[64, "11543", 0.0, 40.0], [71, "11593", 0.0, 35.0], [73, "11599", 0.0, 35.0], [74, "11598", 0.0, 25.0], [84, "11596", 0.0, 40.0],
 	[97, "3856", 0.0, 45.0], [98, "3864", 0.0, 40.0], [99, "17855", 0.0, 45.0], [101, "17857", 0.0, 45.0],
@@ -28,7 +29,7 @@ const KINDS: Array[Array] = [
 ]
 const MIST_SHADERS: Array[String] = ["maze_mist.gdshader", "mist_edge_thin.gdshader"]
 const WORDS_LEFT_OUT: Array[String] = ["secret", "hidden", "conceal"]
-const MARKS: Array[String] = ["faded", "over_deck", "over_faded", "side_faded", "storey_faded"]
+const MARKS: Array[String] = ["faded", "over_deck", "over_faded", "side_faded"]
 const PLACE_KINDS: Array[String] = ["city", "house", "tower", "instance", "miniature", "cave", "moria"]
 const SEED: int = 2247
 
@@ -879,7 +880,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 	if not lid.is_empty() and not kind in ["crown", "tower", "mist"]:
 		kind = "roof"
 	if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-		reason = "deck over, shadows only" if piece.has_meta("over_shadow") else ("shadows only" if reason.is_empty() else reason)
+		reason = "deck over, shadows only" if piece.has_meta(PieceSurfaces.DECK) else ("shadows only" if reason.is_empty() else reason)
 	if reason == "node hidden" and not lid.is_empty():
 		reason = "lid off"
 	elif reason == "node hidden" and marks.is_empty():
@@ -887,7 +888,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 	if replaced and not piece.is_visible_in_tree():
 		reason = "replaced"
 	if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and rules.is_empty():
-		rules.append(site("deck over") if piece.has_meta("over_shadow") else "shadows only")
+		rules.append(site("deck over") if piece.has_meta(PieceSurfaces.DECK) else "shadows only")
 	var detail: String = ("hidden by %s" % plain(hidden_by) if not hidden_by.is_empty() else "") + (" lid of %s" % lid if not lid.is_empty() else "")
 	return {"detail": detail, "owner": plain(chain if lid.is_empty() else "lid<" + chain), "mesh": plain(label), "kind": kind, "lid": lid, "reason": reason, "stowed": stowed,
 		"rule": " / ".join(rules), "path": shader + (" " + "+".join(marks) if not marks.is_empty() else " unfaded")}

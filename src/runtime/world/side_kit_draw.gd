@@ -1626,9 +1626,8 @@ static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = nu
 				if inside == bool(layer.get_meta("over_faded", false)):
 					continue
 				layer.set_meta("over_faded", inside)
-				var opaque: Material = layer.get_meta("opaque_material") as Material
-				if opaque != null:
-					layer.material_override = Chamber.translucent_copy(opaque) if inside else opaque
+				if Chamber.opaque_of(layer) != null:
+					PieceSurfaces.fade(layer, PieceSurfaces.IN_WAY, inside)
 
 static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 	var changed: bool = false
@@ -1706,21 +1705,10 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				elif not doubled and mesh.has_meta("crown_owns"):
 					mesh.remove_meta("crown_owns")
 					mesh.visible = not masked
-				if over:
-					if not mesh.has_meta("over_shadow"):
-						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
-						DrawReach.none(mesh)
-					Palette.wear(mesh, Palette.cut_fade(WallFade.see_through(opaque, WallFade.DECK_OPACITY), cut_y))
-				else:
-					if mesh.has_meta("over_shadow"):
-						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
-						mesh.remove_meta("over_shadow")
-					if faded:
-						Palette.wear(mesh, Palette.cut_fade(Chamber.translucent_copy(opaque), cut_y))
-					elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
-						mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
-					else:
-						mesh.material_override = opaque
+				var cuts: bool = cut_active and (over or faded or Palette.cuts(opaque as ShaderMaterial))
+				PieceSurfaces.claim(mesh, PieceSurfaces.DECK, WallFade.DECK_OPACITY if over else null)
+				PieceSurfaces.fade(mesh, PieceSurfaces.SIDE, faded)
+				PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
 	return changed
 
 static func marked(holder: Node) -> bool:

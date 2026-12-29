@@ -13,7 +13,6 @@ var stone: Array[StandardMaterial3D] = []
 var trim: StandardMaterial3D
 var transparent_walls: bool = true
 var wall_scale: float = 1.0
-var faded_materials: Dictionary[int, Material] = {}
 var fade_pass: int = -1
 static var late_pieces: int = 0
 ## What stands outside a side's wall group but fades with that side's wall (fade_with_side()), side -> pieces: what backs
@@ -69,58 +68,25 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 			if mesh == null:
 				continue
 			if mesh.has_meta("fade_hides"):
-				var single := mesh as MeshInstance3D
-				if single == null:
-					mesh.visible = not faded
-					continue
-				PieceSurfaces.clear_storey_cut(single)
-				if single.has_meta("side_faded"):
-					var record: Array[Array] = single.get_meta("side_faded")
-					PieceSurfaces.restore_surfaces(single, record)
-					single.remove_meta("side_faded")
-				if faded:
-					single.set_meta("side_faded", fade_surfaces(single))
+				PieceSurfaces.fade(mesh, PieceSurfaces.SIDE, faded, faint_look)
 				continue
 			if not mesh.has_meta("opaque_material"):
 				unrecorded_pieces.append(str(mesh.name))
-				if mesh.material_override == null:
+				var own: Material = PieceSurfaces.own_override(mesh)
+				if own == null:
 					continue
-				mesh.set_meta("opaque_material", mesh.material_override)
-			var material: Material = mesh.get_meta("opaque_material") as Material
-			if material == null:
-				continue
-			if not faded:
-				mesh.material_override = material
-				continue
-			var key: int = material.get_instance_id()
-			if not faded_materials.has(key):
-				faded_materials[key] = translucent_copy(material)
-			mesh.material_override = faded_materials[key]
-			Palette.keep_cut(mesh as GeometryInstance3D)
+				mesh.set_meta("opaque_material", own)
+			if opaque_of(mesh) != null:
+				PieceSurfaces.fade(mesh, PieceSurfaces.SIDE, faded)
 
-static func fade_surfaces(piece: MeshInstance3D) -> Array:
-	var record: Array[Array] = []
-	if piece.material_override != null:
-		fade_surface(piece, -1, piece.material_override, record)
-	elif piece.mesh != null:
-		for surface: int in range(piece.mesh.get_surface_count()):
-			var material: Material = piece.get_active_material(surface)
-			if material != null:
-				fade_surface(piece, surface, material, record)
-	return record
-
-static func fade_surface(piece: MeshInstance3D, slot: int, material: Material, record: Array) -> void:
+static func faint(material: Material) -> Material:
 	var shaded := material as ShaderMaterial
-	var cut: bool = shaded != null and shaded.shader == HouseScans.RELIEF_SHADER
-	var faint: Material = Palette.with_values(shaded, {&"house_cutaway": true}) if cut else translucent_copy(material)
-	if faint == material:
-		return
-	var kept: Material = piece.material_override if slot < 0 else piece.get_surface_override_material(slot)
-	PieceSurfaces.wear(piece, slot, faint)
-	record.append([slot, kept, faint])
+	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
+		return Palette.with_values(shaded, {&"house_cutaway": true})
+	return translucent_copy(material)
 
-static func surfaces_faded(piece: MeshInstance3D, record: Array) -> bool:
-	return record.all(func(entry: Array) -> bool: return PieceSurfaces.worn(piece, int(entry[0])) == entry[2])
+static func faint_look(material: Material, _piece: GeometryInstance3D) -> Material:
+	return faint(material)
 
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []
@@ -135,8 +101,9 @@ static func wall_meshes(group: Node3D) -> Array[Node]:
 ## see-through, surface by surface where it has no `material_override`; only a batch of plants without one is hidden
 ## while the wall is faded, as a side's band of trees is. Its state now is the side's.
 func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
-	if piece.material_override != null:
-		piece.set_meta("opaque_material", piece.material_override)
+	var own: Material = PieceSurfaces.own_override(piece)
+	if own != null:
+		piece.set_meta("opaque_material", own)
 	else:
 		piece.set_meta("fade_hides", true)
 	# A way's window swaps what fills it as the game's state changes (WayObject.draw_state()): the pieces it let go of leave the list.

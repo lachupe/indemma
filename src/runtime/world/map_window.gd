@@ -205,6 +205,7 @@ func link_subsystems() -> void:
 	ladder.resting_pool = resting_pool
 	ladder.reach_preload = reach_preload
 	ladder.local_spaces = local_spaces
+	ladder.wall_fade = wall_fade
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload

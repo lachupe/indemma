@@ -35,7 +35,7 @@ const RULES: Dictionary[String, Array] = {
 	"surround faded": ["world/instance_surround.gd", "node.visible = not fade"],
 	"cave storey": ["world/cave_shell_draw.gd", "_built[key].visible = cut[0]"],
 	"formation storey": ["world/cave_formation_draw.gd", "_built[key].visible = cut[0]"],
-	"deck over": ["world/side_kit_draw.gd", "mesh.set_meta(\"over_shadow\""],
+	"deck over": ["world/side_kit_draw.gd", "PieceSurfaces.DECK"],
 }
 
 class Cover:
