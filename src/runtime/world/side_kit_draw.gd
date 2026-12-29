@@ -191,12 +191,12 @@ func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: 
 
 func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone: bool = false) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
+	var colours: Array = SideFinish.look_colour(look)
+	if natural_look(look):
+		return RockSkin.shared(colours[0], NATURAL_STONE)
 	var scanned := HouseScans.piece_material(mesh)
 	if scanned != null:
 		return scanned
-	var colours: Array = SideFinish.look_colour(look)
-	if look.size() > 4 and str(look[4]) == NATURAL_STONE:
-		return RockSkin.shared(colours[0], NATURAL_STONE)
 	var path: String = TypedRead.text(facts, "path")
 	if not _even_paths.has(path):
 		_even_paths[path] = WallKits.even_file(path)
@@ -224,8 +224,11 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone
 		made = SideFinish.face_material(mesh, path, stone, tint * step * tone, saturation)
 	return made
 
+static func natural_look(look: Array) -> bool:
+	return look.size() > 4 and str(look[4]) == NATURAL_STONE
+
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
-	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
+	if rock.is_empty() or natural_look(look) or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
 		return look
 	return worn_look(look, rock)
 

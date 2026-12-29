@@ -143,6 +143,34 @@ func cave_rock_paint() -> void:
 	var tint: Color = hewn.get_shader_parameter(&"tint")
 	check(tint.is_equal_approx(Color(rock.r * 0.5, rock.g * 0.5, rock.b * 0.5)), "a hewn wall beside a cave keeps its own paint, not %s" % tint)
 
+func scanned_cave_paint() -> void:
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
+	var cave_face := Transform3D(Basis.looking_at(-out), Vector3.ZERO)
+	var home_face := Transform3D(Basis.looking_at(out), Vector3.ZERO)
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	for part: String in ["wall", "gate"]:
+		var facts: Dictionary = {"path": WallKits.path_of("dwarven_cavern", part)}
+		var file: String = str(facts["path"]).trim_prefix("res://assets/").get_basename()
+		check(WallKits.bare_rock(file), "the dwarven cavern's %s is bare rock: %s" % [part, file])
+		var stone := StandardMaterial3D.new()
+		stone.resource_name = "dwarven_stone"
+		var piece := BoxMesh.new()
+		piece.material = stone
+		check(HouseScans.piece_material(piece) != null, "a dwarven cavern piece has a scanned finish of its own")
+		var key: String = "kit:" + file
+		var groups: Dictionary = {"side": ClosedBays.laid([key, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], key, [cave_face, home_face])}
+		var worn: Dictionary = SideKitDraw.cave_faces(groups, {key: facts}, "home:north|lane:south", shells, CAVE_ROCK, Vector3.ZERO)
+		check(worn.has("side|cave"), "the dwarven cavern's %s faces the cave" % part)
+		check_eq(worn.has("side"), part == "wall", "only its wall keeps a face to the built room")
+		for group: String in worn:
+			var look: Array = SideKitDraw.cave_look(worn[group][1], CAVE_ROCK, facts)
+			var made: ShaderMaterial = SideKitDraw.new().material_of(piece, key, look, 0, facts)
+			check_eq(made.shader == Palette.ROCK_SHADER, group == "side|cave", "%s %s wears the cave's rock only towards the cave" % [part, group])
+			if group == "side|cave":
+				check_eq(painted(made), painted(RockMass.shell_rock(Color.html(CAVE_ROCK), [])), "%s in the colour of the shell beside it" % part)
+
 func run() -> void:
 	own_plans()
 	unseen_sighted_found()
@@ -151,6 +179,7 @@ func run() -> void:
 	rock_worn()
 	cave_kit_faces()
 	cave_rock_paint()
+	scanned_cave_paint()
 	JsonFile.forget()
 	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
