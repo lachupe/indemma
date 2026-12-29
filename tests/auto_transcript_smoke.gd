@@ -37,8 +37,7 @@ func drain() -> void:
 		await answer([])
 
 func ranger_target() -> Dictionary:
-	app.collector.rebuild()
-	for one: Dictionary in app.collector.queue:
+	for one: Dictionary in app.collector.mob_targets():
 		if str(one["kind"]) == "mob" and int(one.get("occupant", -1)) == RANGER:
 			return one
 	return {}
