@@ -180,10 +180,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		_even_paths[path] = WallKits.even_file(path)
 	var even: bool = _even_paths[path]
 	var step: Color = Color.WHITE if even else Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
-	var tone: Color = Color.WHITE
-	if look.size() > 3 and look[3] is Array and (look[3] as Array).size() >= 3:
-		var rgb: Array = look[3]
-		tone = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+	var tone: Color = tone_of(look)
 	var made: ShaderMaterial
 	if facts.has("look") and not WallPieces.is_model(mesh):
 		made = WallPieces.material(str(facts["look"]), (colours[0] as Color) * step, float(colours[1]))
@@ -200,14 +197,26 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			stone = str(look[4])
 		if not stone.is_empty():
 			return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
-		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		for surface: int in range(mesh.get_surface_count()):
-			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
-			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
-				source = candidate
-				break
-		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation, 0.0, _bay_detail(path)))
+		made = finish_of(mesh, path, tint * step * tone, saturation)
 	return made
+
+static func tone_of(look: Array) -> Color:
+	if look.size() > 3 and look[3] is Array and (look[3] as Array).size() >= 3:
+		var rgb: Array = look[3]
+		return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+	return Color.WHITE
+
+static func finish_of(mesh: Mesh, path: String, tint: Color, saturation: float) -> ShaderMaterial:
+	var source := mesh.surface_get_material(0) as StandardMaterial3D
+	for surface: int in range(mesh.get_surface_count()):
+		var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
+		if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
+			source = candidate
+			break
+	return WallSurfaces.dressed(Palette.shade(source, tint, saturation, 0.0, _bay_detail(path)))
+
+static func coursed(path: String) -> bool:
+	return _bay_detail(path) >= 0
 
 static func _bay_detail(path: String) -> int:
 	if path.get_base_dir() == "res://assets/house_parts/rivendell":

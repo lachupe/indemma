@@ -48,6 +48,7 @@ func run() -> void:
 		print("Door leaf kits smoke: the dungeon kit is not installed; the leaves were not checked")
 	else:
 		check_leaves()
+		check_covered_courses()
 	check_furniture()
 	OS.remove_logger(warnings)
 	print("Door leaf kits smoke: " + ("FAILED" if failed else "ok"))
@@ -317,6 +318,77 @@ func check_ruin_doors(view: MapRoomView, way: Node, surface: Node3D, turn: Trans
 		unhang(way)
 	check(tints[0].is_equal_approx(Color(grey[0], grey[1], grey[2])), "an ordinary door of a ruin is hung weathered: %s" % tints[0])
 	check(tints[1].is_equal_approx(WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80)), "its unfound secret door wears the secret tint and nothing else: %s" % tints[1])
+
+## An unfound secret door in a coursed Rivendell or Edhil wall: its cover is finished as the wall beside it is (the shader kind, the tint) and
+## its courses fall where the source wall's do (palette.gdshaderinc: course_tile, course_depth), on a window wider than one module
+## and shallower than the wall.
+func check_covered_courses() -> void:
+	var map: MapCatalogue = build_map()
+	var overlay: MapOverlay = build_overlay()
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	var hall: MapRoomView = build_view(map, overlay, "1")
+	var doors := WayFixture.FakeDoors.new()
+	root.add_child(doors)
+	var drawer := SideKitDraw.new()
+	var look: Array = ["", -1.0, "", [1.06, 1.06, 1.04]]
+	for kit: String in ["elven_edhil_ruined", "elven_edhil_hall_ruined", "elven_edhil_blind_ruined",
+			"rivendell_house", "rivendell_wall", "rivendell_terrace"]:
+		var source: Mesh = CaveKit.mesh("wall", "worked", kit)
+		if source == null or CaveKit.kit_of(source) != kit:
+			print("Door leaf kits smoke: %s is not installed; its secret door was not checked" % kit)
+			continue
+		var row: Dictionary = WayFixture.row_of(hall, EAST, "2", {}, true, 5.0, 2.4)
+		var cover: Dictionary = {"of": "kit", "family": "worked", "kit": kit, "reach": [0.2, 0.2], "look": look}
+		row["faces"]["a"]["cover"] = cover
+		var way: WayObject = WayFixture.hang(hall, map, doors, row, overlay)
+		var covers: Array[MeshInstance3D] = WayFixture.pieces(way, WayObject.COVER_NODE)
+		check(way.shown == WayObject.COVER and covers.size() == 1, "%s's unfound secret door is covered: %s" % [kit, way.shown])
+		if covers.size() == 1:
+			var tint: Color = WallKits.tint_of(kit)
+			var wall: ShaderMaterial = drawer.material_of(source, kit + "wall", look, 0, {"path": WallKits.path_of(kit, "wall"), "own": [tint.r, tint.g, tint.b]})
+			var over := covers[0].material_override as ShaderMaterial
+			for parameter: String in ["detail_kind", "tint"]:
+				check(over.get_shader_parameter(parameter) == wall.get_shader_parameter(parameter),
+					"%s's cover has the wall's %s: %s, the wall %s" % [kit, parameter, over.get_shader_parameter(parameter), wall.get_shader_parameter(parameter)])
+			check_course_phase(kit, source, covers[0].mesh, over, Vector2(5.0, 2.4))
+		way.get_parent().remove_child(way)
+		way.free()
+	hall.queue_free()
+	doors.queue_free()
+
+## Every vertex of the cut wall inside the window, taken to where the shader reads its courses, is a vertex of the source wall.
+func check_course_phase(kit: String, source: Mesh, cut: Mesh, material: ShaderMaterial, window: Vector2) -> void:
+	var box: AABB = source.get_aabb()
+	var told_tile: Variant = material.get_shader_parameter("course_tile")
+	var told_depth: Variant = material.get_shader_parameter("course_depth")
+	var tile: Vector4 = told_tile if told_tile != null else Vector4.ZERO
+	var depth: Vector3 = told_depth if told_depth != null else Vector3(0.0, 1.0, 0.0)
+	var cell := func(at: Vector3) -> Vector3i:
+		var along: float = fposmod(at.x - box.position.x, box.size.x)
+		return Vector3i(roundi((0.0 if along > box.size.x - 0.005 else along) * 100.0), roundi(at.y * 100.0), roundi(at.z * 100.0))
+	var known: Dictionary = {}
+	for surface: int in range(source.get_surface_count()):
+		for point: Vector3 in GpuReadback.arrays(source, surface)[Mesh.ARRAY_VERTEX]:
+			var here: Vector3i = cell.call(point)
+			for x: int in [-1, 0, 1]:
+				for y: int in [-1, 0, 1]:
+					for z: int in [-1, 0, 1]:
+						known[here + Vector3i(x, y, z)] = true
+	var seen: int = 0
+	var astray: int = 0
+	for surface: int in range(cut.get_surface_count()):
+		for point: Vector3 in GpuReadback.arrays(cut, surface)[Mesh.ARRAY_VERTEX]:
+			if absf(point.x) > window.x * 0.5 - 0.01 or point.y < 0.01 or point.y > window.y - 0.01:
+				continue
+			var read := Vector3(point.x, point.y, (point.z - depth.x) / depth.y)
+			if tile.y > 0.0:
+				read.x = fposmod(read.x - tile.x, tile.y) + tile.z
+				read.y = fposmod(read.y, tile.w) + depth.z
+			seen += 1
+			astray += 0 if known.has(cell.call(read)) else 1
+	check(seen > 0 and astray == 0, "%s's cover's courses are in phase with the wall's: %d of %d vertices astray" % [kit, astray, seen])
 
 ## Turns the leaves open into the room and shuts them (the leaves' own swing, WayLid.turn_leaf(): the way's window empties at once
 ## when it opens, so a hung leaf's swing is only what hatches and gates use).

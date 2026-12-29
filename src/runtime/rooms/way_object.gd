@@ -1268,7 +1268,9 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 	if view != null:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (str(row.get("key", "")) + ":face-cover").hash()
-		piece.material_override = view.shaded_material(mesh, 1 + rng.randi() % 3)
+		var shade: int = 1 + rng.randi() % 3
+		var coursed: ShaderMaterial = coursed_material(cover, mesh, size.x, span)
+		piece.material_override = coursed if coursed != null else view.shaded_material(mesh, shade)
 	node.add_child(piece)
 	node.add_child(collider(Vector3(size.x, size.y, span.y - span.x), Vector3(0.0, size.y * 0.5, (span.x + span.y) * 0.5)))
 
@@ -1283,6 +1285,23 @@ static func cover_cut(row_in: Dictionary, f: String, cover: Dictionary, size: Ve
 	var key: String = "cut:%.3f:%.3f:%.3f:%.3f" % [size.x, size.y, span.x, span.y]
 	var cut: Mesh = cut_of(mesh, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
 	return [] if cut == null else [mesh, cut, span]
+
+static func coursed_material(cover: Dictionary, mesh: Mesh, width: float, span: Vector2) -> ShaderMaterial:
+	var kit: String = CaveKit.kit_of(mesh)
+	var path: String = WallKits.path_of(kit, "wall")
+	if not SideKitDraw.coursed(path) or HouseScans.piece_material(mesh) != null:
+		return null
+	var tint: Color = WallKits.tint_of(kit) * SideKitDraw.tone_of(TypedRead.arr(cover, "look"))
+	var box: AABB = mesh.get_aabb()
+	var press: float = cut_press(box, span)
+	return Palette.coursed_over(SideKitDraw.finish_of(mesh, path, tint, 1.0),
+			Vector4(cut_start(box, width), box.size.x, box.position.x, box.size.y), Vector3(span.x - press * box.position.z, press, box.position.y))
+
+static func cut_press(box: AABB, span: Vector2) -> float:
+	return minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
+
+static func cut_start(box: AABB, width: float) -> float:
+	return -ceili(width / box.size.x) * box.size.x * 0.5
 
 static func cut_of(source: Mesh, key: String, make: Callable) -> Mesh:
 	if ModelMeshes.is_stand_in(source):
@@ -1375,7 +1394,7 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float
 	var across: int = ceili(window.x / box.size.x)
 	var up: int = ceili((window.y + low - CUT_LEAST) / box.size.y)
 	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y]
-	var press: float = minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
+	var press: float = cut_press(box, span)
 	var lay := Basis.from_scale(Vector3(1.0, 1.0, press))
 	var turn := Basis.from_scale(Vector3(1.0, 1.0, 1.0 / press))
 	var step: float = (span.y - span.x - box.size.z * press) / maxf(layers - 1.0, 1.0) if layers > 1 else 0.0
@@ -1401,7 +1420,7 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float
 			for tile: int in up * layers:
 				var layer: int = floori(tile / float(up))
 				var near: float = span.x + step * layer
-				var shift := Vector3(-across * box.size.x * 0.5 + (i + 0.5) * box.size.x - box.get_center().x,
+				var shift := Vector3(cut_start(box, window.x) + (i + 0.5) * box.size.x - box.get_center().x,
 						(tile - layer * up) * box.size.y - box.position.y - low, near / press - box.position.z)
 				for t: int in range(0, order.size() - 2, 3):
 					var polygon: Array = []

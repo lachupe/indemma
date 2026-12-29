@@ -107,7 +107,7 @@ const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
-	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic"]
+	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic", "course_tile", "course_depth"]
 ## The see-through twins (faded()), by the source material's instance id and the opacity.
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
@@ -208,6 +208,15 @@ static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
 			return material
 	material.set_shader_parameter("relief", WALL_RELIEF)
 	return material
+
+static func coursed_over(material: ShaderMaterial, tile: Vector4, depth: Vector3) -> ShaderMaterial:
+	var key: String = "course|%d|%s|%s" % [material.get_instance_id(), tile, depth]
+	if not _materials.has(key):
+		var copy := material.duplicate() as ShaderMaterial
+		copy.set_shader_parameter("course_tile", tile)
+		copy.set_shader_parameter("course_depth", depth)
+		_materials[key] = copy
+	return _materials[key]
 
 static func marked(name: StringName) -> Array[ShaderMaterial]:
 	var found: Array[ShaderMaterial] = []
