@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5f471ad1d2bc2c8c3db9cb9c7099415f"
 requested_at: "2026-12-29T15:55:43Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Renewing a spell such as armour or shield makes its sound again"}
+topic_plan: "self"
+fast_check: "spell_shots_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1751 — no armour refresh sound
