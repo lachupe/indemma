@@ -256,6 +256,10 @@
 				{
 					"piece": "ks2_fountain_grey_stone_town",
 					"width": 3.0
+				},
+				{
+					"procedural": "fountain_water",
+					"runs": true
 				}
 			],
 			"appearances": {
@@ -281,6 +285,10 @@
 						{
 							"piece": "ks2_fountain_grey_stone_town",
 							"width": 3.0
+						},
+						{
+							"procedural": "fountain_water",
+							"runs": true
 						}
 					]
 				},
@@ -289,6 +297,10 @@
 						{
 							"piece": "ks2_fountain_white_carved",
 							"width": 3.0
+						},
+						{
+							"procedural": "fountain_water",
+							"runs": true
 						}
 					]
 				}

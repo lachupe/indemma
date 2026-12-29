@@ -272,6 +272,8 @@ func build(kind: String, variant: String = "") -> void:
 			build_vine()
 		"fountain_jet":
 			build_fountain_jet()
+		"fountain_water":
+			build_fountain_water()
 		"windmill_tower":
 			build_windmill_tower()
 		"mill_shed":
@@ -735,6 +737,22 @@ func build_fountain_jet() -> void:
 	for i: int in range(4):
 		var angle: float = i * PI / 2
 		cylinder(Vector3(cos(angle) * 0.27, 0.84, sin(angle) * 0.27), 0.025, 0.93, material(Color(0.36, 0.65, 0.68)))
+
+func build_fountain_water() -> void:
+	var white: bool = appearance == "white_carved"
+	var pool: Vector2 = Vector2(1.28, 0.7) if white else Vector2(1.18, 0.54)
+	var bowl: Vector2 = Vector2(0.76, 1.88) if white else Vector2(0.52, 1.38)
+	var finial: float = 2.45 if white else 1.74
+	var water: StandardMaterial3D = material(Color(0.22, 0.48, 0.52), 0.15)
+	var falling: StandardMaterial3D = material(Color(0.6, 0.8, 0.84), 0.2)
+	for level: Vector2 in [pool, bowl]:
+		cylinder(Vector3(0, level.y, 0), level.x, 0.02, water)
+	var reach: float = bowl.x + 0.14
+	var drop: float = bowl.y + 0.05 - pool.y
+	for i: int in range(8):
+		var turn: float = i * PI / 4.0
+		cylinder(Vector3(cos(turn) * reach, pool.y + drop / 2.0, sin(turn) * reach), 0.028, drop, falling, 0.016)
+	cylinder(Vector3(0, finial + 0.15, 0), 0.04, 0.3, falling, 0.015)
 
 func build_windmill_tower() -> void:
 	cylinder(Vector3(0, 1.8, 0), 1.1, 3.6, stone, 0.85)

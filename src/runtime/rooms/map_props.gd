@@ -19,6 +19,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	room.set_meta(PropFates.META, fates)
 	room.remove_meta(DialRanks.THINNED)
 	room.banned_styles = PropLooks.banned_styles(catalogue.layout.space_of(room.id))
+	var said: Dictionary = RoomWords.room_texts(catalogue, room.id)
+	room.water_runs = WordLists.rx("fountain.RUNS").search("%s. %s" % [said["description"], ". ".join(PackedStringArray(said["contents"]))]) != null
 	var items: Array[Dictionary] = overlay.room_items(catalogue, room.id)
 	var exact: Array[Dictionary] = []
 	var loose: Array[Dictionary] = []
@@ -1285,6 +1287,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		elif swaps.has("procedural"):
 			piece.erase("piece")
 		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
+			continue
+		if bool(piece.get("runs", false)) and (room == null or not room.water_runs or PropLooks.unlit(item_state)):
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		if PropLooks.bare(item_state):

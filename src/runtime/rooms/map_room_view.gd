@@ -31,6 +31,7 @@ var vegetation: float = 1.0
 var variant: int = 0
 var region: String = ""
 var banned_styles: Array = []
+var water_runs: bool = false
 var masonry: String = WallKits.DEFAULT_FAMILY
 var cave: bool = false
 var hewn: bool = false
