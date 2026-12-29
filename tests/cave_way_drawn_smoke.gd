@@ -109,8 +109,22 @@ func cave_kit_faces(spur_path: String) -> void:
 	check_eq(SideKitDraw.poses_of(lone["spur|cave"][4]).size() if lone.has("spur|cave") else 0, 1, "spurs alone in a tile are judged against the side's line")
 	check(worn.has("cave|cave") and not worn.has("cave"), "a cave kit wall towards the cave wears its rock")
 	check(worn.has("home") and not worn.has("home|cave") and worn["home"][1] == own, "towards the built room it keeps its look")
+	if not worn.has("spur|cave") or not worn.has("spur"):
+		check(false, "a rotated spur batch splits across the cave wall: %s" % spur)
+		return
 	check_eq(SideKitDraw.poses_of(worn["spur|cave"][4])[0].origin, -out, "a spur on the cave's side of the line wears it")
 	check_eq(SideKitDraw.poses_of(worn["spur"][4])[0].origin, out, "and a spur on the other side does not")
+	var piece := BoxMesh.new()
+	piece.material = StandardMaterial3D.new()
+	var kits := SideKitDraw.new()
+	var spur_facts := TypedRead.dict(meshes, spur)
+	var original := kits.material_of(piece, spur, own, 1, spur_facts)
+	var inside := kits.material_of(piece, spur, SideKitDraw.cave_look(worn["spur|cave"][1], CAVE_ROCK, spur_facts), 1, spur_facts)
+	var outside := kits.material_of(piece, spur, SideKitDraw.cave_look(worn["spur"][1], CAVE_ROCK, spur_facts), 1, spur_facts)
+	var shell := RockMass.shell_rock(Color.html(CAVE_ROCK), [])
+	check_eq(painted(inside), painted(shell), "the cave spur matches its shell: %s" % spur)
+	check_eq(painted(outside), painted(original), "the built spur keeps its original finish: %s" % spur)
+	check(painted(inside) != painted(outside), "opposite spurs have contrasting finishes: %s" % spur)
 	if worn.has("cave|cave"):
 		check_eq(worn["cave|cave"][1][0], CAVE_ROCK, "the rock is the cave's")
 	check_eq(SideKitDraw.cave_faces(groups, meshes, edge, shells, "", Vector3.ZERO), groups, "a side of no cave rock is left")
@@ -134,7 +148,7 @@ func cave_rock_paint() -> void:
 	check(worn.has("cave|cave"), "the piece faces the cave")
 	if not worn.has("cave|cave"):
 		return
-	var kit: ShaderMaterial = SideKitDraw.new().material_of(piece, key, worn["cave|cave"][1], 0, cave)
+	var kit: ShaderMaterial = SideKitDraw.new().material_of(piece, key, SideKitDraw.cave_look(worn["cave|cave"][1], CAVE_ROCK, cave), 0, cave)
 	var shell: ShaderMaterial = RockMass.shell_rock(Color.html(CAVE_ROCK), [])
 	check_eq(painted(kit), painted(shell), "a cave kit piece wears the cave's rock in the colour of the shell beside it")
 	var cut: Dictionary = {"path": WallKits.path_of("cut_rock", "wall")}

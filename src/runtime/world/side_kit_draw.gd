@@ -225,7 +225,10 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone
 	return made
 
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
-	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
+	if rock.is_empty():
+		return look
+	var path := TypedRead.text(facts, "path")
+	if WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()) or WallKits.stone_of_file(path).is_empty():
 		return look
 	return worn_look(look, rock)
 
