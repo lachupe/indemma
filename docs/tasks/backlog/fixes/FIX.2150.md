@@ -1,22 +1,21 @@
 ---
 id: "FIX.2150"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "No closed side goes against an answer of the sides reading, counted over the map"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-review: {"reviewer": "independent Opus reviewer (fresh, read only); its three data corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "7c6f715720a0", "verdict": "land", "check": ["test_rises_way.py", "test_landform_facts.py"], "remaining": "after the bake: 16357 falls north and south; 110496 e, 112845 s, 114089 e fall; 101673 n and w rise; 117822 n no drop", "source": "storage/bugfixing-ten-1227/review-2150.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
-branch: "fix/bugfixing-ten-1228b"
-worktree: "bugfix-lead-1227"
-stage_note: "handed over @ 8825646e20, needs a bake"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-1228b", "started": "2026-12-28T12:36:37Z"}
+landed: "7c6f715720a0 2026-12-29"
+landed_work: "8825646e2054"
+review: {"reviewer": "independent Opus reviewer (fresh, read only); its three data corrections checked by the lead", "model": "opus", "day": "2026-12-28", "sha": "7c6f715720a0", "verdict": "land", "check": ["test_rises_way.py", "test_landform_facts.py"], "remaining": "after the bake: 16357 falls north and south; 110496 e, 112845 s, 114089 e fall; 101673 n and w rise; 117822 n no drop", "source": "storage/bugfixing-ten-1227/review-2150.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "7c6f715720a0 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: 16357 falls north and south; 110496 e, 112845 s, 114089 e fall; 101673 n and w rise; 117822 n no drop; a review of what landed (2 commit(s) with changes after the judged 7c6f715720a0) \u00b7 planned: scenario \u00b7 No closed side goes against an answer of the sides reading, counted over the map"
 ---
 
 # FIX.2150 — Side facts from a reading's rises rows never ask the sides reading: five closed sides go against it

@@ -1,22 +1,21 @@
 ---
 id: "FIX.2113"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "The ivy stands on the white structure on the baked map"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "f416360debb7", "verdict": "land", "check": ["test_rivendell_interiors.py"], "remaining": "after the bake: the test green and not skipped; one look at 104156, ivy full enough on the north and east", "source": "storage/bugfixing-ten-1227/review-2113.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
-branch: "fix/bugfixing-ten-1228b"
-worktree: "bugfix-lead-1227"
-stage_note: "handed over @ 8825646e20, needs a bake"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-1228b", "started": "2026-12-28T12:36:56Z"}
+landed: "f416360debb7 2026-12-29"
+landed_work: "8825646e2054"
+review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "f416360debb7", "verdict": "land", "check": ["test_rivendell_interiors.py"], "remaining": "after the bake: the test green and not skipped; one look at 104156, ivy full enough on the north and east", "source": "storage/bugfixing-ten-1227/review-2113.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "f416360debb7 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: the test green and not skipped; one look at 104156, ivy full enough on the north and east; a review of what landed (2 commit(s) with changes after the judged f416360debb7) \u00b7 planned: scenario \u00b7 The ivy stands on the white structure on the baked map"
 ---
 
 # FIX.2113 — Rivendell pavilion ivy does not mount on the white structure after the nb3 bake (test_rivendell_interiors, red on main)

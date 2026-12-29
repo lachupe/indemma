@@ -1,22 +1,22 @@
 ---
 id: "FIX.1938"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 requests: ["FEAT.776"]
 verification: {"scenario": "A hidden way up or down in a cave room shows no opened rock before it is found; once found its rock, ceiling or floor is open"}
 topic_plan: "self"
 fast_check: "test_cave_shell_ways.py"
 deep_check: "count over every hidden way of the map; pictures of 123225 after the bake"
-review: {"reviewer": "fresh Opus subagent", "model": "claude-opus", "day": "2026-12-28", "sha": "93302c085ef0", "verdict": "land", "check": ["test_cave_shell_ways.py", "test_cave_brows.py", "cave_secret_patches_smoke"], "remaining": "pictures after the bake", "source": "storage/bugfix-1226/1938-review-2.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/1938-hidden-cave-ways-1228@93302c085ef066b8356c65e96f1b8e61dcc60bee"
-worktree: "mume3d-bugfix-1226"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugfix-1226", "branch": "fix/1938-hidden-cave-ways-1228@93302c085ef066b8356c65e96f1b8e61dcc60bee", "started": "2026-12-28T12:26:31Z"}
+landed: "e45814be9c12 2026-12-29"
+landed_work: "93302c085ef0"
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus", "day": "2026-12-28", "sha": "93302c085ef0", "verdict": "land", "check": ["test_cave_shell_ways.py", "test_cave_brows.py", "cave_secret_patches_smoke"], "remaining": "pictures after the bake", "source": "storage/bugfix-1226/1938-review-2.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "e45814be9c12 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the bake \u00b7 planned: scenario \u00b7 A hidden way up or down in a cave room shows no opened rock before it is found; once found its rock, ceiling or floor is open"
 ---
 
 # FIX.1938 — Rock round a hidden way up or down in a cave passage opens only once the way is found

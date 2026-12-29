@@ -1,22 +1,21 @@
 ---
 id: "FEAT.860"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "Room-specific elven architecture follows the readings without changing movement or exposing hidden rooms"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare kit assignments against room texts and audit coverage"
 deep_check: "Inspect generated exteriors and interiors on the next baked world"
-review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_edhil_ruins.py", "test_side_kits.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit"]
-stage: "handed-over"
-branch: "integration/elven-places-1228"
-worktree: "mume3d-elven-places-1228"
-stage_note: "Both reviews passed, 16 guarded edits, waiting on next package bake and visual checks. Scope and findings storage/topics/elven-1228."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-elven-places-1228", "branch": "integration/elven-places-1228", "started": "2026-12-28T11:31:22Z"}
+landed: "afd13fdd763e 2026-12-29"
+landed_work: "c6f6669b6688"
+review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_edhil_ruins.py", "test_side_kits.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "afd13fdd763e 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Visual verification on the next baked world remains pending. \u00b7 planned: scenario \u00b7 Room-specific elven architecture follows the readings without changing movement or exposing hidden rooms"
 ---
 
 # FEAT.860 — Ost-in-Edhil surface ruins and surviving elven kit details

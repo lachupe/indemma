@@ -1,21 +1,20 @@
 ---
 id: "FIX.2215"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
+owner: "unassigned"
 verification: {"visual": "The vaulted aisle has no plank or sky gap."}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "Inspect 97325 eyes west and 97326 eyes east for a continuous vault."
-review: {"reviewer": "codex-vault-check", "model": "Codex high", "day": "2026-12-28", "sha": "5d06344823e7", "verdict": "land", "check": ["dwarven_hall_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/vault-review2.md and vault-review1.md. Added the requested ground rows in the test at 5d06344823.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "handed-over"
-branch: "fix/dum-vault-1228"
-worktree: "mume3d-dwarf-sites-1228"
-assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/dum-vault-1228", "started": "2026-12-28T18:45:50Z"}
+landed: "8e5e36653943 2026-12-29"
+landed_work: "8e5e36653943"
+review: {"reviewer": "codex-vault-check", "model": "Codex high", "day": "2026-12-28", "sha": "5d06344823e7", "verdict": "land", "check": ["dwarven_hall_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/vault-review2.md and vault-review1.md. Added the requested ground rows in the test at 5d06344823.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "8e5e36653943 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2215 — Let the vault continue over the open Dum Khazdul aisle without a straight panel across it

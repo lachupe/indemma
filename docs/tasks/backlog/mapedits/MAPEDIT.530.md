@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.530"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "eregion"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "White marble elven temple aligned to the existing portal from 12343 north to 12344 with access to the sanctuary"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check model assignment and portal dimensions"
 deep_check: "Inspect exterior and both interior rooms after baking"
-review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_alkarambar.py", "test_house_parts.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit"]
-stage: "handed-over"
-branch: "integration/elven-places-1228"
-worktree: "mume3d-elven-places-1228"
-stage_note: "Both reviews passed, 16 guarded edits, waiting on next package bake and visual checks. Scope and findings storage/topics/elven-1228."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-elven-places-1228", "branch": "integration/elven-places-1228", "started": "2026-12-28T11:31:22Z"}
+landed: "afd13fdd763e 2026-12-29"
+landed_work: "c6f6669b6688"
+review: {"reviewer": "elvenfresh", "model": "Codex GPT-6 high", "day": "2026-12-28", "sha": "273aa8e3b6dc", "verdict": "land", "check": ["test_alkarambar.py", "test_house_parts.py"], "remaining": "Visual verification on the next baked world remains pending.", "source": "Independent final comparison by elvenfresh, 25 fields across 16 rooms. Retry cleared at 273aa8e3b6, import order and Bake merges. See storage/topics/elven-1228/review2.md and review1.md.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "afd13fdd763e 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Visual verification on the next baked world remains pending."
 ---
 
 # MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south

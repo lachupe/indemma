@@ -1,21 +1,20 @@
 ---
 id: "FIX.1545"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit worker"
+owner: "unassigned"
 verification: {"visual": "17260 and 103023 are drawn by the house kit"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Look at 17260 and 103023 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "handed-over"
-branch: "fix/1545-legend-homes-1228@8c1d66cec5"
-worktree: "mume3d-fix1545"
-stage_note: "landing gate passed 12:48-13:00, 1 baked check waits (test_lorien_small_landmarks); for the bake after nb5"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1545", "branch": "fix/1545-legend-homes-1228@8c1d66cec5", "started": "2026-12-28T12:03:07Z"}
+landed: "4fdd55aef4f8 2026-12-29"
+landed_work: "8c1d66cec580"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1545 — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back

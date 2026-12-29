@@ -1,22 +1,21 @@
 ---
 id: "FIX.2197"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
+owner: "unassigned"
 requests: ["0e6f48e96803042646f82c7808a8ca6e", "49979c07402739c6f64b1da9ab6f440d", "f906e676f24ae959f016b79aa4054b1e"]
 verification: {"visual": "The columns, peak and ceiling remain visible."}
 topic_plan: "self"
 fast_check: "instance_surround_smoke"
 deep_check: "Inspect 97325 both ways, 61 north and 69 up in first person"
-review: {"reviewer": "codex-canopy-review", "model": "Codex high", "day": "2026-12-28", "sha": "5cdca07722fe", "verdict": "land", "check": ["place_envelope_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/canopy-review2.md and canopy-review1.md. Shared ceiling and tower clearances.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "handed-over"
-branch: "fix/bm-headroom-1228"
-worktree: "mume3d-dwarf-sites-1228"
-assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "fix/bm-headroom-1228", "started": "2026-12-28T17:15:39Z"}
+landed: "8e5e36653943 2026-12-29"
+review: {"reviewer": "codex-canopy-review", "model": "Codex high", "day": "2026-12-28", "sha": "5cdca07722fe", "verdict": "land", "check": ["place_envelope_smoke", "ceiling_halls_smoke"], "source": "storage/ered1228/canopy-review2.md and canopy-review1.md. Shared ceiling and tower clearances.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "8e5e36653943 2026-12-29"}
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (3 commit(s) with changes after the judged 5cdca07722fe); the picture check (the request stores a camera)"
 ---
 
 # FIX.2197 — Black geometry obscures Dum Khazdul, the mountain in Gabil Felak and the ceiling in Kizdin Crafts

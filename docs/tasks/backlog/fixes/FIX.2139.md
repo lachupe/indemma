@@ -1,22 +1,21 @@
 ---
 id: "FIX.2139"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing Ten 1227"
+owner: "unassigned"
 verification: {"scenario": "The barn takes no material from the hut; cellars of the same house still borrow"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "ee7c211e0d29", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room", "source": "storage/bugfixing-ten-1227/review-2139.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
-branch: "fix/bugfixing-ten-1228b"
-worktree: "bugfix-lead-1227"
-stage_note: "handed over @ 8825646e20, needs a bake"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugfix-lead-1227", "branch": "fix/bugfixing-ten-1228b", "started": "2026-12-28T12:36:30Z"}
+landed: "ee7c211e0d29 2026-12-29"
+landed_work: "8825646e2054"
+review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "ee7c211e0d29", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room", "source": "storage/bugfixing-ten-1227/review-2139.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "ee7c211e0d29 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room; a review of what landed (2 commit(s) with changes after the judged ee7c211e0d29); camera unclear: the text of FIX.2139 names FEAT.842; say whose request it is with task_index.py set FIX.2139 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 The barn takes no material from the hut; cellars of the same house still borrow"
 ---
 
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627

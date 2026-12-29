@@ -1,25 +1,24 @@
 ---
 id: "MAPEDIT.1575"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "UX toolbox"
+owner: "unassigned"
 request_id: "1f2f2c6fcdaaf024f154f3bd1de5b145"
 requested_at: "2026-12-27T12:06:35Z"
 verification: {"visual": "Room 69 has an open way down inside the rim, no green ground"}
 topic_plan: "self"
 fast_check: "rule test"
 deep_check: "space dump"
-review: {"reviewer": "Codex kizdin", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "96d05de74006", "verdict": "land", "check": ["land_holes_smoke"], "source": "storage/mapedits-1227/review-1575-second.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4"}
 implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "Room 69 opening down", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-stage: "handed-over"
-branch: "mapedit/1575-kizdin-down-1227@96d05de74006787f25ec86787168bd41cd6c805a"
-worktree: "mume3d-kizdin-1575"
-stage_note: "LAND review and 5/5 landing gate. All 15 views checked, storage/rented/results/mapedit-1575-kizdin-down-1227-1227-161359-3520727. Needs 8t and post-landing pictures."
-assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-kizdin-1575", "branch": "mapedit/1575-kizdin-down-1227@96d05de74006787f25ec86787168bd41cd6c805a", "started": "2026-12-27T16:32:23Z"}
+landed: "96d05de74006 2026-12-29"
+landed_work: "96d05de74006"
+review: {"reviewer": "Codex kizdin", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "96d05de74006", "verdict": "land", "check": ["land_holes_smoke"], "source": "storage/mapedits-1227/review-1575-second.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "landed": "96d05de74006 2026-12-29"}
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1575 — What is this green carped? there should be exit d, opening
