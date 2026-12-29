@@ -155,4 +155,11 @@ func first_room_checks() -> void:
 	check(app.knowledge.room_count() == 1, "the same profile taken up again has the room the character stands in")
 	app.profiles_controller.apply_profile(app.profiles.load_profile(str(other["slug"])))
 	await settle(4)
-	check(app.knowledge.room_count() == 0, "another character's profile taken up in the game is given no room")
+	check(str(app.profile.get("slug", "")) == str(explorer["slug"]) and app.knowledge.room_count() == 1,
+		"another profile taken up in the game gives way to the character's own, with its room")
+	link.package_received.emit("Char.Name", {"name": "Stranger", "fullname": "Stranger the Brave"})
+	await settle(4)
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(other["slug"])))
+	await settle(4)
+	check(str(app.profile.get("slug", "")) == str(other["slug"]), "a character no profile plays leaves the chosen one in play")
+	check(app.knowledge.room_count() == 0, "another character's profile is given no room: %d" % app.knowledge.room_count())
