@@ -1,7 +1,7 @@
 {
 	"dwarven_galleries.APARTMENTS": "(?s)\\bdwarven apartments\\b.*\\bbalconies\\b",
 	"dwarven_hall.MARBLE": "\\bmarble (?:pillars?|columns?)\\b",
-	"dwarven_hall.OBSIDIAN": "\\bobsidian (?:pillars?|columns?)\\b",
+	"dwarven_hall.OBSIDIAN": "\\b(?:obsidian (?:pillars?|columns?)|hall of black stone streaked with gold)\\b",
 	"dwarven_hall.THREADED": "\\b(?:pillars?|columns?) spun with (?:glittering )?threads of metal\\b",
 	"cellar.HOUSE_NAMES": "(?i)\\b(?:houses?|home|farmhouse|cottage|cabin|huts?|shack|shed|hovel|barn|inn|tavern|mill|building|shop|smithy|workshop)\\b",
 	"cellar.DUG_WORDS": "(?i)\\b(?:roughly|crudely)[- ]carved\\b[^.]*\\bwalls?\\b|\\bdug out\\b[^.]*\\b(?:rooms?|chambers?|cellars?)\\b|\\b(?:hacked|hewed)\\b[^.]*\\bwalls?\\b|\\bwalls?\\b[^.]*\\b(?:hacked|hewed)\\b|\\b(?:dirt|soil|earth)\\b[^.]*\\bfall(?:s|ing)\\b[^.]*\\bceiling\\b",

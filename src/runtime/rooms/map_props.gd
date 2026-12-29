@@ -1438,6 +1438,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		node.position.y = top - hung_box.end.y * scale
 		node.set_meta("hung", maxf(hung_box.size.x, hung_box.size.z) * scale * 0.5 + PropSlots.HANG_GAP)
 		node.set_meta("hung_top", top)
+	var model := NatureKit.entry_of(name)
 	if room != null:
 		var dyed: bool = piece.get("tint") is String and PlantColours.takes_dye(mesh.surface_get_material(0) as StandardMaterial3D)
 		var dye: Color = Color(str(piece["tint"])) if dyed else Color.WHITE
@@ -1450,8 +1451,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 			saturation *= clampf(float(accent["saturation"]) - vary, 0.0, 1.0)
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
-		var keep_emission: bool = TypedRead.flag(NatureKit.entry_of(name), "keep_emission")
-		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(NatureKit.entry_of(name), "land_rock") else null
+		var keep_emission: bool = TypedRead.flag(model, "keep_emission")
+		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(model, "land_rock") else null
 		for surface: int in range(mesh.get_surface_count()):
 			var source := mesh.surface_get_material(surface) as StandardMaterial3D
 			if keep_emission and source != null and source.emission_enabled:
@@ -1467,7 +1468,10 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
 				else Palette.shade(source, PlantColours.lean(source, tint, RegionTint.of(room.region)), saturation))
-	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
+	if model.has("jewel_sockets") and not ModelMeshes.is_stand_in(mesh):
+		const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
+		JewelFruit.hang(node, name, TypedRead.arr(model, "jewel_sockets"))
+	var burns: Variant = FIRE_PIECES.get(name, model.get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns

@@ -21379,6 +21379,25 @@
    "state": "settled"
   },
   {
+   "id": "prop.jewel_fruit",
+   "sees": "where cut jewels hang under the boughs of a carved tree, following the model at its own scale and within its existing bounds",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "pieces.jewel_sockets holds attachment points in the centred model's local coordinates",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:kit_piece",
+    "src/runtime/rooms/jewel_fruit.gd:hang"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/dwarven_hall_smoke.gd"
+   ],
+   "drawn_check": "tests/dwarven_hall_smoke.gd check_jewel_fruit() checks each pendant against its own bough and the carving's bounds",
+   "ticket": "FEAT.844",
+   "state": "settled"
+  },
+  {
    "id": "prop.painted_light",
    "sees": "whether a model carries a flame or glow painted into it, so that it never stands for an unlit thing: declared on the model's record (painted_light), asked of every model of a lit kind",
    "stage": "game runtime",
