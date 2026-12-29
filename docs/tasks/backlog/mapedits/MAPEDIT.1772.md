@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1772"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-29T19:57:12Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+user_word: {"quote": "Close all this tickets", "day": "2026-12-29", "source": "Hardening session, answering the list of six", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1772 — why is the color of tell to me different and has a background?
@@ -135,3 +137,9 @@ Cause: a highlight rule '* tells you *' (green, bold, pulse) in the player's cor
 ## Note 2026-12-29
 
 Closed on the user's word, 2026-12-29, nothing changed. The rule '* tells you *' (green bold pulse) came from the old starter highlights by the code's evidence; this PC's core.txt and idwar.txt do not hold it, so it is on the machine the user played on. #unmark removes it.
+
+## Closed by the user, 2026-12-29
+
+> Close all this tickets
+
+Source: Hardening session, answering the list of six. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.

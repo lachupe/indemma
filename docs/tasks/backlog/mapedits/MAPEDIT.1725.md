@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1725"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "e11d28fcf0e9e0de1ef4ebe0f1905383"
 requested_at: "2026-12-29T01:07:21Z"
 reporter: "86c4c606"
@@ -15,10 +15,8 @@ topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "fix/reports-fornost-1229"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:49:46Z"}
+user_word: {"quote": "Close all this tickets", "day": "2026-12-29", "source": "Hardening session, answering the list of six", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1725 — erm, it looked much much better on the screenshots. Is it before the bake?
@@ -142,3 +140,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Closed on the user's word, 2026-12-29: probably an older build; not looked at again in the new one.
+
+## Closed by the user, 2026-12-29
+
+> Close all this tickets
+
+Source: Hardening session, answering the list of six. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.

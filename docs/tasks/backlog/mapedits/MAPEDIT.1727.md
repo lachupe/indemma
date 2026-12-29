@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1727"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "37c7345f5a0e0c2f79937ca1ee5ba1d8"
 requested_at: "2026-12-29T01:08:39Z"
 reporter: "86c4c606"
@@ -15,10 +15,8 @@ topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "fix/reports-fornost-1229"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:05Z"}
+user_word: {"quote": "Close all this tickets", "day": "2026-12-29", "source": "Hardening session, answering the list of six", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1727 — I am not sure i like it this way either. Why does it work here and not in tharbad?
@@ -138,3 +136,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Closed on the user's word, 2026-12-29. Fornost's gate cuts a hole in rock, building models get none; Tharbad's gate opens like a house on feat/gate-lids-1229. Not looked at again in the new build.
+
+## Closed by the user, 2026-12-29
+
+> Close all this tickets
+
+Source: Hardening session, answering the list of six. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.

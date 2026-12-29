@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1729"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "701dd4156be1013ea4e9dba27e71ff8a"
 requested_at: "2026-12-29T01:09:26Z"
 reporter: "86c4c606"
@@ -15,10 +15,8 @@ topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "fix/reports-fornost-1229"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:22Z"}
+user_word: {"quote": "Close all this tickets", "day": "2026-12-29", "source": "Hardening session, answering the list of six", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1729 — The wall is exactly 1S of me, there should be no gap
@@ -149,3 +147,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Closed on the user's word, 2026-12-29, unchanged: the grass strip south of 3851 and 119733 stays, since filling it changes the sizes agreed in MAPEDIT.911.
+
+## Closed by the user, 2026-12-29
+
+> Close all this tickets
+
+Source: Hardening session, answering the list of six. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.

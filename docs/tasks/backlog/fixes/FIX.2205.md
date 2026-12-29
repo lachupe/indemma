@@ -1,21 +1,19 @@
 ---
 id: "FIX.2205"
 kind: "fix"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "Rock Face stands outside where the user put it"}
 topic_plan: "self"
 fast_check: "hand_lines_fresh_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2205-rock-face-1228"
-worktree: "mume3d-bf-2205"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2205", "branch": "fix/2205-rock-face-1228", "started": "2026-12-28T18:34:09Z"}
+user_word: {"quote": "Close all this tickets", "day": "2026-12-29", "source": "Hardening session, answering the list of six", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-29"
 ---
 
 # FIX.2205 — Rock Face 7972 is drawn as part of the Stone Hallway; the place the user gave it no longer applies
@@ -59,3 +57,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Closed on the user's word, 2026-12-29, unchanged: Rock Face 7972 stays part of the Stone Hallway; his placing of 8 October no longer applies.
+
+## Closed by the user, 2026-12-29
+
+> Close all this tickets
+
+Source: Hardening session, answering the list of six. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.
