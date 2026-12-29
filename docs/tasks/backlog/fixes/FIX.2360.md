@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "in pictures of 21851, 21890 and 21807 the mallorns pass through openings in the flet deck"}
+topic_plan: "self"
+fast_check: "tests/dressing_flet_keep_out_smoke.gd"
+deep_check: "pictures on the rented machine"
 ---
 
 # FIX.2360 — Cerin Amroth: mallorns stand again, trunks through openings in the flet deck
