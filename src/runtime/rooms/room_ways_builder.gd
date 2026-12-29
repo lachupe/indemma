@@ -119,7 +119,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var well := MeshInstance3D.new()
 		well.name = "Well"
 		well.mesh = meshes[6]
-		well.material_override = OpeningDark.shaft(view.kit_tint * (meshes[7] as Color))
+		well.material_override = OpeningDark.shaft(view.kit_tint * (meshes[7] as Color), not WayMouth.round_opening(anchor), well.mesh.get_aabb().get_center())
 		parent.add_child(well)
 	if meshes[5] != null:
 		var bottom := MeshInstance3D.new()

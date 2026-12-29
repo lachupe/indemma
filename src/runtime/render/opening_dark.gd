@@ -48,8 +48,8 @@ static func fan(tint: Color = ROCK) -> ShaderMaterial:
 
 ## The walls of a shaft or a well seen from over it (RoomWaysBuilder lining()): their UV.y 0 at the lip, 1 at the bottom; the stone
 ## `tint` at the lip going down into the dark.
-static func shaft(tint: Color = ROCK) -> ShaderMaterial:
-	return made({"tint": Color(tint, 1.0), "shape": SHAFT})
+static func shaft(tint: Color = ROCK, coursed: bool = false, middle: Vector3 = Vector3.ZERO) -> ShaderMaterial:
+	return made({"tint": Color(tint, 1.0), "shape": SHAFT}.merged({"coursed": true, "centre": snapped_vector(middle)} if coursed else {}))
 
 ## Every opening's material, with the dark's own colours (CaveLight, FIX.796): no black of this file.
 static func made(values: Dictionary) -> ShaderMaterial:
