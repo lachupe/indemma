@@ -119,6 +119,7 @@ func recovery() -> void:
 	forget_sent()
 	inventory.schedule_recovery("Refreshed.", true)
 	check(inventory.request_recovery() and quiet_reads("examine").size() == 1, "a recovery's room read is quiet too")
+	check(not inventory.request_recovery() and quiet_reads("examine").size() == 1, "the next frame waits for that read")
 	listing("two", [])
 	await answer([])
 	forget_sent()

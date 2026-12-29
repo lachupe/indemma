@@ -1189,6 +1189,8 @@ func request_recovery() -> bool:
 		return check_next_container()
 	if _recovery_commands[0] == "inventory":
 		return recover_carried()
+	if _recovery_command == _recovery_commands[0] and ctx != null and ctx.session.quiet != null and ctx.session.quiet.waiting_for(_recovery_command):
+		return false
 	_recovery_command = _recovery_commands[0]
 	window.say("Refreshing state: " + _recovery_command + "…")
 	if read(_recovery_command):
