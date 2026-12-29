@@ -93,3 +93,7 @@ Keep the ramp and landing. But where is the monumental dwarven architecture? Let
 ## Size of the places, the user on r4, 29 December
 
 The user to Claude session Moria, 29 December: "I mean, it looks ok, but the places are not big, are they? Durins bridge chasm withcdarkness is good. Align with the house kit session, for reviews and planning". Measured: the High game camera shows about 24 units of floor across and 16 ahead, and nothing above about 3 high at 10 ahead, so the 13.7 crown is never seen and the 16 deep hall reads small. Proposed to the plan owner (01a2bd47): size through floor depth and dark edges, not height. Fork work continues on feat/moria-fork-r5-1229 under 01a2bd47; feat/moria-western-fork-1228 is history.
+
+## Monumental fork, same four stops
+
+Western fork architecture preview feat/moria-fork-r5-1229 @ 08c2060fc1. Four same High stops /home/aza/mume/storage/rented/results/feat-moria-fork-r5-1229-1229-051852-678458. 108 smoke checks passed. Claude used kit profile guidance, retained central ramp and level +4.6 landing, left lintels descend, right side stairs rise, new carved faces, one vandalized, broken warden and inlays artistic proposals. See storage/moria-fork-1228/r5/{monument,depth,dep1,dep2,depview}.md. HOLD integration. Address side step footing, cutaway and neighbour clearance, lamp mounts, flat-looking stripes, readability of dark left and faces, renderer teardown errors, inherited gpu_readback in Sheet.seated (board 1e549068264c), size warning, routes and 37399 arrow before landing.
