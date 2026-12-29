@@ -65,6 +65,9 @@ static func has(kit: String) -> bool:
 static func base(kit: String) -> String:
 	return str(row(kit).get("base", ""))
 
+static func stands_on(kit: String, family: String) -> bool:
+	return base(kit) == family or base(kit) == "natural"
+
 static func has_piece(kit: String, piece: String) -> bool:
 	return (row(kit).get("files", {}) as Dictionary).has(piece)
 

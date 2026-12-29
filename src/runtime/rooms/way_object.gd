@@ -1269,7 +1269,7 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (str(row.get("key", "")) + ":face-cover").hash()
 		var shade: int = 1 + rng.randi() % 3
-		var coursed: ShaderMaterial = coursed_material(cover, mesh, size.x, span)
+		var coursed: ShaderMaterial = coursed_material(cover, mesh, size.x, span, shade)
 		piece.material_override = coursed if coursed != null else view.shaded_material(mesh, shade)
 	node.add_child(piece)
 	node.add_child(collider(Vector3(size.x, size.y, span.y - span.x), Vector3(0.0, size.y * 0.5, (span.x + span.y) * 0.5)))
@@ -1286,16 +1286,28 @@ static func cover_cut(row_in: Dictionary, f: String, cover: Dictionary, size: Ve
 	var cut: Mesh = cut_of(mesh, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
 	return [] if cut == null else [mesh, cut, span]
 
-static func coursed_material(cover: Dictionary, mesh: Mesh, width: float, span: Vector2) -> ShaderMaterial:
+static func coursed_material(cover: Dictionary, mesh: Mesh, width: float, span: Vector2, shade: int = 0) -> ShaderMaterial:
 	var kit: String = CaveKit.kit_of(mesh)
 	var path: String = WallKits.path_of(kit, "wall")
-	if not SideKitDraw.coursed(path) or HouseScans.piece_material(mesh) != null:
+	if HouseScans.piece_material(mesh) != null:
 		return null
+	if not SideKitDraw.coursed(path):
+		return faced_material(TypedRead.arr(cover, "look"), mesh, path, shade)
 	var tint: Color = WallKits.tint_of(kit) * SideKitDraw.tone_of(TypedRead.arr(cover, "look"))
 	var box: AABB = mesh.get_aabb()
 	var press: float = cut_press(box, span)
 	return Palette.coursed_over(SideKitDraw.finish_of(mesh, path, tint, 1.0),
 			Vector4(cut_start(box, width), box.size.x, box.position.x, box.size.y), Vector3(span.x - press * box.position.z, press, box.position.y))
+
+static func faced_material(look: Array, mesh: Mesh, path: String, shade: int) -> ShaderMaterial:
+	var kit: String = CaveKit.kit_of(mesh)
+	if look.is_empty() or path.is_empty():
+		return null
+	var own: bool = WallKits.own_colour(kit)
+	var colours: Array = SideKitDraw.look_colour(look)
+	var tint: Color = WallKits.tint_of(kit) if own else colours[0] as Color
+	var step: Color = Color.WHITE if WallKits.even(kit) else Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
+	return SideKitDraw.face_material(mesh, path, WallKits.stone_of(kit), tint * step * SideKitDraw.tone_of(look), 1.0 if own else float(colours[1]))
 
 static func cut_press(box: AABB, span: Vector2) -> float:
 	return minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
