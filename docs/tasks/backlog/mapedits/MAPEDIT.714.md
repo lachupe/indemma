@@ -132,3 +132,7 @@ House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
 ## Closing review 2026-12-25
 
 Held. Merlon run on every closed side is landed (test_battlements.py). Missing: the Numenorean battlement; piece_of() gives a numenorean, not-ruined face the Men's parapet (low_walls/parapet-mannish at 1.7), and the baked kit of 17856 is numenorean. Cheapest proof: a picture of 17856 after the Numenorean crown and corner pieces are placed, plus a test that names the numenorean piece.
+
+## 29 December: new battlement
+
+The tower top wears house_parts/old_stone/battlement-ruined, about 1.33 m above the floor, all four closed sides; exits and 17857 unchanged. fix/fornost-tower-tops-1229 @ fb6fe5a765, merged into integration/house-kit-bake-1229a. Waits for the bake and a look.
