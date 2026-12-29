@@ -10,6 +10,7 @@ verification: {"scenario": "connected_profile_smoke over a change of character i
 topic_plan: "self"
 fast_check: "connected_profile_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2359 — A change of character can count the first room for the character that left, or not at all
