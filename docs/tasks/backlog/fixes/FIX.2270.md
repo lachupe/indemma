@@ -58,11 +58,11 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: 2026-12-29 13:55 +01:00
-Commit: fix/guide-refresh-1229 @ 79d48204698af8e98bf9b49268f5ad235c4efec4
-Implemented: Fixed all 10 guide discrepancies and refreshed 10 slides from fresh Dec 29 Forward+ captures (`click_on_anyone`, `skills_at_hand`, `report_a_problem`, `fighting`, `finding_your_way`, `two_keyboards` moved into `tools/guide_render.py`, `the_stat_corner`, `sound`, `panels_and_the_map`, `prompting_keys`), updated `world_hover.gd:294` figure hover hint to match `FEAT.797` (`L examine · R target · 2×L label`), and updated `tools/guide_capture.gd` to `#dismiss` the examine popup after `target-card`.
-Validation: PASS — independent review `557ee8c1` (LAND/PASS at `79d4820469`); `rented.sh gate fix/guide-refresh-1229 --landing --add-test=guide_smoke.gd` PASSED (5/5 Godot smokes incl. `guide_smoke`, 28/28 Python modules, `ruff` 0, `gdlint` 0; gate record on arch).
-Next action: Coordinator lands `fix/guide-refresh-1229 @ 79d48204698af8e98bf9b49268f5ad235c4efec4`.
+Updated: 2026-12-29 15:37 +01:00
+Commit: fix/guide-refresh-1229 @ 6a6a0ed45b62e31410054241405d524303daff45
+Implemented: Fixed all 10 guide discrepancies, updated `world_hover.gd:294` figure hover hint to match `FEAT.797` (`L examine · R target · 2×L label`), updated `tools/guide_capture.gd` to give the player a solid Man body (clearing `actor.marks.set_spirit(false)` so no spirit ghost appears in any slide) and `#dismiss` the examine popup after `target-card`, aligned `click_on_anyone` arrows onto Gandalf's popup and the Bree guard, and re-rendered all guide slides from fresh Dec 29 Forward+ captures.
+Validation: PASS — independent review `557ee8c1` (LAND/PASS at `6a6a0ed45b`); `rented.sh gate fix/guide-refresh-1229 --landing --add-test=guide_smoke.gd` PASSED (5/5 Godot smokes incl. `guide_smoke`, 28/28 Python modules, `ruff` 0, `gdlint` 0; gate record on arch).
+Next action: Coordinator lands `fix/guide-refresh-1229 @ 6a6a0ed45b62e31410054241405d524303daff45`.
 Blockers / unverified: none
 
 ## Independent review 2026-12-29 · 79d48204698a · indemma-reviewer (557ee8c1)
