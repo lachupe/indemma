@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.935 (storage/topics/bugfixing-1224b/935-findings.md): the door check stops at the portal's own dark panel (MouthFrame.dark(), src/runtime/rooms/mouth_frame.gd 213-241); neither face has a moving leaf. Whether it should open is not established: read the room's words and exit flags first. Picture /home/aza/mume/storage/rented/results/main-1226-044913-2045558/pics/e15689.png.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Read words and exit flags of 15689, then decide.. A fault seen again becomes a new ticket.
