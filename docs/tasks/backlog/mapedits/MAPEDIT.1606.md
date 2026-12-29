@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "089ef6bda3033f49a07d5a3552e9cbbd"
 requested_at: "2026-12-29T00:00:45Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "5137 reads as a long tunnel between 5104 and 5138; every exit still connects."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1606 — not so long, is it?
