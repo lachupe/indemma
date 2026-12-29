@@ -49,6 +49,156 @@ func wait_walk(view: EntityView) -> void:
 static func facing_of(view: Node3D) -> Vector3:
 	return Vector3(sin(view.rotation.y), 0.0, cos(view.rotation.y))
 
+func snapshot(ids: Array) -> Dictionary:
+	var found: Dictionary = {}
+	for id: int in ids:
+		await wait_walk(app.occupants.views[id])
+	await create_timer(EntityView.TURN_SECONDS + 0.2).timeout
+	for id: int in ids:
+		var view: EntityView = app.occupants.views[id]
+		found[id] = [view.position, view.rotation.y]
+	return found
+
+func unchanged(before: Dictionary, when: String) -> void:
+	var moved: Array[String] = []
+	for id: int in before:
+		var view: EntityView = app.occupants.views[id]
+		if view.moving() or view.position.distance_to(before[id][0]) > 0.05 or absf(angle_difference(before[id][1], view.rotation.y)) > 0.05:
+			moved.append("%d %s/%.2f -> %s/%.2f" % [id, before[id][0], before[id][1], view.target_position, view.rotation.y])
+	check(moved.is_empty(), "%s: nobody moves or turns: %s" % [when, moved])
+
+func switch_view(which: StringName, before: Dictionary, when: String) -> void:
+	app.camera_controller.set_view_mode(which)
+	var walking: Array[int] = []
+	for id: int in before:
+		if app.occupants.views[id].moving():
+			walking.append(id)
+	check(walking.is_empty(), "%s: nobody sets off walking: %s" % [when, walking])
+	await settle(8)
+	unchanged(before, when)
+
+func outside_the_eyes(ids: Array) -> int:
+	var ahead: Vector3 = app.camera_controller.fps_forward()
+	var found: int = 0
+	for id: int in ids:
+		var towards: Vector3 = app.occupants.views[id].position - app.occupants.viewer
+		towards.y = 0.0
+		found += 1 if towards.angle_to(ahead) > RoomOccupants.EYES_LIMIT else 0
+	return found
+
+func crowd(first: int, names: Array) -> Array:
+	var listed: Array = []
+	for index: int in range(names.size()):
+		listed.append({"id": first + index, "name": names[index], "type": "npc"})
+	return listed
+
+func lay_room(size: float, first: int, names: Array) -> Array:
+	app.link.feed([["Room.Chars.Set", crowd(first, names)]])
+	await settle(5)
+	var occupants: RoomOccupants = app.occupants
+	var floor: Rect2 = app.walker.floor_rect("5")
+	occupants.set_viewer(occupants.viewer, app.body_facing, true, floor.grow(floor.size.x * (size - 1.0) * 0.5), [], app.walker.crowd_look(), false)
+	await settle(5)
+	return occupants.views.keys()
+
+func nobody_turns_about(size: float, first: int) -> void:
+	var names: Array = ["a scholar", "a guard", "a guard", "a cat", "a dog", "a dog", "a smith", "a child", "a horse", "a crow"]
+	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+	app.rig.yaw = 0.0
+	var ids: Array = await lay_room(size, first, names)
+	check(ids.size() == names.size(), "the room's people are drawn: %d" % ids.size())
+	var stood: Dictionary = await snapshot(ids)
+	var looked: Vector3 = app.body_facing
+	await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes from the high view, floor %s" % size)
+	check(app.camera_controller.fps_forward().dot(looked) > 0.99, "the eyes open the way the character faces: %s, %s" % [app.camera_controller.fps_forward(), looked])
+	check(outside_the_eyes(ids) > 0, "somebody stands beside the player, outside the picture")
+	await switch_view(CameraController.HIGH_VIEW, stood, "back to the high view, floor %s" % size)
+	for turn: float in [PI * 0.5, PI]:
+		app.camera_controller.set_view_mode(CameraController.THIRD_PERSON)
+		app.rig.yaw = atan2(-looked.x, -looked.z) + turn
+		app.rig.update_camera()
+		await settle(2)
+		await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes turned %.2f, floor %s" % [turn, size])
+		check(outside_the_eyes(ids) > names.size() / 2, "turned %.2f, most stand out of the picture: %d" % [turn, outside_the_eyes(ids)])
+		await switch_view(CameraController.THIRD_PERSON, stood, "out of the eyes turned %.2f, floor %s" % [turn, size])
+	await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes again, floor %s" % size)
+	var newcomer: int = first + 50
+	app.link.feed([["Room.Chars.Add", {"id": newcomer, "name": "a dog", "type": "npc"}]])
+	await settle(5)
+	await wait_walk(app.occupants.views[newcomer])
+	unchanged(stood, "someone arrives while in first person, floor %s" % size)
+	var towards: Vector3 = app.occupants.views[newcomer].position - app.occupants.viewer
+	towards.y = 0.0
+	check(towards.angle_to(app.camera_controller.fps_forward()) <= RoomOccupants.EYES_LIMIT, "and takes a place the eyes see: %s" % towards)
+	var gone: int = first + 1
+	stood.erase(gone)
+	app.link.feed([["Room.Chars.Remove", gone]])
+	await settle(5)
+	unchanged(stood, "someone leaves while in first person, floor %s" % size)
+	stood.merge(await snapshot([newcomer]))
+	app.link.feed([["Room.Chars.Add", {"id": newcomer + 1, "name": "a beggar", "type": "npc"}]])
+	await settle(5)
+	await wait_walk(app.occupants.views[newcomer + 1])
+	unchanged(stood, "another arrives, floor %s" % size)
+	await switch_view(CameraController.HIGH_VIEW, stood, "out again after the arrivals, floor %s" % size)
+	app.link.feed([["Room.Chars.Add", {"id": newcomer + 2, "name": "a peddler", "type": "npc"}]])
+	await settle(5)
+	unchanged(stood, "someone arrives back in the high view, floor %s" % size)
+	app.link.feed([["Room.Chars.Set", []]])
+	await settle(3)
+
+func one_kind_keeps_its_own_places() -> void:
+	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+	app.rig.yaw = 0.0
+	var ids: Array = await lay_room(1.0, 500, ["a guard", "a guard", "a man from bree", "a woman from bree", "a child from bree"])
+	var stood: Dictionary = await snapshot(ids)
+	await switch_view(CameraController.FIRST_PERSON, stood, "two guards and three of bree, into the eyes")
+	app.link.feed([["Room.Chars.Add", {"id": 550, "name": "a guard", "type": "npc"}]])
+	await settle(5)
+	await wait_walk(app.occupants.views[550])
+	unchanged(stood, "a third guard arrives, and the two keep their own places")
+	stood.merge(await snapshot([550]))
+	await switch_view(CameraController.HIGH_VIEW, stood, "and out again")
+	app.link.feed([["Room.Chars.Add", {"id": 551, "name": "a man from bree", "type": "npc"}]])
+	await settle(5)
+	unchanged(stood, "a fourth of bree arrives in the high view")
+	app.link.feed([["Room.Chars.Set", []]])
+	await settle(3)
+
+func fight_keeps_still() -> void:
+	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+	var ids: Array = await lay_room(1.0, 300, ["an orc", "a soldier", "a cat", "a child"])
+	app.link.feed([["Room.Chars.Update", {"id": 300, "fighting": 301}], ["Room.Chars.Update", {"id": 301, "fighting": 300}]])
+	await settle(5)
+	var stood: Dictionary = await snapshot(ids)
+	await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes in a fight")
+	app.link.feed([["Room.Chars.Add", {"id": 350, "name": "a dog", "type": "npc"}]])
+	await settle(5)
+	await wait_walk(app.occupants.views[350])
+	unchanged(stood, "someone arrives by a fight while in first person")
+	await switch_view(CameraController.HIGH_VIEW, stood, "out of the eyes in a fight")
+	app.link.feed([["Room.Chars.Set", []]])
+	await settle(3)
+
+func inside_the_camera_steps_aside() -> void:
+	var ids: Array = await lay_room(1.0, 400, ["a cat", "a child", "a dog"])
+	var stood: Dictionary = await snapshot(ids)
+	var occupants: RoomOccupants = app.occupants
+	occupants.viewer = occupants.views[400].position + Vector3(0.1, 0.0, 0.0)
+	var faced: float = occupants.views[400].rotation.y
+	stood.erase(400)
+	app.camera_controller.set_view_mode(CameraController.FIRST_PERSON)
+	await settle(3)
+	var view: EntityView = occupants.views[400]
+	await wait_walk(view)
+	check(RoomOccupants.flat_distance(view.position, occupants.viewer) >= RoomOccupants.BODY_HALF_WIDTH,
+		"who stands in the camera steps aside: %s from %s" % [view.position, occupants.viewer])
+	check(absf(angle_difference(faced, view.rotation.y)) < 0.05, "without turning: %f %f" % [faced, view.rotation.y])
+	unchanged(stood, "and only that one")
+	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+	app.link.feed([["Room.Chars.Set", []]])
+	await settle(3)
+
 func free_click(press: InputEventMouseButton, spot: Vector2) -> void:
 	var free_press: InputEventMouseButton = press.duplicate()
 	free_press.position = root.get_final_transform() * spot
@@ -108,6 +258,11 @@ func run() -> void:
 		check(facing_of(view).dot(-offset.normalized()) > 0.9, "%d faces the player" % id)
 		check(floor.has_point(Vector2(view.global_position.x, view.global_position.z)), "%d is inside the room: %s, its floor %s" % [id, view.global_position, floor])
 	app.link.feed([["Room.Chars.Set", []]])
+	await nobody_turns_about(1.0, 100)
+	await nobody_turns_about(3.0, 200)
+	await one_kind_keeps_its_own_places()
+	await fight_keeps_still()
+	await inside_the_camera_steps_aside()
 
 	app.navigator.confirm_room(SmallWorld.HALL, true)
 	await settle(2)
@@ -156,19 +311,10 @@ func run() -> void:
 		{"id": 52, "name": "a guard", "type": "npc"}, {"id": 53, "name": "a cat", "type": "npc"},
 		{"id": 54, "name": "a guard", "type": "npc"}, {"id": 55, "name": "a dog", "type": "npc"}]]])
 	await settle(2)
-	app.camera_controller.set_first_person(true)
-	var walking: int = 0
-	for id: int in app.occupants.views:
-		walking += 1 if app.occupants.views[id].moving() else 0
-	await settle(3)
+	await settle(5)
+	var stood: Dictionary = await snapshot(app.occupants.views.keys())
+	await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes by V")
 	var fps: FirstPersonView = app.fps
-	var ahead: Vector3 = app.camera_controller.fps_forward()
-	for id: int in app.occupants.views:
-		var towards: Vector3 = app.occupants.stand_point(id, app.occupants.mob_of(id)) - app.occupants.viewer
-		towards.y = 0.0
-		check(towards.angle_to(ahead) <= RoomOccupants.EYES_LIMIT and towards.length() >= RoomSpots.KEEPER_NEAREST - 0.01,
-			"from the eyes %d stands in view: %.2f rad off where they look, %.1f away" % [id, towards.angle_to(ahead), towards.length()])
-	check(walking > 0 or app.occupants.views.size() == 0, "and walks there rather than jumping: %d walking" % walking)
 	app.link.feed([["Room.Chars.Set", []]])
 	check(app.first_person and fps.camera.current, "the first-person camera takes over")
 	check(root.get_camera_3d() == fps.camera, "and is the one drawing the world")

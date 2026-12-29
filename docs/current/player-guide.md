@@ -84,7 +84,7 @@ position is known the figure is a pale **spirit**. If another client plays the s
 follows it and the link mark says **Watching**. Offline you walk freely. `#goto ID` on the command line moves the
 view to a room by its map id.
 
-In **first person** the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
+From the high view, **first person** opens looking the way your character faces. Going into or out of first person leaves the people in the room standing as they were, also those outside the picture. In first person the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
 every view. Hold Ctrl to free the pointer for
 a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a left click examines whoever is under it.
 
