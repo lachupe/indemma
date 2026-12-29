@@ -696,7 +696,7 @@ func walls_state() -> int:
 	return state
 
 static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
-	return roof.blocks(eye, focus) and (not roof.has_meta("turf_model") or SightCone.Model.covers(roof.pieces, eye, focus))
+	return roof.blocks(eye, focus) and (not roof.has_meta("turf_model") or SightCone.Model.covers_figure(roof.pieces, eye, focus))
 
 func covers_figure(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
 	return lid_covers(roof, eye, focus) or not roof.has_meta("turf_model") and walls_faded(roof)

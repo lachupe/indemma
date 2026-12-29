@@ -59,7 +59,13 @@ class Model:
 		var inverse: Transform3D = placement.affine_inverse()
 		var margin: float = MARGIN / maxf(placement.basis.get_scale().x, 0.001)
 		var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
-		return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * SightCone.figure(to)) != null and covers(pieces, from, to))
+		if box.has_point(inverse * from):
+			return true
+		var feet: Vector3 = to + Vector3.DOWN * SightCone.FOCUS_OVER
+		for height: float in FIGURE_HEIGHTS:
+			if box.intersects_segment(inverse * from, inverse * (feet + Vector3.UP * height)) != null:
+				return covers_figure(pieces, from, to)
+		return false
 
 	static func blocks_box(box: AABB, from: Vector3, to: Vector3) -> bool:
 		var grown: AABB = box.grow(CAP_MARGIN)

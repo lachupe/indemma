@@ -9,7 +9,7 @@ const CASES: Array[Array] = [
 
 const COLUMNS: Array[String] = ["group", "room", "place", "area", "camera", "fault", "class", "kind", "owner", "mesh", "path", "opacity", "share", "face",
 	"hit", "height", "distance", "surface", "material", "shader", "rule", "in_place", "hole",
-	"edge_distance", "whose", "in_sight"]
+	"edge_distance", "whose", "in_sight", "part", "upper"]
 const OLD_COLUMNS: int = 14
 const WALLS: Array[String] = ["wall", "side", "house", "tower"]
 const HIT_COLUMNS: int = 6
@@ -55,6 +55,7 @@ class Seen:
 	var edge_distance: String = ""
 	var in_sight: String = ""
 	var rank: int = -1
+	var upper: bool = false
 
 var app: MapExplorer
 var lids: Dictionary[Node, String] = {}
@@ -945,6 +946,7 @@ func measure(entries: Array[Entry], room: String, home: Dictionary[String, bool]
 					var grade: String = "building" if kind in BUILDING else (kind if kind != "prop" else "other")
 					var path: String = fact["path"]
 					var blocked: Seen = note(found, ["BLOCKED", grade, kind, fact["owner"], fact["mesh"], path], ray, opacity, str(hit["face"]))
+					blocked.upper = blocked.upper or above_the_storey(entry.piece, room)
 					if opacity >= blocked.opacity:
 						blocked.hit = hit_cells(entry.piece, hit, eye, feet, scale)
 				elif opacity < 0.01 and kind in BUILDING:
@@ -1163,8 +1165,22 @@ func write_row(file: FileAccess, seen: Seen, room: String, camera: String) -> vo
 	var hit: PackedStringArray = seen.hit.duplicate()
 	hit.resize(HIT_COLUMNS)
 	row.append_array(hit)
-	row.append_array(PackedStringArray([" + ".join(PackedStringArray(seen.rules.keys())), " + ".join(PackedStringArray(seen.in_place.keys())), seen.hole, seen.edge_distance, seen.whose, seen.in_sight]))
+	row.append_array(PackedStringArray([" + ".join(PackedStringArray(seen.rules.keys())), " + ".join(PackedStringArray(seen.in_place.keys())), seen.hole, seen.edge_distance, seen.whose, seen.in_sight, parts_of(seen.rays), "upper" if seen.upper else ""]))
 	file.store_line("\t".join(row))
+
+func parts_of(rays: Dictionary) -> String:
+	var out: Array[String] = []
+	for ray: int in rays:
+		var level: int = floori(float(ray) / BODY_ACROSS.size())
+		var part: String = "feet" if level == 0 else ("head" if level == BODY_HEIGHTS.size() - 1 else "middle")
+		if not part in out:
+			out.append(part)
+	return " ".join(PackedStringArray(out))
+
+func above_the_storey(piece: Node, room: String) -> bool:
+	var rooms: Array[String] = rooms_of(piece)
+	var here: int = app.window.shown_storey(room)
+	return not rooms.is_empty() and rooms.all(func(one: String) -> bool: return app.window.shown_storey(one) > here)
 
 func summarise(files: PackedStringArray, out: String, told: int = 40) -> void:
 	causes.clear()

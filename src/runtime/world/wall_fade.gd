@@ -338,15 +338,16 @@ func may_fade(view: MapRoomView) -> bool:
 		return false
 	var middle: Vector3 = view.global_position + Vector3.UP * (SightCone.Wall.HEIGHT * 0.5)
 	var turn: Basis = view.global_transform.basis
+	var stretch: float = maxf(turn.x.length(), turn.z.length())
+	var reach: float = ROOM_REACH * stretch
 	if absf(turn.x.z) < 0.001 or absf(turn.x.x) < 0.001:
-		var reach: float = ROOM_REACH * maxf(turn.x.length(), turn.z.length())
 		if (middle.x < minf(_fade_eye.x, _fade_focus.x) - reach or middle.x > maxf(_fade_eye.x, _fade_focus.x) + reach) \
 				and (middle.z < minf(_fade_eye.z, _fade_focus.z) - reach or middle.z > maxf(_fade_eye.z, _fade_focus.z) + reach):
 			return false
 	for plane: Plane in _fade_planes:
-		if plane.distance_to(middle) > ROOM_REACH:
+		if plane.distance_to(middle) > reach:
 			return false
-	return _fade_reach == INF or (middle - _fade_eye).dot(_fade_forward) - WALL_POINTS_REACH < _fade_reach
+	return _fade_reach == INF or (middle - _fade_eye).dot(_fade_forward) - WALL_POINTS_REACH * stretch < _fade_reach
 
 func update_bridge() -> void:
 	var wanted: Array[int] = []
@@ -508,7 +509,7 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 
 static func is_fade_material(mat: Material) -> bool:
 	var shaded := mat as ShaderMaterial
-	return shaded != null and shaded.shader == Palette.FADE_SHADER
+	return shaded != null and (shaded.shader == Palette.FADE_SHADER or shaded.shader == Palette.HOUSE_WALL_FADE)
 
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):
@@ -559,7 +560,7 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 				for index: int in range(piece.get_surface_override_material_count()):
 					var mat := piece.get_active_material(index) as ShaderMaterial
 					if mat != null:
-						if mat.shader == Palette.FADE_SHADER:
+						if is_fade_material(mat):
 							piece.set_instance_shader_parameter(&"cut_y", cut_y)
 							piece.set_meta("storey_cut_fade", true)
 						else:
@@ -692,7 +693,8 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 			first = single.get_active_material(0) if single != null else batch.multimesh.mesh.surface_get_material(0)
 		var own := first as ShaderMaterial
 		var stair: bool = single != null and PieceSurfaces.is_stair(single)
-		if on and not stair and own != null and not Palette.lies_over(own):
+		var by_surface: bool = piece.material_override == null and single != null
+		if on and not stair and own != null and not Palette.lies_over(own) and not (by_surface and any_lies_over(single)):
 			continue
 		if not on:
 			var was: Array = piece.get_meta("solid_materials")
@@ -724,6 +726,13 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 			var active: Material = single.get_active_material(index)
 			if active is StandardMaterial3D or Palette.lies_over(active as ShaderMaterial):
 				single.set_surface_override_material(index, over_head(active, opacity))
+
+static func any_lies_over(piece: MeshInstance3D) -> bool:
+	for index: int in range(piece.get_surface_override_material_count()):
+		var active: Material = piece.get_active_material(index)
+		if active is StandardMaterial3D or Palette.lies_over(active as ShaderMaterial):
+			return true
+	return false
 
 static func over_head(material: Material, opacity: float) -> Material:
 	var shaded := material as ShaderMaterial

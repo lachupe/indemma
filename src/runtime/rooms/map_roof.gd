@@ -1612,6 +1612,7 @@ func take_off(inside: bool) -> void:
 		return
 	if keeps_inside or turf_front.is_empty():
 		visible = keeps_inside or not inside
+		taken_inside = false
 		return
 	visible = true
 	taken_inside = inside
@@ -1621,7 +1622,7 @@ func take_off(inside: bool) -> void:
 
 func front_blocks(eye: Vector3, focus: Vector3) -> bool:
 	if keeps_inside or turf_front.is_empty():
-		return keeps_inside and SightCone.Model.covers(pieces, eye, focus)
+		return keeps_inside and SightCone.Model.covers_figure(pieces, eye, focus)
 	var at: Vector3 = global_transform * _front_at
 	var out: Vector3 = (global_transform.basis * _front_out).normalized()
 	return (eye - at).dot(out) > 0.0 and (focus - at).dot(out) < 0.0

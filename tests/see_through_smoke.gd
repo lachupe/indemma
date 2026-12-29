@@ -22,6 +22,9 @@ func run() -> void:
 	below_the_floor()
 	lid_rule()
 	storey_cut()
+	faded_twice()
+	stretched_room()
+	later_surface_over_head()
 	between_samples()
 	floor_over_head()
 	rails()
@@ -299,6 +302,55 @@ func storey_cut() -> void:
 	WallFade.apply_storey_cut(holder, WallFade.STOREY_UNCUT)
 	check(solid(piece), "It is solid again without the cut")
 	holder.free()
+
+
+func faded_twice() -> void:
+	var wall: ShaderMaterial = MaterialLibrary.shaded(Palette.HOUSE_WALL)
+	var ghost: ShaderMaterial = Palette.faded(wall)
+	check(ghost.shader == Palette.HOUSE_WALL_FADE and Palette.faded(ghost) == ghost, "A faded house wall faded again keeps its look")
+	check(WallFade.is_fade_material(ghost), "A faded house wall is known as see-through")
+	var turf: ShaderMaterial = Palette.faded(MaterialLibrary.shaded(Palette.TURF_SHADER))
+	var left: float = turf.get_shader_parameter("over_head")
+	check(turf.shader == Palette.TURF_SHADER and is_equal_approx(left, Palette.FADE_OPACITY), "A faded turf roof keeps the turf")
+
+
+func stretched_room() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.scale = Vector3(4.0, 1.0, 1.0)
+	view.position = Vector3(30.0, 0.0, 0.0)
+	var fade := WallFade.new(window)
+	var planes: Array[Plane] = [Plane(Vector3.RIGHT, 0.0)]
+	fade._fade_planes = planes
+	fade._fade_reach = INF
+	check(fade.may_fade(view), "A stretched room whose near wall is on screen can fade")
+	view.scale = Vector3.ONE
+	check(not fade.may_fade(view), "A room of one cell that far off screen cannot")
+	view.free()
+
+
+func later_surface_over_head() -> void:
+	var above := Node3D.new()
+	root.add_child(above)
+	var box := BoxMesh.new()
+	var shape := ArrayMesh.new()
+	var arrays: Array = box.get_mesh_arrays()
+	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var flame := ShaderMaterial.new()
+	flame.shader = Shader.new()
+	flame.shader.code = "shader_type spatial;"
+	shape.surface_set_material(0, flame)
+	shape.surface_set_material(1, StandardMaterial3D.new())
+	var piece := MeshInstance3D.new()
+	piece.mesh = shape
+	above.add_child(piece)
+	WallFade.fade_all(above, true)
+	check(piece.get_surface_override_material(1) != null and piece.get_surface_override_material(0) == null,
+		"A plain surface behind a shader of its own is seen through, the shader is left")
+	WallFade.fade_all(above, false)
+	check(piece.get_surface_override_material(1) == null, "And is solid again")
+	above.free()
 
 
 func floor_over_head() -> void:

@@ -2049,11 +2049,16 @@ func lid_of(id: String) -> MapRoof:
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
 		return null
+	var covering: MapRoof = null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
-		if is_instance_valid(lid) and id in lid.rooms:
+		if not is_instance_valid(lid):
+			continue
+		if id in lid.rooms:
 			return lid
-	return null
+		if covering == null and lid.holds(id):
+			covering = lid
+	return covering
 
 func turf_walled(id: String) -> bool:
 	var lid: MapRoof = lid_of(id)

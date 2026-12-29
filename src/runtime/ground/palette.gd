@@ -19,6 +19,7 @@ extends RoomPalette
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
 const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
+const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
 const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_held.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
@@ -366,8 +367,8 @@ static func loosen(mesh: Mesh) -> void:
 			mesh.surface_set_material(surface, loose(own))
 
 static func over_shader(material: ShaderMaterial) -> Shader:
-	if material.shader == RELIEF_SHADER:
-		return RELIEF_SHADER
+	if material.shader == RELIEF_SHADER or material.shader == TURF_SHADER:
+		return material.shader
 	if not material.has_meta(OVER_SHADER):
 		return null
 	var over: Shader = material.get_meta(OVER_SHADER)
@@ -384,6 +385,8 @@ static func follow(material: ShaderMaterial) -> void:
 				copy.set_shader_parameter(parameter, material.get_shader_parameter(parameter))
 
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
+	if material.shader == HOUSE_WALL_FADE:
+		return material
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
