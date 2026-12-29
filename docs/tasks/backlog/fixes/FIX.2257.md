@@ -1,11 +1,11 @@
 ---
 id: "FIX.2257"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "The acceptance bullets hold in the named test and count"}
 topic_plan: "self"
@@ -13,11 +13,8 @@ fast_check: "a test red before the cure"
 deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "acc6b0df82dc", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-163.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa"
-worktree: "mume3d-bf-2257"
-stage_note: "Final SHA, merged with integration/nonbake-1229g; 11 of 11 touched tests."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2257", "branch": "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa", "started": "2026-12-29T19:37:15Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2257 — Test runs without a window can crash (exit 134) when many threads read models at once
@@ -72,3 +69,9 @@ Blockers / unverified: <explicit, or none>
 - check: kit_load_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-163.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

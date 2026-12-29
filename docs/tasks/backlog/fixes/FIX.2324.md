@@ -1,7 +1,7 @@
 ---
 id: "FIX.2324"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "becec801df9c 2026-12-29"
 landed_work: "569df749d093"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "a3755b57f257", "verdict": "land", "check": ["window_light_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-159.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "becec801df9c 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged a3755b57f257) \u00b7 planned: scenario \u00b7 window_light_smoke green"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2324 — One window of the house at 117693 is lit unevenly: window_light_smoke is red on main
@@ -79,3 +79,9 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-159.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

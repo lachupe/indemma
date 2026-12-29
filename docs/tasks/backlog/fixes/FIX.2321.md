@@ -1,13 +1,15 @@
 ---
 id: "FIX.2321"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2321 — Inventory open with nothing carried or worn repeats inventory and bare examine every ~5.4 s
@@ -58,3 +60,9 @@ Found in laptop live test 2026-12-29 (board ba18de5198b0). With Inventory open a
 ## Decisions and evidence
 
 29 Dec 19:57-20:04, tried live by the Live testing session (client 13cd8ce2c8, library 0a6c00395f, room 117091; board 32cd60ad277b): same cure as FIX.2290; passed.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2236"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "1b903844a04a 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "af1f99580c66", "verdict": "land", "check": ["house_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-144.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1b903844a04a 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged af1f99580c66, the work is 1b903844a04a) \u00b7 planned: scenario \u00b7 a covered, unfound way shows and lights nothing on its covered side after a visit to the open side"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2236 — Other places still take a visit indoors for a found secret way
@@ -58,3 +58,9 @@ Next action: a red test per place.
 - check: house_ways_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-144.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

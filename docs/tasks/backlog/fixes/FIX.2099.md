@@ -1,7 +1,7 @@
 ---
 id: "FIX.2099"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e54702266c1d 2026-12-29"
 landed_work: "e54702266c1d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "798451b8eb", "verdict": "land", "check": ["test_falls.py"], "remaining": "Next bake; needs a changelog line or a reason for none; 7136 has no floor below it afterwards.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Next bake; needs a changelog line or a reason for none; 7136 has no floor below it afterwards.; a review of what landed (it judged 798451b8eb, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 the before and after list of the fall groups"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2099 — Falls: the floor below a fall is found by a shared name word, not by height (7136 Roaring Waterfall takes 7058, which lies above it)
@@ -66,3 +66,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Next bake; needs a changelog line or a reason for none; 7136 has no floor below it afterwards.
 - source: storage/topics/bugfixing-1224b/review-independent-90.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

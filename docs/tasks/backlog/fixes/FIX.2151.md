@@ -1,7 +1,7 @@
 ---
 id: "FIX.2151"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "db18f0915337 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6f593549c8ca", "verdict": "land", "check": ["test_terrain_facts_readings.py"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "db18f0915337 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (20 commit(s) with changes after the judged 6f593549c8ca) \u00b7 planned: scenario \u00b7 101673 n, 5521 w, 14150 w and 117822 n read as their words say, no other side made worse"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2151 — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north
@@ -109,3 +109,9 @@ nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 
 ## Decisions and evidence
 
 29 Dec, land trial of the rule facts (probe/2151-cure2-1229): release exit 0, 0 FAIL, cave-mouth rims 0 over, 111495 south rim up 0.469 / down 0.000. Way 8801-8802: floors 4.81 and 7.79, the land ramps 4.60 to 8.20 with a largest neighbouring step of 0.434; the kept_step note (2.98 over 2.4) is a note, not a failure. Steps after 7y were not run and no pictures were made. In fix/bugfixing-bake-1229p.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

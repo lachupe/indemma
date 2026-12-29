@@ -1,7 +1,7 @@
 ---
 id: "FIX.2147"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e54702266c1d 2026-12-29"
 landed_work: "e54702266c1d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "953a1245cfd6", "verdict": "land", "check": ["door_ways_down_smoke"], "remaining": "Measure 774, 480 and 728 on the main thread before it lands and after the bake (limit 15 ms); the walker's stairwell box and doors, tree and hedge gaps go with FIX.2148.", "source": "storage/topics/bugfixing-1224b/review-independent-99.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Measure 774, 480 and 728 on the main thread before it lands and after the bake (limit 15 ms); the walker's stairwell box and doors, tree and hedge gaps go with FIX.2148.; a review of what landed (it judged 953a1245cfd6, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 774 unfound has a whole floor, found an open well"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2147 — A hidden way down leaves an open hole in the room's floor before it is found (774 down)
@@ -74,3 +74,9 @@ Blockers / unverified: none
 ## Decisions and evidence
 
 28 Dec, measured (rented machine, headless, whole room view, fastest of 30, two runs): 774 11.4 to 12.4 and 14.7 ms, 480 16.6 to 16.3 and 17.4, 728 68 to 71: no cost to speak of today. After the 8t bake 480 would take about 8 ms more, because its props and dressing are then made live; FIX.2148 lets the bake hold the unfound form. So it lands in the next bake with FIX.2148.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

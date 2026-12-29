@@ -1,7 +1,7 @@
 ---
 id: "FIX.2148"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "db18f0915337 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "3813465dd9e2", "verdict": "land", "check": ["ways_up_down_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "db18f0915337 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (22 commit(s) with changes after the judged 3813465dd9e2) \u00b7 planned: scenario \u00b7 no built room shows a hidden way up before it is found"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2148 — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found
@@ -84,3 +84,9 @@ Proposal, not built (review 104, worker's note of 28 Dec): DiscoveryController.n
 - check: ways_up_down_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-161.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1565"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -17,8 +17,8 @@ implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Havens mapedits", "Ten m
 landed: "453ea1a01a5f 2026-12-29"
 landed_work: "0443c7f06cf0"
 review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "9fccad7c4f6b", "verdict": "land", "check": ["test_cave_passages.py"], "source": "<storage>/mapedits-1227/ten/review-1565-river-2.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "453ea1a01a5f 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (2 commit(s) with changes after the judged 9fccad7c4f6b); the picture check (the request stores a camera)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river
@@ -210,3 +210,9 @@ The fall to 104381 is its own ticket now, MAPEDIT.1580. Tip 9fccad7c4f: gate pas
 ## Note 2026-12-29
 
 Missed the night bake nb10 (2026-12-28): the hand-over went to the session Bake instead of the coordinator. Goes in the 13:00 bake of 2026-12-29: after nb10 lands, merge main and send PLEASE LAND to the coordinator. Not baked or pictured yet.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

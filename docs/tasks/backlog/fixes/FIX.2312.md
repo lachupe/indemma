@@ -1,7 +1,7 @@
 ---
 id: "FIX.2312"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "5925a4f5e984 2026-12-30"
 landed_work: "4f63dac24e6a"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "9072a1daf007", "verdict": "land", "check": ["rock_door_clear_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-166.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "5925a4f5e984 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged 9072a1daf007) \u00b7 planned: scenario \u00b7 The three doors in pictures shut and open"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2312 — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open
@@ -71,3 +71,9 @@ Blockers / unverified: <explicit, or none>
 - check: rock_door_clear_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-166.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

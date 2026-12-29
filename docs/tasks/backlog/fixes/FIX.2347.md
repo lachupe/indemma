@@ -1,13 +1,15 @@
 ---
 id: "FIX.2347"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2347 — The grey stone rim of the gate door swings open together with its planks
@@ -47,3 +49,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: cured by the house kit's change c7bf621802 (house leaves instead of the dungeon kit's gate-door): 0 leaves still use the model on that base. Left over: the unused assets/dungeonkit/gate-door.glb and its row in data/render/model_stand_ins.json. Close when c7bf621802 is on main.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

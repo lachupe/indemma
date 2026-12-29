@@ -1,7 +1,7 @@
 ---
 id: "FIX.2064"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Bugfixing", "House kit R
 landed: "e972a80287d0 2026-12-29"
 landed_work: "f4a70705efa7"
 review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "Check hedge rails and landing harp after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "e972a80287d0 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check hedge rails and landing harp after bake.; a review of what landed (3 commit(s) with changes after the judged b8874723946f) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a picture of 105229"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2064 — Bridge 105229: its words name dense green hedges along both sides of the path in place of banisters; the bridge shows none
@@ -66,3 +66,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Check hedge rails and landing harp after bake.
 - source: storage/topics/rv-outdoor-28/fallshigh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

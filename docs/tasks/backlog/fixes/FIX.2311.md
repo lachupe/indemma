@@ -1,7 +1,7 @@
 ---
 id: "FIX.2311"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "2f8689643d72 2026-12-30"
 landed_work: "4f63dac24e6a"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "d4efbea5450e", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-169.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "2f8689643d72 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged d4efbea5450e, the work is 4f63dac24e6a) \u00b7 planned: scenario \u00b7 Every caller waiting for a refused model is told"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2311 — A model that cannot be read leaves whoever waits for it waiting for good
@@ -70,3 +70,9 @@ Blockers / unverified: <explicit, or none>
 - check: kit_load_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-169.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

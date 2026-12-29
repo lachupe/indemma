@@ -1,7 +1,7 @@
 ---
 id: "FIX.1941"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e54702266c1d 2026-12-29"
 landed_work: "e54702266c1d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "c1f1c59bed3c", "verdict": "land", "check": ["test_side_kits.py"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged c1f1c59bed3c, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 104256 west shows no black gap"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1941 — 104256 west: a black upright gap stands open between the wall right of the stair and the wall piece in front of it
@@ -54,3 +54,9 @@ Next action: find which pieces stand there and why they are not on one line.
 - check: test_side_kits.py
 - source: storage/topics/bugfixing-1224b/review-independent-106.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

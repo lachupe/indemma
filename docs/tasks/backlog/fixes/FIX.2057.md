@@ -1,7 +1,7 @@
 ---
 id: "FIX.2057"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e54702266c1d 2026-12-29"
 landed_work: "e54702266c1d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "2998efb3ba98", "verdict": "land", "check": ["test_built_frames.py"], "remaining": "the bake; pictures of 115013, 11336 west, 116797 north", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the bake; pictures of 115013, 11336 west, 116797 north; a review of what landed (it judged 2998efb3ba98, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 the dry run and the test hold the acceptance lines"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
@@ -93,3 +93,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: the bake; pictures of 115013, 11336 west, 116797 north
 - source: storage/topics/bugfixing-1224b/review-independent-105.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

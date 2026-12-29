@@ -1,7 +1,7 @@
 ---
 id: "FIX.1986"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "a unit test on the rule"
 deep_check: "views before and after"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e54702266c1d 2026-12-29"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
@@ -101,3 +103,9 @@ The FIX.1977 mark does not cure it: 7991 south has one single post at that corne
 ## Verification 2026-12-29: failed
 
 The landing 39ef2040aa13 names it in a `Fixes:` trailer, but its rooms (111188) printed the same before and after the package (tools/room_changes.py show FIX.1986): an unchanged room cannot pass, so it is open again.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

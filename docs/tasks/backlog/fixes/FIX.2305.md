@@ -1,13 +1,15 @@
 ---
 id: "FIX.2305"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "UX & UI track"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2305 — The character sheet needs scrolling at 1280x800 with full data (character_sheet_smoke is red on main)
@@ -50,3 +52,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec: character_sheet_smoke is green on integration/nonbake-1229g; cured there by 34de69cff9. Close after that landing.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

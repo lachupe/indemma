@@ -1,20 +1,18 @@
 ---
 id: "FIX.2195"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "a character unknown at war plays two minutes and the Transcript shows no marked info answer"}
 topic_plan: "self"
 fast_check: "indemma-libs TestCommandRunner, character_sheet_smoke"
 deep_check: "library ctest and landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2195-info-fame-1228"
-worktree: "indemma-libs-fame"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "indemma-libs-fame", "branch": "fix/2195-info-fame-1228", "started": "2026-12-28T16:50:50Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2195 — The Transcript shows the whole answer of the client's own info read when the war fame has no number (unknown at war)
@@ -64,3 +62,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec 19:57-20:04, tried live by the Live testing session (client 13cd8ce2c8, library 0a6c00395f, room 117091; board 32cd60ad277b): no automatic info, stat or score in the transcript in 60 s and at login; typed info and stat once and whole, with the war fame line.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

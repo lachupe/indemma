@@ -1,22 +1,19 @@
 ---
 id: "FIX.2120"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "An ended effect goes after a foreign line behind stat; a line inside info drops no wound"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
-branch: "fix/2120-ended-effects-1228@14687a19954630eb0683927ec0f6ee9a874b26c0"
-worktree: "indemma-libs-2120"
-stage_note: "indemma-libs, no bake, review 151 LAND"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "indemma-libs-2120", "branch": "fix/2120-ended-effects-1228@14687a19954630eb0683927ec0f6ee9a874b26c0", "started": "2026-12-29T10:02:59Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2120 — A line right after a whole stat leaves an ended effect standing; info can still drop wounds
@@ -64,3 +61,9 @@ From the review of indemma-libs land/libs-joint-1227b (<storage>/readings/libs-j
 ## Decisions and evidence
 
 29 Dec: independent reviews 162, 164 and 165: LAND for the one library branch indemma-libs fix/quiet-rest-1229 @ 0a6c00395f4257df67547957c45dc54a4df58cc0 (library main 59e58cf merged, suite 41 of 41, storage/rented/results/main-1229-165727-3234626). Live check ordered from Live testing (f2b3fbf8ccd2, ae92c168b4ea).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
