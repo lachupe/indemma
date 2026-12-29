@@ -110,3 +110,7 @@ The leaf opens (one arch, one leaf). Still wrong: pale rocks with flat bottoms b
 ## Decisions and evidence
 
 2026-12-29: no longer happens. 224 sides have a mouth pocket, 0 of them a kit gate on the same side. 116749 east has one frame and one leaf, the leaf turns with the exit (tests/pocket_leaf_smoke.gd, green; lands with fix/bugfixing-nobake-1229m). The views of 2 December were not taken again.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Pale rocks and floor shadows at 116749 (25 Dec) unexplained.. A fault seen again becomes a new ticket.
