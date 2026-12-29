@@ -15,6 +15,7 @@ func run() -> void:
 	worded_checks()
 	ledge_checks()
 	tracery_checks()
+	spiral_checks()
 	engraving_checks()
 	return_checks()
 	landing_checks()
@@ -94,6 +95,40 @@ func tracery_checks() -> void:
 			check(nearest >= 0.58, "standalone rails leave the timber stair clear")
 	var distant := KitStair.laid("elven", true, 4.6, size, false)
 	check(distant != null and distant.get_aabb().end.y < 4.61, "distant steps keep the simple silhouette")
+
+func spiral_checks() -> void:
+	var size := WayShape.size("winding")
+	var half_step := 0.5 / WayShape.winding_steps()
+	for kit: String in [DWARVEN, "elven_ruined", "elven_house", "rivendell_wall", "rivendell_house"]:
+		for material: String in ["wood", "stone", "iron"]:
+			var carved := kit == "rivendell_house" and material != "iron"
+			check(KitStair.carved_rail(kit, "winding", material, size, true, "", 4.6, false) == carved, "Only the house spirals get leaf rails in " + kit)
+	check(not KitStair.carved_rail("rivendell_house", "winding", "wood", Vector2(3.2, 2.8), true, "", 4.6, false), "Short wells keep their existing stair")
+	check(not KitStair.carved_rail("rivendell_house", "winding", "wood", size, true, "", 4.6, true), "A covered spiral keeps its existing stair")
+	var reach := 4.6
+	for up: bool in [true, false]:
+		var stair := Vector2(1.8, 4.15)
+		for low: float in [0.0, 0.1, 1.8, 1.9]:
+			check(KitStair.balustrade(up, low, stair, true) == null, "A low lid leaves no room for a rail")
+		var covered := KitStair.balustrade(up, reach, stair, true)
+		check(KitStair.carved_rail("rivendell_house", "stairs", "wood", stair, up, "", reach, true) == up, "Only the lower flight receives rails under a lid")
+		if up:
+			check(covered != null and covered.get_aabb().end.y < reach - 0.4, "Covered rails stop below the closed temple hatch")
+		else:
+			check(covered == null, "A lined shaft keeps the timber kerb without rails behind the lining")
+		var rail := KitStair.spiral_balustrade(up, reach)
+		var points: PackedVector3Array = GpuReadback.arrays(rail, 0)[Mesh.ARRAY_VERTEX]
+		var clear := true
+		var sectors := 0
+		var turn := 1.0 if up else -1.0
+		for point: Vector3 in points:
+			var radius := Vector2(point.x, point.z).length()
+			var arc := fposmod(atan2(point.x * turn, -point.z), TAU) / TAU
+			var above := point.y - (arc + half_step) * turn * reach
+			clear = clear and radius >= 1.24 and radius <= 1.56 and (point.z >= 0.0 or absf(point.x) >= 0.58)
+			if above > 0.9 and above < 1.3:
+				sectors |= 1 << floori(arc * 8.0)
+		check(clear and sectors == 255, "The rail follows the spiral, clearing the walking circle, both approaches and the well")
 
 func rail_checks(what: String, mesh: ArrayMesh, size: Vector2, reach: float, up: bool, highest: float) -> void:
 	var run := KitStair.run_of(size, up)
