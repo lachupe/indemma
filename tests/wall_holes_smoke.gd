@@ -83,7 +83,42 @@ func upper_walls_stand_where_no_lid_draws_them() -> void:
 	var outdoor := wall_of(PackedStringArray(["9"]), PackedStringArray(["3"]))
 	check(not SideKitDraw.inside_shows(outdoor, "4", "", ask), "an edge of no house is left as it was")
 
-	for node: Node in [holder, framed, outdoor, lid]:
-		node.free()
+	var leaf := Node3D.new()
+	InsideOnly.tag(leaf, upper_only)
+	InsideOnly.mark_leaf(leaf, upper_only, upper_only, edge_rooms)
+	check(InsideOnly.shows(leaf, "4", "", ask), "the door of a raised wall stands with it")
+	var modelled := Node3D.new()
+	InsideOnly.tag(modelled, PackedStringArray(["1"]))
+	InsideOnly.mark_leaf(modelled, PackedStringArray(["1"]), upper_only, edge_rooms)
+	check(not InsideOnly.shows(modelled, "4", "", ask), "a door kept to other rooms is left as it was")
+
+	var draw := SideDraw.new()
+	var chunk := Node3D.new()
+	var drawn := wall_of(edge_rooms, upper_only)
+	chunk.add_child(drawn)
+	draw.built[Vector4i.ZERO] = chunk
+
+	lid.take_off(false)
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(not drawn.visible, "the walk leaves the wall to the standing house front")
+	lid.take_off(true)
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(drawn.visible, "the walk raises the wall when the lid is taken off in the same room")
+	lid.take_off(false)
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(not drawn.visible, "the walk lowers it again when the lid is laid back")
+
+	lid.take_off(true)
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	lid.stands_walls = true
+	lid.take_off(true)
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(not drawn.visible, "a crown whose walls stand keeps drawing them itself")
+
 	window.roofing.roofs.clear()
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(drawn.visible, "a house with no lid built has its walls drawn")
+
+	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, chunk, lid]:
+		node.free()
 	window.free()

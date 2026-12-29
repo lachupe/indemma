@@ -101,9 +101,17 @@ static func blind(node: Node3D, rooms: PackedStringArray, inside: bool, facing: 
 
 static func tag_leaves(view: MapRoomView, side: int) -> void:
 	var walled: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
+	var edge_rooms: PackedStringArray = view.room_build.wall_rooms(view.id, side) if not walled.is_empty() else PackedStringArray()
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
-			tag(way, viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id)))
+			var seen: PackedStringArray = viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id))
+			tag(way, seen)
+			if not WayObject.behind_model(way.row, way.face):
+				mark_leaf(way, seen, walled, edge_rooms)
+
+static func mark_leaf(leaf: Node, seen: PackedStringArray, walled: PackedStringArray, edge_rooms: PackedStringArray) -> void:
+	if not walled.is_empty() and seen == walled and not edge_rooms.is_empty():
+		leaf.set_meta(WALL, edge_rooms)
 
 static func viewers(row: Dictionary, face: String, walled: PackedStringArray, own_house: PackedStringArray) -> PackedStringArray:
 	if WayObject.behind_model(row, face):
