@@ -24,6 +24,22 @@
   "hobbit/stone-cottage-roof": [
    0.049,
    0.25
+  ],
+  "hobbit/white-cottage-walls": [
+   0.142,
+   0.355
+  ],
+  "hobbit/white-cottage-roof": [
+   0.123,
+   0.47
+  ],
+  "hobbit/wing-cottage-walls": [
+   0.145,
+   0.347
+  ],
+  "hobbit/wing-cottage-roof": [
+   0.106,
+   0.462
   ]
  }
 }
