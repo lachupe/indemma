@@ -4,6 +4,9 @@ checked: 2026-12-29
 ---
 # Shaders: looks, cost, compiling and old hardware
 
+2026-12-29 · User “Keep going. While we wait for the laptop tests, investigate why saving the shader cache takes 13 seconds on exit. Can we speed that up without causing freezes during play? Build, test, land.” PERF.306 takes the close while PERF.305 awaits its separate laptop slot. Preserve no saves in play, the cache and the closing panel.
+
+
 2026-12-29 · User “continue”. PERF.301 Mobile attribution report landed b9af4e796c. PERF.305 tests timing a slow reveal from its confirmed draw. At batch boundaries the previous implementation sampled a later bind wait, with 48.085 s of pauses in the matched 170.138 s laptop replay. Preserve cold coverage, both bind draws, workload limits and stamp safety. Corrected inherited state and sent perf/replay-feedback-1229 8c1f232cc0 vs acb377a72b to Performance for a stamped ABBA, pending quiet laptop slot. No landing without measurement. Also recorded Performance's real 13.2 s exit under PERF.225. Keep saves out of play.
 
 

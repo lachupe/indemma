@@ -15,36 +15,17 @@ deep_check: "Vulkan final save, next load and matched quit timing"
 # PERF.306 — Avoid redundant rendering while the final pipeline cache is saved
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-29 “Keep going. While we wait for the laptop tests, investigate why saving the shader cache takes 13 seconds on exit. Can we speed that up without causing freezes during play? Build, test, land.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user's 18:31:01 quit took 13,191 ms, 12,983 keeping 638.9 MB of pipelines. The main thread waited 5,832 ms on a lock and later blocked on disk and GPU. Godot 4.7.2 holds the rendering device lock for Vulkan cache serialization. Remove competing redraws only between a displayed closing panel and completion of the fast quit's bounded cache wait. Measure time, do not claim a driver speedup. Preserve all saves, deadlines, cache integrity, stamp proof and the on-screen closing steps. No change during play, to map appearance or shader coverage. Follow 0478, 0536, 0539, 0561 and 0576. Keep PERF.305 separate.
+
+Facts render.pipeline_cache_saved (PipelineCacheSeal) and window.unseen_draw (UnseenWindow). No new writer.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Process events and the cache worker to completion without repeatedly presenting the same closing frame. Restore presentation for the final step. Hidden or unconfirmed panels must still be able to appear.
+- Retain the single quit save after growth and no save during play. Check an actual Vulkan write and next launch. Record before and after timing limits.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+closing_panel_smoke, unseen_window_smoke, shader_warmup_smoke, no_early_open_smoke and a Vulkan cache write probe.
