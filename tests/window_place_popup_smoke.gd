@@ -90,6 +90,10 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_cascade() -> void:
+	for trophies_first: bool in [false, true]:
+		await check_cascade_order(trophies_first)
+
+func check_cascade_order(trophies_first: bool) -> void:
 	for screen: Vector2i in [Vector2i(950, 1153), Vector2i(1920, 1080)]:
 		root.size = screen
 		var hud := Hud.new()
@@ -101,7 +105,9 @@ func check_cascade() -> void:
 		var bag: Control = BagScript.new()
 		var skills: Control = SkillsScript.new()
 		var trophies: Control = TrophiesScript.new()
-		var opened: Array[Control] = [bag, skills, trophies]
+		var opened: Array[Control] = [bag, trophies, skills]
+		if not trophies_first:
+			opened = [bag, skills, trophies]
 		for window: Control in opened:
 			window.visible = false
 			hud.add_popup(window)
@@ -114,10 +120,11 @@ func check_cascade() -> void:
 					"%s: window %d leaves the title of window %d in sight: %s over %s" % [screen, upper, under, opened[upper].get_rect(), opened[under].get_rect()])
 			check(opened[upper].position.x < screen.x and opened[upper].get_rect().end.y <= screen.y + 1.0,
 				"%s: window %d stays on the screen: %s" % [screen, upper, opened[upper].get_rect()])
-		var placed: Rect2 = trophies.get_rect()
-		WindowPlace.ask_again(trophies)
+		var last: Control = opened[2]
+		var placed: Rect2 = last.get_rect()
+		WindowPlace.ask_again(last)
 		await settle(3)
-		check(trophies.get_rect().is_equal_approx(placed), "%s: placing again does not walk the window on: %s to %s" % [screen, placed, trophies.get_rect()])
+		check(last.get_rect().is_equal_approx(placed), "%s: placing again does not walk the window on: %s to %s" % [screen, placed, last.get_rect()])
 		hud.queue_free()
 		await settle(1)
 
