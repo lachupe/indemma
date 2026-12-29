@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "The Illusionist\u2019s House, laboratory, library and hidden shelves read as two storeys. Retain the hidden entrances, stair, concealed niche and library door, roof walks and dungeon link."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-illusion-29"
+worktree: "mume3d-tharbad-illusion-29"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-illusion-29", "branch": "mapedit/tharbad-illusion-29", "started": "2026-12-29T08:46:49Z"}
 ---
 
 # MAPEDIT.1597 — Tharbad — Illusionist’s House, laboratory and hidden shelves
