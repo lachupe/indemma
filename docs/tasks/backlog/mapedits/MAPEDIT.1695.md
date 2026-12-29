@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1695"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "5ab397e57cc9622fdebc22b4886cef32"
 requested_at: "2026-12-29T00:26:23Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1594"
 ---
 
 # MAPEDIT.1695 — this "platform" also has to climb E N and then more E N as we did with the souther platforms
@@ -131,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1695.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1594
+
+The same report of the user, already built there and handed over for the bake of 29 December
