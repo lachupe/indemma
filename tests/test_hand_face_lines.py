@@ -72,6 +72,16 @@ class Writer(unittest.TestCase):
                 line = json.load(handle)["lines"]["a"]
         self.assertEqual((line["sides"], line["way"], line["by_at_least"]), (["1 north"], "down", 7.5), "a line written again keeps its ask")
 
+    def test_moving_a_side_preserves_what_closes_the_others(self):
+        for field, value in (("held_by", "house"), ("model", "tharbad_low_wall")):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as folder:
+                path = layer(folder, {"end": {"kind": "wall", "sides": ["1 east", "2 east"], field: value}})
+                side_kinds.drop_sides(path, {"1 east"}, "moved")
+                with open(path, encoding="utf-8") as handle:
+                    line = json.load(handle)["lines"]["end"]
+                self.assertEqual(line["sides"], ["2 east"])
+                self.assertEqual(line.get(field), value)
+
     def test_every_shipped_face_line_states_its_way(self):
         self.assertEqual(side_hand.face_lines(OVERLAYS)[1], [])
 

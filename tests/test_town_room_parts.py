@@ -19,7 +19,7 @@ from tools.plant_levels import Model
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
-SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
+SHED, POST, RUBBISH = "mume:12865757", "mume:9405587", "mume:11424899"
 LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
 OFFICE, WORKSHOP, CHANNEL = "mume:7515738", "mume:12282911", "mume:12054246"
 PIT, CORRIDOR, RECEPTION, LANDING = "mume:10680866", "mume:7291808", "mume:16134547", "mume:1391659"
@@ -31,7 +31,7 @@ WALLS = {MEMOIR: ("finish_silver_stone", ("north", "south", "east")), MARQUEE: (
          WAITING: ("finish_oak_panel", ("west",)), ALLEY: ("tharbad_town", ()), BEND: ("tharbad_town", ()), ARMOURY: ("tharbad_house", ())}
 WINDOWED = {(OFFICE, "north")}
 LEAVES = {name for name in parts.PARTS if name.startswith("tharbad-leaf-")}
-DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
+DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("north", "west"), RUBBISH: ("east", "west"),
          LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
          OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west"),
          PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south"),
@@ -134,7 +134,7 @@ class TownRoomParts(unittest.TestCase):
                 if room in WALLS:
                     self.assertGreater(min(self.gap(room, side, spots) for side in SIDES), -0.1, (room, line["pieces"]))
                 else:
-                    west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
+                    west = CITY_WALL + 0.1 if room == SHED else half[0] + 0.05
                     north = CITY_WALL + 0.1 if room == RUBBISH else half[1] + 0.05
                     self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (spots[:, 1] >= -half[1] - 0.05) & (spots[:, 1] <= north)), line["pieces"])
                 low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
@@ -327,11 +327,18 @@ class TownRoomParts(unittest.TestCase):
         self.assertTrue(np.all((pattern[:, 1] < boards) & (pattern[:, 1] > boards - 0.02)))
         self.assertLess(pattern[:, 2].max(), bree.HEAD)
 
-    def test_the_shelters_stand_at_the_city_wall_with_their_doors_to_the_street(self):
+    def test_the_shed_stands_at_the_wall_and_the_post_is_visible_across_the_parapet(self):
         for room in (SHED, POST):
             line, = self.rooms[room]["hand"]
             spots = self.placed(room, line)
-            self.assertTrue(0.0 <= -spots[:, 0].min() - CITY_WALL <= 0.1, room)
+            if room == SHED:
+                self.assertTrue(0.0 <= -spots[:, 0].min() - CITY_WALL <= 0.1, room)
+            else:
+                self.assertGreater(spots[:, 0].min(), 1.5)
+                self.assertGreater(spots[:, 1].min(), 1.5)
+                self.assertTrue(np.all(spots[:, :2].max(axis=0) < self.inside(room)))
+                self.assertEqual(self.rooms[room]["side_kinds"]["east"]["height"], "low")
+                self.assertEqual(self.rooms["mume:12427992"]["side_kinds"]["west"]["height"], "low")
             self.assertAlmostEqual(line["height"], self.pieces[line["pieces"][0]]["height"], places=3)
         self.assertEqual(self.rooms[SHED]["hand"][0]["facing"], 90.0)
         self.assertEqual(self.rooms[POST]["hand"][0]["facing"], 180.0)

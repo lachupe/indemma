@@ -773,13 +773,12 @@
    "kind": "wall",
    "sides": [
     "11506 north",
-    "11508 east",
     "11513 south",
     "11516 west"
    ],
    "origin": "hand",
    "held_by": "house",
-   "evidence": "Tharbad block B: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+   "evidence": "Tharbad block B: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes. Dropped 11508 east: MAPEDIT.1635 (the user, 2026-12-29) Master Road now meets the South Gate instead. The new house continues the shuttered frontage south of 11513."
   },
   "tharbad-house-fills-block-c": {
    "kind": "wall",
