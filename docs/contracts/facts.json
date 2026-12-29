@@ -8650,7 +8650,7 @@
   },
   {
    "id": "input.binding",
-   "sees": "which command a key, a click or a menu entry runs, and when: on press, on release when a bound combo names the key, a combo once all its keys are up, or as its event word says (press:, release:, hold:)",
+   "sees": "which command a key, a click or a menu entry runs, and when: on press, on release when a bound combo names the key, a combo when the first of its keys is let go, or as its event word says (press:, release:, hold:)",
    "stage": "6 game",
    "owner": "src/runtime/hud/key_presses.gd:press",
    "record": "data/config/system/keys.txt",

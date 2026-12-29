@@ -29,7 +29,7 @@ class Hold extends RefCounted:
 	var _ends: Array[Callable] = []
 	## Its `release:` command, run once at its end ("" for none).
 	var release_command: String = ""
-	## A combo's member (KeyPresses): its own binding waits for the collected set's end.
+	## A combo's member (KeyPresses): its own binding waits for its release.
 	var collected: bool = false
 	## Its press binding has already run (a member written `press:` or `hold:`).
 	var ran: bool = false

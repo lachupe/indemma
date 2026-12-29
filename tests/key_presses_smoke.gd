@@ -2,10 +2,10 @@
 extends "res://tests/test_support.gd"
 
 # When a key's command runs (FEAT.478, KeyPresses and HeldKeys; replaces key_combos_smoke). The user's rule: a key fires
-# on press, unless a bound combo names it; then on release, and the combo once all its keys are up. Held here:
+# on press, unless a bound combo names it; then on release if held alone, and the combo as the first of its keys is let go (FEAT.901). Held here:
 #   - pure: the language (press:, release:, hold:, A+B with any modifiers; #list and #cycle parse), one press slot
-#     per key; the three rules (a key no combo names runs on press, a member waits, a bound set runs its combo, an
-#     unbound set runs each key's own binding in the order pressed); repeats never run; every press gets exactly one
+#     per key; the three rules (a key no combo names runs on press, a member waits, two held together run their
+#     combo, a member another key was pressed over runs nothing); repeats never run; every press gets exactly one
 #     release: its key up, a modifier of its chord up, cancel();
 #   - in the game, with no map (a link that records what would be sent): `#bind W+E=...` makes W run on release and
 #     W+E fire once; a `release:` binding's release comes exactly once when the window loses the keyboard, when a text
@@ -124,7 +124,8 @@ func rules() -> void:
 	var presses := KeyPresses.new(resolver_of("\n".join([
 		"#bind W=north", "#bind E=up", "#bind D=east", "#bind Q=down", "#bind A=west", "#bind Shift+W=sneak north",
 		"#bind W+E=wield pounding", "#bind Q+A=qa", "#bind press:F1=cast 1", "#bind hold:Space=#aim flee",
-		"#bind release:Alt=#ghost home", "#bind hold:Alt+W=#ghost forward", "#bind dialog:Escape=#dismiss"])))
+		"#bind release:Alt=#ghost home", "#bind hold:Alt+W=#ghost forward", "#bind dialog:Escape=#dismiss",
+		"#bind Alt+1=#quick 1", "#bind Ctrl+R+Y=ry"])))
 	var play: String = InputBindings.PLAY
 	# Rule 1: a key no combo names runs on press.
 	var pressed: Dictionary = presses.press(down("D"), play)
@@ -141,23 +142,43 @@ func rules() -> void:
 	# A bound set: the combo, once, in either order.
 	presses.press(down("W"), play)
 	check(commands_of(presses.press(down("E"), play)).is_empty(), "W then E: nothing while down")
-	check(commands_of(presses.release(up("W"))).is_empty(), "nothing while one is still down")
-	check(commands_of(presses.release(up("E"))) == ["wield pounding"], "both up: the combo, once")
-	check(commands_of(presses.release(up("E"))).is_empty(), "and nothing after")
+	check(commands_of(presses.release(up("E"))) == ["wield pounding"], "E let go with W held: the combo")
 	presses.press(down("E"), play)
+	check(commands_of(presses.release(up("E"))) == ["wield pounding"], "E tapped again with W still held: the combo again")
+	check(commands_of(presses.release(up("W"))).is_empty(), "W let go after: nothing, the combo has run")
 	presses.press(down("W"), play)
-	presses.release(up("E"))
-	check(commands_of(presses.release(up("W"))) == ["wield pounding"], "the order does not matter")
-	# An unbound collected set: each key's own binding, in the order pressed (rolled keys).
+	check(commands_of(presses.release(up("W"))) == ["north"], "W alone afterwards walks as before")
+	presses.press(down("W"), play)
+	presses.press(down("E"), play)
+	check(commands_of(presses.release(up("W"))) == ["wield pounding"], "W let go first: the combo")
+	check(commands_of(presses.release(up("E"))).is_empty(), "and E nothing of its own")
+	# Two waiting keys no combo joins: the one pressed over runs nothing, the later its own.
 	presses.press(down("Q"), play)
 	presses.press(down("W"), play)
-	presses.release(up("Q"))
-	check(commands_of(presses.release(up("W"))) == ["down", "north"], "Q then W, no combo: down then north, as pressed")
-	# A key in no combo pressed while a member waits runs at once; the member still gives its own.
+	check(commands_of(presses.release(up("Q"))).is_empty(), "Q, W pressed over it: nothing")
+	check(commands_of(presses.release(up("W"))) == ["north"], "W, nothing pressed over it: its own")
+	# A key in no combo pressed while a member waits runs at once; the member, no longer alone, gives nothing.
 	presses.press(down("W"), play)
 	check(commands_of(presses.press(down("D"), play)) == ["east"], "D while W waits: on press")
 	presses.release(up("D"))
-	check(commands_of(presses.release(up("W"))) == ["north"], "and W its own when let go")
+	check(commands_of(presses.release(up("W"))).is_empty(), "and W nothing when let go")
+	presses.press(down("W"), play)
+	presses.press(down("X"), play)
+	check(commands_of(presses.release(up("W"))).is_empty(), "an unbound key pressed over W counts too")
+	# A chord in no combo runs on every press while its modifier stays down.
+	var alt: InputEventKey = down("Alt")
+	alt.alt_pressed = true
+	presses.press(alt, play)
+	for tap: int in 3:
+		check(commands_of(presses.press(down("Alt+1"), play)) == ["#quick 1"], "Alt held, 1 tapped: on press, tap %d" % (tap + 1))
+		check(commands_of(presses.release(up("Alt+1"))).is_empty(), "and nothing on its release")
+	presses.release(up("Alt"))
+	# A combo with a modifier, ended by the modifier: both keys end at once, the combo once.
+	presses.press(down("Ctrl+R"), play)
+	presses.press(down("Ctrl+Y"), play)
+	check(commands_of(presses.release(up("Ctrl"))) == ["ry"], "Ctrl let go first ends both keys: the combo, once")
+	presses.release(up("R"))
+	presses.release(up("Y"))
 	# Repeats never run.
 	presses.press(down("D"), play)
 	var repeat: Dictionary = presses.press(echo("D"), play)
@@ -246,8 +267,8 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: keys run on press unless a bound combo names them, a bound set fires once on release, an unbound set runs"
-			+ " each key's own; press:, release:, hold: as written; every press gets one release (key up, modifier up, focus loss,"
+		print("PASS: keys run on press unless a bound combo names them, a combo fires as its first key is let go, a key"
+			+ " of one alone only when held alone; press:, release:, hold: as written; every press gets one release (key up, modifier up, focus loss,"
 			+ " a field or dialog taking the keyboard, the link down); repeats never run")
 	end_test(1 if failed else 0)
 
@@ -273,10 +294,11 @@ func in_game() -> void:
 	link.sent.clear()
 	await send(down("W"))
 	await send(down("E"))
-	await send(up("W"))
-	check(link.sent.is_empty(), "nothing goes while a key of the set is down: %s" % [link.sent])
+	check(link.sent.is_empty(), "nothing goes while both are down: %s" % [link.sent])
 	await send(up("E"))
-	check(link.sent == ["say combo"], "W+E pressed and released: the combo, once: %s" % [link.sent])
+	check(link.sent == ["say combo"], "E let go with W held: the combo: %s" % [link.sent])
+	await send(up("W"))
+	check(link.sent == ["say combo"], "and W let go adds nothing: %s" % [link.sent])
 	app.console.submit("#unbind W+E")
 	# One release each, whatever takes the keyboard away.
 	app.console.submit("#bind release:K=say k up")
