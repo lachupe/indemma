@@ -143,20 +143,21 @@ def leaded(made, turn, loop, half, tone):
 def painted(made, turn, outline, stain):
     """A leaded picture: a flower of six petals on a field inside a border, each of its own colour."""
     heart = np.mean(outline, axis=0)
-    inner = [tuple(heart + (np.array(p) - heart) * 0.76) for p in outline]
-    for i in range(len(outline)):
-        k = (i + 1) % len(outline)
-        pane(made, turn, [outline[i], outline[k], inner[k], inner[i]], STAINS[stain % len(STAINS)], PAINTED_ALPHA)
-    pane(made, turn, inner, STAINS[(stain + 1) % len(STAINS)], MATTE_ALPHA)
-    reach = 0.9 * min(np.linalg.norm(np.array(p) - heart) for p in inner)
+    inner = heart + (np.asarray(outline) - heart) * 0.76
+    border, field, flower = [STAINS[(stain + j) % len(STAINS)] for j in range(3)]
     petals = []
-    for i in range(6):
-        way = math.radians(90.0 + 60.0 * i)
-        tip = heart + reach * np.array((math.cos(way), math.sin(way)))
-        sides = [heart + 0.55 * reach * np.array((math.cos(way + bend), math.sin(way + bend))) for bend in (-0.48, 0.48)]
-        petals.append([tuple(p) for p in (heart, sides[0], tip, sides[1])])
-        pane(made, turn, petals[-1], STAINS[(stain + 2) % len(STAINS)], PAINTED_ALPHA)
-    for petal in petals:
+    for i, corner in enumerate(inner):
+        neighbours = inner[i - 1], inner[(i + 1) % len(inner)]
+        sides = [(heart + 0.54 * corner + 0.46 * other) / 2 for other in neighbours]
+        petals.append([heart, sides[0], heart + 0.9 * (corner - heart), sides[1]])
+    for i, petal in enumerate(petals):
+        a, b = inner[i - 1], inner[i]
+        _, _, tip_a, left = petals[i - 1]
+        _, right, tip_b, _ = petal
+        pane(made, turn, [outline[i - 1], outline[i], b, a], border, PAINTED_ALPHA)
+        pane(made, turn, petal, flower, PAINTED_ALPHA)
+        for piece in ([heart, left, right], [tip_a, a, left], [left, a, b, right], [right, b, tip_b]):
+            pane(made, turn, piece, field, MATTE_ALPHA)
         leaded(made, turn, petal, 0.005, LEAD)
     leaded(made, turn, inner, 0.008, LEAD)
     for a, b in zip(outline, inner, strict=True):
