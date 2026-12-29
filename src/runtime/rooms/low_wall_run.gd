@@ -18,7 +18,7 @@ extends RefCounted
 ## wall (earth_wall, MapPresentation.earth_wall_top(), 2026-10-15).
 const PIECES: Dictionary = {
 	"parapet": {"file": "low_walls/parapet-mannish", "thick": 0.6, "name": "Parapet"},
-	"parapet_elven": {"file": "low_walls/parapet-elven", "thick": 0.6, "name": "ParapetElven"},
+	"parapet_elven": {"file": "../house_parts/rivendell/battlement", "thick": 0.6, "name": "ParapetElven"},
 	"low_wall": {"file": "low_walls/low-wall-elven", "thick": 0.5, "name": "LowWall"},
 	"earth_wall": {"file": "low_walls/earth-wall-crest", "thick": 1.0, "name": "EarthWall"},
 	# An open timber watch platform's rail (MapPresentation.watch_platform(), the user at 98356, 2026-10-25: "open with
