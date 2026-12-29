@@ -162,7 +162,7 @@ func single_requests() -> void:
 			var kept: bool = step in ["deck", "side", "way"] and piece.name == "LensedHouseWall"
 			check((picture(piece) == start[k]) == kept, "Asked for %s, %s shows it" % [step, piece.name])
 			if step == "deck" and not kept:
-				check(int(piece.cast_shadow) == int(start[k][1]), "%s over the figure casts its shadow as built" % piece.name)
+				check(piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s over the figure casts no shadow" % piece.name)
 		if step == "deck":
 			check(piece_named("Row").visible and wears_lens(piece_named("Row").material_override), "A batch of one look over the figure takes the lens")
 			check(piece_named("Planting").material_override == null and not piece_named("Planting").visible,

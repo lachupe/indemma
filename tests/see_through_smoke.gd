@@ -114,18 +114,23 @@ func wall() -> void:
 	window.near_houses[CASTLE] = true
 	window.current = CASTLE
 	look(middle(castle), 0.0)
-	var low: float = SightCone.low_wall(middle(castle) - Vector3(0, 6, 20), 1.0)
-	check(castle.pieces.any(func(piece: MeshInstance3D) -> bool: return piece.visible and changed(piece)), "A wall of the own building is cut from inside")
+	check(not castle.side_walls.is_empty(), "A wall crown of the own building is laid out side by side")
 	for piece: MeshInstance3D in castle.pieces:
 		if piece.has_meta(MapRoof.STANDS_WALL):
-			var own: Material = piece.get_meta("opaque_material")
-			check(piece.visible and not wears_lens(piece.material_override) and piece.material_override == Palette.cut_to(own, low),
-				"A wall of the own building before the figure is cut low and solid: %s" % piece.name)
-	look(middle(castle), 200.0)
-	check(not castle.pieces.any(changed), "The wall comes back")
+			check(not piece.visible, "The joined wall gives way to its sides: %s" % piece.name)
+	var cut_sides: int = 0
+	for side: Dictionary in castle.side_walls:
+		var cut: Array = (side["pieces"] as Array).filter(func(piece: GeometryInstance3D) -> bool: return piece.has_meta(PieceSurfaces.LOW_WALL))
+		check(cut.is_empty() or cut.size() == (side["pieces"] as Array).size(), "A side of the wall is cut whole or stands whole")
+		cut_sides += 0 if cut.is_empty() else 1
+	check(cut_sides > 0 and cut_sides < castle.side_walls.size(), "Only the sides between camera and figure are cut: %d of %d" % [cut_sides, castle.side_walls.size()])
+	window.current = ""
+	look(middle(castle), 0.0)
+	for side: Dictionary in castle.side_walls:
+		check((side["pieces"] as Array).all(func(piece: GeometryInstance3D) -> bool: return not piece.visible and not piece.has_meta(PieceSurfaces.LOW_WALL)),
+			"Outside, the sides are put away uncut")
 	castle.take_off(false)
 	check(castle.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.visible), "The whole crown returns outside")
-	window.current = ""
 	window.near_houses.clear()
 	window.roofing.roofs.clear()
 	castle.free()
@@ -260,12 +265,13 @@ func lid_rule() -> void:
 	lid.add_mesh(box, StandardMaterial3D.new(), "Lid")
 	var piece := lid.pieces.front() as MeshInstance3D
 	var focus := Vector3(0.0, 0.7, 0.0)
-	var eye := focus + Vector3(0, 14, 18)
-	WindowRoofs.open_lid(lid, false, false, true, eye, focus, true)
+	camera.position = focus + Vector3(0, 14, 18)
+	camera.look_at(focus)
+	WindowRoofs.open_lid(lid, false, false, true, camera, focus, true)
 	check(lensed(piece), "A lid in the way is solid and wears the lens")
-	WindowRoofs.open_lid(lid, true, false, true, eye, focus, false)
+	WindowRoofs.open_lid(lid, true, false, true, camera, focus, false)
 	check(not lid.visible, "A lid over the figure's head comes off")
-	WindowRoofs.open_lid(lid, false, false, true, eye, focus, false)
+	WindowRoofs.open_lid(lid, false, false, true, camera, focus, false)
 	check(lid.visible and solid(piece), "A lid out of the way is solid")
 	lid.free()
 

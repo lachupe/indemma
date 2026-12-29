@@ -6847,7 +6847,7 @@
   },
   {
    "id": "sight.own_building",
-   "sees": "which rooms count as the building the figure is in: their lid is not drawn, a wall of theirs in the way is cut to a low solid edge (SightCone.WALL_LOW 0.6 over the floor, times the room's scale) and never opened by the lens",
+   "sees": "which rooms count as the building the figure is in, and each one's floor: their lid is not drawn, a wall of theirs whose plane parts the camera from the figure (SightCone.Wall.fades) is cut to a low solid edge (SightCone.low_wall: WALL_LOW 0.6 times the scale over that room's floor, a lid's own walls over the building's floor) and never opened by the lens; its other walls stand whole",
    "stage": "game runtime",
    "owner": "src/runtime/world/window_roofs.gd:own_building",
    "record": "",
@@ -6855,14 +6855,15 @@
     "src/runtime/world/wall_fade.gd",
     "src/runtime/world/side_draw.gd",
     "src/runtime/world/side_kit_draw.gd",
-    "src/runtime/rooms/chamber.gd"
+    "src/runtime/rooms/chamber.gd",
+    "src/runtime/rooms/map_roof.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/one_lens_smoke.gd"
    ],
-   "drawn_check": "tests/one_lens_smoke.gd: the own building's near wall is cut, its far wall and another building's lid and wall are not",
+   "drawn_check": "tests/one_lens_smoke.gd: the own building's near wall is cut and its far wall whole, for chambers and for a one-mesh wall crown; another building's lid and wall are not cut",
    "ticket": "FEAT.903",
    "state": "settled"
   },

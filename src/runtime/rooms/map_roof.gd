@@ -1650,6 +1650,81 @@ func label_of(piece: Node) -> String:
 	var at: int = pieces.find(piece)
 	return labels[at] if at >= 0 and at < labels.size() else str(piece.name)
 
+var wall_sources: Array[Dictionary] = []
+var side_walls: Array[Dictionary] = []
+
+func floor_y() -> float:
+	var foot: float = 0.0
+	for piece: MeshInstance3D in pieces:
+		if piece.has_meta(MODEL_FOOT):
+			foot = piece.get_meta(MODEL_FOOT)
+			break
+	var placed: Transform3D = global_transform if is_inside_tree() else transform
+	return (placed * Vector3(0.0, foot, 0.0)).y
+
+func drawn_scale() -> float:
+	return clampf((global_transform if is_inside_tree() else transform).basis.x.length(), 0.001, 1.0)
+
+func low_edge() -> float:
+	return SightCone.low_wall(floor_y(), drawn_scale())
+
+func open_walls(camera: Camera3D, focus: Vector3, on: bool) -> void:
+	if on and side_walls.is_empty():
+		lay_sides()
+	if side_walls.is_empty():
+		return
+	if on:
+		for piece: MeshInstance3D in pieces:
+			if piece.has_meta(STANDS_WALL):
+				piece.visible = false
+		if window_panes != null:
+			window_panes.visible = false
+	var low: float = low_edge()
+	for side: Dictionary in side_walls:
+		var at: Node3D = side["like"]
+		var from: Vector3 = at.global_transform * (side["from"] as Vector3)
+		var to: Vector3 = at.global_transform * (side["to"] as Vector3)
+		from.y = floor_y()
+		to.y = from.y
+		var normal: Vector3 = (at.global_transform.basis * (side["normal"] as Vector3)).normalized()
+		var cut: bool = on and SightCone.Wall.fades(camera, from, to, normal, focus, true, drawn_scale())
+		for piece: GeometryInstance3D in side["pieces"]:
+			piece.transform = at.transform
+			piece.visible = on
+			PieceSurfaces.claim(piece, PieceSurfaces.LOW_WALL, low if cut else null)
+
+func lay_sides() -> void:
+	for source: Dictionary in wall_sources:
+		if not is_instance_valid(source["like"]):
+			continue
+		var like: MeshInstance3D = source["like"]
+		var src: Dictionary = source["crown"]
+		var shift: Vector3 = source["shift"]
+		var dress: Dictionary[StringName, Variant] = source["dress"]
+		for line: Dictionary in HouseKitCrown.wall_sides(TypedRead.arr(src, "placements")):
+			var pour := HouseKitCrown.Pour.new(true)
+			var panes := HouseKitCrown.Panes.new("", false)
+			panes.lodge(src, anchor_id, WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id)))
+			HouseKitCrown.append_plan(src.merged({"placements": line["rows"]}, true), shift, pour, pour, panes)
+			var made: Array[GeometryInstance3D] = []
+			for node: MeshInstance3D in pour.nodes():
+				PieceSurfaces.dress(node, dress)
+				made.append(node)
+			if not panes.poses.is_empty():
+				made.append(panes.node())
+			for node: GeometryInstance3D in made:
+				node.transform = like.transform
+				like.get_parent().add_child(node)
+			var axis: int = line["axis"]
+			var from := Vector3.ZERO
+			from[axis] = line["at"]
+			from[2 - axis] = line["low"]
+			var to: Vector3 = from
+			to[2 - axis] = line["high"]
+			var normal := Vector3.ZERO
+			normal[axis] = 1.0
+			side_walls.append({"like": like, "from": from + shift, "to": to + shift, "normal": normal, "pieces": made})
+
 func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	var view := MeshInstance3D.new()
 	view.name = label

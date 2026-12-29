@@ -489,7 +489,7 @@ func run() -> void:
 			opaque += 1
 	check(faded > 0, "Its pieces are faded: %d" % faded)
 	check(opaque == 0, "all solid with the lens: %d are not" % opaque)
-	check(shadows > 0, "and the solid deck still casts its shadow outside the opening")
+	check(shadows == 0, "and nothing of it casts a shadow on the water or the swimmer: %d pieces do" % shadows)
 	var abutments := view.get_node_or_null("Ground/" + BridgeAbutment.NODE_NAME) if view != null else null
 	print("under_bridge: abutments %s" % ("built" if abutments != null else "not built"))
 	check(app.walker.room_water(RIVER) == "float" and app.actor.water == "float", "A swimmer under the deck floats: '%s'" % app.actor.water)

@@ -1693,6 +1693,7 @@ static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = nu
 				var under: bool = false
 				var open: Array = TypedRead.arr_of(child.get_meta("open_form", []))
 				var sights: Array[PackedVector3Array] = []
+				var floor_y: float = INF
 				var multi: MultiMesh = layer.multimesh if layer != null else null
 				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
 				var parts: Array[AABB] = parts_of(box, TypedRead.arr_of(child.get_meta("fades_over")))
@@ -1702,13 +1703,15 @@ static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = nu
 				for pose: Transform3D in poses:
 					var into: Transform3D = (layer.global_transform * pose).affine_inverse()
 					var seen: Vector3 = into * eye if eye.is_finite() else eye
-					under = under or (not open.is_empty() and stands_before(parts[0], into * subject, into * body, Vector3.INF))
+					if not open.is_empty() and stands_before(parts[0], into * subject, into * body, Vector3.INF):
+						under = true
+						floor_y = minf(floor_y, (layer.global_transform * pose).origin.y)
 					if eye.is_finite():
 						sights.append(PackedVector3Array([seen, into * body]))
 					for part: AABB in parts:
 						inside = inside or stands_before(part, into * subject, into * body, seen)
 				if not open.is_empty():
-					lift_lid(layer, open, under, sights, SightCone.low_wall(subject + Vector3.UP * SightCone.FOCUS_OVER, 1.0))
+					lift_lid(layer, open, under, sights, SightCone.low_wall(floor_y, 1.0) if under else WallFade.STOREY_UNCUT)
 					inside = inside and not under
 				if inside == bool(layer.get_meta("over_faded", false)):
 					continue
@@ -1739,7 +1742,7 @@ static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 
 static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null,
 		over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}, crowned: Dictionary[String, bool] = {},
-		own_rooms: Dictionary = {}) -> bool:
+		own_rooms: Dictionary[String, float] = {}) -> bool:
 	var changed: bool = false
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
@@ -1775,8 +1778,10 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 					faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
 						transparent, drawn_scale(holder, layout)) and not SightCone.under_feet(side_top(holder), subject, drawn_scale(holder, layout))
 			var low: float = WallFade.STOREY_UNCUT
-			if faded and Array(holder_rooms).any(func(id: String) -> bool: return own_rooms.has(id)):
-				low = SightCone.low_wall(subject, drawn_scale(holder, layout))
+			if faded:
+				for id: String in holder_rooms:
+					if own_rooms.has(id):
+						low = minf(low, SightCone.low_wall(own_rooms[id], drawn_scale(holder, layout)))
 			var low_changed: bool = not is_equal_approx(low, float(holder.get_meta("low_wall", WallFade.STOREY_UNCUT)))
 			var doubled: bool = faded and not over and crowned_once(holder_rooms, crowned)
 			var was_doubled: bool = holder.has_meta("crown_owns")

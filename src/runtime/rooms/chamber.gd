@@ -57,7 +57,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 		var faded: bool = SightCone.Wall.fades(camera, to_global(middle - half), to_global(middle + half), turn * normals[side], subject, transparent_walls, wall_scale)
 		faded = faded and not SightCone.under_feet(SightCone.Wall.top_held(group, wall_meshes), subject, wall_scale)
 		group.visible = true
-		var low: float = SightCone.low_wall(subject, wall_scale) if faded and own_building else Palette.STOREY_UNCUT
+		var low: float = SightCone.low_wall(global_position.y, wall_scale) if faded and own_building else Palette.STOREY_UNCUT
 		if group.has_meta("faded") and bool(group.get_meta("faded")) == faded and group.get_meta(LOW_META, Palette.STOREY_UNCUT) == low:
 			continue
 		group.set_meta("faded", faded)

@@ -31,6 +31,9 @@ const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
+const PANEL_LEAST: float = 2.0
+const PANEL_THICKEST: float = 1.0
+const SAME_LINE: float = 0.75
 const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
 const ROOM_WALL: float = 2.0
 const BESIDE := "beside_the_roof"
@@ -921,6 +924,69 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		_emit_piece(pour.tool_of(mat_name, colour, held, stands), p, part, kind, sz, pose, stock)
 
 
+static func wall_sides(rows: Array) -> Array[Dictionary]:
+	var panels := rows.filter(func(row: Variant) -> bool: return _is_panel(TypedRead.dict_of(row)))
+	if panels.is_empty():
+		panels = rows.duplicate()
+	panels.sort_custom(func(a: Variant, b: Variant) -> bool: return _face_area(TypedRead.dict_of(a)) > _face_area(TypedRead.dict_of(b)))
+	var sides: Array[Dictionary] = []
+	for row: Variant in panels:
+		var face := _face_of(TypedRead.dict_of(row))
+		var axis := int(face.x)
+		var found: int = sides.find_custom(func(side: Dictionary) -> bool:
+			return side["axis"] == axis and absf(float(side["at"]) - face.y) <= SAME_LINE)
+		if found < 0:
+			sides.append({"axis": axis, "at": face.y, "low": face.z, "high": face.w, "rows": []})
+		else:
+			sides[found]["low"] = minf(float(sides[found]["low"]), face.z)
+			sides[found]["high"] = maxf(float(sides[found]["high"]), face.w)
+	for row: Variant in rows:
+		var origin := _as_vec3(TypedRead.dict_of(row).get("origin"))
+		var nearest: Dictionary = {}
+		var best: float = INF
+		for side: Dictionary in sides:
+			var axis: int = side["axis"]
+			var along: float = origin[2 - axis]
+			var past: float = maxf(maxf(float(side["low"]) - along, along - float(side["high"])), 0.0)
+			var away: float = Vector2(origin[axis] - float(side["at"]), past).length()
+			if away < best:
+				best = away
+				nearest = side
+		if not nearest.is_empty():
+			(nearest["rows"] as Array).append(row)
+	return sides.filter(func(side: Dictionary) -> bool: return not (side["rows"] as Array).is_empty())
+
+
+static func _is_panel(piece: Dictionary) -> bool:
+	var size := _as_vec3(piece.get("size"))
+	return maxf(size.x, size.z) >= PANEL_LEAST and minf(size.x, size.z) <= PANEL_THICKEST
+
+
+static func _face_area(piece: Dictionary) -> float:
+	var size := _as_vec3(piece.get("size"))
+	return maxf(size.x, size.z) * size.y
+
+
+static func _face_of(piece: Dictionary) -> Vector4:
+	var size := _as_vec3(piece.get("size"))
+	var run: Vector3 = HouseKitParts.turn_of(piece) * (Vector3.RIGHT if size.x >= size.z else Vector3.BACK)
+	var axis: int = 0 if absf(run.z) >= absf(run.x) else 2
+	var origin := _as_vec3(piece.get("origin"))
+	var half: float = maxf(size.x, size.z) * 0.5
+	return Vector4(axis, origin[axis], origin[2 - axis] - half, origin[2 - axis] + half)
+
+
+static func keep_wall_source(roof: MapRoof, src: Dictionary, shift: Vector3, beside: bool, nodes: Array[MeshInstance3D],
+		dress: Dictionary[StringName, Variant]) -> void:
+	var rows := TypedRead.arr(src, "placements").filter(func(row: Variant) -> bool: return curtain_wall(src, TypedRead.dict_of(row)))
+	if rows.is_empty():
+		return
+	for node: MeshInstance3D in nodes:
+		if node.has_meta(MapRoof.STANDS_WALL) and node.has_meta(BESIDE) == beside:
+			roof.wall_sources.append({"crown": src.merged({"placements": rows}, true), "shift": shift, "like": node, "dress": dress})
+			return
+
+
 static func walls_a_room(src: Dictionary) -> bool:
 	return TypedRead.arr(src, "placements").any(func(item: Variant) -> bool:
 		var piece := TypedRead.dict_of(item)
@@ -1165,8 +1231,11 @@ static func draw_annex(roof: MapRoof, anchor_id: String) -> void:
 	var holder := Node3D.new()
 	holder.name = ANNEX
 	roof.add_child(holder)
-	for node: MeshInstance3D in HouseDraft.ready_for(null, anchor_id, HouseDraft.used_by(roof, plan), true).pour.nodes():
-		PieceSurfaces.dress(node, {&"house_shade": shade_of(anchor_id)})
+	var dress: Dictionary[StringName, Variant] = {&"house_shade": shade_of(anchor_id)}
+	var made: Array[MeshInstance3D] = HouseDraft.ready_for(null, anchor_id, HouseDraft.used_by(roof, plan), true).pour.nodes()
+	keep_wall_source(roof, TypedRead.dict(plan[0], "crown"), Vector3.ZERO, false, made, dress)
+	for node: MeshInstance3D in made:
+		PieceSurfaces.dress(node, dress)
 		holder.add_child(node)
 		roof.pieces.append(node)
 		roof.labels.append(ANNEX)
@@ -1470,7 +1539,14 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 				wall_top = maxf(wall_top, _vertical_span(piece, _as_vec3(piece.get("origin")) + shift).y)
 	var bounds := AABB()
 	var first: bool = true
-	for node: MeshInstance3D in pour.nodes():
+	var made: Array[MeshInstance3D] = pour.nodes()
+	var dress: Dictionary[StringName, Variant] = {&"house_shade": shade_of(anchor_id)}
+	if is_old:
+		dress[&"house_age"] = OLD
+	roof.wall_sources.clear()
+	for entry: Dictionary in targets:
+		keep_wall_source(roof, entry["crown"], entry["shift"], TypedRead.flag(entry, BESIDE), made, dress)
+	for node: MeshInstance3D in made:
 		if is_old:
 			PieceSurfaces.dress(node, {&"house_age": OLD})
 		PieceSurfaces.dress(node, {&"house_shade": shade_of(anchor_id)})

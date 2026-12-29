@@ -387,9 +387,13 @@ person and with see-through walls off, and everything is put back when the camer
 
 *The character's own building* (`WindowRoofs.own_building()`: the rooms whose lid holds the current room, the one
 answer the walls, sides and kit walls read). Its lid is not drawn (`take_off()`; a smial keeps its front). A wall of it
-that stands between the camera and the character is cut to a low solid edge, `SightCone.low_wall()`: the floor plus
-`WALL_LOW` 0.6 times the room's scale (`PieceSurfaces.LOW_WALL`; the lower of it and a storey cut wins). Doors, windows
-and wall pieces in that wall are cut with it, as are the gate tower's open parts. The cut shaders of house walls and of
+whose plane parts the camera from the character (`SightCone.Wall.fades()`) is cut to a low solid edge; the others stand
+whole. The edge is `SightCone.low_wall()`: the floor of the room the wall belongs to (for a lid's own walls, the
+building's floor) plus `WALL_LOW` 0.6 times its scale (`PieceSurfaces.LOW_WALL`; the lower of it and a storey cut wins).
+It does not move with the character's step or jump. Doors, windows and wall pieces in that wall are cut with it, as are
+the gate tower's open parts. A wall crown is drawn as one mesh per material from outside; the first time it is opened
+`MapRoof.lay_sides()` also builds it one set of pieces per straight side (`HouseKitCrown.wall_sides()`), shown instead
+of the joined mesh while the character is inside (`open_walls()`). The cut shaders of house walls and of
 the palette draw the back faces as a flat stone top. Props in these rooms keep their small cone
 (`SightCone.Props`, radius 1.6) with a clean edge, and leaves keep their tufts.
 
@@ -397,7 +401,8 @@ the palette draw the back faces as a flat stone top. Props in these rooms keep t
 storey over the body) keeps its own solid material and wears the one lens (`Palette.lensed()`, `SightCone.Lens`,
 `lens_opens()` in `sight_cone.gdshaderinc`): a clean round opening on the line from the eye to the figure, 6 units at the
 figure at room scale and narrowing to the eye, nothing at or beyond the figure and nothing under a sill just over the
-floor. Only a piece claimed as in the way wears it. Which pieces are in the way is judged as before: a lid by
+floor. A deck over the character casts no shadow while it is claimed, so a swimmer under a bridge is not in the dark; a
+shadow-only sheet in it is hidden. Only a piece claimed as in the way wears it. Which pieces are in the way is judged as before: a lid by
 `blocks()` (`SightCone.covers_box()`, `cone_at()`; FIX.672), a wall by its own plane test (`Chamber.fades()`), ADR 0092.
 A plain material that glows, is unshaded, blends, faces the camera or is mapped by position stays whole.
 

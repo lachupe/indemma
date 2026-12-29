@@ -538,16 +538,16 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		if over_body(roof):
-			open_lid(roof, true, false, opens, eye, focus, false)
+			open_lid(roof, true, false, opens, camera, focus, false)
 			follow_turf_walls(window, roof, true)
 			follow_way_lids(window.views, roof, true, window.catalogue)
 			continue
 		if not stands_in_detail(roof):
-			open_lid(roof, false, false, opens, eye, focus, covers_figure(roof, eye, focus))
+			open_lid(roof, false, false, opens, camera, focus, covers_figure(roof, eye, focus))
 			follow_way_lids(window.views, roof, false, window.catalogue)
 			continue
 		var inside: bool = roof.holds(window.current)
-		open_lid(roof, false, inside, opens, eye, focus, not inside and covers_figure(roof, eye, focus))
+		open_lid(roof, false, inside, opens, camera, focus, not inside and covers_figure(roof, eye, focus))
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
 	if camera.is_inside_tree():
@@ -628,22 +628,25 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	view.set_meta("shells_of", props.get_instance_id() if props != null else 0)
 	return found
 
-func own_building() -> Dictionary[String, bool]:
-	var own: Dictionary[String, bool] = {}
+func own_building() -> Dictionary[String, float]:
+	var own: Dictionary[String, float] = {}
 	var current: String = window.current
 	if window.view_regime() == ViewRegime.EYES or current.is_empty():
 		return own
-	own[current] = true
+	var here: MapRoomView = window.view_of(current)
+	var floor_y: float = here.global_position.y if here != null else 0.0
+	var rooms: Array[String] = [current]
 	var lids: Array[MapRoof] = space_lids()
 	lids.append_array(roofs.values())
 	for lid: MapRoof in lids:
 		if lid.holds(current):
-			for id: String in lid.rooms + lid.capped_by + Array(lid.drawn_with):
-				own[id] = true
+			rooms.append_array(lid.rooms + lid.capped_by + Array(lid.drawn_with))
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		if is_instance_valid(root) and root.under_shell(current):
-			for id: String in root.wanted:
-				own[id] = true
+			rooms.append_array(root.wanted)
+	for id: String in rooms:
+		var view: MapRoomView = window.view_of(id)
+		own[id] = view.global_position.y if view != null else floor_y
 	return own
 
 var faded_rooms: Dictionary = {}
@@ -658,17 +661,17 @@ func over_body(roof: MapRoof) -> bool:
 			return true
 	return false
 
-static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool, eye: Vector3, focus: Vector3, in_way: bool) -> void:
+static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool, camera: Camera3D, focus: Vector3, in_way: bool) -> void:
+	var eye: Vector3 = camera.get_camera_transform().origin
 	roof.take_off(over or inside)
+	var own: bool = inside and not over and not roof.keeps_inside
 	var fade: bool = in_way
-	var low: float = Palette.STOREY_UNCUT
-	if inside and not over and not roof.keeps_inside:
-		low = SightCone.low_wall(focus, clampf(roof.global_transform.basis.x.length(), 0.001, 1.0))
 	if over:
 		fade = not roof.walls_stand() or roof.blocks(eye, focus)
 	elif inside:
-		fade = roof.front_blocks(eye, focus) or roof.walls_stand() and roof.blocks(eye, focus)
-	roof.set_faded(see_through and fade, low)
+		fade = roof.front_blocks(eye, focus) or roof.keeps_inside and roof.walls_stand() and roof.blocks(eye, focus)
+	roof.set_faded(see_through and fade, roof.low_edge() if own else Palette.STOREY_UNCUT)
+	roof.open_walls(camera, focus, see_through and own and roof.walls_stand())
 
 func crowned_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}

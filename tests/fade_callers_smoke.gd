@@ -80,7 +80,7 @@ func a_room_wall_in_every_order() -> void:
 			ask(room, second, true)
 			ask(room, third, true)
 			check(wears_lens(wall.material_override) and wears_lens(bare.material_override), "All three (%s): the lens" % said)
-			check(is_equal_approx(cut_at(wall), CUT) and wall.cast_shadow == casts, "All three (%s): cut, its shadow as built" % said)
+			check(is_equal_approx(cut_at(wall), CUT) and wall.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "All three (%s): cut, without shadow" % said)
 			ask(room, first, false)
 			ask(room, second, false)
 			check(wall.material_override != own and bare.material_override != plain, "Only %s left (%s), it still shows" % [third, said])
@@ -167,10 +167,10 @@ func a_shadow_sheet_over_the_figure_stays_unseen() -> void:
 	for turn: int in 2:
 		WallFade.fade_all(above, true)
 		PieceSurfaces.claim(sheet, PieceSurfaces.CUT_AT, 50.0 if turn == 1 else null)
-		check(sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "A sheet that only shades the room over the figure is never drawn")
+		check(not sheet.visible, "A sheet that only shades the room over the figure is not seen, nor its shadow")
 		PieceSurfaces.claim(sheet, PieceSurfaces.CUT_AT, null)
 		WallFade.fade_all(above, false)
-		check(sheet.material_override == own and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "Gone from over the figure, it shades again")
+		check(sheet.visible and sheet.material_override == own and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "Gone from over the figure, it shades again")
 	above.free()
 
 func a_mob_under_a_deck_keeps_its_look() -> void:

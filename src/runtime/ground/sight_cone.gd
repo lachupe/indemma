@@ -181,8 +181,8 @@ static func in_cone(eye: Vector3, target: Vector3, width: float, point: Vector3,
 	var cone: Vector2 = cone_at(eye, target, width, point, spare)
 	return cone.y > 0.0 and cone.x < cone.y
 
-static func low_wall(focus: Vector3, scale: float) -> float:
-	return snappedf(focus.y - FOCUS_OVER * scale, FLOOR_STEP) + WALL_LOW * scale
+static func low_wall(floor_y: float, scale: float) -> float:
+	return snappedf(floor_y, FLOOR_STEP) + WALL_LOW * scale
 
 static func cone_amount(eye: Vector3, target: Vector3, width: float, point: Vector3, core: float, spare: float = 0.0) -> float:
 	var cone: Vector2 = cone_at(eye, target, width, point, spare)
