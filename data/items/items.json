@@ -11231,9 +11231,23 @@
    "kind": "object",
    "line": "A circular stone well has been built here.",
    "rooms": [
-    "mume:6856793"
+    "mume:6856793",
+    "mume:1680494"
    ],
    "with": "examine well"
+  },
+  "line:a clear spring babbles as cool water trickles out of the ground": {
+   "at": "2026-12-26",
+   "description": "It is full of a clear liquid.",
+   "keywords": [
+    "spring"
+   ],
+   "kind": "object",
+   "line": "A clear spring babbles as cool water trickles out of the ground.",
+   "rooms": [
+    "mume:10112450"
+   ],
+   "with": "examine spring"
   },
   "line:a dense carpet of blue flowers dip their heads in the breeze": {
    "at": "2026-10-10",
@@ -11299,7 +11313,9 @@
    "kind": "object",
    "line": "A fine marble chessboard with ivory and ebony pieces is set here.",
    "rooms": [
-    "mume:15795058"
+    "mume:15795058",
+    "mume:15949170",
+    "mume:16565912"
    ],
    "with": "examine chessboard"
   },
@@ -11312,7 +11328,10 @@
    "kind": "object",
    "line": "A huge clock is standing here.",
    "rooms": [
-    "mume:15795058"
+    "mume:15795058",
+    "mume:11103264",
+    "mume:5583725",
+    "mume:1680494"
    ],
    "with": "examine clock"
   },
@@ -11339,7 +11358,11 @@
    "kind": "object",
    "line": "A large stone fireplace with a roaring fire warms the room.",
    "rooms": [
-    "mume:13131583"
+    "mume:13131583",
+    "mume:4423844",
+    "mume:16565912",
+    "mume:11830926",
+    "mume:1680494"
    ],
    "with": "examine fireplace"
   },
@@ -11358,6 +11381,19 @@
    ],
    "with": "examine torch"
   },
+  "line:a raft has been left here": {
+   "at": "2026-12-27",
+   "description": "This raft looks like nothing more than a couple of tree-branches lashed\ntogether.",
+   "keywords": [
+    "raft"
+   ],
+   "kind": "object",
+   "line": "A raft has been left here.",
+   "rooms": [
+    "mume:8058646"
+   ],
+   "with": "examine raft"
+  },
   "line:a timetable for the coach to tharbad has been nailed on to a wall": {
    "at": "2026-10-01",
    "description": "On the wooden timetable you can read:\n\n        ------------------------------------------------------------\n        |            FORNOST-BREE-THARBAD COACH SERVICE            |\n        |                                                          |\n        |                     Founded in 2814                      |\n        |                                                          |\n        |       Coaches depart every few hours, stopping at        |\n        | The Nasty Mewlip Inn, Bree, Jasper's Tavern and Tharbad. |\n        |                                                          |\n        |     Only travelers with a valid ticket (sold in the      |\n        |    Traveller's Shop on the west side of this square)     |\n        |   are allowed in. To start your travel you must ENTER    |\n        |  COACH, you may LEAVE once you reach your destination.   |\n        ------------------------------------------------------------",
@@ -11370,6 +11406,32 @@
     "mume:7690034"
    ],
    "with": "examine timetable"
+  },
+  "line:a welcome sign for new players is here": {
+   "at": "2026-12-26",
+   "description": "Welcome to MUME\n═══════════════\n\nThis is a complex world! If you learn the commands and features, your life may\nbe fulfilling and rewarding; otherwise, it may be frustratingly short!\n\nWe strongly recommend that you read the following information on commands,\nrules, and starting points. Please navigate your web browser to\nhttps://mume.org/new or type the following commands:\n\n  help newcomer  For an introduction to MUME's most important aspects.\n  rules          Rules that all players must observe.\n\nHow to enter Middle-earth\n─────────────────────────\nWhen you have finished reading the above documentation, you should type pray to\nthe tower hills to leave these halls and start the game.\n\nNever forget! Try to role-play...",
+   "keywords": [
+    "sign"
+   ],
+   "kind": "object",
+   "line": "A Welcome Sign for new players is here.",
+   "rooms": [
+    "mume:10578781"
+   ],
+   "with": "look sign"
+  },
+  "line:a woody evergreen plant grows here, with many stems reaching upward": {
+   "at": "2026-12-26",
+   "description": "Its pine-scented evergreen branches reach nearly three feet. They are covered\nin needlelike leaves, and are dotted with small, pale blue flowers. The stems\ncascade about the ground.",
+   "keywords": [
+    "woody"
+   ],
+   "kind": "object",
+   "line": "A woody evergreen plant grows here, with many stems reaching upward.",
+   "rooms": [
+    "mume:8642706"
+   ],
+   "with": "examine woody"
   },
   "line:an amber-coloured pint of ale sits here in a large frosty mug": {
    "at": "2026-10-10",
@@ -24300,6 +24362,18 @@
    ],
    "source": "https://mumedb.org/item/a+web/",
    "with": "mumedb"
+  },
+  "well-thumbed book": {
+   "at": "2026-12-26",
+   "description": "The cover of the book is made of strong leather and bound carefully resulting\nin a very sturdy book. Inside there are hundreds of pages with illustrations\ndetailing the history of the Second Age. The last chapters of the book where\nSauron was defeated by the Last Alliance of Elves and Men display more wear and\ntear, having been read far more often than earlier chapters.",
+   "keywords": [
+    "book"
+   ],
+   "kind": "carried",
+   "names": [
+    "a well-thumbed book"
+   ],
+   "with": "examine book"
   },
   "wheat cereals": {
    "at": "2025-10-23",
