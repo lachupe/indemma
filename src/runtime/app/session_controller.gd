@@ -307,10 +307,6 @@ func setup_link() -> void:
 		func(id: String) -> MapRoomView: return ports.map.window().view_of(id),
 		func(id: String) -> Vector3: return ports.map.window().center(id),
 		occupants.way_point)
-	hud.info.track_requested.connect(func() -> void:
-		if actions == null or actions.press(&"track"):
-			sink.send("track"))
-	sync_track_affordance()
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
 	stat_request.listen(ports.session.link_now())
@@ -828,10 +824,6 @@ func feed_minimap_tracks() -> void:
 		return
 	hud.minimap.show_tracks(readers.track.map_snapshot() if readers != null and readers.track != null else {})
 
-func sync_track_affordance() -> void:
-	if hud != null and hud.info != null:
-		hud.info.set_can_track(sink.driving() and ports.session.game_away().is_empty())
-
 func on_member_updated(id: int, member: Dictionary, changed: PackedStringArray) -> void:
 	if "name" in changed or "type" in changed:
 		note_group_player(member)
@@ -1242,7 +1234,6 @@ func on_link_state(state: String) -> void:
 		if not ports.session.game_away().is_empty():
 			ports.session.set_game_away("")
 			show_body()
-	sync_track_affordance()
 
 func forget_features() -> void:
 	tell_receipts.forget()
@@ -1299,7 +1290,6 @@ func on_session_state(payload: Dictionary) -> void:
 		leave_game(game)
 	elif game == "playing" or (upstream == "connected" and ports.session.game_away() == "gone"):
 		return_to_game()
-	sync_track_affordance()
 
 func leave_game(why: String) -> void:
 	if ports.session.game_away() == why:
@@ -1324,7 +1314,6 @@ func leave_game(why: String) -> void:
 	var words: Array = AwayWords.of(why)
 	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
 	ports.ui.tell(str(words[0]) + ".")
-	sync_track_affordance()
 
 func return_to_game() -> void:
 	if ports.session.game_away().is_empty():
@@ -1335,7 +1324,6 @@ func return_to_game() -> void:
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
 	ports.ui.update_room_details()
-	sync_track_affordance()
 
 func show_body() -> void:
 	actor.visible = not ports.body_view.body_room.is_empty()
