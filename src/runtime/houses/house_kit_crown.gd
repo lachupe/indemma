@@ -1420,7 +1420,8 @@ static func plan_parts(plan: Dictionary, pour: Pour) -> Array[Array]:
 			var turn := Basis(Vector3.UP, deg_to_rad(_as_float(row.get("yaw"))))
 			made.append_array(leaf_parts(plan, row, _as_vec3(row.get("size")), Transform3D(turn, _as_vec3(row.get("origin")))))
 	for leaf: Array in made:
-		ModelMeshes.mark(leaf[0] as Mesh, pour.waits)
+		var mesh: Mesh = leaf[0]
+		ModelMeshes.mark(mesh, pour.waits)
 	for key: String in pour.kinds:
 		var mesh := pour.mesh_of(key)
 		if mesh.get_surface_count() > 0:
