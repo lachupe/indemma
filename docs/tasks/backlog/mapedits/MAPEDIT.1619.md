@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "764188ae2c33d07034fdc72d15e7cf13"
 requested_at: "2026-12-29T00:18:23Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "The river below 7487 is narrower and higher, in the same proportions as inside the Rivendell instance."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1619 — the valley needs to be adjusted. river narrowed, raised a bit more, make it look the same as the new
