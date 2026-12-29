@@ -12,36 +12,23 @@ verification: {}
 # FIX.2264 — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked “Contine fixes” and “And go deep on the coty issues. There is a great twisted street, for example. Look for solutions, fix issues and bugs” within the city instance only. Preserve all ways and plots, outside icons and gates under ADR 0496.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From the market, 3921 and 3922 meet on axis at the same width. Carry the shop frontage along the blank east flank only. Preserve west to the tailor and open smoothly into Jester’s Corner.
+- Only change the internal profile for 3922. The existing street.side_ground owner is StreetDressing, with lane fronts read by open_air.lane_fronts.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 3921, 3922, 3874, 3860, 3887
+
+Measure the shared edges and front against the actual frame and exits. Check test_open_air.py and test_street_fronts.py. Inspect the continuous approach when the build is available.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Both rooms are named Craftsmen’s Alley. The first is tightly packed and the second crowded by merchants. Only the first has an alley profile. The armoury enters from the south and has no west exit. Lead choice on 29 December 2026 is to use the first lane’s measurements at the join and flare at the corner.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Pending profile and checks.
