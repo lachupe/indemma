@@ -11,6 +11,7 @@ const RAIL_FROM := 0.4
 const RAIL_THICK := 0.45
 const RAIL_SEAT := 0.5
 const SQUARE := 0.01
+const BEND := 0.17
 const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
 const WEAR_OUT := 1.5
@@ -43,6 +44,8 @@ class Section extends RefCounted:
 		return of(Vector3(values[0], values[2], -values[1]), Vector3(values[7], 0.0, -values[8]), values[3], values[4], values[5], values[6])
 
 	func mixed(other: Section, weight: float) -> Section:
+		if weight >= 1.0:
+			return other.mixed(other, 0.0)
 		return of(centre.lerp(other.centre, weight), side.lerp(other.side, weight), lerpf(hw, other.hw, weight),
 			lerpf(h, other.h, weight), lerpf(s, other.s, weight), lerpf(c, other.c, weight))
 
@@ -382,36 +385,64 @@ class Way extends RefCounted:
 		_knot(to, high)
 
 	func _lay_floor() -> void:
+		var spots := PackedVector2Array([Vector2(knots[0], levels[0])])
 		for k: int in knots.size() - 1:
-			var s0 := knots[k]
-			var s1 := knots[k + 1]
-			if s1 - s0 < 1e-4:
-				var rise := levels[k + 1] - levels[k]
-				if absf(rise) > 1e-4:
-					var section := at(s0)
-					_floor_band(section, section, s0, s0, levels[k], levels[k + 1], -section.ahead() * signf(rise), 0.82)
-				continue
-			var parts := maxi(1, ceili(s1 - s0))
+			var parts := maxi(1, ceili(knots[k + 1] - knots[k]))
 			for j: int in parts:
-				var a := lerpf(s0, s1, float(j) / parts)
-				var b := lerpf(s0, s1, float(j + 1) / parts)
-				_floor_band(at(a), at(b, false), a, b, lerpf(levels[k], levels[k + 1], float(j) / parts),
-					lerpf(levels[k], levels[k + 1], float(j + 1) / parts), Vector3.UP, 1.0)
+				var share := float(j + 1) / parts
+				spots.append(Vector2(lerpf(knots[k], knots[k + 1], share), lerpf(levels[k], levels[k + 1], share)))
+		var i := 0
+		while i < spots.size() - 1:
+			var a := spots[i]
+			var b := spots[i + 1]
+			if b.x - a.x < 1e-4:
+				if absf(b.y - a.y) > 1e-4:
+					var section := at(a.x)
+					_floor_band(section, section, a.x, a.x, a.y, b.y, -section.ahead() * signf(b.y - a.y), 0.82)
+			elif i + 2 < spots.size() and spots[i + 2].x - b.x >= 1e-4 and is_zero_approx(style.slab) and absf(_turn(a.x, b.x, spots[i + 2].x)) > BEND:
+				_floor_bend(PackedVector2Array([a, b, spots[i + 2]]))
+				i += 1
+			else:
+				_floor_band(at(a.x), at(b.x, false), a.x, b.x, a.y, b.y, Vector3.UP, 1.0)
+			i += 1
 		if style.slab > 0.0:
 			_lay_slab()
 		if style.apron > 0.0:
 			_lay_apron()
+
+	func _turn(before: float, middle: float, after: float) -> float:
+		var first := at(middle).centre - at(before).centre
+		var second := at(after, false).centre - at(middle).centre
+		return Vector2(first.x, -first.z).angle_to(Vector2(second.x, -second.z))
+
+	func _floor_bend(spots: PackedVector2Array) -> void:
+		var sections: Array[Section] = [at(spots[0].x), at(spots[1].x), at(spots[2].x, false)]
+		var outer := -signf(_turn(spots[0].x, spots[1].x, spots[2].x))
+		for g: int in WEAR_STRIPS:
+			var u := lerpf(-outer, outer, float(g) / WEAR_STRIPS)
+			var v := lerpf(-outer, outer, float(g + 1) / WEAR_STRIPS)
+			var near: Array[Vector3] = []
+			var far: Array[Vector3] = []
+			var tones := Vector3.ZERO
+			for i: int in 3:
+				near.append(floor_point(sections[i], spots[i].x, u, spots[i].y))
+				far.append(floor_point(sections[i], spots[i].x, v, spots[i].y))
+				tones[i] = _path_tone(spots[i].x, (u + v) * 0.5)
+			floor_sheet.triangle(far[0], far[1], far[2], Vector3.UP, tones)
+			floor_sheet.triangle(near[1], far[2], far[0], Vector3.UP, Vector3(tones[1], tones[2], tones[0]))
+			floor_sheet.triangle(near[1], near[2], far[2], Vector3.UP, Vector3(tones[1], tones[2], tones[2]))
+			floor_sheet.triangle(near[1], far[0], near[0], Vector3.UP, Vector3(tones[1], tones[0], tones[0]))
+
+	func _path_tone(s: float, across: float) -> float:
+		return (1.0 + 0.2 * exp(-across * across * 4.0) * clampf(minf(s, length - s) / 6.0, 0.0, 1.0)) * shade_at(s)
 
 	func _floor_band(first: Section, second: Section, s0: float, s1: float, y0: float, y1: float, toward: Vector3, tone: float) -> void:
 		for g: int in WEAR_STRIPS:
 			var u := lerpf(-1.0, 1.0, float(g) / WEAR_STRIPS)
 			var v := lerpf(-1.0, 1.0, float(g + 1) / WEAR_STRIPS)
 			var mid := (u + v) * 0.5
-			var worn := 0.2 * exp(-mid * mid * 4.0)
-			var path0 := tone * (1.0 + worn * clampf(minf(s0, length - s0) / 6.0, 0.0, 1.0))
-			var path1 := tone * (1.0 + worn * clampf(minf(s1, length - s1) / 6.0, 0.0, 1.0))
 			floor_sheet.strip(floor_point(first, s0, u, y0), floor_point(first, s0, v, y0), floor_point(second, s1, v, y1),
-				floor_point(second, s1, u, y1), toward, path0 * shade_at(s0), path1 * shade_at(s1))
+				floor_point(second, s1, u, y1), toward, tone * _path_tone(s0, mid), tone * _path_tone(s1, mid))
 		if style.slab > 0.0 and s1 - s0 > 1e-4:
 			for hand: float in [-1.0, 1.0]:
 				if (style.minus if hand < 0.0 else style.plus) == "wall":
@@ -551,8 +582,16 @@ class Way extends RefCounted:
 	static func _shell_seats(before: PackedVector3Array, after: PackedVector3Array, edge: int, s0: float, s1: float) -> PackedVector2Array:
 		if edge == 0 or edge == 4:
 			return PackedVector2Array([Vector2(s0, before[edge].y), Vector2(s0, before[edge + 1].y), Vector2(s1, after[edge + 1].y), Vector2(s1, after[edge].y)])
-		return PackedVector2Array([Vector2(s0, 0.0), Vector2(s0, before[edge].distance_to(before[edge + 1])),
-			Vector2(s1, after[edge].distance_to(after[edge + 1])), Vector2(s1, 0.0)])
+		var run := after[edge] + after[edge + 1] - before[edge] - before[edge + 1]
+		var ahead := Vector3(run.x, 0.0, run.z).normalized()
+		var first := before[edge + 1] - before[edge]
+		var second := after[edge + 1] - after[edge]
+		var lean0 := first.dot(ahead)
+		var lean1 := second.dot(ahead)
+		var wide0 := (first - ahead * lean0).length()
+		var wide1 := (second - ahead * lean1).length()
+		return PackedVector2Array([Vector2(s0 - lean0 * 0.5, 0.0), Vector2(s0 + lean0 * 0.5, wide0), Vector2(s1 + lean1 * 0.5, wide1),
+			Vector2(s1 - lean1 * 0.5, 0.0)])
 
 	func _lay_kerbs() -> void:
 		for k: int in knots.size() - 1:
