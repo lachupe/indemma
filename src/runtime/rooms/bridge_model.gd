@@ -2,6 +2,7 @@ class_name BridgeModel
 extends RefCounted
 
 const LOOK: String = "model:"
+const COVERED: String = "covered"
 const HIGH := "high_masonry_span"
 const OPEN_MARBLE := "open_marble_span"
 const BUILT: Array[String] = [HIGH, OPEN_MARBLE]
@@ -22,6 +23,9 @@ const OPENINGS: StringName = &"deck_openings"
 
 static func piece_of(look: String) -> String:
 	return look.trim_prefix(LOOK) if look.begins_with(LOOK) else ""
+
+static func roofs_itself(map: MapCatalogue, rooms: Array) -> bool:
+	return not rooms.is_empty() and rooms.all(func(id: Variant) -> bool: return TypedRead.text(BridgeCatalogue.room(OverlayKeys.stable_key(map, str(id))), "kind") == COVERED)
 
 static func owns(holder: Node) -> bool:
 	return holder != null and holder.get_node_or_null(NODE) != null
