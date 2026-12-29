@@ -1,6 +1,30 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+class ThreadNote:
+	extends ResourceFormatLoader
+
+	var threads: Dictionary[String, int] = {}
+	var lock := Mutex.new()
+
+	func _get_recognized_extensions() -> PackedStringArray:
+		return ["threadnote"]
+
+	func _handles_type(_type: StringName) -> bool:
+		return true
+
+	func _get_resource_type(path: String) -> String:
+		return "Resource" if path.get_extension() == "threadnote" else ""
+
+	func _exists(_path: String) -> bool:
+		return true
+
+	func _load(path: String, _original: String, _sub_threads: bool, _cache_mode: int) -> Variant:
+		lock.lock()
+		threads[path] = OS.get_thread_caller_id()
+		lock.unlock()
+		return Resource.new()
+
 class HeldReader:
 	extends KitLoad.Reader
 
@@ -172,7 +196,26 @@ func run() -> void:
 	await reader_reopened_for_a_session()
 	late_reads_watched()
 	await rig_pool_reads_through_kit_load()
+	pool_reads_load_where_they_may()
 	end_test(1 if failed else 0)
+
+func pool_reads_load_where_they_may() -> void:
+	var note := ThreadNote.new()
+	ResourceLoader.add_resource_format_loader(note)
+	var ran: Dictionary[String, int] = {}
+	var read := func(path: String) -> void:
+		ran[path] = OS.get_thread_caller_id()
+		KitLoad.loaded(path)
+	var group: int = WorkerThreadPool.add_group_task(func(_index: int) -> void: read.call("user://in_group.threadnote"), 1)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	var task: int = WorkerThreadPool.add_task(read.bind("user://in_task.threadnote"))
+	WorkerThreadPool.wait_for_task_completion(task)
+	ResourceLoader.remove_resource_format_loader(note)
+	check_eq(note.threads.size(), 2, "both pool reads reach the loader")
+	check_eq(note.threads.get("user://in_group.threadnote", -1), ran.get("user://in_group.threadnote", -2),
+		"a group task reads on its own pool thread: a thread of its own per read hangs a windowed game whose whole pool waits")
+	check(note.threads.get("user://in_task.threadnote", -1) != ran.get("user://in_task.threadnote", -2),
+		"a single pool task reads on a thread of its own, which leaves no object behind")
 
 func land_bound_before_its_pictures() -> void:
 	var pictures: PackedStringArray = LandMaterials.pictures()
