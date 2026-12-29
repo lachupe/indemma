@@ -61,6 +61,12 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set(), reach=[0.15, 0.5]),
                          {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [0.15, 0.5]})
 
+    def test_a_kit_cover_carries_the_look_of_the_wall_it_continues(self):
+        look = ["", -1.0, "", [1.06, 1.06, 1.04]]
+        rec = {"faces": {k: dict(v, look=look) for k, v in KIT_REC["faces"].items()}}
+        got = side_pieces.cover_of(face(), "b", "kit", "worked", rec, set(), reach=[0.15, 0.5])
+        self.assertEqual(got["look"], look)
+
     def test_a_face_with_no_wall_of_its_own_is_covered_by_the_leaf(self):
         for wall in ("land", "none", "model:space:inn", "course:canopy"):
             self.assertEqual(side_pieces.cover_of(face(), "a", wall, "", {}, set()), {"of": "leaf", "word": ""}, wall)

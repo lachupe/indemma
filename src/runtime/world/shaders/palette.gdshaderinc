@@ -66,6 +66,8 @@ varying vec4 instance_tint;
 // nothing, 1 rock and stone, 2 thatch, 3 wooden shingles, 4 slate. Palette.shade sets it from
 // the material a piece comes with, and MapRoof asks for a roof's covering.
 uniform int detail_kind = 0;
+uniform vec4 course_tile = vec4(0.0);
+uniform vec3 course_depth = vec3(0.0, 1.0, 0.0);
 uniform float base_roughness : hint_range(0.0, 1.0) = 0.94;
 uniform float base_metallic : hint_range(0.0, 1.0) = 0.0;
 // Where the grain is read from: the point on the piece, measured from the piece's own origin,
@@ -344,12 +346,16 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		return albedo * mix(1.0, shade, near);
 	}
 	if (detail_kind >= 9) {
+		p.z = (p.z - course_depth.x) / course_depth.y;
+		vec3 lean = abs(normalize(cross(dFdx(p), dFdy(p))));
+		if (course_tile.y > 0.0) {
+			p.xy = vec2(mod(p.x - course_tile.x, course_tile.y) + course_tile.z, mod(p.y, course_tile.w) + course_depth.z);
+		}
 		float along = p.x;
 		float field = 1.0 - smoothstep(0.001, 0.006, min(abs(p.z + 0.55), abs(p.z)));
 		if (detail_kind == 10) {
-			vec3 lean = abs(normalize(cross(dFdx(p), dFdy(p))));
 			field = 1.0 - smoothstep(0.2, 0.35, lean.y);
-			along = lean.x > lean.z * 2.75 ? p.z : p.x;
+			along = lean.x > lean.z * 1.08 ? p.z : p.x;
 		}
 		float near = field * (1.0 - smoothstep(0.08, 0.24, pixel));
 		if (near <= 0.0 || p.y <= 0.34 || p.y >= 3.79) {

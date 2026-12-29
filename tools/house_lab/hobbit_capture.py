@@ -50,7 +50,7 @@ def table_faults():
     leaves = json.loads((ROOT / "data" / "doorway_openings.json").read_text(encoding="utf-8"))["leaves"]
     for path in sorted((ROOT / PARTS).glob("*-leaf.glb")):
         name = str(path.relative_to(ROOT / "assets").with_suffix(""))
-        if leaves.get(name) != doorway_openings.leaf(str(path.relative_to(ROOT)), doorway_openings.LEAF_NODES.get(name, "")):
+        if leaves.get(name) != doorway_openings.leaf(str(path.relative_to(ROOT))):
             faults.append(f"doorway_openings: {path.stem}")
     return faults
 
