@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "UX & UI track"
+verification: {"test": "Windows opened on top of each other now step aside so each title stays visible"}
+topic_plan: "self"
+fast_check: "window_place_popup_smoke"
+deep_check: "none"
 ---
 
 # FIX.2322 — Inventory, Skills and Trophies stack directly on top of one another
