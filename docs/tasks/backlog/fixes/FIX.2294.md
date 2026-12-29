@@ -11,11 +11,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2310-2294-smials-hung-1229"
 worktree: "mume3d-bf-2273"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2273", "branch": "fix/2310-2294-smials-hung-1229", "started": "2026-12-29T12:02:11Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "fe2ca71167f2", "verdict": "land", "check": ["cobweb_holds_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-156.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2294 — Hung things such as cobwebs drop to the floor or shift when their model loads late
@@ -54,3 +55,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · fe2ca71167f2 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: fe2ca71167f2
+- verdict: land
+- check: cobweb_holds_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-156.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
