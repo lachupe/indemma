@@ -12,17 +12,17 @@ verification: {}
 # FIX.2305 — The character sheet needs scrolling at 1280x800 with full data (character_sheet_smoke is red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the worker of FIX.2293 and confirmed by review 154; no words of the user.
+Outcome: the character sheet with full data fits on one page at 1280x800 again.
+Depends on: none
+Constraints: client only, no bake; the check is not loosened
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- character_sheet_smoke is green again: "at 1280x800 with full data the character sheet fits on one page without vertical scrolling". Red on main 146bda4fbd (rented results main-1229-121246-1509030).
+- The landing that made it red is named.
 
 ## Validation
 
