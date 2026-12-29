@@ -69,6 +69,26 @@ func run() -> void:
 	check(walker.player_spot("141", "west") == level, "a spot clear of every well does not move")
 	view.kept_clear = []
 
+	var here: MapRoomView = app.window.view_of("140")
+	var middle: Vector3 = here.global_position
+	here.rung = RoomRung.SHELL
+	here.remove_meta(StandClear.META)
+	app.actor.snap(middle)
+	StandClear.solids(here)
+	var centrepiece := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(3.0, 3.4, 3.0)
+	centrepiece.mesh = shape
+	centrepiece.position.y = 1.7
+	here.add_child(centrepiece)
+	here.rung = RoomRung.PROPS
+	app.navigator.room_dressed("140")
+	var stands: Vector3 = here.to_local(app.actor.bound_for())
+	check(StandClear.is_free(StandClear.solids(here), app.actor.bound_for()),
+		"a body that stood in the middle before the thing there was drawn steps clear of it: %s" % stands)
+	check(stands.z > 1.5, "to the side the default view sees: %s" % stands)
+	centrepiece.free()
+
 	var record: PathRecord = walker.path_record("140", "141")
 	check(record != null, "the walker finds the path from 140")
 	if record == null:
