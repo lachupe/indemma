@@ -121,6 +121,58 @@ test("rate limit: records past the hour's allowance are refused with retry", asy
   assert.ok(result.body.rejected.every((r) => r.reason === "rate limit" && r.retry));
 });
 
+const updates = (n) => Array.from({ length: n }, (_, i) => update(`finds ${counter} ${i}`));
+const requests = (n) => Array.from({ length: n }, (_, i) => request(`report ${counter} ${i}`));
+
+test("finds at their limit never refuse a report in the same upload, and the other way round", async () => {
+  const env = freshEnv({ MAX_PER_HOUR: "2", MAX_REQUESTS_PER_HOUR: "3" });
+  const token = await register(env);
+  const first = await call(env, "POST", "/v1/records", { body: { records: [...updates(3), ...requests(2)] }, token });
+  assert.equal(first.status, 429);
+  assert.equal(first.body.accepted.length, 4);
+  assert.equal(first.body.rejected.length, 1);
+  const sent = requests(2);
+  const found = updates(1);
+  const second = await call(env, "POST", "/v1/records", { body: { records: [...sent, ...found] }, token });
+  assert.equal(second.status, 429);
+  assert.deepEqual(second.body.accepted, [sent[0].id]);
+  assert.deepEqual(second.body.rejected, [{ id: sent[1].id, reason: "rate limit", retry: true },
+    { id: found[0].id, reason: "rate limit", retry: true }]);
+
+  const other = await register(env, "10.0.0.2");
+  await call(env, "POST", "/v1/records", { body: { records: requests(3) }, token: other });
+  const third = await call(env, "POST", "/v1/records", { body: { records: [...requests(1), ...updates(2)] }, token: other });
+  assert.equal(third.body.accepted.length, 2);
+  assert.equal(third.body.rejected.length, 1);
+});
+
+test("each kind has its own day's allowance; reports default to 200 an hour and 1000 a day", async () => {
+  const env = freshEnv({ MAX_PER_DAY: "1", MAX_REQUESTS_PER_DAY: "2" });
+  const token = await register(env);
+  const result = await call(env, "POST", "/v1/records", { body: { records: [...updates(2), ...requests(3)] }, token });
+  assert.equal(result.body.accepted.length, 3);
+
+  const usual = freshEnv();
+  delete usual.MAX_PER_HOUR;
+  delete usual.MAX_PER_DAY;
+  const install = await register(usual);
+  const age = async (hours) => usual.DB.prepare("UPDATE records SET received_at = ?")
+    .bind(new Date(Date.now() - hours * 3600e3).toISOString()).run();
+  const send = async (records) => (await call(usual, "POST", "/v1/records", { body: { records }, token: install })).body.accepted.length;
+  let hour = 0;
+  for (let i = 0; i < 9; i++) hour += await send(requests(MAX_BATCH));
+  assert.equal(hour, 200);
+  let day = hour;
+  for (let round = 0; round < 6; round++) {
+    await age(2);
+    for (let i = 0; i < 9; i++) day += await send(requests(MAX_BATCH));
+  }
+  assert.equal(day, 1000);
+  let finds = 0;
+  for (let i = 0; i < 3; i++) finds += await send(updates(MAX_BATCH));
+  assert.equal(finds, 60);
+});
+
 test("registration is limited per address and day", async () => {
   const env = freshEnv({ MAX_REGISTER_PER_DAY: "2" });
   await register(env, "1.2.3.4");
