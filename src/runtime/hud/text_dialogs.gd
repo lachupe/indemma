@@ -47,8 +47,24 @@ func _wait_step(delta: float) -> bool:
 		_waiting_ask = ""
 		_show_queued()
 		if command != WEATHER or is_viewed_on(&"toolbox.weather"):
-			_send(command)
+			if _send(command) and command == WEATHER:
+				inputs.animate(_weather_wait_step)
 	return not _waiting_ask.is_empty()
+
+func _weather_wait_step(_delta: float) -> bool:
+	if global_reader == null or not global_reader.visible or global_reader.active_section != "viewed":
+		return false
+	if global_reader.pane.doc_title.text != PeoplePage.ASKING or _waiting_ask == WEATHER:
+		return false
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	if reader == null or not reader.awaiting_reply():
+		_clear_asking_viewed()
+		return false
+	return true
+
+func _clear_asking_viewed() -> void:
+	if global_reader != null and global_reader.pane.doc_title.text == PeoplePage.ASKING and _waiting_ask != WEATHER:
+		global_reader.select_section("viewed", {}, false)
 
 func _forget_waiting() -> void:
 	var weather: bool = _waiting_ask == WEATHER
@@ -137,6 +153,9 @@ func _ready() -> void:
 		text_reader.help_subjects_updated.connect(func(subjects: PackedStringArray) -> void:
 			if not text_reader.dismissed and not subjects.is_empty() and _can_auto_open(global_reader):
 				open_news_section("help"))
+		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
+			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null and global_reader.active_section == "viewed":
+				_clear_asking_viewed())
 		hud.toolbox.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
 
@@ -178,6 +197,8 @@ func _ready() -> void:
 	hud.menu.registry.add_check(&"game.intel", "HUD", "Who, where, track & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
 
 	_register_toolbox(hud.menu.registry, windows)
+	if ctx.commands != null:
+		ctx.commands.set_prompt_opener(WHOIS_COMMAND, press_whois)
 	_stand_pinned_comms.call_deferred()
 
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -225,6 +246,8 @@ func press_viewed(id: StringName, command: String) -> void:
 	_viewed_by = id
 	if not command.is_empty() and (_send(command) or _waiting_ask == command):
 		global_reader.pane.show_empty(PeoplePage.ASKING)
+		if command == WEATHER and _waiting_ask != WEATHER:
+			inputs.animate(_weather_wait_step)
 	elif global_reader.pane.doc_title.text == PeoplePage.ASKING:
 		global_reader.select_section("viewed", {}, false)
 
@@ -270,6 +293,8 @@ func ensure_global_reader() -> GlobalReaderWindow:
 		global_reader.bind(ctx.session.readers.text_reader)
 	global_reader.command_requested.connect(_send)
 	global_reader.closed.connect(func() -> void:
+		if global_reader.pane.doc_title.text == PeoplePage.ASKING:
+			global_reader.select_section("viewed", {}, false)
 		_viewed_by = &""
 		if _waiting_ask == WEATHER:
 			_forget_waiting())
