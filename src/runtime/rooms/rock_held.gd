@@ -80,8 +80,6 @@ static func _hold(shape: GeometryInstance3D, at: Vector4) -> void:
 			var own: Material = piece.get_active_material(surface)
 			if own != null:
 				piece.set_surface_override_material(surface, _held_or_kept(own, at))
-	if shape.material_overlay != null:
-		shape.material_overlay = _held_or_kept(shape.material_overlay, at)
 	shape.set_meta(HELD_AT, at)
 
 static func _held_or_kept(material: Material, at: Vector4) -> Material:
