@@ -182,6 +182,9 @@ func _ready() -> void:
 			if not text_reader.dismissed and not subjects.is_empty() and _can_auto_open(global_reader):
 				open_news_section("help"))
 		text_reader.unread_sync_needed.connect(_queue_unread_sync)
+		text_reader.taken.connect(func(scope: String, lines: PackedStringArray) -> void:
+			if _took_in_sight(scope) and _boards_hidden_in_transcript() and ctx.ui.console != null:
+				ctx.ui.console.take_from_log(lines))
 		text_reader.pager_changed.connect(func(active: bool, _prompt: String, _pct: int, _narrow: bool) -> void:
 			if active and text_reader.silent_sync:
 				ctx.commands.send_dialog("q", false))
@@ -473,6 +476,9 @@ func forget() -> void:
 	_hunting_info = {}
 	track_pill.hide()
 	unread_banner.dismiss()
+
+func _took_in_sight(scope: String) -> bool:
+	return is_reader_open() if scope == TextReaderState.SCOPE_ROOM else is_news_open()
 
 func _can_auto_open(window: Control) -> bool:
 	if ctx == null:
