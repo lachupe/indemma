@@ -263,12 +263,12 @@ def edge_facts(facts, what, sentence, room):
     facts = {k: v for k, v in facts.items() if k not in ("low", "crest", "battlement")}
     kit = str(facts.get("face_kit") or facts.get("kit") or "")
     tower = stone_tower(room)
-    if ((what in ("run", "low") or what is None and tower) and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
+    if ((what in ("run", "low") or (what is None and tower)) and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
         kit = RUINED_KITS.get(kit, kit)
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
-    if what is None and (room.get("stands_on") in TIMBER_ON or not tower and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or ""))):
+    if what is None and (room.get("stands_on") in TIMBER_ON or (not tower and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or "")))):
         what = "wood_rail"
     if what == "run":
         return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])
