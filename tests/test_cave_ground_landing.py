@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import struct
 import unittest
 
@@ -45,7 +46,7 @@ class GroundLanding(unittest.TestCase):
     def check_walk(self, floor, points, field):
         room = field.place.rooms["1"]
         sample = sampled_floor(field, room)
-        for start, finish in zip(points, points[1:]):
+        for start, finish in itertools.pairwise(points):
             for x, y in np.linspace(start, finish, 17):
                 heights = heights_over(floor, x, y)
                 self.assertTrue(heights, (x, y))
