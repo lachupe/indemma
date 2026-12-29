@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Moria Crossroads"
 verification: {"scenario": "15 High views from the four approaches and gathering floor with 12, 24 and 36 figures including rest. Pier visibility and passage clearances checked."}
 topic_plan: "docs/plan/moria-junctions.md"
 fast_check: "tests/crossroads_smoke.gd"
 deep_check: "15 Godot captures at five stops, verify counts, poses, sight and floor"
+implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria Crossroads"]
+stage: "in-progress"
+branch: "feat/moria-crossroads-1229"
+worktree: "mume3d-crossroads-1229"
+stage_note: "Isolated High camera stage, no live character or map topology changes."
+assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "Moria Crossroads", "machine": "archalpha", "worktree": "mume3d-crossroads-1229", "branch": "feat/moria-crossroads-1229", "started": "2026-12-29T10:35:55Z"}
 ---
 
 # FEAT.898 — Moria Cavern Crossroads 34322 | playable gathering floor, Long Stair sightlines and five High views
