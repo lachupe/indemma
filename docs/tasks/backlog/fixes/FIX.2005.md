@@ -1,7 +1,7 @@
 ---
 id: "FIX.2005"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "23941667865b 2026-12-29"
 landed_work: "8825646e2054"
 review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "23941667865b", "verdict": "land", "check": ["test_layout_ground.py", "face_opening_smoke"], "remaining": "after the bake: recount gives 0 wrong sides; the seven stretches keep their walls; Discovery look at 34359/34354 and 38219/37922", "source": "storage/bugfixing-ten-1227/review-2005.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "23941667865b 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: recount gives 0 wrong sides; the seven stretches keep their walls; Discovery look at 34359/34354 and 38219/37922; a review of what landed (2 commit(s) with changes after the judged 23941667865b) \u00b7 planned: scenario \u00b7 The side is measured to the room its exit leads to, counted over the map"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2005 — Two rooms across one side: a raised room's side is measured to the first in cell order, not the one its exit leads to
@@ -63,3 +63,9 @@ bake/layout_py/map_elevation.py:48 across() asks bake/land/land_read.py:95 facin
 - remaining: after the bake: recount gives 0 wrong sides; the seven stretches keep their walls; Discovery look at 34359/34354 and 38219/37922
 - source: storage/bugfixing-ten-1227/review-2005.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

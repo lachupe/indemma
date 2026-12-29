@@ -1,7 +1,7 @@
 ---
 id: "FIX.1938"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "e45814be9c12 2026-12-29"
 landed_work: "93302c085ef0"
 review: {"reviewer": "fresh Opus subagent", "model": "claude-opus", "day": "2026-12-28", "sha": "93302c085ef0", "verdict": "land", "check": ["test_cave_shell_ways.py", "test_cave_brows.py", "cave_secret_patches_smoke"], "remaining": "pictures after the bake", "source": "storage/bugfix-1226/1938-review-2.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "e45814be9c12 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the bake \u00b7 planned: scenario \u00b7 A hidden way up or down in a cave room shows no opened rock before it is found; once found its rock, ceiling or floor is open"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1938 — Rock round a hidden way up or down in a cave passage opens only once the way is found
@@ -82,3 +82,9 @@ Checked over all 458 patches of the map (370 hidden ways up and down): no rock l
 ## Note 2026-12-28
 
 After the bake, pictures at 13h, clear: 123225 up found and unfound (it has a boulder lid of its own: look past it), 119485 south; then close. Bugfixing laptop ends 2026-12-28; notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1909"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -15,8 +15,8 @@ implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Cave
 landed: "bb9cb9e40d72 2026-12-29"
 landed_work: "9add4e0437d2"
 review: {"reviewer": "fresh independent reviewer", "model": "Claude Opus 5.6", "day": "2026-12-28", "sha": "62551fe5a089", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_ways.py", "test_cave_shell_census.py"], "remaining": "123225 up is a hidden way and stays closed (FIX.1938); 60850: the game holds the sky back while the drop shows; pictures after the bake", "source": "storage/bugfix-1226/1909-cave-ends-review.md (laptop)", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "bb9cb9e40d72 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 123225 up is a hidden way and stays closed (FIX.1938); 60850: the game holds the sky back while the drop shows; pictures after the bake; a review of what landed (1 commit(s) with changes after the judged 62551fe5a089) \u00b7 planned: scenario \u00b7 Each way shows what it leads to: land and sky for a way out into the open, never sky towards an underground room, a stair or dark towards a room storeys above or below"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
@@ -228,3 +228,9 @@ Handed over for landing with FIX.1938 (fix/1938-hidden-cave-ways-1228 @ 93302c08
 ## Decisions and evidence
 
 28 Dec, closing pictures on storage/topics/bugfixing-1224b/seen-nb5-closing.png (main 1b3a1ecfb6), judged by the bug fixing session for the owner: 113256 east dark towards Trolls, 17294 west land and sky into the gully, 37442 north dark with the room four storeys down, 797 north dark towards the lake bottom. All four show what they lead to. Not pictured here: 11719 east, the deathtrap ways and the open shell mouths.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
