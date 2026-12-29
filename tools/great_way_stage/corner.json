@@ -28,6 +28,7 @@
     "fallen": [2.6, -2.5]
   },
   "roughness": {"granite": 0.45, "gabbro": 0.35, "marble": 0.4},
+  "asked": {"granite": 0.37, "gabbro": 0.18, "marble": 0.38},
   "sets": {
     "granite": {"body": "granite", "dark": "granite", "pale": "granite"},
     "gabbro": {"body": "gabbro", "dark": "gabbro", "pale": "gabbro"},
@@ -53,6 +54,10 @@
     {"set": "granite", "name": "eye", "kind": "eye", "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
     {"set": "granite", "name": "eye-neutral", "kind": "eye", "neutral": true, "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
     {"set": "together", "name": "eye-slabs", "kind": "eye", "slabs": true, "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
-    {"set": "together", "name": "eye-break", "kind": "eye", "eye": [-0.4, -0.6, 1.8], "look": [6.2, -4.4, 1.7]}
+    {"set": "together", "name": "eye-break", "kind": "eye", "eye": [-0.4, -0.6, 1.8], "look": [6.2, -4.4, 1.7]},
+    {"set": "together", "name": "torch-in-game", "kind": "game", "in_game": true},
+    {"set": "together", "name": "torch-away-in-game", "kind": "away", "in_game": true},
+    {"set": "together", "name": "torch-away", "kind": "away"},
+    {"set": "together", "name": "eye-in-game", "kind": "eye", "in_game": true, "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]}
   ]
 }

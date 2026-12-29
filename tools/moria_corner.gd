@@ -38,6 +38,8 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, _booted
 		var roles := TypedRead.dict(TypedRead.dict(data, "sets"), TypedRead.text(picture, "set"))
 		var kind := TypedRead.text(picture, "kind")
 		var work := _Corner.build(data, _Corner.looks(stones, roles, carving), figure, not _plain(picture), TypedRead.flag(picture, "slabs"), kind == "eye")
+		if TypedRead.flag(picture, "in_game"):
+			print("%s: %d pieces in the game's own shader" % [label, _Stones.in_game(work.root, stones, TypedRead.dict(data, "asked"))])
 		work.root.position = home
 		root.add_child(work.root)
 		await _take(home, picture, kind, out.path_join(label + ".png"))

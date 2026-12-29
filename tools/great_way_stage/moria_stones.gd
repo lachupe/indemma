@@ -14,3 +14,45 @@ static func stone(folder: String, name: String, roughness: float) -> StandardMat
 	made.vertex_color_use_as_albedo = true
 	made.roughness = roughness
 	return made
+
+
+static func in_game(place: Node3D, stones: Dictionary[String, StandardMaterial3D], asked: Dictionary) -> int:
+	var made: Dictionary[Material, ShaderMaterial] = {}
+	for name: String in stones:
+		made[stones[name]] = _shaded(stones[name], TypedRead.num(asked, name))
+	var changed := 0
+	for node: Node in place.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		if piece.material_override not in made:
+			continue
+		piece.mesh = _in_tiles(piece.mesh)
+		piece.material_override = made[piece.material_override]
+		changed += 1
+	return changed
+
+
+static func _shaded(stone_of: StandardMaterial3D, roughness: float) -> ShaderMaterial:
+	var shaded := ShaderMaterial.new()
+	shaded.shader = Palette.BOTH_SHADER
+	shaded.set_shader_parameter("use_texture", stone_of.albedo_texture != null)
+	shaded.set_shader_parameter("source_texture", stone_of.albedo_texture)
+	shaded.set_shader_parameter("saturation", 1.0)
+	shaded.set_shader_parameter("detail_kind", Palette.DETAIL_NONE)
+	shaded.set_shader_parameter("base_roughness", roughness)
+	return shaded
+
+
+static func _in_tiles(mesh: Mesh) -> ArrayMesh:
+	var made := ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var spots: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		for i: int in spots.size():
+			spots[i] /= METRES
+		arrays[Mesh.ARRAY_TEX_UV] = spots
+		var tones: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i: int in tones.size():
+			tones[i] = tones[i].linear_to_srgb()
+		arrays[Mesh.ARRAY_COLOR] = tones
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
