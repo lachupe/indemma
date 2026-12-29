@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Found 2026-12-29 on the first real apply (542 updates, five installs). tools/finds_updates.py deep_merge replaces lists, and a client sends its whole 'rooms' and 'sources.seen' lists laid over the data it started from: taking install B after install A removes the rooms only A saw, and an older client removes rooms main has gained. build_rows then shows these as conflicts though nothing disagrees (131 of 242 rows). A client also sends the 'model' it was shipped with, which would undo newer body choices on main. Acceptance: room, name, line and flag lists are joined, main's first; seen and examined stay one record each, since the game reads only the first; a shipped model that comes back is ignored; rooms not on the map, passing states (ridden by, fighting, lying stunned) and players' names stay out; a name that is another creature's own entry is not added as an alias. Test in tests/test_finds_updates.py: two installs with different rooms for one thing, both kept. The one-off script that did this by hand: <storage>/finds-updates/build_2026-12-29.py. Seven updates wait undecided in keep/ (six containers and furniture, which FIX.2224's filter covers, and 'dwarf', several dwarves under one name).
