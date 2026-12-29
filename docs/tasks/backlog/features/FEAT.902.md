@@ -48,3 +48,7 @@ Updated: 2026-12-29 18:45 CET
 Implemented: nothing yet
 Next action: split the gate tower into body and lid, then the count of other gates
 Blockers / unverified: whether the split needs a bake is open
+
+## Note 2026-12-29
+
+Engine run at 44923d6780: 9 pictures good (lid off inside, side in the way faint, whole tower from outside); gate_tower_smoke 2 of 435 checks red: the arch box was too high after the review; corrected on fix/see-through4-1229, which now carries FEAT.902 too. Pictures: storage/topics/old-kits-1229/gate-pictures/sheet.png. Waits for the user's look and a rerun.
