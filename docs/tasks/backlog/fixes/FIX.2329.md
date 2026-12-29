@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"scenario": "Living wood follows the room descriptions without replacing cut timber, stone or open platforms."}
 topic_plan: "self"
 fast_check: "tests/test_elven_living_wood.py"
 deep_check: "Replay actual kit selection on room frames."
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "in-progress"
+branch: "fix/trees-fit-29"
+worktree: "mume3d-trees-fit-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-trees-fit-29", "branch": "fix/trees-fit-29", "started": "2026-12-29T13:57:19Z"}
 ---
 
 # FIX.2329 — Give Elven dwellings grown from living trees the bark and bough wall kit
