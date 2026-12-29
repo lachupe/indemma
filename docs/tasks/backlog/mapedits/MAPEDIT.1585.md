@@ -19,7 +19,7 @@ branch: "mapedit/1583-pond-hall-1228"
 worktree: "mume3d-bf-1583"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:59Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "38e6029b305b", "verdict": "hold", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-141.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "edf4b0008ada", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-142.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # MAPEDIT.1585 — The archway is not dwarven and does not fit the doorway
@@ -148,3 +148,15 @@ The west opening joins 69 to 68. Fit the angular dwarven surround to the cut and
 ## Moria: 31 ways open for the Moria design (2026-12-29)
 
 The new rule (a kit's own gate frames a way where a kit wall lines the far room) keeps an exception for Moria: agreed with the Blue Mountains session on 28 Dec (board message e03fa375419b), Moria's ways are decided with the Moria design. The rule holds for every other people's wall. These 31 ways keep the rock arch and are OPEN for the Moria design track (way, rooms): - 34288:west / 37202:east (Granite Hallway / Guard Chamber) - 34288:south / 34289:north (Granite Hallway / Chamber of Meditation) - 34307:west / 34462:east (An Ebony Hallway / Guard Chamber) - 34308:west / 37617:east (An Ebony Hallway / Throneroom) - 34309:west / 34459:east (An Ebony Hallway / A Guard Room) - 34362:east / 34363:west (Bend in the Dark Road / Edge of an Underground Lake) - 34374:south / 38534:north (The Mines of Khulakal / Well-trodden Passageway) - 37072:north / 37073:south (Small Avenue / Abandoned Quarters) - 37096:west / 37097:east (Prison Cave / Prison Cell) - 37096:north / 37099:south (Prison Cave / The Treasury) - 37096:east / 37098:west (Prison Cave / Prison Cell) - 37205:south / 37349:north (Cavern of Silence / Dark Tunnel) - 37321:east / 37361:west (Guard Cave / The Secret Treasure Hoard) - 37332:south / 37333:north (Damp Passage / Damp Winding Stair) - 37351:south / 38204:north (Very Large Cave / An Ossuary) - 37356:west / 37360:east (Temple of the Dark Lord / Slave Pit) - 37391:south / 37392:north (Dark Sloping Tunnel / Dark Sloping Tunnel) - 37419:west / 37420:east (The Mines of Khulakal / A Small Chamber) - 37470:east / 37475:west (Odious Chamber / Narrow Access) - 37828:west / 37829:east (Abandoned Passage / Avenue) - 37836:south / 104899:north (Underground Corridor / Collapsed Junction) - 37905:north / 37906:south (Stairway / Exhausted Mines) - 37913:west / 37914:east (Exhausted Mines / Sloping Passage) - 37926:south / 37927:north (A Damp Side Passage / A Damp Side Passage) - 38034:west / 38035:east (A Dark Passage / A Dark Passage) - 38055:north / 38120:south (A Dark Sloping Road / A Steep Rampway) - 38070:south / 38071:north (Miners' Barracks / A Tunnel through Walls) - 38090:north / 38091:south (End of the Hidden Tunnel / Hidden Tunnel) - 38202:west / 38203:east (The King's Cave / The King's Private Hoard) - 95028:south / 95029:north (Dark Road / Underground Stream) - 95854:west / 95855:east (Passage along a Fault / Exposed Vein)
+
+## Independent review 2026-12-29 · edf4b0008ada · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: edf4b0008ada
+- verdict: land
+- check: test_gate_of_its_wall.py
+- source: storage/topics/bugfixing-1224b/review-independent-142.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
