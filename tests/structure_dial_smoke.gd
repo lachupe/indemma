@@ -902,7 +902,7 @@ func planned_face_rule() -> void:
 				check(absf(held.position.y - (3.4 + lap)) < 0.0001, "The fill over a planned door stands one lap over the lintel's underside, " + Grid.SIDES[side])
 			else:
 				check(absf(minf(absf(from), absf(to)) - (1.25 + lap)) < 0.0001, "The fill beside a planned door stands one lap behind the jamb's cheek, " + Grid.SIDES[side])
-				check(absf(maxf(absf(from), absf(to)) - (2.0)) < 0.0001, "The fill still meets the wall beside it, " + Grid.SIDES[side])
+				check(absf(maxf(absf(from), absf(to)) - 2.0) < 0.0001, "The fill still meets the wall beside it, " + Grid.SIDES[side])
 				check(absf(held.end.y - (3.4 + lap)) < 0.0001, "The fill beside a planned door still meets the fill over it, " + Grid.SIDES[side])
 
 func timbers_stand_proud(wall: Node3D) -> void:
