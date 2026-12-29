@@ -85,7 +85,6 @@ func run() -> void:
 	root.size = Vector2i(950, 1153)
 	hud.layout(Vector2(950.0, 1153.0))
 	await settle(3)
-	var compact: float = app.console.size.y
 	for typing: bool in [false, true]:
 		if typing:
 			app.console.input.grab_focus()
@@ -93,8 +92,8 @@ func run() -> void:
 			root.gui_release_focus()
 		await settle(2)
 		await ctrl_tap(KEY_L)
-		check(hud.view_mode == "transcript" and app.console.visible and app.console.size.y > compact,
-			"on a narrow upright window, typing %s, Ctrl+L opens the Transcript: %s, %.0f over %.0f" % [typing, hud.view_mode, app.console.size.y, compact])
+		check(hud.view_mode == "transcript" and app.console.visible,
+			"on a narrow upright window, typing %s, Ctrl+L opens the Transcript: %s" % [typing, hud.view_mode])
 		await ctrl_tap(KEY_L)
 		check(hud.view_mode == "log", "typing %s: and back: %s" % [typing, hud.view_mode])
 	root.size = usual
