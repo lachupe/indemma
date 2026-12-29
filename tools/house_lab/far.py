@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
@@ -79,6 +80,19 @@ def _thick(roof: dict) -> float:
     return float(P.COVERINGS[roof["covering"]].thick)
 
 
+def _height(r: dict) -> float:
+    return (r["storey"] + r["levels"] - 1) * float(P.LEVEL) + float(P.STOREY)
+
+
+def _shows(r: dict, rooms: list) -> bool:
+    higher = [o["rect"] for o in rooms if _height(o) > _height(r)]
+    x0, z0, x1, z1 = r["rect"]
+    xs = sorted({x0, x1, *(x for o in higher for x in (o[0], o[2]) if x0 < x < x1)})
+    zs = sorted({z0, z1, *(z for o in higher for z in (o[1], o[3]) if z0 < z < z1)})
+    return any(not any(o[0] < (a + b) / 2 < o[2] and o[1] < (c + d) / 2 < o[3] for o in higher)
+               for a, b in pairwise(xs) for c, d in pairwise(zs))
+
+
 def far_model(fixture: plan.Fixture, heading: int = 0) -> dict:
     return far_of(fixture, plan.build(fixture, heading))
 
@@ -93,13 +107,11 @@ def far_of(fixture: plan.Fixture, doc: dict) -> dict:
             _walls(b, r["key"], rect, r["top"])
             _roof(b, roof, r, rect)
     else:
-        tops = [r for r in doc["rooms"] if r["top"]]
-        for r in tops:
+        for r in doc["rooms"]:
             x0, z0, x1, z1 = r["rect"]
-            top = (r["storey"] + r["levels"] - 1) * float(P.LEVEL) + float(P.STOREY)
-            if r["storey"] < 0:
+            if r["storey"] < 0 or not (r["top"] or _shows(r, doc["rooms"])):
                 continue
-            _walls(b, r["key"], (x0, z0, x1, z1), top)
+            _walls(b, r["key"], (x0, z0, x1, z1), _height(r))
     keep = {"chimney"} | {f"{d['key']}/leaf" for d in doc["doors"] if d["exterior"] and not d["hidden"]}
     for p in doc["placements"]:
         if p["part"] == "chimney" or p["key"] in keep:
@@ -117,7 +129,7 @@ def _box(p: dict):
 
 
 def _column_top(near: dict, x: float, z: float) -> float | None:
-    tops = [(r["storey"] + r["levels"] - 1) * float(P.LEVEL) + float(P.STOREY) for r in near["rooms"]
+    tops = [_height(r) for r in near["rooms"]
             if r["storey"] >= 0 and r["rect"][0] < x < r["rect"][2] and r["rect"][1] < z < r["rect"][3]]
     return max(tops) if tops else None
 
