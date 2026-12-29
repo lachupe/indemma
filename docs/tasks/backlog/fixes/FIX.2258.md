@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen 2026-12-29
+
+On main's nb10 world: standing in room 580 and looking south, dark hard-edged four-cornered patches lie on the striped rock slope right of the house (also from above, left of the house). From above room 2016 a black pit with straight edges shows beside the mossy mound to the east. Pictures storage/topics/house-kit-1228/shepherdess.png, shepherdess-play.png, hollow-tree-play.png. Cause not looked for.
