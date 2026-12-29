@@ -191,6 +191,7 @@
     },
     "burrow": {
       "look": "stone",
+      "stands_forward": 6.475,
       "paint": [0.5, 0.24, 0.03],
       "bank": {
         "half": 4.4,

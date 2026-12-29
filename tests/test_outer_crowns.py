@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from bake.ways import way_records
 from tools import house_drawers
-from tools.house_lab import hobbit_plans, home_site, homes, outer_homes, refit_ways
+from tools.house_lab import hobbit_plans, home_site, homes, outer_homes, outer_ruins, refit_ways
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -288,8 +288,14 @@ class OuterCrownsTest(unittest.TestCase):
         if not os.path.exists(path):
             self.skipTest("no baked ways")
         rows = way_records.read_sides(path)
-        for table in (outer.OUT_PATH, outer_homes.OUT_PATH, hobbit_plans.OUTER):
+        for table in (outer.OUT_PATH, outer_homes.OUT_PATH, hobbit_plans.OUTER, outer_ruins.OUT_PATH):
             for space, held in json.loads(table.read_text(encoding="utf-8"))["spaces"].items():
+                if table == outer_ruins.OUT_PATH:
+                    with self.subTest(space=space):
+                        front = [row for row in rows.values() if row.get("drawer") == "model:" + space
+                                 and any(face["room"] in held["rooms"] and face["dir"] == held["door_side"] for face in row["faces"].values())]
+                        shown = [row for row in front if not any(face["room"] not in held["rooms"] and face.get("covered") for face in row["faces"].values())]
+                        self.assertEqual("way" in held, any("closed" in row["states"] for row in shown))
                 if held.get("way"):
                     with self.subTest(space=space):
                         leaf, = [part for part in held["placements"] if part["part"] == "door_leaf"]

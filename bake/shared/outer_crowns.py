@@ -8,7 +8,8 @@ from bake.shared import code_ran
 from bake.shared.common import PROJECT
 
 TABLE = "data/house_kit/outer_crowns.json"
-KIT_TABLES = (TABLE, "data/house_kit/outer/forts.json", "data/house_kit/outer/homes.json", "data/house_kit/outer/hobbit.json")
+KIT_TABLES = (TABLE, "data/house_kit/outer/forts.json", "data/house_kit/outer/homes.json", "data/house_kit/outer/hobbit.json",
+              "data/house_kit/outer/ruins.json")
 
 
 @code_ran.memo()
