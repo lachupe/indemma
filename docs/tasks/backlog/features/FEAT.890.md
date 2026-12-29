@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Keep the Elven roof silhouette, echo the Havens craft in a valley palette, add visible relief to eligible fronts, vary houses by whole building, leave hidden ways and clearance alone and verify triangle budgets."}
 topic_plan: "self"
 fast_check: "tests.test_elven_dress"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "feat/rv-filagree-29"
+worktree: "mume3d-rv-filagree-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-filagree-29", "branch": "feat/rv-filagree-29", "started": "2026-12-29T09:19:26Z"}
 ---
 
 # FEAT.890 — Give Rivendell coherent carved gables and distinct Elven ornamental details
