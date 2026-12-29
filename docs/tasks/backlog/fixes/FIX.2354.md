@@ -11,11 +11,12 @@ verification: {"scenario": "an item operation ending during the refresh's read a
 topic_plan: "self"
 fast_check: "quiet_room_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2354-item-refresh-1229"
 worktree: "mume3d-bf-2354"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2354", "branch": "fix/2354-item-refresh-1229", "started": "2026-12-29T22:59:55Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "6d24088bdeb3", "verdict": "land", "check": ["quiet_room_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2354 — An item action during a hidden room read can leave the carried list unrefreshed
@@ -56,3 +57,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec: found by reading, only filling a lantern reaches this fault; wearing and using an item do not.
+
+## Independent review 2026-12-30 · 6d24088bdeb3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 6d24088bdeb3
+- verdict: land
+- check: quiet_room_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-173.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
