@@ -132,9 +132,8 @@ func run() -> void:
 	await settle(3)
 
 	# The collector's own look, as its queue gives it.
-	collector.rebuild()
 	var target: Dictionary = {}
-	for one: Dictionary in collector.queue:
+	for one: Dictionary in collector.mob_targets():
 		if str(one["kind"]) == "mob" and int(one.get("occupant", -1)) == RANGER:
 			target = one
 	check(not target.is_empty(), "the collector wants the ranger (no description in the mob database): %s" % [collector.commands()])
@@ -195,7 +194,6 @@ func run() -> void:
 	check(not "details dialog" in AutoCommands.SOURCES, "the details dialog is no automatic source any more")
 
 	# Names as the Log line gives them.
-	check(Collector.describe({"kind": "exit", "direction": "north", "word": "north"}) == "looking north", "an exit: looking north")
 	check(Collector.describe({"kind": "mob", "label": "a big orc", "word": "orc"}) == "examining the big orc", "a creature with an article: the big orc")
 	check(Collector.describe({"kind": "mob", "label": "Clint", "word": "clint"}) == "examining Clint", "a named one stands alone")
 	check(Collector.describe({"kind": "object", "label": "a wooden chest", "word": "chest"}) == "examining a wooden chest", "an object by its name")

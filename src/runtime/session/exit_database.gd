@@ -45,10 +45,6 @@ static func room_key(server_id: int) -> String:
 func filed_exit(room: String, direction: String) -> Dictionary:
 	return (entries.get(room, {}) as Dictionary).get(direction, {})
 
-## Whether this exit has a description filed.
-func known(room: String, direction: String) -> bool:
-	return filed_exit(room, direction).has("description")
-
 ## Files the reply to a look along an exit. `kind` is ExamineCapture.reply_kind(text): a closed
 ## door's reply is kept as `closed`, no way there as `none` with the reply as its description, and
 ## "nothing" (MUME's prompt alone) as an empty description with `nothing`.

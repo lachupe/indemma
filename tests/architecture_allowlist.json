@@ -20,6 +20,7 @@
 		"runtime_edge_deciders": {},
 		"static_var": {
 			"res://src/runtime/houses/chimney_smoke.gd": 1,
+			"res://src/runtime/session/thing_words.gd": 3,
 			"res://tools/lib/house_lab_looks.gd": 6,
 			"res://tools/found_gd/edges/land_ask.gd": 3,
 			"res://tools/found_gd/rooms/place_people.gd": 4,
@@ -426,6 +427,7 @@
 		"word_const": {},
 		"terrain_literal": {},
 		"regex_inline": {
+			"res://src/runtime/session/thing_words.gd": 3,
 			"res://tools/found_gd/layout/space_elevation.gd": 3,
 			"res://tools/found_gd/rooms/place_floor.gd": 1,
 			"res://tools/found_gd/ways/room_ways.gd": 5,
@@ -614,6 +616,7 @@
 		"group_task": {},
 		"static_var": {
 			"res://src/runtime/houses/chimney_smoke.gd": "The one plume mesh every chimney shares (FEAT.882), made on the main thread by the first house that smokes or by warm_drawn(), then only read.",
+			"res://src/runtime/session/thing_words.gd": "Three patterns made once at class load and only read after (FIX.2224); a RegEx is read-only once made, so a save's worker thread may ask too.",
 			"res://tools/lib/house_lab_looks.gd": "Main-thread house lab material/atlas/kit mesh cache (FEAT.633 lab tool only).",
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
 			"res://tools/found_gd/edges/land_ask.gd": "The edge bake's land questions (FEAT edges without land): set by bake/steps/bake_edges.gd alone (asking(), stop()) before it builds the edge table, so the side rules deep in MapPresentation and SideWater record which land facts they read instead of reading the land; the game never sets it and its calls fall through to the land. One process, one thread (the edge step), reset by stop(). Goes with the edge step's Python rewrite.",
@@ -778,6 +781,7 @@
 			"res://tools/found_gd/layout/room_layout.gd": "ARCH.25 (2026-10-29), counted from this day: a word list written as a constant of this file; it moves to RuleSettings (data/world/rule_settings.json) with the catalogue handed to its static callers, a step of its own per file, the bake compared."
 		},
 		"regex_inline": {
+			"res://src/runtime/session/thing_words.gd": "What of MUME's reply to examining is no thing's own words (a creature's state, a board, a score, a container's contents): whole lines of MUME's, not words of a room, and the same three patterns stand in tools/finds_updates.py (FIX.2224).",
 			"res://tools/found_gd/layout/space_elevation.gd": "The elevation steps' words (Vocab.step_rows) and PATTERNS are read from data when a solver is made; it is a table keyed by words that carries a number with each, not a list RoomWords matches, and a reader solver on a pool thread makes its own (a RegEx is read-only once made).",
 			"res://tools/found_gd/rooms/place_floor.gd": "LAND_NAMES, a table of name words to the terrain each gives, compiled once by a static initializer at class load; the pair (words, terrain) stays in one table.",
 			"res://tools/found_gd/ways/room_ways.gd": "data/props/ways.json is the table of what a way is (kind, door name, material, up/down words), each pattern compiled once in load_rules(); read over RoomWords.normalize() text, no case flag. Its home is that file, not room_words.json.",

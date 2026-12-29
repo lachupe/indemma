@@ -21834,6 +21834,55 @@
    "drawn_check": "tests/chimney_smoke_smoke.gd",
    "ticket": "FEAT.882",
    "state": "settled"
+  },
+  {
+   "id": "share.kinds",
+   "sees": "which kinds (rooms, exits, items, creatures, objects, tickets, avatar) this install sends",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/finds_share.gd:shares",
+   "record": "",
+   "readers": [
+    "src/runtime/app/explorer_root.gd:take_consent",
+    "src/runtime/features/look_exchange.gd:next_job",
+    "src/runtime/hud/collector_pill.gd:tick_menu",
+    "src/runtime/hud/share_switches.gd:register"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finds_share_smoke.gd"
+   ],
+   "drawn_check": "tests/finds_share_smoke.gd",
+   "ticket": "FEAT.880",
+   "state": "settled"
+  },
+  {
+   "id": "item.words",
+   "sees": "which words of a reply to examining a thing are the thing's own, kept and sent",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/thing_words.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/session/item_database.gd:record_object",
+    "src/runtime/session/json_store.gd:drop_mistaken",
+    "src/runtime/features/finds_share.gd:may_go",
+    "src/runtime/features/collector.gd:object_targets"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/finds_updates.py",
+     "of": "src/runtime/session/thing_words.gd",
+     "parity": "tests/test_finds_updates.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd",
+    "tests/test_finds_updates.py"
+   ],
+   "drawn_check": "tests/collector_smoke.gd",
+   "ticket": "FIX.2224",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
