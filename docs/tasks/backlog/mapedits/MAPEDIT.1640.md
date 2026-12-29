@@ -152,3 +152,7 @@ Cause, seen in the picture four times enlarged (storage/topics/hardening-1229/16
 ## Note 2026-12-29
 
 Built on fix/see-through4-1229 @ 838cbc568f (House kit), with FIX.2247: the fill's cheeks and underside stand one LAP_STEP behind the planned frame (SideKitDraw.behind_frame, also for log walls); regression check in structure_dial_smoke. Not run in the engine yet.
+
+## Note 2026-12-29
+
+Arch House kit took it (20:15): cure written on fix/see-through4-1229 with a regression check, not run in the engine yet; it goes with the FIX.2247 run. No bake needed.
