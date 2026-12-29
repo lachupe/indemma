@@ -9055,7 +9055,7 @@
 		},
 		"mume:2990595": {
 			"local": {"at": [346.125, -174.875, 0.0], "evidence": "FEAT.897: \"A grand table, plain and strong, stands almost as long as the room itself\" in \"this huge hall\": a cell and a quarter each way, the doorway from the Waiting Room kept. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [346.0, -175.0, 0.0]},
-			"size": {"cells": [1.25, 1.25], "evidence": "FEAT.897: \"A grand table, plain and strong, stands almost as long as the room itself\" in \"this huge hall\": a cell and a quarter each way, the doorway from the Waiting Room kept. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.25, 1.25], "evidence": "FEAT.897; the size its position's evidence gives (tools/place_by_hand.py, dwarf-small-waiting-room)", "in": "local", "origin": "hand"}
 		},
 		"mume:2990930": {
 			"wall_kit": "old_stone_blind"
@@ -13052,8 +13052,8 @@
 			"wall_kit": "finish_pale_wood"
 		},
 		"mume:7093907": {
-			"local": {"at": [346.0, -176.0, 0.0], "evidence": "FEAT.897: \"Much smaller than the last one\": stays one cell, under a low ceiling. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [346.0, -176.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.897: \"Much smaller than the last one\": stays one cell, under a low ceiling. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "in": "local", "origin": "hand"}
+			"local": {"at": [345.875, -176.0, 0.0], "evidence": "FEAT.897: \"Much smaller than the last one\" gives a 12 m square under a low ceiling. Keep the west doorway centred against the 16 m Silent Chamber. Undo: restore one cell at (346, -176, 0). (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-waiting-room)", "origin": "hand", "space": "space:a-waiting-room", "was": [346.0, -176.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.897; the size its position's evidence gives (tools/place_by_hand.py, dwarf-small-waiting-room)", "in": "local", "origin": "hand"}
 		},
 		"mume:70944": {
 			"local": {"at": [351.0, -36.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -25.0, 1.0]}

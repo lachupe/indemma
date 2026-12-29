@@ -10000,7 +10000,7 @@
 		},
 		"mume:2990595": {
 			"ceiling_rise": 8.0,
-			"daylight": true,
+			"lamp": {"kind": "lamp", "from": "above", "dark": true, "tint": "#dce4ef", "origin": "hand", "evidence": "FEAT.897: A Great Hall (119484) in Eregion, \"A pale light enters through a tiny hole in the roof\". Light the table from above in the dark hall. Undo: drop this line."},
 			"suppress": ["table", "chair"],
 			"hand": [
 				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [-6.761, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
@@ -10070,7 +10070,12 @@
 			]
 		},
 		"mume:2016067": {
-			"ceiling_rise": 2.0
+			"ceiling_rise": 2.0,
+			"suppress": ["sarcophagus", "corpse"],
+			"hand": [
+				{"prop": "sarcophagus", "pieces": ["dwarven_open_coffin"], "anchor": "floor", "at": [-0.8, 3.8], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.897: A Tomb (12919) in Eregion, \"a wooden sarcophage\". The looter has removed the lid. Undo: drop this line and its suppression."},
+				{"prop": "corpse:body", "pieces": ["corpse_lying_human"], "anchor": "floor", "at": [1.6, 2.7], "facing": 90.0, "height": 0.268, "tint": "none", "evidence": "FEAT.897: A Tomb (12919) in Eregion, the corpse of a dwarf \"was thrown away from it by some grave looter\". Place it outside the coffin at dwarf scale. Undo: drop this line and its suppression."}
+			]
 		},
 		"mume:1706169": {
 			"ceiling_rise": 2.5,

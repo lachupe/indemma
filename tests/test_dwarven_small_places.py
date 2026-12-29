@@ -250,10 +250,39 @@ class DwarvenSmallPlaces(unittest.TestCase):
             for id in ids:
                 self.assertEqual(overlay_check.hand_error(self.readings.get(self.rooms[id].key, {}).get("hand", [])), "", id)
 
-    def test_the_hall_is_grand_lit_by_day_and_its_board_fills_it(self):
+    def test_the_smaller_chamber_keeps_the_hidden_door_centred(self):
+        outer, inner = self.box("14701"), self.box("14700")
+        self.assertLessEqual(inner.w * inner.h, outer.w * outer.h * .6)
+        self.assertEqual(inner.w, inner.h)
+        self.assertEqual(inner.west(), outer.east())
+        self.assertEqual(inner.y, outer.y)
+        room = next(room for room in map_seed.read_cached(paths.map_path()).rooms if room.id == 14701)
+        way = next(way for way in room.exits if "14700" in way.to)
+        self.assertEqual(way.dir, "east")
+        self.assertIn("HIDDEN", way.door_flags)
+
+    def test_looted_tomb_keeps_the_body_outside_its_wooden_coffin(self):
+        reading = self.readings[self.rooms["12919"].key]
+        self.assertTrue({"sarcophagus", "corpse"}.issubset(reading["suppress"]))
+        coffin, = [item for item in reading["hand"] if item["prop"] == "sarcophagus"]
+        body, = [item for item in reading["hand"] if item["prop"].startswith("corpse")]
+        self.assertIn("wooden", self.sizes[coffin["pieces"][0]]["what"])
+        a, b = self.footprint(coffin), self.footprint(body)
+        self.assertTrue(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+    def test_the_hall_is_grand_lit_from_above_and_its_board_fills_it(self):
         hall = self.box("119484")
         self.assertEqual((hall.w, hall.h), (1.25, 1.25))
-        self.assertIs(self.readings[self.rooms["119484"].key].get("daylight"), True)
+        reading = self.readings[self.rooms["119484"].key]
+        self.assertFalse(reading.get("daylight"))
+        lamp = reading["lamp"]
+        self.assertTrue(overlay_check.valid_lamp(lamp))
+        self.assertTrue(lamp["dark"])
+        self.assertEqual(lamp["from"], "above")
+        self.assertEqual(lamp["kind"], "lamp")
+        red, green, blue = bytes.fromhex(lamp["tint"][1:])
+        self.assertGreaterEqual(blue, green)
+        self.assertGreaterEqual(green, red)
         half = self.half("119484")
         hand = [item for item in self.hand("119484") if item["prop"] != "column"]
         for item in hand:
