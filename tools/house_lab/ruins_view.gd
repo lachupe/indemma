@@ -132,7 +132,7 @@ func stand_pieces() -> void:
 		var label: String = str(row[0])
 		var middle := Vector3((order % 5 - 2) * APART, 0.0, (floori(order / 5.0) - 0.5) * APART)
 		order += 1
-		var entry: Dictionary = TypedRead.dict_of(rooms.get("mume:%s" % str(row[1])))
+		var entry: Dictionary = TypedRead.dict_of(rooms.get(RoomKey.server(str(row[1]))))
 		var ruin := AABB()
 		for said: Variant in TypedRead.arr(entry, "hand"):
 			var drawn: AABB = stand_item(label, middle, TypedRead.dict_of(said), room)

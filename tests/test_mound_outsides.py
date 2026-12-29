@@ -17,6 +17,7 @@ sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check
 from bake.props import contents
+from bake.shared import way_shape
 
 
 def read_json(*parts: str) -> dict:
@@ -34,7 +35,7 @@ def mounds() -> list[tuple[str, str, list[float]]]:
 class MoundTest(unittest.TestCase):
     def setUp(self) -> None:
         self.shapes = read_json("data", "props", "rules.json")["kinds"][KIND]["shapes"]
-        self.ways = read_json("data", "props", "way_shapes.json")
+        self.ways = way_shape.table()
         self.rows = mounds()
         self.assertTrue(self.rows)
 
