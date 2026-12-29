@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Move stable to bank, clear river, preserve hidden south door, street routes, and plank crossing."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1630 — Tharbad — Move the stable onto the Greyflood bank
