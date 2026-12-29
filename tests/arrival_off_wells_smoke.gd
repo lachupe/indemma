@@ -84,6 +84,7 @@ func run() -> void:
 	here.rung = RoomRung.PROPS
 	app.navigator.room_dressed("140")
 	var stands: Vector3 = here.to_local(app.actor.bound_for())
+	here.remove_meta(StandClear.META)
 	check(StandClear.is_free(StandClear.solids(here), app.actor.bound_for()),
 		"a body that stood in the middle before the thing there was drawn steps clear of it: %s" % stands)
 	check(stands.z > 1.5, "to the side the default view sees: %s" % stands)
