@@ -179,7 +179,7 @@ def legend_garden(layout, record):
         record["legend_garden"] = True
 
 
-def place_spaces(layout, space_types, sky):
+def place_spaces(layout, space_types, sky, grown=None):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
     layout.fit_answers.clear()
@@ -200,7 +200,8 @@ def place_spaces(layout, space_types, sky):
     for frame in frames.children:
         frames.children[frame].sort()
     stand_spaces(layout)
-    from bake.layout_py import space_doors
+    from bake.layout_py import room_words_size, space_doors
+    room_words_size.keep_clear(layout, grown or {})
     space_doors.place_side_doors(layout)
     from bake.layout_py import layout_seat
     layout_seat.realise(layout)
