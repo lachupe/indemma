@@ -67,7 +67,7 @@ def damage_said(name, description):
     if rx("material_rule.STATE_NAMED").search(name) and not rx("material_rule.STATE_NAMED_APART").search(name):
         return name
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join(str(description).split())):
-        if rx("material_rule.STATE_SOUND").search(sentence):
+        if rx("material_rule.STATE_SOUND").search(sentence) or rx("material_rule.STATE_APART").search(sentence):
             continue
         if said_of_damage("material_rule.STATE_ON_WALLS", sentence) or (
                 not rx("material_rule.STATE_ELSEWHERE").search(sentence) and said_of_damage("material_rule.STATE_ON_BUILDING", sentence)):

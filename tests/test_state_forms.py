@@ -33,6 +33,19 @@ class StateWords(unittest.TestCase):
     def test_ruins_seen_elsewhere_damage_no_walls_here(self):
         self.assertFalse(words.damage_said("A Street", "Behind the houses falling in ruins to the north, the road goes on."))
 
+    def test_damage_to_something_outside_the_walls_is_none(self):
+        for said in ("Obviously, these termites live from eating and destroying the decaying log wall to the west.",
+                     "A dangerous looking hut lies to the east, its walls rotten and murky.",
+                     "Small stone walls split the grassland here.",
+                     "The walls are made of closely fitted split logs.",
+                     "Some of the larger stones have broken, and blades of grass spring up in the cracks."):
+            with self.subTest(said=said):
+                self.assertFalse(words.damage_said("A Room", said))
+        for said in ("Some of the beams in the ceiling have started to split open.",
+                     "This is a dark crawlspace under the ruined and rotted floorboards of the inn."):
+            with self.subTest(said=said):
+                self.assertTrue(words.damage_said("A Room", said))
+
     def test_a_state_without_words_of_damage_is_no_state_of_the_walls(self):
         def told(description, state):
             return SimpleNamespace(resolve=lambda room: {"materials": {"state": state}},
