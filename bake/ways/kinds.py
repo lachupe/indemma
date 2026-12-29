@@ -286,6 +286,8 @@ def terrains_of(w, rid, direction):
 def said_of_kind(candidates, best):
     same = gm.sorted_by([candidate for candidate in candidates if candidate["kind"] == best["kind"]], better)
     for candidate in same:
+        if best["kind"] == "climb" and rules()["materials"]["vine"].search(words.normalize(candidate["sentence"])):
+            return "vine"
         said = said_material(candidate["sentence"], candidate["match"])
         if said:
             return said
@@ -341,6 +343,8 @@ def material_for(kind, said, terrains):
         if said == "rock":
             return "stone"
         return "wood" if "INDOORS" in terrains and not underground and "CITY" not in terrains else "stone"
+    if kind == "climb" and said == "vine":
+        return "vine"
     if kind in ("climb", "hole"):
         if said in ("stone", "wood", "iron"):
             return said

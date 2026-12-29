@@ -1,0 +1,82 @@
+{
+ "name": "mapedit-20261229-chapman",
+ "who": "the user, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:11578",
+   "frame": "space:tharbad",
+   "at": [
+    214.25,
+    -190,
+    0
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "fields": {
+    "place": {
+     "exit:up": {
+      "at": [
+       4.2,
+       4.0
+      ],
+      "facing": 270
+     }
+    },
+    "boundaries": {
+     "west": "stone"
+    }
+   },
+   "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"This is also A NARROW LANE\" and \"a huge, green VINE going up\". Keep the east face against the inn, north and south ways on their shared half and blind stone backs at the west below the workshop. Climb north of the inn door. Undo: drop this line"
+  },
+  {
+   "room": "map:11579",
+   "frame": "space:tharbad",
+   "fields": {
+    "place": {
+     "exit:down": {
+      "at": [
+       6.1,
+       4.0
+      ],
+      "facing": 90
+     }
+    }
+   },
+   "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"a huge, green VINE going up\". Descend on the same stem, accounting for the different room widths. Undo: drop this line"
+  },
+  {
+   "room": "map:11576",
+   "frame": "space:tharbad",
+   "fields": {
+    "boundaries": {
+     "north": "stone",
+     "south": "none"
+    },
+    "side_kinds": {
+     "north": {
+      "kind": "parapet",
+      "height": "low",
+      "evidence": "MAPEDIT.1589, the user 2026-12-29. Block north below the sight line to the inn. Undo: drop this line"
+     },
+     "south": {
+      "kind": "sea_edge",
+      "evidence": "waterfront: dock water side (readings_place.json)"
+     }
+    }
+   },
+   "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"place some block to the north? block the exit\". Keep the inn in plain view over a low stone wall and the southern water edge open. Undo: drop this line"
+  },
+  {
+   "room": "map:11577",
+   "frame": "space:tharbad",
+   "fields": {
+    "ways": {
+     "north": "stairs"
+    }
+   },
+   "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"exit S needs a bit more love. Some stair or so\". Step down south from 11578 on the north side of the lower lane, clear of the east way to the docks. Undo: drop this line"
+  }
+ ]
+}
