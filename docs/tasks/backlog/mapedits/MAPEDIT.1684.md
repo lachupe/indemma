@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1684"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "5f3cb0ef31d07f30354e036b97eff643"
 requested_at: "2026-12-29T00:10:51Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "FIX.2247"
 ---
 
 # MAPEDIT.1684 — the roofs could also open up completelly
@@ -127,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1684.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2247
+
+One cause: what stands between camera and player; the room is named in a note there
