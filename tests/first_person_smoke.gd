@@ -129,6 +129,7 @@ func run() -> void:
 	check(is_equal_approx(actor.rotation.y, turned) and actor.position.distance_to(app.window.spot("1", "player")) < 0.01,
 		"a relocation puts the figure in its place without turning it")
 
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ROUTE)
 	app.camera_controller.focus_room()
 	await settle(2)
 	var base: float = app.rig.camera.size
@@ -143,6 +144,7 @@ func run() -> void:
 	check(Vector2(looking.x - between.x, looking.z - between.z).length() < 3.0, "and the view settles between them: %s, %s" % [looking, between])
 	await create_timer(TravelZoom.HOLD_MS / 1000.0 + 1.2).timeout
 	check(app.rig.camera.size < base * 1.15, "and once the moves stop it comes back to the one room: %f" % app.rig.camera.size)
+	app.camera_controller.set_high_moving_camera(CameraController.HIGH_MOVING_DEFAULT)
 	app.navigator.confirm_room("1", true)
 	await settle(2)
 

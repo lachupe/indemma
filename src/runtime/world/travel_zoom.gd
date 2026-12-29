@@ -65,8 +65,14 @@ const KEPT_STEPS: int = 4
 const OUT_RATE: float = 5.0
 const OUT_SPEED: float = 60.0
 const IN_RATE: float = 5.0
-## How quickly the view's middle moves to where the pace wants it.
 const LOOK_RATE: float = 6.0
+const HIGH_HEIGHTS: StringName = &"heights"
+const HIGH_ONE: StringName = &"one"
+const HIGH_LITTLE: StringName = &"little"
+const HIGH_ROUTE: StringName = &"route"
+const LITTLE_FACTOR: float = 1.25
+const HEIGHT_RATE: float = 2.5
+const WHEEL_GRACE_MS: int = 500
 
 ## The steps in the window: when each was taken, where it went and where it came from.
 var steps: Array[int] = []
@@ -114,11 +120,14 @@ var yaw: float = 0.0
 ## zoomed in", one and a half times at the view as made. A view so held also stays on the character: the
 ## pace moves its middle nowhere (weight stays 0), since a shift of a room is most of so near a view.
 var most_size: float = INF
+var high_mode: StringName = HIGH_HEIGHTS
 var chosen: float = INF
 var past_limit: float = 1.0
 
 var _here: Vector3 = NOWHERE
 var _goal_look: Vector3 = Vector3.ZERO
+var _wheel_moving: bool = false
+var _wheel_ms: int = -1
 
 func goal_of(size: float, base: float) -> float:
 	var least: float = minf(base, chosen * room_scale) if by_hand() else base
@@ -146,6 +155,8 @@ func reset() -> void:
 	scale = 1.0
 	weight = 0.0
 	_here = NOWHERE
+	_wheel_moving = false
+	_wheel_ms = -1
 
 func calm(now_ms: int) -> void:
 	beat(now_ms)
@@ -210,12 +221,35 @@ func moving(now_ms: int) -> bool:
 func by_hand() -> bool:
 	return is_inf(most_size) and is_finite(chosen)
 
+func in_grace(now_ms: int) -> bool:
+	return _wheel_moving and _wheel_ms >= 0 and now_ms >= _wheel_ms and now_ms - _wheel_ms <= WHEEL_GRACE_MS
+
 func turned(shown: float, was: float, base: float, now_ms: int) -> bool:
-	if not moving(now_ms):
+	var on_move: bool = moving(now_ms)
+	var wheel_active: bool = in_grace(now_ms)
+	if is_inf(most_size):
+		if high_mode == HIGH_ONE or high_mode == HIGH_LITTLE:
+			_wheel_moving = false
+			return false
+		if high_mode == HIGH_HEIGHTS:
+			if on_move or wheel_active:
+				var going: float = wanted(base, now_ms) * base
+				_wheel_moving = true
+				_wheel_ms = now_ms
+				if not is_finite(chosen) or not on_move or (shown > was) == (shown > going):
+					choose(maxf(shown, OrbitRig.CLOSEST * room_scale), INF)
+				scale = shown / maxf(base, 0.001)
+				return true
+			_wheel_moving = false
+			return false
+	if not on_move and not wheel_active:
+		_wheel_moving = false
 		return false
 	var going: float = wanted(base, now_ms) * base
+	_wheel_moving = true
+	_wheel_ms = now_ms
 	var framed: bool = by_hand() or steps.size() >= STEADY_STEPS
-	if not framed or (shown > was) == (shown > going):
+	if not on_move or not framed or (shown > was) == (shown > going):
 		choose(shown, limit_here())
 	scale = shown / maxf(base, 0.001)
 	return true
@@ -223,6 +257,8 @@ func turned(shown: float, was: float, base: float, now_ms: int) -> bool:
 func forget_choice() -> void:
 	chosen = INF
 	past_limit = 1.0
+	_wheel_moving = false
+	_wheel_ms = -1
 
 func choose(size: float, limit: float) -> void:
 	chosen = size / maxf(room_scale, 0.001)
@@ -245,7 +281,10 @@ func paced_size(fitting: float, limit: float) -> float:
 ## The camera size that frames the ground covered, and where the view should look to frame it, or
 ## an empty dictionary while the character is not moving steadily.
 func framing(now_ms: int) -> Dictionary:
-	if not moving(now_ms) or (steps.size() < STEADY_STEPS and not by_hand()):
+	if is_inf(most_size) and high_mode != HIGH_ROUTE:
+		return {}
+	var active: bool = moving(now_ms) or (by_hand() and in_grace(now_ms))
+	if not active or (steps.size() < STEADY_STEPS and not by_hand()):
 		return {}
 	var here: Vector3 = where()
 	if not here.is_finite():
@@ -408,6 +447,16 @@ static func span(points: Array[Vector3], right: Vector3, back: Vector3) -> Rect2
 
 ## How far out the pace wants the camera, as a multiple of `base`.
 func wanted(base: float, now_ms: int) -> float:
+	if is_inf(most_size) and high_mode != HIGH_ROUTE:
+		if high_mode == HIGH_HEIGHTS:
+			if (moving(now_ms) or in_grace(now_ms)) and is_finite(chosen):
+				return maxf(chosen, OrbitRig.CLOSEST) * room_scale / maxf(base, 0.001)
+			return 1.0
+		if high_mode == HIGH_LITTLE:
+			if moving(now_ms) and steps.size() >= STEADY_STEPS:
+				return maxf(base, minf(base * LITTLE_FACTOR, limit_here())) / maxf(base, 0.001)
+			return 1.0
+		return 1.0
 	var frame: Dictionary = framing(now_ms)
 	if frame.is_empty():
 		return 1.0
@@ -416,24 +465,28 @@ func wanted(base: float, now_ms: int) -> float:
 ## Moves the scale towards what the pace wants, and the view's middle with it, and returns the
 ## camera size to show.
 func advance(delta: float, base: float, now_ms: int) -> float:
-	var frame: Dictionary = framing(now_ms)
-	var framed: bool = steps.size() >= STEADY_STEPS
+	var route: bool = not is_inf(most_size) or high_mode == HIGH_ROUTE
+	var framed: bool = false
 	var goal: float = 1.0
-	if not frame.is_empty():
-		goal = goal_of(float(frame["size"]), base)
-		if framed:
-			_goal_look = frame["look"]
-	if goal > scale:
+	if route:
+		var frame: Dictionary = framing(now_ms)
+		framed = steps.size() >= STEADY_STEPS
+		if not frame.is_empty():
+			goal = goal_of(float(frame["size"]), base)
+			if framed:
+				_goal_look = frame["look"]
+	else:
+		goal = wanted(base, now_ms)
+	if not route:
+		scale = lerpf(scale, goal, 1.0 - exp(-HEIGHT_RATE * delta))
+	elif goal > scale:
 		var eased: float = lerpf(scale, goal, 1.0 - exp(-OUT_RATE * delta))
 		scale = minf(eased, scale + OUT_SPEED * delta / maxf(base, 0.001))
 	else:
 		scale = lerpf(scale, goal, 1.0 - exp(-IN_RATE * delta))
 	if absf(scale - goal) < 0.002:
 		scale = goal
-	# The view settles on the ground covered only while the pace has the camera out; with the base
-	# at or beyond the framing, the camera stays on the character as it always did.
-	# While it has none of the view, where it looks is of no account, and it starts from its goal.
-	var aim: float = 1.0 if framed and goal > 1.0 and is_inf(most_size) else 0.0
+	var aim: float = 1.0 if route and framed and goal > 1.0 and is_inf(most_size) else 0.0
 	if weight <= 0.01:
 		look = _goal_look
 	else:

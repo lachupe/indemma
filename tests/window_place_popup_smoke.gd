@@ -27,7 +27,7 @@ func run() -> void:
 		var program := DataProgramDialog.new()
 		hud.add_child(program)
 		for joined: bool in [false, true, false]:
-			program.open(joined)
+			program.open(DataProgramDialog.all_of(joined))
 			await settle(3)
 			var tag: String = "DataProgramDialog(joined=%s)" % str(joined)
 			check_popup(hud, program, tag, screen, 440, 620)

@@ -79,6 +79,7 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 		if wall_top > 0.0:
 			top = minf(top, floor_at + wall_top)
 		cut = OpeningDark.opening_cut(into, opening.y + BLIND_JOINT, top, back + BLIND_THICK * 0.5, Vector2(opening.y - low.x + BLIND_JOINT, floor_at + low.y) if low.y > 0.0 else Vector2.INF)
+	cut["one_way"] = into
 	if through:
 		var gate := Vector4(opening.y * PASSAGE_WIDE, opening.z - PASSAGE_HEAD, plane.y - box.get_center().y, back + BLIND_THICK * 0.5)
 		node.material_override = OpeningDark.passage(into, gate, floor_in, OpeningDark.ROCK * tint, lift, cut)

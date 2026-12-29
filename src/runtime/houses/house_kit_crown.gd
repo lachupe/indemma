@@ -1334,6 +1334,12 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		roof.labels.append("HouseKitCrown")
 	for at: Vector3 in pour.lanterns:
 		roof.glows.append(PropLights.attach_porch(holder, at))
+	for entry: Dictionary in targets:
+		var crown := TypedRead.dict(entry, "crown")
+		var own := TypedRead.arr(crown, "rooms")
+		var lived := ChimneySmoke.hearth_of(roof.map_catalogue, house_under(roof, anchor_id) if own.is_empty() else own)
+		var laid_at: Vector3 = entry["shift"]
+		roof.glows.append_array(ChimneySmoke.of_plan(holder, crown, Transform3D(Basis.IDENTITY, laid_at), lived, anchor_id))
 	if not panes.poses.is_empty():
 		roof.window_panes = panes.node()
 		holder.add_child(roof.window_panes)
@@ -1649,6 +1655,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 			icon.set_meta(PLAN_FOOT_META, sunk)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
+	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
 	if src.get("lamp", true) == false:
 		icon.set_meta(NO_LAMP_META, true)

@@ -266,6 +266,10 @@ func into_another_space(catalogue: MapCatalogue) -> Array[Array]:
 			found.append([id, side])
 	return found
 
+func drawn_both_sides(dark: MeshInstance3D) -> bool:
+	var into: Vector3 = dark.get_meta(RoomFaces.BLIND)
+	return (dark.material_override as ShaderMaterial).get_shader_parameter("one_way") != into
+
 func ways_apart(catalogue: MapCatalogue) -> void:
 	var found: Array[Array] = into_another_space(catalogue)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
@@ -273,6 +277,7 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	var unfound: Array[Array] = []
 	var under: Array[String] = []
 	var through: Array[String] = []
+	var two_sided: Array[String] = []
 	var stood: int = 0
 	for way: Array in found:
 		if WayRecords.side_concealed(catalogue, way[0], Grid.SIDES[way[1]]):
@@ -283,6 +288,8 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 			var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step),
 				Color.TRANSPARENT, float(step.get("blind_top", 0.0)))
 			var lift: float = float((dark.material_override as ShaderMaterial).get_shader_parameter("lift"))
+			if drawn_both_sides(dark):
+				two_sided.append("%s %s" % [way[0], Grid.SIDES[way[1]]])
 			var seen: float = dark.position.dot(normal) - RoomFaces.BLIND_THICK * 0.5 - lift
 			var out: float = pulled_before(normal, dark.position, dark.mesh as PrimitiveMesh, lift)
 			if out > 0.03:
@@ -296,6 +303,7 @@ func ways_apart(catalogue: MapCatalogue) -> void:
 	check(not found.is_empty(), "a way into another space is looked at")
 	check(bare.is_empty(), "no open way into a space that is not drawn here shows what lies behind (%d of %d): %s" % [bare.size(), found.size(), ", ".join(bare.slice(0, 30))])
 	check(stood > 0 and under.is_empty(), "the dark covers ground standing on the room's side and stays behind a door leaf (%d of %d do not): %s" % [under.size(), stood, ", ".join(under.slice(0, 30))])
+	check(stood > 0 and two_sided.is_empty(), "the dark is seen only from the room's side of its way, never as a panel from behind (%d of %d are not): %s" % [two_sided.size(), stood, ", ".join(two_sided.slice(0, 30))])
 	check(stood > 0 and through.is_empty(), "no face of the dark comes through the wall seen from beside or above the way (%d of %d do): %s" % [through.size(), stood, ", ".join(through.slice(0, 30))])
 	policy.configure(catalogue, {}, true)
 	for way: Array in found:
@@ -1073,6 +1081,7 @@ func passages(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(built > 0 and flat.is_empty(), "an open way between built spaces shows a passage behind it (%d of %d flat): %s" % [flat.size(), built, ", ".join(flat.slice(0, 30))])
 	check(caves.is_empty(), "a cave's way keeps its flat dark: %s" % ", ".join(caves.slice(0, 30)))
 	var shown: int = 0
+	var behind: int = 0
 	if not first.is_empty():
 		var window := MapWindow.new()
 		window.radius = 1
@@ -1085,8 +1094,11 @@ func passages(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if dark.has_meta(RoomFaces.BLIND) and dark.material_override is ShaderMaterial \
 					and int((dark.material_override as ShaderMaterial).get_shader_parameter("shape")) == 5:
 				shown += 1
+				if drawn_both_sides(dark):
+					behind += 1
 		window.free()
 	check(shown > 0, "the passage is drawn on the way's panel")
+	check(behind == 0, "a passage is seen only from the room's side of its way (%d of %d are not)" % [behind, shown])
 	policy.configure(catalogue, {}, true)
 	var told: Array[String] = []
 	var opened: Array[String] = []

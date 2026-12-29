@@ -128,7 +128,7 @@ static func bay_plot(lane: Vector4, units: Vector2, side: int, end: float) -> Re
 	var outer := (run + 1.0) / units[along]
 	if outer > StreetDressing.HALF - StreetDressing.RUN_MIN or axis != int(lane.w):
 		return Rect2()
-	var near := maxf(lane.y * 0.5, StreetDressing.lane_edge(lane, end * outer, units[axis])) + 0.01
+	var near := lane.y * 0.5 + StreetDressing.CURB_WIDTH + 0.01
 	if far - near < 1.1 or far - near > 2.5:
 		return Rect2()
 	var size := Vector2.ZERO
@@ -139,7 +139,34 @@ static func bay_plot(lane: Vector4, units: Vector2, side: int, end: float) -> Re
 	centre[along] = end * (1.0 + run * 0.5) / units[along]
 	return Rect2(centre - size * 0.5, size)
 
-static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: float, front: Mesh, cheek: Mesh) -> void:
+static func bay_levels(view: MapRoomView, plot: Rect2) -> Vector2:
+	var levels := Vector2(INF, -INF)
+	for x: float in [plot.position.x, plot.get_center().x, plot.end.x]:
+		for z: float in [plot.position.y, plot.get_center().y, plot.end.y]:
+			var level := DrawnGround.in_room(view, Vector3(x, 0.0, z))
+			levels.x = minf(levels.x, level)
+			levels.y = maxf(levels.y, level)
+	return Vector2(levels.x - 0.06, levels.y + StreetDressing.CURB_HEIGHT + 0.04)
+
+static func bay_limestone(tint: String) -> Material:
+	var values := HouseScans.scan_values("white_stone", tint)
+	if values.is_empty():
+		return MaterialLibrary.standard(Color(tint), 0.6)
+	values["even"] = 0.85
+	values["bump"] = 0.06
+	return MaterialLibrary.shaded_with(Palette.HOUSE_WALL, values)
+
+static func bay_band(bands: Array[AABB], half: float, depth: float, y: float, height: float, projection: float) -> void:
+	var outer := half + projection
+	var front := -depth * 0.5 + 0.05 - projection
+	var joint := -depth * 0.5 + 0.07
+	bands.append(AABB(Vector3(-outer, y, front), Vector3(outer * 2.0, height, joint - front)))
+	var thickness := projection + 0.02
+	for edge: float in [-outer, outer - thickness]:
+		bands.append(AABB(Vector3(edge, y, joint), Vector3(thickness, height, depth * 0.5 - joint)))
+
+static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: float, footing: float,
+		front: Mesh, cheek: Mesh, finish: Material, returns: Material, tracery: Mesh) -> void:
 	var holder := Node3D.new()
 	group.add_child(holder)
 	holder.basis = Basis.looking_at(-normal)
@@ -147,18 +174,52 @@ static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: f
 	var bounds := front.get_aabb()
 	var window := MeshInstance3D.new()
 	window.mesh = front
+	window.material_override = finish
 	window.position.z = -depth * 0.5 - bounds.position.z
 	holder.add_child(window)
-	var reach := depth - bounds.size.z + 0.08
+	var reach := depth - 0.058
+	var half := bounds.size.x * 0.5 + 0.006
+	var skirt := half + 0.05
 	for flank: float in [-1.0, 1.0]:
 		var panel := MeshInstance3D.new()
 		panel.mesh = cheek
+		panel.material_override = returns
 		panel.rotation.y = -flank * PI * 0.5
 		panel.scale.x = reach / cheek.get_aabb().size.x
-		panel.position = Vector3(flank * (bounds.size.x * 0.5 + cheek.get_aabb().position.z), 0.0, (depth - reach) * 0.5)
+		panel.position = Vector3(flank * (skirt + cheek.get_aabb().position.z), 0.0, (depth - reach) * 0.5)
 		holder.add_child(panel)
-	var cap := Vector3(bounds.size.x + 0.08, 0.12, depth + 0.04)
-	HouseKitCrown.add_course(holder, "Coping", [AABB(Vector3(-cap.x * 0.5, bounds.end.y - 0.02, depth * 0.5 - cap.z), cap)], HouseScans.material_for("stone"))
+	var face := -depth * 0.5
+	var base := AABB(Vector3(-skirt, -footing, face - 0.01), Vector3(skirt * 2.0, footing, depth + 0.01))
+	var limestone := bay_limestone("b8b8b0")
+	HouseKitCrown.add_course(holder, "Plinth", [base], limestone)
+	var bands: Array[AABB] = []
+	for height: float in [0.44, 0.92]:
+		bay_band(bands, half, depth, height, 0.05, 0.04)
+		bay_band(bands, half, depth, height - 0.025, 0.025, 0.024)
+	for edge: float in [-skirt - 0.004, skirt - 0.116]:
+		bands.append(AABB(Vector3(edge, 0.0, face - 0.004), Vector3(0.12, 0.415, 0.13)))
+	for edge: float in [-half - 0.015, half - 0.05]:
+		bands.append(AABB(Vector3(edge, 0.32, face + 0.035), Vector3(0.065, 3.48, 0.07)))
+	HouseKitCrown.add_course(holder, "Stringcourse", bands, bay_limestone("f7f2e3"))
+	var leaves := MeshInstance3D.new()
+	leaves.name = "Leaves"
+	leaves.mesh = tracery
+	leaves.position.z = face + 0.05
+	leaves.material_override = MaterialLibrary.standard(Color("77958f"), 0.52, 0, 0.18)
+	holder.add_child(leaves)
+	var cap := Vector3(skirt * 2.0 + 0.02, 0.12, depth + 0.04)
+	HouseKitCrown.add_course(holder, "Coping", [AABB(Vector3(-cap.x * 0.5, bounds.end.y - 0.02, depth * 0.5 - cap.z), cap)], limestone)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var kit := "havens_house"
+	var front := CaveKit.mesh("wall_detail", WallKits.base(kit), kit)
+	var cheek := CaveKit.mesh("wall_half", WallKits.base(kit), kit)
+	if front == null or cheek == null:
+		return []
+	var group := AlleyHouses.new()
+	window_bay(group, Vector3.ZERO, Vector3.FORWARD, 1.5, 0.3, front, cheek,
+		HavensCarving.honed(front), HavensCarving.honed(cheek), HavensCarving.new().well_window())
+	return [{"piece": group, "bare": true}]
 
 static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String) -> void:
 	var lane := HouseKitCrown.street_widths(view.id)
@@ -174,6 +235,9 @@ static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String)
 	var cheek := CaveKit.mesh("wall_half", WallKits.base(kit), kit)
 	if front == null or cheek == null:
 		return
+	var finish := HavensCarving.honed(front)
+	var returns := HavensCarving.honed(cheek)
+	var tracery := HavensCarving.new().well_window()
 	var group := AlleyHouses.new()
 	group.name = "AlleyHouses"
 	group.scale = Vector3(1.0 / units.x, 1.0, 1.0 / units.y)
@@ -184,9 +248,10 @@ static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String)
 				group.free()
 				return
 			var at := plot.get_center()
-			var level := DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
-			var centre := Vector3(at.x * units.x, level, at.y * units.y)
-			window_bay(group, centre, RectIndex.side_normal(side), plot.size[axis] * units[axis], front, cheek)
+			var levels := bay_levels(view, plot)
+			var centre := Vector3(at.x * units.x, levels.y, at.y * units.y)
+			window_bay(group, centre, RectIndex.side_normal(side), plot.size[axis] * units[axis],
+				levels.y - levels.x, front, cheek, finish, returns, tracery)
 			group.plots.append(plot)
 	view.add_child(group)
 
