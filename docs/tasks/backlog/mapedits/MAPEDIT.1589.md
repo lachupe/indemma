@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect lane, roof and landing after bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/tharbad-lane-29"
 worktree: "mume3d-tharbad-lane-29"
+stage_note: "Review and gate on tip. Apply changed spec at package. Verify 11578/77/76/79 and 11580 after bake."
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-lane-29", "branch": "mapedit/tharbad-lane-29", "started": "2026-12-29T02:34:49Z"}
 ---
 
