@@ -77,6 +77,14 @@ class Wall:
 			return false
 		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
+	static func top_held(group: Node3D, meshes: Callable) -> float:
+		var held: Vector2 = group.get_meta("wall_top", Vector2(-1.0, 0.0))
+		if int(held.x) != group.get_child_count():
+			var pieces: Array = meshes.call(group)
+			held = Vector2(group.get_child_count(), top_of(pieces))
+			group.set_meta("wall_top", held)
+		return held.y
+
 	static func top_of(pieces: Array) -> float:
 		var top: float = -INF
 		for piece: Variant in pieces:

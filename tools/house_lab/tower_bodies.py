@@ -48,6 +48,8 @@ RUIN_NAME = re.compile(r"\b(?:ruined|crumbling|shattered|broken|collapsed|decayi
 RUIN_TEXT = re.compile(r"crumbled away|half as high|roof (?:has |have )?fallen in|broken battlements|eroded battlements|roof has been decimated", re.I)
 OPEN_NAME = re.compile(r"\b(?:atop|top of|roof|rooftop|battlements?)\b", re.I)
 OPEN_TEXT = re.compile(r"\b(?:not enclosed|standing on (?:the|a) roof|embrasures|open to the sky)\b", re.I)
+SKY_WORDS = re.compile(r"\b(?:roof of|on the roof|rooftop|not enclosed|open to the sky|embrasures|battlements|roof (?:has |have )?fallen in|crumbled away)\b", re.I)
+ENCLOSED_WORDS = re.compile(r"\b(?:ceiling|chamber|room|windows?)\b", re.I)
 WALL_WORDS = re.compile(r"\b(?:wall|walls|rampart|ramparts)\b", re.I)
 TOP_WORDS = re.compile(r"\b(?:top of|roof|rooftop|battlements?|parapets?|crenel\w*)\b", re.I)
 OUT_AREAS = re.compile(r"moria|rivendell", re.I)
@@ -292,6 +294,30 @@ def ruined(room: Room) -> bool:
 
 def open_top(room: Room) -> bool:
     return bool(OPEN_NAME.search(room.name) or OPEN_TEXT.search(room.text))
+
+
+def open_sky(top: Room) -> bool:
+    words = f"{top.name} {top.text}"
+    return top.roofed and (ruined(top) or open_top(top)) and bool(SKY_WORDS.search(words)) and not ENCLOSED_WORDS.search(words)
+
+
+def unceiled(table: dict, at: dict) -> list[str]:
+    found: set[str] = set()
+    by_id = {r.id: r for r in at.values()}
+    stacks: dict[tuple, list[Room]] = defaultdict(list)
+    for spot, room in at.items():
+        stacks[spot[:3]].append(room)
+    for plan in table.values():
+        if not any(row["part"] == "tower_wall" for row in plan.get("placements", [])):
+            continue
+        for rid in plan["rooms"]:
+            room = by_id.get(rid)
+            if room is None:
+                continue
+            top = max(stacks[(room.frame, *room.cell[:2])], key=lambda r: r.cell[2])
+            if plan["storey"] in (0, top.cell[2]) and open_sky(top):
+                found.update((top.id, *top.mates))
+    return sorted(found, key=int)
 
 
 def shaded(colour: str, by: float, tint: tuple[float, ...]) -> str:
@@ -612,9 +638,9 @@ def merged(rooms: list[Room]) -> Room:
                    bodied=first.bodied or any(r.bodied for r in rest), mates=tuple(r.id for r in rest if first.key and r.key == first.key))
 
 
-def text_of(table: dict) -> str:
+def text_of(table: dict, unroofed: list[str]) -> str:
     lines = [f'{json.dumps(anchor)}: {json.dumps(plan, separators=(",", ":"))}' for anchor, plan in sorted(table.items(), key=lambda item: int(item[0]))]
-    return '{"crowns": {\n' + ",\n".join(lines) + "\n}}\n"
+    return '{"crowns": {\n' + ",\n".join(lines) + '\n},\n"unceiled": ' + json.dumps(unroofed, separators=(",", ":")) + "}\n"
 
 
 def main(argv: list[str]) -> int:
@@ -624,11 +650,12 @@ def main(argv: list[str]) -> int:
     table, refused = plans(at)
     if "--check" in argv:
         held = TABLE_PATH.read_text(encoding="utf-8") if TABLE_PATH.exists() else ""
-        if held == text_of(table):
+        if held == text_of(table, unceiled(table, at)):
             return 0
         print(f"{TABLE_PATH.relative_to(ROOT)} has drifted: run python3 tools/house_lab/tower_bodies.py")
         return 1
-    TABLE_PATH.write_text(text_of(table), encoding="utf-8")
+    unroofed = unceiled(table, at)
+    TABLE_PATH.write_text(text_of(table, unroofed), encoding="utf-8")
     by_id = {r.id: r for r in at.values()}
     for anchor, plan in sorted(table.items(), key=lambda item: int(item[0])):
         room = by_id[anchor]

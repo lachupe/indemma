@@ -40,7 +40,7 @@ var _cut_spaces: Dictionary[int, float] = {}
 var _cuts_for: Array = []
 var _decks_for: Array = []
 var _decks: Array[String] = []
-const STOREY_UNCUT: float = 1.0e6
+const STOREY_UNCUT: float = PieceSurfaces.STOREY_UNCUT
 const STOREY_CUT_MARGIN: float = 0.05
 
 ## While the camera moves, the walls are faded again (update_walls()) every FADE_GLIDE_FRAMES frames and only once
@@ -199,7 +199,8 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_fresh.clear()
 	update_bridge()
 	update_storey_cuts()
-	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash(), MapRoof.standing_stood]
+	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE) if camera.is_inside_tree() else []
+	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash(), standing.hash()]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:
 		_roofs_for = lids_for
@@ -461,25 +462,6 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 			cuts[id] = lowest
 	return cuts
 
-static func clear_storey_cut(piece: MeshInstance3D) -> void:
-	if piece.has_meta("storey_cut_materials"):
-		var kept: Array = piece.get_meta("storey_cut_materials")
-		if Palette.is_cut(piece.material_override):
-			piece.material_override = kept[0]
-		for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
-			if Palette.is_cut(piece.get_surface_override_material(index)):
-				piece.set_surface_override_material(index, kept[index + 1])
-		piece.remove_meta("storey_cut_materials")
-	if piece.has_meta("storey_cut_fade"):
-		piece.set_instance_shader_parameter(&"cut_y", STOREY_UNCUT)
-		piece.remove_meta("storey_cut_fade")
-	if piece.has_meta("storey_cut_y"):
-		piece.remove_meta("storey_cut_y")
-	if piece.has_meta("storey_faded"):
-		var record: Array[Array] = piece.get_meta("storey_faded")
-		Chamber.restore_surfaces(piece, record)
-		piece.remove_meta("storey_faded")
-
 static func is_fade_material(mat: Material) -> bool:
 	var shaded := mat as ShaderMaterial
 	return shaded != null and shaded.shader == Palette.FADE_SHADER
@@ -503,18 +485,18 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 		if piece.has_meta("shell_open"):
 			continue
 		if not active:
-			clear_storey_cut(piece)
+			PieceSurfaces.clear_storey_cut(piece)
 			continue
 		if piece.mesh == null:
 			continue
 		var box: AABB = piece.global_transform * piece.get_aabb()
 		if box.end.y <= cut_y:
-			clear_storey_cut(piece)
+			PieceSurfaces.clear_storey_cut(piece)
 			continue
 		if is_cut_applied(piece, cut_y):
 			continue
 		if piece.has_meta("storey_cut_materials") or piece.has_meta("storey_faded"):
-			clear_storey_cut(piece)
+			PieceSurfaces.clear_storey_cut(piece)
 		if is_fade_material(piece.material_override):
 			piece.set_instance_shader_parameter(&"cut_y", cut_y)
 			piece.set_meta("storey_cut_fade", true)

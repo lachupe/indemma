@@ -128,6 +128,16 @@ class TowerRule(unittest.TestCase):
         self.assertIn("tower_parapet", parts(made))
         self.assertNotIn("tower_roof", parts(made))
 
+    def test_a_top_the_words_open_to_the_sky_gets_no_room_ceiling(self):
+        def open_over(text):
+            at = laid(room(2, "Atop the Tower", 1, roofed=True, text=text))
+            return towers.unceiled(towers.plans(at)[0], at)
+
+        self.assertEqual(open_over("You are standing on the roof."), ["2"])
+        self.assertEqual(open_over("The battlements around you are crumbling."), ["2"])
+        self.assertEqual(open_over("The ceiling is low below the battlements."), [])
+        self.assertEqual(open_over("A lantern hangs here."), [])
+
     def test_a_tower_on_poles_gets_posts_and_no_walls(self):
         made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, text="It rests on four wooden poles.")))[0]["2"]
         self.assertEqual(parts(made).count("tower_post"), 4)

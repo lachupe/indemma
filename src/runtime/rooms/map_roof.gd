@@ -619,7 +619,6 @@ const TURF_MODEL: String = "TurfModel"
 const MODEL_FOOT: String = "model_foot"
 const STANDS_WALL: StringName = &"stands_wall"
 const STANDING_HOUSE: StringName = &"standing_house"
-static var standing_stood: int = 0
 
 var named_model: String = ""
 var house: Dictionary = {}

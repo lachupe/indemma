@@ -177,9 +177,9 @@ func roof(size: Vector3, said: String) -> void:
 func ring_house() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
-	var stood := MapRoof.standing_stood
+	var stood := get_nodes_in_group(MapRoof.STANDING_HOUSE).hash()
 	HouseKitCrown.stand_house(holder, "white_house", Vector3.ZERO, "edge")
-	check(MapRoof.standing_stood > stood, "A house stood while the camera rests asks for a new pass")
+	check(get_nodes_in_group(MapRoof.STANDING_HOUSE).hash() != stood, "A house stood while the camera rests asks for a new pass")
 	var house := holder.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is MapRoof).front() as MapRoof
 	look(middle(house), 0.0)
 	check(house.visible and house.pieces.all(cut), "A house that is only scenery fades like any other")

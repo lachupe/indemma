@@ -280,9 +280,6 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 static func floor_shader(cut: bool = false) -> Shader:
 	return LAND_CUT_FLOOR if cut else LAND_FLOOR
 
-static func floor_over_shader() -> Shader:
-	return LAND_OVER_FLOOR
-
 static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: FloorPicture = null) -> ShaderMaterial:
 	var shader := floor_shader(params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
 	if catalogue != null:
@@ -293,6 +290,7 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
 	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
+	land.set_meta(Palette.OVER_SHADER, LAND_CUT_FLOOR if shader == LAND_CUT_FLOOR else LAND_OVER_FLOOR)
 	if picture != null:
 		picture.attach(land)
 	return land

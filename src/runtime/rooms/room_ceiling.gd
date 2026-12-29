@@ -895,7 +895,7 @@ static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
 	return stone
 
 static func roofless(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.roof_state(catalogue, id) == GONE
+	return BakedRooms.roof_state(catalogue, id) == GONE or BuildingIndex.unceiled_tower(id)
 
 static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "base:" + id

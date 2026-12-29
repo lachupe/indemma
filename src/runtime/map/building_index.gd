@@ -492,6 +492,9 @@ func register_hillside_home(room: String, plan: Dictionary) -> void:
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
 
+static func unceiled_tower(id: String) -> bool:
+	return TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "unceiled").has(id)
+
 static func tower_bodies() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "crowns")
 

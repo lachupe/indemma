@@ -53,7 +53,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 		var middle: Vector3 = group.get_meta("plane_center", Vector3.ZERO)
 		var half: Vector3 = normals[side].cross(Vector3.UP) * (Grid.SIZE * 0.5)
 		var faded: bool = SightCone.Wall.fades(camera, to_global(middle - half), to_global(middle + half), turn * normals[side], subject, transparent_walls, wall_scale)
-		faded = faded and not SightCone.under_feet(group_top(group), subject, wall_scale)
+		faded = faded and not SightCone.under_feet(SightCone.Wall.top_held(group, wall_meshes), subject, wall_scale)
 		group.visible = true
 		if group.has_meta("faded") and bool(group.get_meta("faded")) == faded:
 			continue
@@ -72,10 +72,10 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 				if single == null:
 					mesh.visible = not faded
 					continue
-				WallFade.clear_storey_cut(single)
+				PieceSurfaces.clear_storey_cut(single)
 				if single.has_meta("side_faded"):
 					var record: Array[Array] = single.get_meta("side_faded")
-					restore_surfaces(single, record)
+					PieceSurfaces.restore_surfaces(single, record)
 					single.remove_meta("side_faded")
 				if faded:
 					single.set_meta("side_faded", fade_surfaces(single))
@@ -117,38 +117,11 @@ static func fade_surface(piece: MeshInstance3D, slot: int, material: Material, r
 		return
 	var faint: Material = translucent_copy(material)
 	var kept: Material = piece.material_override if slot < 0 else piece.get_surface_override_material(slot)
-	wear(piece, slot, faint)
+	PieceSurfaces.wear(piece, slot, faint)
 	record.append([slot, kept, faint])
 
-static func wear(piece: MeshInstance3D, slot: int, material: Material) -> void:
-	if slot < 0:
-		piece.material_override = material
-	else:
-		piece.set_surface_override_material(slot, material)
-
-static func worn(piece: MeshInstance3D, slot: int) -> Material:
-	if slot < 0:
-		return piece.material_override
-	return piece.get_surface_override_material(slot) if slot < piece.get_surface_override_material_count() else null
-
 static func surfaces_faded(piece: MeshInstance3D, record: Array) -> bool:
-	return record.all(func(entry: Array) -> bool: return int(entry[0]) == -2 or worn(piece, int(entry[0])) == entry[2])
-
-static func restore_surfaces(piece: MeshInstance3D, record: Array) -> void:
-	for entry: Array in record:
-		var slot: int = entry[0]
-		if slot == -2:
-			piece.set_instance_shader_parameter("house_cutaway", false)
-		elif worn(piece, slot) == entry[2]:
-			var kept: Material = entry[1]
-			wear(piece, slot, kept)
-
-static func group_top(group: Node3D) -> float:
-	var held: Vector2 = group.get_meta("wall_top", Vector2(-1.0, 0.0))
-	if int(held.x) != group.get_child_count():
-		held = Vector2(group.get_child_count(), SightCone.Wall.top_of(wall_meshes(group)))
-		group.set_meta("wall_top", held)
-	return held.y
+	return record.all(func(entry: Array) -> bool: return int(entry[0]) == -2 or PieceSurfaces.worn(piece, int(entry[0])) == entry[2])
 
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []

@@ -109,7 +109,6 @@ func cases() -> void:
 		app.rig.yaw = -deg_to_rad(yaw)
 		app.rig.pitch = deg_to_rad(pitch)
 		app.rig.camera.size = play_size * zoom
-		app.rig._keep_cut = true
 		app.rig.follow(app.actor, true)
 		app.rig.update_camera()
 		await settle(90)
@@ -558,7 +557,7 @@ func put_away(node: Node) -> String:
 		return "inside only"
 	if TypedRead.flag_of(node.get_meta(SideKitDraw.MASKED_META, false)):
 		return "masked"
-	if node.get_instance_id() == app.window.wall_fade._uncovered:
+	if node.get_instance_id() == app.window.wall_fade.covers().back():
 		return "cover off"
 	if tiles.has(node) or ((node is MapRoomView or node is MapRoof or node is LocalSpaceRoot) and not standing.has(node)):
 		return "put away"
@@ -593,7 +592,6 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 		var turns: int = 4 if third else 8
 		for turn: int in turns:
 			app.rig.yaw = start + TAU * turn / turns
-			app.rig._keep_cut = true
 			app.rig.follow(app.actor, true)
 			app.rig.update_camera()
 			await settle(30 if turn == 0 else frames)

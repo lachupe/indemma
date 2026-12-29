@@ -81,9 +81,24 @@ func a_tower_room_above_the_ground_brings_its_own_walls_down() -> void:
 	check(lowest < -Grid.LEVEL_HEIGHT, "and it reaches the ground from the storey above: %s" % lowest)
 	roof.get_parent().free()
 
+func a_hidden_body_gives_back_its_fade() -> void:
+	var roof := roof_over(alone(CHAPEL, 1), CHAPEL, 1)
+	check(HouseKitCrown.build(roof, CHAPEL), "a body to fade")
+	roof.set_faded(true)
+	check(roof.faded, "the body fades")
+	var window := MapWindow.new()
+	window.roofing.roofs["tower"] = roof
+	window.hide_frame()
+	check(not roof.visible and not roof.faded and roof.pieces.all(func(piece: MeshInstance3D) -> bool:
+		return piece.material_override == piece.get_meta("opaque_material") or piece.get_instance_shader_parameter("house_cutaway") == false),
+		"a hidden tower body drops its fade")
+	window.free()
+	roof.get_parent().free()
+
 func run() -> void:
 	a_tower_room_has_a_building_and_walls_to_the_ground()
 	a_tower_without_a_foot_stands_beside_its_neighbour()
 	a_tower_room_above_the_ground_brings_its_own_walls_down()
+	a_hidden_body_gives_back_its_fade()
 	print("tower_bodies_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

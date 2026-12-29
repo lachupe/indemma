@@ -28,6 +28,7 @@ const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fad
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
+const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
 const CANOPY_CUTOUT: StringName = &"canopy_cutout"
 const BUSH_CARDS: StringName = &"bush_cards"
 const BUSH_CARDS_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_bush_cards.gdshader")
@@ -109,6 +110,7 @@ const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint
 	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic"]
 ## The see-through twins (faded()), by the source material's instance id and the opacity.
 const OVER_COPIES: StringName = &"over_copies"
+const OVER_SHADER: StringName = &"over_shader"
 
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
@@ -341,15 +343,15 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	return copy
 
-static func over_shader(shader: Shader) -> Shader:
-	if shader == RoomAttach.floor_over_shader() or shader == RoomAttach.floor_shader():
-		return RoomAttach.floor_over_shader()
-	if shader == RoomAttach.floor_shader(true) or shader == HouseScans.RELIEF_SHADER:
-		return shader
-	return null
+static func over_shader(material: ShaderMaterial) -> Shader:
+	if material.shader == RELIEF_SHADER:
+		return RELIEF_SHADER
+	if not material.has_meta(OVER_SHADER):
+		return null
+	return material.get_meta(OVER_SHADER) as Shader
 
 static func lies_over(material: ShaderMaterial) -> bool:
-	return fades(material) or (material != null and over_shader(material.shader) != null)
+	return fades(material) or (material != null and over_shader(material) != null)
 
 static func follow(material: ShaderMaterial) -> void:
 	for copy: ShaderMaterial in TypedRead.arr_of(material.get_meta(OVER_COPIES, [])):
@@ -363,7 +365,7 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	if _faded.has(key):
 		return _faded[key]
 	var copy: ShaderMaterial
-	var over: Shader = over_shader(material.shader)
+	var over: Shader = over_shader(material)
 	if over != null:
 		copy = material.duplicate() as ShaderMaterial
 		copy.shader = over
