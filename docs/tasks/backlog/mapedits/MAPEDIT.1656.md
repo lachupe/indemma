@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0e0c4229d7922e579fa03ab9f7627977"
 requested_at: "2026-12-29T15:39:27Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Filtering aliases and other rules finds words inside their commands and shows the matching line"}
+topic_plan: "self"
+fast_check: "client_settings_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1656 — would be great, if search searched over the alias text itself too. cast shield
