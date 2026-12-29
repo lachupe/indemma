@@ -10,6 +10,7 @@ request_id: "fc77e93520539fa9721252ff3a2e63bd"
 requested_at: "2026-12-29T15:44:25Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1659 — What is the wall of text down below for?

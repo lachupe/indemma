@@ -10,6 +10,7 @@ request_id: "1f08750661ea1bd52258484523ee3f8c"
 requested_at: "2026-12-29T15:35:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1652 — resizing transcript window alwazs resets it back to log view

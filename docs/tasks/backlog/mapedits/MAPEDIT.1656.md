@@ -10,6 +10,7 @@ request_id: "0e0c4229d7922e579fa03ab9f7627977"
 requested_at: "2026-12-29T15:39:27Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1656 — would be great, if search searched over the alias text itself too. cast shield

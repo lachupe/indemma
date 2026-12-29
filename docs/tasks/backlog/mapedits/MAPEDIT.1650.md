@@ -10,6 +10,7 @@ request_id: "7a9b07e5ccdc53f88dc1d32f53011496"
 requested_at: "2026-12-29T15:33:05Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1650 — the quick actions are not correct. In this place you first have to "leave"

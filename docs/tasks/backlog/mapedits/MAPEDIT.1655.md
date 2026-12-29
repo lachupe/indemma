@@ -10,6 +10,7 @@ request_id: "3fa39b40db5b5ecc638ebc475c5bfacc"
 requested_at: "2026-12-29T15:36:57Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1655 — search quick opens room reader??

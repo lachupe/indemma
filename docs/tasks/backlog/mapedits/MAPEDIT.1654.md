@@ -10,6 +10,7 @@ request_id: "e9c52f936609c8cbf867e2f6f5c1938f"
 requested_at: "2026-12-29T15:36:34Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1654 — Alt+1 opened room reader?

@@ -10,6 +10,7 @@ request_id: "9baaa21fa501346d8c4d7301411194fb"
 requested_at: "2026-12-29T15:34:15Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection

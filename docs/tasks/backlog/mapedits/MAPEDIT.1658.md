@@ -10,6 +10,7 @@ request_id: "47c495f2f69f92ca9435ffa77d994b17"
 requested_at: "2026-12-29T15:42:37Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1658 — Why cant I set the binding key here?
