@@ -11,12 +11,12 @@ topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "ceilings_smoke, ceiling_halls_smoke and post-bake hall and route views"
 landed: "4b01d1d581a6 2026-12-28"
-stage: "in-progress"
-branch: "feat/dwarf-overhaul-1229"
-worktree: "mume3d-dwarf-sites-1228"
-assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-overhaul-1229", "started": "2026-12-29T02:28:34Z"}
-implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 review: {"reviewer": "city_review_high", "model": "Codex", "day": "2026-12-29", "sha": "a759e3af39bc", "verdict": "land", "check": ["test_way_placement.py", "tower_passages_smoke", "way_mouth_smoke", "dwarven_hall_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Release bake, placed wall census, route and stair clearance and views including crown and column bearings", "source": "Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+stage: "handed-over"
+branch: "feat/dwarf-city-1229"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-city-1229", "started": "2026-12-29T09:56:53Z"}
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
