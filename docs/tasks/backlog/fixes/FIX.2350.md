@@ -44,3 +44,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec, pictures before and after FIX.2338 (storage/topics/bugfixing-1224b/2338-columns.png, 2338-lamps.png): the column of 105602 ended short of the ceiling and now reaches it; the lamp of 110037 hangs the same in both; the views of 109555 show no lamp and no change. 111213 was not pictured.
