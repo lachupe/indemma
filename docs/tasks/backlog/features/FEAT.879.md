@@ -85,3 +85,7 @@ User to Moria: Yes, keep the ramp with a proper landing. Let Claude fix the issu
 ## Western fork preview and integration follow-up
 
 Western fork preview feat/moria-fork-r5-1229 @ d1a9abf47a from 1f94ba656b. Claude retained ramp, level 4 m at +4.6 and hewn stone verified with kit owner. 102 smoke checks passed. High camera 34348/37873/34346/37399 PNGs /home/aza/mume/storage/rented/results/feat-moria-fork-r5-1229-1229-025318-2253355 compared with /home/aza/mume/storage/rented/results/feat-moria-fork-r5-1229-1229-021121-1626537. See ../storage/moria-fork-1228/r5/{cut,cuthigh,final}.md. HOLD landing. For integration refresh dependencies and solve cutaway in game (preview has its own capped walls and trial paired lights), distinguish down vs up sooner from west, check tread seams and lighting, test side lanes, live footing and 37399 return, topology and both directions. Two renderer errors after capture. Keep explicit hewn selections per kit.
+
+## Next preview, keep ramp and landing
+
+Keep the ramp and landing. But where is the monumental dwarven architecture? Let Claude work with dwarven kit on this. I want to clearly see which way goes up and which goes down from the west. Show me the same four views again. Where are the details? Defiled parts? ruined parts?
