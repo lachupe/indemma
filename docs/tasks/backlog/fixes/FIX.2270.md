@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; all 9 refreshed guide slides visually verified"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "landing gate with guide_smoke.gd"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "fix/guide-refresh-1229"
+worktree: "mume3d-guide-refresh"
+stage_note: "Fix all 10 guide discrepancies and refresh outdated slides from current captures"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-refresh", "branch": "fix/guide-refresh-1229", "started": "2026-12-29T08:58:01Z"}
 ---
 
 # FIX.2270 — Guide: refresh outdated slides, fix inverted click_on_anyone, F11/slots, fighting tooltip, and two_keyboards
