@@ -3,41 +3,145 @@
  "who": "FIX.2249, the user's rule on up and down rooms, 2026-12-29",
  "rooms": [
   {
+   "room": "map:4815",
+   "frame": "space:hidden-valley",
+   "at": [
+    241,
+    -57.75,
+    0
+   ],
+   "size": [
+    1,
+    1.5
+   ],
+   "evidence": "FIX.2249: the dome is \"almost thirty yards long and twenty yards wide\", so long from its south door to its north end. Undo: drop this line"
+  },
+  {
+   "room": "map:4816",
+   "frame": "space:hidden-valley",
+   "at": [
+    241,
+    -56.75,
+    0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "FIX.2249: the stone platform \"near the northern end\" of the dome, \"about five yards wide\"; it stood east of the dome. Undo: drop this line"
+  },
+  {
    "room": "map:4819",
    "frame": "space:hidden-valley",
-   "at": [241, -60, 1],
-   "evidence": "FIX.2249: the upper hall stands over 4811, whose words say \"a large stairway leads up to the second floor\"; its own words say \"Above the stairs leading down south\". Undo: drop this line"
+   "at": [
+    241,
+    -59,
+    1
+   ],
+   "evidence": "FIX.2249: the upper hall one storey up from 4811, whose words say \"a large stairway leads up to the second floor\", beside it to the north; its own words say \"Above the stairs leading down south\". Undo: drop this line"
   },
   {
    "room": "map:4820",
    "frame": "space:hidden-valley",
-   "at": [241, -59, 1],
-   "evidence": "FIX.2249: the balcony is on the dome's south side, one storey up; its words: \"A large wooden dome lies northwards and beneath you\", and 4815's: \"A small balcony hangs out from the southern wall about ten yards up\". Undo: drop this line"
+   "at": [
+    241,
+    -58,
+    1
+   ],
+   "evidence": "FIX.2249: the balcony hangs over the south of the dome; its words: \"A large wooden dome lies northwards and beneath you\", and 4815's: \"A small balcony hangs out from the southern wall about ten yards up\". Undo: drop this line"
   },
   {
    "room": "map:4818",
    "frame": "space:hidden-valley",
-   "at": [241, -58, 1],
-   "evidence": "FIX.2249: the basket hangs over the dome from the balcony's rope; 4815's words: \"a basket of sorts hangs down from the rope above the platform\". Undo: drop this line"
+   "at": [
+    241,
+    -57,
+    1
+   ],
+   "evidence": "FIX.2249: the basket hangs over the platform, north of the balcony; 4815's words: \"a basket of sorts hangs down from the rope above the platform\". Undo: drop this line"
   },
   {
    "room": "map:113304",
    "frame": "space:antti-s-summer-cottage-near-warrens",
-   "at": [-10, -111, -1],
+   "at": [
+    -10,
+    -111,
+    -1
+   ],
    "evidence": "FIX.2249: the chamber stands under 113305; its words: \"the stairs disappear beyond sight above\" and \"this chamber is only a small space within the Halls of Doom\". Undo: drop this line"
   },
   {
    "room": "map:98606",
    "frame": "space:steep-gravel-passageway",
-   "at": [466, -175, -1],
-   "evidence": "FIX.2249: the flooded chamber stands under the round hall its stair climbs to (101339), not two cells north of it. Undo: drop this line"
+   "at": [
+    466,
+    -174,
+    -1
+   ],
+   "evidence": "FIX.2249: the flooded chamber stands under the passage, one cell north of the round hall its stair climbs to (101339), so that 98607 keeps its own climb beside it. Undo: drop this line"
   },
   {
    "room": "map:98607",
    "frame": "space:steep-gravel-passageway",
-   "at": [465, -175, -1],
-   "evidence": "FIX.2249: keeps its place west of 98606, whose water it drains into; its words: \"flows down towards the eastern end of the corridor\". Undo: drop this line"
+   "at": [
+    465,
+    -174,
+    -1
+   ],
+   "evidence": "FIX.2249: stays west of 98606, whose water it drains into (\"flows down towards the eastern end of the corridor\"), and beside and under 119770, its way up; its words: \"Far above on the western wall, the entrance to a dark tunnel\". Undo: drop this line"
+  },
+  {
+   "room": "map:80015",
+   "frame": "space:weathertop",
+   "at": [
+    267,
+    -62.75,
+    0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "FIX.2249: \"This hall connects the shadowy dome to the north to a large hall that runs east-west\": it stands between 80012 and 95812, not three cells west. Undo: drop this line"
+  },
+  {
+   "room": "map:95812",
+   "frame": "space:weathertop",
+   "at": [
+    267,
+    -63.25,
+    0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "FIX.2249: the Long Hallway runs east-west south of 80015 and gives it half its cell; its side halls still meet it. Undo: drop this line"
+  },
+  {
+   "room": "map:119962",
+   "frame": "space:entranceway-home",
+   "at": [
+    114,
+    -98.5,
+    0
+   ],
+   "size": [
+    3,
+    2
+   ],
+   "evidence": "FIX.2249: \"This room is easily double the size of all the other rooms combined\": three rooms of one cell, so six cells. Undo: drop this line"
   }
  ],
- "watch": [4811, 4815, 4816, 101339, 119770, 113305]
+ "watch": [
+  4811,
+  4814,
+  101339,
+  119770,
+  113305,
+  80012,
+  80006,
+  80013,
+  119960
+ ]
 }

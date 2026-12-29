@@ -7,8 +7,8 @@
 		"small": "small|tiny|little|cramped|narrow"
 	},
 	"nouns": {
-		"room": "hall|room|chamber|foyer|kitchen|library|armoury|armory|lounge|parlour|parlor|dormitory|barracks|study|shop|cellar|vault|tavern|office|bedroom|bedchamber|hallway|hallroom|barn|tent|hut|cabin|shed|stable|smokehouse|store|storeroom",
-		"way": "hall|corridor|hallway|passage|passageway|gallery|room|chamber|tent"
+		"room": "hall|room|chamber|foyer|kitchen|library|armoury|armory|lounge|parlour|parlor|dormitory|barracks|study|shop|cellar|vault|tavern|office|bedroom|bedchamber|hallway|hallroom|barn|tent|hut|cabin|shed|stable|smokehouse|store|storeroom|stables",
+		"way": "hall|corridor|hallway|passage|passageway|gallery|room|chamber|tent|stables"
 	},
 	"modifier": "(?:(?!(?:of|to|with|and a|a|an|the)\\b)[a-z'-]+,? (?:and |but |yet )?)",
 	"own": [
@@ -37,7 +37,13 @@
 		"^once a {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b, this place\\b",
 		"\\bwhat is now a {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
 		"\\b[a-z]+ by [a-z]+ (?:yards|feet|paces) (?:{size}) (?:{noun})\\b",
-		"\\b(?:{size}) rooms, with this one being the largest\\b"
+		"\\b(?:{size}) rooms, with this one being the largest\\b",
+		"\\b(?:inside|permeates) these {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"\\bwalls of this {size},? {mod}{0,2}building are divided\\b",
+		"\\b(?:are contained in|the result is) (?:a|an) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"\\bfurther into the {size},? {mod}{0,2}(?:{noun}), you\\b",
+		"\\bdoors line (?:a|an) {size},? {mod}{0,2}(?:{noun})\\b",
+		"\\binside of the farmhouse is {size}\\b"
 	],
 	"name": "^(?:(?:a|an|the) )?(?:[a-z'-]+,? ){0,2}{size},? (?:[a-z'-]+ )?(?:{noun})$",
 	"elsewhere": "\\b(?:part|end|corner|section|half|side|portion) of (?:a|an|the|this) (?:[a-z'-]+,? ){0,2}(?:{size}),? (?:[a-z'-]+,? ){0,2}(?:{noun})\\b|\\bonly perceive a small part\\b|\\b(?:not|hardly|no) (?:a )?(?:very |particularly |especially )?(?:{size})\\b",

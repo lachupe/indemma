@@ -21708,7 +21708,7 @@
    "guards": [
     "tests/test_room_words_size.py"
    ],
-   "drawn_check": "tests/test_room_words_size.py (rectangles of made-up maps)",
+   "drawn_check": "tests/test_room_words_size.py (no check reads a drawn room: only the rectangles of made-up maps)",
    "ticket": "FIX.2249",
    "state": "settled"
   }

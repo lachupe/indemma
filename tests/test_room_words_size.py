@@ -3,8 +3,8 @@ import sys
 import unittest
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 from bake import bake_inputs
 from bake.layout_py import godot_math as gm
@@ -42,7 +42,10 @@ class Words(unittest.TestCase):
         self.assertEqual(self.claim("This room is very small."), "small")
         self.assertEqual(self.claim("", "The Great Hall"), "huge")
         for words in ("It is fairly large, with a hearth.", "This house is just one large square room.",
-                      "You see a large room, with an ancient table.", "This place is spacious."):
+                      "You see a large room, with an ancient table.", "This place is spacious.",
+                      "Inside these large stables there are many stalls.", "These works are contained in a spacious room.",
+                      "Moving further into the spacious meeting hall, you pause.", "The inside of the farmhouse is spacious.",
+                      "The walls of this large but low-roofed building are divided into pens."):
             self.assertEqual(self.claim(words), "large", words)
 
     def test_words_about_something_else_do_not_count(self):
