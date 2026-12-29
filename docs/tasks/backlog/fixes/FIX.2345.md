@@ -6,10 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
 implementers: ["hardening-send"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f6b1fe156ebd", "verdict": "land", "check": ["finds_share_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-2345.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+verification: {"test": "with learned finds waiting, a new report is in the first batch sent"}
+topic_plan: "self"
+fast_check: "finds_share_smoke"
+deep_check: "none"
 ---
 
 # FIX.2345 — A player's own reports wait behind the game's learned notes and hit their hourly limit; the message calls the server busy
