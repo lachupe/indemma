@@ -4,13 +4,6 @@ extends RefCounted
 ## (The plinth a built room stood on over the land below it went with the second solver, height-field step 2b: the world's
 ## ground is the grid's band or cliff, GroundHeight.) Each function takes the room it builds in as `view`.
 
-## The slab under an open room that stands on a building (the user, 2026-10-04, the Post Office in Forlond: "Roof slab
-## under open rooms"). A room under a room is covered by it, so the building below gets no lid (MapBuildings.describe(),
-## `capped`), and where the room over it is open -- a platform on the city wall, battlements, a patio, a look-out -- its
-## floor floated a storey up over the building's walls with the gap between them open: the building read roofless. The
-## open room now stands on a slab of the building's stone from the top of the walls below up to under its floor, so the
-## building is closed and the open room is its flat roof. Built with the open room, whichever storey the window or the
-## miniature draws.
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const TERRACE_TOP: float = -0.02
 
@@ -26,6 +19,13 @@ static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String
 	var height: float = cell.z * Grid.LEVEL_HEIGHT + layout.ground.room_floor(id)
 	var candidates: Array[String] = layout.taken_by(rect, frame, cell.z - 1)
 	candidates.append_array(layout.taken_by(rect, frame, cell.z, [id]))
+	if candidates.is_empty() and BakedRooms.flag(catalogue, id, "wall_top"):
+		var lower := TypedRead.text(WayRecords.of(catalogue).anchor_of(id, "down"), "column")
+		if not lower.is_empty() and layout.frame_of(lower) == frame and layout.storey_of(lower) == cell.z - 2 and BakedRooms.flag(catalogue, lower, "encloses"):
+			var depth := height - SpaceRead.floor_in_frame(layout, lower, frame) - storey_walls(catalogue, lower)
+			if depth + TERRACE_TOP > 0.01:
+				under.append(lower)
+				return depth
 	var earth: bool = BakedRooms.flag(catalogue, id, "earth_wall_top")
 	if earth:
 		candidates = candidates.filter(func(other: String) -> bool: return not reaches_over(layout, id, other, frame))

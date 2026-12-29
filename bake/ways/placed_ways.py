@@ -203,9 +203,10 @@ class Ways:
         hand = (w.resolve(rid).get("place") or {}) if rid in self.rooms() else {}
         handed, modelled = "exit:" + direction in hand, self.modelled(rid, direction)
         deck = deck_ends.deck_of(w, laid, rid, far, direction)
+        way = self.aloft_climb(rid, direction, far, self.way_of(rid, direction))
         return SimpleNamespace(far=far, hand=hand, handed=handed, modelled=modelled, deck=deck,
-                               way=self.aloft_climb(rid, direction, far, self.way_of(rid, direction)),
-                               over=not deck and columns.stacked(laid, rid, far, direction),
+                               way=way,
+                               over=not deck and columns.stacked(laid, rid, far, direction, way["kind"]),
                                death_open=self.open_deathtrap(rid, far) and not handed and not modelled)
 
     def ground_plan(self, rid, direction):
@@ -229,7 +230,7 @@ class Ways:
 
     def in_passage(self, rid, direction, anchor):
         far, crossing = self.far(rid, direction), [(rid, opposite(direction))]
-        if direction == "up" and (columns.stacked(self.laid, rid, far, direction) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
+        if direction == "up" and (columns.stacked(self.laid, rid, far, direction, anchor.get("way")) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
             crossing.append((far, direction))
         for room, onward in crossing:
             way = self.passage(room, onward)
@@ -241,7 +242,7 @@ class Ways:
 
     def on_doorway(self, rid, direction, anchor):
         far, stands = self.far(rid, direction), [(rid, anchor)]
-        if far in self.laid.rooms and (columns.stacked(self.laid, rid, far, direction) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
+        if far in self.laid.rooms and (columns.stacked(self.laid, rid, far, direction, anchor.get("way")) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
             stands.append((far, columns.column_under(self.laid, far, rid, dict(anchor))))
         for room, stood in stands:
             doorways, frame = shell_ways.doorways_of(self.w, room), self.frame(room)
