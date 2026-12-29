@@ -145,6 +145,14 @@ static func walks(tree: SceneTree, explorer: Node3D, mode: String, limit: float 
 		rows.append(worst[id])
 	return rows
 
+static func lay_anew(occupants: RoomOccupants) -> void:
+	var before: Dictionary = {}
+	for id: int in occupants.views:
+		before[id] = occupants.stand_point(id, occupants.mob_of(id))
+	occupants.forget_places()
+	occupants.relayout(false)
+	occupants.walk_changed(occupants.views.keys(), before)
+
 static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String], count: int) -> Array[Dictionary]:
 	var all: Array[Dictionary] = []
 	for id: String in rooms:
@@ -163,6 +171,7 @@ static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String], coun
 		all.append_array(await walks(tree, explorer, "walk-in"))
 		all.append_array(measure(explorer, "behind"))
 		explorer.camera_controller.set_first_person(true)
+		lay_anew(explorer.occupants)
 		all.append_array(await walks(tree, explorer, "walk-eyes"))
 		all.append_array(measure(explorer, "eyes"))
 		explorer.camera_controller.set_first_person(false)

@@ -1455,11 +1455,8 @@ func place_remote_position() -> bool:
 	ports.body_view.place_synced(how)
 	update_body_look()
 	var stood: bool = id == ports.body_view.body_room
-	if navigator.confirm_room(id) and was != how:
-		if how == MapMatch.GUESS:
-			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		else:
-			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
+	if navigator.confirm_room(id) and was != how and how == MapMatch.GUESS:
+		ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
 	if readers != null and readers.track != null:
 		readers.track.note_room(id)
 	if stood and how == MapMatch.CONFIRMED:
