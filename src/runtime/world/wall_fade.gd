@@ -142,9 +142,13 @@ func props_replaced(view: MapRoomView) -> void:
 	if window.views.get(view.id) != view:
 		return
 	_roofs_for = []
-	_cut_views.erase(view.get_instance_id())
-	_cuts_for = []
-	look_again(view.id)
+	_fade_fresh.append(view.id)
+	var vid: int = view.get_instance_id()
+	if _faded_decks.has(vid):
+		fade_all(view, true)
+	if _cut_views.has(vid):
+		_cut_views[vid] = Vector2(STOREY_UNCUT, -1.0)
+		_cuts_for = []
 
 ## How far from a room's middle anything of it can reach: its corners and its tallest walls, for
 ## telling whether it is on screen; and its walls' measuring points, for how near it is.
