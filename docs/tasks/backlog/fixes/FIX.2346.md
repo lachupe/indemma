@@ -7,22 +7,20 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2346 — Two open ways into the rock under bridges are flat black (11595 north, 1384 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by Bugfixing on pictures (round three of FIX.2312, pictures f and g); not reported by a player.
+Outcome: an open way there shows a short passage that fades into shadow, as 7349 south does since FIX.2312 (OpeningDark.passage).
+Depends on: none
+Constraints: client only; the user's ruling in FIX.1985: a short passage that fades into shadow
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 11595 north and 1384 north, open, at eye height: a lit passage edge fading into shadow, no pure black shape.
 
 ## Validation
 
