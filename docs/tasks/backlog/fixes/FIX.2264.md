@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Follow Craftsmen\u2019s Alley past the tailor to Jester\u2019s Corner"}
+topic_plan: "self"
+fast_check: "test_open_air.py"
+deep_check: "test_street_fronts.py and measure actual lane join and tailor clearance"
 ---
 
 # FIX.2264 — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop
