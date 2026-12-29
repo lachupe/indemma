@@ -1,22 +1,20 @@
 ---
 id: "FIX.2272"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The acceptance bullets hold in the named test and count"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "f09743ed16e4", "verdict": "land", "check": ["house_parts_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229m@5aad5e52691047bf783fec95475e384e4fa1f458"
-worktree: "mume3d-bf-2272"
-stage_note: "no bake, reviewed LAND, gate PASSED 17/17 + 12 Python"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2272", "branch": "fix/bugfixing-nobake-1229m@5aad5e52691047bf783fec95475e384e4fa1f458", "started": "2026-12-29T11:48:20Z"}
+landed: "445ae2291f2e 2026-12-29"
+landed_work: "5aad5e526910"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "f09743ed16e4", "verdict": "land", "check": ["house_parts_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "445ae2291f2e 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2272 — House parts' cached shapes are changed on the main thread while workers copy them

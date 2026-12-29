@@ -1,12 +1,15 @@
 ---
 id: "FIX.2267"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "c9f41e44148b 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2267 --session=ID"
 ---
 
 # FIX.2267 — A black panel stands in front of a house whose wall is see-through

@@ -1,23 +1,21 @@
 ---
 id: "FIX.2310"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "The acceptance bullets hold in the named test"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "fe2ca71167f2", "verdict": "land", "check": ["portal_icons_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-156.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229n@8fe7d3c70a8c68312321bddacc850630e5916804"
-worktree: "mume3d-bf-2273"
-stage_note: "No bake. Gate --landing passed 19 of 19 and 12 Python on this SHA. Review 156 LAND. Pictures of Dwaling (17242) are still to come."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2273", "branch": "fix/bugfixing-nobake-1229n@8fe7d3c70a8c68312321bddacc850630e5916804", "started": "2026-12-29T12:56:10Z"}
+landed: "bfe673e6a913 2026-12-29"
+landed_work: "8fe7d3c70a8c"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "fe2ca71167f2", "verdict": "land", "check": ["portal_icons_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-156.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "bfe673e6a913 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2310 — Hobbit holes of a Shire village seen from outside turn their backs to the green: the round doors face the hedge

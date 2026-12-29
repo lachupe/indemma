@@ -1,22 +1,20 @@
 ---
 id: "FEAT.882"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
+owner: "unassigned"
 verification: {"test": "chimney_smoke_smoke: pending"}
 topic_plan: "self"
 fast_check: "chimney_smoke_smoke"
 deep_check: "warm_kinds_smoke, plain_roof_smoke and pictures by day and night"
-stage: "baking"
-branch: "feat/chimney-smoke-1228"
-worktree: "mume3d-chimney-smoke"
-stage_note: "package nb15"
-assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-chimney-smoke", "branch": "feat/chimney-smoke-1228", "started": "2026-12-28T20:47:17Z"}
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-29", "sha": "c7443300c8b9", "verdict": "land", "check": ["chimney_smoke_smoke"], "source": "review agent, delta after the merge, 2026-12-29", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
+landed: "c7443300c8b9 2026-12-29"
+landed_work: "c7443300c8b9"
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-29", "sha": "c7443300c8b9", "verdict": "land", "check": ["chimney_smoke_smoke"], "source": "review agent, delta after the merge, 2026-12-29", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "c7443300c8b9 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FEAT.882 — Smoke from the chimneys of houses, and over the weaponsmiths' and armourers' workshops

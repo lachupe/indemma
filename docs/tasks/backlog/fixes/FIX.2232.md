@@ -1,22 +1,21 @@
 ---
 id: "FIX.2232"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "01a2c100-e535-7072-8621-61f15c1e2549"
+owner: "unassigned"
 verification: {"test": "props_smoke checks 118890 chains and 784 lamp within existing shell wall clearances"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "hung_rock_smoke and hung_ways_smoke check drawn rock and way clearance"
-review: {"reviewer": "rock_high", "model": "Codex", "day": "2026-12-29", "sha": "01eca710ecfd", "verdict": "land", "check": ["props_smoke", "hung_rock_smoke", "hung_ways_smoke"], "remaining": "Visual check after package", "source": "Independent reviews storage/ered1228/shackle-first.md and shackle-second.md", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2c100-e535-7072-8621-61f15c1e2549"]
-stage: "baking"
-branch: "fix/shackles-2232"
-worktree: "mume3d-shackles-2232"
-stage_note: "package nb15"
-assignment: {"session": "01a2c100-e535-7072-8621-61f15c1e2549", "name": "01a2c100-e535-7072-8621-61f15c1e2549", "machine": "archalpha", "worktree": "mume3d-shackles-2232", "branch": "fix/shackles-2232", "started": "2026-12-29T08:54:58Z"}
+landed: "d112c8969164 2026-12-29"
+landed_work: "01eca710ecfd"
+review: {"reviewer": "rock_high", "model": "Codex", "day": "2026-12-29", "sha": "01eca710ecfd", "verdict": "land", "check": ["props_smoke", "hung_rock_smoke", "hung_ways_smoke"], "remaining": "Visual check after package", "source": "Independent reviews storage/ered1228/shackle-first.md and shackle-second.md", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "d112c8969164 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Visual check after package"
 ---
 
 # FIX.2232 — The chains in the troll cave 118890 hang half a metre inside the rock

@@ -1,22 +1,21 @@
 ---
 id: "FIX.2224"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
+owner: "unassigned"
 verification: {"test": "collector_smoke: pending"}
 topic_plan: "self"
 fast_check: "collector_smoke"
 deep_check: "tests/test_finds_updates.py on the shipped items"
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["test_finds_updates.py"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
-branch: "feat/share-choices-1228"
-worktree: "mume3d-share-choices"
-stage_note: "At 1a1405338f: gate 15 of 16; the one red, window_place_popup_smoke, is main's own (FIX.2253). Coordinator decides."
-assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:24Z"}
+landed: "1a1405338f97 2026-12-29"
+landed_work: "960f40e5c463"
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["test_finds_updates.py"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "1a1405338f97 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 6dfe65a23457)"
 ---
 
 # FIX.2224 — Examined bulletin boards are kept and sent as items, with the names and headings players wrote

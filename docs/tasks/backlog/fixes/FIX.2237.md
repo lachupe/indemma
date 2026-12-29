@@ -1,22 +1,20 @@
 ---
 id: "FIX.2237"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "UX & UI"
+owner: "unassigned"
 verification: {"scenario": "A question never goes out while another reply is due, and no window says it asks when nothing is asked"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer agent (fresh context, read-only)", "model": "inherit", "day": "2026-12-29", "sha": "228bb1d7da", "verdict": "land", "check": ["wave4_dialogs_smoke", "info_window_smoke"], "source": "storage/topics/ux-ui/review-open-tickets-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148"}
 implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
-stage: "baking"
-branch: "fix/ux-open-tickets-1229@228bb1d7da0646f69b8e4ca83ab9daf60e808e24"
-worktree: "mume3d-ux-fixes"
-stage_note: "package nb15"
-assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-ux-fixes", "branch": "fix/ux-open-tickets-1229@228bb1d7da0646f69b8e4ca83ab9daf60e808e24", "started": "2026-12-29T09:27:04Z"}
+landed: "70b0845efe6f 2026-12-29"
+landed_work: "228bb1d7da06"
+review: {"reviewer": "indemma-reviewer agent (fresh context, read-only)", "model": "inherit", "day": "2026-12-29", "sha": "228bb1d7da", "verdict": "land", "check": ["wave4_dialogs_smoke", "info_window_smoke"], "source": "storage/topics/ux-ui/review-open-tickets-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148", "landed": "70b0845efe6f 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2237 — Lookup windows: three rare ways a question or its Asking line goes wrong
