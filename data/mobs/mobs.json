@@ -22564,9 +22564,8 @@
   "innkeeper": {
    "do_not_anger": true,
    "names": [],
-   "race": "dwarf",
+   "race": "man",
    "room": [],
-   "side": "free",
    "sources": {
     "examined": [
      {
@@ -22608,8 +22607,7 @@
     ],
     "sides": {
      "do_not_anger": "name",
-     "race": "name",
-     "side": "name"
+     "race": "name"
     }
    }
   },
