@@ -12,17 +12,17 @@ verification: {}
 # FIX.2311 — A model that cannot be read leaves whoever waits for it waiting for good
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P3F-2 to P3F-5, storage/topics/house-kit-proofread-1229/findings.md); by reading, mostly not reachable in play today.
+Outcome: KitLoad tells every waiting caller when a model is refused, and counts nothing as pending afterwards.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- late() and when_in() on a refused path call back with nothing, pending() is 0 (red before).
+- P3F-3, P3F-4 and P3F-5 are checked and cured or answered in the ticket.
 
 ## Validation
 
