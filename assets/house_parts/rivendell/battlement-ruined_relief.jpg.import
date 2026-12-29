@@ -3,28 +3,26 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhafgitb1ffs4"
-path="res://.godot/imported/battlement-ruined_relief.jpg-83d78a0d32ef007e011d2b43fe78f8cb.ctex"
+path.s3tc="res://.godot/imported/battlement-ruined_relief.jpg-83d78a0d32ef007e011d2b43fe78f8cb.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "207ec2a3a7a68b0997d9299ba05e6c6f"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell/battlement-ruined_relief.jpg"
-dest_files=["res://.godot/imported/battlement-ruined_relief.jpg-83d78a0d32ef007e011d2b43fe78f8cb.ctex"]
+dest_files=["res://.godot/imported/battlement-ruined_relief.jpg-83d78a0d32ef007e011d2b43fe78f8cb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

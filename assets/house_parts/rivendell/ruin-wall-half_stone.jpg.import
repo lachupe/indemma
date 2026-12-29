@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhwwaepdiy4xy"
-path="res://.godot/imported/ruin-wall-half_stone.jpg-9220726ee3d110109ab26d1f1492bc93.ctex"
+path.s3tc="res://.godot/imported/ruin-wall-half_stone.jpg-9220726ee3d110109ab26d1f1492bc93.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "2599b21d313750248e9927ab464d71e3"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell/ruin-wall-half_stone.jpg"
-dest_files=["res://.godot/imported/ruin-wall-half_stone.jpg-9220726ee3d110109ab26d1f1492bc93.ctex"]
+dest_files=["res://.godot/imported/ruin-wall-half_stone.jpg-9220726ee3d110109ab26d1f1492bc93.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

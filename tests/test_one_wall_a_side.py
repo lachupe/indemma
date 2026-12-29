@@ -76,6 +76,10 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
             expected = "" if any(family in one_wall.families()[line] for line in held) else one_wall.OTHER_PACK
             self.assertEqual(one_wall.mixed([kit_piece(kit), mesh(file)]), expected, (kit, file))
 
+    def test_the_rock_spur_of_a_look_wall_is_no_second_kit(self):
+        for file in wall_kits.stand_in_walls():
+            self.assertEqual(one_wall.mixed([mesh("look/earth/wall"), mesh(file)]), "", file)
+
     def test_two_looks_are_two_walls(self):
         self.assertEqual(one_wall.mixed([mesh("look/timber/wall"), mesh("look/earth/wall")]), one_wall.TWO_LOOKS)
 

@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bh743g4umxb7"
-path="res://.godot/imported/ruin-gate_stone.jpg-7272ee920ac2463edc3d6ce24fe67c02.ctex"
+path.s3tc="res://.godot/imported/ruin-gate_stone.jpg-7272ee920ac2463edc3d6ce24fe67c02.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "2599b21d313750248e9927ab464d71e3"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell/ruin-gate_stone.jpg"
-dest_files=["res://.godot/imported/ruin-gate_stone.jpg-7272ee920ac2463edc3d6ce24fe67c02.ctex"]
+dest_files=["res://.godot/imported/ruin-gate_stone.jpg-7272ee920ac2463edc3d6ce24fe67c02.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

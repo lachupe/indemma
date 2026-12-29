@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bglad4rkieh6y"
-path="res://.godot/imported/battlement-ruined_stone.jpg-853fa2af7fa7875e7bc7b4a405b5c944.ctex"
+path.s3tc="res://.godot/imported/battlement-ruined_stone.jpg-853fa2af7fa7875e7bc7b4a405b5c944.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "2599b21d313750248e9927ab464d71e3"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell/battlement-ruined_stone.jpg"
-dest_files=["res://.godot/imported/battlement-ruined_stone.jpg-853fa2af7fa7875e7bc7b4a405b5c944.ctex"]
+dest_files=["res://.godot/imported/battlement-ruined_stone.jpg-853fa2af7fa7875e7bc7b4a405b5c944.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
