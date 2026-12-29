@@ -6,30 +6,33 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "indemma-reviewer a0cd3d0ace7452482", "model": "opus", "day": "2026-12-29", "sha": "6d5cfbd46989", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "the user confirms that Shift and W walk on their own machine: the cause is likely, not proven", "source": "<storage>/topics/chasm-light/keys-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
+verification: {"scenario": "room_steps_smoke: Shift with W A S D walks about though Shift+W is bound to a game command; a refused walk names its reason", "live": "the user holds Shift and W in the Observatory in Rivendell and walks about"}
+topic_plan: "self"
+fast_check: "room_steps_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2241 — Shift stepping gives way to a player's own Shift+letter binding and refuses without a word
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-28, in 0.5.1: "I enabled it, but it still does not work"; "I am in a room with only exit D, shift + W doesnt move me"; "Observatory in rivendell"; "But the whole idea was to walk freely, around the room, as in normal fps game or so".
+Outcome: with the developer switch on, Shift with W A S D always walks about in the room; a refused walk says why. The switch stays off by default.
+Depends on: FEAT.846
+Constraints: nothing leaves the room while Shift is held.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; `src/runtime/app/room_steps.gd:walk_on` decides which key walks.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Shift with W A S D walks about though the player bound Shift+W to a game command.
+- A walk that cannot start names its reason on the screen.
+- The user walks about in the Observatory in Rivendell with Shift and W.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `room_steps_smoke`: `whatever_the_letters_are_bound_to`, `a_refusal_says_why`.
+- Live: the user, in the first build that holds the fix. The cause on their machine is likely, not proven.
 
 ## Decisions and evidence
 
