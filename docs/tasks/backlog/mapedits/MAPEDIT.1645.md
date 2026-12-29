@@ -10,6 +10,7 @@ request_id: "f6edaf2d7b49caf0b8d9fbb4aeffc1a7"
 requested_at: "2026-12-29T14:52:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1645 — news reading results show up in the log

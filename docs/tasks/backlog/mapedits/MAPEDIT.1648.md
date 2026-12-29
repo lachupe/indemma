@@ -10,6 +10,7 @@ request_id: "3e1d117014c95355924f1b80cba96dcc"
 requested_at: "2026-12-29T15:29:38Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1648 — the wimpy line on the HP bar is not very visible. I also do not like the colour that much.

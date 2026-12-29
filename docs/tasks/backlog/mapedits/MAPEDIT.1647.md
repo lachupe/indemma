@@ -10,6 +10,7 @@ request_id: "b00df5ac08151e33d5fea3815f6e236c"
 requested_at: "2026-12-29T15:27:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1647 — age may get an uplift, take help files, race and show which AGE the char is in and how far in it. In

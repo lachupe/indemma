@@ -10,6 +10,7 @@ request_id: "07b6ba744e22653d2816bd1a2a3ed2ba"
 requested_at: "2026-12-29T14:51:41Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1644 — examine and read show nothing of the sign. Could be some sort of tooltip at least
