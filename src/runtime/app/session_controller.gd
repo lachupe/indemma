@@ -236,7 +236,9 @@ func setup_link() -> void:
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
 		readers.skill_intel.listen(ports.session.link_now())
-		important_log.held_for_info = readers.skill_intel.holds
+		important_log.held_for_info = func(entry: Dictionary) -> bool:
+			return (readers.skill_intel != null and readers.skill_intel.holds(entry)) \
+				or (readers.text_reader != null and readers.text_reader.holds(entry))
 		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
 			commands.note_people(list.names()))
 	if readers.track != null:
@@ -429,11 +431,29 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on_position(on_remote_position)
 	PackageRouter.of(ports.session.link_now()).on_terminal(func(text: String, source: String, go_ahead: bool) -> void:
 		FrameBudget.begin(&"session.terminal")
-		console.write(text, go_ahead)
+		var readable: String = AnsiText.folded(text)
+		var hiding: bool = source in ["mud", "simulated-output"] and readers != null \
+			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
+				or (readers.text_reader != null and readers.text_reader.hides_transcript()))
+		if hiding:
+			if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(text)):
+				var cut: int = text.rfind("\n")
+				if cut >= 0:
+					var body_part: String = text.substr(0, cut + 1)
+					var prompt_part: String = text.substr(cut + 1)
+					if not body_part.is_empty():
+						console.write(body_part, false, AutoCommands.TAG)
+					if not prompt_part.is_empty():
+						console.write(prompt_part, true, "mud")
+				else:
+					console.write(text, true, "mud")
+			else:
+				console.write(text, go_ahead, AutoCommands.TAG)
+		else:
+			console.write(text, go_ahead)
 		if source in ["mmapper", "simulated-output"]:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
-		var readable: String = AnsiText.folded(text)
 		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
@@ -1159,10 +1179,11 @@ func install_sink() -> void:
 		func(text: String) -> void: model.line_sent(text),
 		func(text: String) -> void: walking.move_sent(text),
 		func(text: String) -> void:
+			var from_dialog: bool = sink.sending_dialog()
 			if readers != null and readers.text_reader != null:
-				readers.text_reader.note_command(text)
+				readers.text_reader.note_command(text, from_dialog)
 			if readers != null and readers.skill_intel != null:
-				readers.skill_intel.note_command(text),
+				readers.skill_intel.note_command(text, from_dialog),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
 			note_tell_sent(text),

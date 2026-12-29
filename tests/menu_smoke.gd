@@ -165,16 +165,9 @@ static var player_tree: PackedStringArray = [
 	"HUD › Room board & reader",
 	"HUD › Communications",
 	"HUD › Who, where, track & scout",
-	"HUD › Toolbox › Who",
-	"HUD › Toolbox › Where",
-	"HUD › Toolbox › Quests",
-	"HUD › Toolbox › Achievements",
-	"HUD › Toolbox › Track",
-	"HUD › Toolbox › Whois…",
-	"HUD › Toolbox › Locate",
-	"HUD › Toolbox › Scout",
-	"HUD › Toolbox › Maps",
-	"HUD › Toolbox › Weather",
+	"HUD › Toolbox › People",
+	"HUD › Toolbox › Journal",
+	"HUD › Toolbox › Field",
 	"HUD › Toolbox › Group",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
@@ -726,18 +719,21 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
 		"Skills and spells has its system button")
 	hud.system.refresh()
+	var side_count: int = 0
 	for group: Array in SideColumn.GROUPS:
 		for pair: Array in group:
+			side_count += 1
 			var tool: Button = hud.toolbox.button_of(pair[1])
 			check(registry.find(pair[1]) != null and tool != null and tool.icon != null and tool.tooltip_text.begins_with(str(pair[0])),
 				"Toolbox %s has its menu entry, icon and name even when disabled" % pair[0])
+	check(side_count == 6, "SideColumn shows 6 window-level buttons: %d" % side_count)
 	var group_opener: Button = hud.toolbox.button_of(&"toolbox.group")
 	check(group_opener != null, "Group has its button in the column of tools")
 	if group_opener != null:
 		var comms: Button = hud.toolbox.button_of(&"game.comms")
 		check(group_opener.get_parent() == comms.get_parent() and group_opener.get_index() == comms.get_index() + 1
 			and hud.group.find_children("*", "Button", false, false).is_empty(),
-			"with the people, right after Comms, and no button by the player's cards")
+			"right after Comms, and no button by the player's cards")
 		var group_open: bool = hud.menu.windows.is_open("group")
 		group_opener.pressed.emit()
 		check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
