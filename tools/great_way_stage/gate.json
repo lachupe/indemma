@@ -30,6 +30,7 @@
   "throat": {"x":-16.0,"width":6.0,"high":5.0,"long":8.0},
   "ribs": {"along":[-24.0,-8.0,8.0,24.0,48.0,60.0],"spring":24.0,"crown":44.0,"wide":2.2,"deep":1.8,
     "pier": {"grow":1.9,"shaft":0.72,"foot":1.0,"head":1.35,"foot_high":1.5,"head_high":2.1}},
+  "colonnade": {"along":[-24.0,-8.0],"off":10.0},
   "statues": {
     "model": "res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb",
     "high": 8.6,
@@ -51,6 +52,9 @@
   "pictures": [
     {"name":"hall-east","from":34357,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
     {"name":"hall-east-slabs","from":34357,"slabs":true,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
+    {"name":"hall-east-piers","from":34357,"colonnade":true,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
+    {"name":"hall-piers-low","from":34357,"colonnade":true,"kind":"eye","stand":[-16,0,0],"eye":[-27,-3,1.7],"look":[0,2,6.0]},
+    {"name":"hall-low","from":34357,"kind":"eye","stand":[-16,0,0],"eye":[-27,-3,1.7],"look":[0,2,6.0]},
     {"name":"hall-foot","from":34357,"kind":"game","stand":[-5,0,0],"eye":[-5,0,1.7],"look":[9,0,0]},
     {"name":"stair-low","from":34357,"kind":"eye","stand":[-4,0,0],"eye":[-10,0,1.7],"look":[6,0,2.6]},
     {"name":"doors-west","from":34357,"kind":"eye","stand":[-20,0,0],"eye":[-12,0,1.7],"look":[-32,0,9.0]},

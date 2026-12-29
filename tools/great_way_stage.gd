@@ -32,22 +32,26 @@ func _place(name: String, out: String) -> void:
 	var built: _Place.Built = null
 	var seen_from := 0
 	var slabs := false
+	var colonnade := false
 	for entry: Variant in TypedRead.arr(data, "pictures"):
 		var picture := TypedRead.dict_of(entry)
 		var wanted := TypedRead.flag(picture, "slabs")
+		var pillared := TypedRead.flag(picture, "colonnade")
 		if built == null:
 			slabs = wanted
+			colonnade = pillared
 			await console.run("#goto %d" % TypedRead.int_of(data, "room"))
 			seen_from = TypedRead.int_of(picture, "from")
-			built = _Gate.build(data, seen_from, slabs) if name == "gate" else _Place.build(data)
+			built = _Gate.build(data, seen_from, slabs, colonnade) if name == "gate" else _Place.build(data)
 			built.root.position = app.actor.global_position - built.origin()
 			root.add_child(built.root)
 			app.window.visible = false
 			print("%s: %d triangles" % [name, built.triangles()])
-		elif name == "gate" and (TypedRead.int_of(picture, "from") != seen_from or wanted != slabs):
+		elif name == "gate" and (TypedRead.int_of(picture, "from") != seen_from or wanted != slabs or pillared != colonnade):
 			slabs = wanted
+			colonnade = pillared
 			seen_from = TypedRead.int_of(picture, "from")
-			var next := _Gate.build(data, seen_from, slabs)
+			var next := _Gate.build(data, seen_from, slabs, colonnade)
 			next.root.position = built.root.position
 			built.root.free()
 			built = next

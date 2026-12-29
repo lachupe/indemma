@@ -521,6 +521,16 @@ class Work extends RefCounted:
 		for hand: float in [-1.0, 1.0]:
 			carver.pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
 
+	func colonnade() -> void:
+		var ribs := TypedRead.dict(data, "ribs")
+		var pier := TypedRead.dict(ribs, "pier")
+		var held := TypedRead.dict(data, "colonnade")
+		var off := TypedRead.num(held, "off")
+		carver.light = pier_light
+		for along: Variant in TypedRead.arr(held, "along"):
+			for hand: float in [-1.0, 1.0]:
+				carver.pier(TypedRead.num_of(along), off * hand, 0.0, arch_at(off, ribs) - TypedRead.num(ribs, "deep") + 0.1, pier, TypedRead.num(pier, "grow"))
+
 	func pier_light(spot: Vector3) -> float:
 		return minf(1.0, pool(spot.x) * profile(maxf(0.0, spot.y - ground(spot.x))) * colour("wall").r)
 
@@ -731,7 +741,7 @@ class Work extends RefCounted:
 		built.own_count += plaza.count() + cheek.count() + lines.count() + carver.triangles
 
 
-static func build(data: Dictionary, room: int, slabs: bool = false) -> _Place.Built:
+static func build(data: Dictionary, room: int, slabs: bool = false, colonnade: bool = false) -> _Place.Built:
 	var work := Work.new(data, room)
 	work.stair_floor()
 	work.hall_floor()
@@ -740,6 +750,8 @@ static func build(data: Dictionary, room: int, slabs: bool = false) -> _Place.Bu
 	work.plaza_floor()
 	work.walls()
 	work.vault()
+	if colonnade:
+		work.colonnade()
 	work.throat()
 	work.rubble()
 	work.bones()
