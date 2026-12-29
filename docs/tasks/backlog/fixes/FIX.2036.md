@@ -6,13 +6,16 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of one face per cover kind"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "18f04219bcb3", "verdict": "land", "check": ["test_way_stands.py"], "remaining": "After the bake: test_no_unfound_way_is_unnamed_without_a_row runs; look at the eight new fronts. Second half (door seats) follows.", "source": "storage/topics/bugfixing-1224b/review-independent-87.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2036-seat-rework-1229"
+worktree: "mume3d-h2036"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229", "started": "2026-12-29T03:10:53Z"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
