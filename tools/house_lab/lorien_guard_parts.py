@@ -12,6 +12,7 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from tools.house_lab import leaf_parts as F  # noqa: E402
 from tools.house_lab import lorien_parts as L  # noqa: E402
 from tools.house_lab import ring_parts as R  # noqa: E402
 
@@ -93,6 +94,66 @@ def gate(name: str) -> R.Part:
     _planks(made, -CLEAR_HALF, CLEAR_HALF, CLEAR_TOP + 0.22, GATE_HIGH, z0, z1)
     made.box((-CLEAR_HALF - 0.28, CLEAR_TOP, z0 - 0.06), (CLEAR_HALF + 0.28, CLEAR_TOP + 0.24, z1 + 0.06), L.pale(made.rng, 0.84, 0.03), R.BASE, 2.3, 0.02)
     made.box((-CLEAR_HALF - 0.28, CLEAR_TOP + 0.24, z0 - 0.07), (CLEAR_HALF + 0.28, CLEAR_TOP + 0.32, z1 + 0.07), L.silver(made.rng), R.OUTER, 2.7, 0.01)
+    for a, b, low in ((-GATE_HALF_LONG + 0.008, -CLEAR_HALF, 0.0), (CLEAR_HALF, GATE_HALF_LONG - 0.008, 0.0), (-CLEAR_HALF, CLEAR_HALF, CLEAR_TOP + 0.22)):
+        made.box((a, low, -0.02), (b, GATE_HIGH, 0.02), L.pale(made.rng, 0.62, 0.02), R.BASE, 3.1, 0.0)
+    return made
+
+
+def _almond(x: float, y: float, turn: float, long: float, wide: float) -> list:
+    ahead = np.array((math.sin(turn), math.cos(turn)))
+    side = np.array((ahead[1], -ahead[0]))
+    start = np.array((x, y))
+    shape = ((0.0, 0.0), (0.3, 0.8), (0.55, 1.0), (1.0, 0.0), (0.55, -1.0), (0.3, -0.8))
+    return [tuple(start + ahead * long * u + side * wide * v) for u, v in shape]
+
+
+def _raised(made: R.Part, outline: list, way: float, proud: float, tone: tuple) -> None:
+    points = [np.array((x, y)) for x, y in outline]
+    middle = sum(points) / len(points)
+    z = way * proud
+    inner = [middle + (p - middle) * 0.55 for p in points]
+    ids = [made.vertex((*p, z), (0.0, 0.0, way), tone, R.OUTER, 1.3) for p in inner]
+    for i in range(1, len(ids) - 1):
+        made.turned([ids[0], ids[i], ids[i + 1]], np.array((0.0, 0.0, way)))
+    for i, low in enumerate(points):
+        k = (i + 1) % len(points)
+        out = R.unit((*((low + points[k]) / 2 - middle), 0.0)) + (0.0, 0.0, way)
+        corners = ((*low, way * 0.032), (*points[k], way * 0.032), (*inner[k], z), (*inner[i], z))
+        made.turned([made.vertex(q, out, [c * 0.82 for c in tone], R.OUTER, 1.3) for q in corners], out)
+
+
+def door_leaf(name: str) -> R.Part:
+    made = R.Part(name)
+    made.dirt = R.foot_dirt(0.35, 0.05, 0.4)
+    half, top = 0.7, CLEAR_TOP
+    boards = 5
+    step = 2 * (half - 0.1) / boards
+    for k in range(boards):
+        a = -half + 0.1 + step * k
+        made.box((a + 0.004, 0.08, -0.034), (a + step - 0.004, top - 0.08, 0.034), L.pale(made.rng, 0.9, 0.06), R.BASE, made.rng.uniform(0.0, 8.0), 0.012)
+    for x0, x1 in ((-half, -half + 0.13), (half - 0.13, half)):
+        made.box((x0, 0.0, -0.054), (x1, top, 0.054), L.pale(made.rng, 0.82, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.018)
+    for y0, y1 in ((0.0, 0.3), (1.16, 1.34), (top - 0.2, top)):
+        made.box((-half + 0.13, y0, -0.05), (half - 0.13, y1, 0.05), L.pale(made.rng, 0.82, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
+    for way in (1.0, -1.0):
+        for y in (0.305, 1.135, 1.345, top - 0.225):
+            made.box((-half + 0.135, y, min(way * 0.04, way * 0.058)), (half - 0.135, y + 0.022, max(way * 0.04, way * 0.058)),
+                     L.silver(made.rng), R.OUTER, 0.6, 0.006)
+        stem = [(0.11 * math.sin(k * 0.8), 1.45 + k * 0.158, way * 0.042) for k in range(11)]
+        for a, b in zip(stem, stem[1:]):
+            _raised(made, [(a[0] - 0.018, a[1]), (a[0] + 0.018, a[1]), (b[0] + 0.018, b[1]), (b[0] - 0.018, b[1])], way, 0.048, L.silver(made.rng))
+        for k in range(1, 10):
+            x, y, _ = stem[k]
+            side = 1.0 if k % 2 else -1.0
+            _raised(made, _almond(x, y, side * 0.85, 0.3 - 0.008 * k, 0.062), way, 0.052, L.silver(made.rng))
+        x, y, _ = stem[-1]
+        _raised(made, _almond(x, y, 0.0, 0.34, 0.075), way, 0.056, L.silver(made.rng))
+        for turn in (-0.95, 0.0, 0.95):
+            _raised(made, _almond(0.0, 0.52, turn, 0.46 if turn == 0.0 else 0.38, 0.085), way, 0.052, L.silver(made.rng))
+        for x in (-half + 0.065, half - 0.065):
+            for y in (0.15, 1.25, top - 0.1):
+                F.stud(made, x, y, way * 0.054, way, 0.022)
+        F.pull(made, -half + 0.2, 1.62, way * 0.034, way, L.silver(made.rng))
     return made
 
 
@@ -117,6 +178,7 @@ PARTS = {
     "guard-corner": corner,
     "guard-gate": gate,
     "guard-rail": rail,
+    "door-leaf": door_leaf,
 }
 
 

@@ -21,6 +21,9 @@ static func kits() -> Dictionary:
 static func row(kit: String) -> Dictionary:
 	return kits().get(kit, {})
 
+static func people(kit: String) -> String:
+	return str(row(kit).get("people", ""))
+
 static func windows() -> Dictionary:
 	return table()["windows"]
 
@@ -39,6 +42,9 @@ static func iron_gate_leaf() -> Leaf:
 
 static func timber_gate_leaf() -> Leaf:
 	return leaf_from({"leaf": "timber_gate"})
+
+static func plain_leaf(stony: bool = false) -> Leaf:
+	return leaf_from({"leaf": "plain_stone" if stony else "plain"})
 
 static func look_row(look: String) -> Dictionary:
 	return (table()["look_leaves"] as Dictionary).get(look, {})
@@ -127,10 +133,11 @@ class Leaf extends RefCounted:
 	var path: String = ""
 	var size: Vector3 = Vector3.ZERO
 	var pair: bool = false
+	var single: bool = false
 
 	func count_in(opening: Vector2) -> int:
 		var wider: float = (opening.x / size.x) / (opening.y / size.y)
-		return 2 if pair or absf(log(wider * 0.5)) < absf(log(wider)) else 1
+		return 2 if pair or (not single and absf(log(wider * 0.5)) < absf(log(wider))) else 1
 
 static func leaf_from(entry: Variant) -> Leaf:
 	if not entry is Dictionary:
@@ -150,6 +157,7 @@ static func leaf_from(entry: Variant) -> Leaf:
 	leaf.path = kit_path(file)
 	leaf.size = size
 	leaf.pair = bool(given.get("pair", false))
+	leaf.single = bool(given.get("single", false))
 	return leaf
 
 const PLAIN: String = "wall"
@@ -170,8 +178,8 @@ static func variant(kit: String, piece: String, key: String) -> String:
 static func stone_leaf(kit: String) -> bool:
 	return str(row(kit).get("leaf", "base")) == "stone"
 
-const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
-	"logs": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
+const LOOK_PILLARS: Dictionary = {"timber": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"},
+	"logs": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"}}
 
 static func leaf_of(kit: String, name: String = "", gate: String = "") -> WallKits.Leaf:
 	var held: Dictionary = row(kit)

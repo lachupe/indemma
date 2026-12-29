@@ -12,6 +12,7 @@ from bake.layout_py import ground_edges, ground_model, ground_records, map_build
 from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
+from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import look, presentation, sky as sky_mod, wear
 from bake.room_rules.side_records import boundary
 from bake.shared import grid, vocab
@@ -286,7 +287,12 @@ def legend_house(f, record):
             placed = look.under_roof(shell)
             wood = False
     anchor = front if front else entrance
-    return {"culture": culture, "kit": placed or kit, "look": "timber" if wood else "",
+    kit, wall = placed or kit, "timber" if wood else ""
+    if known:
+        kit, wall, _ = wear.renewal(f.w, entrance, wear.in_group(f.w, entrance, inside, family)["from"], family, kit, wall, culture)
+    else:
+        kit, wall, _ = wall_kits.renewed(family, kit, wall, None, culture)
+    return {"culture": culture, "kit": kit, "look": wall,
             "roof": map_buildings.roof_facts(f.w, f.layout.rooms, [entrance], [gm.ZERO3I], [entrance, anchor])}
 
 

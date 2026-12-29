@@ -39,7 +39,7 @@ func kept_pieces() -> void:
 	KitLoad.open()
 	KitLoad.mode = KitLoad.Mode.PLAY
 	var wall: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
-	var leaf: String = CaveKit.LEAF_FILE
+	var leaf: String = WallKits.plain_leaf().path
 	var scene := load(ModelTextures.resolve(wall)) as PackedScene
 	check(scene != null and KitLoad.keep(wall), "the wall scene is held by the model preload")
 	var held := HeldPreload.new()

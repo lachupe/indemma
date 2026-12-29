@@ -2013,7 +2013,8 @@ def face_leaf(row, f, hinge):
 def kit_cover(f, family, rec, reach):
     faces = rec.get("faces") or {}
     kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
-    return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach)}
+    look = (faces.get(f) or {}).get("look")
+    return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach), **({"look": list(look)} if look else {})}
 
 
 def own_bays(key, faces, pieces, recs, home, entrances):

@@ -1571,6 +1571,16 @@ class DoorwayInItsWall(unittest.TestCase):
         self.assertEqual((round(1.4 * scale, 2), shift), (1.0, 0.0))
 
 
+class AcrossALooksGate(unittest.TestCase):
+    def test_a_modelled_looks_gate_is_as_deep_as_its_model(self):
+        for look, model in wall_kits.look_gates()["models"].items():
+            self.assertEqual(sk.across_box("look/%s/gate" % look), sk.across_box(model), look)
+
+    def test_a_look_without_a_model_is_as_deep_as_the_built_gate(self):
+        half = wall_kits.look_gates()["depth"] / 2.0
+        self.assertEqual(sk.across_box("look/logs/gate"), (-half, half))
+
+
 class LaidDoorway(unittest.TestCase):
     def test_every_laid_doorways_middle_is_the_middle_of_the_wall_beside_it(self):
         sk.use({"edges": [], "kit_table": KIT_TABLE})

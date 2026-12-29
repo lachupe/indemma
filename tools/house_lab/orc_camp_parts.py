@@ -17,6 +17,7 @@ STAKES_HIGH = 5.55
 CRIB = 1.2
 POST_IN = 2.24
 BAY_HIGH = 4.15
+CORNER_HALF = 0.63
 BAY_DEEP = 0.6
 DOORWAY_HIGH = 4.4
 GATE_HALF, GATE_TOP, GATE_DEEP = 1.4, 3.42, 0.42
@@ -335,6 +336,47 @@ def slit_bay(made, half):
         made.box((x - 0.02, low, -0.47), (x + 0.02, high, -0.43), op.rust(rng), OUTER, x, 0.004)
 
 
+def corner_stone(name):
+    made = op.part(name, "orc_rock")
+    made.dirt = foot_dirt(0.55, 0.04, 0.5)
+    rng, half = made.rng, CORNER_HALF
+    made.box((-half + 0.09, 0.0, -half + 0.09), (half - 0.09, BAY_HIGH - 0.02, half - 0.09), (0.1, 0.098, 0.095), BASE, 1.0, 0.0, skip=("under",))
+    y, k = 0.0, 0
+    while y < BAY_HIGH - 0.02:
+        big = k < 2
+        high = min(0.52 if big else 0.283, BAY_HIGH - y)
+        out = half if big else half - 0.06
+        cut = rng.uniform(-0.18, 0.18)
+        for a, b in ((-out, cut), (cut, out)):
+            face = out - rng.uniform(0.0, 0.025)
+            low, top = ((a, y + 0.012, -face), (b, y + high - 0.012, face)) if k % 2 else ((-face, y + 0.012, a), (face, y + high - 0.012, b))
+            made.box((low[0] + 0.008, low[1], low[2] + 0.008), (top[0] - 0.008, top[1], top[2] - 0.008), shade(BRICK, rng.uniform(0.8, 1.08)), BASE, rng.uniform(0, 8), 0.024)
+        y, k = y + high, k + 1
+    for y in (1.3, 3.1):
+        made.box((-half + 0.03, y - 0.055, -half + 0.03), (half - 0.03, y + 0.055, half - 0.03), op.rust(rng), OUTER, y, 0.012)
+        for way in (1, -1):
+            for x in (-0.3, 0.3):
+                op.rivet(made, (x, y, (half - 0.03) * way), way, 0.04, op.iron(rng))
+    return clipped(made, (-half, 0.0, -half), (half, BAY_HIGH, half))
+
+
+def corner_logs(name):
+    made = op.part(name, "orc_timber")
+    made.dirt = foot_dirt(0.55, 0.04, 0.5)
+    rng, half = made.rng, CORNER_HALF
+    op.log(made, (0.0, 0.0, 0.0), (0.0, BAY_HIGH, 0.0), 0.4, op.browned(rng), 0.6, 8, 1.0)
+    for sx, sz in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+        x, z, radius = 0.37 * sx, 0.37 * sz, rng.uniform(0.19, 0.23)
+        op.log(made, (x, 0.0, z), (x - 0.03 * sx, BAY_HIGH - rng.uniform(0.2, 0.75), z - 0.03 * sz), radius, op.timber(rng), rng.uniform(0.45, 0.8), 8, 1.0)
+    for x, z in ((0.46, 0.0), (-0.46, 0.0), (0.0, 0.46), (0.0, -0.46)):
+        op.log(made, (x, 0.0, z), (x * 0.9, rng.uniform(2.6, 3.4), z * 0.9), rng.uniform(0.13, 0.16), op.timber(rng), 0.5, 7, 1.0)
+    for base in (0.95, 2.45):
+        for k in range(3):
+            y = base + 0.075 * k + rng.uniform(-0.015, 0.015)
+            made.round([((0.0, y - 0.032, 0.0), 0.63, [1.0, 0.9] * 6), ((0.0, y + 0.032, 0.0), 0.63, [1.0, 0.9] * 6)], shade((0.36, 0.28, 0.19), rng.uniform(0.7, 1.1)), FRAME, y, 12)
+    return clipped(made, (-half, 0.0, -half), (half, BAY_HIGH, half))
+
+
 def doorway(name, stone=False):
     made = op.part(name, "orc_rock" if stone else "orc_timber")
     made.dirt = foot_dirt(0.55, 0.04, 0.5)
@@ -519,6 +561,8 @@ PARTS = {
     "gate-way-stone": lambda n: doorway(n, True),
     "door-leaf": door_leaf,
     "rail": rail,
+    "corner-logs": corner_logs,
+    "corner-stone": corner_stone,
     "lid-span": lambda n: lid(n, "span"),
     "lid-end": lambda n: lid(n, "end"),
     "lid-single": lambda n: lid(n, "single"),

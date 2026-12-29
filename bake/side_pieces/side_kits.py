@@ -450,9 +450,9 @@ def lone_face(world, e, way=False):
     return one
 
 
-def ruined_of(world, room, kit):
+def ruined_of(world, room, kit, razed=""):
     """`kit`'s ruined variant where room `room` is ruined or razed in the record and the edge file's kit table has the variant, else `kit`."""
-    ruined = RUINED_KITS.get(kit)
+    ruined = razed or RUINED_KITS.get(kit)
     return ruined if ruined and ruined in TABLE and dz.ruined(world.get("desolation"), room) else kit
 
 
@@ -482,7 +482,8 @@ def record(world, e):
         raise ValueError("kit edge %s has no kit facts on either face (KitFace.of()): the edge bake owns them" % e.get("key"))
     faces = {}
     for k, f in given.items():
-        kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
+        kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""),
+                        str(f.get("ruin_kit", "")))
         faces[k] = {"look": [str(f.get("palette") or ""), f.get("saturation", -1.0), str(f.get("look") or ""), list(f.get("tint") or [1.0, 1.0, 1.0])],
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
                     "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
@@ -1251,11 +1252,13 @@ def chosen_face(rec):
 
 
 def across_box(file):
-    """(lo, hi) of doorway piece `file` across the side in the model's own frame, -z toward the room it is built for: its box, or the depth a look's
-    built gate has (wall_kits.look_gates(), as DoorwayOpenings.look_depth())."""
     if file.startswith(LOOK):
-        half = float(wall_kits.look_gates()["depth"]) / 2.0
-        return -half, half
+        built = wall_kits.look_gates()
+        model = built["models"].get(file.split("/")[1], "")
+        if not model:
+            half = float(built["depth"]) / 2.0
+            return -half, half
+        file = model
     lo, hi = box(file)
     return lo[2], hi[2]
 

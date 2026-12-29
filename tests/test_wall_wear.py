@@ -262,7 +262,7 @@ class TheHandWins(unittest.TestCase):
         self.assertEqual((wear.open_kit(got["1"][0]), wear.open_kit(got["2"][0])), ("elven", "dwarven"))
 
 
-PLACES = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}, "space:grove": {}},
+PLACES = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}, "space:grove": {}}, "streets": {},
           "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}, "mannish": {"base": "worked"}}}
 
 
@@ -452,7 +452,7 @@ class TheTownKits(unittest.TestCase):
     def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
         with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
             measured = json.load(handle)
-        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_"))]:
+        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_")) and not kit.startswith("finish_black_stone")]:
             row = wall_kits.kits()[kit]
             opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
             leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]

@@ -61,8 +61,8 @@ class DoorwayKits(unittest.TestCase):
         self.assertEqual(len(asked), sum(len(row) for row in rows.values()), "a stated room is not on the map")
         with gzip.open(EDGES, "rt", encoding="utf-8") as handle:
             left = not_held(json.load(handle)["edges"], asked)
-        if "3777:north numenorean" in left:
-            self.skipTest("the world was baked before MAPEDIT.712 (NEEDS BAKE)")
+        if "3777:north fornost_blind" in left:
+            self.skipTest("the world was baked before MAPEDIT.712 or before the old kits were retired (NEEDS BAKE)")
         if "11541:south tharbad_town" in left:
             self.skipTest("the world was baked before the Tharbad roof ways took the square street gate (NEEDS BAKE)")
         self.assertEqual(left, [])

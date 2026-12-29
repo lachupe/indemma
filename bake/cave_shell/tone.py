@@ -105,6 +105,12 @@ LAIR_WORDS = re.compile(r"\b(lairs?|dens?|nests?|warrens?|holds?|burrows?|pits?)
 STAIN_PATCH = 2.3
 
 
+SHELL_FLOORS = {"earth": "earth", "planks": "wood"}
+GROUND_SAID = re.compile(r"\b(?:earth\w*|dirt\w*|soil|clay|loam|mud\w*|sand\w*)\b|\b(?:composed|made) of\b[^.!?]*\bdust\b", re.I)
+DUST_SAID = re.compile(r"\bdust", re.I)
+ROTTED_IN_MUD = re.compile(r"\brott(?:en|ing)\b[^.!?]{0,60}\bmud\b", re.I)
+
+
 def surface_of(room):
     """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
     they make it ice, earth or mud where they dig it through earth (ground_of_text()), the surface of the hollow's rock where they name one
@@ -120,13 +126,31 @@ def surface_of(room):
     return "hewn" if room.owner in HEWN_FINISHES else ""
 
 
+def read_floor_of(room):
+    """The shell surface of the floor the room's reading lays, or "": dust alone lies on a floor or hangs in the air and lays none, and boards
+    the words call rotted away in the mud leave mud."""
+    laid, desc = getattr(room, "laid", ""), getattr(room, "desc", "")
+    if laid == "earth" and DUST_SAID.search(desc) and not GROUND_SAID.search(desc):
+        return ""
+    if laid == "planks" and ROTTED_IN_MUD.search(desc):
+        return "mud"
+    return SHELL_FLOORS.get(laid, "")
+
+
 def floor_surface_of(room):
     """The surface of a room's floor: earth or mud where its words lay it so, though its walls are rock (6854: "the dirt floor"), else its
-    walls'."""
+    walls'. A floor its reading lays is drawn where the shell has its surface (read_floor_of())."""
     if getattr(room, "tree", ("", ""))[1]:
         return room.tree[1]
-    floor = getattr(room, "ground", ("", ""))[1]
+    floor = getattr(room, "ground", ("", ""))[1] or read_floor_of(room)
+    if floor == "earth" and wet_underfoot(getattr(room, "desc", "")):
+        floor = "mud"
     return floor if floor and room.stone != "ice" else surface_of(room)
+
+
+def wet_underfoot(desc):
+    return any(MUD.search(s) and MARK_FLOOR.intersection(re.findall(r"[a-z]+", s))
+               for s in re.split(r"[.!?]+", (desc or "").lower()))
 
 
 MARK_MIDDLE = 128

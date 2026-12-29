@@ -78,10 +78,6 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "mm:60809": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mm:97253": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
@@ -131,10 +127,6 @@
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
-  "mm:60234": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:13386759": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
@@ -164,10 +156,6 @@
     "state": "neglected"
    },
    "note": "reading: basis stated (confidence 0.9)"
-  },
-  "mm:60818": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mm:98947": {
    "culture": "elven",
@@ -919,10 +907,6 @@
    },
    "note": "reading: its place reads elven"
   },
-  "mm:60817": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:10319008": {
    "culture": "elven",
    "materials": {
@@ -1662,10 +1646,6 @@
    "culture": "elven",
    "note": "space:northern-entrance-of-the-last-homely-home, 5 of 26 rooms read elven: elven 5, silvan 3"
   },
-  "mm:60835": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:4637877": {
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
@@ -1712,10 +1692,6 @@
     "roof": "stone"
    },
    "note": "reading: basis stated (confidence 0.9)"
-  },
-  "mm:60832": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mm:114377": {
    "culture": "elven",
@@ -2472,10 +2448,6 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "mm:60815": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mm:18851": {
    "culture": "numenorean",
    "materials": {
@@ -2590,10 +2562,6 @@
     }
    },
    "note": "reading: the room's own words name the people (\"elven\")"
-  },
-  "mm:60836": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mm:18858": {
    "culture": "numenorean",
@@ -2789,14 +2757,6 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "mm:60840": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
-  "mm:60814": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:9923152": {
    "culture": "elven",
    "materials": {
@@ -2869,10 +2829,6 @@
     "roof": "timber"
    },
    "note": "reading: the room's own words name the people (\"elven\")"
-  },
-  "mm:60816": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:13002148": {
    "culture": "dwarven",
@@ -3231,10 +3187,6 @@
    },
    "note": "reading: its place reads elven"
   },
-  "mm:60233": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mm:119842": {
    "culture": "elven",
    "materials": {
@@ -3260,10 +3212,6 @@
     }
    },
    "note": "reading: its place reads elven"
-  },
-  "mm:60820": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:5216557": {
    "culture": "dwarven",
@@ -4255,10 +4203,6 @@
    },
    "note": "reading: its place reads elven"
   },
-  "mm:60831": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mm:119726": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
@@ -5220,10 +5164,6 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "mume:10835512": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:10836235": {
    "culture": "mannish",
    "materials": {
@@ -5813,10 +5753,6 @@
   "mume:11453196": {
    "culture": "mannish",
    "note": "space:rat-s-nest, 1 of 10 rooms read mannish: mannish 1"
-  },
-  "mume:11455301": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:11457638": {
    "culture": "numenorean",
@@ -6487,10 +6423,6 @@
    "culture": "mannish",
    "note": "space:cluttered-tomb, 5 of 16 rooms read mannish: mannish 5, numenorean 1"
   },
-  "mume:12142316": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:12150025": {
    "culture": "mannish",
    "note": "space:cosy-farmhouse, 1 of 4 rooms read mannish: mannish 1"
@@ -6498,10 +6430,6 @@
   "mume:12162645": {
    "culture": "numenorean",
    "note": "space:weathertop-2, 22 of 82 rooms read numenorean: dwarven 1, mannish 16, numenorean 22"
-  },
-  "mume:12182505": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:12182651": {
    "culture": "mannish",
@@ -6976,10 +6904,6 @@
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "mume:12638969": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:12648685": {
    "culture": "dwarven",
    "materials": {
@@ -7312,10 +7236,6 @@
     "state": "defiled"
    },
    "note": "reading: its place reads dwarven"
-  },
-  "mume:12925987": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:12932787": {
    "culture": "numenorean",
@@ -8377,10 +8297,6 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "mume:1450601": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:14520013": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
@@ -8388,10 +8304,6 @@
   "mume:14530030": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
-  },
-  "mume:14536636": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:14542810": {
    "culture": "elven",
@@ -8614,10 +8526,6 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "mume:14804696": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:14805821": {
    "culture": "mannish",
    "note": "space:the-last-bridge-fortress, 29 of 68 rooms read mannish: mannish 29, numenorean 7"
@@ -8698,10 +8606,6 @@
     "state": "worn"
    },
    "note": "reading: the room's own words name the people (\"elven\")"
-  },
-  "mume:14852205": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:14854336": {
    "culture": "mannish",
@@ -8887,10 +8791,6 @@
     }
    },
    "note": "reading: the room's own words name the people (\"elven\")"
-  },
-  "mume:151169": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:15132373": {
    "culture": "mannish",
@@ -9111,10 +9011,6 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "mume:15398628": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:15403720": {
    "culture": "mannish",
    "materials": {
@@ -9252,10 +9148,6 @@
     "walls": "dressed_stone"
    },
    "note": "reading: its place reads numenorean"
-  },
-  "mume:15508153": {
-   "culture": "mannish",
-   "note": "space:middle-of-a-camp, 3 of 16 rooms read mannish: mannish 3, orcish 3"
   },
   "mume:15521566": {
    "culture": "dwarven",
@@ -9823,10 +9715,6 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "mume:16035042": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:1604896": {
    "culture": "elven",
    "materials": {
@@ -10360,10 +10248,6 @@
     "walls": "dressed_stone"
    },
    "note": "reading: its place reads dwarven"
-  },
-  "mume:16687122": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:16691199": {
    "culture": "dwarven",
@@ -11130,10 +11014,6 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "mume:2408324": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:241808": {
    "culture": "dwarven",
    "materials": {
@@ -11162,10 +11042,6 @@
   "mume:2476211": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
-  },
-  "mume:2491122": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:2492346": {
    "culture": "dwarven",
@@ -11340,10 +11216,6 @@
     }
    },
    "note": "reading: the room's own words name the people (\"dwarves\")"
-  },
-  "mume:283416": {
-   "culture": "mannish",
-   "note": "space:old-ruins, 1 of 3 rooms read mannish: mannish 1, orcish 1"
   },
   "mume:2850209": {
    "culture": "dwarven",
@@ -12026,10 +11898,6 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "mume:3589345": {
-   "culture": "numenorean",
-   "note": "space:escape-passage-2, 5 of 12 rooms read numenorean: numenorean 5, orcish 5"
-  },
   "mume:3605071": {
    "culture": "numenorean",
    "materials": {
@@ -12238,10 +12106,6 @@
     "state": "ruined"
    },
    "note": "reading: basis implied (confidence 0.7)"
-  },
-  "mume:3809669": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:3810570": {
    "culture": "dwarven",
@@ -12914,10 +12778,6 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "mume:4759333": {
-   "culture": "numenorean",
-   "note": "space:escape-passage-2, 5 of 12 rooms read numenorean: numenorean 5, orcish 5"
-  },
   "mume:4805701": {
    "culture": "mannish",
    "materials": {
@@ -13096,10 +12956,6 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "mume:4996670": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:5007421": {
    "culture": "elven",
    "materials": {
@@ -13245,10 +13101,6 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "mume:5174791": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:51863": {
    "culture": "dwarven",
    "note": "space:hidden-path, 10 of 23 rooms read dwarven: dwarven 10"
@@ -13361,10 +13213,6 @@
     "roof": "stone"
    },
    "note": "reading: basis implied (confidence 0.7)"
-  },
-  "mume:529713": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:5312759": {
    "culture": "mannish",
@@ -13942,10 +13790,6 @@
    "culture": "mannish",
    "note": "space:inside-the-catacombs, 13 of 28 rooms read mannish: mannish 13"
   },
-  "mume:5953123": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:5956233": {
    "culture": "numenorean",
    "note": "space:a-space-in-fornost-1, 22 of 52 rooms read numenorean: mannish 2, numenorean 22"
@@ -13953,10 +13797,6 @@
   "mume:5970187": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
-  },
-  "mume:5988992": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:5991349": {
    "culture": "numenorean",
@@ -14639,10 +14479,6 @@
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "mume:6704734": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:6713315": {
    "culture": "numenorean",
    "materials": {
@@ -14947,10 +14783,6 @@
   "mume:7119690": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
-  },
-  "mume:7122024": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:7135089": {
    "culture": "elven",
@@ -15615,10 +15447,6 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "mume:7881001": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:7888633": {
    "culture": "dwarven",
    "materials": {
@@ -16022,10 +15850,6 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "mume:8368279": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:8369095": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
@@ -16175,10 +15999,6 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "mume:8612094": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:8624503": {
    "culture": "mannish",
    "materials": {
@@ -16309,10 +16129,6 @@
     "state": "defiled"
    },
    "note": "reading: basis implied (confidence 0.7)"
-  },
-  "mume:8784075": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:8827266": {
    "culture": "mannish",
@@ -16468,10 +16284,6 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "mume:9049025": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
-  },
   "mume:9052527": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
@@ -16605,10 +16417,6 @@
     "roof": "stone"
    },
    "note": "reading: basis implied (confidence 0.7)"
-  },
-  "mume:9129782": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:9131180": {
    "culture": "mannish",
@@ -17056,10 +16864,6 @@
     "roof": "timber"
    },
    "note": "reading: basis stated (confidence 0.9)"
-  },
-  "mume:9664924": {
-   "culture": "dwarven",
-   "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
   "mume:968672": {
    "culture": "elven",

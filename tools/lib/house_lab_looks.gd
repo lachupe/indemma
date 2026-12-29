@@ -10,8 +10,8 @@ const KIT_FILES: Dictionary[String, String] = {
 	"ashlar_half": "res://assets/wallkits/numenorean/wall-half.glb",
 	"stone_wall": "res://assets/wallkits/mannish/wall.glb",
 	"stone_wall_half": "res://assets/wallkits/mannish/wall-half.glb",
-	"door_leaf": "res://assets/wallkits/mannish/door-leaf.glb",
-	"iron_gate": "res://assets/wallkits/mannish/gate-leaf-iron.glb",
+	"door_leaf": "res://assets/house_parts/mannish/door-leaf.glb",
+	"iron_gate": "res://assets/house_parts/mannish/gate-leaf-iron.glb",
 }
 const DATA: String = "res://data/house_kit/materials.json"
 const PLAIN: Shader = preload("res://tools/lib/house_shaders/house_plain.gdshader")

@@ -134,6 +134,7 @@ static func landing_course(outer: Rect2, hole: Rect2, top: float, thickness: flo
 static func tower_part(group: Node3D, mesh: Mesh, point: Vector3, scale: Vector3, turn: float = 0.0) -> void:
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
+	part.material_override = HouseScans.piece_material(mesh)
 	part.transform = Transform3D(Basis(Vector3.UP, turn) * Basis.from_scale(scale), point)
 	group.add_child(part)
 

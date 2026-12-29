@@ -23,6 +23,7 @@ Wood in a room's own words is the lining of a place's kit that has an inside par
 it (says_built_of_wood()) and its own terrain is INDOORS, a home and not a room of a larger building: a group whose wear is wood and of whose rooms more than half say so stands in wood outside too."""
 from __future__ import annotations
 
+import re
 from collections import Counter
 
 from bake.room_rules import wall_kits
@@ -32,6 +33,10 @@ from bake.room_rules.room_facts.layout import WORLD
 WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
 PLACE_STONES = ("dressed_stone", "marble")
+THING_STATES = ("worn", "neglected")
+SENTENCE_END = r"(?<=[.!?])\s+"
+ROCK_WALLS = ("hewn_rock", "living_rock")
+BORROWED_WALLS = re.compile(r'walls \w+ \(building\) as (.+?), (\d+) steps? away, (.+?: "[^"]*")')
 WALL_MATERIALS = {"timber": "wood", "earth": "earth", "rough_stone": "stone"}
 LOOK_MATERIALS = {look.TIMBER: "wood", look.LOGS: "wood", look.EARTH: "earth", look.ROUGH: "stone", "": "stone"}
 
@@ -204,6 +209,101 @@ def street_keeps(w, rid):
     return frozenset(str(room) for room in wall_kits.street_row([w.layout.frame_of(rid)]).get("keeps", ()))
 
 
+def lowest_alike(w, house, rid):
+    def worn(room):
+        patch = w.resolve(room)
+        family = family_of(w, room, patch)
+        found = in_group(w, room, patch, family)
+        return family, found["kit"], found["look"], found["from"] == room and not found["hand"]
+
+    mine = worn(rid)
+    if not mine[3]:
+        return rid
+    return next((room for room in sorted(house, key=by_id) if worn(room) == mine), rid)
+
+
+def state_of(w, room):
+    """The state the walls of room `room` show. A worn or neglected reading with quoted words shows on the walls only where those words tell of
+    damage to the building or the room (room_words STATE_ON_WALLS): an old or dusty thing in the room is no worn wall."""
+    materials = w.resolve(room).get("materials")
+    if not isinstance(materials, dict):
+        return ""
+    state = str(materials.get("state") or "")
+    if state in THING_STATES:
+        quoted = re.search(r'\b%s \(\w+\) "([^"]*)"' % state, str(materials.get("evidence", "")))
+        if quoted and not damage_said(w, room, quoted.group(1)):
+            return ""
+    return state
+
+
+def damage_said(w, room, quote):
+    """True where the quoted words tell of damage (room_words STATE_ON_WALLS), or the room's sentence they are cut from says the wall or its
+    boards are damaged (WALL_SAID_DAMAGED)."""
+    if words.rx("material_rule.STATE_ON_WALLS").search(quote):
+        return True
+    told = " ".join(str(w.catalogue.field(room, "description", "")).split())
+    said = words.rx("material_rule.WALL_SAID_DAMAGED")
+    return any(said.search(sentence) for sentence in re.split(SENTENCE_END, told) if quote in sentence)
+
+
+def lender(w, rid):
+    """The room whose own words gave room `rid` the walls it borrowed from its building, or "" (walls `how` building, evidence "as NAME, N steps away, label: quote")."""
+    materials = w.resolve(rid).get("materials")
+    if not isinstance(materials, dict) or (materials.get("how") or {}).get("walls") != "building" or materials.get("walls") not in ROCK_WALLS:
+        return ""
+    lent = BORROWED_WALLS.search(str(materials.get("evidence", "")))
+    if not lent:
+        return ""
+    name, steps, words_of_it = lent.group(1), int(lent.group(2)), lent.group(3)
+    seen, frontier = {rid}, [rid]
+    for _step in range(steps):
+        frontier = sorted({target for room in frontier for direction in w.catalogue.exits_of(room) for target in w.catalogue.targets(room, direction)} - seen, key=by_id)
+        seen.update(frontier)
+    for room in frontier:
+        theirs = w.resolve(room).get("materials")
+        if w.catalogue.name(room) == name and isinstance(theirs, dict) and words_of_it in str(theirs.get("evidence", "")) \
+                and (theirs.get("how") or {}).get("walls") != "building":
+            return room
+    return ""
+
+
+def renewal(w, rid, source, family, kit, wall_look, people):
+    """wall_kits.renewed() for a wall of room `rid` that wears what room `source` states: the source's materials and words, so that a house is
+    renewed once (rooms of a house that each wear their own, alike, by the lowest of them). The state is never another room's: a room of a house
+    takes an aged kit as its base only where the whole house is aged, and the worn or ruined form of the kit follows the room's own state. A room
+    of no house also says its own words, and its own stated walls count first. Walls borrowed from a room of the building say that room's words too."""
+    mine = w.resolve(rid)
+    own = mine.get("materials") if isinstance(mine.get("materials"), dict) else {}
+    house = w.layout.house(rid) or []
+    if source == rid and len(house) > 1:
+        source = lowest_alike(w, house, rid)
+    stated = w.resolve(source).get("materials")
+    materials = dict(stated) if isinstance(stated, dict) else {}
+    told = [source]
+    state = state_of(w, rid)
+    if len(house) <= 1:
+        told = list(dict.fromkeys((source, rid)))
+        if own_walls(mine):
+            materials["walls"] = own_walls(mine)
+            materials["how"] = {**(materials.get("how") or {}), "walls": (own.get("how") or {}).get("walls", "stated")}
+        elif lender(w, rid) and not own_walls(w.resolve(source)):
+            materials["walls"] = own["walls"]
+            materials["how"] = {**(materials.get("how") or {}), "walls": "stated"}
+    told = list(dict.fromkeys((*told, *filter(None, [lender(w, room) for room in told]))))
+    materials.pop("state", None)
+    if state == "ruined" or len(house) <= 1 or all(wall_kits.aged(state_of(w, room)) for room in house):
+        materials["state"] = state
+    near = [source, *sorted(house, key=by_id), rid]
+    area = next((str(found) for found in (w.catalogue.field(room, "area", "") for room in near) if found), "")
+    town = "" if rid in street_keeps(w, rid) else w.layout.frame_of(rid)
+    said = {"area": area, "town": town, "name": " ".join(str(w.catalogue.name(room)) for room in told),
+            "description": " ".join(str(w.catalogue.field(room, "description", "")) for room in told)}
+    new, wall, desolated = wall_kits.renewed(family, kit, wall_look, materials, people, said)
+    if not (any(look.hand_kit(w.overlay.data["rooms"].get(room)) for room in (rid, source)) or kit in (mine.get("wall_kits_by_side") or {}).values()):
+        new = wall_kits.state_form(new, state)
+    return new, wall, desolated
+
+
 def local_face(frame, family, kit):
     row = wall_kits.place_row([frame])
     if not isinstance(row, str):
@@ -260,6 +360,8 @@ def in_group(w, rid, patch, family):
     theirs = own(w, source, w.resolve(source), family)
     said_stone = PLACE_STONES if w.catalogue.field(rid, "terrain", "") == "INDOORS" else PLACE_STONES[:1]
     if own_walls(patch) in said_stone and theirs["look"] and not mine["look"]:
+        return mine
+    if wall_kits.town_stone_beyond(w.layout.spaces_round(rid), w.layout.frame_of(rid), theirs["kit"]):
         return mine
     if not peoples_kit(theirs["kit"]) and says_its_walls(w, rid, patch, mine["look"], theirs["look"]):
         return mine

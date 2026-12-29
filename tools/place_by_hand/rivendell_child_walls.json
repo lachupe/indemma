@@ -128,6 +128,7 @@
 			"frame": "space:the-path-over-the-bruinen",
 			"fields": {
 				"wall_kit": "rivendell_terrace",
+				"wall_kits_by_side": {"north": "old_stone_blind"},
 				"side_kinds": {
 					"south": {
 						"kind": "railing",

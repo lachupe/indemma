@@ -77,7 +77,7 @@ class Rule(unittest.TestCase):
 
     def test_a_walk_without_facts_takes_the_kit_of_its_place(self):
         world, edges = fort(facts=False)
-        self.assertEqual({bl.with_facts(world, e)["kit_a"]["face_kit"] for e in edges}, {"numenorean"})
+        self.assertEqual({bl.with_facts(world, e)["kit_a"]["face_kit"] for e in edges}, {"fornost_blind"})
         frames = {place: {"rooms": {"w": []}} for place, row in wall_kits.part("places").items() if isinstance(row, str)}
         self.assertTrue(frames)
         for place, frame in frames.items():
@@ -240,7 +240,7 @@ class Laid(unittest.TestCase):
 
     def test_an_elven_builders_walk_without_facts_wears_no_stone_of_men(self):
         for culture, worn, name, piece in (("elven", "rivendell_house", "Southern Battlements", "elven"), ("silvan", "", "Southern Battlements", "elven"),
-                                           ("elven", "elven_ruined", "Rampart's End", "numenorean_ruined"), ("elven", "", "Broken Rampart", "numenorean_ruined"),
+                                           ("elven", "elven_ruined", "Rampart's End", "old_stone_ruined"), ("elven", "", "Broken Rampart", "old_stone_ruined"),
                                            ("numenorean", "numenorean", "Southern Battlements", "kept")):
             world, edges = fort(name=name, facts=False)
             side_open.mark_rooms(world["rooms"], {"w": sp.room_mark({"culture": culture, "kit": worn})})
