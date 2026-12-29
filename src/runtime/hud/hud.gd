@@ -1169,7 +1169,7 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
 		var ban_w: float = minf(ban_min.x, max_w)
 		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
-		unread_banner.position = Vector2(roundf(ban_x), roundf(below_line(top_bar_end)))
+		unread_banner.position = Vector2(roundf(ban_x), roundf(maxf(below_line(top_bar_end), window_top())))
 		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:

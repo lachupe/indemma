@@ -145,6 +145,14 @@ Viewed & Maps section and sends nothing; the buttons there ask `map`, `map globa
 opens the same section and sends `weather`. A typed `map` or `weather` is read into that section too (`TextReaderState`):
 as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that follows some text of
 the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped, so the next button can ask. A second press on Maps or Weather closes the window.
+A question to MUME (Who, Where, Whois, Quests, Achievements, Weather) pressed while another reply is awaited waits its
+turn (`TextDialogs.WAITS`): the last one pressed is sent when that reply ends, dropped when its window closes or another tab
+is pressed, and given up with a notice after 8 seconds. Meanwhile its page says "Asking MUME…"
+(`SkillIntelState.queued_tab`). Everything else, a cast or
+a scout above all, is refused at once and never sent late. Inside the lookup window a pressed tab asks by itself only while
+it holds no answer; the window is titled for the open tab and shows the tabs of that tab's group only
+(`SkillIntelWindow.TAB_GROUPS`). Whois asks for its name in one box
+(`CommandRunner.pick_name()`): the name picked, or typed when no listed name begins with it, waits its turn like the rest.
 
 ### Illustrated places
 
