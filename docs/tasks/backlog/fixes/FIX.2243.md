@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 - check: shader_compile_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-149.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-29: stage A (e797cdd9d1) landed on main 146bda4fbd with nb14. Stage B on fix/2243-shader-slots-b-1229 in work.
