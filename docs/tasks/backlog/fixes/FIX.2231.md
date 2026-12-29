@@ -11,11 +11,12 @@ verification: {"scenario": "From the map no dark panel stands above or beside a 
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "landing gate"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/2231-shell-panel-1229"
 worktree: "mume3d-h2231"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2231", "branch": "fix/2231-shell-panel-1229", "started": "2026-12-29T02:30:27Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer-aafd11ef", "day": "2026-12-29", "sha": "1d6f0361ef42", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "SHELL_ROCK_TOP has no facts row and parity test; no check covers shell_low by regime", "source": "storage/tmp/hardening/review-2231.md", "holders": ["indemma-reviewer-aafd11ef"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2231 — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)
@@ -50,3 +51,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 1d6f0361ef42 · indemma-reviewer-aafd11ef
+
+- reviewer: indemma-reviewer-aafd11ef
+- day: 2026-12-29
+- sha: 1d6f0361ef42
+- verdict: hold
+- check: face_opening_smoke
+- remaining: SHELL_ROCK_TOP has no facts row and parity test; no check covers shell_low by regime
+- source: storage/tmp/hardening/review-2231.md
+- holders: indemma-reviewer-aafd11ef
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
