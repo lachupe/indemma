@@ -96,11 +96,28 @@ func run() -> void:
 
 	var uv_center: Vector2 = RoomCeiling.dome_uv(altar_plan, 0.0, 0.0)
 	check(uv_center.is_equal_approx(Vector2(0.5, 0.5)), "dome apex maps to UV centre: %s" % uv_center)
-	check(RoomCeiling.dome_uv(altar_plan, -half, -half).is_equal_approx(Vector2(0.0, 0.0))
-		and RoomCeiling.dome_uv(altar_plan, half, half).is_equal_approx(Vector2(1.0, 1.0))
-		and RoomCeiling.dome_uv(altar_plan, half, -half).is_equal_approx(Vector2(1.0, 0.0))
-		and RoomCeiling.dome_uv(altar_plan, -half, half).is_equal_approx(Vector2(0.0, 1.0)),
-		"dome corners cover the full UV square")
+	var middle := Vector2(0.5, 0.5)
+	for side: Vector2 in [Vector2(half, 0.0), Vector2(-half, 0.0), Vector2(0.0, half), Vector2(0.0, -half)]:
+		check(is_equal_approx(RoomCeiling.dome_uv(altar_plan, side.x, side.y).distance_to(middle), 0.5),
+			"the middle of each side lies on the picture's outer circle: %s" % side)
+	for corner: Vector2 in [Vector2(-half, -half), Vector2(half, half), Vector2(half, -half), Vector2(-half, half)]:
+		var uv_corner: Vector2 = RoomCeiling.dome_uv(altar_plan, corner.x, corner.y)
+		check(uv_corner.distance_to(middle) > 0.5 and Rect2(0.0, 0.0, 1.0, 1.0).grow(0.001).has_point(uv_corner),
+			"a corner runs past that circle and stays in the picture: %s" % uv_corner)
+	var whole: float = RoomCeiling.dome_arc(altar_plan, Vector2(half, 0.0))
+	for turn: float in [0.0, 0.3, PI / 4.0, 1.9, 4.0]:
+		var toward := Vector2.from_angle(turn)
+		var near: float = 0.0
+		var far: float = half
+		for step: int in 30:
+			var mid: float = (near + far) / 2.0
+			if RoomCeiling.dome_arc(altar_plan, toward * mid) < whole * 0.6:
+				near = mid
+			else:
+				far = mid
+		var uv_ring: Vector2 = RoomCeiling.dome_uv(altar_plan, toward.x * near, toward.y * near)
+		check(absf(uv_ring.distance_to(middle) - 0.3) < 0.003 and absf((uv_ring - middle).angle_to(toward)) < 0.001,
+			"a course runs round the dome: the same way down from the crown is the same ring (%.2f: %.4f)" % [turn, uv_ring.distance_to(middle)])
 	var uv_mid_x: Vector2 = RoomCeiling.dome_uv(altar_plan, half * 0.5, 0.0)
 	var uv_mid_z: Vector2 = RoomCeiling.dome_uv(altar_plan, 0.0, half * 0.5)
 	var radial_x: float = uv_mid_x.distance_to(Vector2(0.5, 0.5))
@@ -145,5 +162,5 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: domed and vaulted ceilings have no middle splitting bar and domes use curved arc-length UVs")
+	print("PASS: domed and vaulted ceilings have no middle splitting bar and domes lay their picture in rings by the way down from the crown")
 	end_test(0)
