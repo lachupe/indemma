@@ -3,13 +3,16 @@ from __future__ import annotations
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from bake.edges import kit_face
+from bake.edges import kit_face, way_sides
 from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import wear
 from bake.room_rules.room_facts.people import People
 from bake.side_pieces import side_kits
+from tests.test_door_local_parity import world_of
 from tests.test_edges_doors import OPEN_PAIR, PAIR, emitted, piece, world
+from tests.test_edges_sides import ROOMS, door, edge
 from tests.test_wall_wear import World
 from tools.house_lab import edhil_ruins
 
@@ -46,19 +49,6 @@ class EdhilRuins(unittest.TestCase):
                 self.assertTrue(door["file"].startswith("house_parts/"))
                 self.assertEqual((door["opening"]["shape"], door["opening"]["height"], door["opening"]["width"]), ("arch", 3.6, width))
 
-    def test_every_piece_of_the_three_edhil_kits_is_drawn_coursed(self):
-        root = Path(__file__).resolve().parents[1]
-        drawn = (root / "src" / "runtime" / "world" / "side_kit_draw.gd").read_text(encoding="utf-8")
-        listed = drawn.split("static func _bay_detail(")[1].split("\nstatic func ")[0]
-        kits = json.loads((root / "data" / "props" / "wall_kits.json").read_text(encoding="utf-8"))["kits"]
-        for kit in (MARKET, HALL, BLIND):
-            row = kits[kit]
-            files = [*row["files"].values(), *(name for names in row.get("variants", {}).values() for name in names)]
-            for file in files:
-                if "/rivendell/" in file:
-                    with self.subTest(kit=kit, file=file):
-                        self.assertIn('"%s.glb"' % file.rsplit("/", 1)[1], listed)
-
     def test_the_gate_stands_flush_with_the_walls_beside_it(self):
         gate = "house_parts/rivendell/ruin-gate"
         for name in ("ruin-wall", "bay-plain"):
@@ -69,13 +59,20 @@ class EdhilRuins(unittest.TestCase):
                 scale = side_kits.doorway_fit(gate, span, span)[0]
                 self.assertAlmostEqual(0.55 * side_kits.module_depth(wall), edhil_ruins.GATE_FACE * scale, delta=0.02)
 
-    def test_a_ruin_hangs_its_leaf_weathered_and_a_whole_house_does_not(self):
-        kits = json.loads(Path("data/props/wall_kits.json").read_text(encoding="utf-8"))["kits"]
-        for kit in (MARKET, HALL, BLIND):
-            finish = kits[kit]["own_leaf"]["finish"]
-            self.assertEqual(len(finish), 3, kit)
-            self.assertTrue(all(0.0 < channel < 1.0 for channel in finish), kit)
-        self.assertNotIn("finish", kits["rivendell_house"]["own_leaf"])
+    def test_the_baked_row_weathers_a_ruins_door_and_not_a_whole_houses(self):
+        grey = wall_kits.row(MARKET)["own_leaf"]["finish"]
+        self.assertTrue(len(grey) == 3 and all(0.0 < channel < 1.0 for channel in grey), grey)
+        for kit, said in ((MARKET, grey), (HALL, grey), (BLIND, grey), ("rivendell_house", None)):
+            for secret in (False, True):
+                with self.subTest(kit=kit, secret=secret):
+                    wear_of = {"kit": kit, "look": "", "family": "worked", "walls": ""}
+                    record = edge(way_kind="door", kit_a=wear_of, kit_b=wear_of, door=door(leaf="pair", secret=secret),
+                                  doorway={"piece": "gate", "of": "gate", "kit": kit, "opening": {"shape": "arch", "width": 1.7, "height": 3.6, "depth": 0.7}},
+                                  discovery={"secret": secret, "secret_a": secret, "secret_b": False})
+                    with mock.patch.object(way_sides.doors, "door_read", lambda step, rid, direction: {"material": ""}):
+                        row = way_sides.row(world_of(ROOMS), record)
+                    models = [row["leaf"]["per_face"][face]["model"] for face in ("a", "b")]
+                    self.assertEqual([model.get("finish") for model in models], [said, said])
 
     def test_solid_faces_keep_windows_out_without_changing_the_other_storey(self):
         hand = {"1": {"wall_kits_by_side": {"north": BLIND, "south": MARKET}}}

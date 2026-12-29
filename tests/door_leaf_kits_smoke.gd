@@ -268,6 +268,7 @@ func check_leaves() -> void:
 	var told: Dictionary = {"kind": "kit", "model": {"kit": "elven", "finish": bronze}}
 	check(not TypedRead.dict(WayObject.unfinished(told), "model").has("finish") and TypedRead.dict(told, "model").has("finish"),
 		"a leaf that covers an unfound door shows no finish, and the way's own row keeps it")
+	check_ruin_doors(hall, way, surface, turn)
 
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
@@ -298,6 +299,24 @@ func check_leaves() -> void:
 	for view: MapRoomView in [hall, street]:
 		view.queue_free()
 	doors.queue_free()
+
+func check_ruin_doors(view: MapRoomView, way: Node, surface: Node3D, turn: Transform3D) -> void:
+	var kit: String = "elven_edhil_ruined"
+	var own: WallKits.Leaf = WallKits.leaf_of(kit)
+	var grey: Array = TypedRead.arr(TypedRead.dict(WallKits.row(kit), "own_leaf"), "finish")
+	check(own != null and grey.size() == 3, "The Edhil ruin kit has a leaf and names its weathering")
+	if own == null or grey.size() != 3:
+		return
+	var baked: Dictionary = {"kind": "kit", "model": {"kit": kit, "file": own.path, "size": [own.size.x, own.size.y, own.size.z], "pair": own.pair, "finish": grey}}
+	var tints: Array[Color] = []
+	for secret: bool in [false, true]:
+		var told: Dictionary = WayObject.unfinished(baked) if secret else baked
+		check(WayLooks.hang_model(view, TypedRead.dict(told, "model"), surface, turn, secret, Vector2(1.7, 3.6), "kit", "timber", 0.7), "The ruin's leaf is hung")
+		var hung: Array[MeshInstance3D] = leaves_of(way)
+		tints.append((hung[0].material_override as ShaderMaterial).get_shader_parameter("tint") if not hung.is_empty() else Color.BLACK)
+		unhang(way)
+	check(tints[0].is_equal_approx(Color(grey[0], grey[1], grey[2])), "an ordinary door of a ruin is hung weathered: %s" % tints[0])
+	check(tints[1].is_equal_approx(WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80)), "its unfound secret door wears the secret tint and nothing else: %s" % tints[1])
 
 ## Turns the leaves open into the room and shuts them (the leaves' own swing, WayLid.turn_leaf(): the way's window empties at once
 ## when it opens, so a hung leaf's swing is only what hatches and gates use).

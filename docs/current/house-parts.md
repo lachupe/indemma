@@ -190,7 +190,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 ## The ruined carved walls
 
-`python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell` models the Elves' walls of Ost-in-Edhil after the fall, in the stone of the Rivendell houses (`tools/house_lab/stone_skin.py`): `ruin-wall` (cracked, with its arcade and frieze), `ruin-wall-broken` (the top fallen in the middle, both ends whole), `ruin-wall-window`, `ruin-wall-half`, `ruin-gate` (a pointed arch 1.7 wide and 3.6 high) and `ruin-corner`, each in the measures of the Rivendell bays. The three `elven_edhil_*ruined` kits wear them. The words of Ost-in-Edhil speak of granite bricks arranged one on top of another, never of plaster, so every piece is coursed: the engine lays the courses of the intact bay walls over every upright face of the six (`DETAIL_RUIN_ASHLAR`, `side_kit_draw.gd`), niches, gate and corner included. A gate's depth is fitted to the walls beside it (`doorway_fit`), in the game and in `missing_parts_view.py` alike. Their gates hang the Rivendell leaf weathered: `finish` on a kit's leaf entry draws the leaf's own picture grey and dulled (`WayLid.finished`), where the intact houses keep it as painted.
+`python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell` models the Elves' walls of Ost-in-Edhil after the fall, in the stone of the Rivendell houses (`tools/house_lab/stone_skin.py`): `ruin-wall` (cracked, with its arcade and frieze), `ruin-wall-broken` (the top fallen in the middle, both ends whole), `ruin-wall-window`, `ruin-wall-half`, `ruin-gate` (a pointed arch 1.7 wide and 3.6 high) and `ruin-corner`, each in the measures of the Rivendell bays. The three `elven_edhil_*ruined` kits wear them. The words of Ost-in-Edhil speak of granite bricks arranged one on top of another, never of plaster, so every piece is coursed: the engine lays the courses of the intact bay walls over every upright face of the six (`DETAIL_RUIN_ASHLAR`, `side_kit_draw.gd`), niches, gate and corner included. A gate's depth is fitted to the walls beside it (`doorway_fit`), in the game and in `missing_parts_view.py` alike. Their gates hang the Rivendell leaf weathered: `finish` on a kit's leaf entry is written by the bake into the door's row (`finish_of` in `bake/edges/way_sides.py`) and draws the leaf's own picture grey and dulled (`WayLid.finished`), where the intact houses keep it as painted; the cover of a secret door not yet found is drawn without it.
 
 ## The inside walls of Bree
 
@@ -816,3 +816,6 @@ and one corner pier that reads the same from inside and outside, since the game 
 
 The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
 the two upper courses a raised wall is carried up in, and a gate with a timber lintel over an arch (`look_gates.models`).
+
+Every house part's triangles agree with their own normals (`tests/test_house_parts_winding.py` lists what remains), and the way through every gate
+`wall_kits.json` names is closed to both sides and above (`tests/test_gate_reveals.py`).
