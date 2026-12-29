@@ -270,6 +270,11 @@ void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float am
 #endif
 
 void fragment() {
+#if defined(FLOOR_CUT) || defined(FLOOR_OVER)
+	if (over_head_hidden(FRAGCOORD.xy)) {
+		discard;
+	}
+#endif
 	vec2 real = local_point * room_scale;
 	vec2 p = map_origin + real;
 	vec2 dx = dFdx(p);

@@ -54,12 +54,12 @@ def opening(path):
 
 
 def surface(points, x, y):
-    a, b, c = points[:, 0], points[:, 1], points[:, 2]
+    a, b, c = points.astype(np.float64).transpose(1, 0, 2)
     d = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
     with np.errstate(all="ignore"):
         u = ((b[:, 1] - c[:, 1]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (y - c[:, 1])) / d
         v = ((c[:, 1] - a[:, 1]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (y - c[:, 1])) / d
-        hit = (u >= 0) & (v >= 0) & (u + v <= 1)
+        hit = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
         depth = (u * a[:, 2] + v * b[:, 2] + (1 - u - v) * c[:, 2])[hit]
     return depth.min() if len(depth) else np.nan
 
@@ -85,10 +85,10 @@ def glb_triangles(path):
 
 
 class TheEdge(unittest.TestCase):
-    KIT: ClassVar = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "elven_house", "roofed": True, "look": "",
+    KIT: ClassVar = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "rivendell_house", "roofed": True, "look": "",
                      "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0}
 
-    def face(self, art, kit="elven_house"):
+    def face(self, art, kit="rivendell_house"):
         with tempfile.TemporaryDirectory() as folder:
             os.makedirs(os.path.join(folder, "data", "props"))
             with open(os.path.join(folder, keyed_table.WALL_ART), "w", encoding="utf-8") as handle:

@@ -236,6 +236,7 @@ static func refit(material: ShaderMaterial) -> void:
 	made.merge(picture_inputs(picture), true)
 	for uniform: String in made:
 		material.set_shader_parameter(uniform, made[uniform])
+	Palette.follow(material)
 
 static func set_fact(material: ShaderMaterial, name: StringName, value: Variant) -> void:
 	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))

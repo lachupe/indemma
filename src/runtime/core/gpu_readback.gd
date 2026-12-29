@@ -507,6 +507,14 @@ static func triangles_of(surfaces: Array[Array]) -> TriangleMesh:
 	var found: TriangleMesh = CpuMesh.new(surfaces, primitives).generate_triangle_mesh() if not surfaces.is_empty() else null
 	return found if found != null else TriangleMesh.new()
 
+static func measured_triangles(mesh: Mesh) -> TriangleMesh:
+	var surfaces: Array[Array] = []
+	var primitives: PackedInt32Array = []
+	for surface: int in range(mesh.get_surface_count()):
+		surfaces.append(mesh.surface_get_arrays(surface))
+		primitives.append(surface_primitive(mesh, surface))
+	return CpuMesh.new(surfaces, primitives).generate_triangle_mesh()
+
 static func faces(mesh: Mesh) -> PackedVector3Array:
 	return triangles(mesh).get_faces()
 

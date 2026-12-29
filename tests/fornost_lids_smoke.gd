@@ -82,6 +82,10 @@ func check_state(roof: MapRoof, opened: bool, id: String) -> void:
 	var where := "%s at %s" % [roof.anchor_id, id]
 	if roof.keeps_inside:
 		check(roof.visible, "interior model remains in place " + where)
+	elif roof.walls_stand():
+		check(roof.visible and roof.taken_inside == opened, "a tower's walls stay, its roof opens " + where)
+		for piece: MeshInstance3D in roof.pieces:
+			check(piece.visible == (not opened or piece.has_meta(MapRoof.STANDS_WALL)), "tower piece " + where)
 	elif roof.turf_front.is_empty():
 		check(roof.visible != opened, "lid %s open=%s" % [where, opened])
 	else:

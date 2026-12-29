@@ -26,6 +26,9 @@ STONE_WALLS = ("dressed_stone", "rough_stone", "hewn_rock", "marble", "brick")
 ROCK_WALLS = ("living_rock",)
 WOOD_WALLS = ("timber", "living_wood")
 WORKED_MASONRY = ("worked", "hewn")
+BUILT_WALLS = ("dressed_stone", "marble", "brick")
+DUG_TERRAINS = ("CAVERN", "TUNNEL")
+UNBUILT_KINDS = ("climb", "hole", "slope")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
@@ -176,7 +179,7 @@ def derive(w, rid, direction):
         where = "this room" if best["room"] == rid else "the room " + ("above" if direction == "up" else "below")
         result["evidence"] = "“%s” in the %s of %s" % (shown, best["where"], where)
         said = said_of_kind(candidates, best)
-        result["material"] = material_for(best["kind"], said if said else built_of(w, rid, direction), terrains)
+        result["material"] = material_for(best["kind"], said if said else unsaid_material(w, rid, direction, best["kind"], terrains), terrains)
         lowered = sentence.lower()
         found = of_the_way(best["kind"], table["kinds"][best["priority"]][1], lowered)
         sides = directions_near(lowered, found) if found else []
@@ -213,7 +216,7 @@ def derive(w, rid, direction):
         result["origin"] = "terrain"
         result["evidence"] = "the words say nothing; the default for %s" % " and ".join(terrains)
     result["kind"] = kind if kind in way_shape.names("kinds") else "stairs"
-    result["material"] = material_for(result["kind"], built_of(w, rid, direction), terrains)
+    result["material"] = material_for(result["kind"], unsaid_material(w, rid, direction, result["kind"], terrains), terrains)
     return result
 
 
@@ -326,6 +329,22 @@ def built_of(w, rid, direction):
         elif walls in WOOD_WALLS:
             found = "wood"
     return found
+
+
+def unsaid_material(w, rid, direction, kind, terrains):
+    found = built_of(w, rid, direction)
+    if found == "stone" and kind in UNBUILT_KINDS and any(t in DUG_TERRAINS for t in terrains) and not any(t in BUILT_TERRAINS for t in terrains) and not built_walls(w, rid, direction):
+        return "rock"
+    return found
+
+
+def built_walls(w, rid, direction):
+    for room in (rid, far_end(w, rid, direction)):
+        if room and room in w.catalogue.rooms:
+            materials = w.resolve(room).get("materials")
+            if isinstance(materials, dict) and str(materials.get("walls", "")) in BUILT_WALLS:
+                return True
+    return False
 
 
 def material_for(kind, said, terrains):

@@ -1160,8 +1160,12 @@
 								15.0
 							],
 							[
-								-19.0,
-								21.0
+								-20.0,
+								14.0
+							],
+							[
+								-18.5,
+								14.0
 							],
 							[
 								-17.5,
@@ -1299,6 +1303,10 @@
 							[
 								-24.5,
 								6.15
+							],
+							[
+								-20.0,
+								14.0
 							],
 							[
 								-19.5,
@@ -1440,6 +1448,10 @@
 							[
 								-24.5,
 								5.25
+							],
+							[
+								-20.0,
+								14.0
 							],
 							[
 								-19.5,
@@ -4814,11 +4826,15 @@
 							],
 							[
 								-29.5,
-								2.0
+								0.0
 							],
 							[
 								-28.5,
-								4.0
+								0.0
+							],
+							[
+								-28.25,
+								4.6
 							],
 							[
 								-27.0,
@@ -4930,6 +4946,14 @@
 								2.25
 							],
 							[
+								-32.25,
+								1.0
+							],
+							[
+								-31.75,
+								1.0
+							],
+							[
 								-31.5,
 								2.25
 							],
@@ -4939,7 +4963,7 @@
 							],
 							[
 								-29.5,
-								4.0
+								4.6
 							],
 							[
 								-28.5,
@@ -5051,28 +5075,40 @@
 								19.0
 							],
 							[
-								-32.0,
-								7.0
+								-32.5,
+								5.5
 							],
 							[
-								-31.0,
-								11.0
+								-32.25,
+								1.075
 							],
 							[
-								-30.0,
-								14.0
+								-31.75,
+								1.075
+							],
+							[
+								-31.5,
+								4.0
+							],
+							[
+								-30.5,
+								6.0
 							],
 							[
 								-29.5,
-								-0.2
+								4.6
 							],
 							[
 								-28.5,
-								-0.2
+								4.6
 							],
 							[
 								-28.0,
-								15.0
+								8.5
+							],
+							[
+								-27.5,
+								10.5
 							],
 							[
 								-26.0,
@@ -5137,6 +5173,259 @@
 						]
 					},
 					{
+						"x": 402.0,
+						"points": [
+							[
+								-38.5,
+								94.08
+							],
+							[
+								-38.401,
+								96.2864
+							],
+							[
+								-38.223,
+								95.77565
+							],
+							[
+								-38.212,
+								95.44086
+							],
+							[
+								-37.675,
+								79.09691
+							],
+							[
+								-37.278,
+								65.1511
+							],
+							[
+								-37.255,
+								63.72625
+							],
+							[
+								-37.175,
+								58.77025
+							],
+							[
+								-36.778,
+								40.68863
+							],
+							[
+								-36.755,
+								40.63451
+							],
+							[
+								-36.325,
+								39.62275
+							],
+							[
+								-35.928,
+								38.67919
+							],
+							[
+								-35.905,
+								38.58895
+							],
+							[
+								-35.5,
+								37.0
+							],
+							[
+								-35.0,
+								32.0
+							],
+							[
+								-34.5,
+								28.75
+							],
+							[
+								-33.5,
+								22.25
+							],
+							[
+								-33.0,
+								19.0
+							],
+							[
+								-32.5,
+								6.0
+							],
+							[
+								-32.25,
+								1.15
+							],
+							[
+								-31.36,
+								1.15
+							],
+							[
+								-31.1,
+								4.0
+							],
+							[
+								-30.5,
+								6.5
+							],
+							[
+								-29.5,
+								4.6
+							],
+							[
+								-28.5,
+								4.6
+							],
+							[
+								-28.25,
+								9.2
+							],
+							[
+								-27.5,
+								9.2
+							],
+							[
+								-26.0,
+								26.0
+							],
+							[
+								-22.0,
+								31.0
+							],
+							[
+								-19.0,
+								37.0
+							],
+							[
+								-17.5,
+								37.75
+							],
+							[
+								-17.0,
+								38.66405
+							],
+							[
+								-16.926,
+								38.8259
+							],
+							[
+								-16.915,
+								38.85747
+							],
+							[
+								-16.35,
+								40.47891
+							],
+							[
+								-16.203,
+								41.37167
+							],
+							[
+								-16.149,
+								41.90156
+							],
+							[
+								-15.698,
+								46.32716
+							],
+							[
+								-15.503,
+								49.94717
+							],
+							[
+								-15.456,
+								51.53514
+							],
+							[
+								-15.274,
+								57.68429
+							],
+							[
+								-15.073,
+								61.96843
+							],
+							[
+								-15.034,
+								62.02786
+							],
+							[
+								-14.224,
+								63.26214
+							],
+							[
+								-14.023,
+								65.07123
+							],
+							[
+								-13.984,
+								65.81907
+							],
+							[
+								-13.706,
+								71.14983
+							],
+							[
+								-13.513,
+								76.49477
+							],
+							[
+								-13.463,
+								79.73146
+							],
+							[
+								-13.384,
+								84.84543
+							],
+							[
+								-13.198,
+								93.94792
+							],
+							[
+								-13.14,
+								94.0702
+							],
+							[
+								-12.583,
+								95.24456
+							],
+							[
+								-12.389,
+								96.47033
+							],
+							[
+								-12.34,
+								98.15934
+							],
+							[
+								-11.88,
+								114.01536
+							],
+							[
+								-11.743,
+								119.29756
+							],
+							[
+								-11.702,
+								120.23329
+							],
+							[
+								-10.975,
+								136.82541
+							],
+							[
+								-10.89,
+								137.73149
+							],
+							[
+								-10.886,
+								137.68928
+							],
+							[
+								-10.0,
+								128.34
+							]
+						]
+					},
+					{
 						"x": 402.25,
 						"points": [
 							[
@@ -5180,28 +5469,36 @@
 								19.0
 							],
 							[
-								-32.0,
+								-32.5,
 								7.0
 							],
 							[
-								-31.0,
-								11.0
+								-32.25,
+								1.15
 							],
 							[
-								-30.0,
-								14.0
+								-30.85,
+								1.28
+							],
+							[
+								-30.6,
+								4.8
 							],
 							[
 								-29.5,
-								-0.2
+								4.6
 							],
 							[
 								-28.5,
-								-0.2
+								4.6
 							],
 							[
-								-28.0,
-								15.0
+								-28.25,
+								9.2
+							],
+							[
+								-27.5,
+								9.2
 							],
 							[
 								-26.0,
@@ -5309,24 +5606,48 @@
 								19.0
 							],
 							[
-								-32.0,
+								-32.25,
 								7.0
 							],
 							[
+								-32.0,
+								1.25
+							],
+							[
 								-31.0,
-								11.0
+								1.4
 							],
 							[
-								-30.0,
-								14.0
+								-30.34,
+								1.45
 							],
 							[
-								-29.0,
-								13.8
+								-30.1,
+								4.6
 							],
 							[
-								-28.0,
-								15.0
+								-29.5,
+								3.55
+							],
+							[
+								-29.25,
+								1.8
+							],
+							[
+								-28.75,
+								1.8
+							],
+							[
+								-28.5,
+								4.6
+							],
+							[
+								-28.25,
+								9.2
+							],
+							[
+								-27.5,
+								9.2
 							],
 							[
 								-26.0,
@@ -5391,6 +5712,279 @@
 						]
 					},
 					{
+						"x": 402.75,
+						"points": [
+							[
+								-38.5,
+								99.84
+							],
+							[
+								-38.246,
+								103.75917
+							],
+							[
+								-38.223,
+								103.48633
+							],
+							[
+								-38.212,
+								103.35584
+							],
+							[
+								-37.331,
+								71.45091
+							],
+							[
+								-37.278,
+								68.92824
+							],
+							[
+								-37.255,
+								67.8335
+							],
+							[
+								-36.831,
+								43.12405
+							],
+							[
+								-36.778,
+								41.58045
+							],
+							[
+								-36.755,
+								40.91059
+							],
+							[
+								-35.981,
+								39.08941
+							],
+							[
+								-35.928,
+								38.91687
+							],
+							[
+								-35.905,
+								38.842
+							],
+							[
+								-35.5,
+								37.0
+							],
+							[
+								-35.0,
+								34.0
+							],
+							[
+								-34.5,
+								31.75
+							],
+							[
+								-33.5,
+								27.25
+							],
+							[
+								-33.0,
+								25.0
+							],
+							[
+								-32.5,
+								20.3665
+							],
+							[
+								-32.25,
+								18.13425
+							],
+							[
+								-32.0,
+								9.0
+							],
+							[
+								-31.5,
+								1.25
+							],
+							[
+								-29.85,
+								1.55
+							],
+							[
+								-29.5,
+								1.8
+							],
+							[
+								-28.75,
+								1.8
+							],
+							[
+								-28.5,
+								5.0
+							],
+							[
+								-28.25,
+								9.2
+							],
+							[
+								-27.5,
+								9.2
+							],
+							[
+								-27.0,
+								24.75
+							],
+							[
+								-26.0,
+								29.0
+							],
+							[
+								-25.0,
+								30.7915
+							],
+							[
+								-23.0,
+								34.375
+							],
+							[
+								-22.0,
+								35.25
+							],
+							[
+								-21.0,
+								36.5
+							],
+							[
+								-19.0,
+								39.0
+							],
+							[
+								-17.5,
+								38.8125
+							],
+							[
+								-16.926,
+								38.7287
+							],
+							[
+								-16.915,
+								38.72709
+							],
+							[
+								-16.779,
+								38.76855
+							],
+							[
+								-16.203,
+								40.00373
+							],
+							[
+								-16.149,
+								40.11953
+							],
+							[
+								-15.857,
+								42.22837
+							],
+							[
+								-15.503,
+								48.95061
+							],
+							[
+								-15.456,
+								49.84311
+							],
+							[
+								-15.09,
+								58.18768
+							],
+							[
+								-15.073,
+								58.43631
+							],
+							[
+								-15.034,
+								59.0067
+							],
+							[
+								-14.663,
+								60.93367
+							],
+							[
+								-14.023,
+								61.96986
+							],
+							[
+								-13.984,
+								62.033
+							],
+							[
+								-13.613,
+								67.3538
+							],
+							[
+								-13.513,
+								68.86764
+							],
+							[
+								-13.463,
+								69.62455
+							],
+							[
+								-13.198,
+								77.56934
+							],
+							[
+								-13.14,
+								79.3082
+							],
+							[
+								-13.099,
+								79.41956
+							],
+							[
+								-12.78,
+								89.724
+							],
+							[
+								-12.389,
+								90.62819
+							],
+							[
+								-12.34,
+								90.7415
+							],
+							[
+								-11.98,
+								97.90595
+							],
+							[
+								-11.743,
+								110.77709
+							],
+							[
+								-11.702,
+								113.00374
+							],
+							[
+								-11.443,
+								126.42093
+							],
+							[
+								-10.89,
+								144.50246
+							],
+							[
+								-10.886,
+								144.63325
+							],
+							[
+								-10.743,
+								146.18655
+							],
+							[
+								-10.0,
+								136.71
+							]
+						]
+					},
+					{
 						"x": 403.0,
 						"points": [
 							[
@@ -5443,23 +6037,35 @@
 							],
 							[
 								-31.5,
-								24.548
+								9.0
 							],
 							[
-								-30.5,
-								23.5
+								-31.0,
+								1.4
 							],
 							[
 								-30.0,
-								24.7
+								1.6
 							],
 							[
-								-29.0,
-								31.007
+								-29.5,
+								1.8
 							],
 							[
-								-28.0,
-								26.0
+								-28.75,
+								1.8
+							],
+							[
+								-28.5,
+								5.0
+							],
+							[
+								-28.25,
+								9.2
+							],
+							[
+								-27.5,
+								9.2
 							],
 							[
 								-27.0,
@@ -5532,6 +6138,215 @@
 							[
 								-10.0,
 								139.5
+							]
+						]
+					},
+					{
+						"x": 403.375,
+						"points": [
+							[
+								-38.5,
+								104.64
+							],
+							[
+								-38.266,
+								108.91654
+							],
+							[
+								-38.246,
+								108.66739
+							],
+							[
+								-37.375,
+								85.93131
+							],
+							[
+								-37.331,
+								83.13408
+							],
+							[
+								-36.875,
+								51.54924
+							],
+							[
+								-36.831,
+								50.80435
+							],
+							[
+								-36.025,
+								48.90788
+							],
+							[
+								-35.981,
+								48.75629
+							],
+							[
+								-35.5,
+								46.882
+							],
+							[
+								-35.0,
+								46.0485
+							],
+							[
+								-34.5,
+								43.94725
+							],
+							[
+								-33.5,
+								52.4865
+							],
+							[
+								-33.0,
+								54.99775
+							],
+							[
+								-32.5,
+								48.59425
+							],
+							[
+								-32.0,
+								41.1555
+							],
+							[
+								-31.5,
+								40.81025
+							],
+							[
+								-31.0,
+								10.0
+							],
+							[
+								-30.5,
+								1.5
+							],
+							[
+								-29.5,
+								1.8
+							],
+							[
+								-28.75,
+								1.8
+							],
+							[
+								-28.5,
+								10.0
+							],
+							[
+								-27.5,
+								19.5
+							],
+							[
+								-27.0,
+								46.37375
+							],
+							[
+								-26.0,
+								50.40275
+							],
+							[
+								-25.0,
+								51.1555
+							],
+							[
+								-23.0,
+								50.07975
+							],
+							[
+								-21.0,
+								48.5125
+							],
+							[
+								-19.0,
+								51.55475
+							],
+							[
+								-17.5,
+								46.81775
+							],
+							[
+								-16.779,
+								41.30449
+							],
+							[
+								-16.709,
+								40.83361
+							],
+							[
+								-15.857,
+								41.47735
+							],
+							[
+								-15.774,
+								42.02841
+							],
+							[
+								-15.09,
+								46.80056
+							],
+							[
+								-14.968,
+								47.15311
+							],
+							[
+								-14.663,
+								54.66465
+							],
+							[
+								-14.525,
+								57.81664
+							],
+							[
+								-13.613,
+								59.38007
+							],
+							[
+								-13.475,
+								59.67161
+							],
+							[
+								-13.099,
+								63.37394
+							],
+							[
+								-12.982,
+								66.25678
+							],
+							[
+								-12.78,
+								77.01519
+							],
+							[
+								-12.681,
+								80.80338
+							],
+							[
+								-11.98,
+								82.55588
+							],
+							[
+								-11.881,
+								84.50654
+							],
+							[
+								-11.443,
+								126.18444
+							],
+							[
+								-11.38,
+								131.57735
+							],
+							[
+								-10.743,
+								147.90661
+							],
+							[
+								-10.68,
+								148.77767
+							],
+							[
+								-10.0,
+								138.57023
 							]
 						]
 					},
@@ -6252,6 +7067,36 @@
 							-34.5,
 							12.0
 						]
+					],
+					"map:8028": [
+						[
+							-29.5,
+							4.6
+						],
+						[
+							-28.5,
+							4.6
+						]
+					],
+					"map:8027": [
+						[
+							-29.5,
+							4.6
+						],
+						[
+							-28.5,
+							4.6
+						]
+					],
+					"map:8026": [
+						[
+							-28.5,
+							9.2
+						],
+						[
+							-27.5,
+							9.2
+						]
 					]
 				},
 				"over": [
@@ -6269,9 +7114,13 @@
 					"map:8073",
 					"map:103763",
 					"map:123229",
-					"map:123230"
+					"map:123230",
+					"map:18144",
+					"map:18145",
+					"map:18146",
+					"map:18147"
 				],
-				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 8 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the raised southern shoulders. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free. The upper gorge path at 8027 overlooks the plunge pool to the east. Lower the bed beyond the dry path and keep the rock crest behind the curtain. Pines above the lower oak woods flank the descent and rise behind the vineyard shelf (7993, 7994, 101329, 101334). The centre and radii of each grove are in local cells. Keep the two overlooks, river and inhabited ground clear. MAPEDIT.1567, 27 December. The user asked for bigger rises between southern rooms. The two rock climbs lose 16 m in two moves, with their edges meeting. 7995 has sheer sides. 7996 overlooks the house in a deep valley. The distant north rim rises 119 to 171 m above the court, a design scale for this instance. Leave the river outlet and the vineyard shelf open. Undo by restoring the profiles, ramps, groves and bounds from 505e12c000. 28 December. From the bridge, the upper faces were bare. Broken shelves above the last paths carry pines, with oaks on the lower shoulder. Break the two parallel pine rows seen from the southern overlook into separate stands. Vary only the rock beyond the northern walks. MAPEDIT.1567, 28 December. The two paths toward the High Moors climb the west wall from 8002 and 8044. Their thickets stand on the same hillside as the paths. Keep the pavilion and the vineyard lane level at their junctions. Undo with rivendell_west_trails.json by restoring the previous western profiles and room list. FIX.2201, 28 December. The user asked for more trees from valley top to bottom. Stagger pine stands along the high rim and descending spurs, with beech and oak on low slopes and dry banks. Leave openings to the falls, the bridge and the House. Undo by restoring the groves from 032d87e020. MAPEDIT.1587, the user, 2026-12-28: level the foot of the terrace stair at the base storey so the climb is one storey. Undo: remove points at -29.75 and -29.5 on lines 389.5 and 390. MAPEDIT.1587, 29 December 2026. Rooms 8044 and 8003 describe climbing on roots. Raise the west shoulder and lower the east approach to carry the climb through the crossing. Undo: restore height 0.9 at y -25.5 on lines 388.25 and 389.",
+				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 8 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the raised southern shoulders. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free. The upper gorge path at 8027 overlooks the plunge pool to the east. Lower the bed beyond the dry path and keep the rock crest behind the curtain. Pines above the lower oak woods flank the descent and rise behind the vineyard shelf (7993, 7994, 101329, 101334). The centre and radii of each grove are in local cells. Keep the two overlooks, river and inhabited ground clear. MAPEDIT.1567, 27 December. The user asked for bigger rises between southern rooms. The two rock climbs lose 16 m in two moves, with their edges meeting. 7995 has sheer sides. 7996 overlooks the house in a deep valley. The distant north rim rises 119 to 171 m above the court, a design scale for this instance. Leave the river outlet and the vineyard shelf open. Undo by restoring the profiles, ramps, groves and bounds from 505e12c000. 28 December. From the bridge, the upper faces were bare. Broken shelves above the last paths carry pines, with oaks on the lower shoulder. Break the two parallel pine rows seen from the southern overlook into separate stands. Vary only the rock beyond the northern walks. MAPEDIT.1567, 28 December. The two paths toward the High Moors climb the west wall from 8002 and 8044. Their thickets stand on the same hillside as the paths. Keep the pavilion and the vineyard lane level at their junctions. Undo with rivendell_west_trails.json by restoring the previous western profiles and room list. FIX.2201, 28 December. The user asked for more trees from valley top to bottom. Stagger pine stands along the high rim and descending spurs, with beech and oak on low slopes and dry banks. Leave openings to the falls, the bridge and the House. Undo by restoring the groves from 032d87e020. MAPEDIT.1587, the user, 2026-12-28: level the foot of the terrace stair at the base storey so the climb is one storey. Undo: remove points at -29.75 and -29.5 on lines 389.5 and 390. MAPEDIT.1587, 29 December 2026. Rooms 8044 and 8003 describe climbing on roots. Raise the west shoulder and lower the east approach to carry the climb through the crossing. Undo: restore height 0.9 at y -25.5 on lines 388.25 and 389. MAPEDIT.1594, 29 December 2026. Two rock flights rise one storey each from the Bruinen path. A level ledge links them. The plunge pool now lies beside the ledge, feeding the river through a narrow channel curving south then west to the last drop. Undo with the three ledges of the fields spec. Keep the bank below the four exposed river balcony bays for the arcade.",
 				"groves": [
 					[
 						385.8,

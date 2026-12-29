@@ -158,7 +158,7 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
 	if leaf == "kit" and CaveKit.door_leaf() != null:
-		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
+		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear)
 		return true
 	return false
 

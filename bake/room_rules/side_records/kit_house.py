@@ -24,7 +24,7 @@ STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
 RUIN_UNDER_A_ROOF = STATES[3]
-GAP, AIRY, BLIND, FALLEN = "_open", "airy", "blind", "no_"
+GAP, AIRY, BLIND, HEARTH, FALLEN = "_open", "airy", "blind", "hearth", "no_"
 FACE_SIDES = {"front": "south", "back": "north", "right": "east", "left": "west"}
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
 UNKNOWN = "unknown"
@@ -46,6 +46,7 @@ class Design:
     gaps: frozenset = field(default_factory=frozenset)
     airy: frozenset = field(default_factory=frozenset)
     blind: frozenset = field(default_factory=frozenset)
+    hearth: frozenset = field(default_factory=frozenset)
     fallen: frozenset = field(default_factory=frozenset)
 
     @property
@@ -54,7 +55,7 @@ class Design:
 
     @property
     def name(self):
-        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *([BLIND] if cell in self.blind else []),
+        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *([BLIND] if cell in self.blind else []), *([HEARTH] if cell in self.hearth else []),
                           *(FALLEN + f for f in FACES if (cell, f) in self.fallen),
                           *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
                 for cell, faces in sorted(self.cells.items())]
@@ -63,16 +64,17 @@ class Design:
     @classmethod
     def read(cls, name):
         kind, wall, state, *held = name.split("-")
-        cells, gaps, airy, blind, fallen = {}, set(), set(), set(), set()
+        cells, gaps, airy, blind, hearth, fallen = {}, set(), set(), set(), set(), set()
         for word in held:
             x, z, *faces = word.split(".")
             cell = (int(x), int(z))
             airy |= {cell} if AIRY in faces else set()
             blind |= {cell} if BLIND in faces else set()
+            hearth |= {cell} if HEARTH in faces else set()
             gaps |= {(cell, face.removesuffix(GAP)) for face in faces if face.endswith(GAP)}
             fallen |= {(cell, face.removeprefix(FALLEN)) for face in faces if face.startswith(FALLEN)}
-            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face not in (AIRY, BLIND) and not face.startswith(FALLEN))
-        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy), frozenset(blind), frozenset(fallen))
+            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face not in (AIRY, BLIND, HEARTH) and not face.startswith(FALLEN))
+        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy), frozenset(blind), frozenset(hearth), frozenset(fallen))
 
     def spread(self):
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1

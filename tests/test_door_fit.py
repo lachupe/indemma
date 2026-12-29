@@ -63,9 +63,9 @@ class Form(unittest.TestCase):
     def test_the_leaf_models_are_measured_with_their_form(self):
         leaves = door_fit.leaf_models()
         self.assertEqual(leaves[door_fit.PLAIN_LEAF]["shape"], "arch")
-        self.assertEqual((leaves[door_fit.PLAIN_LEAF]["width"], leaves[door_fit.PLAIN_LEAF]["height"]), (3.0, 3.6), "CaveKit.LEAF_WIDTH x LEAF_HEIGHT")
-        self.assertEqual(leaves["wallkits/timber/gate-leaf"]["shape"], "square")
-        self.assertEqual(leaves["wallkits/mannish/gate-leaf-iron"]["shape"], "arch")
+        self.assertEqual((leaves[door_fit.PLAIN_LEAF]["width"], leaves[door_fit.PLAIN_LEAF]["height"]), (2.62, 3.36), "the plain leaf's row in wall_kits.json")
+        self.assertEqual(leaves["house_parts/timber/gate-leaf"]["shape"], "square")
+        self.assertEqual(leaves["house_parts/mannish/gate-leaf-iron"]["shape"], "arch")
 
     def test_a_square_leaf_in_an_arch_does_not_fit(self):
         for kind in ("plank", "pair", "slab", "field_gate", "palisade_gate", "timber_gate"):
@@ -91,10 +91,19 @@ class Form(unittest.TestCase):
         self.assertIn("aspect", door_fit.misfit(*made("timber_gate", (2.1, 3.15), "square", opening_size=(2.1, 3.15))))
         for size in ((5.0, 1.0), (0.6, 4.0)):
             self.assertEqual(door_fit.misfit(*made("plank", size, "square", opening_size=size)), "", "a board is built to any size")
-        within = (3.0 * 3.4 / 3.6 * (1 + door_fit.ASPECT_TOLERANCE * 0.9), 3.4)
+        within = (2.62 * 3.4 / 3.36 * (1 + door_fit.ASPECT_TOLERANCE * 0.9), 3.4)
         self.assertEqual(door_fit.distortion(made("kit", within)[0]), "", "within the tolerance")
-        beyond = (3.0 * 3.4 / 3.6 * (1 + door_fit.ASPECT_TOLERANCE * 1.1), 3.4)
+        beyond = (2.62 * 3.4 / 3.36 * (1 + door_fit.ASPECT_TOLERANCE * 1.1), 3.4)
         self.assertIn("aspect", door_fit.distortion(made("kit", beyond)[0]), "past the tolerance")
+
+    def test_a_gate_lifted_in_its_town_is_built_to_its_opening_not_stretched(self):
+        from unittest import mock
+        row, edge = made("iron_gate", (4.2, 3.4), "open", opening_size=(4.2, 3.4))
+        row["key"] = "1:north|2:south"
+        row["faces"] = {"a": {"frame": "world"}, "b": {"frame": "space:town"}}
+        self.assertIn("aspect", door_fit.distortion(row))
+        with mock.patch.object(door_fit, "gate_models", return_value={row["key"]: {"lift_frame": "space:town", "bars": 7}}):
+            self.assertEqual((door_fit.distortion(row), door_fit.misfit(row, edge)), ("", ""))
 
     def test_an_arched_leaf_out_of_shape_in_an_arch_waits_on_its_model_in_view(self):
         """The plain arched leaf in the rock's narrow arch (2.0 x 3.65): the form is right, the shape waits on module:door-leaf-arched-narrow;
@@ -496,7 +505,7 @@ class WaitsOnlyShrink(unittest.TestCase):
     stands, may only shrink. No entry may be added; an entry goes when its model is installed and WayOpening.fitted_leaf() takes it. Each
     entry's request stays a row of docs/model-requests.md that names its count and examples."""
 
-    ALLOWED = {door_fit.PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+    ALLOWED = {door_fit.PLAIN_LEAF: "module:door-leaf-arched-narrow", "house_parts/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
 
     def test_no_entry_is_added(self):
         for leaf, request in door_fit.WAITS_MODEL.items():

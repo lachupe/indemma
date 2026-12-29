@@ -51,10 +51,7 @@ FLOOR_MOST = 1.0
 FLOOR_SPAN = 0.4
 FLOOR_CELLS = (17, 49)
 FLOOR_SHARE = 0.5
-# The leaf models (WallKitRule's own_leaf / named_leaves / TIMBER_GATE_LEAF / IRON_GATE_LEAF, and CaveKit.door_leaf(): the "door" node of the
-# worked-stone pack's gate-door): file under assets/ (no extension) -> the node measured ("" the whole model).
 LEAF_PATTERNS = ("wallkits/*/*leaf*.glb", "house_parts/*/*leaf*.glb")
-LEAF_NODES = {"dungeonkit/gate-door": "door"}
 KIT_PATTERNS = ("wallkits/*/gate*.glb", "house_parts/*/gate*.glb", "props/meshy-desolation-models/Ruin_Doorway_*.glb")
 
 
@@ -334,11 +331,10 @@ def leaves(root=HERE):
     out = {}
     names = {os.path.relpath(p, os.path.join(root, "assets"))[:-4] for pattern in LEAF_PATTERNS
              for p in glob.glob(os.path.join(root, "assets", pattern))}
-    names |= {n for n in LEAF_NODES if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     names |= {n for n in assembly_leaves() if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     names |= {n for n in plain_leaf_files() if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     for name in sorted(names):
-        out[name] = leaf(os.path.join(root, "assets", name + ".glb"), LEAF_NODES.get(name, ""))
+        out[name] = leaf(os.path.join(root, "assets", name + ".glb"))
     return out
 
 

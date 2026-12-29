@@ -14,6 +14,7 @@ var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var grade_doors: Array[String] = []
 var pending: Array[String] = []
+var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
 var near_houses: Dictionary[String, bool] = {}
@@ -91,6 +92,7 @@ func set_view_regime(next: StringName) -> void:
 	if eyes_now == was_eyes:
 		return
 	if not eyes_now:
+		sync_far_galleries(MapLayout.WORLD)
 		roofing.set_ceilings(false)
 	if catalogue != null and not current.is_empty():
 		refresh(current)
@@ -157,6 +159,7 @@ var shaft_bottom: WindowHook = preload("res://src/runtime/world/shaft_bottom.gd"
 var sides := SideDraw.new()
 var house_fronts := HouseFronts.new()
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
+var frame_filler: WindowHook = preload("res://src/runtime/world/frame_filler.gd").new()
 
 var ladder_tail := RoomLadder.Tail.new()
 
@@ -169,7 +172,7 @@ func _init() -> void:
 	horizon.name = "DistantMap"
 	add_child(horizon)
 	add_child(surround)
-	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft, shaft_bottom]:
+	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, frame_filler, chimney_shaft, shaft_bottom]:
 		hook.attach(self)
 	cache.released.connect(surround.forget)
 	cache.released.connect(reach_preload.on_cache_released)
@@ -181,6 +184,7 @@ func _init() -> void:
 	add_child(place_cover); add_child(place_particles)
 	add_child(place_envelope)
 	add_child(map_filler)
+	add_child(frame_filler)
 	sides.attach(self)
 	add_child(sides)
 	house_fronts.name = "HouseFronts"
@@ -205,6 +209,7 @@ func link_subsystems() -> void:
 	ladder.resting_pool = resting_pool
 	ladder.reach_preload = reach_preload
 	ladder.local_spaces = local_spaces
+	ladder.wall_fade = wall_fade
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload
@@ -216,6 +221,7 @@ func link_subsystems() -> void:
 	wall_fade.roofing = roofing
 	wall_fade.local_spaces = local_spaces
 	roofing.local_spaces = local_spaces
+	sides.roofing = roofing
 	local_spaces.roofing = roofing
 
 func _notification(what: int) -> void:
@@ -590,6 +596,7 @@ func look_far(cells: int) -> void:
 	near_houses = {}
 	house_fronts.look_again()
 	if catalogue == null or not catalogue.room_table.has(current):
+		sync_far_galleries(MapLayout.WORLD)
 		return
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(current)
@@ -610,6 +617,42 @@ func look_far(cells: int) -> void:
 			far_houses[candidate] = true
 			if layout.rect_of(candidate).intersects(near):
 				near_houses[candidate] = true
+
+	sync_far_galleries(frame)
+
+func sync_far_galleries(frame: StringName) -> void:
+	var wanted: Dictionary[String, bool] = {}
+	if frame != MapLayout.WORLD and regime == ViewRegime.EYES:
+		var gallery := RoomPlinths.frame_gallery(frame)
+		var layout := catalogue.layout
+		for group: String in ["stair_bays", "courts"]:
+			var stair := group == "stair_bays"
+			for key: String in TypedRead.arr(gallery, group):
+				var lower := OverlayKeys.found_room(key, catalogue)
+				if not far_rooms.has(lower):
+					continue
+				var below := layout.rect_of(lower)
+				for upper: String in layout.taken_by(below, frame, layout.storey_of(lower) + 1):
+					if not far_rooms.has(upper) or (not stair and layout.rect_of(upper) != below):
+						continue
+					if RoomPlinths.gallery_at(catalogue, upper, lower, stair).is_empty():
+						continue
+					wanted[upper] = true
+					if not far_galleries.has(upper):
+						var stand := RoomPlinths.distant_gallery(catalogue, upper, lower, stair)
+						if stand == null:
+							continue
+						far_galleries[upper] = stand
+						add_child(stand)
+					var node := far_galleries[upper]
+					node.position = RectIndex.room_transform(layout, lower, frame, origin).origin
+					node.visible = details_shown and not views.has(upper)
+	for id: String in far_galleries.keys():
+		if not wanted.has(id):
+			var old := far_galleries[id]
+			remove_child(old)
+			old.queue_free()
+			far_galleries.erase(id)
 
 func ladder_waiting() -> bool:
 	return not pending.is_empty() or not ladder.idle() or not resting_pool.waking.is_empty() or not local_spaces.spaces_waiting.is_empty()
@@ -896,11 +939,15 @@ func set_rung(view: MapRoomView, rung: int) -> void:
 
 func show_view(id: String, view: MapRoomView) -> void:
 	views[id] = view
+	if far_galleries.has(id):
+		far_galleries[id].visible = false
 	views_changed()
 	house_fronts.let_go(id)
 
 func erase_view(id: String) -> void:
 	views.erase(id)
+	if far_galleries.has(id):
+		far_galleries[id].visible = details_shown
 	views_changed()
 	guides.forget(id)
 	_stale.erase(id)
@@ -1111,6 +1158,7 @@ func put_away(same_frame: bool = false) -> void:
 	cache.put(frame, storey, hide_frame(), built_for)
 
 func take_down() -> void:
+	sync_far_galleries(MapLayout.WORLD)
 	ladder.drop_all()
 	flush_stale()
 	resting_pool.flush_resting()
@@ -1267,7 +1315,9 @@ func hide_frame() -> FrameState:
 			resting_pool.put_to_rest(node as MapRoomView)
 	for view: MapRoomView in views.values():
 		view.visible = false
+		view.stand_solid()
 	for roof: MapRoof in roofing.roofs.values():
+		roof.set_faded(false)
 		roof.visible = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		root.visible = false
@@ -1650,6 +1700,7 @@ func build_mass(cell: Vector3i) -> Node3D:
 		"a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
 
 func retire(view: MapRoomView) -> void:
+	view.let_followers_go()
 	set_rung(view, RoomRung.NONE)
 	plans.forget(view)
 	local_spaces.room_retired()
@@ -2049,11 +2100,16 @@ func lid_of(id: String) -> MapRoof:
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
 		return null
+	var covering: MapRoof = null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
-		if is_instance_valid(lid) and id in lid.rooms:
+		if not is_instance_valid(lid):
+			continue
+		if id in lid.rooms:
 			return lid
-	return null
+		if covering == null and lid.holds(id):
+			covering = lid
+	return covering
 
 func turf_walled(id: String) -> bool:
 	var lid: MapRoof = lid_of(id)
@@ -2156,6 +2212,8 @@ func set_details_shown(on: bool) -> void:
 	if on == details_shown:
 		return
 	details_shown = on
+	for id: String in far_galleries:
+		far_galleries[id].visible = on and not views.has(id)
 	guides.dirty = true
 	surround.visible = on and active_frame != MapLayout.WORLD and surround.body != null
 	for view: MapRoomView in views.values():

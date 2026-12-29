@@ -238,7 +238,8 @@ Where two rooms side by side stand at different heights, the higher room builds 
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
 along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
-(`land_sides`), for every terrain type: dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
+(`land_sides`), for every terrain type (an uncut floor seen through over the character is a copy with `terrain_floor_over.gdshader`,
+`Palette.faded()`, which follows its source's parameters): dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
 by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
 The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
 hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the
@@ -343,7 +344,9 @@ buildings with a party wall. Inside an instance only a way between rooms standin
 other, with or without a door between them, are separate buildings (the user, 2026-12-19, MAPEDIT.1471: two separate huts or
 buildings are joined only where a hand states it). A hand's `one_roof` on an instance's space line makes its roofed rooms standing
 beside each other one building, one roof over them (`joined()`, `SpaceNesting.one_roof()`; the Last Bridge Fortress, MAPEDIT.1427:
-The Entrance Hall of the Temple under Dark Hallway's choked end). An instance's indoor rooms
+The Entrance Hall of the Temple under Dark Hallway's choked end). Where only some rooms of an instance are one house,
+`one_roof` is a list of room groups instead, and only rooms of one group are joined (FEAT.896; never two rooms that only a hidden
+way links). An instance's indoor rooms
 on neighbouring cells meet, a room a hand drew narrower keeping its size while its neighbour comes to it
 (`RoomPositions.meet_neighbours()`, MAPEDIT.1437); a room inside an instance is drawn at full height whatever its
 rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in

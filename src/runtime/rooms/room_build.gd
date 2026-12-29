@@ -64,6 +64,14 @@ func inside_only(id: String, side: int) -> PackedStringArray:
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
 	return pieces.covered_rooms(catalogue, key) if not key.is_empty() else PackedStringArray()
 
+func wall_rooms(id: String, side: int) -> PackedStringArray:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
+	if key.is_empty() or pieces.frame_ways.has(key):
+		return PackedStringArray()
+	return PackedStringArray(SidePieces.sides_of(key).map(func(face: Array) -> String: return str(face[0])))
+
 func wall_top_by_bake(id: String, side: int) -> float:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null

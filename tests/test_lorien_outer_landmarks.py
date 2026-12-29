@@ -14,8 +14,19 @@ from bake.layout_py import overlay_check  # noqa: E402
 from tests.test_lorien_guard_walls import _room_keys  # noqa: E402
 from tools.house_lab import lorien_parts, part_mesh  # noqa: E402
 
+DRESSED = ("22494", "116574")
+
 
 class LorienOuterLandmarksTest(unittest.TestCase):
+    def test_each_dressed_flet_is_a_kept_one_with_a_rail_the_deck_can_build(self):
+        aloft = json.loads((ROOT / "data/props/aloft_tree.json").read_text(encoding="utf-8"))
+        keys = _room_keys(set(DRESSED))
+        self.assertEqual(set(aloft["kept_flets"]), {keys[room] for room in DRESSED})
+        for key, row in aloft["kept_flets"].items():
+            self.assertLessEqual(set(row), {"rail", "chimes"}, key)
+            self.assertIn(row["rail"], {"low", "chain", "screen"}, key)
+            self.assertIn(row.get("chimes", "west"), {"west", "north", "east", "south"}, key)
+
     def test_111169_tarp_shelter_data_binding_grounded_and_clears_rope_ladder(self):
         keys = _room_keys({"111169"})
         aloft = json.loads((ROOT / "data/props/aloft_tree.json").read_text(encoding="utf-8"))

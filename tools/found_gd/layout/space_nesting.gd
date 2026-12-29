@@ -28,9 +28,14 @@ static func house_apart(layout: MapLayout, space: StringName) -> bool:
 	var record: Variant = layout.frames.spaces.get(space)
 	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("house_apart", false))
 
-static func one_roof(layout: MapLayout, space: StringName) -> bool:
+static func one_roof(layout: MapLayout, space: StringName, room: String, other: String) -> bool:
 	var record: Variant = layout.frames.spaces.get(space)
-	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("one_roof", false))
+	if not record is Dictionary:
+		return false
+	var said: Variant = ((record as Dictionary).get("entry", {}) as Dictionary).get("one_roof", false)
+	if not said is Array:
+		return bool(said)
+	return (said as Array).any(func(group: Array) -> bool: return room in group and other in group)
 
 static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	if layout.claimed.holes.has(frame):

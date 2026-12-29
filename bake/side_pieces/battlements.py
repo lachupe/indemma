@@ -15,6 +15,8 @@ MOST = 1.8
 STOREY, FLOOR, SKY = 4, 5, 8
 ELEVATED_WALK = grid.LEVEL_HEIGHT - 0.5
 OPEN = "open"
+TOWER = re.compile(r"\b\w*towers?\b(?!-like)", re.I)
+TIMBER_BUILT = re.compile(r"\b(?:wooden|timber)\b", re.I)
 YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
 SPIKE_WORDS = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b", re.I)
 STAKES_UP = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b[^.]{0,80}?\b(five|six|seven|eight|nine|ten)\s+feet\s+into\s+the\s+air\b", re.I)
@@ -27,6 +29,7 @@ CLOSED_KINDS = ("closed", "void")
 SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
 PROPS = "../props/"
+ELVEN = ("elven", "silvan")
 
 PIECES = {
     "old_stone": ("../house_parts/old_stone/battlement", 1.38, 1.0),
@@ -34,15 +37,19 @@ PIECES = {
     "old_stone_ruined": ("../house_parts/old_stone/battlement-ruined", 1.38, 1.0),
     "mannish_ruined": (PROPS + "meshy-models-1123/Battlement_Mannish_Ruined", 1.38, 0.6),
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
-    "elven": ("low_walls/parapet-elven", 1.7, 1.0),
-    "kept": ("low_walls/parapet-mannish", 1.7, 1.0),
+    "elven": ("../house_parts/rivendell/battlement", 1.35, 1.0),
+    "elven_ruined": ("../house_parts/rivendell/battlement-ruined", 1.35, 1.0),
+    "kept": ("../house_parts/old_stone/battlement", 1.38, 1.0),
     "earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
     "earth_stakes": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
 
+ELVEN_STONE = ("elven", "rivendell", "havens")
+
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
                "palette": "", "plain": False, "roofed": False, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 RUINED_NAME = re.compile(r"\b(?:crumbling|ruin(?:ed|s)?|decay(?:ing|ed)|broken|fallen|eroded|collapsed)\b", re.I)
+WORN_OWN = re.compile(r"\bthis\s+(?:[\w-]+,?\s+){0,3}?(?:crumbling|decaying|ruined)\s+(?:tower|battlements?|ramparts?|parapets?)\b", re.I)
 HOLLOW = re.compile(r"\b(?:belly|hollow|trunk|inside|interior)\s+of\s+(?:a|an|the|this)\s+(?:\w+\s+){0,2}tree\b", re.I)
 EDGE_WORDS = (
     ("palisade", re.compile(r"\bpalisades?\b|\bwooden spikes\b", re.I)),
@@ -130,18 +137,37 @@ def piece_of(kit, ruined):
     kit = str(kit or "")
     if kit in PIECES:
         return PIECES.get(RUINED_KITS.get(kit) if ruined else kit, PIECES[kit])
-    kit = wall_kits.people_kit(kit)
-    if kit in PIECES:
+    ruined = ruined or kit.endswith("_ruined")
+    kit = wall_kits.people_of(kit)
+    if kit in PIECES and not ruined:
         return PIECES[kit]
-    if ruined or kit.endswith("_ruined"):
-        return PIECES["numenorean_ruined" if kit.startswith(("numenorean", "elven", "dwarven")) else "mannish_ruined"]
-    return PIECES["elven" if kit.startswith("elven") else "kept"]
+    if ruined:
+        if kit.startswith(ELVEN_STONE):
+            return PIECES["elven_ruined"]
+        return PIECES["numenorean_ruined" if kit.startswith(("numenorean", "dwarven")) else "mannish_ruined"]
+    return PIECES["elven" if kit.startswith(ELVEN_STONE) else "kept"]
 
 
 def stake_height(text):
     """(metres over the walk, the words saying so) where `text` says how high its spikes stand, else (0.0, "")."""
     said = STAKES_UP.search(" ".join((text or "").split()))
     return (round(FEET[said.group(1).lower()] * FOOT, 1), said.group(0)) if said else (0.0, "")
+
+
+def people_of(room):
+    """The people's kit of a face of `room` the edge bake gave no kit facts: the elven one of an elven builder, ruined as the room wears it, else the plain one."""
+    if room.get("culture") not in ELVEN:
+        return PLAIN_FACTS["kit"]
+    return "elven_ruined" if str(room.get("wear_kit") or "").endswith("_ruined") else "elven"
+
+
+def current(facts):
+    kit = facts["kit"]
+    new, _, ruined = wall_kits.renewed("worked", kit, "", {}, wall_kits.people_of(kit))
+    facts["kit"] = facts["face_kit"] = new
+    if ruined:
+        facts["ruin_kit"] = ruined
+    return facts
 
 
 def with_facts(world, e):
@@ -152,7 +178,7 @@ def with_facts(world, e):
         if how is None:
             if (e.get("kind") in CLOSED_KINDS and e.get(k) and room_rec.get("watch_platform")
                     and WATCH_RAIL_WORDS.search(room_rec.get("text") or "")):
-                facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
+                facts = dict(e.get("kit_" + k) or current(dict(PLAIN_FACTS)))
                 facts["crest"] = WATCH_RAIL
                 facts["low"] = WATCH_LOW
                 facts["roofed"] = False
@@ -168,10 +194,17 @@ def with_facts(world, e):
             high, said = stake_height(room_rec.get("text")) if earth_kit == "earth_stakes" else (0.0, "")
             if high:
                 facts["spike_height"], facts["spike_words"] = high, said
-        elif not e.get("kit_" + k) and RUINED_NAME.search(room_rec.get("name") or ""):
-            facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
+        elif not e.get("kit_" + k):
+            kit = people_of(room_rec)
+            if RUINED_NAME.search(room_rec.get("name") or ""):
+                kit = kit.removesuffix("_ruined") + "_ruined"
+            facts["kit"] = facts["face_kit"] = kit
         if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
+            facts = current(facts)
+        if (how == RUN and not earth_walk and WORN_OWN.search(" ".join((room_rec.get("text") or "").split()))
+                and piece_of(facts.get("face_kit") or facts.get("kit"), False) == PIECES["kept"]):
+            facts["kit"] = facts["face_kit"] = "old_stone_ruined"
         facts["battlement"] = how
         facts["low"] = KERB_LOW if how == KERB else facts.get("spike_height") or piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
         out = dict(out or e)
@@ -187,6 +220,16 @@ def roof_room(world, rid):
     if (row[SKY] if row and len(row) > SKY else room.get("sky")) == "underground":
         return False
     return bool(room.get("stands_on")) or int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
+
+
+def stone_tower(room):
+    name = BESIDE.sub("", room.get("name") or "")
+    return bool(TOWER.search(name)) and room.get("stands_on") not in TIMBER_ON and not TIMBER_BUILT.search(name)
+
+
+def on_tower(world, e):
+    from bake.side_pieces import side_compose as sc
+    return all(stone_tower(room) for _, room, _ in sc.faces_of(world, e))
 
 
 def compass(text):
@@ -222,25 +265,26 @@ def edge_named(text, side):
     return min(((order.index(what), what, sentence) for what, _, sentence in mine), default=(None, None, ""))[1:]
 
 
-def material(world, rid):
+def material(world, rid, kit=PLAIN_FACTS["kit"]):
     for e in sorted(world.get("storey_edges") or (), key=lambda d: d["key"]):
         for k in ("a", "b"):
             if e.get(k) == rid and e.get("kit_" + k):
                 return dict(e["kit_" + k])
     facts = dict(PLAIN_FACTS)
-    facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(facts["kit"], facts["kit"])
-    return facts
+    facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(kit, kit)
+    return current(facts)
 
 
 def edge_facts(facts, what, sentence, room):
     facts = {k: v for k, v in facts.items() if k not in ("low", "crest", "battlement")}
     kit = str(facts.get("face_kit") or facts.get("kit") or "")
-    if (what in ("run", "low") and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
-        kit = RUINED_KITS.get(kit, kit)
+    tower = stone_tower(room)
+    if ((what in ("run", "low") or (what is None and tower)) and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
+        kit = RUINED_KITS.get(kit) or facts.get("ruin_kit") or kit
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
-    if what is None and (room.get("stands_on") in TIMBER_ON or WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or ""))):
+    if what is None and (room.get("stands_on") in TIMBER_ON or (not tower and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or "")))):
         what = "wood_rail"
     if what == "run":
         return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])
@@ -265,5 +309,6 @@ def roof_edge(world, e):
         k = so.face_letter(e, rid)
         what, sentence = edge_named(room.get("text"), side)
         named = named or what is not None
-        out["kit_" + k] = edge_facts(dict(e.get("kit_" + k) or material(world, rid)), what, sentence, room)
+        own = people_of(room) if what == "run" else PLAIN_FACTS["kit"]
+        out["kit_" + k] = edge_facts(dict(e.get("kit_" + k) or material(world, rid, own)), what, sentence, room)
     return out, named

@@ -38,6 +38,24 @@ def laid_rooms(path=FRAMES):
 
 
 @code_ran.memo()
+def walled_rooms(path=DATA):
+    """The ground rooms whose standing parts are their own wall (`replaces` names fence_run): no piece of the bake on their sides."""
+    rows = settings(path).get("ground_stands", {}).values()
+    return frozenset(str(row["room"]) for row in rows if "fence_run" in row.get("replaces", ()))
+
+
+@code_ran.memo()
+def walled_rings(path=DATA):
+    """{walled room: the radius of its clearing's paved ring}: nothing of a closed side stands inside it."""
+    rows = settings(path).get("ground_stands", {}).values()
+    return {str(row["room"]): float(row["clearing"]["ring"]) for row in rows if "fence_run" in row.get("replaces", ()) and "ring" in row.get("clearing", {})}
+
+
+def self_walled():
+    return laid_rooms() | walled_rooms()
+
+
+@code_ran.memo()
 def screened_flets(path=FRAMES):
     """The flets the client closes with the city's own screens, a gap left at each way (MallornFlet): the screen is the wall a door hangs in."""
     with open(path, encoding="utf-8") as handle:

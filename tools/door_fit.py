@@ -24,11 +24,13 @@ TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # What WayLooks / WayObject draw for a leaf kind (the checker's own reading of the drawer, not the decider's): a model (file under assets/,
 # one leaf of a pair where `pair`), a board built to the opening (square, any size), or a leaf with no outline to fit (growth, rock, cloth,
 # furniture, an inlay: they stand in or before the opening whatever its shape: no form). "kit" draws its seat's model where the row names one.
-PLAIN_LEAF = "dungeonkit/gate-door"          # CaveKit.door_leaf(), drawn single (WayLid.hang_kit_leaf())
-KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("wallkits/timber/gate-leaf", True),
-               "iron_gate": ("wallkits/mannish/gate-leaf-iron", True), "portcullis": ("wallkits/mannish/gate-leaf-iron", True)}
+PLAIN_LEAF = "house_parts/mannish/door-leaf"
+KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("house_parts/timber/gate-leaf", True),
+               "iron_gate": ("house_parts/mannish/gate-leaf-iron", True), "portcullis": ("house_parts/mannish/gate-leaf-iron", True)}
 BOARDS = ("plank", "pair", "slab", "field_gate", "palisade_gate")
+GATE_MODELS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "house_kit", "bree_crowns.json")
 _leaves = {}
+_gates = {}
 
 
 def leaf_models():
@@ -39,9 +41,23 @@ def leaf_models():
     return _leaves
 
 
+def gate_models():
+    if not _gates:
+        with open(GATE_MODELS) as handle:
+            _gates.update(json.load(handle).get("gate_models", {}))
+    return _gates
+
+
+def lifted(row):
+    frame = gate_models().get(row.get("key", ""), {}).get("lift_frame")
+    return bool(frame) and any(face.get("frame") == frame for face in (row.get("faces") or {}).values())
+
+
 def drawn(row):
     """What the leaf of side row `row` is drawn as: (form, model file, pair) -- form "arch" | "square" | "" (no outline), model "" for a
     board. A kit leaf's seat model (leaf.per_face[hinge].model) where the row names one, else its kind's."""
+    if lifted(row):
+        return SQUARE, "", False
     leaf = row.get("leaf") or {}
     kind = leaf.get("kind", "none")
     seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
@@ -88,7 +104,7 @@ def aspect(model, width, height, pair, may_pair=True):
 # gets an arched leaf, never a board) and the shape waits on the model request named here (a row of docs/model-requests.md; FIX.922 waits on it).
 # report() shows them as WAITS_MODEL, never silently; misfits() does not count them. An entry goes when its model lands and the chooser
 # (WayOpening.fitted_leaf()) takes it.
-WAITS_MODEL = {PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+WAITS_MODEL = {PLAIN_LEAF: "module:door-leaf-arched-narrow", "house_parts/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
 WAITS = "waits-model"
 
 
@@ -107,7 +123,8 @@ def distortion(row):
     got = leaf_models().get(name)
     if not name or not got or len(size) != 2:
         return ""
-    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF)
+    hung = str(((row.get("leaf") or {}).get("hung") or {}).get("path", ""))
+    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF or bool(hung))
     if abs(ratio - 1.0) > ASPECT_TOLERANCE:
         return "model %s drawn %.2f of its aspect" % (name, ratio)
     return ""

@@ -10,8 +10,10 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.inputs import sky  # noqa: E402
+from bake.room_rules.room_facts import sky as room_sky  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "terrain_sky.json")
+TOPS = os.path.join(ROOT, "tests", "fixtures", "parity", "open_top.json")
 
 
 class SkyParity(unittest.TestCase):
@@ -20,6 +22,12 @@ class SkyParity(unittest.TestCase):
             rows = json.load(handle)["rows"]
         for terrain, expected in rows.items():
             self.assertEqual(sky.terrain_sky(terrain), expected, terrain)
+
+    def test_open_top_rows(self):
+        with open(TOPS, encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        for said, expected in rows.items():
+            self.assertEqual(room_sky.open_words(said), expected, said)
 
     def test_recorded_sky_wins_over_the_terrain(self):
         with tempfile.TemporaryDirectory() as folder:

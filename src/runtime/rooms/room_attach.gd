@@ -4,6 +4,7 @@ extends RefCounted
 const GROUND_NODE: String = "TerrainSurface"
 const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor.gdshader")
 const LAND_CUT_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_cut.gdshader")
+const LAND_OVER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_over.gdshader")
 const WARM_FLOORS: Array[int] = [0]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
@@ -296,6 +297,7 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
 	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
+	land.set_meta(Palette.OVER_SHADER, LAND_CUT_FLOOR if shader == LAND_CUT_FLOOR else LAND_OVER_FLOOR)
 	if picture != null:
 		picture.attach(land)
 	return land
@@ -305,6 +307,7 @@ static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: St
 		FloorSlots.set_fact(material, StringName(name), inputs[name])
 	elif StringName(name) in FloorSlots.PASSED:
 		material.set_shader_parameter(name, inputs[name])
+		Palette.follow(material)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var warm: Array[Dictionary] = []
@@ -318,6 +321,11 @@ static func warm_drawn() -> Array[Dictionary]:
 			piece.mesh = mesh
 			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
+	for mesh: ArrayMesh in warm_floor_meshes():
+		var under := MeshInstance3D.new()
+		under.mesh = mesh
+		under.material_override = Palette.faded(ground_material(null, {"terrain_type": WARM_FLOORS[0]}))
+		drawn.append({"piece": under})
 	return drawn
 
 static func warm_floor_meshes() -> Array[ArrayMesh]:
@@ -376,7 +384,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
-	return surface.material_override as ShaderMaterial if surface != null else null
+	return PieceSurfaces.own_override(surface) as ShaderMaterial if surface != null else null
 
 static func floor_look(view: MapRoomView) -> ShaderMaterial:
 	if view.floor_look == null and view.floor_laid:

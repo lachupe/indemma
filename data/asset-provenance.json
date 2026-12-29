@@ -6,6 +6,12 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
+		{"id": "dwarven-tomb", "name": "Looted wooden coffin", "author": "Project geometry from tools/house_lab/dwarven_tomb.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/dwarven_tomb", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["Original vertex-coloured geometry from the description of the Eregion tomb (12919). Regenerate with python3 -m tools.house_lab.dwarven_tomb."]},
+		{"id": "alkarambar", "name": "Alkarambar marble doors, columns and sanctuary carvings", "author": "Project geometry from tools/house_lab/alkarambar_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/alkarambar", "imported_formats": ["glb"], "added": "2026-12-28", "notes": ["Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."]},
+		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
+		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
+		{"id": "bree-smial-clay-ceiling-1226", "name": "Red clay coating of the Secluded Hobbit Smial dome", "author": "project procedural material, tools/house_lab/bree_dome.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/red-clay-ceiling.png", "imported_formats": ["png"], "added": "2026-12-26", "notes": ["Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."]},
+		{"id": "bree-tall-stable-gate-1226", "name": "Bree stable tall board doorway", "author": "project geometry adapted from assets/house_parts/bree/board-gate.glb with tools/house_lab/tall_board_gate.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/gate-tall.glb", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."]},
 		{
 			"id": "felak-jewel-tree",
 			"name": "Felak Khazad stone tree with carved jewel fruit",
@@ -108,91 +114,6 @@
 					"bytes": 76000,
 					"sha256": "df6e5b202c5d31ddacbbc06e424f43402fc7d4f345c602dd6173276b0e7c4025"
 				}
-			]
-		},
-		{
-			"id": "alkarambar",
-			"name": "Alkarambar marble doors, columns and sanctuary carvings",
-			"author": "Project geometry from tools/house_lab/alkarambar_parts.py",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/house_parts/alkarambar",
-			"imported_formats": [
-				"glb"
-			],
-			"added": "2026-12-28",
-			"notes": [
-				"Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."
-			]
-		},
-		{
-			"id": "vale-stable-interiors-1226",
-			"name": "Ingrove saddle, bucket and stable door sign models",
-			"author": "project geometry, tools/house_lab/ingrove_interiors.py",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/house_parts/vale_village",
-			"imported_formats": [
-				"glb"
-			],
-			"added": "2026-12-26",
-			"notes": [
-				"Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."
-			]
-		},
-		{
-			"id": "vale-smith-interiors-1226",
-			"name": "Ingrove bronze sword-bear and smithy wall hooks",
-			"author": "project geometry, tools/house_lab/ingrove_interiors.py",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/house_parts/vale_village",
-			"imported_formats": [
-				"glb"
-			],
-			"added": "2026-12-26",
-			"notes": [
-				"Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."
-			]
-		},
-		{
-			"id": "bree-smial-clay-ceiling-1226",
-			"name": "Red clay coating of the Secluded Hobbit Smial dome",
-			"author": "project procedural material, tools/house_lab/bree_dome.py",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/house_parts/bree/red-clay-ceiling.png",
-			"imported_formats": [
-				"png"
-			],
-			"added": "2026-12-26",
-			"notes": [
-				"Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."
-			]
-		},
-		{
-			"id": "bree-tall-stable-gate-1226",
-			"name": "Bree stable tall board doorway",
-			"author": "project geometry adapted from assets/house_parts/bree/board-gate.glb with tools/house_lab/tall_board_gate.py",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/house_parts/bree/gate-tall.glb",
-			"imported_formats": [
-				"glb"
-			],
-			"added": "2026-12-26",
-			"notes": [
-				"The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."
 			]
 		},
 		{
@@ -332,8 +253,7 @@
 			"notes": [
 				"Worked stone: the same piece names and dimensions as the cave kit, so it serves",
 				"as CaveKit's 'worked' family beside the natural rock. Moria and Isengard use it.",
-				"Its gate-door leaf is hung, cut to the arch's clear opening, in every kit doorway of",
-				"either family (the cave kit has no door); see CaveKit.door_leaf().",
+				"Its gate-door leaf is no longer hung: a kit doorway with no leaf of its own wears a house leaf (wall_kits.json leaves).",
 				"FEAT.399 step A (2026-12-01): 11 pieces nothing asked for deleted (gate-door-window, gate-metal-bars, stairs-wide and the template floor, corner, top and stairs pieces); stairs.glb stays (the stair entrance miniature, portal_icon.gd)."
 			]
 		},
@@ -33680,27 +33600,16 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell",
-				"The wooden-balustrade-run.glb is the same carved floral geometry and relief as the stone balustrade, with a procedurally grained warm hardwood colour atlas. Remake: python3 -m tools.house_lab.wooden_balustrade. Used at the Summer Terrace only (FEAT.633)."
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell. The battlement and battlement-ruined are modelled by python3 -m tools.house_lab.elven_battlement --out assets/house_parts/rivendell; tools/house_lab/stone_skin.py closes them and gives them the stone picture and relief of band.glb.",
+				"The wooden-balustrade-run.glb is the same carved floral geometry and relief as the stone balustrade, with a procedurally grained warm hardwood colour atlas. Remake: python3 -m tools.house_lab.wooden_balustrade. Used at the Summer Terrace only (FEAT.633).",
+				"ruin-wall, ruin-wall-broken, ruin-wall-window, ruin-wall-half, ruin-gate and ruin-corner are the project's own work (tools/house_lab/edhil_ruins.py) and carry the stone picture and relief of band.glb, given by tools/house_lab/stone_skin.py, which also closes them. Remake: python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell"
 			]
 		},
-		{
-			"id": "havens-lookouts-1226",
-			"name": "Pale dressed stone lookout bays and pierced archer barricade",
-			"author": "modelled by the project with tools/house_lab/havens_lookouts.py",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/house_parts/havens_harbour",
-			"imported_formats": [
-				"glb"
-			],
-			"added": "2026-12-26",
-			"notes": [
-				"Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"
-			]
-		},
+		{"id": "house-leaves-mannish", "name": "Mannish plank and stone door leaves and iron gate leaf", "author": "project geometry, tools/house_lab/leaf_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/mannish", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["door-leaf, door-leaf-stone and gate-leaf-iron are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"]},
+		{"id": "house-hewn-walls", "name": "Walls, gate and corner of hewn rock", "author": "project geometry, tools/house_lab/hewn_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/hewn", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["The project's own work, no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.hewn_parts --out assets/house_parts/hewn"]},
+		{"id": "house-earth-walls", "name": "Walls and gate of packed earth", "author": "project geometry, tools/house_lab/earth_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/earth_walls", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["The project's own work, no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.earth_parts --out assets/house_parts/earth_walls"]},
+		{"id": "house-leaves-timber", "name": "Timber gates and their leaf", "author": "project geometry, tools/house_lab/leaf_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/timber", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["gate and gate-leaf are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"]},
+		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/havens_harbour", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
 		{
 			"id": "havens-beacons-1226",
 			"name": "Grey Havens Harlond and Forlond lighthouse crystal beacon assemblies",
@@ -33853,7 +33762,8 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them."
+				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them.",
+				"post-foot, post-shaft and post-head are the project's own work (tools/house_lab/post_parts.py), carry no picture and wear the scans of data/house_kit/materials.json. Remake: python3 -m tools.house_lab.post_parts --out assets/house_parts/bree"
 			]
 		},
 		{
@@ -33875,7 +33785,7 @@
 		},
 		{
 			"id": "house-parts-town-finish",
-			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble, smooth and black cut rock",
+			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble, smooth and black cut rock, dressed black stone",
 			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0) and Rock022 (ambientCG, CC0 1.0)",
 			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
 			"license": "CC0 1.0",
@@ -33888,7 +33798,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"111 pieces, 79,630 triangles, 10 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"118 pieces, 83,628 triangles, 10 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
 				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
@@ -33906,7 +33816,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost"
+				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost (the pillar-* parts are modelled in tools/house_lab/pillar_parts.py)"
 			]
 		},
 		{
@@ -33929,7 +33839,7 @@
 		{
 			"id": "house-parts-lorien-flet",
 			"name": "Parts of Caras Galadhon: the flet with its rail, stair and lamp, the mallorns, the green wall with its fosse and gate, the white stone bridge, fountain and basin, the hall, the pavilion and the tower",
-			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png is taken from the same tree and mallorn-leaves.png, mallorn-tree_mass.png and mallorn-bark.png are drawn by tools/house_lab/lorien_pictures.py",
+			"author": "modelled by the project with tools/house_lab/lorien_parts.py, the guard posts' pillar by tools/house_lab/lorien_pillar.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png is taken from the same tree and mallorn-leaves.png, mallorn-tree_mass.png and mallorn-bark.png are drawn by tools/house_lab/lorien_pictures.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
@@ -33941,7 +33851,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures"
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures and lorien_shrine (the woodland shrine, its glass, the reed curtain and the crown ring); python3 -m tools.house_lab.lorien_pillar --out assets/house_parts/lorien for pillar-foot, -shaft and -head"
 			]
 		},
 		{
@@ -33977,6 +33887,21 @@
 			"added": "2026-12-22",
 			"notes": [
 				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-orc-camp",
+			"name": "The orc family's palisade, wall walk, metal gate with stone pillars, skull pole and guard tower (the camp before Dol Guldur)",
+			"author": "modelled by the project with tools/house_lab/orc_camp_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/orc_camp",
+			"imported_formats": ["glb"],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_*). Remake: python3 -m tools.house_lab.orc_camp_parts --out assets/house_parts/orc_camp; door-leaf-narrow is the project's own work (tools/house_lab/leaf_parts.py), remade by python3 -m tools.house_lab.leaf_parts --out assets/house_parts"
 			]
 		},
 		{
@@ -34197,7 +34122,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone"
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone (the pillar-* parts are modelled in tools/house_lab/pillar_parts.py); door-leaf is the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"
 			]
 		},
 		{
@@ -34337,6 +34262,23 @@
 			"added": "2026-12-25",
 			"notes": [
 				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Roof curves, crests, gable windows and tracery come from the house's own kit roofs in elven_roofs.json, doors from the ways the town shows (tools/house_lab/rivendell_halls.py). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-hobbiton-1228",
+			"name": "Pre-built Hobbiton Hill miniature icon",
+			"author": "modelled by the project with tools/house_lab/hobbiton_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) modelled from the lanes, road and holes of Hobbiton Hill and painted from the baked land under it. Remake: python3 tools/house_lab/hobbiton_small.py"
 			]
 		},
 		{

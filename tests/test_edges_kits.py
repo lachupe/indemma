@@ -17,11 +17,14 @@ KITS = {
     "packs": {"natural": "rockpack", "worked": "hallpack"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {}},
+    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": [],
+                "natural_face": {"worked": "rock", "rough": "rock", "people": {}, "rough_words": "cave"}},
     "kits": {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"}, "beside_roof": "hall_roofed"},
         "hall_roofed": {"base": "worked", "files": {"wall": "hall_roofed/wall"}},
         "delve": {"base": "natural", "files": {"wall": "delve/wall"}, "outside": "delve_out", "bare_outside": True},
         "delve_out": {"base": "natural", "files": {"wall": "delve_out/wall"}},
+        "rock": {"base": "natural", "files": {"wall": "../rockpack/wall", "gate": "../rockpack/arch", "gate_open": "../rockpack/arch-open", "gate_rock": "../rockpack/arch-rock"}},
     },
 }
 OPEN_PAIR = {"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}

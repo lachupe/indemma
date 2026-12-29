@@ -197,6 +197,9 @@ func catalogue_of() -> MapCatalogue:
 		push_error(BUILT_CATALOGUE_READ + " for room " + id)
 	return _catalogue
 
+func stair_kit() -> String:
+	return KitStair.kit_for(wall_kit, culture)
+
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null) -> void:
 	begin_build(catalogue, overlay, room_id, index)
@@ -328,6 +331,8 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var flet := MallornFrames.flet_of(id) if aloft else {}
 	if not flet.is_empty():
 		MallornFlet.build(self, flet, TreeDeck.stair_holes(self))
+	if not aloft:
+		MallornFlet.build_ground(self, catalogue)
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
 	side_steps.assign(across[0])
 	side_facts.face_spans = across[1]
@@ -1032,7 +1037,10 @@ static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: S
 	return pool[index]
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and edge_layer != null and is_instance_valid(edge_layer):
+	if what != NOTIFICATION_PREDELETE:
+		return
+	let_followers_go()
+	if edge_layer != null and is_instance_valid(edge_layer):
 		edge_layer.release(self)
 
 func floor_drawn() -> bool:
@@ -1087,6 +1095,9 @@ static func cell_edge_key(cell: Vector3i, side: int) -> String:
 const SHADES: Array[Color] = Palette.WALL_SHADES
 
 func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country: bool = false) -> ShaderMaterial:
+	var scanned: ShaderMaterial = HouseScans.piece_material(mesh)
+	if scanned != null:
+		return scanned
 	var step: int = SHADES.find(Color.WHITE) if WallKits.even(CaveKit.kit_of(mesh)) else clampi(shade, 0, SHADES.size() - 1)
 	if not _shaded.has(mesh):
 		_shaded[mesh] = {}
@@ -1248,7 +1259,7 @@ static func takes_shade(sundeath: String, roof: String) -> bool:
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), BakedRooms.roof_state(_catalogue, id)):
+	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), "" if BuildingIndex.roofless(_catalogue, id) else BakedRooms.roof_state(_catalogue, id)):
 		return
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
@@ -1276,7 +1287,7 @@ func set_ceiling(on: bool) -> void:
 		if not on: return
 		var holder: Node = get_parent()
 		var map: MapCatalogue = holder.get("catalogue") as MapCatalogue if holder != null else null
-		if open_over or map != null and CeilingScript.roofless(map, id): return
+		if open_over or map != null and BuildingIndex.roofless(map, id): return
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)

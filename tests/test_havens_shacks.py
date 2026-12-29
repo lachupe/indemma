@@ -68,6 +68,38 @@ class HavensShacksTest(unittest.TestCase):
         self.assertAlmostEqual(world_x, shack.width + 2 * havens_shacks.ROOF_OVER, delta=0.25)
         self.assertAlmostEqual(world_z, shack.depth + 2 * havens_shacks.ROOF_OVER, delta=0.25)
 
+    def test_shutter_clears_frame_and_roof_hulls_wind_outward(self):
+        crowns = json.loads(havens_shacks.CROWNS_PATH.read_text(encoding="utf-8"))["crowns"]
+        for room, plan in crowns.items():
+            by_key = {row["key"]: row for row in plan["miniature_ground"]}
+            frame = checks.extents(by_key["south/win_frame"])
+            shutter = checks.extents(by_key["south/win_shutter"])
+            self.assertGreater(shutter[5], frame[5] + 0.01, room)
+            for row in plan["placements"]:
+                if row["shape"] != "hull":
+                    continue
+                pts = row["points"]
+                centre = [sum(p[k] for p in pts) / len(pts) for k in range(3)]
+                for face in row["faces"]:
+                    mid = [sum(pts[i][k] for i in face) / len(face) for k in range(3)]
+                    a = [pts[face[1]][k] - pts[face[0]][k] for k in range(3)]
+                    b = [pts[face[2]][k] - pts[face[0]][k] for k in range(3)]
+                    norm = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+                    self.assertGreater(sum(norm[k] * (mid[k] - centre[k]) for k in range(3)), 0.0, f"{room}:{row['key']}")
+        roofs = json.loads(havens_shacks.ROOFS_PATH.read_text(encoding="utf-8"))["roofs"]
+        for room, plan in roofs.items():
+            for row in plan["placements"]:
+                if row["shape"] != "hull":
+                    continue
+                pts = row["points"]
+                centre = [sum(p[k] for p in pts) / len(pts) for k in range(3)]
+                for face in row["faces"]:
+                    mid = [sum(pts[i][k] for i in face) / len(face) for k in range(3)]
+                    a = [pts[face[1]][k] - pts[face[0]][k] for k in range(3)]
+                    b = [pts[face[2]][k] - pts[face[0]][k] for k in range(3)]
+                    norm = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+                    self.assertGreater(sum(norm[k] * (mid[k] - centre[k]) for k in range(3)), 0.0, f"{room}:{row['key']}")
+
 
 if __name__ == "__main__":
     unittest.main()

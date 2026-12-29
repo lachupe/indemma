@@ -232,11 +232,12 @@ func joined(room: String) -> Array[String]:
 		for target: String in catalogue.room_table.leads(room, direction):
 			if not target in found and (not inside or stacked(room, target)):
 				found.append(target)
-	if not inside or not SpaceNesting.one_roof(catalogue.layout, catalogue.layout.space_of(room)):
+	if not inside:
 		return found
+	var space: StringName = catalogue.layout.space_of(room)
 	for side: int in range(4):
 		for other: Variant in catalogue.layout.beside(room, side):
-			if catalogue.room_table.has(str(other)) and not str(other) in found:
+			if catalogue.room_table.has(str(other)) and not str(other) in found and SpaceNesting.one_roof(catalogue.layout, space, room, str(other)):
 				found.append(str(other))
 	return found
 

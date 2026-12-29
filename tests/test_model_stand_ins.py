@@ -75,6 +75,16 @@ class Coverage(unittest.TestCase):
                     differing.append("%s: %s reads %s, the piece %s" % (name, level, far, own))
         self.assertEqual([], differing, "a piece's levels stand in unlike the piece: run tools/model_stand_ins.gd")
 
+    def test_a_row_has_the_shape_its_piece_states(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            rows = json.load(handle)["models"]
+        with open(PIECES, encoding="utf-8") as handle:
+            pieces = json.load(handle)["pieces"]
+        differing = ["%s reads %s, the piece states %s" % (name, rows[piece["path"]][0], piece["stand_in"])
+                     for name, piece in pieces.items()
+                     if piece.get("stand_in") and piece.get("path") in rows and rows[piece["path"]][0] != piece["stand_in"]]
+        self.assertEqual([], differing, "a row is older than its piece's stand_in: run tools/model_stand_ins.gd")
+
     def test_every_wall_kit_file_is_written_as_the_path_its_row_has(self):
         with open(RECORD, encoding="utf-8") as handle:
             rows = json.load(handle)["models"]

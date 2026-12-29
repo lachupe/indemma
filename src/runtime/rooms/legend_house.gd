@@ -141,9 +141,11 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 			node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
 			node.scale = Vector3(float(segment["scale"]), 1.0, CaveKit.FACE_DEPTH)
 			var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
-			node.material_override = WallPieces.material(look, tint, float(data["saturation"])) if not look.is_empty() and not WallPieces.is_model(mesh) \
-				else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-					WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
+			node.material_override = HouseScans.piece_material(mesh)
+			if node.material_override == null:
+				node.material_override = WallPieces.material(look, tint, float(data["saturation"])) if not look.is_empty() and not WallPieces.is_model(mesh) \
+					else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
+						WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
 	if house.get_child_count() == 0 and not modelled:

@@ -7,6 +7,7 @@ const OWN: String = "dwarven"
 const PARTS: Array[String] = ["step", "cheek", "newel"]
 const KIT: String = "stair_kit"
 const BROKEN: String = "broken_stair"
+const LID_CLEARANCE := 1.8
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(TABLE))
@@ -18,10 +19,16 @@ static func set_of(people: String) -> Dictionary:
 	return table() if people == OWN else TypedRead.dict(table(), people)
 
 static func people_of(kit: String) -> String:
-	for people: String in [OWN, "elven"]:
-		if TypedRead.arr(set_of(people), "kits").has(kit):
-			return people
-	return ""
+	if TypedRead.arr(table(), "kits").has(kit):
+		return OWN
+	var elven := set_of("elven")
+	return "elven" if TypedRead.arr(elven, "kits").has(kit) or WallKits.people(kit) == TypedRead.text(elven, "people") else ""
+
+static func kit_for(wall_kit: String, culture: String) -> String:
+	var elven := set_of("elven")
+	if culture == TypedRead.text(elven, "people") and TypedRead.arr(elven, "stone_of_theirs").has(wall_kit):
+		return TypedRead.text_of(TypedRead.arr(elven, "kits").front())
+	return wall_kit
 
 static func has_kit(kit: String) -> bool:
 	return not people_of(kit).is_empty()
@@ -79,8 +86,8 @@ static func stone_of(view: MapRoomView) -> Color:
 	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
 
 static func material(view: MapRoomView) -> Material:
-	var step: Mesh = step_of(view.wall_kit)
-	return view.kit_material(step) if has_kit(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
+	var step: Mesh = step_of(view.stair_kit())
+	return view.kit_material(step) if has_kit(view.stair_kit()) else Palette.as_colour(step, 0, stone_of(view))
 
 static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
 	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and has_kit(kit) \
@@ -215,14 +222,15 @@ static func facet(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 	for point: Vector3 in [a, b, c, a, c, d]:
 		tool.add_vertex(point)
 
-static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float], uv: Vector2) -> void:
+static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float], uv: Vector2, axis := Vector3.RIGHT, radial := false) -> void:
 	var previous: Array[Vector3] = []
 	for i: int in path.size():
 		var at := path[i]
 		var along := path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]
 		var radius := radii[i]
-		var side := Vector3.RIGHT * radius
-		var edge := Vector3.RIGHT.cross(along.normalized()) * radius
+		var normal := Vector3(at.x, 0.0, at.z).normalized() if radial else axis
+		var side := normal * radius
+		var edge := normal.cross(along.normalized()) * radius
 		var ring: Array[Vector3] = [at + side, at + edge, at - side, at - edge]
 		if i == 0:
 			facet(tool, ring[3], ring[2], ring[1], ring[0], uv)
@@ -242,29 +250,68 @@ static func leaf_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
 		var out := Vector3.BACK * sign_
 		moulding(tool, [crown, crown + out * 0.108 + Vector3.UP * 0.05, tip - Vector3.UP * 0.02], [0.026, 0.021, 0.012], LIGHT_STONE)
 
-static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float) -> void:
+static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float, axis := Vector3.RIGHT) -> void:
 	var stem := (a + b) * 0.5
 	var down := Vector3.DOWN * depth
 	var root := stem + down
-	moulding(tool, [root, stem + down * 0.63, stem], [0.046, 0.022, 0.016], LIGHT_STONE)
+	moulding(tool, [root, stem + down * 0.63, stem], [0.046, 0.022, 0.016], LIGHT_STONE, axis)
 	for end: Vector3 in [a, b]:
 		var arm := end - stem
-		moulding(tool, [root, stem + arm * 0.13 + down * 0.70, stem + arm * 0.42 + down * 0.37, end], [0.03, 0.025, 0.023, 0.035], LIGHT_STONE)
-		moulding(tool, [stem + arm * 0.30 + down * 0.49, stem + arm * 0.29 + down * 0.28, stem], [0.021, 0.016, 0.013], LIGHT_STONE)
+		moulding(tool, [root, stem + arm * 0.13 + down * 0.70, stem + arm * 0.42 + down * 0.37, end], [0.03, 0.025, 0.023, 0.035], LIGHT_STONE, axis)
+		moulding(tool, [stem + arm * 0.30 + down * 0.49, stem + arm * 0.29 + down * 0.28, stem], [0.021, 0.016, 0.013], LIGHT_STONE, axis)
 
-static func balustrade(up: bool, reach: float, size: Vector2) -> ArrayMesh:
-	if not room_for_sides(size) or run_of(size, up) < 1.0:
+static func carved_rail(kit: String, kind: String, material: String, size: Vector2, up: bool, words: String, reach: float, door: bool) -> bool:
+	if reach <= 0.0 or not has_tracery(kit, size, up):
+		return false
+	var carved := TypedRead.arr(set_of("elven"), "carved_houses").has(kit)
+	if kind == "winding":
+		var full := WayShape.size(kind)
+		return carved and not door and material in ["stone", "wood"] and size.x >= full.x and size.y >= full.y
+	return kind == "stairs" and material == "wood" and (carved or words.contains("ornate stair")) and rail_run(size, up, reach, door) >= 1.0
+
+static func spiral_balustrade(up: bool, reach: float) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := WayShape.winding_steps()
+	var turn := 1.0 if up else -1.0
+	var lift := Vector3.UP * 1.02
+	var shoes: Array[Vector3] = []
+	var crowns: Array[Vector3] = []
+	var widths: Array[float] = []
+	for i: int in range(1, count - 1):
+		var angle := (i + 0.5) * TAU / count
+		var tread := Vector3(turn * sin(angle), 0.0, -cos(angle)) * 1.4 + Vector3.UP * (turn * (i + 1) * reach / count)
+		if i == 1 or i == count - 2 or (i - 1) % 3 == 0:
+			leaf_post(tool, tread - Vector3.UP * 0.02, tread + lift)
+		if i > 1:
+			var axis := Vector3.UP.cross(tread - shoes[-1]).normalized()
+			leaf_panel(tool, crowns[-1], tread + lift, lift.y, axis)
+		shoes.append(tread)
+		crowns.append(tread + lift)
+		widths.append(0.065)
+	moulding(tool, shoes, widths, LIGHT_STONE, Vector3.RIGHT, true)
+	moulding(tool, crowns, widths, LIGHT_STONE, Vector3.RIGHT, true)
+	return GpuReadback.made(tool)
+
+static func rail_run(size: Vector2, up: bool, reach: float, under_lid: bool) -> float:
+	var run := run_of(size, up)
+	if not under_lid:
+		return run
+	return run * (1.0 - LID_CLEARANCE / reach) if up and reach > LID_CLEARANCE else 0.0
+
+static func balustrade(up: bool, reach: float, size: Vector2, under_lid := false) -> ArrayMesh:
+	if not room_for_sides(size) or rail_run(size, up, reach, under_lid) < 1.0:
 		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	lay_tracery(tool, reach, size, up, false)
+	lay_tracery(tool, reach, size, up, false, under_lid)
 	return GpuReadback.made(tool)
 
-static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool) -> void:
+static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool, under_lid := false) -> void:
 	var run := run_of(size, up)
 	var foot := Vector3(0.0, 0.0 if up else -reach, -size.y * 0.5 if up else size.y * 0.5)
 	var along := Vector3(0.0, reach / run, 1.0 if up else -1.0)
-	var span := run - 0.32
+	var span := rail_run(size, up, reach, under_lid) - 0.32
 	var panels := clampi(roundi(span / 0.68), 2, 10)
 	var half := (size.x - number("cheek", "wide")) * 0.5
 	var height := 1.02

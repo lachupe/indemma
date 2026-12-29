@@ -57,6 +57,7 @@
 		"mume:11075357": {"way_stands": {"north": {"stands": "the ruined tower", "quote": "the tower to the north. It is now partially ruined and covered in moss", "opening": false}}},
 		"mume:6058540": {"way_stands": {"west": {"stands": "the old stone wall", "quote": "the old stone wall rises high above the ground", "opening": false}}},
 		"mume:3176509": {"way_stands": {"east": {"stands": "the ancient tree", "quote": "a huge, menacing looking ancient tree", "opening": false}}},
+		"mume:16650841": {"curated": true, "suppress": ["column"], "note": "hand entry, 2026-12-29: the courtyard words \"like colonnades\" describe the two lines of mallorn trunks, not stone columns. Undo: drop this entry"},
 		"mume:16669669": {"way_stands": {"east": {"stands": "the tower", "quote": "leads through the bushes to the tower", "opening": false}}},
 		"mume:734416": {"way_stands": {"north": {"stands": "the stone house", "quote": "A small house of stone stands against the wall", "opening": false}}},
 		"mume:2783844": {"way_stands": {"east": {"stands": "the large tree", "quote": "stands an especially large tree, rotten pieces of bark", "opening": false}}},
@@ -1959,6 +1960,48 @@
 			"ceiling_rise": 3.4,
 			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The broad, tall tunnel continues to the marble staircase."
 		},
+		"mm:13166": {
+			"ceiling_rise": 4.0,
+			"note": "FEAT.897: The Dark Hall crossing in 13166 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"suppress": ["torch", "column"],
+			"hand": [
+				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [-3.62, -4], "facing": 90, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.62, -4], "facing": 270, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+			]
+		},
+		"mm:13167": {
+			"ceiling_hall": "h13167", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the eastern mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13168": {
+			"ceiling_hall": "h13168", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the western mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13169": {
+			"ceiling_hall": "h13168", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the western mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13170": {
+			"ceiling_rise": 4.0,
+			"note": "FEAT.897: The Dark Hall crossing in 13170 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"suppress": ["torch", "column"],
+			"hand": [
+				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [-3.62, 4], "facing": 90, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.62, 4], "facing": 270, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+			]
+		},
+		"mm:13171": {
+			"ceiling_hall": "h13167", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the eastern mural hall. Keep the painted walls and stop short of the crossing."
+		},
 		"mm:17678": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern by the bed"}, {"prop": "shield", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the trophies hanging from the walls"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: trophy axes"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a trophy armour in a corner"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the owner's chest"}],
 			"curated": true
@@ -2599,7 +2642,7 @@
 			"curated": true
 		},
 		"mm:97411": {
-			"hand": [{"prop": "table:feast", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"In the center an old table with 24 chairs around it waits to host the next feast\"", "at": [0, 3.0], "facing": 0}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"numerous torches\""}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: gem chandeliers under the starry ceiling"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of Durin's House"}],
+			"hand": [{"prop": "table:feast", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"In the center an old table with 24 chairs around it waits to host the next feast\"", "at": [0, 0], "facing": 0}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"numerous torches\""}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: gem chandeliers under the starry ceiling"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of Durin's House"}],
 			"suppress": ["table"],
 			"curated": true
 		},
@@ -3185,10 +3228,10 @@
 			"note": "hand entry, 2026-10-10 (the falls package): the hidden way north to Below a Waterfall (7457), a door with no name, is open: it passes behind the waterfall's curtain, no boulder hung in it (RoomSides.stated_open())"
 		},
 		"mume:15145329": {
-			"waterfall": {"basin": 10.0, "drop": 12.2, "evidence": "FEAT.633. 8026 places the great cataract east of the spur and 8027 sees the river churn down to the east. Ten metres beyond the path, from the gorge rim to the recessed pool. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
+			"waterfall": {"basin": 10.0, "cascade": "bruinen-gorge", "drop": 34.0, "evidence": "FIX.2265. From 8026 and 8027 the great cataract plunges several hundred yards east of the spur. Fit the drop to the eastern cliff at the scale of the valley, into the pool ten metres beyond the path, then follow the lower channel to 8030.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
 		},
 		"mume:8229673": {
-			"waterfall": {"behind": "opening", "drop": 6.1, "evidence": "FEAT.633. 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
+			"waterfall": {"behind": "opening", "cascade": "bruinen-gorge", "drop": 6.1, "evidence": "FIX.2265. After the great cataract and cascades, 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
 		},
 		"mume:4061045": {
 			"waterfall": {"side": "west", "partner": "across", "role": "top", "behind": "opening", "origin": "hand", "evidence": "hand entry, 2026-10-10 (MAPEDIT.25, the user: \"12353 and 12354 should look like a normal waterfall falling into 12353. To the east there might be some dark opening behind the waterfall, nothing else\"): the Cascade of the River Glanduin (12354) falls west into At the Bottom of the Falls (12353), the room beside it; a dark opening in the rock behind the curtain"}
@@ -3361,10 +3404,11 @@
 			"note": "hand entry, 2026-10-09 (the user: \"We need the graven throne, in balrogs throne room. At least some throne put in the room for now.\"): The Graven Throne (96694), the throne at the hall's middle where the words put it, larger; since the same day its own model (Meshy, Graven_Throne.glb, the throne's `graven` look); the rule's throne stood at a wall."
 		},
 		"mm:17812": {
+			"ceiling_rise": 6.0,
 			"curated": true,
 			"hand": [{"prop": "statue:dwarven", "at": [0, 2.6], "facing": 180, "scale": 1.35, "evidence": "by hand: \"one larger statue honouring the god Thoiram is the focal point of this area\""}],
 			"remove": ["baked:statue#0"],
-			"note": "hand entry, 2026-10-08 (the prominent statues; the user, 2026-10-08: \"This were players, if there is no desc, better place some common dwarf or troll statue\"; docs/statues/prominent-statues.md): Hall of Heroes (17812), Thoiram, a name of the game's with no look in the text: the common dwarf statue, larger (3.0 m, under the hall's ceiling), by the room's middle. The many small figurines are not drawn (no piece for them)."
+			"note": "hand entry, 2026-10-08 (the prominent statues; the user, 2026-10-08: \"This were players, if there is no desc, better place some common dwarf or troll statue\"; docs/statues/prominent-statues.md): Hall of Heroes (17812), Thoiram, a name of the game's with no look in the text: the common dwarf statue, larger (3.0 m, under the hall's ceiling), by the room's middle. The many small figurines are not drawn (no piece for them). FEAT.897: the hall extends above and below the focal statue. Raise its ceiling without moving the figure."
 		},
 		"mm:95615": {
 			"curated": true,
@@ -3627,7 +3671,7 @@
 			"curated": true,
 			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below. Open sky added for FEAT.633 (2026-12-26).",
 			"hand": [
-				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [0.5, 0.94], "facing": 180.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
+				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [0.56, 0.89], "facing": 180.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
 			]
 		},
 		"mm:17859": {
@@ -3766,16 +3810,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Grand Entryway (115011, rivendell), a building: proofreading class A1 (I1), \"step into the circular entryway\"; roofed and indoors."
 		},
 		"mume:243347": {
-			"add": ["bridge:marble@east"],
+			"add": ["bridge:marble@north"],
 			"look_sky": "open",
 			"curated": true,
-			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo.",
-			"hand": [
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-4.2, 1.72], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge NW hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [4.2, 1.72], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge NE hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-4.2, -1.72], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge SW hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [4.2, -1.72], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge SE hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""}
-			]
+			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo. MAPEDIT.1595 and FIX.2064, 2026-12-29. Turn north and carry both hedges on the curving deck."
 		},
 		"mume:6795791": {
 			"environment": "interior",
@@ -9716,12 +9754,16 @@
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.0, -3.6], "facing": 40.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": the junk the knoll is made of. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-4.4, 0.0], "facing": 180.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": bones in the knoll. Undo: drop this line"},
 				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, 2.0], "facing": 15.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, -2.4], "facing": 280.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, -2.4], "facing": 280.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-4.2, -3.8], "facing": 25.0, "height": 1.3, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [4.4, -4.6], "facing": 70.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line"}
 			]
 		},
 		"mume:15320792": {
 			"hand": [
-				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [3.6, -0.4], "facing": 60.0, "height": 2.4, "tint": "none", "evidence": "FEAT.753: Trail before a Bloody Gate (115251): \"A skull is here, spiked to the end of a pole.\": the skull on its pole beside the trail. Undo: drop this line"}
+				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [3.6, -0.4], "facing": 60.0, "height": 2.4, "tint": "none", "evidence": "FEAT.753: Trail before a Bloody Gate (115251): \"A skull is here, spiked to the end of a pole.\": the skull on its pole beside the trail. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["orc_skull_pole"], "anchor": "floor", "at": [-6.1, 4.6], "facing": 8.0, "height": 5.2, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["orc_skull_pole"], "anchor": "floor", "at": [6.3, 5.4], "facing": -12.0, "height": 4.6, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line"}
 			],
 			"suppress": ["bones"]
 		},
@@ -9731,7 +9773,13 @@
 				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [4.8, -7.2], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": roots at the foot of the wall. Undo: drop this line"},
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-6.8, -6.8], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": stumps at the foot of the wall. Undo: drop this line"},
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-4.0, -6.8], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": stumps at the foot of the wall. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["single_driftwood_bough"], "anchor": "floor", "at": [2.0, -7.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": a broken branch. Undo: drop this line"}
+				{"prop": "lumber", "pieces": ["single_driftwood_bough"], "anchor": "floor", "at": [2.0, -7.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": a broken branch. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [4.9, -6.5], "facing": 200.0, "height": 0.8, "tint": "#3b3532", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-2.6, -6.2], "facing": 80.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [6.9, -5.4], "facing": 310.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "log", "pieces": ["m1121_log_fallen"], "anchor": "floor", "at": [1.6, -6.6], "facing": 12.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.4, 0.9], "facing": 35.0, "height": 0.22, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [2.7, -0.7], "facing": 160.0, "height": 0.22, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line"}
 			]
 		},
 		"mume:1455405": {
@@ -9746,7 +9794,9 @@
 			"hand": [
 				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [3.6, 0.0], "facing": 345.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
 				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 290.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
-				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.2, -3.6], "facing": 260.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"}
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.2, -3.6], "facing": 260.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-5.0, 2.4], "facing": 70.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [4.2, 4.6], "facing": 200.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line"}
 			]
 		},
 		"mume:8246345": {
@@ -9763,7 +9813,16 @@
 			"hand": [
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [2.0, 2.8], "facing": 120.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-3.6, 0.4], "facing": 125.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
-				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [1.6, -3.2], "facing": 355.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"}
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [1.6, -3.2], "facing": 355.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [-5.2, 5.0], "facing": 10.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [4.6, -5.6], "facing": 130.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [6.4, 3.9], "facing": 220.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line"}
+			]
+		},
+		"mume:15492865": {
+			"hand": [
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [3.8, -4.2], "facing": 35.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: At a Crude Palisade (115515): \"There is some twisted and thorny undergrowth left\": thorn growth among the stumps. Undo: drop this line"},
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [-2.6, 4.6], "facing": 210.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: At a Crude Palisade (115515): \"There is some twisted and thorny undergrowth left\": thorn growth among the stumps. Undo: drop this line"}
 			]
 		},
 		"mume:3080492": {
@@ -9771,7 +9830,10 @@
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [3.6, 0.0], "facing": 130.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 55.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-1.6, -4.0], "facing": 140.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
-				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"}
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"Thick, grey smoke rises from a burning pile of animal carcasses\": the fire under the carcasses. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.4, 4.1], "facing": 10.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.2, -4.8], "facing": 160.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line"}
 			]
 		},
 		"mume:1585473": {
@@ -9800,7 +9862,9 @@
 				{"prop": "lumber:broken", "pieces": ["rustic_logs_fallen"], "anchor": "floor", "at": [-2.4, 7.2], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"causing several of the wooden logs to snap and splinter\": snapped logs before the breach. Undo: drop this line"},
 				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [4.4, 6.8], "facing": 180.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"causing several of the wooden logs to snap and splinter\": splintered timber before the breach. Undo: drop this line"},
 				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [3.6, -0.8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"},
-				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.2, -1.6], "facing": 345.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"}
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.2, -1.6], "facing": 345.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-4.6, -3.9], "facing": 50.0, "height": 0.5, "tint": "#3b3532", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [5.1, -5.2], "facing": 190.0, "height": 0.6, "tint": "#3b3532", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line"}
 			]
 		},
 		"mume:10820456": {
@@ -10072,6 +10136,223 @@
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [2.8, -4.4], "facing": 270.0, "height": 0.45, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 90.0, "height": 0.4, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [3.2, 1.2], "facing": 241.0, "height": 0.35, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"}
+			]
+		},
+		"mume:2494080": {
+			"ceiling_rise": 14.0,
+			"ceiling_unseen": true,
+			"note": "FEAT.897 (14197): The great pillars reach into darkness. Keep the four directions open under a high dark crown.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."}
+			]
+		},
+		"mume:16244617": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (14201): The Gathering Hall must hold a large host. Raise the roof over the stone tables beyond the narrow passage."
+		},
+		"mume:7491179": {
+			"ceiling_rise": 16.0,
+			"ceiling_unseen": true,
+			"note": "FEAT.897 (113342): Massive pillars rise into murky darkness. Four stand, two have broken off among the rubble.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "ruins", "pieces": ["urgent_column_stump_ruin"], "anchor": "floor", "at": [0.0, -4.6], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "FEAT.897 (113342): “Many pillars are broken” between the standing shafts. Keep the stumps below the roof."},
+				{"prop": "ruins", "pieces": ["urgent_column_stump_ruin"], "anchor": "floor", "at": [0.0, 4.6], "facing": 180.0, "height": 3.1, "tint": "none", "evidence": "FEAT.897 (113342): “Many pillars are broken” between the standing shafts. Keep the stumps below the roof."}
+			]
+		},
+		"mume:11491636": {
+			"ceiling_rise": 8.0,
+			"ceiling_hall": "h113373",
+			"note": "FEAT.897 (113373): The long, wide tomb has one high ceiling from the western end through the centre to the eastern end."
+		},
+		"mume:6036273": {
+			"ceiling_rise": 8.0,
+			"ceiling_hall": "h113373",
+			"note": "FEAT.897 (113379): The long, wide tomb has one high ceiling from the western end through the centre to the eastern end."
+		},
+		"mume:14810448": {
+			"ceiling_rise": 8.0,
+			"ceiling_hall": "h113373",
+			"note": "FEAT.897 (113376): The long, wide tomb has one high ceiling from the western end through the centre to the eastern end."
+		},
+		"mm:17807": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (17807): The gem-laden ceiling of the long approach leads into the massive arch of the next hall."
+		},
+		"mm:17808": {
+			"ceiling_rise": 10.0,
+			"note": "FEAT.897 (17808): The massive arched ceiling spans the long passage, with the marble statue at the centre.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-5.2, -4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [5.2, -4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [-5.2, 0.0], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [5.2, 0.0], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [-5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."}
+			]
+		},
+		"mm:17809": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (17809): A lofty vault above the ring of seats and great round table."
+		},
+		"mm:17811": {
+			"ceiling_rise": 9.0,
+			"note": "FEAT.897 (17811): The vestibule below the Hall of Heroes needs headroom for the large central statue."
+		},
+		"mm:18913": {
+			"ceiling_rise": 8.0,
+			"dome": true,
+			"note": "FEAT.897 (18913): An echoing dome over polished black marble walls and crystal lamps."
+		},
+		"mume:1885590": {
+			"ceiling_rise": 0.3,
+			"dome": true,
+			"note": "FEAT.897 (102625): the marble blocks form a shallow dome in the basement. The hall above leaves only a single storey."
+		},
+		"mume:3900428": {
+			"ceiling_rise": 8.0,
+			"dome": true,
+			"note": "FEAT.897 (95150): The large blocks meet in a dome of dark and light marble."
+		},
+		"mume:14955150": {
+			"ceiling_rise": 7.0,
+			"note": "FEAT.897 (102623): Jewelled pillars reach the smooth marble roof of this large hall.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."}
+			]
+		},
+		"mume:2850209": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (800): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:8306987": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (801): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:10492541": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (802): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:2719216": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (803): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:706440": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (119143): A generous vault over the large square feasting hall and its rows of carved stone tables."
+		},
+		"mume:12701170": {
+			"ceiling_rise": 7.0,
+			"note": "FEAT.897 (119178): Enormous pillars frame the centre stair in the partly collapsed chamber.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."}
+			]
+		},
+		"mume:2990595": {
+			"ceiling_rise": 8.0,
+			"lamp": {"kind": "lamp", "from": "above", "dark": true, "tint": "#dce4ef", "origin": "hand", "evidence": "FEAT.897: A Great Hall (119484) in Eregion, \"A pale light enters through a tiny hole in the roof\". Light the table from above in the dark hall. Undo: drop this line."},
+			"suppress": ["table", "chair"],
+			"hand": [
+				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [-6.761, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [-4.281, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [-1.803, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [0.677, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [3.155, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
+				{"prop": "table:feast", "pieces": ["m1119_dwarven_table"], "anchor": "floor", "at": [5.635, 0.0], "facing": 0.0, "height": 0.77, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A grand table, plain and strong, stands almost as long as the room itself\": one long board of six lengths, 14.9 m in a 20 m hall with 2 m to walk round. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-7.071, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-5.212, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-3.353, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-1.494, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [0.366, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [2.224, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [4.084, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [5.942, 0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-7.071, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-5.212, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-3.353, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-1.494, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [0.366, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [2.224, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [4.084, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [5.942, -0.85], "facing": 0.0, "height": 0.465, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"A quick count shows that over 50 dwarves could eat here simultanously\": a bench down each side of the board. Undo: drop this line"},
+				{"prop": "throne:ebony", "pieces": ["bmh_ebony_high_seat"], "anchor": "floor", "at": [7.5, 0.0], "facing": 270.0, "height": 1.7, "tint": "none", "evidence": "FEAT.897: A Great Hall (119484): \"with a noble chair at one end\": the high chair at the east end, facing along the board. Undo: drop this line"},
+				{"prop": "column", "at": [-6.0, 6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [-6.0, -6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [-2.0, 6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [-2.0, -6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [2.0, 6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [2.0, -6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [6.0, 6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"},
+				{"prop": "column", "at": [6.0, -6.0], "facing": 0, "evidence": "FEAT.897: A Great Hall (119484): \"this huge hall\": a pier pair at each station along the long walls (ADR 0186), clear of the west doorway. Undo: drop this line"}
+			]
+		},
+		"mume:3518277": {
+			"ceiling_rise": 4.0
+		},
+		"mume:3532715": {
+			"ceiling_rise": 3.0
+		},
+		"mume:7093907": {
+			"ceiling_rise": 1.5
+		},
+		"mume:849902": {
+			"ceiling_rise": 2.0
+		},
+		"mume:8497530": {
+			"ceiling_rise": 4.0,
+			"suppress": ["sarcophagus"],
+			"hand": [
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-7.6, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.8, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.8, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [7.6, 0.0], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "FEAT.897: the old tomb (103344): \"Five stone coffins, also covered in Dwarven inscriptions, stand in line across the room\": five stone coffins in one line across the chamber. Undo: drop this line"}
+			]
+		},
+		"mume:1670764": {
+			"ceiling_rise": 1.5
+		},
+		"mume:15503280": {
+			"ceiling_rise": 4.0,
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [1.5, 7.5], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the tomb entrance (12918): \"the tomb seems to be in a worse state of preservation\": fallen stone only on the side of the worse part, clear of both ways. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-7.5, -6.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the tomb entrance (12918): \"the tomb seems to be in a worse state of preservation\": fallen stone only on the side of the worse part, clear of both ways. Undo: drop this line"}
+			]
+		},
+		"mume:2016067": {
+			"ceiling_rise": 2.0,
+			"suppress": ["sarcophagus", "corpse"],
+			"hand": [
+				{"prop": "sarcophagus", "pieces": ["dwarven_open_coffin"], "anchor": "floor", "at": [-0.8, 3.8], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.897: A Tomb (12919) in Eregion, \"a wooden sarcophage\". The looter has removed the lid. Undo: drop this line and its suppression."},
+				{"prop": "corpse:body", "pieces": ["corpse_lying_human"], "anchor": "floor", "at": [1.6, 2.7], "facing": 90.0, "height": 0.268, "tint": "none", "evidence": "FEAT.897: A Tomb (12919) in Eregion, the corpse of a dwarf \"was thrown away from it by some grave looter\". Place it outside the coffin at dwarf scale. Undo: drop this line and its suppression."}
+			]
+		},
+		"mume:1706169": {
+			"ceiling_rise": 2.5,
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-4.0, 4.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the crumbling part (12920): \"some parts of the already broken ceiling to fall down\": what has fallen lies on the floor, the way east left open. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-3.0, -5.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the crumbling part (12920): \"some parts of the already broken ceiling to fall down\": what has fallen lies on the floor, the way east left open. Undo: drop this line"}
 			]
 		}
 	},

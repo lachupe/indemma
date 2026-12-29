@@ -251,7 +251,7 @@ def gate_of(e):
 
 def finish_of(step, e, leaf):
     said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("flight_" + f) or e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
-    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), leaf.get("finish"))
 
 
 def in_cave(e):
@@ -259,7 +259,7 @@ def in_cave(e):
         wear = part(e, "kit_" + f)
         if wear.get("cause") == "cave" or wear.get("family") == "natural":
             return True
-    return str(part(e, "doorway").get("file", "")).startswith("cavekit/")
+    return str(part(e, "doorway").get("file", "")) in wall_kits.natural_gates()
 
 
 def way_people(step, e):

@@ -25,6 +25,9 @@ static func of_appearance(id: String, appearance: Array) -> RoomTone:
 	return tone
 
 static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float, region: String = "", room_id: String = "") -> ShaderMaterial:
+	var scanned: ShaderMaterial = HouseScans.piece_material(mesh)
+	if scanned != null:
+		return scanned
 	var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
 	if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
 		return MapRoomView.in_stone(mesh, surface, WallKits.tint_of(CaveKit.kit_of(mesh)) if own else kit_tint, 1.0 if own else kit_saturation)

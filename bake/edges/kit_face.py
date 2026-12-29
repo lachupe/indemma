@@ -8,7 +8,7 @@ import numpy as np
 from bake.shared import gate_tower, keyed_table, kit_ways, outer_crowns, walk_opening
 from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
-from bake.room_rules.room_facts import look, wear as room_wear
+from bake.room_rules.room_facts import look, wear as room_wear, words
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import GRID_SIZE, WORLD
@@ -35,6 +35,7 @@ WAY_KINDS = ("opening", "open", "drawn")
 NARROW_KINDS = ("open", "opening")
 NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 STANDS = "stands"
+WORN_FROM = "worn_from"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
 LOWERED = ("low", "crest", "crest_gaps")
@@ -137,6 +138,7 @@ def model_face(step, rid):
     face[STANDS] = {"hand": wears["hand"], "rock": False, "walled": p.walled_building(step, rid), "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
                     "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id)), "places": room_wear.place_kits(step, rid)}
     note_own(face, step, rid, patch, MODEL_FAMILY, wears)
+    face[WORN_FROM] = wears["from"]
     if wears["fallback"]:
         face["fallback"] = True
     if wears["walls"]:
@@ -233,6 +235,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
                     "places": room_wear.place_kits(step, rid),
                     "street": room_wear.street_kits(step, rid, street) if street else {}}
     note_own(face, step, rid, patch, family, wears, direction)
+    face[WORN_FROM] = wears["from"]
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
         stands["uncut"] = uncut_inside(patch, c.field(rid, "description", ""))
@@ -329,7 +332,7 @@ def read_outer(face, source, kit):
     for name in LOWERED:
         face.pop(name, None)
     face.pop("inner", None)
-    for name in WORN:
+    for name in (*WORN, WORN_FROM):
         if name in source:
             face[name] = source[name]
         else:
@@ -486,7 +489,7 @@ def read_owner(face, owner, outside):
             face.pop(name, None)
         kit = wall_kits.outside_kit(kit)
         wall = "" if kit else wall
-    for name in WORN:
+    for name in (*WORN, WORN_FROM):
         if name in owner:
             face[name] = owner[name]
         else:
@@ -532,6 +535,32 @@ def one_wall(record, a, b):
     return street_kit
 
 
+def renew(step, face, rid):
+    if not face:
+        return
+    rewear(step, face, rid)
+    if face.get("family", "") == "natural" and not face.get("kit") and not face.get("look") and not wall_kits.kept_as_main(
+            step.catalogue.field(str(face.get("of") or rid), "area", "")):
+        face["rock_kit"] = natural_kit(step, str(face.get("of") or rid))
+
+
+def natural_kit(step, rid):
+    words = "%s %s" % (step.catalogue.name(rid), step.catalogue.field(rid, "description", ""))
+    return wall_kits.natural_face(look.kit_culture(step.catalogue, step.overlay, step.people, step.sky, rid), words)
+
+
+def rewear(step, face, rid):
+    owner = str(face.get("of") or rid)
+    source = str(face.pop(WORN_FROM, "") or owner)
+    kit, wall, razed = room_wear.renewal(step, owner, source, str(face.get("family", "")), str(face.get("kit", "")), str(face.get("look", "")),
+                                         str(face.get("culture", "")))
+    if (kit, wall) == (face.get("kit"), face.get("look")):
+        return
+    set_finish(face, kit, wall)
+    if razed:
+        face["ruin_kit"] = razed
+
+
 def of(step, rid, side, narrowed=False, walled_arch=False):
     mine = stated(step, rid, side, narrowed, walled_arch)
     if not mine:
@@ -540,8 +569,9 @@ def of(step, rid, side, narrowed=False, walled_arch=False):
         theirs = stated(step, other, (side + 2) % 4, narrowed, walled_arch) if other in step.catalogue.rooms else {}
         if theirs:
             one_wall({"a": rid, "b": other}, mine, theirs)
-            return mine
+            break
     mine.pop(STANDS, None)
+    renew(step, mine, rid)
     return mine
 
 
@@ -606,7 +636,7 @@ def way_piece(record, family, piece):
         kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
     for wanted in wanted_pieces(record, piece):
         for kit in kits:
-            if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
+            if kit and (wall_kits.base(kit) == family or wall_kits.row(kit).get("stone") == "hewn") and wall_kits.has_piece(kit, wanted):
                 stands = clear_gate(record, faces, kit, wanted)
                 return {"file": model_file(wall_kits.path_of(kit, stands)), "kit": kit, "own": True, "piece": stands}
     if piece == "gate_open":
@@ -615,12 +645,9 @@ def way_piece(record, family, piece):
         for face in by_cause(both if looked else faces):
             if str(face.get("look", "")) and family != face.get("across"):
                 return {"file": "look/%s/%s" % (face["look"], piece), "kit": "", "own": False, "piece": piece}
-    packs = wall_kits.packs()
-    worn = [packs["natural"] if family == "natural" else ""] + [face_pack(face) for face in faces]
-    pack = packs["natural"] if packs["natural"] in worn else packs["worked"] if packs["worked"] in worn else ""
-    if not pack or not pack_has(pack, piece):
+    if family != "natural" and not any(face_pack(face) for face in faces):
         return no_piece(piece)
-    return {"file": "%s/%s" % (pack, wall_kits.way_files()[piece]), "kit": "", "own": False, "piece": piece}
+    return {"file": wall_kits.natural_way(piece, "cave" if family == "natural" else "hewn"), "kit": "", "own": False, "piece": piece}
 
 
 CLIENT_ARCHES = ("ruin", "timber", "growth")
@@ -701,11 +728,11 @@ def tower_leaf():
 
 
 def of_rock(file):
-    return file.startswith(str(wall_kits.packs()["natural"]) + "/")
+    return file in wall_kits.natural_gates()
 
 
 def built_face(face):
-    return bool(face) and face.get("family", "") != "natural" and wall_kits.base(str(face.get("kit", ""))) != "natural"
+    return bool(face) and face.get("family", "") != "natural" and wall_kits.built(str(face.get("kit", "")))
 
 
 def wall_gates(record, wall):
@@ -802,6 +829,35 @@ def filled_with_art(step, rid, side):
                for art in keyed_table.value(walls, step.catalogue.keys[rid], "pieces", default=()))
 
 
+def way_between_sides(step, rid, side, beside):
+    def leads(room, direction, to=""):
+        entry = step.catalogue.exits_of(room).get(direction, {})
+        return p.visible_exit(entry) and bool(entry.get("outgoing")) and (not to or to in entry.get("outgoing", ()))
+
+    return leads(rid, SIDES[side]) or any(other in step.catalogue.rooms and leads(other, SIDES[(side + 2) % 4], rid) for other in beside)
+
+
+def takes_a_window(step, rid, side):
+    beside = step.layout.beside(rid, side)
+    if way_between_sides(step, rid, side, beside):
+        return False
+    face = of(step, rid, side)
+    if not face.get("roofed") or any(other in step.catalogue.rooms and stated(step, other, (side + 2) % 4).get("roofed") for other in beside):
+        return False
+    return bool(wall_kits.window_file(wall_kits.face_kit(str(face["kit"]), False))) and not filled_with_art(step, rid, SIDES[side])
+
+
+def window_stated(step, record, face, other, rid, side):
+    if rid not in step.catalogue.rooms or not face.get("roofed") or other.get("roofed") or record.get("exit_a") or record.get("exit_b"):
+        return False
+    said = words.windows_said(step.catalogue.field(rid, "description", ""))
+    if not said or not wall_kits.window_file(face["face_kit"]):
+        return False
+    if said & {"one", "many", "each"}:
+        return side in words.windows_chosen(said, [name for i, name in enumerate(SIDES[:4]) if takes_a_window(step, rid, i)])
+    return side in said
+
+
 def wear(step, record, narrowing):
     c = step.catalogue
     a_id, b_id = str(record.get("a", "")), str(record.get("b", ""))
@@ -820,6 +876,8 @@ def wear(step, record, narrowing):
     if not a and not b:
         return False
     street_kit = one_wall(record, a, b)
+    renew(step, a, a_id)
+    renew(step, b, b_id)
     for face, other in ((a, b), (b, a)):
         if face:
             kit = str(face["kit"])
@@ -827,8 +885,13 @@ def wear(step, record, narrowing):
             face["face_kit"] = kit if paired else wall_kits.face_kit(kit, bool(other.get("roofed", False)))
             face["pack"] = face_pack(face)
     for face, rid, side in ((a, a_id, str(record.get("dir_a", ""))), (b, b_id, str(record.get("dir_b", "")))):
-        if face and wall_kits.windowed(face["face_kit"]) and filled_with_art(step, rid, side):
+        if not face:
+            continue
+        glazed = window_stated(step, record, face, b if face is a else a, rid, side)
+        if (glazed or wall_kits.windowed(face["face_kit"])) and filled_with_art(step, rid, side):
             face["art"] = True
+        elif glazed:
+            face["glazed"] = True
     if not b_id and a and (a["kit"] or a["roofed"]) and "outside_kit" not in record:
         record["outside_kit"] = wall_kits.outside_kit(str(a["kit"]))
         record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))

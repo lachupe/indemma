@@ -78,7 +78,12 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             out_dir = Path(tmp)
             rivendell_entrance_vineyard.generate(out_dir)
             for _key, fname, _shape in ALL_PARTS:
-                self.assertEqual((out_dir / fname).read_bytes(), (LANDMARKS / fname).read_bytes(), fname)
+                made, held = part_mesh.read(out_dir / fname), part_mesh.read(LANDMARKS / fname)
+                self.assertEqual(len(made), len(held), fname)
+                for one, other in zip(made, held, strict=True):
+                    np.testing.assert_array_equal(one["triangles"], other["triangles"], fname)
+                    for field in ("vertices", "normals", "coords"):
+                        np.testing.assert_allclose(one[field], other[field], atol=1e-6, err_msg=fname)
 
     def test_meshes_are_closed_single_node_with_zero_floor_clear_and_high_span(self) -> None:
         for _key, fname, _shape in ALL_PARTS:

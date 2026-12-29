@@ -34,7 +34,7 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 		house.use = WindowLight.use_of(roof.map_catalogue, HouseKitCrown.house_under(roof, roof.anchor_id))
 		return house
 	var over := HouseKitCrown.roofs_over(roof, roof.anchor_id)
-	var plans: Array[Dictionary] = over if not over.is_empty() else HouseKitCrown.crowns_on(roof, roof.anchor_id)
+	var plans := HouseKitCrown.plans_on(roof, roof.anchor_id, over)
 	return planned(roof, HouseKitRoofs.block_of(over, roof.anchor_id), plans) if not plans.is_empty() else null
 
 
@@ -94,6 +94,7 @@ func lay() -> void:
 		var shift: Vector3 = entry["shift"]
 		var wanted: WindowLight.Use = entry.get("use", WindowLight.Use.HOME)
 		panes.lodge(TypedRead.dict(entry, "crown"), "%s|%d|%d" % [anchor, roundi(shift.x), roundi(shift.z)], wanted)
+		pour.beside = TypedRead.flag(entry, HouseKitCrown.BESIDE)
 		HouseKitCrown.append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
 	if stock.complete():
 		pour.press()

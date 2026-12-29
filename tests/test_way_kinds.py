@@ -35,6 +35,14 @@ class WayKinds(unittest.TestCase):
         got = kinds.way_of(w, "1", "up")
         self.assertEqual((got["kind"], got["origin"], got["material"], got["side"], got["side_room"]), ("ladder", "words", "wood", "north", "1"))
 
+    def test_rich_carved_timber_spiral(self):
+        for prefix, expected in (("Spiral rich-carved", "winding"), ("Rich-carved", "stairs")):
+            text = f"{prefix} wooden stairs lead above."
+            w = world(pair("A Small House", "A Bedroom", "INDOORS", "CITY", low_text=text))
+            for room_id, direction in (("1", "up"), ("2", "down")):
+                got = kinds.way_of(w, room_id, direction)
+                self.assertEqual((got["kind"], got["material"]), (expected, "wood"))
+
     def test_a_vine_climbed_by_the_player_is_the_material_at_both_ends(self):
         for text in ("You could climb the thick green vine to the roof.", "A vine grows up the stone wall and it may be possible to climb it."):
             w = world(pair("A Street", "A Roof", "CITY", "CITY", low_text=text))
@@ -250,6 +258,16 @@ class WayMaterials(unittest.TestCase):
         rooms = pair("A Room", "A Loft", "INDOORS", "INDOORS")
         overlay = {"rooms": {"1": {"materials": {"walls": "timber"}}, "2": {"materials": {"walls": "dressed_stone"}}}}
         self.assertEqual(self.material(rooms, overlay), "stone")
+
+    def test_an_unsaid_way_out_of_a_cave_is_the_caves_rock_unless_built_walls_are_read(self):
+        cave = pair("A Cave", "A Higher Cave", "CAVERN", "CAVERN", "A narrow hole is the only way up.")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"masonry": "worked"}}}), "rock")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"materials": {"walls": "hewn_rock"}}}}), "rock")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"materials": {"walls": "dressed_stone"}}}}), "stone")
+
+    def test_stairs_the_words_name_in_a_cave_stay_stone(self):
+        cave = pair("A Cave", "A Higher Cave", "CAVERN", "CAVERN", "Stairs lead up.")
+        self.assertEqual(self.material(cave), "stone")
 
     def test_what_is_said_stands_over_the_walls(self):
         rooms = pair("A Street", "A Gallery", "CITY", "CITY", "Wooden stairs lead up.")

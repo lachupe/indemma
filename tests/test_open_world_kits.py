@@ -220,14 +220,14 @@ class CityArchChain(unittest.TestCase):
     def test_a_small_arch_no_one_named_keeps_its_own_wall_and_gate(self):
         record, doorway = self.laid("8045", "8013", "west", "space:rivendell-2")
         self.assertEqual(record["arch"]["form"], "small")
-        self.assertEqual((doorway["kit"], doorway["file"]), ("elven", "wallkits/elven/gate-open"))
+        self.assertEqual((doorway["kit"], doorway["file"]), ("rivendell_wall", "house_parts/rivendell/gate"))
 
 
 class CityKitRows(unittest.TestCase):
     def test_no_place_row_gives_a_kit_with_a_small_or_carved_gate(self):
         with open(os.path.join(ROOT, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
             data = json.load(handle)
-        formed = {name for name, kit in data["kits"].items() if {"gate_small", "gate_carved"} & set(kit.get("files", {}))}
+        formed = {name for name, kit in data["kits"].items() if {"gate_small", "gate_carved"} & set(kit.get("files", {})) and not kit.get("keeps_to_room")}
         self.assertEqual(formed, {"rivendell_wall", "havens_wall"})
         given = {kit for row in data["places"].values() for kit in wall_kits.stands_for(row).values()}
         self.assertEqual(given & formed, set())

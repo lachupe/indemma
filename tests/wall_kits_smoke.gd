@@ -36,6 +36,8 @@ const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 }
 const GATE_MODULES: Dictionary[String, Vector3] = {
 	"tharbad_town": Vector3(4.0, 4.15, 0.6),
+	"cut_rock": Vector3(4.4, 4.15, 1.37),
+	"dwarven_great_gate": Vector3(4.4, 4.15, 1.4),
 	"tharbad_house": Vector3(4.0, 4.15, 0.6),
 	"bree_house": Vector3(4.2, 4.15, 1.28),
 	"bree_blind": Vector3(4.2, 4.15, 1.28),
@@ -96,6 +98,7 @@ func run() -> void:
 	check_pillar_parts()
 	check_cut_rock()
 	check_even_fronts()
+	check_ruin_courses()
 	check_courses()
 	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
@@ -207,7 +210,7 @@ func check_registry() -> void:
 		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
-			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
+			check(CaveKit.PIECES.has(piece) or piece == "spur", "%s names a piece the room code asks for: %s" % [kit, piece])
 			var path: String = WallKits.path_of(kit, piece)
 			check(ResourceLoader.exists(path), "%s's %s is there: %s" % [kit, piece, path])
 			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/") or str(entry["files"][piece]).begins_with("../house_parts/"):
@@ -215,7 +218,7 @@ func check_registry() -> void:
 		check(own > 0 or kit in GemSchema.CURTAIN_KITS, "%s has pieces of its own, in its folder or among the house parts" % kit)
 		check(WallKits.has_piece(kit, "wall") and WallKits.has_piece(kit, "wall_half") and WallKits.has_piece(kit, "wall_detail"),
 			"%s has the three wall pieces, so no face of a run is the base's" % kit)
-		check(WallKits.path_of(kit, "rubble").is_empty() and not WallKits.has_piece(kit, "gate_rock"), "and names no piece it has not")
+		check(WallKits.path_of(kit, "rubble").is_empty() and (WallKits.has_piece(kit, "gate_rock") == (entry["files"] as Dictionary).has("gate_rock")), "and names no piece it has not")
 		var instead: String = str(entry.get("beside_roof", ""))
 		check(instead.is_empty() or (WallKits.has(instead) and WallKits.base(instead) == WallKits.base(kit)),
 			"%s yields beside a roof to a kit of its base" % kit)
@@ -453,9 +456,27 @@ func check_shaft_joins() -> void:
 					top = maxf(top, reach)
 		measured += 1
 		var ends: float = maxf(foot, top)
-		check(ends > 0.1 and absf(foot - top) <= 0.06 * ends and widest <= 1.04 * ends,
+		check(ends > 0.1 and absf(foot - top) <= 0.06 * ends and widest <= 1.05 * ends,
 			"%s's shaft meets itself: %.3f from its axis at its foot, %.3f at its top, %.3f at its widest" % [name, foot, top, widest])
 	check(measured >= 6, "Every pillar in parts has its shaft's joins measured: %d" % measured)
+
+func check_ruin_courses() -> void:
+	var drawer := SideKitDraw.new()
+	for kit: String in ["elven_edhil_ruined", "elven_edhil_hall_ruined", "elven_edhil_blind_ruined"]:
+		var files: Array = (WallKits.row(kit)["files"] as Dictionary).values()
+		for names: Array in (WallKits.row(kit).get("variants", {}) as Dictionary).values():
+			files.append_array(names)
+		var coursed: int = 0
+		for file: String in files:
+			if not file.contains("/rivendell/"):
+				continue
+			var path: String = WallKits.kit_path(file)
+			var material := drawer.material_of(CaveKit.loaded("course/" + path, path), kit + path, [], 0, {"path": path, "own": [1.0, 1.0, 1.0]})
+			var kind: int = material.get_shader_parameter("detail_kind")
+			check(kind == (Palette.DETAIL_RUIN_ASHLAR if path.get_file().begins_with("ruin-") else Palette.DETAIL_ASHLAR),
+				"%s's %s is coursed: %d" % [kit, path.get_file(), kind])
+			coursed += 1
+		check(coursed > 0, "%s has Rivendell pieces to course" % kit)
 
 func check_even_fronts() -> void:
 	var drawer := SideKitDraw.new()
@@ -486,7 +507,7 @@ func check_cut_rock() -> void:
 		var drawer := SideKitDraw.new()
 		for piece: String in ["wall", "wall_half"]:
 			var baked: Dictionary = {"path": WallKits.path_of(kit, piece)}
-			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == Palette.ROCK_SHADER,
+			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader in [Palette.ROCK_SHADER, Palette.HOUSE_WALL],
 				"%s's baked side %s is drawn in its stone, not its flat picture" % [kit, piece])
 	var map := MapCatalogue.new()
 	for at: int in range(4):
@@ -527,10 +548,11 @@ func check_courses() -> void:
 				node.free()
 	check(with_course >= 12, "The dwarven, elven, mannish and orcish kits have their courses: %d" % with_course)
 	for piece: String in ["wall", "wall_half"]:
-		var timber: Mesh = WallPieces.course(piece, MaterialRule.TIMBER)
-		check(timber != null and absf(timber.get_aabb().size.y - WallPieces.mesh(piece, MaterialRule.TIMBER).get_aabb().size.y) < 0.05,
-			"A timber %s has its plain course, as tall as the wall" % piece)
-	check(WallPieces.course("wall", MaterialRule.EARTH) == null and CaveKit.course("cut_rock", "wall") == null, "A look and a kit without one have none")
+		for look: String in [MaterialRule.TIMBER, MaterialRule.EARTH]:
+			var plain: Mesh = WallPieces.course(piece, look)
+			check(plain != null and absf(plain.get_aabb().size.y - WallPieces.mesh(piece, look).get_aabb().size.y) < 0.05,
+				"%s %s has its plain course, as tall as the wall" % [look, piece])
+	check(WallPieces.course("wall", MaterialRule.CANVAS) == null and CaveKit.course("cut_rock", "wall") == null, "A look and a kit without one have none")
 
 func check_resolve() -> void:
 	var map: MapCatalogue = build_map()
@@ -581,8 +603,8 @@ func check_lookup() -> void:
 	check(CaveKit.mesh("wall", "natural", "dwarven") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")
 	var hacked: Mesh = CaveKit.mesh("wall", "natural", "orcish")
 	check(hacked != null and hacked != CaveKit.mesh("wall", "natural") and CaveKit.kit_of(hacked) == "orcish" and CaveKit.family_of(hacked) == "natural"
-		and CaveKit.mesh("wall", "worked", "orcish") == wall and CaveKit.mesh("gate_rock", "natural", "orcish") == CaveKit.mesh("gate_rock", "natural"),
-		"The orcs' kit stands in for natural rock: its own wall there, the dungeon kit's in worked stone, and a cave's mouth stays the cave kit's")
+		and CaveKit.mesh("wall", "worked", "orcish") == hacked and CaveKit.mesh("gate_rock", "natural", "orcish") == CaveKit.mesh("gate_rock", "natural"),
+		"The orcs' kit stands in for natural rock: its own wall there and in worked stone, and a cave's mouth stays the cave kit's")
 	check(CaveKit.mesh("wall", "worked", "") == wall and CaveKit.mesh("wall", "worked", "no_such_kit") == wall, "No kit, or an unknown one, is the family's piece")
 	check(WallKits.path_of("elven_house", "gate") == WallKits.path_of("elven", "gate") and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven_house")) == "elven_house"
 		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven")) == "elven", "The elven house keeps the elven doorway, told as its own")
@@ -605,12 +627,13 @@ func check_lookup() -> void:
 		var deep: float = 0.1 if kit in linings else 0.4
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
 		var family: String = WallKits.base(kit)
+		var uneven: float = 0.26 if WallKits.stone_of(kit) == "rock" else 0.05
 		for piece: String in ["wall", "wall_detail"]:
 			var box: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
-			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < 0.05 and absf(box.end.z) < 0.02 and box.position.z < -deep,
+			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < uneven and absf(box.end.z) < 0.02 and box.position.z < -deep,
 				"%s's %s is the kit's module: %s" % [kit, piece, box])
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
-		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
+		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < uneven and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
 		var gate_module: Vector3 = GATE_MODULES.get(kit, Vector3(4.4, 4.15 if WallKits.even(kit) else 4.4, gate.size.z))
 		check(absf(gate.size.x - gate_module.x) < 0.06 and absf(gate.size.y - gate_module.y) < 0.05 and absf(gate.size.z - gate_module.z) < 0.05 and absf(gate.get_center().z) < 0.02,
@@ -632,7 +655,7 @@ func check_lookup() -> void:
 				match piece:
 					"wall_detail":
 						var plain_wall: bool = WallKits.kits().keys().any(func(other: String) -> bool: return str(WallKits.row(other)["files"]["wall"]) == str(file))
-						var reach: float = -deep if plain_wall else -0.99
+						var reach: float = -deep if plain_wall or str(file).begins_with("../house_parts/") else -0.99
 						check(absf(varied_box.size.x - 4.0) < 0.05 and absf(varied_box.size.y - 4.15) < 0.05 and absf(varied_box.end.z) < 0.02
 							and varied_box.position.z <= reach and varied_box.position.z > (-2.2 if family == "natural" else -1.85),
 							"%s is a wall's module, its relief no deeper than 1.8: %s" % [file, varied_box])

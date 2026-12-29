@@ -1098,7 +1098,7 @@ def compose(world, edges):
             stated = named | {k for k, v in why.items() if v == "closure" and weights.get(k, 0) >= 5}
             if not aloft and e["key"] not in town and not any(CATALOGUE[k][0] == "rock" for k in stated):
                 roof, said = bl.roof_edge(world, e)
-                if roof and (said or kind not in BUILT or (by != "words" and grassed(kind))):
+                if roof and (said or kind not in BUILT or (by != "words" and (grassed(kind) or bl.on_tower(world, e)))):
                     sides[e["key"]] = sk.record(world, roof)
                     kits[sk.KIT] += 1
                     continue

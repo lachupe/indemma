@@ -1,5 +1,6 @@
 """A hand line that says how a house's roof stands (the room field `roof_state`) is what the drawn house has: a town's planned house carries the
-broken roof's dark boards in its crown (tools/house_lab/broken_roof.py shut()), a house on a plot the state in its design's name (Plot.roof).
+broken roof's dark boards in its crown (tools/house_lab/broken_roof.py shut()), a house on a plot the state in its design's name (Plot.roof), and a room of neither the state in its baked room facts,
+which the client draws its ceiling by (room_ceiling.gd).
 
     python3 -m unittest tests.test_hand_roofs
 """
@@ -15,6 +16,7 @@ from bake.inputs import pandora_survey
 from bake.shared import keys, mapxml, paths
 
 EDGES = os.path.join(paths.ROOT, "data", "world", "edges.json.gz")
+ROOMS = os.path.join(paths.ROOT, "data", "world", "rooms.json.gz")
 LAYERS = ("layout_hand.json", "readings.json")
 
 
@@ -42,7 +44,12 @@ def on_plots():
     return {str(room): plots.Plot.read(row["design"]).roof for row in rows for room in row["rooms"]}
 
 
-def wrong(said, crowns, designs):
+def told():
+    with gzip.open(ROOMS, "rt", encoding="utf-8") as handle:
+        return {room: row.get("roof_state") for room, row in json.load(handle)["rooms"].items()}
+
+
+def wrong(said, crowns, designs, facts):
     out = []
     for room, state in sorted(said.items()):
         if state == "unknown":
@@ -53,7 +60,7 @@ def wrong(said, crowns, designs):
         elif room in designs:
             held = designs[room].startswith(state) if broken else not designs[room]
         else:
-            held = False
+            held = facts.get(room) == state
         if not held:
             out.append((room, state))
     return out
@@ -62,12 +69,18 @@ def wrong(said, crowns, designs):
 class HandRoofs(unittest.TestCase):
     def test_a_line_no_drawn_house_answers_is_named(self):
         broken = plots.BROKEN_ROOFS[0]
-        self.assertEqual(wrong({"1": broken, "2": broken, "3": "whole"}, {"1": True}, {"2": broken + "1", "3": ""}), [])
-        self.assertEqual(wrong({"1": broken, "2": broken, "3": "whole", "4": broken}, {"1": False}, {"2": "", "3": broken + "1"}),
+        self.assertEqual(wrong({"1": broken, "2": broken, "3": "whole"}, {"1": True}, {"2": broken + "1", "3": ""}, {}), [])
+        self.assertEqual(wrong({"1": broken, "2": broken, "3": "whole", "4": broken}, {"1": False}, {"2": "", "3": broken + "1"}, {}),
                          [("1", broken), ("2", broken), ("3", "whole"), ("4", broken)])
 
+    def test_a_room_of_no_drawn_house_is_answered_by_its_own_fact_only(self):
+        broken = plots.BROKEN_ROOFS[0]
+        said = {"1": broken, "2": broken, "3": broken, "4": broken}
+        self.assertEqual(wrong(said, {"3": False}, {"4": ""}, {"1": broken, "2": "", "3": broken, "4": broken}),
+                         [("2", broken), ("3", broken), ("4", broken)])
+
     def test_a_line_that_says_unknown_needs_no_drawn_house(self):
-        self.assertEqual(wrong({"1": "unknown", "2": "unknown"}, {"1": True}, {}), [])
+        self.assertEqual(wrong({"1": "unknown", "2": "unknown"}, {"1": True}, {}, {}), [])
 
     def test_the_rooms_whose_words_show_no_whole_roof_are_unknown_by_hand(self):
         said = asked()
@@ -78,9 +91,9 @@ class HandRoofs(unittest.TestCase):
         self.assertEqual(asked("roof_open_side").get("106417"), "west")
 
     def test_every_drawn_house_has_the_roof_its_hand_line_says(self):
-        if not os.path.exists(EDGES):
+        if not (os.path.exists(EDGES) and os.path.exists(ROOMS)):
             self.skipTest("no baked world")
-        self.assertEqual(wrong(asked(), crowned(), on_plots()), [])
+        self.assertEqual(wrong(asked(), crowned(), on_plots(), told()), [])
 
 
 if __name__ == "__main__":

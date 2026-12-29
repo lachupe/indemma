@@ -50,7 +50,7 @@ class RivendellChildWallsTest(unittest.TestCase):
         self.assertFalse(wall_kits.windowed(edge["kit_a"]["face_kit"]))
         self.assertEqual(edge["kit_a"]["look"], "")
         self.assertTrue(edge["kit_b"]["inner"])
-        self.assertEqual(edge["kit_b"]["look"], "timber")
+        self.assertEqual((edge["kit_b"]["kit"], edge["kit_b"]["look"]), ("bree_board_blind", ""))
 
 
 if __name__ == "__main__":

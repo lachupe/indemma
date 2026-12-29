@@ -71,9 +71,11 @@ def room_of(w, rid):
     family = wear.family_of(w, rid, patch)
     wears = wear.of(w, rid, patch, family)
     materials = w.resolve(wears["from"]).get("materials")
+    worn_by = wears["culture"]
+    kit = wear.renewal(w, rid, wears["from"], family, wears["kit"], wears["look"], worn_by)[0]
     facts = {
         "look": patch,
-        "kit": wears["kit"],
+        "kit": kit,
         "kit_roofed": wears["roofed"],
         "roof_state": kit_house.roof_fact(w, rid), "roof_open_side": kit_house.roof_open_side(w, rid),
         "natural_ground": natural_ground(w, rid, floor_terrain),

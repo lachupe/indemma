@@ -78,14 +78,7 @@ static func _loose(shape: GeometryInstance3D) -> bool:
 	return shape is CPUParticles3D or shape is GPUParticles3D or shape is MultiMeshInstance3D
 
 static func _hold(shape: GeometryInstance3D, at: Vector4) -> void:
-	var piece := shape as MeshInstance3D
-	if shape.material_override != null:
-		shape.material_override = _held_or_kept(shape.material_override, at)
-	elif piece != null and piece.mesh != null:
-		for surface: int in range(piece.mesh.get_surface_count()):
-			var own: Material = piece.get_active_material(surface)
-			if own != null:
-				piece.set_surface_override_material(surface, _held_or_kept(own, at))
+	PieceSurfaces.restyle(shape, _held_or_kept.bind(at))
 	shape.set_meta(HELD_AT, at)
 
 static func _held_or_kept(material: Material, at: Vector4) -> Material:

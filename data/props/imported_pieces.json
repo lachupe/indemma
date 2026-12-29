@@ -1,6 +1,7 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"dwarven_open_coffin": {"stand_in": "block", "path": "res://assets/house_parts/dwarven_tomb/open-coffin.glb", "width": 1.941, "depth": 1.8544, "height": 0.5, "centre": true, "kit": "dwarven-tomb", "item": 1, "what": "empty dwarf-sized wooden coffin with a tapered foot, weathered boards and a detached lid beside it"},
 		"alkarambar_column": {"stand_in": "post", "path": "res://assets/house_parts/alkarambar/column.glb", "width": 1.2, "height": 7.6, "depth": 1.2, "centre": false, "kit": "alkarambar", "item": 1, "what": "Fluted white alabaster shaft with eight spiral ribs cradling the marble capital"},
 		"alkarambar_pedestal": {"stand_in": "block", "path": "res://assets/house_parts/alkarambar/pedestal.glb", "width": 2.2, "height": 1.51, "depth": 2.2, "centre": false, "kit": "alkarambar", "item": 2, "what": "Stepped marble pedestal with the eight-pointed star of the sanctuary"},
 		"alkarambar_inscription": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/inscription.glb", "width": 4.0, "height": 0.85, "depth": 0.158, "centre": false, "kit": "alkarambar", "item": 3, "what": "Carved marble band of angular elven marks around a star", "wall_fade": true},
@@ -14841,6 +14842,20 @@
 			"item": 4,
 			"what": "a fourth stretch of the great hedge"
 		},
+		"orc_stockade_a": {"path": "res://assets/house_parts/orc_camp/stockade-a.glb", "width": 8.0, "depth": 2.4, "height": 6.1, "centre": false, "kit": "orc-camp-1224", "item": 1, "what": "8 m of the orc camp's stockade: pointed stakes of uneven height, lashed rails, stakes leaning out of churned mud, 6 m high"},
+		"orc_stockade_b": {"path": "res://assets/house_parts/orc_camp/stockade-b.glb", "width": 8.0, "depth": 2.4, "height": 6.1, "centre": false, "kit": "orc-camp-1224", "item": 2, "what": "a second 8 m of the orc stockade, its stakes of other heights"},
+		"orc_stockade_patched": {"path": "res://assets/house_parts/orc_camp/stockade-patched.glb", "width": 8.0, "depth": 2.4, "height": 6.1, "centre": false, "kit": "orc-camp-1224", "item": 3, "what": "8 m of the orc stockade with three snapped stakes and boards nailed over the gap"},
+		"orc_stockade_corner": {"path": "res://assets/house_parts/orc_camp/stockade-corner.glb", "width": 2.4, "depth": 2.4, "height": 6.2, "centre": false, "kit": "orc-camp-1224", "item": 4, "what": "the log buttress at a corner of the orc stockade, 2.4 m square, filled with earth"},
+		"orc_camp_gate_frame": {"stand_in": "arch", "path": "res://assets/house_parts/orc_camp/camp-gate-frame.glb", "width": 8.335, "depth": 1.7156, "height": 5.9328, "centre": false, "kit": "orc-camp-1224", "item": 5, "what": "the iron-strapped posts, lintel and spiked rampart of the orc camp's gate, 8.3 m wide"},
+		"orc_camp_gate_leaf": {"stand_in": "door_leaf", "path": "res://assets/house_parts/orc_camp/camp-gate-leaf.glb", "width": 2.2563, "depth": 0.7194, "height": 5.2038, "centre": false, "kit": "orc-camp-1224", "item": 6, "what": "the left wing of the orc camp's gate: black iron plates, spiked ribs like a wing, a dragon painted in blood, its hinge at x 0; the right wing is this model mirrored"},
+		"orc_camp_gate_pillar_left": {"path": "res://assets/house_parts/orc_camp/camp-gate-pillar-left.glb", "width": 2.7, "depth": 2.3932, "height": 9.1802, "centre": false, "kit": "orc-camp-1224", "item": 7, "what": "the left twisted stone pillar of the orc gate, chisel marks and cracks, 9.2 m high"},
+		"orc_camp_gate_pillar_right": {"path": "res://assets/house_parts/orc_camp/camp-gate-pillar-right.glb", "width": 2.7, "depth": 2.55, "height": 8.5385, "centre": false, "kit": "orc-camp-1224", "item": 8, "what": "the right twisted stone pillar of the orc gate, its head broken and bound with rusty iron, 8.5 m high"},
+		"orc_stake_post": {"path": "res://assets/house_parts/orc_camp/stake-post.glb", "width": 1.9568, "depth": 1.9, "height": 5.2, "centre": false, "kit": "orc-camp-1224", "item": 9, "what": "an orc gate post of one great charred stake with two lashed beside it, spikes and a skull, 5.2 m high"},
+		"orc_lid_span": {"path": "res://assets/house_parts/orc_camp/lid-span.glb", "width": 18.6, "depth": 18.6, "height": 4.3801, "centre": false, "kit": "orc-camp-1224", "item": 10, "what": "a middle span of an orc roof of patched hides over poles, ridge along x"},
+		"orc_lid_end": {"path": "res://assets/house_parts/orc_camp/lid-end.glb", "width": 18.6, "depth": 18.6, "height": 4.3798, "centre": false, "kit": "orc-camp-1224", "item": 11, "what": "the hipped end of an orc hide roof, ridge along x, its hip at +X"},
+		"orc_lid_single": {"path": "res://assets/house_parts/orc_camp/lid-single.glb", "width": 18.6, "depth": 18.6, "height": 5.2745, "centre": false, "kit": "orc-camp-1224", "item": 12, "what": "an orc hide roof of one square room: four sides to a smoke hole"},
+		"orc_meat_rail": {"path": "res://assets/house_parts/orc_camp/meat-rail.glb", "width": 3.902, "depth": 1.1738, "height": 2.7672, "centre": false, "kit": "orc-camp-1224", "item": 13, "what": "a log frame with three flayed carcasses on iron chains"},
+		"orc_skull_pole": {"path": "res://assets/house_parts/orc_camp/skull-pole.glb", "width": 2.6798, "depth": 0.9088, "height": 6.4152, "centre": false, "kit": "orc-camp-1224", "item": 14, "what": "a pole with a horned skull, six more skulls and rags, 6 m high"},
 		"bree_wall": {
 			"path": "res://assets/house_parts/bree_line/wall-a.glb",
 			"width": 4.0,
@@ -18676,6 +18691,43 @@
 			"kit": "harlond-h2-1226",
 			"item": 18,
 			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
+		},
+		"single_double_axe": {
+			"path": "res://assets/weapons/meshy/Runed_Double_Axe.glb",
+			"width": 0.3695,
+			"depth": 0.0876,
+			"height": 0.9991,
+			"centre": true,
+			"kit": "weapons",
+			"item": 1,
+			"what": "a steel double-bladed axe with runes on both blades, the weapon model, standing head up"
+		},
+		"hobbiton_small": {
+			"path": "res://assets/house_parts/small_towns/hobbiton.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/hobbiton_LOD1.glb",
+				"res://assets/house_parts/small_towns/hobbiton_LOD2.glb"
+			],
+			"width": 14.6641,
+			"depth": 14.8421,
+			"height": 3.8688,
+			"whole": {
+				"width": 14.6641,
+				"height": 3.8688,
+				"depth": 14.8421
+			},
+			"centre": false,
+			"kit": "small-towns-hobbiton-1228",
+			"item": 1,
+			"what": "Hobbiton Hill miniature from its real lanes: the road winding up one green hill, small round doors and windows set into its turf banks, hedged vineyards and vegetable beds, the forge, the old grange, an animal pen, hedges and trees, its ground running out into the grass",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
 		},
 		"gem_carrock": {"path": "res://assets/props/meshy-gems/Carrock.glb", "width": 18.9774, "depth": 18.2389, "height": 16.9932, "centre": true, "kit": "gem-models", "item": 1, "what": "The Carrock: a great dark grey rock in the river, steps up one face and a cave mouth, flat on top", "gem": {"size": [18.24, 18.98], "floor": 0.0, "sink": 3.03, "doors": [90], "solid": [[-8.94, -1.52, -6.71, 8.58], [-6.71, -4.6, -4.47, 8.76], [-4.47, -6.03, -2.23, 8.55], [-2.23, -7.32, 0.01, 8.82], [0.01, -8.49, 2.25, 7.84], [2.25, -9.39, 4.49, 5.71], [4.49, -8.84, 6.73, 4.66], [6.73, -6.16, 8.97, 1.15]], "measured": "2026-12-28: the source mesh at 19.9 wide and 21.13 high; door 90 is the face of its steps and cave (glTF +z)"}}
 	}

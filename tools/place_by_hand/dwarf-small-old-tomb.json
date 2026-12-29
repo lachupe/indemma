@@ -1,0 +1,41 @@
+{
+ "name": "dwarf-small-old-tomb",
+ "who": "House kit, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:103344",
+   "frame": "space:entrance-to-the-old-tomb",
+   "at": [
+    81.0,
+    -94.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: \"Five stone coffins, one next to the other, stand in line across the room\" in a \"large chamber\": a cell and a half wide.",
+   "size": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "room": "map:103343",
+   "frame": "space:entrance-to-the-old-tomb",
+   "at": [
+    81.0,
+    -93.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: the tunnel stays north of the coffins."
+  },
+  {
+   "room": "map:103345",
+   "frame": "space:entrance-to-the-old-tomb",
+   "at": [
+    81.0,
+    -95.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: \"this small tomb\": stays one cell."
+  }
+ ],
+ "spaces": {}
+}

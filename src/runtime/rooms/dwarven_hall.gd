@@ -351,5 +351,6 @@ static func column(height: float, finish: int = Finish.STONE) -> Mesh:
 		mesh.surface_set_material(0, polished(finish) if finish in [Finish.MARBLE, Finish.OBSIDIAN] else stone())
 		if finish in [Finish.THREADED, Finish.OBSIDIAN]:
 			inlay(mesh, tall, finish)
+		Palette.loosen(mesh)
 		return mesh
 	)

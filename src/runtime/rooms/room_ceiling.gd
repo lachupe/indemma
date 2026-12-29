@@ -13,7 +13,6 @@ const SEAM_LEAST: float = 0.06
 
 const WALL: String = "wall"
 const OPEN: String = "open"
-const GONE: String = "gone"
 const HOLED: String = "holed"
 const HALF: String = "half"
 const MOUTH: String = "mouth"
@@ -936,9 +935,6 @@ static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
 	catalogue.derived_set(STRONGHOLDS, space, stone)
 	return stone
 
-static func roofless(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.roof_state(catalogue, id) == GONE
-
 static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "base:" + id
 	freshen(catalogue, overlay)
@@ -954,7 +950,7 @@ static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
-	if StoreyRead.open_above(catalogue.layout, id) or roofless(catalogue, id):
+	if StoreyRead.open_above(catalogue.layout, id) or BuildingIndex.roofless(catalogue, id):
 		kind = ""
 	_outlines[key] = {"kind": kind}
 	return kind
@@ -1148,7 +1144,7 @@ static func stone_named(materials: Variant) -> bool:
 static func roof_of(materials: Variant) -> Array:
 	if not materials is Dictionary:
 		return ["", false]
-	var roof: String = {"timber": TIMBER, "stone": VAULT}.get(str(materials.get("roof", "")), "")
+	var roof: String = {"timber": TIMBER, "hide": TIMBER, "stone": VAULT}.get(str(materials.get("roof", "")), "")
 	var how: Variant = materials.get("how", {})
 	return [roof, how is Dictionary and str((how as Dictionary).get("roof", "")) in ROOF_SAID]
 

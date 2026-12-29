@@ -103,7 +103,7 @@ func cut_and_clear(material: ShaderMaterial, on_surface: bool, scan: bool, turn:
 	check((second.shader == Palette.SCAN_CUT_SHADER) == scan, said + ": the second cut keeps the look")
 	WallFade.apply_storey_cut(room, WallFade.STOREY_UNCUT)
 	check(worn(piece, on_surface) == material, said + ": cleared, its own material is back")
-	check(not piece.has_meta("storey_cut_materials") and not piece.has_meta("storey_cut_y"), said + ": cleared, nothing is kept")
+	check(not piece.has_meta(PieceSurfaces.HELD) and not piece.has_meta(PieceSurfaces.CUT_AT), said + ": cleared, nothing is kept")
 	WallFade.apply_storey_cut(room, 1.0)
 	check(is_equal_approx(float(worn(piece, on_surface).get_shader_parameter("cut_y")), 1.0), said + ": it can be cut anew")
 	WallFade.apply_storey_cut(room, WallFade.STOREY_UNCUT)

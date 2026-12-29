@@ -536,7 +536,7 @@ class Build:
         return [{"key": "roof/chimney", "part": "chimney", "shape": "box", "origin": [x, round((low + top) / 2, 4), z], "size": [1.3, round(top - low, 4), 1.3], **shaft},
                 {"key": "roof/chimney/anchor", "part": "chimney_foot", "shape": "anchor", "origin": [x, round(meets - 0.05, 4), z], "size": [0.0, 0.0, 0.0], **shaft},
                 {"key": "roof/chimney/cap", "part": "chimney_cap", "shape": "box", "origin": [x, round(top + 0.1, 4), z], "size": [1.6, 0.2, 1.6], **shaft},
-                {"key": "roof/chimney/pot", "part": "chimney_pot", "shape": "cylinder", "origin": [x, round(top + 0.52, 4), z], "size": [0.45, 0.64, 0.45], **shaft, "material": "brick"}]
+                {"key": "roof/chimney/pot", "part": "chimney_pot", "shape": "cylinder", "origin": [x, round(top + 0.52, 4), z], "size": [0.45, 0.64, 0.45], **shaft, "material": "red_brick"}]
 
     def sign(self, faces: dict[str, float]) -> list[dict]:
         side = self.look.get("sign")
