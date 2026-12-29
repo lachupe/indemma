@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Living wood follows the room descriptions without replacing cut timber, stone or open platforms."}
+topic_plan: "self"
+fast_check: "tests/test_elven_living_wood.py"
+deep_check: "Replay actual kit selection on room frames."
 ---
 
 # FIX.2329 — Give Elven dwellings grown from living trees the bark and bough wall kit
