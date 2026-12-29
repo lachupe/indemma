@@ -6,42 +6,85 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"}
+topic_plan: "self"
+fast_check: "input_output_delay_smoke, heartbeat_smoke, link_transports_smoke"
+deep_check: "one live walk with all-log and frame recorder, read with the kept scripts"
 ---
 
 # PERF.307 — Text, room and avatar first: a key leaves at once and MUME's answer is drawn before the world reacts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-29: "Playing online is still perceived as very slow. Can we check the whole chain of receiving the
+data, showing the data and commands going in the opposite direction." "The goal would be to ensure outgoing commands are sent
+instantly. Incoming data is NOT slowed down by anything and if possible is rendered in at least 2 things ASAP: Log / Transcript
+and Room Info. This two must be almost detached from the rest. The rest may be rendering lazily (almost, not realy, just lower
+prio)". "(actually avatar would be great second candidate)".
+Outcome: a key's command is on the wire at once, and MUME's answer shows in the Log, the Transcript, Room Info and the avatar's
+step before the rest of the world reacts to it. The rest follows within a few frames.
+Not here: the cost of single world pieces (PERF.205, PERF.206, PERF.50), which stays with their owners.
+Depends on: none.
+Constraints: ADR 0463 (commands and text first in every frame), ADR 0223 (the link's limits). MUME's packages keep their order
+for the session's state: triggers, `#action` and the readers see exactly what they see today. Only drawing is put off.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `input.send_delay`, `output.show_delay` (`DelayMeter`), `link.heartbeat` (`LinkThread`); new: the owner of the
+late reactions.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a recorded online walk, from MUME's bytes arriving to the drawn frame with their Log line and Room Info: median under 33 ms
+  and 95th under 66 ms on the laptop (before: 88 and 249).
+- A key's wait before the game looks at it is measured too, and its 95th is under 16 ms in the same walk.
+- With every frame made 200 ms long by a test, a typed line is on the wire before that frame ends, and a line from MUME is in the
+  next picture drawn.
+- Order kept: the same recorded session gives the same lines in every tab, the same triggers fired and the same room state.
+- Nothing put off is lost or left stale: people, doors, minimap and the room's things are right within 100 ms of the last package.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`input_output_delay_smoke`, `heartbeat_smoke` and `link_transports_smoke`, extended with the long-frame case and the order case.
+Then one live walk with the all-log and the frame recorder on, read with `<storage>/perf/fast-link-1229/live.py` and `cmd.py`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Laptop, real MUME, 2026-12-27, code `049c22b380` (`<storage>/perf/live-1227-position/`, online part from 12:52). The all-log and
+the inspector were recording, which adds a few ms a frame. Hidden-window stretches (FIX.2085, fixed since) are left out.
+
+| What | median | 95th |
+|---|---:|---:|
+| Frame time | 35.6 ms | 60 ms |
+| Key pressed to the game looking at it (worked out from the frame times; the meter does not see it) | 20.5 ms | 152 ms |
+| Key looked at to the command sent (108 samples) | 9.2 ms | 36 ms |
+| MUME's bytes arrived to the frame drawn (461) | 88 ms | 249 ms |
+| of that, the text handed to the Log to the frame drawn (385) | 58 ms | 154 ms |
+| One move's packages dispatched on the main thread (150 moves) | 72 ms | 190 ms |
+| of that, before the first text line | 36 ms | 100 ms |
+| of that, before the position | 47 ms | 121 ms |
+
+- The socket, TLS and MMapper's core are not the cause: they run on `LinkThread`, which looks every millisecond.
+- The Log's own drawing is not the cause: `hud.console` 1.6 ms and `session.terminal` 4.9 ms in the heavy frames.
+- Cause 1: readers do their drawing work inside the package's call, in order, so the text waits behind it. Mean time following a
+  package in a move, by the all-log's stamps: Map.Position 22.5 ms, Room.Chars.Add 13.5, Room.Info 10.0, Room.Chars.Remove 7.8.
+- Cause 2: a frame that holds new text still does all its other work before it is drawn (heavy frames: 91 ms median, 349 95th).
+- Cause 3: keys and packages are looked at once a frame (Godot pumps the window's events before each iteration only).
+
+Proposed order (Claude, 2026-12-29; each step measured before the next):
+1. Measure the missing waits: key to the wire stamped on the link's thread, arrival to the Log, Room Info and avatar drawn apart.
+2. Readers only record state in the package's call. Drawing reactions (people, doors, things, minimap, target bar) go to one late
+   queue, merged by kind, worked off in slices after the frame with the text is drawn, never older than 100 ms.
+   That frame also skips streaming and other world work.
+3. Split the step (`Navigator.take_room`): the avatar starts walking and Room Info changes at once, the room's people, light,
+   horizon and minimap go through the late queue.
+4. Look for keys several times a frame at fixed safe points (`DisplayServer.process_events`), and drain the link's text once more
+   just before drawing.
+5. Only if 1-4 miss the target: a trial of drawing the interface without redrawing the 3D world (the world in its own viewport).
+   Godot's separate render thread is not proposed: the engine itself advises against it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 CET
+Commit: none
+Implemented: nothing; the study only
+Validation: none
+Next action: step 1, then a baseline walk on today's main
+Blockers / unverified: the figures predate PERF.250-260, which made several readers cheaper; today's main is not measured yet
