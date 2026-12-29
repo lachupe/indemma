@@ -70,3 +70,7 @@ feat/house-one-building-1229 @ 6ab26f6862, pushed, not gated, not handed over (n
 Done: step 1 (55 hand `one_roof` statements) and steps 0/2 (38 stored plain lids over 96 rooms; 22 fit the current
 world, 16 wait for a bake). Unverified: all GDScript and tests/plain_lids_smoke.gd never run, no bake, no pictures.
 Open: steps 3, 4, 5. Next action: gate the tip with Godot, one independent review, bake, shots.
+
+## Note 2026-12-30
+
+2026-12-30: the hand's one_roof LISTS of keys join nothing in the bake: bake/layout_py/space_nesting.one_roof compares room ids with untranslated mume: keys (dry layout of Maggot's house: rooms stayed apart; one_roof true joined all nine). So several plain lids may wait for a building that is never one (plain_lids.py --check names them). Next: translate the keys in the layout record, with a dry layout of all listed places and a bake.
