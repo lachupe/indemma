@@ -29,6 +29,27 @@ static func within(node: Node3D, above: Node) -> Transform3D:
 		walker = walker.get_parent()
 	return result
 
+static func drawn_profile(model: Node3D, scale_y: float) -> PackedFloat32Array:
+	var heights: PackedFloat32Array = model.get_meta(BridgeModel.PROFILE)
+	if is_equal_approx(scale_y, 1.0):
+		return heights
+	var drawn := heights.duplicate()
+	for i: int in drawn.size():
+		drawn[i] *= scale_y
+	return drawn
+
+static func seat_floor_items(props: Node3D, model: Node3D, profile: PackedFloat32Array) -> void:
+	var deck := within(model, props)
+	var sink := BridgeModel.SINK * deck.basis.y.length() if model.has_meta(BridgeModel.SUNK) else 0.0
+	for child: Node in props.get_children():
+		var item := child as Node3D
+		if item == null or item.get_meta(MapProps.ANCHOR_META, "") != "floor":
+			continue
+		var point := deck.affine_inverse() * item.position
+		var width := TypedRead.num_of(model.get_meta(ObjectBridges.WIDTH_META, 0.0))
+		if absf(point.z) <= width * 0.5 and absf(point.x) <= ObjectBridges.DECK_LENGTH * 0.5:
+			item.position.y = deck.origin.y - sink + DrawnGround.road_lift(profile, point.x / ObjectBridges.DECK_LENGTH + 0.5)
+
 static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or catalogue.layout == null:
 		return
@@ -38,13 +59,14 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		if model.has_meta(BridgeModel.PROFILE):
 			var frame := within(model, view)
 			var road: Dictionary = {"origin": frame.origin, "along": frame.basis.x.normalized(),
-				"length": ObjectBridges.DECK_LENGTH * frame.basis.x.length(), "profile": model.get_meta(BridgeModel.PROFILE)}
+				"length": ObjectBridges.DECK_LENGTH * frame.basis.x.length(), "profile": drawn_profile(model, frame.basis.y.length())}
 			var arms: Array[Rect2] = arms_of(model)
 			if not arms.is_empty():
 				road["arms"] = arms
 				road["to_deck"] = frame.affine_inverse()
 				road["span"] = ObjectBridges.DECK_LENGTH
 			view.set_meta(DrawnGround.DECK_ARCH, road)
+			seat_floor_items(model.get_parent().get_parent() as Node3D, model, road["profile"])
 			for other: MapRoomView in siblings(view, MapLayout.river_under(layout, view.id)):
 				link(view, other)
 		return

@@ -3070,9 +3070,13 @@
 			"local": {"at": [358.0, -188.0, -2.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Underwater Cavern (MMapper 61021): east again, the whirlpool: as today", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:1211593": {
-			"local": {"at": [396.75, -5.25, 1.0], "evidence": "MAPEDIT.33 step 2: A High, White Bridge a storey over the west half of The High Garden (105221), whose words say \"To the east, the archway transforms into narrow stairs which lead steeply upwards. The ground below ... is at least twenty yards below\": its way down meets the garden; MMapper drew it five cells north (397,0). Undo: drop this line (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, 0.0, 1.0]},
-			"side_kinds": {"north": {"evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed north side wears carved banister (rivendell_rail); east bridge join to 105229 stays open.", "kind": "railing", "make": "rivendell_rail"}, "south": {"evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed south side wears carved banister (rivendell_rail); east bridge join to 105229 stays open.", "kind": "railing", "make": "rivendell_rail"}, "west": {"evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed west side wears carved banister (rivendell_rail); east bridge join to 105229 stays open.", "kind": "railing", "make": "rivendell_rail"}},
-			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
+			"local": {"at": [396.9375, -5.25, 1.0], "evidence": "MAPEDIT.1595, the user, 2026-12-29, \"one bridge\" and \"Realign, relayout\": Allow four metres west for the eastward flight from the High Garden. The east tip meets the bend at its southern end. Undo: restore MAPEDIT.33 step 2 (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, 0.0, 1.0]},
+			"place": {
+				"exit:down": {"at": [-6.0, 0.0], "facing": 270.0, "size": [2.0, 3.0]},
+				"spot:player": {"at": [0.0, 0.0]}
+			},
+			"side_kinds": {},
+			"size": {"cells": [0.375, 0.5], "evidence": "MAPEDIT.1595, the user, 2026-12-29, \"one bridge\" and \"Realign, relayout\"; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_house"
 		},
 		"mume:12116137": {
@@ -6770,6 +6774,7 @@
 		},
 		"mume:15881740": {
 			"local": {"at": [397.0, -4.0, 0.0], "evidence": "105224 Winding Building: 395.5, -20, 1x1.5 -> 392.5, -21.5, 1x1 (cells x, y south-west corner, width x depth). South half given back to home 110069; follows the anchor 105226. \"skilfully built into the landscape\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, -4.0, 0.0]},
+			"place": {"exit:up": {"at": [5.0, -4.0], "facing": 0.0, "size": [1.9, 4.0]}},
 			"size": {"cells": [1.0, 1.0], "evidence": "105224 Winding Building; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_house"
 		},
@@ -8219,11 +8224,15 @@
 			"note": "from ways reading C025 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:243347": {
-			"local": {"at": [397.25, -4.75, 1.0], "evidence": "MAPEDIT.33 step 2: The Curving Bridge east of A High, White Bridge (105228), a storey up, running north over the garden's east half and Elsurion's Ivy-draped Balcony to the south half of the Winding Building (105224), where its stair comes down (\"The bridge descends a bit while curving towards the north until it finally ends at a small, flowered platform where a relatively steep stair leads downwards\"; the building: \"A steep stair rises towards the south ... towards a curving bridge\"); MMapper drew it four cells further north (398,0). Undo: drop this line (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, 0.0, 1.0]},
+			"local": {"at": [397.3125, -4.75, 1.0], "evidence": "MAPEDIT.1595, the user, 2026-12-29, \"one bridge\" and \"Realign, relayout\": Enter from the west over the High Garden, turn north between two hedges and end at the stair rising south from the Winding Building. Undo: restore MAPEDIT.33 step 2 (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, 0.0, 1.0]},
 			"note": "The curving bridge 105229: a bridge, no roof told",
+			"place": {
+				"exit:down": {"at": [0.0, 5.333333333333333], "facing": 0.0, "size": [2.533333333333333, 5.333333333333333]},
+				"spot:player": {"at": [0.0, -5.333333333333333]}
+			},
 			"roof_state": "unknown",
-			"side_kinds": {"east": {"evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed east side; north neighbour 110148 and west join to 105228 stay untouched.", "kind": "hedge"}, "south": {"evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed south side; north neighbour 110148 and west join to 105228 stay untouched.", "kind": "hedge"}},
-			"size": {"cells": [0.5, 1.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
+			"side_kinds": {},
+			"size": {"cells": [0.375, 1.5], "evidence": "MAPEDIT.1595, the user, 2026-12-29, \"one bridge\" and \"Realign, relayout\"; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_house"
 		},
 		"mume:2435294": {
@@ -15080,6 +15089,7 @@
 		},
 		"mume:9878712": {
 			"local": {"at": [397, -5.25, 0.0], "evidence": "FIX.52 S: The High Garden keeps the south half of its cell; Elsurion's Chamber and its balcony north of it take the north half (the cell north is the Winding Building) (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, -5.0, 0.0]},
+			"place": {"exit:up": {"at": [-5.5, 0.0], "facing": 270.0, "size": [2.4, 4.24264]}},
 			"side_kinds": {"east": {"evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed east drop wears rivendell_rail; north door 110069 and west arch 105220 stay intact.", "kind": "railing", "make": "rivendell_rail"}, "south": {"evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed south drop wears a flowered banister (rivendell_rail); north door 110069 and west arch 105220 stay intact.", "kind": "railing", "make": "rivendell_rail"}},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_house"
