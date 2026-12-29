@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 - check: quiet_room_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-162.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: review 162 LAND for indemma-libs @ 1af68f39c3 and the client @ 13cd8ce2c8; both are needed. Live check ordered from Live testing (board f2b3fbf8ccd2), together with FIX.2195. Left: FIX.2335.
