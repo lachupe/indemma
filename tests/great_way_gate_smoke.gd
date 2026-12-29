@@ -20,6 +20,7 @@ const WEAR := 0.03
 const AWAY := 21.0
 const PITCH := 0.8
 const BLACK := 0.005
+const LIT := 0.02
 const AIM_TRIANGLES := 60000
 const HALF_LANE := 5.0
 const HALF_SOUTH_LINE := 2.0
@@ -70,7 +71,8 @@ class Soup extends RefCounted:
 
 
 func run() -> void:
-	var built := _Gate.build(_Place.read("gate"))
+	var data := _Place.read("gate")
+	var built := _Gate.build(data, 34356)
 	var soup := Soup.new()
 	for child: Node in built.root.get_children():
 		var instance := child as MeshInstance3D
@@ -85,7 +87,9 @@ func run() -> void:
 	_check_clear(built)
 	_check_walks(soup)
 	_check_pictures(built, soup)
-	_check_dark(built)
+	_check_dark(built, "stair", 0.06, 31.94)
+	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
+	_check_seen(data, 34355, "plaza", 10.0, 64.0, Vector2(16.0, 31.0))
 	print("great_way_gate_smoke: %d triangles, aim under %d" % [built.triangles(), AIM_TRIANGLES])
 	print("great_way_gate_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	built.root.free()
@@ -201,7 +205,23 @@ func _check_pictures(built: _Place.Built, soup: Soup) -> void:
 	_none(hidden, "the game camera has a clear way to every stop")
 
 
-func _check_dark(built: _Place.Built) -> void:
+func _check_seen(data: Dictionary, room: int, tag: String, from: float, to: float, stair: Vector2) -> void:
+	var built := _Gate.build(data, room)
+	_check_dark(built, tag, from, to)
+	var faint := PackedStringArray()
+	var faces := ((built.root.get_node(^"floors") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
+	var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = faces[Mesh.ARRAY_NORMAL]
+	var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
+	for i: int in points.size():
+		var spot := points[i]
+		if normals[i].y > 0.99 and absf(spot.z) < HALF_LANE and spot.x > stair.x and spot.x < stair.y and colours[i].get_luminance() < LIT:
+			faint.append("%v %.3f" % [spot, colours[i].get_luminance()])
+	_none(faint, "from the %s the stair is seen" % tag)
+	built.root.free()
+
+
+func _check_dark(built: _Place.Built, tag: String, from: float, to: float) -> void:
 	var lit := PackedStringArray()
 	var floors := built.root.get_node(^"floors") as MeshInstance3D
 	var faces := (floors.mesh as ArrayMesh).surface_get_arrays(0)
@@ -209,10 +229,10 @@ func _check_dark(built: _Place.Built) -> void:
 	var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
 	for i: int in points.size():
 		var spot := points[i]
-		var edge := absf(spot.z) > 29.95 or spot.x < -31.95 or spot.x > 63.95 or absf(spot.x) < 0.06 or absf(spot.x - 32.0) < 0.06
+		var edge := absf(spot.z) > 29.95 or spot.x < -31.95 or spot.x > 63.95 or spot.x < from or spot.x > to
 		if edge and colours[i].get_luminance() > BLACK:
 			lit.append("%v %.3f" % [spot, colours[i].get_luminance()])
-	_none(lit, "floor edges, wall bases and stair ends are black")
+	_none(lit, "from the %s the floor edges and the far end of the stair are black" % tag)
 
 
 func _none(found: PackedStringArray, message: String) -> void:

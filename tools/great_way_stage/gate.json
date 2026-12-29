@@ -23,9 +23,9 @@
   "slab": 4.0,
   "hex": 2.0,
   "pools": [
-    {"at":-16.0,"west":[8.0,15.5],"east":[8.0,15.5]},
-    {"at":16.0,"west":[8.0,15.8],"east":[8.0,15.8]},
-    {"at":40.0,"west":[5.0,8.0],"east":[8.0,22.0]}
+    {"room":34357,"at":-16.0,"west":[8.0,15.5],"east":[10.0,27.0]},
+    {"room":34356,"at":16.0,"west":[8.0,15.8],"east":[8.0,15.8]},
+    {"room":34355,"at":40.0,"west":[9.0,30.0],"east":[8.0,22.0]}
   ],
   "across": [12.0,30.0],
   "throat": {"x":-16.0,"width":6.0,"high":5.0,"long":8.0},
@@ -33,7 +33,7 @@
   "statues": {
     "model": "res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb",
     "high": 8.6,
-    "arms_down": 35.0,
+    "arms_down": 26.0,
     "base": {"size":3.6,"high":1.2},
     "stand": [[35.2,10.0],[35.2,-10.0]],
     "broken": 1,
@@ -48,11 +48,13 @@
     {"room":34355,"at":[40,0,9.2]}
   ],
   "pictures": [
-    {"name":"hall-east","kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
-    {"name":"stair-up","kind":"game","stand":[16,0,4.6],"eye":[16,0,6.3],"look":[30,0,4.6]},
-    {"name":"stair-down","kind":"game","stand":[16,0,4.6],"eye":[16,0,6.3],"look":[2,0,4.6]},
-    {"name":"plaza-west","kind":"game","stand":[40,0,9.2],"eye":[40,0,10.9],"look":[26,0,9.2]},
-    {"name":"plaza-south","kind":"game","stand":[40,0,9.2],"eye":[40,0,10.9],"look":[40,-14,9.2]},
-    {"name":"doors-low","kind":"eye","stand":[-24,0,0],"eye":[-28,0,1.7],"look":[0,0,3.5]}
+    {"name":"hall-east","from":34357,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
+    {"name":"hall-foot","from":34357,"kind":"game","stand":[-5,0,0],"eye":[-5,0,1.7],"look":[9,0,0]},
+    {"name":"doors-low","from":34357,"kind":"eye","stand":[-24,0,0],"eye":[-28,0,1.7],"look":[0,0,3.5]},
+    {"name":"doors-west","from":34357,"kind":"eye","stand":[-20,0,0],"eye":[-12,0,1.7],"look":[-32,0,9.0]},
+    {"name":"stair-up","from":34356,"kind":"game","stand":[16,0,4.6],"eye":[16,0,6.3],"look":[30,0,4.6]},
+    {"name":"stair-down","from":34356,"kind":"game","stand":[16,0,4.6],"eye":[16,0,6.3],"look":[2,0,4.6]},
+    {"name":"plaza-west","from":34355,"kind":"game","stand":[40,0,9.2],"eye":[40,0,10.9],"look":[26,0,9.2]},
+    {"name":"plaza-south","from":34355,"kind":"game","stand":[40,0,9.2],"eye":[40,0,10.9],"look":[40,-14,9.2]}
   ]
 }

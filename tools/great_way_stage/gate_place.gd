@@ -14,13 +14,25 @@ class Work extends RefCounted:
 	var stair: Dictionary
 	var bounds: Dictionary
 	var colours: Dictionary
+	var pool_at := 0.0
+	var pool_west := Vector2.ZERO
+	var pool_east := Vector2.ZERO
 
-	func _init(from: Dictionary) -> void:
+	func _init(from: Dictionary, room: int) -> void:
 		data = from
 		built.data = from
 		stair = TypedRead.dict(from, "stair")
 		bounds = TypedRead.dict(from, "bounds")
 		colours = TypedRead.dict(from, "colours")
+		for entry: Variant in TypedRead.arr(from, "pools"):
+			var held := TypedRead.dict_of(entry)
+			if TypedRead.int_of(held, "room") == room:
+				pool_at = TypedRead.num(held, "at")
+				pool_west = reach_of(TypedRead.arr(held, "west"))
+				pool_east = reach_of(TypedRead.arr(held, "east"))
+
+	func reach_of(values: Array) -> Vector2:
+		return Vector2(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]))
 
 	func colour(name: String) -> Color:
 		return rgb(TypedRead.arr(colours, name))
@@ -35,13 +47,8 @@ class Work extends RefCounted:
 		return Vector3(x, y, -n)
 
 	func pool(x: float) -> float:
-		var found := 0.0
-		for entry: Variant in TypedRead.arr(data, "pools"):
-			var held := TypedRead.dict_of(entry)
-			var away := x - TypedRead.num(held, "at")
-			var reach := TypedRead.arr(held, "west" if away < 0.0 else "east")
-			found = maxf(found, 1.0 - smoothstep(TypedRead.num_of(reach[0]), TypedRead.num_of(reach[1]), absf(away)))
-		return found
+		var reach := pool_west if x < pool_at else pool_east
+		return 1.0 - smoothstep(reach.x, reach.y, absf(x - pool_at))
 
 	func dim(spot: Vector3) -> float:
 		var across := TypedRead.arr(data, "across")
@@ -825,8 +832,8 @@ class Figure extends RefCounted:
 		return box
 
 
-static func build(data: Dictionary) -> _Place.Built:
-	var work := Work.new(data)
+static func build(data: Dictionary, room: int) -> _Place.Built:
+	var work := Work.new(data, room)
 	work.stair_floor()
 	work.hall_floor()
 	work.plaza_floor()
