@@ -10,15 +10,15 @@ request_id: "861e4320b24607d9e3f9e6119139c3a5"
 requested_at: "2026-12-29T01:14:31Z"
 reporter: "86c4c606"
 track: "Hardening"
-verification: {"visual": "The reported view shows the acceptance line met"}
-topic_plan: "self"
-fast_check: "the module of the changed bake step or data file"
-deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-fornost-1229"
 worktree: "mume3d-hs-fornost"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:49Z"}
+verification: {"visual": "The east exit of room 17857 is an opening, not a wall"}
+topic_plan: "self"
+fast_check: "test_city_crowns.py"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1741 — no exit east as well, a wall
