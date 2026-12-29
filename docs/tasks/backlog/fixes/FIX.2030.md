@@ -116,3 +116,7 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 ## Decisions and evidence
 
 29 Dec, the user: "All the house kits and town tickets assign to house kit track." Handed from Bugfixing to the House kit track. Earlier work: branch fix/bugfixing-joint-1228a; read the notes above before starting anew.
+
+## Decisions and evidence
+
+Correction to the note above: the client half is on main; what is left is the baked half, fix/2030-gate-cut-1228 @ 4cf52d1eb8.
