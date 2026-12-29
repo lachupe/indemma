@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Moria"
 verification: {"scenario": "The user sees hall, stairway and plaza from their stops with the normal game camera and accepts the size; steps are 60 wide"}
 topic_plan: "self"
 fast_check: "tests/great_way_gate_smoke.gd"
 deep_check: "trial bake with the new places, walked in both directions"
+implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
+stage: "in-progress"
+branch: "feat/moria-durins-gate-1229"
+worktree: "mume3d-moria-gate-1229"
+stage_note: "Look trial in progress."
+assignment: {"session": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-gate-1229", "branch": "feat/moria-durins-gate-1229", "started": "2026-12-29T02:53:14Z"}
 ---
 
 # FEAT.889 — Moria | Durin's Gate at true size: hall, two-hundred-foot stairway and Ruined Plaza
