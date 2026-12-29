@@ -130,7 +130,7 @@ func coated_specks_go(room: MapRoomView, shell: CaveShellDraw, viewport: SubView
 	holder.position = camera.position.lerp(FOCUS, HELD_ON_THE_LINE) - holder.basis * Vector3(8.0, 0.5, 0.0)
 	room.add_child(holder)
 	RockHeld.hold(holder, room)
-	IceCoat._coat_under(holder, IceCoat.material(1.0))
+	specks.material_overlay = RockHeld.overlay(specks, IceCoat.material(1.0))
 	shell.clear_to(ASIDE)
 	await settle(30)
 	var there: int = painted(viewport.get_texture().get_image())
