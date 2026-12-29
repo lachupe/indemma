@@ -36,7 +36,7 @@ static func build(ceiling: MeshInstance3D, room: MapRoomView, catalogue: MapCata
 		walk.mesh = mesh
 		walk.set_surface_override_material(0, Hall.stone())
 		if mesh.get_surface_count() > 1:
-			walk.set_surface_override_material(1, MaterialLibrary.standard(Color("d28b44"), 1.0, 0, Color("ffac51"), 0.48))
+			walk.set_surface_override_material(1, MaterialLibrary.standard(Color("d28b44"), 1.0, 0, 0.0, Color("ffac51"), 0.48))
 		var tangent := (ends[1] - ends[0]) / Grid.SIZE
 		walk.transform = Transform3D(Basis(tangent / along, Vector3.UP, -ends[2] / deep), ends[0].lerp(ends[1], 0.5))
 		DrawReach.none(walk)

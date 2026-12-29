@@ -315,7 +315,7 @@ static func grade_returns(catalogue: MapCatalogue, id: String, side: int) -> Arr
 	return returns_at(layout.rect_of(id), layout.rect_of(other), side)
 
 static func returns_at(here: Rect2, there: Rect2, side: int) -> Array:
-	var runs: Array = []
+	var runs: Array[Vector3] = []
 	if not is_equal_approx(RectIndex.side_line(here, side), RectIndex.side_line(there, (side + 2) % 4)):
 		return runs
 	var span := RectIndex.side_span(here, side)
