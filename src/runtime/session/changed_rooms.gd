@@ -57,7 +57,7 @@ func compare(table: RoomTable, payload: Dictionary) -> void:
 		var differs: bool = not said[field].is_empty() and not same(said[field], held)
 		found[field] = said[field] if differs else ""
 		changed_any = changed_any or differs
-	var key: String = "mume:%d" % server
+	var key: String = RoomKey.server(str(server))
 	var kept: Dictionary = entries.get(key, {}).duplicate()
 	kept.erase("exits")
 	if not changed_any or kept == found:

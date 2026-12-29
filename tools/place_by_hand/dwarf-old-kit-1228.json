@@ -131,14 +131,6 @@
 			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): Storage Tunnel, \"through the black rock\": rough cut rock is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
 		},
 		{
-			"room": "map:120175",
-			"frame": "space:entrance-hall",
-			"fields": {
-				"wall_kit": "finish_oak_panel"
-			},
-			"evidence": "Dwarven rooms off the old wall kit, moving from the old wall kit to the new one is always wanted (the user, 2026-12-28): The Kitchen, a private room of a house, no wall words: oak panelling as the home finish is our choice. Undo: drop this line (spec dwarf-old-kit-1228)."
-		},
-		{
 			"room": "map:120176",
 			"frame": "space:entrance-hall",
 			"fields": {
