@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "At the 12 reported rooms the figure is seen, what stands in the way is faint, nothing goes away whole"}
+topic_plan: "self"
+fast_check: "tests/see_through_smoke.gd"
+deep_check: "17 views of reports-run.sh on the rented machine"
 ---
 
 # FIX.2247 — One rule for what stands between camera and player: new house walls, crowns and roofs fade as the old walls did, none stays solid and none vanishes whole
