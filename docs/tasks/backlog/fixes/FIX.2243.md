@@ -81,3 +81,7 @@ Blockers / unverified: <explicit, or none>
 - check: rock_held_cut_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-152.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: pictures of hidden cave ways, main 146bda4fbd against 1229m, unknown and found (secret-cave-sheet.png): 60185 west is bare rock until found and opens right; 60188 west is a door the room's words name. No difference between the two builds.
