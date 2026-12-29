@@ -100,7 +100,7 @@ func set_view_regime(next: StringName) -> void:
 		roofing.set_ceilings(true, true)
 
 func space_root(space: StringName) -> Variant:
-	return local_spaces.space_roots.get(space)
+	return local_spaces.space_roots.get(space) if local_spaces != null else null
 
 func space_roots_drawn() -> Dictionary:
 	return local_spaces.space_roots

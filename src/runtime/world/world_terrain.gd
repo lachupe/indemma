@@ -575,9 +575,7 @@ func held_rooms() -> Dictionary[String, bool]:
 
 func space_has_shell(space: StringName) -> bool:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
-	if window == null or window.local_spaces == null:
-		return false
-	var root: LocalSpaceRoot = window.local_spaces.space_roots.get(space) as LocalSpaceRoot
+	var root: LocalSpaceRoot = window.space_root(space) as LocalSpaceRoot if window != null else null
 	return root != null and is_instance_valid(root) and root.shell != null
 
 func floor_drawn(id: String) -> bool:
