@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "plot_house_smoke green with its check unchanged"}
 topic_plan: "self"
 fast_check: "plot_house_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2309-2295-steps-ground-1229"
+worktree: "mume3d-bf-2251"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2309-2295-steps-ground-1229", "started": "2026-12-29T12:43:45Z"}
 ---
 
 # FIX.2309 — Three houses are made a second time after they were built in steps (1704, 8015, 8058): plot_house_smoke is red on main
