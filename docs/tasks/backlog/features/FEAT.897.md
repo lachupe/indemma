@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 verification: {"visual": "whole-room views of the three sample places after a bake show one faceted vault, piers and lamps as the room words say"}
 topic_plan: "self"
 fast_check: "python3 tests/test_dwarven_small_places.py"
 deep_check: "landing bake and whole-room views"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/dwarven-small-places-1229"
+worktree: "mume3d-hk-havens-1229"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-havens-1229", "branch": "feat/dwarven-small-places-1229", "started": "2026-12-29T10:04:48Z"}
 ---
 
 # FEAT.897 — Small dwarven places outside the Blue Mountains city and Moria: each fitted whole on the new dwarven kit
