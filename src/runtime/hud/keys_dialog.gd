@@ -206,6 +206,7 @@ func master_column() -> VBoxContainer:
 	count_label.name = "Count"
 	master.add_child(count_label)
 	layers_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layers_note.mouse_filter = Control.MOUSE_FILTER_PASS
 	master.add_child(layers_note)
 	return master
 
@@ -528,7 +529,9 @@ func refresh() -> void:
 		for entry: Dictionary in bindings.taken():
 			if str(entry["layer"]) != "system":
 				layers.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], shown_source(str(entry["layer"]))])
-	layers_note.text = "Your bindings over the built-in ones: " + " · ".join(layers) if not layers.is_empty() else ""
+	layers_note.text = "%d of your keys replace%s a built-in one, marked \"over built-in\" under From (point here for the list)." % [layers.size(),
+		"s" if layers.size() == 1 else ""] if not layers.is_empty() else ""
+	layers_note.tooltip_text = "\n".join(layers)
 	layers_note.visible = not layers.is_empty()
 	foot.visible = binding_tab
 	fill_table()

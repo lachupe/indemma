@@ -111,6 +111,12 @@ func run() -> void:
 		"the filter finds words of the alias's own lines, and shows the line it found")
 	dialog.filter.text = ""
 	dialog.refresh()
+	typed("#bind -core F5=score")
+	dialog.show_tab("bindings")
+	await settle()
+	check(dialog.layers_note.text.begins_with("1 of your keys replaces a built-in one") and not dialog.layers_note.text.contains("score")
+		and dialog.layers_note.tooltip_text.contains("F5: score"), "keys over built-in ones are one line, the list on pointing at it: %s" % dialog.layers_note.text)
+	typed("#unbind -core F5")
 
 	dialog.show_tab("actions")
 	await settle()
