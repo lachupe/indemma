@@ -18,7 +18,7 @@ uniform float spring = 2.0;
 uniform float lift = 0.0;
 uniform vec3 cut = vec3(0.0);
 uniform vec3 cut_into = vec3(0.0, 0.0, -1.0);
-uniform float low_top = 100000.0;
+uniform vec2 low = vec2(100000.0);
 global uniform float shell_low;
 uniform vec3 floor_tint : source_color = vec3(0.5);
 uniform vec4 gate = vec4(1.0, 2.5, 0.0, 0.45);
@@ -125,7 +125,8 @@ bool past_opening(vec3 eye, vec3 spot) {
 		return false;
 	}
 	vec3 hit = spot - ray * ((dot(spot, cut_into) + cut.z) / run);
-	return abs(dot(hit, vec3(-cut_into.z, 0.0, cut_into.x))) > cut.x || hit.y > (shell_low > 0.5 ? min(cut.y, low_top) : cut.y);
+	vec2 open = shell_low > 0.5 ? min(cut.xy, low) : cut.xy;
+	return abs(dot(hit, vec3(-cut_into.z, 0.0, cut_into.x))) > open.x || hit.y > open.y;
 }
 
 void fragment() {

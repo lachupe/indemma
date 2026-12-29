@@ -362,8 +362,9 @@ func shell_panels(catalogue: MapCatalogue) -> void:
 			var normal: Vector3 = FaceInput.NORMALS[side]
 			for opening: Vector3 in step.get("blind", []):
 				var dark: MeshInstance3D = RoomFaces.blind_rock(normal, Vector3.ZERO, opening, 0.0, Color.WHITE, RoomFaces.blind_back(step), RoomFaces.blind_lift(step),
-					Color.TRANSPARENT, 0.0, float(step.get("blind_low", 0.0)))
-				var spill: Vector2 = shown_past(normal, dark, opening, MapRoomView.SHELL_ROCK_TOP)
+					Color.TRANSPARENT, 0.0, RoomFaces.blind_low(step))
+				var mouth := Vector3(opening.x, opening.y - MapRoomView.SHELL_MOUTH, opening.z)
+				var spill: Vector2 = shown_past(normal, dark, mouth, MapRoomView.SHELL_ROCK_TOP)
 				if spill.x > 0.01 or spill.y > 0.15:
 					past.append("%s %s above %.2f beside %.2f" % [id, Grid.SIDES[side], spill.x, spill.y])
 				var cut: Variant = (dark.material_override as ShaderMaterial).get_shader_parameter("cut")
@@ -383,9 +384,9 @@ func shown_past(normal: Vector3, dark: MeshInstance3D, opening: Vector3, wall: f
 	var along := Vector3(-normal.z, 0.0, normal.x)
 	var material := dark.material_override as ShaderMaterial
 	var cut: Variant = material.get_shader_parameter("cut")
-	var low: Variant = material.get_shader_parameter("low_top")
+	var low: Variant = material.get_shader_parameter("low")
 	if cut != null and low != null:
-		cut = Vector3((cut as Vector3).x, minf((cut as Vector3).y, float(low)), (cut as Vector3).z)
+		cut = Vector3(minf((cut as Vector3).x, (low as Vector2).x), minf((cut as Vector3).y, (low as Vector2).y), (cut as Vector3).z)
 	var wide: float = box.size.dot(along.abs())
 	var spill := Vector2.ZERO
 	for beside: int in range(-12, 13):

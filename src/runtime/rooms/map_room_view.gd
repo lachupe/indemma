@@ -854,7 +854,7 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	if drawer == "shell":
 		step["blind"] = shell_blind(catalogue, id, side)
 		step["blind_back"] = shell_depth(catalogue, id, side)
-		step["blind_low"] = SHELL_ROCK_TOP
+		step["blind_low"] = Vector2(SHELL_MOUTH, SHELL_ROCK_TOP)
 	if drawer != "bake":
 		return step
 	var ways: BakedEdges = BakedEdges.of(catalogue)
