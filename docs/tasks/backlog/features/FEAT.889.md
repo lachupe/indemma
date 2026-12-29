@@ -70,3 +70,7 @@ The user on look round 2, 29 December 2026: "I am not sure about the colors sele
 ## Note 2026-12-29
 
 The user, 29 December 2026, with pictures of gabbro (speckled dark and pale crystals, streaked and mottled green, white and black within one stone): "Yeah, but THIS is what ment by this colours, not that each single tile has its own colors". So the plaza's colours lie inside the stone: every slab is the same speckled, streaked, polished rock. Replaces the per-slab palette of proposal B.
+
+## Note 2026-12-29
+
+The user, 29 December 2026: "Please, be CAREFUL. Develop and keep one style, better ask codex for the style guide". Building of round 3 is stopped until the architect session's Moria style guide stands; input in <storage>/durins-gate-1229/STYLE-INPUT.md. Then one small reference stage for the user's yes, then the gate.
