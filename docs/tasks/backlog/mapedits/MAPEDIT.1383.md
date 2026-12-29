@@ -152,3 +152,7 @@ Released: waits on FIX.793, which House kit owns. No work of its own here.
 ## Note 2026-12-29
 
 FIX.793 is closed. On main (nb12) the thick whitish walls at 118095 are gone: a log yard with one plank wall (v1383a, v1383b). A closer picture is ordered; then the user's word.
+
+## Note 2026-12-29
+
+Closer pictures on main 146bda4fbd: 118095 is a log yard with one plank wall round it; no thick or whitish wall. Waits for the user's word. /home/aza/mume/storage/rented/results/main-1229-154820-2349092/y118095.png, y118095b.png
