@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Online, quiet and uncapped, waiting side tiles and room props drain while the player stands still"}
+topic_plan: "self"
+fast_check: "frame_budget_smoke and room_ladder_smoke, red before"
+deep_check: "a laptop session in Bree and the Grey Havens: side_jobs and prop_queue return to 0"
 ---
 
 # PERF.308 — Online, side tiles and room props stop being drawn while frames run past their target
