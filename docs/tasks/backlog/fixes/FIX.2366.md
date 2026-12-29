@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Seen on main 39ef2040aa, room 5400 looking west with the stair found (space:a-hollow-ridge). A lit, flat grass surface fills the whole cut just under 5400's floor; the brick wall and the top of 5424's green door stand behind it. 109557 over 109560, the other such cut, is right. Suspected, not proven: the outside ground of the place's own surround (src/runtime/world/instance_surround.gd, the cell outside a way out) or its frame land reaches under 5400 and was hidden by the closed floor. Expected: no outside ground inside the cave rooms; the ramp and its steps are seen down to the door. Check with the views 5400 eyes 270 and 5400 orbit 90:1.1:26, unfound and found. Look for other cave places with the same ground under a floor.
