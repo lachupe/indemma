@@ -5,16 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "fornost"
+owner: "01a2bf6d-e61c-7123-83cc-695339a64851"
 verification: {"visual": "Check west returns, the joined gatehouse, street and doorway clearance and wall finishes in the new world"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py and targeted house kit and layout tests"
 deep_check: "Walk the city in the release build"
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "fornost"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/fornost-rest-29"
 worktree: "mume3d-fornost-rest"
-assignment: {"session": "fornost", "name": "fornost", "machine": "archalpha", "worktree": "mume3d-fornost-rest", "branch": "mapedit/fornost-rest-29", "started": "2026-12-29T15:06:37Z"}
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "01a2bf6d-e61c-7123-83cc-695339a64851", "machine": "archalpha", "worktree": "mume3d-fornost-rest", "branch": "mapedit/fornost-rest-29", "started": "2026-12-29T15:24:01Z"}
 ---
 
 # MAPEDIT.1643 — Fornost — western perimeter, gatehouse, street widths and remaining legacy walls
