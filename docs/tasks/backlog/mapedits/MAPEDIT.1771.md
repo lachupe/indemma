@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "db5c6ea1a7be263e5e772d0c08072f70"
 requested_at: "2026-12-29T19:43:15Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Open the picker without pointing at a cell"}
+topic_plan: "self"
+fast_check: "emote_picker_smoke"
+deep_check: "emote_picker_smoke"
 ---
 
 # MAPEDIT.1771 — why is there "beckon" in the lower left corner of the smiley selector?
@@ -115,7 +118,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The emote picker shows a name only on hover, arrow keys or search.
 
 ## Processing and acceptance
 
