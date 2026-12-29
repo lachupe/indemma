@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The closed sides of the Great Library use living wood with screens and an unobstructed east opening."}
+topic_plan: "self"
+fast_check: "tests/test_lorien_flet_dressing.py"
+deep_check: "mallorn_city_smoke"
 ---
 
 # FIX.2328 — Weave living mallorn wood into the Great Library's screened walls in Lórien
