@@ -55,3 +55,7 @@ Inspect the whole route and climb in both directions after bake.
 ## Note 2026-12-29
 
 Set workshop 11580 back to the southern half, centre (214,-190.25,1), size 1 by 0.5. Vine at (214.38125,-189.75) now clears its north wall by 4m. Keep all exits. Layout 3l and steps 3, 3r, sides, ways and seat change. Estimate 3l about one minute, downstream in package. Existing controls, unchanged street shapes, exits and unrelated climb materials must match. Compare in package. 165 Python tests passed, 73 stair checks after fixes. Visual verification pending.
+
+## Note 2026-12-29
+
+Before package, compared old and new way material output byte for byte for 864 climb ends from the kept rooms.json.gz using <storage>/topics/tharbad-29/compare.py. Only 11578 up and 11579 down change, from stone to vine. bake.needs predicts 3, 3l, 3r, 5, 6e, 6w, 7k, 7p, 7s, 8, 8g, 8s, 8t, 8w, people, world. Check the two openings, lower ramp, props and paired climb after bake. Remaining street levels and unrelated ways should be unchanged.
