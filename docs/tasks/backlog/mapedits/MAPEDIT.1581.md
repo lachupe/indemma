@@ -88,3 +88,7 @@ Follow-up after approved Well Passage. User: Looks better. Please go over both H
 ## Note 2026-12-29
 
 2026-12-29 coastal pass on feat/havens-carving-1229 @59747acaa7 includes pending Well Passage 081588d8ce, fixes its shader warm declarations and merges 146bda4fbd. Reviewers carvecheck and carvefresh passed static geometry, frame and material isolation, combined laid-row rendering and shader warm-up. 51 Python tests passed including tests.test_warm_declared. 231 candidate wall edges across 172 Grey Havens rooms before filtering. Street captures and gate in progress. User asks that independent work always proceed during import and capture queues.
+
+## Note 2026-12-29
+
+First pass showed repeated large dark outlines at street height. Superseded both feat/havens-carving-1229 and feat/havens-well-1229 with cumulative feat/havens-silver-1229 @a3d8d4d52e. Two reviewers checked refined pattern, original Well Passage retained, narrow outlines with open central stone for relief. Captures 14 + 8, refreshing two Forlond views after an incomplete import cache. No bake for this runtime branch. Send only silver for landing.
