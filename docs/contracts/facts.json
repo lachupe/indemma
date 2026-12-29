@@ -22149,6 +22149,28 @@
    "drawn_check": "tests/instance_surround_smoke.gd",
    "ticket": "FIX.2176",
    "state": "settled"
+  },
+  {
+   "id": "cave.standing_height",
+   "sees": "how high a figure or the player stands in a cave shell's room: the room's whole floor, and over the cut of a found walked flight (steps or path) down from that room the drawn patch's ramp",
+   "stage": "run time",
+   "owner": "src/runtime/ground/cave_room_field.gd:stand_at",
+   "record": "",
+   "readers": [
+    "src/runtime/ground/drawn_ground.gd",
+    "src/runtime/rooms/cave_secret_faces.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/ways/way_records.py",
+     "of": "src/runtime/rooms/cave_secret_faces.gd",
+     "parity": "tests/test_walked_pieces.py"
+    }
+   ],
+   "forbid": [],
+   "state": "settled",
+   "ticket": "FIX.2336",
+   "drawn_check": "tests/cave_open_floor_smoke.gd"
   }
  ],
  "mirror_phrases": {

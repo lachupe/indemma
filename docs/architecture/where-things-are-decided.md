@@ -791,4 +791,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how high the low rock round a cave stands on the map, and where the dark panel behind its opening ends (`cave.rock_top`) | cave shell | `data/cave_shell_pilot.json` | none | open (FIX.2231) |
 | which houses smoke from their chimneys, and which as a smithy (`house.smoke`) | game runtime | `src/runtime/houses/chimney_smoke.gd:hearth_of` | none | settled (FEAT.882) |
 | what stands round a cave's rock: its way out's sky and ground, or, from the raised camera in a space all under rock, the dark, with the ground left out only where the cave shell draws the rock and so leaves it a lone square (`cave.outside_from_above`) | game light | `src/runtime/render/map_lighting.gd:raised_view` | none | settled (FIX.2176) |
+| how high a figure or the player stands in a cave shell's room: the room's whole floor, and over the cut of a found walked flight (steps or path) down from that room the drawn patch's ramp (`cave.standing_height`) | run time | `src/runtime/ground/cave_room_field.gd:stand_at` | none | settled (FIX.2336) |
 <!-- end of the facts table -->

@@ -729,6 +729,13 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 		var centre := ports.map.window().center(room)
 		point.y = centre.y + roof.height(point - centre)
 		return point
+	var cave: CaveRoomField = CaveRoomField.of(view)
+	if cave != null and not cave.open_floors().is_empty() and not view.ground_facts.has_relief():
+		var local: Vector3 = view.to_local(point)
+		var opened: float = cave.opened_at(local.x, local.z)
+		var level: float = view.global_transform.origin.y
+		point.y = maxf(point.y, level) if is_nan(opened) else level + opened
+		return point
 	if view != null and view.ground_facts.has_relief():
 		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))
 		return point
