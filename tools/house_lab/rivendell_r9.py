@@ -216,7 +216,7 @@ def observatory_roof() -> dict:
                      (r_o1 * ca + tx, y_o1, r_o1 * sa + tz), (r_o1 * ca - tx, y_o1, r_o1 * sa - tz)]
             in_q = [(r_i0 * ca - tx, y_i0, r_i0 * sa - tz), (r_i0 * ca + tx, y_i0, r_i0 * sa + tz),
                     (r_i1 * ca + tx, y_i1, r_i1 * sa + tz), (r_i1 * ca - tx, y_i1, r_i1 * sa - tz)]
-            rows.append(_quad_slab(f"dome/rib-{ri}-{i}", "glass_frame", "carved_wood", out_q, in_q, "efe2c6"))
+            rows.append(_quad_slab(f"dome/rib-{ri}-{i}", "glass_frame", "carved_wood", out_q, in_q, "efe2c6", detail=1))
 
     for pi_idx, frac in enumerate(rings[1:]):
         t = frac * (pi * 0.5)
@@ -228,7 +228,7 @@ def observatory_roof() -> dict:
                      ((rp + 0.10) * c1, yp + 0.07, (rp + 0.10) * s1), ((rp + 0.10) * c0, yp + 0.07, (rp + 0.10) * s0)]
             in_q = [((rp - 0.10) * c0, yp - 0.07, (rp - 0.10) * s0), ((rp - 0.10) * c1, yp - 0.07, (rp - 0.10) * s1),
                     ((rp - 0.10) * c1, yp + 0.07, (rp - 0.10) * s1), ((rp - 0.10) * c0, yp + 0.07, (rp - 0.10) * s0)]
-            rows.append(_quad_slab(f"dome/ring-{pi_idx}-{i}", "glass_frame", "patina_wood", out_q, in_q, "56664f"))
+            rows.append(_quad_slab(f"dome/ring-{pi_idx}-{i}", "glass_frame", "patina_wood", out_q, in_q, "56664f", detail=1))
 
     t_top = rings[-1] * (pi * 0.5)
     r_cap, y_cap = dome_r * cos(t_top), dome_base + dome_h * sin(t_top)
