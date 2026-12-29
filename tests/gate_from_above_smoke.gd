@@ -56,14 +56,11 @@ func stand_over(above: String, below: String, direction: String) -> void:
 		return
 	var iron := 0
 	for way: WayObject in WayObject.of_view(view):
-		print("gate_from_above way ", way.direction(), " shown=", way.is_visible_in_tree(), " metas=", way.get_meta_list())
 		if way.direction() != direction:
 			continue
 		for piece: Node in way.find_children("*", "MeshInstance3D", true, false):
 			var mesh := piece as MeshInstance3D
-			var door := Door.of(mesh)
-			print("gate_from_above piece ", way.get_path_to(piece), " shown=", mesh.is_visible_in_tree(), " at=", mesh.global_position, " box=", mesh.get_aabb(),
-				" door=", [door.angle, door.open_angle, door.open] if door != null else [])
-			if mesh.is_visible_in_tree():
+			if mesh.is_visible_in_tree() and Door.of(mesh) != null:
+				check((way.global_transform.affine_inverse() * mesh.global_position).z > 1.0, "the gate of %s hangs out in its wall" % below)
 				iron += 1
 	check(iron > 0, "the gate of %s to the %s is seen from %s" % [below, direction, above])

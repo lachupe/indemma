@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.side_pieces import city_ring
 from bake.sockets import socket_bed, socket_fit
 from tools.house_lab import fornost_small as f
 from tools.house_lab import small_ground, small_ways
@@ -77,6 +78,15 @@ class FornostSmallTests(unittest.TestCase):
         self.assertAlmostEqual(f.GATE_WIDTH, resolved[0]["doors"][0]["width"], places=5)
         self.assertFalse(row.get("curtain"))
         self.assertEqual(row["piece"], "fornost_small")
+
+    def test_a_lifted_gate_hangs_where_a_steep_view_from_outside_meets_it(self):
+        edges = {edge["key"]: edge for edge in f.load(WORLD / "edges.json.gz")["edges"]}
+        lifted = {key: gate for key, gate in f.load(f.KIT / "bree_crowns.json")["gate_models"].items() if "lift_frame" in gate}
+        self.assertTrue(lifted)
+        for key, gate in lifted.items():
+            wall, opening = city_ring.course_wall(None)[3], edges[key]["doorway"]["opening"]["height"]
+            self.assertGreater(wall, gate["at"], key)
+            self.assertLess(wall - gate["at"], opening / 4, key)
 
     def test_closed_and_swinging_gate_leaves_fit_the_reserved_clearance(self):
         town = next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g.get("space") == f.SPACE)
