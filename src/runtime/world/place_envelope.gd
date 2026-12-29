@@ -1,6 +1,7 @@
 class_name PlaceEnvelope
 extends WindowHook
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MazeMistScript = preload("res://src/runtime/world/maze_mist.gd")
 
 ## The apron's lattice step: the rooms' rectangles lie on its lines, so a hole is cut exactly.
@@ -359,6 +360,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 		var cells := Rect2()
 		var under: bool = true
 		var unseen: bool = true
+		var canopy_top := CANOPY_TOP
 		var mist: bool = false
 		var glow: Dictionary = {}
 		for room: Variant in rooms:
@@ -389,7 +391,12 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 				"pitch": float(envelope.get("pitch", 8.0)), "reaches": side_reaches(envelope, float(envelope["reach"])),
 				"edges": edges, "recesses": recesses_of(window_rect, envelope), "ways": ways, "kept": kept})
 			under = under and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
-			unseen = unseen and overlay.resolve(catalogue, id).get("ceiling_unseen") == true
+			var look := overlay.resolve(catalogue, id)
+			unseen = unseen and look.get("ceiling_unseen") == true
+			if unseen and OverlaySchema.finite_number(look.get("ceiling_rise")):
+				var hall := RoomCeiling.hall_of(catalogue, overlay, id)
+				canopy_top = maxf(canopy_top, float(hall.get("clearance", 0.0)))
+				canopy_top = maxf(canopy_top, float(look["ceiling_rise"]))
 			mist = mist or bool(envelope.get("mist", false))
 			# At most one light a place: the first room's glow (the rooms by id).
 			if glow.is_empty() and envelope.get("glow") is Dictionary:
@@ -421,8 +428,19 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 		for member: Dictionary in group:
 			if not seen.has(str(member["id"])):
 				holes.append(member["rect"])
+		var sheltered: Array[Rect2] = []
+		if unseen and canopy_top > CANOPY_TOP:
+			sheltered.assign(others)
+			for id: String in seen:
+				if not layout.ground_record(id).has("hb"):
+					continue
+				for side: int in range(4):
+					for to: String in layout.beside(id, side):
+						if not seen.has(to) and layout.frame_of(to) == frame and catalogue.drawn(to):
+							sheltered.append(SurroundMesh.window_rect(layout.rect_of(to), origin))
 		plans_made[place] = PlaceEnvelopeShell.fit({"place": str(first["place"]), "preset": str(first["preset"]), "edge": str(first["edge"]),
 			"reach": reach, "group": group, "holes": holes, "others": others, "under": under, "glow": glow,
+			"canopy_top": canopy_top, "sheltered": sheltered,
 			"unseen": unseen, "mist": mist, "far_wall": frame != MapLayout.WORLD, "seed": hash(str(first["place"]))}, catalogue, frame, rooms, origin)
 	return plans_made
 
@@ -852,12 +870,12 @@ static func mist_of(plan: Dictionary, group: Array[Dictionary], others: Array[Re
 ## place's rooms to CANOPY_UNDER under it; how far out is reckoned wanders by CANOPY_WANDER, and it heaves by
 ## CANOPY_HEAVE, so that no line where it meets the rock runs straight along a room. Level over the rooms.
 static func canopy_height(group: Array[Dictionary], noise: FastNoiseLite, at: Vector2, floor_y: float, fall_from: float,
-		fall_to: float) -> float:
+		fall_to: float, top: float = CANOPY_TOP) -> float:
 	var out: float = maxf(nearest(group, at).x, 0.0)
 	var away: float = smoothstep(0.0, fall_from, out)
 	out += CANOPY_WANDER * noise.get_noise_2d(at.x * 0.9 + 211.0, at.y * 0.9 - 37.0) * away
 	var heave: float = CANOPY_HEAVE * noise.get_noise_2d(at.x * 2.1 - 7.0, at.y * 2.1 + 151.0) * away
-	return floor_y + lerpf(CANOPY_TOP, -CANOPY_UNDER, smoothstep(fall_from, fall_to, out)) + heave
+	return floor_y + lerpf(top, -CANOPY_UNDER, smoothstep(fall_from, fall_to, out)) + heave
 
 ## The rock over each wall the place's rooms keep (a door, a way out to a room not of the place: kept_side()): with the
 ## rooms' unseen ceilings and their veils gone (RoomCeiling.build()), such a wall stood lit to its straight top under
@@ -880,7 +898,7 @@ static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNois
 			var middle: Vector2 = rect.get_center() + Vector2(normal.x * rect.size.x, normal.y * rect.size.y) * 0.5
 			var half: float = (rect.size.y if side % 2 == 0 else rect.size.x) * 0.5 + BROW_PAST
 			var columns: int = ceili(half * 2.0 / BROW_STEP)
-			var top: float = CANOPY_TOP + 1.5
+			var top: float = float(plan.get("canopy_top", CANOPY_TOP)) + 1.5
 			var rows: int = ceili((top - BROW_FOOT) / BROW_STEP) + 1
 			var lattice: Array[Vector3] = []
 			var tones: Array[Color] = []
@@ -929,12 +947,18 @@ static func canopy_of(plan: Dictionary, group: Array[Dictionary], noise: FastNoi
 	var start := Vector2(floorf(bounds.position.x / CANOPY_STEP) * CANOPY_STEP, floorf(bounds.position.y / CANOPY_STEP) * CANOPY_STEP)
 	var columns: int = ceili((bounds.end.x - start.x) / CANOPY_STEP)
 	var rows: int = ceili((bounds.end.y - start.y) / CANOPY_STEP)
+	var top := float(plan.get("canopy_top", CANOPY_TOP))
+	var sheltered: Array[Rect2] = []
+	sheltered.assign(plan.get("sheltered", []))
 	var heights := PackedFloat32Array()
 	heights.resize((columns + 1) * (rows + 1))
 	for j: int in range(rows + 1):
 		for i: int in range(columns + 1):
 			var at: Vector2 = start + Vector2(i, j) * CANOPY_STEP
-			heights[j * (columns + 1) + i] = canopy_height(group, noise, at, floor_y, fall_from, fall_to)
+			var height := canopy_height(group, noise, at, floor_y, fall_from, fall_to, top)
+			if not clear_of(sheltered, at, CANOPY_STEP):
+				height = floor_y + top
+			heights[j * (columns + 1) + i] = height
 	var points := PackedVector3Array()
 	for j: int in range(rows):
 		for i: int in range(columns):

@@ -35873,7 +35873,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-arcane-inlay",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bddd-3dc4-7743-a04b-803d0e07b984",
+     "credits": 15,
+     "at": "2026-12-28 19:15"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-arcane-inlay.png"
    ],
@@ -35895,7 +35905,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-armazacs-sorter",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bddd-cb32-74ab-b2b4-5f01cb208bcc",
+     "credits": 15,
+     "at": "2026-12-28 19:16"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-armazacs-sorter.png"
    ],
@@ -35917,7 +35937,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-auction-balance",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bdd6-208e-70f7-9cf9-91d4ba6840fe",
+     "credits": 15,
+     "at": "2026-12-28 19:08"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-auction-balance.png"
    ],
@@ -35939,7 +35969,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-clothiers-counter",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bddc-a2c9-7364-81bb-172c07770a82",
+     "credits": 15,
+     "at": "2026-12-28 19:15"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-clothiers-counter.png"
    ],
@@ -35961,7 +36001,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-clothiers-rail",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bddc-0921-7694-9ac0-adb71e023bff",
+     "credits": 15,
+     "at": "2026-12-28 19:14"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-clothiers-rail.png"
    ],
@@ -36051,7 +36101,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-pipe-cabinet-v2",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bdd5-1c5a-7734-9d8c-2bef38fa3fa3",
+     "credits": 15,
+     "at": "2026-12-28 19:07"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-pipe-cabinet-v2.png"
    ],
@@ -36073,7 +36133,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-redwood-rest",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bdde-580a-7108-bfd5-a11feb0d127e",
+     "credits": 15,
+     "at": "2026-12-28 19:17"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-redwood-rest.png"
    ],
@@ -36095,7 +36165,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-remembrance-drapes",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bddb-6ba7-7791-8db5-26b778029573",
+     "credits": 15,
+     "at": "2026-12-28 19:13"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-remembrance-drapes.png"
    ],
@@ -36117,7 +36197,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-silks-and-pegs",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bdd7-33fb-7750-b09c-e5fa3a22cdaf",
+     "credits": 15,
+     "at": "2026-12-28 19:10"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-silks-and-pegs.png"
    ],
@@ -36139,7 +36229,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-tower-standard",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bdd9-2b10-76b4-97a4-45a83f68c935",
+     "credits": 15,
+     "at": "2026-12-28 19:12"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-tower-standard.png"
    ],
@@ -36161,7 +36261,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-vaulted-canopy",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bdda-a418-720a-b62a-519e8365354c",
+     "credits": 15,
+     "at": "2026-12-28 19:13"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-vaulted-canopy.png"
    ],
@@ -36183,7 +36293,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-velvet-settle",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2bddf-591c-760b-a022-495b9e6eb392",
+     "credits": 15,
+     "at": "2026-12-28 19:18"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-velvet-settle.png"
    ],

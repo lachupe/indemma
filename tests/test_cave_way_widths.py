@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as fields  # noqa: E402
-from bake.cave_shell import mesh, step, tight_ways, ways  # noqa: E402
+from bake.cave_shell import mesh, secrets, step, tight_ways, ways  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
@@ -197,7 +197,7 @@ class WaysUpAndDown(unittest.TestCase):
             for at in self.SPOTS:
                 for direction, hidden in (("up", False), ("down", False), ("up", True), ("down", True)):
                     for tight in (False, True):
-                        p = self.cave(direction, at, dims, hidden, tight=tight)
+                        p = self.cave(direction, at, dims, hidden, tight=tight).found({("1", direction)})
                         f, r, anchor = StoreyField(p, 0), p.rooms["1"], p.way_spots[("1", direction)]
                         what = (dims, at, direction, hidden, tight)
                         x0, y0, x1, y1 = ways.piece_box(direction, anchor, r)
@@ -208,27 +208,14 @@ class WaysUpAndDown(unittest.TestCase):
                             t = np.linspace(0.0, 1.0, 30)
                             self.assertLess(float(f(ax + (bx - ax) * t, ay + (by - ay) * t).max()), -ways.SEAT_CLEAR, what)
 
-    def test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does(self):
+    def test_a_hidden_way_off_a_small_chamber_opens_its_rock_only_once_found(self):
         for direction in ("up", "down"):
-            p, plain = (self.cave(direction, (0.0, 0.0), hidden=True, way=way) for way in (True, False))
-            f, bare, r = StoreyField(p, 0), StoreyField(plain, 0), p.rooms["1"]
-            x, y = np.meshgrid(np.linspace(r.centre[0] - 8.0, r.centre[0] + 8.0, 33), np.linspace(r.centre[1] - 8.0, r.centre[1] + 8.0, 33))
-            self.assertTrue(p.way_spots[("1", direction)]["fits"], direction)
-            np.testing.assert_allclose(f(x.ravel(), y.ravel()), bare(x.ravel(), y.ravel()), err_msg=direction)
-            built, untouched = step.storey_parts(f, p, 0), step.storey_parts(bare, plain, 0)
-            self.assertEqual(sorted(built), sorted(untouched), direction)
-            for name, want in untouched.items():
-                levelled = 0.25 if name in ("floor", "walls") else 1e-6
-                np.testing.assert_allclose(built[name][0], want[0], rtol=0.0, atol=levelled, err_msg=f"{direction} {name}")
-                np.testing.assert_array_equal(built[name][2], want[2], err_msg=f"{direction} {name}")
-            p = self.cave(direction, (6.0, 6.0), hidden=True)
-            self.assertFalse(p.way_spots[("1", direction)]["fits"], direction)
-            self.assertTrue(fields.kept_seats(p, 0) and fields.approaches(p, 0), direction)
-            small = self.cave(direction, (6.0, 6.0), hidden=True, chamber=True, small=True)
-            self.assertFalse(small.way_spots[("1", direction)]["fits"], direction)
-            self.assertTrue(fields.kept_seats(small, 0) and fields.approaches(small, 0), direction)
-            shown = self.cave(direction, (0.0, 0.0))
-            self.assertNotIn("fits", shown.way_spots[("1", direction)], direction)
+            p = self.cave(direction, (6.0, 6.0), hidden=True, chamber=True, small=True)
+            self.assertEqual((fields.kept_seats(p, 0), fields.approaches(p, 0)), ([], []), direction)
+            self.assertEqual([room.id for room, _walk in fields.approaches(p.found({("1", direction)}), 0)], ["1"], direction)
+            x0, y0, x1, y1 = secrets.way_box(p, ("1", direction))
+            for x, y in fields.walk_to(p.rooms["1"], p.way_spots[("1", direction)]):
+                self.assertTrue(x0 < x < x1 and y0 < y < y1, (direction, x, y))
 
     def test_a_chamber_still_holds_its_way_in_its_whole_room(self):
         r = sized(1, 10.0, 1.0, chamber=True)
@@ -251,7 +238,7 @@ class WaysUpAndDown(unittest.TestCase):
         row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
         inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
                   "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
-                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "records": None, "index": {}}
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "records": None, "index": {}}
         for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
             rooms = R.load_from(dict(inputs, spans=both(said))).rooms
             self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)
