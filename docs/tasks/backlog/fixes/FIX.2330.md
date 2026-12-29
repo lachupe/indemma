@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The tower spiral and carved flights retain their materials with Elven ornament and the two garden flights reach the upper bridge."}
+topic_plan: "self"
+fast_check: "kit_stair_smoke"
+deep_check: "elven_lids_map_smoke"
 ---
 
 # FIX.2330 — Give Rivendell's tower spiral and carved wooden flights the Elven stair treatment
