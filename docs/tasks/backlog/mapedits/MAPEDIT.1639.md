@@ -10,6 +10,7 @@ request_id: "02c0cbfa55d9a42ded003530d64cf18b"
 requested_at: "2026-12-29T14:08:51Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1639 — the "teppich" flickers a bit when i move the mouse

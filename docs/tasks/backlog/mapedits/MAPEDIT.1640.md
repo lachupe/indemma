@@ -10,6 +10,7 @@ request_id: "bc433a659566251b3ead05fbbce17ddb"
 requested_at: "2026-12-29T14:09:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1640 — the door frame also flickers a bit
