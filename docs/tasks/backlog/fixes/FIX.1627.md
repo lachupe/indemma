@@ -1,7 +1,7 @@
 ---
 id: "FIX.1627"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,12 @@ verification: {"visual": "117660 shows four wide windows"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Look at 117660 after the bake"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "2aeb2886a570 2026-12-28"
 landed_work: "b82f689a8921"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 track: "House kit track"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "b82f689a8921", "verdict": "land", "check": ["test_bree_crowns.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "landed": "2aeb2886a570 2026-12-28", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+closed: "2026-12-29"
 ---
 
 # FIX.1627 — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows
@@ -77,3 +77,13 @@ Pictures looked at 2026-12-28 (taken at 8651b6c5fe): mono roof high on the north
 ## Note 2026-12-28
 
 Landing gate PASSED at 4744c7d08a, handed to the coordinator 2026-12-28 (no bake).
+
+## Independent review 2026-12-29 · b82f689a8921 · closing-reviewer-1229
+
+- reviewer: closing-reviewer-1229
+- day: 2026-12-29
+- sha: b82f689a8921
+- verdict: land
+- check: test_bree_crowns.py
+- source: storage/topics/house-kit-tickets-1229/closing-review.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
