@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Correct NB10 old drawer and wall findings using actual roof ownership and open platform geometry. Keep both ratchets strict."}
 topic_plan: "self"
 fast_check: "tests.test_house_drawers_ratchet"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/hk-drawers-29"
+worktree: "mume3d-hk-drawers-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-hk-drawers-29", "branch": "fix/hk-drawers-29", "started": "2026-12-29T08:36:50Z"}
 ---
 
 # FIX.2266 — Keep fitted roofs and open watch platforms off the legacy wall path
