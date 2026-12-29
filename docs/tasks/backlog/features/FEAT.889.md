@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The user sees hall, stairway and plaza from their stops with the normal game camera and accepts the size; steps are 60 wide"}
+topic_plan: "self"
+fast_check: "tests/great_way_gate_smoke.gd"
+deep_check: "trial bake with the new places, walked in both directions"
 ---
 
 # FEAT.889 — Moria | Durin's Gate at true size: hall, two-hundred-foot stairway and Ruined Plaza
