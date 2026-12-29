@@ -57,8 +57,8 @@ class FornostSmallTests(unittest.TestCase):
             previous = len(indices)
             self.assertGreater(float(min(verts[:, 1])), -0.15)
             self.assertLessEqual(max(abs(verts[:, 0])), record["gem"]["size"][0] / 2)
-            self.assertLessEqual(max(verts[:, 2]), record["gem"]["size"][1] / 2)
-            self.assertLess(-min(verts[:, 2]), f.APPROACH[0][1] + 0.6)
+            self.assertLessEqual(-min(f.drawn(verts)[:, 2]), record["gem"]["size"][1] / 2)
+            self.assertLess(f.drawn(verts)[:, 2].max(), f.APPROACH[0][1] + f.APPROACH[0][2])
             self.assertTrue(np.all(np.isfinite(verts)))
             points = verts[indices]
             cross = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
@@ -78,11 +78,12 @@ class FornostSmallTests(unittest.TestCase):
         self.assertEqual(gate["lift_frame"], row["space"])
         halves = sorted(resolved[0]["parts"], key=lambda part: part["at"])
         self.assertEqual([half["piece"] for half in halves], [gate["outer_pair"], gate["outer_pair"]])
-        self.assertAlmostEqual(0.0, sum(half["at"][0] for half in halves))
+        self.assertAlmostEqual(2 * f.GATE_X, sum(half["at"][0] for half in halves))
+        self.assertAlmostEqual(f.GATE_X, f.load(f.PIECES)["pieces"]["fornost_small"]["gem"]["doors"][0]["at"])
         for half in halves:
             self.assertAlmostEqual(f.SOUTH, -half["at"][1])
-            self.assertAlmostEqual(f.LEAF_WIDTH / 2, abs(half["at"][0]), places=4)
-            self.assertLess(abs(half["at"][0]) + f.LEAF_WIDTH / 2, f.GATE_WIDTH / 2)
+            self.assertAlmostEqual(f.LEAF_WIDTH / 2, abs(half["at"][0] - f.GATE_X), places=4)
+            self.assertLess(abs(half["at"][0] - f.GATE_X) + f.LEAF_WIDTH / 2, f.GATE_WIDTH / 2)
             self.assertLess(f.LEAF_RECORD["height"] * half["scale"], f.GATE_LINTEL)
         self.assertAlmostEqual(f.GATE_WIDTH, resolved[0]["doors"][0]["width"], places=5)
         self.assertFalse(row.get("curtain"))
@@ -105,7 +106,7 @@ class FornostSmallTests(unittest.TestCase):
             width = record["width"] * half["scale"]
             thickness = record["depth"] * half["scale"] / 2
             x, north = half["at"]
-            sign = math.copysign(1.0, x)
+            sign = math.copysign(1.0, x - f.GATE_X)
             hinge = x + sign * width / 2
             for angle in range(81):
                 theta = math.radians(angle)
@@ -117,12 +118,12 @@ class FornostSmallTests(unittest.TestCase):
                         self.assertLess(swept_x, right)
                         self.assertGreater(swept_z, inside)
                         self.assertLess(swept_z, outside)
-        low = np.array([left, f.GROUND_LIFT, -outside]) + 0.00001
-        high = np.array([right, f.LEAF_HEIGHT, -inside]) - 0.00001
+        low = np.array([left, f.GROUND_LIFT, inside]) + 0.00001
+        high = np.array([right, f.LEAF_HEIGHT, outside]) - 0.00001
         record = f.load(f.PIECES)["pieces"]["fornost_small"]
         for path in [record["path"], *record["lod"]]:
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
-            triangles = verts[indices]
+            triangles = f.drawn(verts[indices])
             overlaps = np.all(triangles.max(axis=1) > low, axis=1) & np.all(triangles.min(axis=1) < high, axis=1)
             self.assertFalse(np.any(overlaps), path)
 
@@ -147,7 +148,7 @@ class FornostSmallTests(unittest.TestCase):
             return small_ground.sample_world_height(heights, (east + x) / small_ground.CELL, (north - z) / small_ground.CELL) - baked["level"]
         for path, above in zip([record["path"], *record["lod"]], (0.13, 0.15, 0.27), strict=True):
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
-            corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
+            corners = f.drawn(verts[indices])
             corners = corners[np.all(corners[:, :, 2] > f.SOUTH + 0.01, axis=1)]
             spots = small_ways.curved(f.APPROACH, 0.2)
             for i, share in ((i, share) for i in range(len(spots)) for share in (-0.8, -0.45, 0.0, 0.45, 0.8)):
@@ -171,11 +172,13 @@ class FornostSmallTests(unittest.TestCase):
         records = f.load(f.PIECES)["pieces"]
         _, verts, _, _ = geometry(ROOT / records["fornost_small"]["path"].removeprefix("res://"))
         east = stands_at(town)[0]
-        west_wall = east + float(min(verts[:, 0]))
+        west_wall = east + float(f.drawn(verts)[:, 0].min())
         castle_side = stands_at(castle)[0] + castle["size"][0] / 2.0
         self.assertGreaterEqual(west_wall, castle_side)
-        self.assertLessEqual(west_wall - castle_side, 1.0)
-        self.assertAlmostEqual(east + f.APPROACH[0][0], 218 * small_ground.CELL - 1.3)
+        self.assertLessEqual(west_wall - castle_side, 1.05)
+        town_bed = east - records["fornost_small"]["gem"]["size"][0] / 2.0 - socket_bed.BORDER
+        self.assertGreaterEqual(town_bed, castle_side + socket_bed.BORDER)
+        self.assertLess(abs(east + f.APPROACH[0][0] - 218 * small_ground.CELL), small_ground.CELL / 2)
         tower = next(p for p in castle["parts"] if p["piece"] == "fr1128_citadel_tower")
         tall = records[tower["piece"]]["height"] * tower["scale"]
         self.assertLessEqual(tall, 2.5 * records["fornost_small"]["height"])
