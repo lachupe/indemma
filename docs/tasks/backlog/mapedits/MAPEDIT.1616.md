@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture check 2026-12-29
 
 Not seen on main 7faf72b0cd nor on mapedit/last-1229 (pictures v113524, e113524, e113524e of 2026-12-29): floor, walls and roof of the cave are drawn, from above, from the request's direction and from inside. The request's picture has no floor. Cause of that picture not known; to be looked at again in the released build.
+
+## Note 2026-12-29
+
+Checked by Hardening 2026-12-29 21:25: every commit of mapedit/last-1229@7a0509cf91 is contained in integration/bake-1229-1300; waits for that bake's landing and a look.
