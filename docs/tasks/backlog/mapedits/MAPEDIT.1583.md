@@ -19,7 +19,7 @@ branch: "mapedit/1583-pond-hall-1228"
 worktree: "mume3d-bf-1583"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:46Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "fd609963228f", "verdict": "hold", "check": ["painted_hall_outside_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-140.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "239e1651b42d", "verdict": "land", "check": ["painted_hall_outside_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-142.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # MAPEDIT.1583 — Thats a silly view. is it really open?
@@ -147,4 +147,16 @@ Room 84 is SHALLOW with water, a boat flag and two canoes. Room 17652 west is a 
 - check: painted_hall_outside_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-140.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-29 · 239e1651b42d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 239e1651b42d
+- verdict: land
+- check: painted_hall_outside_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-142.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
