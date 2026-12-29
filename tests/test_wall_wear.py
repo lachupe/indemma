@@ -362,6 +362,19 @@ class AStandInSetServesManyPlaces(unittest.TestCase):
     def test_a_named_set_stands_in_as_a_row_of_its_own_does(self):
         self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, False)["1"], ("white", ""))
 
+    def test_fitted_panels_replace_a_look_only_on_matching_hand_faces_in_the_place(self):
+        table = dict(PLACES, places={"space:town": "fitted"}, stand_ins={"fitted": {"kits": {}, "hand_panels": True}},
+                     kits=dict(PLACES["kits"], panel={"base": "worked"}))
+        hand = {"1": {"wall_kits_by_side": {"east": "panel"}}}
+        patch = dict(timber(), **hand["1"])
+        w = World({"1": patch}, spaces={"space:home": ("1",)}, hand=hand)
+        with mock.patch.object(wall_kits, "table", return_value=table):
+            self.assertEqual(wear.own(w, "1", patch, "worked", "east")["look"], "timber")
+            w.layout.around = {"space:home": ("space:town",)}
+            self.assertEqual(wear.own(w, "1", patch, "worked", "west")["look"], "timber")
+            self.assertEqual(wear.own(w, "1", patch, "natural", "east")["look"], "timber")
+            self.assertEqual(wear.own(w, "1", patch, "worked", "east")["look"], "")
+
     def test_only_an_open_set_stands_under_the_open_sky(self):
         under = {"skies": {"1": "open"}, "terrains": {"1": "CITY"}}
         self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, True, **under)["1"][0], "white")

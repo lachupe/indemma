@@ -1,0 +1,438 @@
+{
+	"name": "fornost-remaining-walls",
+	"who": "the user, 2026-12-29, MAPEDIT.1643",
+	"rooms": [
+		{
+			"room": "map:3764",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Inside the Gates. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3765",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): East of the Gates. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3766",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hallway of Minas Brethil. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3767",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): War Room. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3768",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Guard Barracks. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3770",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Stables. Timber stable with solid stall boards. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3771",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Ancient Hallway. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3773",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Grand Hall of Red. Keep the carved masonry of the vaulted halls unbroken by random openings. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3774",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Eastern Tower. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3775",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Eastern Stairway. The tower stairs and upper chambers have small windows through the grey stone. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3777",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Hall of Ancient Tales. Keep the carved masonry of the vaulted halls unbroken by random openings. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3778",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Top of the Eastern Tower. The tower stairs and upper chambers have small windows through the grey stone. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3780",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Western Tower. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3781",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Western Stairway. The tower stairs and upper chambers have small windows through the grey stone. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3782",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Top of the Western Tower. The tower stairs and upper chambers have small windows through the grey stone. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:3783",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Quarters. The quarters are cut from dark stone. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:17731",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Storage Room. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:17732",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hidden Passage. Use the same weathered stone through the castle, guard rooms and hidden way. Brick-like stones are courses of masonry. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:18854",
+			"frame": "space:ticar-s-home-2",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Courtyard. Use windowless town masonry for the garden and court boundaries. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:18858",
+			"frame": "space:a-hunting-lodge-2",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): A Hunting Lodge. Continue the granite walls of the hunting lodge through the pantry and bedroom. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:18859",
+			"frame": "space:a-hunting-lodge-2",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Crowded Pantry. Continue the granite walls of the hunting lodge through the pantry and bedroom. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:18860",
+			"frame": "space:a-hunting-lodge-2",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Master Bedroom. Continue the granite walls of the hunting lodge through the pantry and bedroom. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:102594",
+			"frame": "space:a-decorative-garden",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): A Decorative Garden. Use windowless town masonry for the garden and court boundaries. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:102596",
+			"frame": "space:utgbald-s-home",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): A Nice Garden. Use windowless town masonry for the garden and court boundaries. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:102617",
+			"frame": "space:staub-s-home",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Staub's Home. Use local stone without introducing new windows in the walls of the house. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:108500",
+			"frame": "space:aratha-s-domed-chamber-2",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Aratha's Domed Chamber. Use local stone without introducing new windows in the walls of the house. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:108506",
+			"frame": "space:oriza-s-villa",
+			"fields": {
+				"wall_kit": "finish_pale_wood"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Oriza's Villa. Light timber and large windows in the villa. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:108507",
+			"frame": "space:sari-s-house",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Sari's House. The house is built entirely of wood. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:108508",
+			"frame": "space:a-secluded-garden",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): A Secluded Garden. Use windowless town masonry for the garden and court boundaries. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:108511",
+			"frame": "space:an-ornate-entrance-hall",
+			"fields": {
+				"wall_kit": "finish_mahogany"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): An Ornate Entrance Hall. Dark stained panels inside the entrance hall. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:110127",
+			"frame": "space:arvegil-s-stone-hall",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Arvegil's Stone Hall. Use local stone without introducing new windows in the walls of the house. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:110156",
+			"frame": "space:a-secluded-garden",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): The Bottom Floor of the Tower. Use local stone without introducing new windows in the walls of the house. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:111255",
+			"frame": "space:radar-s-keep",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Radar's Keep. Use local stone without introducing new windows in the walls of the house. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113505",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Front Entrance of a Tower. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113506",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Staircase. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113507",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hallway. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113508",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hallway. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113509",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hallway. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113510",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hallway. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113511",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Hallway. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113512",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Reading Room. Windowed ashlar for the reading room and White Tower. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113513",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Staircase. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113514",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Top of the Tower. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113515",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Bottom of a Staircase. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113516",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Tower Balcony. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113519",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Storage Room. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113520",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Wine Cellar. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113521",
+			"frame": "space:a-secluded-garden",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Inside the White Tower. Windowed ashlar for the reading room and White Tower. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113535",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Brewer's Brewery. Continue the timber shoring of the excavated passages into their basement rooms. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:113536",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Dwarven Training Home. Continue the timber shoring of the excavated passages into their basement rooms. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:116164",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Dawnborn's Shelter. Continue the cut stone of the entrance along the halls, stair, balcony and stores. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:116492",
+			"frame": "space:well-kept-stable-3",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Well-kept Stable. Timber stable with solid stall boards. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:119736",
+			"frame": "space:miriath-s-stable-2",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Flowery Terrace. Use windowless town masonry for the garden and court boundaries. Undo: drop this line (spec fornost-remaining-walls)."
+		},
+		{
+			"room": "map:119855",
+			"frame": "space:well-kept-stable-3",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "MAPEDIT.1643 (the user, 2026-12-29): Stone-lined Chamber. Thick slabs of rough stone line the chamber. Undo: drop this line (spec fornost-remaining-walls)."
+		}
+	]
+}
