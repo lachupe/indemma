@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from bake.shared import keys  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
+from tools.house_lab import own_lids  # noqa: E402
 from tools.house_lab.small_form import small_form  # noqa: E402
 
 OUT = "data/house_kit/plain_lids.json"
@@ -390,6 +391,7 @@ def build(world: World) -> tuple[dict, dict[str, int]]:
             left["a floor above it"] = left.get("a floor above it", 0) + 1
             continue
         roofs[plan["block"]] = plan
+    roofs.update(own_lids.written(world))
     return dict(sorted(roofs.items(), key=lambda item: int(item[0]))), left
 
 

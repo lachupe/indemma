@@ -62,7 +62,7 @@ def dome() -> list[dict]:
 def daub() -> list[dict]:
     look = {**plain_lids.look_of("thatch", "plaster"), "covering": {"material": "clay", "colour": CLAY}, "cap": {"material": "thatch_comb", "colour": WITHES},
             "trim": {"material": "timber", "colour": WITHES}, "lights": []}
-    return plain_lids.block_rows(None, ["18155"], (0.0, 0.0, 1.0, 1.0), set(), look, (0.5, 0.5), 0.0)
+    return plain_lids.block_rows(None, ["18155"], (0.0, 0.0, 1.0, 1.0), {("roof", "north")}, look, (0.5, 0.5), 0.0)
 
 
 PLANS = {"95150": ("stone-hall-dome", "stone", "space:a-stone-hall", dome), "18155": ("refugee-pavilion-roof", "timber_house", "space:rivendell-2", daub)}

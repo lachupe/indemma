@@ -21887,11 +21887,11 @@
 		},
 		"space:living-room-5": {
 			"display": "instance",
-			"evidence": "MAPEDIT.305 (the user, 2026-10-31, at Living Room 3148: \"this is a legendhome\"): Living Room 3148 a legend home, 9 rooms (Living Room 3148, Dining Room 3149, Kitchen 3150, Cellar 3147, Hallway 3152, Bedroom 3151, Master Bedroom 3153, Closet 3154, Private Vault 3155), entered from Maggot's Farm 3144 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Cellar: room 3148 \"the living room of farmer maggot's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"evidence": "MAPEDIT.305 (the user, 2026-10-31, at Living Room 3148: \"this is a legendhome\"): Living Room 3148 a legend home, 9 rooms (Living Room 3148, Dining Room 3149, Kitchen 3150, Cellar 3147, Hallway 3152, Bedroom 3151, Master Bedroom 3153, Closet 3154, Private Vault 3155), entered from Maggot's Farm 3144 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Cellar: room 3148 \"the living room of farmer maggot's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house); the whole home one house under one roof, all nine rooms (the user, 2026-12-30)",
 			"family": "legend",
 			"front": "mume:10489673 west",
 			"name": "Living Room",
-			"one_roof": [["mume:11172262", "mume:10018549", "mume:15802418", "mume:10007780", "mume:7483250", "mume:8009250"]],
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:10489673 west": {"look": "door"}},
 			"rooms": ["mume:11172262", "mume:10018549", "mume:15802418", "mume:11088531", "mume:7483250", "mume:10007780", "mume:15794479", "mume:9158549", "mume:8009250"]

@@ -17,6 +17,9 @@ RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 
 
+BARE = {"lids": {}, "plain_lids": {"of": {}, "roofs": {}}, "plain_frames": {}, "room_crowns": {}}
+
+
 @unittest.skipUnless(os.path.exists(EDGES), "no baked world")
 class HouseDrawersRatchet(unittest.TestCase):
     @classmethod
@@ -132,7 +135,7 @@ class HouseDrawersRules(unittest.TestCase):
         house = {"rooms": ["1", "2"], "cells": [1, 2], "capped": [True, False], "roof": {"house": {}}}
 
         def taken(lids, cluster=house):
-            return house_drawers.roofed_by_kit(type("World", (), {"clusters": {"1": cluster}, "lids": lids})(), record)
+            return house_drawers.roofed_by_kit(type("World", (), {**BARE, "clusters": {"1": cluster}, "lids": lids})(), record)
 
         self.assertTrue(taken({"2": {"frame": "town"}}))
         self.assertFalse(taken({"2": {"frame": "elsewhere"}}))
@@ -141,11 +144,26 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, rooms=["2", "3"], capped=[False, True])))
         self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, capped=[True, True])))
 
+    def test_a_house_in_small_is_the_kits_under_a_plain_lid_or_a_room_crown_where_every_roof_is_one(self):
+        record = {"claimed": ["1", "2", "3"], "drawn": {"frame": "town"}}
+        court = {"rooms": ["1", "2"], "cells": [1, 2], "capped": [False, False], "roof": {"house": {}}}
+        inner = {"rooms": ["3"], "cells": [3], "capped": [False], "roof": {"house": {}}}
+        lid = {"block": "1", "frame": "town", "at": {"1": [0.0, 0.0, 1.0, 1.0]}, "bare": ["2"]}
+        held = {**BARE, "clusters": {"1": court, "3": inner}, "plain_lids": {"of": {"1": "1"}, "roofs": {"1": lid}},
+                "plain_frames": {"town": {"rooms": {"1": [0.0, 0.0, 1.0, 1.0]}}}}
+
+        def taken(**more):
+            return house_drawers.roofed_by_kit(type("World", (), {**held, **more})(), record)
+
+        self.assertTrue(taken(room_crowns={"3": {"rooms": ["3"]}}))
+        self.assertFalse(taken())
+        self.assertFalse(taken(room_crowns={"3": {"rooms": ["3"]}}, plain_lids=BARE["plain_lids"]))
+
     def test_a_fitted_miniature_stands_only_in_its_drawn_frame(self):
         plan = "res://data/house_kit/plain/cottage.json"
         roof = {"house": {"model": plan}, "model_over": True}
         cluster = {"rooms": ["1", "2"], "cells": [1, 2], "roof": roof}
-        world = type("World", (), {"clusters": {"1": cluster}, "lids": {}, "fitted": {plan}, "drawn_in": {"1": "", "2": ""}})()
+        world = type("World", (), {**BARE, "clusters": {"1": cluster}, "lids": {}, "fitted": {plan}, "drawn_in": {"1": "", "2": ""}})()
         record = {"claimed": ["1", "2"], "drawn": {"frame": ""}}
         self.assertTrue(house_drawers.roofed_by_kit(world, record))
         self.assertFalse(house_drawers.roofed_by_kit(world, dict(record, claimed=["1"])))
