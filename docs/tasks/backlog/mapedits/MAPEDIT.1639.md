@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1639.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Cause, measured on the model file: Woven_Rug_Floor.glb is a pile of about 5 sheets. Over 69 % of its surface the two topmost sheets lie less than 0.001 of its length apart (24 % under 0.0002), so the graphics card shows now one, now the other. Single_Carpet_Ornate.glb is clean (1 %). It is the default piece of the kind , so every room with a plain rug has the fault. That 117660 carries this model is read from the picture and the default, not yet from the baked room. Cure planned: take the hidden sheets out of the model, look unchanged. Script: storage/tmp/hardening/layers.py.
