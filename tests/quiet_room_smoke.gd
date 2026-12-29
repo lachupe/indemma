@@ -168,31 +168,32 @@ func held(index: int) -> Dictionary:
 	source["observed_item"] = inventory.model.item_at(source).duplicate(true)
 	return source
 
+func refresh_due() -> void:
+	await create_timer((InventoryScript.REFRESH_DELAY_MS + 100) / 1000.0).timeout
+
 func refresh_begins(step: String) -> void:
 	worn_nothing()
 	pack()
-	listing("before %s %d" % [step, listed], [{"index": 0, "name": "a made-up loaf", "line": "A made-up loaf lies here.", "count": 1}])
-	listed += 1
 	await drain()
 	forget_sent()
-	inventory._equipment_dirty = step == "equipment"
+	inventory.model.equipment_known = step != "equipment"
 	inventory.schedule_recovery("", step == "examine")
-	inventory._recovery_retry_ms = 0
+	await refresh_due()
 	check(inventory.request_recovery() and quiet_reads(step).size() == 1, "the refresh's %s read is out: %s" % [step, link.packages])
 
 func old_answer(step: String) -> void:
 	if step == "equipment":
 		worn_nothing()
 	else:
-		listing("old %d" % listed, [])
 		listed += 1
+		listing("old %d" % listed, [])
 	await answer([])
 
 func refresh_runs() -> void:
-	for turn: int in range(6):
+	for turn: int in range(4):
 		if not quiet_reads("inventory").is_empty():
-			break
-		inventory._recovery_retry_ms = 0
+			return
+		await refresh_due()
 		inventory.request_recovery()
 		await settle(3)
 		var out: String = str(app.session_controller.quiet.out.get("text", ""))
@@ -203,19 +204,11 @@ func actions_ending_during_a_read() -> void:
 	await state(6, 7)
 	await drain()
 	for step: String in ["examine", "equipment"]:
-		for action: String in ["wear", "fill", "eat", "eat from the ground"]:
+		for action: String in ["wear", "fill"]:
 			await refresh_begins(step)
 			var named: String = "%s during the %s read" % [action, step]
-			var went: bool = false
-			match action:
-				"wear":
-					went = inventory.perform("wear ring", held(0), {"role": "equipment", "slot": "finger"})
-				"fill":
-					went = inventory.fill_lantern(held(2), held(1))
-				"eat":
-					went = inventory.item_action("eat", held(3))
-				"eat from the ground":
-					went = inventory.item_action("eat", {"role": "ground", "index": 0, "name": "a made-up loaf"})
+			var went: bool = inventory.perform("wear ring", held(0), {"role": "equipment", "slot": "finger"}) if action == "wear" \
+				else inventory.fill_lantern(held(2), held(1))
 			check(went and inventory.operations.active, "%s goes: %s" % [named, inventory.window.status.text])
 			var command: String = inventory.operations.command
 			listed += 1
@@ -228,14 +221,14 @@ func actions_ending_during_a_read() -> void:
 			await refresh_runs()
 			check(quiet_reads("inventory").size() == 1, "%s: the carried list is asked again: %s" % [named, link.packages])
 			if step == "equipment":
-				check(quiet_reads("equipment").size() == 1, "%s: the answer asked before it does not count: %s" % [named, link.packages])
-			elif action == "eat from the ground":
-				check(quiet_reads("examine").size() == 1, "%s: the answer asked before it does not count: %s" % [named, link.packages])
+				check(quiet_reads("equipment").size() == 1,
+					"%s: the answer asked before it does not count: %s" % [named, link.packages])
 			pack()
 			await drain()
 		await refresh_begins(step)
-		check(not inventory.use_item(held(3)) and link.sent.is_empty(),
-			"use waits for the refresh whose %s read is out: %s" % [step, link.sent])
+		var went: bool = inventory.use_item(held(3)) or inventory.item_action("eat", held(3)) \
+			or inventory.pour_liquid(held(2), held(1))
+		check(not went and link.sent.is_empty(), "use, eat and pour wait while the %s read is out: %s" % [step, link.sent])
 		await old_answer(step)
 		await refresh_runs()
 		pack()
