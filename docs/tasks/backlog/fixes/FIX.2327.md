@@ -1,7 +1,7 @@
 ---
 id: "FIX.2327"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "e6f93c45e054 2026-12-29"
 landed_work: "4fac1a4f8bb0"
 review: {"reviewer": "reviewlids29", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "e6f93c45e054", "verdict": "land", "check": ["fornost_lids_smoke"], "measured": "Upper room 17855 follows the garrison crown. All legend house members reach fallback cutaways.", "remaining": "Check the rendered lids before release and again after the combined bake.", "source": "storage/fornost-castle29/review-lids1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "e6f93c45e054 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check the rendered lids before release and again after the combined bake.; a review of what landed (4 commit(s) with changes after the judged e6f93c45e054) \u00b7 planned: scenario \u00b7 Check lids open and restore across Fornost rooms and houses including Minas"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2327 — Fornost — verify roof cutaways across new houses and rooms including Minas
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: Check the rendered lids before release and again after the combined bake.
 - source: storage/fornost-castle29/review-lids1.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

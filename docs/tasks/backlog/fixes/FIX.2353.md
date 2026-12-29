@@ -1,7 +1,7 @@
 ---
 id: "FIX.2353"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "wave4_dialogs_smoke.gd checks Warlords and Explorers quick buttons"
 deep_check: "none: two constant entries in VIEWED_QUICK_ACTIONS; live MUME click confirms both honour rolls render"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
 landed: "44f3c9859a39 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: live \u00b7 News -> Viewed & Maps shows Warlords and Explorers buttons that open each honour roll"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2353 — News/Viewed quick actions: add Warlords (view warlords) and Explorers (view explorers)
@@ -50,3 +50,9 @@ Blockers / unverified: none
 ## Review
 
 indemma-reviewer f4ff6a37 LAND at bf2568aaf07f60888f412ec7f9509194d98fbf67; gate PASSED (4/4 Godot smokes incl. wave4_dialogs_smoke, 11/11 Python, gdlint 0, gate record on arch).
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

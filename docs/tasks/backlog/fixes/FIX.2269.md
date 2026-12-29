@@ -1,7 +1,7 @@
 ---
 id: "FIX.2269"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "7aa05438a95c 2026-12-29"
 landed_work: "e115b633092a"
 review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7aa05438a95c", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "7aa05438a95c 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check moving water and first load with discovered landing in next package with FIX.2252"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
@@ -87,3 +87,9 @@ FIX.1652 describes the pond basin below the cliff and is quoted as a boundary on
 - remaining: Check moving water and first load with discovered landing in next package with FIX.2252
 - source: storage/fornost-city29/stream-review.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

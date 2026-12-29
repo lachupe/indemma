@@ -1,15 +1,15 @@
 ---
 id: "FIX.2286"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "5d8354430f5c 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2286 --session=ID"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2286 — Chimney pots of ten Beorning house plans are flat grey: their material does not exist
@@ -52,3 +52,9 @@ Blockers / unverified: <explicit, or none>
 ## Mended
 
 HKP-P2C-1: 'brick' is now 'red_brick' on integration/house-kit-bake-1229a; test_every_plan_names_materials_the_kit_has covers every plan under data/house_kit.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2216"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "elven_lids_map_smoke and game views"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "7e06bd631ff4 2026-12-29"
 review: {"reviewer": "railcheck and railfresh", "model": "Codex", "day": "2026-12-28", "sha": "7e06bd631ff4", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback.", "source": "storage/topics/elven-stairs-28/first.md and fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "7e06bd631ff4 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback. \u00b7 planned: scenario \u00b7 Inspect stairs in Rivendell from both ends and compare Blue Mountains"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2216 — Give important Elven stairs continuous ornament and readable landings from both directions
@@ -51,3 +51,9 @@ In progress, evidence in storage/topics/elven-stairs-28.
 - remaining: Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback.
 - source: storage/topics/elven-stairs-28/first.md and fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

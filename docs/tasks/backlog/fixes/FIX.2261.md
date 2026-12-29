@@ -1,15 +1,15 @@
 ---
 id: "FIX.2261"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "2a406bb38861 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2261 --session=ID"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2261 — Open tower tops are baked as roofed rooms: black sky and indoor light
@@ -64,3 +64,9 @@ Asked whether the tops 116945, 116130, 11450 and 14035 should be open to the sky
 ## Merged for the bake
 
 2a406bb388 reviewed (REVIEW-TOPS-2.md: MERGE) and in integration/house-kit-bake-1229a without places_accept.json, PUSH2-lines.tsv and readings_places.json. Order for the bake: the coordinator's four rows, tools/readings_places.py, tools/found_refresh.sh with a hand found_review (RULES_VERSION 18), bake, tower_bodies.json again. 75960 keeps its accepted dark roofed sky; only its edge becomes broken stone. Look after the bake for doubled edges: 11586 south, 4033, 113030.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

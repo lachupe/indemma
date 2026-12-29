@@ -1,7 +1,7 @@
 ---
 id: "FIX.2252"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "57b436bab0e6 2026-12-29"
 landed_work: "e26ab7f675d0"
 review: {"reviewer": "Fornost landing independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "a97f797379ad", "verdict": "land", "check": ["test_cave_ground_landing.py"], "remaining": "Check recorded pond and tunnel views on the landing bake, including real discovery and descent. Water is separate.", "source": "storage/fornost-city29/landing-review.md", "held_by": ["Fornost landing independent reviewer"], "answers": "Height grid matches the packed discovered patch at all 48 samples, local wall base adjusts to floor while all sealed depths are preserved.", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "57b436bab0e6 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Check recorded pond and tunnel views on the landing bake, including real discovery and descent. Water is separate.; a review of what landed (1 commit(s) with changes after the judged a97f797379ad); the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
@@ -75,3 +75,9 @@ Use the actual 29 December 4020 landing and 3852 rusted grate report cameras. FI
 - held_by: Fornost landing independent reviewer
 - answers: Height grid matches the packed discovered patch at all 48 samples, local wall base adjusts to floor while all sealed depths are preserved.
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

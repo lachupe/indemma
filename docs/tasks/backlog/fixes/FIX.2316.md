@@ -1,7 +1,7 @@
 ---
 id: "FIX.2316"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 landed: "687312cbab7b 2026-12-29"
 landed_work: "687312cbab7b"
 review: {"reviewer": "glasscheck", "model": "Codex", "day": "2026-12-29", "sha": "687312cbab7b", "verdict": "land", "check": ["test_lorien_shrine.py"], "remaining": "Arch refreshes the stand-in hash and runs the combined gate. Motion in Godot remains unverified.", "source": "storage/topics/rv-outdoor-28/shrine-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "687312cbab7b 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Arch refreshes the stand-in hash and runs the combined gate. Motion in Godot remains unverified. \u00b7 planned: scenario \u00b7 Woodland Shrine 21915 petals stay legible on both faces without overlapping glass."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2316 — Separate the Woodland Shrine stained glass petals from the pane in Lórien
@@ -47,3 +47,9 @@ See storage/topics/rv-outdoor-28/elven-review.md and the room description. Keep 
 - remaining: Arch refreshes the stand-in hash and runs the combined gate. Motion in Godot remains unverified.
 - source: storage/topics/rv-outdoor-28/shrine-review.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

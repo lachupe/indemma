@@ -1,7 +1,7 @@
 ---
 id: "FIX.2201"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "7995 and 8036 matching camera captures"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "a16d33e19be9 2026-12-29"
 review: {"reviewer": "boughreview and boughfresh", "model": "Codex", "day": "2026-12-28", "sha": "a16d33e19be9", "verdict": "land", "check": ["test_hillside.py"], "remaining": "Inspect the baked descent, bridge, gallery plaque and rim on the combined map.", "source": "storage/topics/rivendell-final-1228/bough-review.md and bough-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "a16d33e19be9 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect the baked descent, bridge, gallery plaque and rim on the combined map. \u00b7 planned: scenario \u00b7 Carry tree cover down Rivendell's slopes from rim to river in groups. Preserve water, roads and the sightlines to the dome, bridge and falls."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2201 — Carry Rivendell tree cover down the valley from rim to river
@@ -52,3 +52,9 @@ House kit Rivendell. Based on fix/rv-light-28.
 - remaining: Inspect the baked descent, bridge, gallery plaque and rim on the combined map.
 - source: storage/topics/rivendell-final-1228/bough-review.md and bough-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

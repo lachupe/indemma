@@ -1,7 +1,7 @@
 ---
 id: "FIX.2217"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Inspect both landings"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "259ba8389f31 2026-12-29"
 review: {"reviewer": "railcheck and bluefresh", "model": "Codex", "day": "2026-12-28", "sha": "259ba8389f31", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798.", "source": "storage/topics/elven-stairs-28/bluefirst.md and bluefresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "259ba8389f31 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798. \u00b7 planned: scenario \u00b7 Compare both ends of Marble Staircase 18058 and Fortune\u2019s Delving 44 with the ordinary utility stair 51 to 52"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2217 — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing
@@ -48,3 +48,9 @@ Open follow-up to FIX.2216. No dwarven geometry changed there.
 - remaining: Check guards, sign, clearance on landing and shadowed turn after package bake. Existing offset preserved per MAPEDIT.798.
 - source: storage/topics/elven-stairs-28/bluefirst.md and bluefresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

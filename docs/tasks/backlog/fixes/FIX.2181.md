@@ -1,7 +1,7 @@
 ---
 id: "FIX.2181"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2bd19-33c9-7580-85e2-
 landed: "654678eb5f56 2026-12-29"
 landed_work: "dc537ab62a61"
 review: {"reviewer": "codex-ramp-review", "model": "Codex high", "day": "2026-12-28", "sha": "0d6fc23d14ae", "verdict": "land", "check": ["town_hillside_smoke", "instance_surround_smoke"], "source": "storage/ered1228/ramp-review.md, changes carried unchanged on dc537ab62a. 30 hillside tests passed.", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "654678eb5f56 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 0d6fc23d14ae, the work is dc537ab62a61)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2181 — Keep the sloping hall to Dum Khazdul visible from both floors
@@ -64,3 +64,9 @@ Next action: Run both checks and inspect the two approaches after the next share
 ## Visual follow-up
 
 A 97313 grade trial at dc537ab62a measured both landings correctly. An obstruction remains in 97325 and shows up in the player's opposite view too. Track that obstruction with 61 and 69 under FIX.2197. Do not mark the visual check passed from floor heights alone.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2268"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "8c1bfdf71aae 2026-12-29"
 landed_work: "8c1bfdf71aae"
 review: {"reviewer": "gardenlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "8c1bfdf71aae", "verdict": "land", "check": ["exact_hand_smoke", "fixture_verbs_smoke", "prop_floor_clear_smoke"], "remaining": "Check ground contact, swinging gate and garden from both sides in release", "source": "storage/fornost-city29/garden-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "8c1bfdf71aae 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check ground contact, swinging gate and garden from both sides in release"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2268 — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain
@@ -54,3 +54,9 @@ Pending bounded hand placement.
 - remaining: Check ground contact, swinging gate and garden from both sides in release
 - source: storage/fornost-city29/garden-review.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

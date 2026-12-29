@@ -1,7 +1,7 @@
 ---
 id: "FIX.2328"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 landed: "01974e0c0c5f 2026-12-29"
 landed_work: "a1bb949ad2fa"
 review: {"reviewer": "treesreview", "model": "Codex", "day": "2026-12-29", "sha": "f3f48653e5c8", "verdict": "land", "check": ["test_lorien_flet_dressing.py", "mallorn_city_smoke"], "source": "storage/topics/rv-outdoor-28/trees-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "01974e0c0c5f 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged f3f48653e5c8) \u00b7 planned: scenario \u00b7 The closed sides of the Great Library use living wood with screens and an unobstructed east opening."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2328 — Weave living mallorn wood into the Great Library's screened walls in Lórien
@@ -46,3 +46,9 @@ Reuse the approved full and half wall models in 3cb32ec695. Retain the layout, e
 - check: test_lorien_flet_dressing.py, mallorn_city_smoke
 - source: storage/topics/rv-outdoor-28/trees-review.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

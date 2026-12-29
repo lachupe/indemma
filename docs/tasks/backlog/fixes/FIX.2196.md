@@ -1,7 +1,7 @@
 ---
 id: "FIX.2196"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "matched views after bake"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "032d87e020ea 2026-12-29"
 review: {"reviewer": "entry_review and entry_fresh", "model": "Codex", "day": "2026-12-28", "sha": "032d87e020ea", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Verify matched post-bake view and check supports on descent.", "source": "storage/topics/rivendell-final-1228/entry-review.md and entry-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "032d87e020ea 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Verify matched post-bake view and check supports on descent. \u00b7 planned: scenario \u00b7 8036 eyes 90 pitch 0.11 clear 12.5 shows supported gallery, carved stone, readable shaded arch and finished stair with open access. Verify 8058 footing outside."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2196 — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory
@@ -56,3 +56,9 @@ House kit Rivendell, following integration/rv-stairs-1228.
 - remaining: Verify matched post-bake view and check supports on descent.
 - source: storage/topics/rivendell-final-1228/entry-review.md and entry-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1545"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "Look at 17260 and 103023 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "4fdd55aef4f8 2026-12-29"
 landed_work: "8c1d66cec580"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 track: "House kit track"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1545 — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back
@@ -64,3 +64,9 @@ House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on th
 ## Note 2026-12-28
 
 8c1d66cec5 on nb5 b4da0c186a: for the bake after nb5 (Bake, board 58bc0f70c895: nb5 intake closed). Gains a house: 17260, 103023, 103027; 103420 and 109998 are stated to stay doors, by their words. After that bake run tools.house_lab.elven_roofs, then look at the three. Game smokes green; reviews in storage/topics/fix-1545/.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

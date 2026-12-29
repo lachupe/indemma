@@ -1,7 +1,7 @@
 ---
 id: "FIX.2245"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Inspect both approaches after bake"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "1c344b389c8d 2026-12-29"
 review: {"reviewer": "firsttown and highdistrict", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["wall_kits_smoke"], "remaining": "Inspect mansion stone and timber lining and existing Fornost portals after bake.", "source": "storage/topics/rv-outdoor-28/town-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "1c344b389c8d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect mansion stone and timber lining and existing Fornost portals after bake."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2245 — Use Tharbad house parts in the Inner Yard instance
@@ -54,3 +54,9 @@ Initial implementation on fix/th-yard-29.
 - remaining: Inspect mansion stone and timber lining and existing Fornost portals after bake.
 - source: storage/topics/rv-outdoor-28/town-high.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

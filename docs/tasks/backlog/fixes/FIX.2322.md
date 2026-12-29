@@ -1,7 +1,7 @@
 ---
 id: "FIX.2322"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "b29acd4ba3c8 2026-12-30"
 landed_work: "130edb333136"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["window_place_popup_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "b29acd4ba3c8 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 Windows opened on top of each other now step aside so each title stays visible"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2322 — Inventory, Skills and Trophies stack directly on top of one another
@@ -79,3 +79,9 @@ Found in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153). InventoryWi
 - remaining: none
 - source: storage/tmp/hardening/review-all.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

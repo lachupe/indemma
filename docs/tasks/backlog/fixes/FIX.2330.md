@@ -1,7 +1,7 @@
 ---
 id: "FIX.2330"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 landed: "81ef2ba1cdbc 2026-12-29"
 landed_work: "a1bb949ad2fa"
 review: {"reviewer": "stairsreview", "model": "Codex", "day": "2026-12-29", "sha": "97cc9e623b58", "verdict": "land", "check": ["test_way_kinds.py", "kit_stair_smoke", "elven_lids_map_smoke"], "source": "storage/topics/rv-outdoor-28/stairs-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "81ef2ba1cdbc 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 97cc9e623b58) \u00b7 planned: scenario \u00b7 The tower spiral and carved flights retain their materials with Elven ornament and the two garden flights reach the upper bridge."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2330 — Give Rivendell's tower spiral and carved wooden flights the Elven stair treatment
@@ -46,3 +46,9 @@ See storage/topics/rv-outdoor-28/stairs-city.md. Preserve room connections and f
 - check: test_way_kinds.py, kit_stair_smoke, elven_lids_map_smoke
 - source: storage/topics/rv-outdoor-28/stairs-review.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

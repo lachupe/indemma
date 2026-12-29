@@ -1,7 +1,7 @@
 ---
 id: "FIX.2185"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "verify both approaches, stair and gallery from above"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "6cdf1e836c1d 2026-12-29"
 review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "6cdf1e836c", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check two stair bays against the gallery approach after landing.", "source": "storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "6cdf1e836c1d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check two stair bays against the gallery approach after landing. \u00b7 planned: scenario \u00b7 Supported gallery faces, visible painted entrance arch and clear stair, checked in both directions"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2185 — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036
@@ -69,3 +69,9 @@ Capture rooms: 8036, 8037, 8050. Evidence storage/topics/rivendell-final-1228/wa
 - remaining: Check two stair bays against the gallery approach after landing.
 - source: storage/topics/rivendell-final-1228/bays-review.md and bays-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

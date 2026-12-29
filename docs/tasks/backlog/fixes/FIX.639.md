@@ -1,17 +1,15 @@
 ---
 id: "FIX.639"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"
+owner: "unassigned"
 landed: "a3a89605d117 2026-12-27"
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-stage: "in-progress"
-branch: "fix/639-chasm-edges-1228"
-worktree: "mume3d-chasm-edges"
-assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "machine": "archalpha", "worktree": "mume3d-chasm-edges", "branch": "fix/639-chasm-edges-1228", "started": "2026-12-29T06:40:43Z"}
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
@@ -140,3 +138,9 @@ Bake half done on fix/639-chasm-edges-1228: bake/cave_shell/shaft_edge.py is the
 ## Straight edges: handed over 2026-12-29
 
 fix/639-chasm-edges-1228 @ 051c8b64de, needs the cave shell bake (6c, 7k). The landed commit is the reviewed a9919a00ef rebased, with its two baked-data checks moved to shaft_edge_smoke; no bake or game file differs. shaft_edge_smoke is red until the bake; with a trial bake it passes (storage/topics/chasm-light/edges/trial-6.log, pictures-6). The bake must bring cave_shell.bin and play_zones.json together: the drop bites into the trail and the play zones keep 0.6 off it. Left: the user's look; the eyes view of the acceptance; the hole of 60833, 0.01 from the drop. The black opening north of 60819 is no fault: it is the way to 60843, four storeys down, drawn as a cleft.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

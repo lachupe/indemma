@@ -1,7 +1,7 @@
 ---
 id: "FIX.2348"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "afa52f80a2ff 2026-12-30"
 landed_work: "44de256e4b93"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["hud_resize_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-size.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "afa52f80a2ff 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 Each view resizes itself or keeps the dragged size, by its own box"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2348 — The Log and the Transcript can be told, each for itself, to size themselves again
@@ -66,3 +66,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: none
 - source: storage/tmp/hardening/review-size.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

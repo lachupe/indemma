@@ -1,15 +1,15 @@
 ---
 id: "FIX.2284"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "772bd1246c5d 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2284 --session=ID"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2284 — The four wing roofs of Beorn's hall are paper thin and their boards lie inside them
@@ -52,3 +52,9 @@ Blockers / unverified: <explicit, or none>
 ## Mended
 
 HKP-S12-1. Slab 0.0056 m -> 0.16 m, boards 12 mm proud, on integration/house-kit-bake-1229a; eaves cut back 0.22 m to stay on the plot. test_the_boards_lie_on_top_of_every_roof_slab. Not seen in a picture yet.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

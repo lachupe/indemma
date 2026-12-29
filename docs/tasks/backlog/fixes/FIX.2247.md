@@ -1,7 +1,7 @@
 ---
 id: "FIX.2247"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "tests/see_through_smoke.gd"
 deep_check: "17 views of reports-run.sh on the rented machine"
 implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "8a559241d780 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2247 names MAPEDIT.1677; say whose request it is with task_index.py set FIX.2247 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 At the 12 reported rooms the figure is seen, what stands in the way is faint, nothing goes away whole"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2247 — One rule for what stands between camera and player: new house walls, crowns and roofs fade as the old walls did, none stays solid and none vanishes whole
@@ -113,3 +113,9 @@ Next: the same views on the new bake, then 11593.
 ## Note 2026-12-29
 
 11593 cured on fix/see-through4-1229 @ 8a559241d7: the white slab was the upper room's Shade sheet, drawn once its shadow was switched off (PieceSurfaces); it now stays unseen under every see-through room. Engine run: 8 of 8 smokes, 9 pictures; storage/topics/old-kits-1229/slab-pictures/sheet.png. Open: 5704 (question to the user: roofs beyond the choked hall), 5093 and 3764 on the new bake.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

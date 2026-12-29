@@ -1,7 +1,7 @@
 ---
 id: "FIX.2239"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Inspect both approaches on the installed hillside"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "56f80ea80641 2026-12-29"
 review: {"reviewer": "roots-first and roots-fresh", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Check 8044 pine steps rising to 8003 after bake.", "source": "storage/topics/rv-outdoor-28/roots-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "56f80ea80641 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check 8044 pine steps rising to 8003 after bake."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2239 — Rivendell pine trail lacks the root steps between 8044 and 8003
@@ -54,3 +54,9 @@ First pass on the trail dressing. No separate bake.
 - remaining: Check 8044 pine steps rising to 8003 after bake.
 - source: storage/topics/rv-outdoor-28/roots-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

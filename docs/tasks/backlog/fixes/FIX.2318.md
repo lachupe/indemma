@@ -1,7 +1,7 @@
 ---
 id: "FIX.2318"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "b4ce6c83dc81 2026-12-29"
 landed_work: "decab31a044c"
 review: {"reviewer": "revieweast", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "04677a3146ab", "verdict": "land", "check": ["test_way_placement.py", "test_way_heights.py", "test_buildings_over.py"], "measured": "Aligned clear 9.2 m ladder above 17855 and protected wall-top slab, three-storey and blocked cases kept out.", "remaining": "Run upper_storey_town_smoke and inspect 17855 and 17856 after combined bake", "source": "storage/fornost-city29/review-1634-2.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "b4ce6c83dc81 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Run upper_storey_town_smoke and inspect 17855 and 17856 after combined bake; a review of what landed (1 commit(s) with changes after the judged 04677a3146ab)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2318 — Support a two-storey ladder and masonry below a linked tower roof
@@ -45,3 +45,9 @@ tests/test_way_placement.py, tests/test_way_heights.py, tests/test_way_columns.p
 - remaining: Run upper_storey_town_smoke and inspect 17855 and 17856 after combined bake
 - source: storage/fornost-city29/review-1634-2.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

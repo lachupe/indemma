@@ -1,7 +1,7 @@
 ---
 id: "FIX.2264"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "7206eb56e773 2026-12-29"
 landed_work: "7206eb56e773"
 review: {"reviewer": "craftlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7206eb56e773", "verdict": "land", "check": ["test_open_air.py", "test_street_fronts.py"], "measured": "3.6 m shared join, 2.4 m tailor door, 5.51 m east plot", "remaining": "Check drawn shops and turn at Jester\u2019s Corner in the release build", "source": "storage/fornost-city29/crafts-review.md and scratch test_crafts_join.py (parent failed, tip passed)", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "7206eb56e773 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check drawn shops and turn at Jester\u2019s Corner in the release build"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2264 — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop
@@ -66,3 +66,9 @@ Pending profile and checks.
 - remaining: Check drawn shops and turn at Jester’s Corner in the release build
 - source: storage/fornost-city29/crafts-review.md and scratch test_crafts_join.py (parent failed, tip passed)
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

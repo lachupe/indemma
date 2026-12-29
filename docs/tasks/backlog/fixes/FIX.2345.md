@@ -1,7 +1,7 @@
 ---
 id: "FIX.2345"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-send"]
 landed: "f6b1fe156ebd 2026-12-30"
 landed_work: "8cd4fd510519"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f6b1fe156ebd", "verdict": "land", "check": ["finds_share_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-2345.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f6b1fe156ebd 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2345 — A player's own reports wait behind the game's learned notes and hit their hourly limit; the message calls the server busy
@@ -64,3 +64,9 @@ Blockers / unverified: none
 - remaining: none
 - source: storage/tmp/hardening/review-2345.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

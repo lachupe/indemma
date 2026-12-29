@@ -1,7 +1,7 @@
 ---
 id: "FIX.2336"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "pictures of a figure on the open cut in 5400 and 109557 after the b
 requests: ["MAPEDIT.1578"]
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 landed: "db18f0915337 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 With the secret found, a figure crossing the cut in 5400 and 109557 stands on the ramp; unfound it stands on the whole floor"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2336 — Figures crossing a found secret's floor cut hover at the closed floor's height
@@ -66,3 +66,9 @@ Independent review of 958fb72b5a: FIX FIRST. The upper room 109557 is not covere
 ## Second review 2026-12-29
 
 c7cca4ea26: LAND, on condition that cave_open_floor_smoke passes; it passed in the landing gate at this SHA. Only 109557 changes today, 5400 after the bake with MAPEDIT.1578. Gate red on props_smoke only (FIX.2232). Look at in the game: figures and free steps on the ramp of 109557, the moment of the find, 5400 after the bake. Not covered: 13415 up to 13414, a walked flight between two storeys, keeps today's height. storage/mapedits-1229/review-2336b.md
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

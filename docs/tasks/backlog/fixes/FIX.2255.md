@@ -1,7 +1,7 @@
 ---
 id: "FIX.2255"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {"test": "entrance_models_smoke passes the four places once it runs, and still fails a place with neither its model nor its outside"}
 worker_size: "small"
 landed: "39d918e594c5 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2255 --session=ID"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2255 — Four places built as house kit outsides read as drawn nowhere in entrance_models_smoke
@@ -57,3 +57,9 @@ The other half of FIX.2221 (Codex), which holds space:house-1396 and space:house
 ## Note 2026-12-29, seen
 
 entrance_models_smoke on fix/places-without-house-1229 @ 39d918e594: the four places pass; the smoke stays red only for house-1396 and house-973 (FIX.2221). Pictures storage/topics/house-kit-1228/pictures-four-homes.jpg: barn, farmhouse, shepherdess's home and hollow tree all stand drawn. Merged into integration/house-kit-bake-1229a.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

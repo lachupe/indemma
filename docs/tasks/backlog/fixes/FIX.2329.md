@@ -1,7 +1,7 @@
 ---
 id: "FIX.2329"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 landed: "e4f46de622b8 2026-12-29"
 landed_work: "a1bb949ad2fa"
 review: {"reviewer": "treesreview", "model": "Codex", "day": "2026-12-29", "sha": "f3f48653e5c8", "verdict": "land", "check": ["test_elven_living_wood.py", "test_living_faces.py"], "source": "storage/topics/rv-outdoor-28/trees-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "e4f46de622b8 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged f3f48653e5c8) \u00b7 planned: scenario \u00b7 Living wood follows the room descriptions without replacing cut timber, stone or open platforms."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2329 — Give Elven dwellings grown from living trees the bark and bough wall kit
@@ -46,3 +46,9 @@ Reuse the approved full and half wall models in 3cb32ec695. Retain the layout, e
 - check: test_elven_living_wood.py, test_living_faces.py
 - source: storage/topics/rv-outdoor-28/trees-review.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
