@@ -61,3 +61,7 @@ Findings mended, second look passed; engine run hk-towers2 ordered for towers an
 ## Engine run
 
 feat/tower-bodies-1229 @ 43161205ee with the see-through fix: 13 of 13 smokes, 31 pictures good (storage/topics/house-kit-1228/pictures-towers-2a.jpg and -2b.jpg). Tops 11450, 14035, 14351, 75960, 116130, 116945 have no ceiling now but keep indoor light (75960 a black sky), as on main: the bake says look_sky roofed. Landing gate hk-towers-gate ordered.
+
+## Handed over
+
+feat/tower-bodies-1229 @ 89a646a233: landing gate PASSED, PLEASE LAND sent to the coordinator, no bake. The indoor light on open tops is FIX.2261 (next house kit bake). tools/house_lab/tower_bodies.py makes the table again after the old kits land.
