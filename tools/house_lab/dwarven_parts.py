@@ -130,6 +130,37 @@ def niche(made, outer):
     made.box((-1.02, 0.71, -1.0), (1.02, 0.87, -0.42), (0.95,) * 3, STONE, 0, 0.035)
 
 
+def wall_pier(made):
+    foot, head = 0.56, 0.85
+    levels = [(0.0, 1.0), (foot * 0.62, 1.0), (foot * 0.64, 0.91), (foot * 0.75, 0.91),
+              (foot * 0.77, 0.81), (foot, 0.81), (foot + 0.02, 0.72), (HIGH - head - 0.02, 0.72),
+              (HIGH - head, 0.81), (HIGH - head * 0.75, 0.81), (HIGH - head * 0.73, 0.91),
+              (HIGH - head * 0.42, 0.91), (HIGH - head * 0.40, 1.0), (HIGH, 1.0)]
+    previous = None
+    for level, scale in levels:
+        x, z = 0.68 * scale, 0.75 * scale
+        shoulder = x * 0.22
+        outline = clipped(-x, -z, x, z, shoulder)
+        cuts = []
+        for sign in (1, -1):
+            axis = sign * x * 0.55
+            depth = shoulder * 0.34 if scale == 0.72 else 0
+            cuts.extend([(axis + x * u, z - depth * v) for u, v in [(0.065, 0), (0.055, 1), (-0.055, 1), (-0.065, 0)]])
+        outline[5:5] = cuts
+        ring = [(a, level, -0.80 - b) for a, b in outline]
+        if previous is None:
+            lid(made, ring[::-1], 0.72)
+        else:
+            for i in range(len(ring)):
+                shade = 0.9 if previous[0][1] + 0.03 < level else 0.62
+                if scale == 0.72 and i in (7, 11):
+                    shade *= 0.55
+                face(made, (previous[i - 1], previous[i], ring[i]), shade)
+                face(made, (previous[i - 1], ring[i], ring[i - 1]), shade)
+        previous = ring
+    lid(made, previous, 0.94)
+
+
 def wall(made):
     name = made.name
     half = 1.0 if name in ("wall-half", "wall-half-course") else 2.0
@@ -156,7 +187,7 @@ def wall(made):
         points = [(-half, y, back), (half, y, back), (half, y, -depth), (-half, y, -depth)]
         face(made, points if y else points[::-1], 0.92)
     if name == "wall-half-column":
-        pier(made, support(0, HIGH, 0.68, 0.56, 0.88), z=-0.80, stretch=0.75 / 0.68)
+        wall_pier(made)
     if name == "wall-band":
         made.box((-2, 2.71, -0.937), (2, 3.27, -0.82), (0.62,) * 3, STONE, 0, 0.038)
         for y in (2.79, 3.14):
