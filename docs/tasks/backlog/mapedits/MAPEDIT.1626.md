@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0b26791e6c581ba4216382aaa0d6e6db"
 requested_at: "2026-12-29T10:46:49Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "Compare the saved report-1626 camera with the complete baked room and inspect adjoining exits from both sides"}
+topic_plan: "docs/tasks/backlog/features/FEAT.844.md"
+fast_check: "dwarven_hall_smoke and overlay validation"
+deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
 ---
 
 # MAPEDIT.1626 — Also the same
