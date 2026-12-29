@@ -219,7 +219,6 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 	var mob: Dictionary = room.occupants[id]
 	var frames: GroupFrames = hud().group if hud() != null else null
 	var offers: Array[Dictionary] = frames.figure_offers(id) if frames != null else none
-	var named: String = str(mob.get("name", ""))
 	var kept: Array[String] = roles_of(id)
 	var first: Array[Dictionary] = SubjectVerbs.keeper(kept, inn_facts(id), keeper_refusal()) if not kept.is_empty() else none
 	if is_mount(mob):
@@ -227,8 +226,7 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 		first.append_array(SubjectVerbs.mount(room.exact_for(id), driving()))
 		if is_led_mount(id):
 			first.append(SubjectVerbs.abandon(driving()))
-	return SubjectVerbs.figure(mob, room.exact_for(id), offers, friends.mark_of(named),
-		friends.unmarked_verdict(room, ctx.session.group, id), driving(), first)
+	return SubjectVerbs.figure(mob, room.exact_for(id), offers, driving(), first)
 
 func is_led_mount(id: int) -> bool:
 	var room: RoomChars = chars()
@@ -265,14 +263,6 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 	if room == null or not room.occupants.has(id) or not bool(verb.get("enabled", false)):
 		return false
 	match verb["kind"]:
-		SubjectVerbs.MARK:
-			var named: String = str(room.occupants[id].get("name", ""))
-			var word: String = str(verb["mark"])
-			if word == SubjectVerbs.CLEAR:
-				# A mark is taken away; with none, the rules' own verdict is overruled: never a friend.
-				word = "" if not friends.mark_of(named).is_empty() else FriendRules.FOE
-			friends.mark(named, word)
-			return true
 		SubjectVerbs.LINE:
 			return put_on_line(str(verb["command"]))
 		SubjectVerbs.WINDOW:
@@ -770,11 +760,9 @@ func standing_words(id: int) -> String:
 		return ""
 	var found: Dictionary = friends.verdict_of(room, ctx.session.group, id)
 	var verdict: String = str(found.get("verdict", ""))
-	var marked: String = friends.mark_of(str(room.occupants[id].get("name", "")))
 	if verdict.is_empty():
-		return "Your mark: not a friend" if marked == FriendRules.FOE else ""
-	var why: String = "your mark" if found["reason"] == "marked" else str(found["reason"])
-	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], why]
+		return ""
+	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], found["reason"]]
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
 func fill() -> void:
@@ -802,15 +790,13 @@ func fill() -> void:
 		var verb: Dictionary = verbs[index]
 		var button := Button.new()
 		HudStyle.soft_button(button, str(verb["text"]))
-		if verb["kind"] == SubjectVerbs.MARK:
-			HudStyle.tint(button, MARK_TOKEN)
 		button.add_theme_color_override("font_disabled_color", OFF_COLOUR)
 		button.disabled = not bool(verb["enabled"])
 		KeyHints.set_hint(button, str(verb["hint"]))
 		button.pressed.connect(press.bind(index))
 		buttons.append(button)
 	# The verbs in rows no wider than the card: the first one that may be pressed alone and primary (FEAT.437, "one verb
-	# first"), then a keeper's role's in rows of their own, then the others, then the marks.
+	# first"), then a keeper's role's in rows of their own, then the others.
 	var parts: Array = SubjectVerbs.rows(verbs)
 	var lead: int = lead_verb()
 	if lead >= 0:
@@ -844,7 +830,7 @@ func lead_verb() -> int:
 	if ordered.is_empty():
 		return -1
 	for one: Dictionary in ordered[0]:
-		if bool(one.get("enabled", false)) and one.get("kind") != SubjectVerbs.MARK:
+		if bool(one.get("enabled", false)):
 			# FIX.776 T1: lit only for a keeper's role or a container's verb; plain Examine leads unlit, with no row of
 			# its own.
 			if bool(one.get("role", false)) or SubjectVerbs.CONTAINER.has(StringName(one.get("id", &""))) and one.get("id") != &"examine":

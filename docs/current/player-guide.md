@@ -167,8 +167,8 @@ A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
 
 ## Cards and keepers
 
-The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow, Protect and the
-friend marks for people. Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
+The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow and Protect.
+Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
 role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at an inn, which asks the price and then reads
 **Rent now**.
 
