@@ -11,11 +11,12 @@ verification: {"scenario": "Every caller waiting for a refused model is told"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/loading-faults-1229"
 worktree: "mume3d-bf-2311"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/loading-faults-1229", "started": "2026-12-29T15:38:02Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "d4efbea5450e", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-169.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2311 — A model that cannot be read leaves whoever waits for it waiting for good
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-29, from the worker of FIX.2272: ModelMeshes.is_stand_in still reads mesh meta without the GpuReadback lock; take it along here.
+
+## Independent review 2026-12-29 · d4efbea5450e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: d4efbea5450e
+- verdict: land
+- check: kit_load_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-169.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
