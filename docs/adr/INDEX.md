@@ -299,6 +299,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0574 — A left click examines and selects, a right click targets, a double click labels, and no click attacks](0574-what-a-click-on-a-figure-does-left-examines-right-targets-double-left.md) · accepted · input, hud, settings
 - [0433 — The information window is the track, locate and scout window: a background window fed by a table of commands](0433-the-information-window-is-the-track-locate-and-scout-window-a-backgrou.md) · accepted, revised in part by 0593 · hud, log, transcript, windows
 - [0593 — The lookup window opens beside the right column like Communications, without overlapping it](0593-the-lookup-window-opens-beside-the-right-column-like-communications-wi.md) · accepted · hud, windows, layout
+- [0595 — Six right-column window buttons, quiet dialog queries, and live unread News counts](0595-six-right-column-window-buttons-quiet-dialog-queries-and-live-unread-n.md) · accepted · hud, windows, log, transcript, ui
 - [0489 — Three palettes with Westmarch the default, thin side-aware window ornaments, and three shipped fonts](0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md) · accepted · hud, ui, palette, theme, fonts, settings, guide, assets
 - [0554 — Ctrl+L switches the Log and the transcript; full screen is a setting behind the Log's gear](0554-ctrl-l-switches-the-log-and-the-transcript-full-screen-is-a-setting.md) · accepted · hud, input, log, settings
 - [0488 — Plain controls' tooltips only name, game-information hovers explain, and provenance stays out of play](0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) · accepted · ui, hud
@@ -309,7 +310,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
 - [0528 — A delayed skill is played on its figure from one table](0528-a-delayed-skill-is-played-on-its-figure-from-one-table.md) · accepted · skills, combat, animations, sound
 - [0557 — On a bridge people stand on the whole deck, and an empty heap takes no floor](0557-on-a-bridge-people-stand-on-the-whole-deck-and-an-empty-heap-takes-no.md) · accepted · combat, crowd, bridges
-- [0565 — The Log leaves the automatic command lines out unless asked; the Transcript carries them](0565-the-log-leaves-the-automatic-command-lines-out-unless-asked-the-transc.md) · accepted · hud, log
+- [0565 — The Log leaves the automatic command lines out unless asked; the Transcript carries them](0565-the-log-leaves-the-automatic-command-lines-out-unless-asked-the-transc.md) · accepted, revised in part by 0595 · hud, log
 - [0566 — A room's containers stand where the room puts them, not where the player looks](0566-a-room-s-containers-stand-where-the-room-puts-them-not-where-the-playe.md) · accepted · rooms, containers, runtime
 - [0579 — The modern room view keeps MUME's order, sets its lines as syntax and folds only mobs](0579-the-modern-room-view-keeps-mumes-order-and-folds-only-mobs.md) · accepted · hud, input, settings
 - [0580 — Capture and sharing need consent, and avatars travel by a group tell the player clicks](0580-capture-and-sharing-need-consent-and-avatars-travel-by-a-group-tell-th.md) · accepted · data, hud, protocol, settings
@@ -393,7 +394,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
-- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591
@@ -409,7 +410,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
 - **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583, 0586, 0593
 - **link**: 0463
-- **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571
+- **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571, 0595
 - **lore**: 0124
 - **main-thread**: 0546
 - **map**: 0265, 0396
@@ -483,10 +484,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522, 0549
 - **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537, 0549, 0550, 0572
 - **tools**: 0220
-- **transcript**: 0433
+- **transcript**: 0433, 0595
 - **trees**: 0432, 0440, 0503, 0560, 0587
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513
@@ -494,4 +495,4 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531, 0591
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542, 0591
 - **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570, 0586
-- **windows**: 0433, 0491, 0593
+- **windows**: 0433, 0491, 0593, 0595

@@ -12,36 +12,45 @@ verification: {}
 # FEAT.899 — Trim right column to 6 window buttons, sync News unread on read, and filter dialog queries
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-29 (UX & UI Phase 2):
+- Right column (13 -> 6 buttons): "Agreed, this looked unusable"
+- Auto-commands & dialog-button output filtering: "1 Yes, this is already fixed, i guess" (keep FEAT.874; treat dialog-button queries like quiet UI reads, while typed commands stay in Transcript)
+- News unread count: "1 Mmm, but when the user reads something, the number changes. This needs to be updated. Commands are allowed."
+- Order: "1" (run a short read-only live probe with Idwar first, then build Phase 2 + any live bugs found in one branch).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome:
+1. Collapse `SideColumn` from 13 buttons down to 6 window-level buttons: `Comms`, `Group`, `News` (News, Justice, FAQ, Help, Maps, Weather), `People` (Who, Where, Whois), `Journal` (Quests, Achievements), and `Field` (Track, Locate, Scout).
+2. Keep `FEAT.874` (`ADR 0565`) for background auto-commands; route dialog-button queries so replies stay out of Log and follow `AutoFilter.transcript_shown()` in Transcript, while typed commands keep their replies in Transcript.
+3. Keep passive login unread detection and update unread counts (`News`, `Justice`, `FAQ`, badge, `UnreadBanner`) whenever a post is read, sending a quiet check/refresh command when needed (finishing `FIX.2199`).
+4. Fix any bugs found during the 2026-12-29 live probe with Idwar (including the weather map bug).
+
+Depends on: FEAT.895 (`feat/lookup-window-right-1229`), FIX.2237 (`fix/ux-open-tickets-1229`).
+Constraints: ADR 0595, ADR 0593, ADR 0565, ADR 0433. Check file claims on `console_panel.gd` (`fix/2290-2293-auto-answers-1229`) before editing.
+
+Fact and owner: `hud-and-input`, `session-and-protocol` (UX & UI track).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `SideColumn` shows exactly 6 window-level buttons (`Comms`, `Group`, `News`, `People`, `Journal`, `Field`), each opening its window/tab group with a clear icon and tooltip.
+- Replies triggered by clicking a dialog/toolbox button stay out of Log and obey `AutoFilter.transcript_shown()` in Transcript; typed commands always keep their replies in Transcript.
+- Reading a post (by click, number, or `news next`), catching up, or quitting a paged unread list updates `global_unread`, the News badge, and `UnreadBanner` accurately (refresh/check command sent quietly when allowed and needed).
+- Weather and map commands work cleanly inside `GlobalReaderWindow` based on live MUME replies.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `wave4_dialogs_smoke`, `wave4_text_core_smoke`, `info_window_smoke`, `hud_smoke`, `hud_corners_smoke`, `auto_transcript_smoke`.
+- Landing gate (`quick_gate.sh --landing`) and independent review.
+- Live read-only probe with Idwar before building (`storage/topics/ux-ui/live-probe-2026-12-29.md`) and screenshot look for the new 6-button right column.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Recorded in ADR 0595 (2026-12-29). Code audit pending in `storage/topics/ux-ui/phase2-audit-1229.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29
+Commit: none yet (waiting on live probe + coordinator landing of FEAT.895 / FIX.2237)
+Implemented: ticket and ADR 0595 filed; audit and live probe in progress.
+Validation: pending.
+Next action: finish live probe with Idwar and `phase2-audit-1229.md`, then implement on one branch off updated `main`.
+Blockers / unverified: live probe waiting on Arch `godot_slot.sh` queue.
