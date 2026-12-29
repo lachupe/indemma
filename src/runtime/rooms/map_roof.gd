@@ -627,6 +627,7 @@ func drop_piece(piece: MeshInstance3D) -> void:
 const TURF_MODEL: String = "TurfModel"
 const MODEL_FOOT: String = "model_foot"
 const STANDS_WALL: StringName = &"stands_wall"
+const ROOM_WALL: float = 2.0
 const STANDING_HOUSE: StringName = &"standing_house"
 
 var named_model: String = ""
@@ -1620,9 +1621,13 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	labels.append(label)
 
 var stands_walls: bool = false
+var walls_top: float = 0.0
 
 func walls_stand() -> bool:
 	return stands_walls
+
+func walls_room() -> bool:
+	return walls_top >= ROOM_WALL
 
 func take_off(inside: bool) -> void:
 	if walls_stand():

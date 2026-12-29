@@ -1350,7 +1350,9 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		first = false
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
-		roof.stands_walls = roof.stands_walls or node.has_meta(MapRoof.STANDS_WALL)
+		if node.has_meta(MapRoof.STANDS_WALL):
+			roof.stands_walls = true
+			roof.walls_top = maxf(roof.walls_top, b.end.y)
 	for at: Vector3 in pour.lanterns:
 		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():
