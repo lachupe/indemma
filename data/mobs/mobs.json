@@ -22564,9 +22564,8 @@
   "innkeeper": {
    "do_not_anger": true,
    "names": [],
-   "race": "dwarf",
+   "race": "man",
    "room": [],
-   "side": "free",
    "sources": {
     "examined": [
      {
@@ -22593,8 +22592,7 @@
        "innkeeper"
       ],
       "room": [
-       "An old innkeeper stands here, talking to some guests.",
-       "A dwarven innkeeper stands ready to rent a room to a fellow dwarf."
+       "An old innkeeper stands here, talking to some guests."
       ],
       "rooms": [
        "mume:7690034",
@@ -22603,18 +22601,13 @@
        "mume:3172699",
        "1",
        "mume:223310",
-       "mume:9982930",
-       "mume:10152819",
-       "mume:4935085",
-       "mume:14475497",
-       "mume:15406372"
+       "mume:9982930"
       ]
      }
     ],
     "sides": {
      "do_not_anger": "name",
-     "race": "name",
-     "side": "name"
+     "race": "name"
     }
    }
   },
