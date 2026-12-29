@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1743"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "e220a658bfe7e630a53aa10f7f2ae5fe"
 requested_at: "2026-12-29T01:17:22Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1637"
 ---
 
 # MAPEDIT.1743 — relayout this place, squeeze the front room a little bit, other the others. o dont know. this room N
@@ -135,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1743.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1637
+
+Minas Brethil is laid out anew there, handed over for the bake of 29 December
