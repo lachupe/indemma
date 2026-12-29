@@ -1640,9 +1640,9 @@ static func follow_inside(built: Dictionary, room: String, standing_in: String =
 const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 const OPEN_FORMS: Dictionary[String, Dictionary] = {"tharbad/gate-tower": {
 	"front": [AABB(Vector3(-11.36, 0.0, 8.9), Vector3(8.01, 10.75, 2.8)), AABB(Vector3(3.35, 0.0, 8.9), Vector3(8.01, 10.75, 2.8)),
-		AABB(Vector3(-3.35, 8.0, 8.9), Vector3(6.7, 2.75, 2.3))],
+		AABB(Vector3(-3.35, 9.0, 8.9), Vector3(6.7, 1.75, 2.3))],
 	"back": [AABB(Vector3(-11.36, 0.0, -11.7), Vector3(8.01, 10.75, 2.8)), AABB(Vector3(3.35, 0.0, -11.7), Vector3(8.01, 10.75, 2.8)),
-		AABB(Vector3(-3.35, 8.0, -11.2), Vector3(6.7, 2.75, 2.3))],
+		AABB(Vector3(-3.35, 9.0, -11.2), Vector3(6.7, 1.75, 2.3))],
 	"right": [AABB(Vector3(3.35, 0.0, -8.9), Vector3(8.01, 10.75, 17.8)), AABB(Vector3(10.4, 0.0, -3.67), Vector3(5.01, 7.8, 7.34))],
 	"left": [AABB(Vector3(-11.36, 0.0, -8.9), Vector3(8.01, 10.75, 17.8)), AABB(Vector3(-15.41, 0.0, -3.67), Vector3(5.01, 7.8, 7.34))],
 	"floor": [],
