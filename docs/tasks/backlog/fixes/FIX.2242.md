@@ -15,36 +15,23 @@ deep_check: "Compare cutout foliage at base and near residency on Minimum and La
 # FIX.2242 — Keep heather and clover visible when Minimum streams small foliage textures
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked on 29 December 2026, “Can you check other min settings models?” The Green Fields model audit found severe loss of heather and clover visibility in the compressed texture levels selected on Minimum. Confirm the loss in the game and preserve leaf coverage through residency and distance changes. Keep ADR 0573 memory and preload behaviour. No new geometry is assumed necessary.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The registry assigns model.texture_stream to src/runtime/render/texture_stream.gd advance. Check the authored Tevy combined atlas and mip generation before deciding which stage needs correction.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Heather and clover keep visible foliage and gaps on Minimum and Laptop, including the first small texture and the nearby texture. Avoid solid rectangles.
+- Preserve the budget, plant placement, brush footprints and other plants including bilberry. Compare each plant to itself across levels.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use the original and selected compressed levels and the UVs of the matching geometry. Check coverage over the selected leaf triangles with the material cutoff. Verify under normal lighting at ground level and from above on the streaming renderer, moving between levels. Check the base and promoted textures and record GPU memory and timing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Arch checkout 98a5503365. See storage/models3017/audit/measure.py, coverage.csv and limits.png. With the geometry fixed at LOD1, 200000 area-weighted samples per plant and bilinear sampling at threshold 0.5, the 128 px cap selects 65×32 for heather and 81×32 for clover. Their passing areas relative to the top mip were 0.31% and 0.21%. Bilberry kept 96.93%. These are offline estimates. The shader and actual residency remain to be verified.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+On 29 December 2026 the audit was complete. No runtime change or in-game verification yet. Confirm material threshold and mip residency on a visible patch before changing the pipeline.
