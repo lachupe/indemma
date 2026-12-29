@@ -262,7 +262,7 @@ class TheHandWins(unittest.TestCase):
         self.assertEqual((wear.open_kit(got["1"][0]), wear.open_kit(got["2"][0])), ("elven", "dwarven"))
 
 
-PLACES = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}, "space:grove": {}},
+PLACES = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}, "space:grove": {}}, "streets": {},
           "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}, "mannish": {"base": "worked"}}}
 
 

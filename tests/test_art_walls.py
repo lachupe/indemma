@@ -85,10 +85,10 @@ def glb_triangles(path):
 
 
 class TheEdge(unittest.TestCase):
-    KIT: ClassVar = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "elven_house", "roofed": True, "look": "",
+    KIT: ClassVar = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "rivendell_house", "roofed": True, "look": "",
                      "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0}
 
-    def face(self, art, kit="elven_house"):
+    def face(self, art, kit="rivendell_house"):
         with tempfile.TemporaryDirectory() as folder:
             os.makedirs(os.path.join(folder, "data", "props"))
             with open(os.path.join(folder, keyed_table.WALL_ART), "w", encoding="utf-8") as handle:

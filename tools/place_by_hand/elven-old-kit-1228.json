@@ -63,7 +63,7 @@
 			"room": "map:108323",
 			"frame": "",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): \"an apple-tree within an old ruin. this was once a great elven building\", \"decorations on the walls fading\": the scan ruin with its surviving carved bays; the Eregion ruin set for a Lindon ruin is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -90,7 +90,7 @@
 			"room": "map:13398",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Ruined kitchen, \"the western wall, above the fireplace, is darkened by the huge fire\", \"as if a storm passed through it\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -98,7 +98,7 @@
 			"room": "map:13399",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"this huge stone table, nearly 100 feet long, broken in its middle\"; no wall words. The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -106,7 +106,7 @@
 			"room": "map:13400",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"an seemingly infinite range of white pillars. bas-reliefs were sculpted on them, but most have been scrupulously destroyed\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -114,7 +114,7 @@
 			"room": "map:13401",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"dozens of carved pillars\", \"many of the statues have been hammered, they still stand\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -122,7 +122,7 @@
 			"room": "map:13402",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Hall of Celebration, \"an enormous pillar\", stone tables \"most of which have been destroyed\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -130,7 +130,7 @@
 			"room": "map:13403",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Throne room, \"a beautifully painted hall, with arched pillars\", \"a wall of white stone streaked with silver\": the carved pale bays carry it; the streaks have no part. The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -146,7 +146,7 @@
 			"room": "map:13405",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Burned workshop, \"now blackened from the fire which destroyed everything\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -162,7 +162,7 @@
 			"room": "map:13410",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Entrance of the friendship hall, \"the crushed portal leading in a white hall\", copper doors \"smashed by a outstanding force\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -170,7 +170,7 @@
 			"room": "map:13411",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): Friendship hall, \"panels of white marble\", \"carved pillars\": the carved pale bays stand for the panels; the obsidian tablets have no part. The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -178,7 +178,7 @@
 			"room": "map:13412",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "old_stone_ruined"
+				"wall_kit": "elven_edhil_blind_ruined"
 			},
 			"evidence": "Elven rooms off the old wall kit, moving from the old kit to the new one is always wanted (the user, 2026-12-28): The white friendship hall, \"devastated by sauron's armies\", \"carved pillars extend along the central alley\". The scan ruin with solid carved bays between, no windows underground, is our choice. Undo: drop this line (spec elven-old-kit-1228)."
 		},
