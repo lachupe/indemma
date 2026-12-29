@@ -11,11 +11,12 @@ verification: {"scenario": "The unchanged-rooms check gives no word where a mode
 topic_plan: "self"
 fast_check: "test_room_changes"
 deep_check: "landing gate"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/2230-test-git-env-1229"
 worktree: "mume3d-h2230"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229", "started": "2026-12-29T01:49:37Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "7c63b91bb997", "verdict": "land", "check": ["test_room_changes.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
@@ -57,3 +58,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 The tickets carrying the note, judged again by the new rule (base not kept: the package's plan file is gone): - BAKE.184 2026-12-27 e741f3eda2f3 open reopened rightly by this rule - FIX.1000 2026-12-20 25fad6c0857a done base not kept: no word - FIX.1131 2026-12-22 89cca6448a11 done base not kept: no word - FIX.1233 2026-12-25 103a4ca85370 done an earlier landing already brought its work into the base - FIX.1266 2026-12-22 efd2add3708f done base not kept: no word - FIX.1268 2026-12-22 efd2add3708f done base not kept: no word - FIX.1353 2026-12-22 89cca6448a11 done base not kept: no word - FIX.1355 2026-12-22 89cca6448a11 done base not kept: no word - FIX.1377 2026-12-22 efd2add3708f done base not kept: no word - FIX.1378 2026-12-22 efd2add3708f done base not kept: no word - FIX.1379 2026-12-22 efd2add3708f done base not kept: no word - FIX.1436 2026-12-23 5e8290b9a6e2 done base not kept: no word - FIX.1502 2026-12-23 4b3e58667068 done base not kept: no word - FIX.1574 2026-12-24 b0bf5cc58907 done its work changes a model or a picture, which a room's print names without reading - FIX.1575 2026-12-24 b0bf5cc58907 done its work changes a model or a picture, which a room's print names without reading - FIX.1734 2026-12-28 6bd69ee95379 open an earlier landing already brought its work into the base - FIX.1918 2026-12-27 e741f3eda2f3 open reopened rightly by this rule - FIX.1994 2026-12-28 a3dc2e22eecb open its work changes a model or a picture, which a room's print names without reading - FIX.2034 2026-12-28 a3dc2e22eecb open an earlier landing already brought its work into the base - FIX.2139 2026-12-29 00cbffb4b0b4 open reopened rightly by this rule - MAPEDIT.1023 2026-12-22 89cca6448a11 done base not kept: no word - MAPEDIT.1472 2026-12-21 369596246582 done base not kept: no word - MAPEDIT.1495 2026-12-22 89cca6448a11 done base not kept: no word - MAPEDIT.1497 2026-12-22 89cca6448a11 done base not kept: no word - MAPEDIT.1500 2026-12-22 89cca6448a11 done base not kept: no word - MAPEDIT.1572 2026-12-28 a3dc2e22eecb done its work changes a model or a picture, which a room's print names without reading - MAPEDIT.1573 2026-12-28 a3dc2e22eecb done its work changes a model or a picture, which a room's print names without reading - MAPEDIT.1574 2026-12-28 a3dc2e22eecb done its work changes a model or a picture, which a room's print names without reading - MAPEDIT.1575 2026-12-29 00cbffb4b0b4 open reopened rightly by this rule - MAPEDIT.206 2026-12-22 89cca6448a11 done base not kept: no word - PERF.18 2026-12-23 76c289aa2671 done base not kept: no word - PERF.185 2026-12-23 5e8290b9a6e2 done base not kept: no word
+
+## Independent review 2026-12-29 · 7c63b91bb997 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-29
+- sha: 7c63b91bb997
+- verdict: land
+- check: test_room_changes.py
+- source: storage/tmp/hardening/review-2230-2214.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
