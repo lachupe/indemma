@@ -113,7 +113,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The lower right windows show only the open group's tabs.
 
 ## Processing and acceptance
 
@@ -126,3 +126,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1666.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+Already answered by 0f83eeb3aa, in integration/bake-1229-1300; `info_window_smoke`.
