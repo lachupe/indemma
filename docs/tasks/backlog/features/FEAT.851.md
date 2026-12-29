@@ -100,3 +100,7 @@ User requests 32 replacement models and review before placement. Approved up to 
 ## Note 2026-12-29
 
 User correction: It is not acceptance criteria. Its just this models are somehow not really nice. I might be wording this wrondly. Use overall visual judgment against approved fish counter, no straightness test.
+
+## Note 2026-12-29
+
+User approved the 32 replacements. Repair rig and webs, install in both towns, hand over for bake, verify and show street views. Supersedes review-only hold.
