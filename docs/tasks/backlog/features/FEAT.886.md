@@ -64,3 +64,7 @@ Implement and verify the Light kit replacements, then hand the reviewed branch t
 - check: tree_foliage_smoke, far_levels_smoke, tree_kit_switch_smoke, barrier_preload_smoke, test_plant_colours.py, test_plant_levels.py, test_asset_census.py
 - source: storage/models3017/review2.md
 - recorded_by: 01a2bf06-b9d7-7ae2-abd0-0a239a0e2934
+
+## Note 2026-12-29
+
+Reviewed and pushed feat/886-light-models-1229 @ 875aa738443c. Green Fields east side data matches six wattle panels, seven thickets and two trees. Source triangle totals 6186 to 4208 near, 1869 at distance for those instances. Import and release census passed. 44 Python modules and 10/11 Godot passed including kit switch and all model checks. props_smoke fails on shackles in 118890, missing main result requested from coordinator (832a96a6edd0). Evidence in storage/models3017/gate.log and room-check.txt. No laptop timing.
