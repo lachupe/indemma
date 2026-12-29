@@ -9,12 +9,12 @@ owner: "unassigned"
 request_id: "bc433a659566251b3ead05fbbce17ddb"
 requested_at: "2026-12-29T14:09:10Z"
 reporter: "86c4c606"
-track: "Hardening"
 verification: {"visual": "In 117660 the door reveal shows one surface and does not flicker while the camera turns"}
 topic_plan: "self"
 fast_check: "a test over the door's reveal pieces that finds two faces in one plane, red before the cure"
 deep_check: "landing gate"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+track: "House kit track"
 ---
 
 # MAPEDIT.1640 — the door frame also flickers a bit
