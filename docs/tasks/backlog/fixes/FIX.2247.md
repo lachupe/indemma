@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Request and evidence
 
 Request: the user, 2026-12-29: "Roofs that stick ... lack of transparency or disappearing walls"; reports that night at 3856 ("the wall is not transparent either"), 3864 ("but this wall goes away completely"), 17855 ("the char is fully covered by non-trnsparent wall"), 17857, 5093 ("the roofs are hidden even for the nearest of them"), 11543. Measured counts, cause and split: storage/topics/old-kits-1229/PLAN.md (census.py, visible.py, OLD-KITS.tsv).
+
+## 29 December: review
+
+First build fix/see-through-1229 @ 17bcf45c85 held by review (storage/topics/old-kits-1229/REVIEW-SIGHT.md): 3864 fixed by code; 11598 and 17857 not; a second lid rule for instances remains; five reports unproven. Going on as fix/see-through2-1229 on main alone, with a probe naming what stands between camera and player.
