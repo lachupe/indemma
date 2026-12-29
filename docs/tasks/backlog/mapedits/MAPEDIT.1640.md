@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1640"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "bc433a659566251b3ead05fbbce17ddb"
+requested_at: "2026-12-29T14:09:10Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1640 — the door frame also flickers a bit
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117660",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117660"
+  },
+  "created_at": "2026-12-29T14:09:10Z",
+  "description": "the door frame also flickers a bit",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 150832,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 313.2,
+      "looking_down_degrees": -1,
+      "position": [
+        3476,
+        4.25,
+        1213
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "bc433a659566251b3ead05fbbce17ddb",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          243.25,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1.5,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          243,
+          -111,
+          0.58695650100708
+        ]
+      },
+      "key": "mume:7892977",
+      "map_id": "117660",
+      "mmapper_cell": [
+        243,
+        -111,
+        0
+      ],
+      "name": "Dainty Home"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T14:09:29.040Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands inside the room at about 4 units height, looking northwest (heading 313°, the top of the map) and tilted slightly down. The viewed room is Dainty Home (map id 117660), the only captured room. The player is in this room.
+
+**What is drawn:**
+- **Ground:** dark brown wooden floorboards, with the floor running across the lower half of the view.
+- **Ceiling:** exposed dark timber beams and planks across the top of the view, with a sloping roof plane.
+- **Walls:** pale cream, mottled plaster on the near left and the far wall.
+- **Window:** a tall, dark-framed window with blue-tinted panes on the left wall, mid-height.
+- **Door:** a brown planked wooden door, open or ajar, on the right of centre in the far wall.
+- **Door frame:** a narrow vertical strip of brick-textured, reddish-brown material on the left edge of the doorway, with a flat grey-brown lintel slab above the opening.
+- **Other:** no figures, labels in the 3D view or water. The left edge is darkened by a vignette. The room text says the room has an exit to the north only.
+
+**What looks wrong against the request:**
+- The request says the door frame flickers. The still image cannot show motion, but the brick-textured frame strip beside the door and the lintel slab above it look like the likely source of the flicker, since they are the only parts with a different texture from the surrounding plaster.
+- The frame strip appears to sit slightly off the wall plane, which may be a z-fighting symptom.
+- **Also seen:** the lintel slab looks flat and grey against the warm wall, and it may overlap the beam above.
+
+**Likely target:** Dainty Home (117660), about 85% sure. The door frame piece is the likely object, about 60% sure, because the flicker cannot be confirmed from a still picture.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1640.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
