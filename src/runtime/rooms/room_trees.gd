@@ -57,7 +57,9 @@ static func tree_size(mesh: Mesh) -> float:
 	var box := mesh.get_aabb().size
 	return Grid.SIZE / minf(box.x, box.z)
 
-static func trunk_spot(view: MapRoomView, radius: float) -> Vector3:
+static func trunk_spot(view: MapRoomView, radius: float, middle: bool = false) -> Vector3:
+	if middle and not TreeDeck.open_sides(view).has(true) and not RoomExits.in_stairwell(view, Vector3.ZERO, radius + STAIR_GAP):
+		return Vector3.ZERO
 	for turn: float in TRUNK_TURNS:
 		var way := Vector3(cos(turn * PI), 0.0, sin(turn * PI))
 		var at := way * maxf(radius + BESIDE, (radius + WALK_GAP) / maxf(absf(way.x), absf(way.z)))
@@ -86,7 +88,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var size := tree_size(mesh)
 	var said: Array = row["trunk"]
 	var radius: float = float(said[2]) * size
-	var at := trunk_spot(view, radius)
+	var at := trunk_spot(view, radius, bool(row.get("middle", false)))
 	if is_nan(at.x):
 		return
 	var tree := Node3D.new()

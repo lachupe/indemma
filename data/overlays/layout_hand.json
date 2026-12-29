@@ -1255,7 +1255,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "18141 Balcony over the River; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
 		"mume:10221596": {
-			"elevation": -1.0
+			"elevation": -1.0,
+			"water_dry": {"ground": "water", "origin": "hand", "evidence": "MAPEDIT.1612 (the user): \"Seriously, where is the pond? Where is fishing?\"; 117626 Placid Pond, its words: \"The water is deep and calm\""}
 		},
 		"mume:10223843": {
 			"position": {"at": [602.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrugated Wooded Terrain 111828 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -82.0, 0.0]}
@@ -1829,6 +1830,10 @@
 		},
 		"mume:10872380": {
 			"position": {"at": [439.0, -53.0, 0.0], "evidence": "MAPEDIT.49 (the user, 2026-10-17, of the stone bridge 8088 A Sloping Bridge): \"The ledge is located in a wrong place. If possible let it sit under the bridge, where the empty river cell flows. Like for a half room on the west side. The room 8194 should be south of the bridge and 8195 east of it.\" 8194 On a River goes from the bridge's cell (439,-52) to the cell south of it, (439,-53) (the user, 2026-10-17 (the walk of the height-field re-bake at 8207 Ledge)) (tools/place_by_hand.py, mapedit49-bridge-ledge)", "origin": "hand", "was": [439.0, -52.0, 0.0]}
+		},
+		"mume:10875463": {
+			"local": {"at": [265.0, -96.0, 0.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137: \"not so long, is it?\"): its words say \"The passageway seems hundreds of paces in length\", so it takes three cells north of the bend (5104) (the user, 2026-12-29) (tools/place_by_hand.py, long-tunnel-1229)", "origin": "hand", "space": "space:weathertop-2", "was": [265.0, -95.0, 0.0]},
+			"size": {"cells": [1.0, 3.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
 		},
 		"mume:10878440": {
 			"position": {"at": [192.0, -93.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [169.0, -120.0, 0.0]},
@@ -5412,7 +5417,8 @@
 			"door_leaves": {"west": "kit"}
 		},
 		"mume:14551021": {
-			"elevation": -1.0
+			"elevation": -1.0,
+			"water_dry": {"ground": "water", "origin": "hand", "evidence": "MAPEDIT.1612 (the user): \"Seriously, where is the pond? Where is fishing?\"; 117627 Pier upon a Small Pond, its words: \"A large dock has been built on pilings\", \"Clear water laps against the sides of the dock\""}
 		},
 		"mume:14559107": {
 			"wall_kit": "fornost_blind",
@@ -8058,6 +8064,10 @@
 		"mume:2258431": {
 			"local": {"at": [365.0, -134.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -134.0, -2.0]}
 		},
+		"mume:2260676": {
+			"local": {"at": [265.0, -99.0, 0.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137: \"not so long, is it?\"): the Secret Chamber moves two cells north with the dressed stone wall it lies behind, still meeting 5138 (the user, 2026-12-29) (tools/place_by_hand.py, long-tunnel-1229)", "origin": "hand", "space": "space:weathertop-2", "was": [265.0, -97.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
+		},
 		"mume:2264877": {
 			"local": {"at": [216.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -197.0, 0.0]}
 		},
@@ -10421,6 +10431,10 @@
 		"mume:4836906": {
 			"ceiling_rise": 1.0,
 			"materials": {"culture": "mannish", "evidence": "5614 Winding Stairwell cut through the rock under the temple (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
+		},
+		"mume:4839105": {
+			"local": {"at": [265.0, -98.0, 0.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137: \"not so long, is it?\"): the End of the Long Tunnel moves two cells north to the end of the lengthened passage, still meeting 5137 (the user, 2026-12-29) (tools/place_by_hand.py, long-tunnel-1229)", "origin": "hand", "space": "space:weathertop-2", "was": [265.0, -96.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
 		},
 		"mume:4843434": {
 			"local": {"at": [338.0, -200.0, -2.0], "evidence": "MAPEDIT.966 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"this room shall be below room 1u\") and MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): At the Bottom of a Long Shaft 13743 straight under Half-way Up a Natural Fissure 13751 (its way up), the bottom level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [336.0, -203.0, 0.0]}

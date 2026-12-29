@@ -21,6 +21,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	room.set_meta(PropFates.META, fates)
 	room.remove_meta(DialRanks.THINNED)
 	room.banned_styles = PropLooks.banned_styles(catalogue.layout.space_of(room.id))
+	var said: Dictionary = RoomWords.room_texts(catalogue, room.id)
+	room.water_runs = WordLists.rx("fountain.RUNS").search("%s. %s" % [said["description"], ". ".join(PackedStringArray(said["contents"]))]) != null
 	var items: Array[Dictionary] = overlay.room_items(catalogue, room.id)
 	var exact: Array[Dictionary] = []
 	var loose: Array[Dictionary] = []
@@ -975,12 +977,49 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 		parts.assign(holder.get_meta("pillar_parts"))
 		stand_parts(holder, room, parts, tall)
 		return
+	top = lowest_ceiling(holder, extent, room, catalogue, overlay) - holder.position.y
 	var ratio: float = (top + CEILING_INTO) / (extent.end.y * holder.scale.y)
 	if room.sky != BakedRooms.OPEN and BakedRooms.flag(catalogue, room.id, "encloses"):
 		ratio = minf(ratio, 1.0)
 	holder.scale = Vector3(holder.scale.x, holder.scale.y * ratio, holder.scale.z)
 
 const CEILING_INTO: float = 0.15
+const FOOTPRINT_STEPS := Vector2i(4, 2)
+const DRAWN_FROM: float = 1.5
+const DRAWN_TO: float = 30.0
+
+static func footprint_points(holder: Node3D, extent: AABB) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for i: int in range(FOOTPRINT_STEPS.x + 1):
+		for j: int in range(FOOTPRINT_STEPS.y + 1):
+			var local := Vector3(lerpf(extent.position.x, extent.end.x, float(i) / FOOTPRINT_STEPS.x), 0.0,
+				lerpf(extent.position.z, extent.end.z, float(j) / FOOTPRINT_STEPS.y))
+			var at: Vector3 = holder.transform * local
+			points.append(Vector3(at.x, holder.position.y, at.z))
+	return points
+
+static func lowest_ceiling(holder: Node3D, extent: AABB, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> float:
+	var field: CaveRoomField = CaveRoomField.of(room)
+	if field != null and field.rock.is_valid():
+		var drawn: float = lowest_drawn(field, footprint_points(holder, extent))
+		if drawn < INF:
+			return drawn - CEILING_INTO
+		return RoomCeiling.height_over(room, catalogue, overlay, holder.position)
+	var lowest: float = INF
+	for point: Vector3 in footprint_points(holder, extent):
+		lowest = minf(lowest, RoomCeiling.height_over(room, catalogue, overlay, point))
+	return lowest
+
+static func lowest_drawn(field: CaveRoomField, points: Array[Vector3]) -> float:
+	var lowest: float = INF
+	var back: Transform3D = field.to_rock.affine_inverse()
+	for point: Vector3 in points:
+		if field.depth_at(point.x, point.z) < 0.0:
+			continue
+		var met: Variant = field.rock.call(field.to_rock * (point + Vector3.UP * DRAWN_FROM), field.to_rock * (point + Vector3.UP * DRAWN_TO))
+		if met != null:
+			lowest = minf(lowest, (back * (met as Vector3)).y)
+	return lowest
 
 const MOUNTED_OFF: float = 0.25
 
@@ -1251,6 +1290,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		elif swaps.has("procedural"):
 			piece.erase("piece")
 		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
+			continue
+		if bool(piece.get("runs", false)) and (room == null or not room.water_runs or PropLooks.unlit(item_state)):
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		if PropLooks.bare(item_state):
