@@ -239,6 +239,9 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 const KNOB_MOUTHS: StringName = &"knob_mouths"
 const KNOB_LEAF_IN: float = 1.1
 const KNOB_LEAF_SUNK: float = 0.14
+const KNOB_BACKING: StringName = &"knob_backing"
+const KNOB_BACKING_GAP: float = 0.01
+const KNOB_PROUD_MOST: float = 1.0
 
 static func knob_stood(icon: PortalIcon) -> void:
 	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.FRAME_OPENING) or not icon.is_inside_tree():
@@ -268,7 +271,7 @@ static func knob_leaf_size(icon: PortalIcon) -> Vector2:
 	var scale: Vector3 = icon.global_transform.basis.get_scale()
 	return Vector2(opening.x * scale.x, opening.y * scale.y)
 
-static func knob_seat_leaves(node: Node3D, mouth: Vector2) -> void:
+static func knob_seat_leaves(node: Node3D, icon: PortalIcon, mouth: Vector2) -> void:
 	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(node)
 	if leaves.is_empty():
 		return
@@ -279,19 +282,28 @@ static func knob_seat_leaves(node: Node3D, mouth: Vector2) -> void:
 	var foot: float = clampf(shut.position.y, -mouth.y * KNOB_LEAF_SUNK, 0.0)
 	var grow: float = (maxf(shut.end.y, mouth.y) - foot) / maxf(shut.size.y, 0.01)
 	var seat := Transform3D(Basis.from_scale(Vector3(1.0, grow, 1.0)), Vector3(0.0, foot - shut.position.y * grow, 0.0))
+	var behind: float = KNOB_LEAF_IN
+	var backing: float = INF
+	if icon.has_meta(KNOB_BACKING):
+		var free: float = TypedRead.num_of(icon.get_meta(KNOB_BACKING)) - KNOB_BACKING_GAP
+		var out: float = minf(free - MouthFrame.FRAME_FRONT - KNOB_LEAF_IN - minf(shut.end.z, shut.position.z + KNOB_PROUD_MOST), 0.0)
+		node.global_transform = node.global_transform.translated_local(Vector3(0.0, 0.0, out))
+		behind += out
+		backing = free - MouthFrame.FRAME_FRONT - behind
 	for leaf: MeshInstance3D in leaves:
 		var door: Door = Door.of(leaf)
 		door.frame = seat * door.frame
 		if door.laid == null:
-			door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5)
+			door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5, behind, backing)
 		leaf.transform = door.transform_at(door.angle)
 
-static func knob_aside(open: AABB, half: float) -> Vector3:
+static func knob_aside(open: AABB, half: float, behind: float, backing: float) -> Vector3:
 	var push := Vector3.ZERO
 	if open.position.x < half and open.end.x > -half:
 		push.x = half - open.position.x if open.get_center().x >= 0.0 else -half - open.end.x
-	if open.get_center().z > -KNOB_LEAF_IN:
-		push.z = -KNOB_LEAF_IN - open.get_center().z
+	if open.get_center().z > -behind:
+		push.z = -behind - open.get_center().z
+	push.z = minf(push.z, backing - minf(open.end.z, open.position.z + KNOB_PROUD_MOST))
 	return push
 
 static func knob_opening(word: String) -> Vector2:
@@ -498,6 +510,8 @@ static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
 	DrawReach.none(dark)
 	icon.set_meta(WATER, true)
 	icon.set_meta(KNOB, true)
+	icon.set_meta(MouthFrame.FRAME_OPENING, ABUT_OPENING)
+	icon.set_meta(KNOB_BACKING, ABUT_RECESS - ABUT_OFF)
 	icon.set_meta(MIDDLE, 0.0)
 	icon.set_meta("mouth_front", depth)
 	icon.earthen = true
