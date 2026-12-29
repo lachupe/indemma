@@ -109,6 +109,8 @@ class Baked:
             if room_roof_fits(key, plan, self.clusters.get(key, {}), edges["frames"]):
                 self.room_crowns[key] = plan
         self.outer = outer_rows(kit)
+        self.plain_lids = self.read(os.path.join(kit, "plain_lids.json"))
+        self.plain_frames = edges["frames"]
         sockets = self.read(os.path.join(world, "surface.json"))["sockets"]["list"]
         self.town_fronts = town_fronts(sockets, self.read(os.path.join(root, "data", "props", "imported_pieces.json"))["pieces"], root)
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
@@ -194,6 +196,25 @@ def lidded(cluster, lids):
     return bool(under_sky) and all(room in lids for room in under_sky)
 
 
+def plain_lidded(cluster, table, frames):
+    roof = cluster.get("roof", {})
+    key = next((table["of"][room] for room in cluster["rooms"] if room in table["of"]), None)
+    if key is None or roof.get("smial") or roof.get("model_over") or (roof.get("house") or {}).get("model"):
+        return False
+    plan = table["roofs"][key]
+    rows = frames.get(plan["frame"], {}).get("rooms", {})
+    base = rows.get(plan["block"])
+    if not base:
+        return False
+    for room, own in plan["at"].items():
+        held = rows.get(room)
+        if room not in cluster["rooms"] or not held or math.dist(held[2:4], own[2:]) >= .002:
+            return False
+        if math.dist([held[i] + held[i + 2] / 2 - base[i] - base[i + 2] / 2 for i in range(2)], own[:2]) >= .002:
+            return False
+    return lidded(cluster, set(plan["at"]) | set(plan["bare"]))
+
+
 def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
     return {"reason": reason, "drawer": drawer, "place": place, "rooms": rooms, "people": people or "unknown", "frame": str(frame), "type": building_type(world, rooms),
             "ruined": ruined(world, rooms), "cells": cells or len(rooms)}
@@ -233,7 +254,8 @@ def roofs(world):
         roof = cluster["roof"]
         people = roof["culture_around"]
         frame = world.frame_of.get(key, "")
-        for drawer, rooms in split(world, members, roof, people, kit | set(members) if lidded(cluster, world.lids) else kit, planned):
+        whole = lidded(cluster, world.lids) or plain_lidded(cluster, world.plain_lids, world.plain_frames)
+        for drawer, rooms in split(world, members, roof, people, kit | set(members) if whole else kit, planned):
             sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"], strict=False) if room in rooms}
             reason = roof_reason(world, rooms, roof, people) if drawer == "roof_stays" else ""
             found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), reason))

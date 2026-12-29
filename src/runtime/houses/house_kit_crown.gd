@@ -1194,7 +1194,8 @@ static func boarded(catalogue: MapCatalogue, rooms: Array) -> bool:
 	var planned := BuildingIndex.resolved(catalogue, "crowns")
 	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
 	return rooms.any(func(room: String) -> bool:
-		return not TypedRead.arr(TypedRead.dict(planned if planned.has(room) else fornost, room), "board").is_empty())
+		return not TypedRead.arr(TypedRead.dict(planned if planned.has(room) else fornost, room), "board").is_empty() \
+				or not TypedRead.arr(HouseKitRoofs.lid_plan(room), "board").is_empty())
 
 
 static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String,

@@ -11756,6 +11756,22 @@
    "state": "settled"
   },
   {
+   "id": "house.plain_lid",
+   "sees": "which wall-kit buildings wear one stored roof plan and what it looks like: groups of two or more one-storey rooms of one building (baked clusters joined by the hand's one_roof), roofed, built and whole, none under the sky, in a tower body, with a roof of its own or in a city another session owns",
+   "stage": "tool, ahead of the game",
+   "owner": "tools/house_lab/plain_lids.py:build",
+   "record": "data/house_kit/plain_lids.json: `of` (room to plan) and `roofs` (the plans)",
+   "readers": [
+    "src/runtime/houses/house_kit_roofs.gd:plain_lid",
+    "src/runtime/houses/house_kit_crown.gd:boarded",
+    "tools/house_drawers.py:plain_lidded"
+   ],
+   "mirrors": [],
+   "drawn_check": "tests/test_plain_lids.py (stored data only; no picture yet)",
+   "ticket": "FEAT.896",
+   "state": "settled"
+  },
+  {
    "id": "house.legend_garden",
    "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594 and 108508 need no row); any other legend home takes its stored plot house or its roofed kit house",
    "stage": "3 bake layout and the game",
