@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"test": "exit_lines_smoke run alone leaves 0 objects"}
+topic_plan: "self"
+fast_check: "exit_lines_smoke"
+deep_check: "six direct runs"
 ---
 
 # FIX.2223 — exit_lines_smoke ends with about 60 leaked RefCounted objects
