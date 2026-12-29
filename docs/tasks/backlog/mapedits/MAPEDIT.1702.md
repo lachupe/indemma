@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "093a14c24c590f9bfd41216b2f4fe992"
 requested_at: "2026-12-29T00:45:20Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "At 93651 no miniature ground intersects the sentry house floor. The threshold is continuous and the surrounding road remains filled."}
+topic_plan: "self"
+fast_check: "tests/test_tharbad_small.py"
+deep_check: "Regenerate Tharbad miniature on fresh world, check test_tharbad_small_baked.py and compare both reported cameras"
 ---
 
 # MAPEDIT.1702 — this room is still kinda off
