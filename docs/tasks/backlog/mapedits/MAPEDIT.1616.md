@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1616.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- 113524 shows a whole tunnel with floor, walls and ceiling; the hidden crack stays hidden.
