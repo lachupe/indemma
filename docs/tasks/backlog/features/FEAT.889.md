@@ -78,3 +78,7 @@ The user, 29 December 2026: "Please, be CAREFUL. Develop and keep one style, bet
 ## Note 2026-12-29
 
 The user, 2026-12-29 13:20, on the reference corner (picture c1/together-eye.png, three stones together at eye height by torch): 'Looks good to me, let codex session decide and go on'. The Codex Moria session decides stones, floor form and pier sizes from round 2 and releases the Gate rebuild.
+
+## Note 2026-12-29
+
+Architect (Moria Crossroads), 29 Dec 15:15, on the reference corner: keep pier sizes 1.44 / 2 / 2.7 m and the 1.9x Gate trial if sightlines stay clear; large granite flags where dwarves laid a floor, continuous cut stone for hewn surfaces, gabbro bases, marble highlights on steps; keep the grain, quieten the strongest veins; check ceiling cutaway and palette shader before transferring. The Gate's stair and hall floor stay marble because rooms 34355 and 34357 name it.
