@@ -1345,7 +1345,7 @@ func place_bars(width: float, middle: float) -> float:
 	var left_size: Vector2 = left_row.get_combined_minimum_size()
 	var least: float = left_size.x + 12.0 if left_row.visible else 0.0
 	var most: float = width
-	var fight_width: float = fit_fight_row(maxf(most - least, 0.0), 2.0 * minf(middle - least, most - middle))
+	var fight_width: float = fit_fight_row(floorf(maxf(most - least, 0.0)), floorf(2.0 * minf(middle - least, most - middle)))
 	var fight_size := Vector2(fight_width, fight_row.get_combined_minimum_size().y)
 	var height: float = 0.0
 	for box: Control in [left_row, fight_row]:
