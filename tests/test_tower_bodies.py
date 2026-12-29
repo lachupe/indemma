@@ -421,6 +421,26 @@ class TowerTable(unittest.TestCase):
                                 if abs(a[axis][end] - b[axis][end]) < 0.002:
                                     self.assertFalse(shows(boxes, a, b, axis, end), (anchor, "xyz"[axis], a, b))
 
+    def test_no_window_piece_floats_without_a_wall_behind_it(self):
+        for anchor, entry in self.table.items():
+            for rows in (entry.get("placements", []), entry.get("annex", [])):
+                walls = [towers.extent(row) for row in rows if row["part"] == "tower_wall"]
+                for row in rows:
+                    if row["part"] not in ("tower_slit", "tower_lintel"):
+                        continue
+                    box = towers.extent(row)
+                    behind = [wall for wall in walls if all(min(box[i][1], wall[i][1]) - max(box[i][0], wall[i][0]) > -0.05 for i in range(3))]
+                    self.assertTrue(behind, f"{anchor} {row['key']}")
+
+    def test_every_ground_storey_wall_reaches_its_floor(self):
+        for anchor, entry in self.table.items():
+            for rows, floor in ((entry.get("placements", []), -entry["storey"] * LEVEL), (entry.get("annex", []), 0.0)):
+                for row in rows:
+                    low, high = towers.extent(row)[1]
+                    if row["part"] != "tower_wall" or min(high, floor + LEVEL - 0.5) <= max(low, floor + 0.5):
+                        continue
+                    self.assertTrue(low <= floor + 0.002 or abs(low - floor - towers.DOOR_TALL) < 0.002, f"{anchor} {row['key']}")
+
     def test_a_body_carries_room_numbers_and_boxes_and_no_words(self):
         boxes = {"key", "part", "shape", "role", "layer", "origin", "size", "yaw", "pitch", "material", "colour"}
         for anchor, entry in self.table.items():

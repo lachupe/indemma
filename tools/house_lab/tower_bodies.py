@@ -363,14 +363,14 @@ def crosses(side: str, plan: tuple, runs: list[tuple], floors: list[tuple]) -> l
     return minus(runs, cuts)
 
 
-def footing(side: str, plan: tuple, run: tuple, under: list[tuple], foot: float) -> float:
+def footing(side: str, plan: tuple, run: tuple, under: list[tuple], foot: float, ground: float) -> float:
     along = SIDES.index(side) % 2
     edge = plan[EDGE[side]]
     middle = (plan[along] + plan[along + 2]) / 2
     near, far = (middle + v / CELL_UNITS for v in run)
     for floor in under:
         if floor[1 - along] - INTO < edge < floor[3 - along] + INTO and min(far, floor[along + 2]) - max(near, floor[along]) > INTO:
-            return max(foot, -DEEP)
+            return max(foot, ground - DEEP)
     return foot
 
 
@@ -616,7 +616,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                 teller, plan, at_side, runs, gaps = laid[storey]
                 floor = (storey - level) * LEVEL_HEIGHT
                 for run in runs:
-                    low = footing(side, plan, run, floors.get((room.frame, -1), []), foot) if storey == 0 else floor
+                    low = footing(side, plan, run, floors.get((room.frame, -1), []), foot, floor) if storey == 0 else floor
                     if side in missing_sides(teller):
                         if floor - low > 0.001:
                             wall(rows, side, at_side, run, low, floor, floor, [], stuff)
@@ -714,7 +714,7 @@ def annex(room: Room, host: Room, walled: set[str], doors: dict, floors: dict) -
         for storey in range(room.cell[2]):
             floor = storey * LEVEL_HEIGHT
             gaps = gaps_on(doors, room.frame, storey, side, ground_plan(room))
-            low = footing(side, ground_plan(room), span, floors.get((room.frame, -1), []), min(-DEEP, room.bed - SUNK)) if storey == 0 else floor
+            low = footing(side, ground_plan(room), span, floors.get((room.frame, -1), []), min(-DEEP, room.bed - SUNK), floor) if storey == 0 else floor
             wall(rows, side, shift, span, low, floor + LEVEL_HEIGHT, floor, gaps, stuff)
             if slitted and side in slit_sides(room):
                 slit(rows, side, shift, span, floor, gaps, stuff)
@@ -747,7 +747,7 @@ def curtain(at: dict, room: Room, doors: dict, floors: dict) -> list[dict]:
             x0, y0, x1, y1 = ground_plan(room)
             gaps = gaps_on(doors, frame, 0, edge, (x0 + away[0], y0 + away[1], x1 + away[0], y1 + away[1]))
             for piece in minus([span], gaps):
-                low = footing(edge, (x0 + away[0], y0 + away[1], x1 + away[0], y1 + away[1]), piece, floors.get((frame, -1), []), foot)
+                low = footing(edge, (x0 + away[0], y0 + away[1], x1 + away[0], y1 + away[1]), piece, floors.get((frame, -1), []), foot, 0.0)
                 along_side(rows, "tower_curtain", edge, shift, piece, low, LEVEL_HEIGHT, MIDDLE, THICK, stuff_of([room]))
     return rows.rows
 
