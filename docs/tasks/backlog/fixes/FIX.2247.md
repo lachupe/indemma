@@ -101,3 +101,7 @@ fix/see-through2-1229 lands inside feat/tower-bodies-1229 @ 89a646a233. The tick
 ## Tharbad river rooms
 
 On request of the Rivendell/Tharbad session (MAPEDIT.1593, report 84): 11596 under the Weapon Shop 11556 joins 11593 and 11534 in the overhead checks. On main and on the fix the shop's roof opens, but its wall and the water surface still cover the figure.
+
+## Second fix measured
+
+903fac3e44 over the same 100 rooms: missing pieces in clear sight 20 before, 20 after, 9 rooms, all by the same rules (10 by mask_kits, cave gateways); the fix changes pieces of other buildings only (1930 to 1839). 18 pictures (storage/topics/house-kit-1228/pictures-holes-after.jpg): in the attic, bedroom and Bree tower rooms the figure is in clear view, front walls faint, no wall missing. The seven smokes did not run (launcher blanked their names). The measure does not show what the user sees; the next sweep asks per room whether anything opaque covers the figure.
