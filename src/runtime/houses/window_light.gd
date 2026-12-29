@@ -92,7 +92,8 @@ static func house_name(crown: Dictionary, fallback: String) -> String:
 
 static func kit_pane(house: String, use: Use, row: Dictionary, glass_rooms: Dictionary[String, String]) -> Color:
 	var window := window_of(row)
-	return pane(house, use, floor_of(TypedRead.text(row, "key")), glass_rooms.get(window, room_behind(row)), window)
+	var room: String = glass_rooms.get(window, room_behind(row))
+	return pane(house, use, floor_of(TypedRead.text(row, "key")), room, window)
 
 
 static func rooms_of(crown: Dictionary) -> Dictionary[String, String]:
