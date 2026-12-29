@@ -443,15 +443,21 @@ def keep_own_inside(rest):
             rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
 
 
+def wears_the_houses_wall(edge, f, held):
+    face, across = edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or {}
+    return bool(across.get("roofed")) and not face.get("roofed") and bool(face.get("of")) and face["of"] not in held
+
+
 def rest_edge(key, line, low, high, faces_left):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
-    faces a and b."""
+    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641)."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
-        for name in ("kit", "closure", "outdoors"):
+        names = ("closure", "outdoors") if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]) else ("kit", "closure", "outdoors")
+        for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
     keep_own_inside(rest)
