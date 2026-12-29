@@ -65,3 +65,7 @@ feat/tower-bodies-1229 @ 43161205ee with the see-through fix: 13 of 13 smokes, 3
 ## Handed over
 
 feat/tower-bodies-1229 @ 89a646a233: landing gate PASSED, PLEASE LAND sent to the coordinator, no bake. The indoor light on open tops is FIX.2261 (next house kit bake). tools/house_lab/tower_bodies.py makes the table again after the old kits land.
+
+## Walls of the top rooms
+
+dc672702f0: reviewed LAND (REVIEW-TOWER-WALLS.md), after two faults in 89a646a233 and 99caad2464 where rooms on 27 and more towers lost their own walls. Pictures hk-tower-walls2 and gate hk-tower-gate4 run. FIX.2247 must stay open after the landing, although 99caad2464 carries its trailer: tell the coordinator.
