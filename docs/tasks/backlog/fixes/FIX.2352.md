@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Found while curing MAPEDIT.1638: 11 in the Catacombs, one each in Moria, Beorn's hall, Tharbad and the Dungeons of Tharbad. Cause not examined; the 1638 cure does not change these places. List: storage/tmp/hardening/swarm/houses-report.md
