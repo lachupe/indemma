@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance points hold in a test that is red before the cure"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2306-merge-lists-1229"
+worktree: "mume3d-bf-2306"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2306", "branch": "fix/2306-merge-lists-1229", "started": "2026-12-29T21:59:37Z"}
 ---
 
 # FIX.2306 — Applying play updates replaces lists, so one player's update can wipe the rooms another player found
