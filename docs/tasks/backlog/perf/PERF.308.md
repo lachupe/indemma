@@ -58,10 +58,11 @@ Built: it replaces the old catch-up mode, which needed a frame cap, a standing p
 ## Handoff / resume
 
 Updated: 2026-12-29
-Commit: 577137ce36 on perf/308-fill-at-30
+Commit: 49eeb86da9 on perf/308-fill-at-30
 Implemented: ADR 0601. Quiet online play aims at 33 ms while visible scenery is missing; the queue whose turn it is gets up to 2 ms past the
 deadline; ceilings and roofs queue in a full frame too; "Built" no longer waits for rooms built ahead; FILL claims no turn for them.
-Validation: running on the rented machine (logs tests2.log and gate2.log in `<storage>/topics/laptop-1228/slow-build-1229/`)
-Next action: gate and second review on that commit, then PLEASE LAND
+Validation: landing gate PASSED on 49eeb86da9 (rented machine; tests4.log and gate4.log in `<storage>/topics/laptop-1228/slow-build-1229/`).
+Independent review: LAND on 49eeb86da9 (review-PERF.308.md there). In frames of 45 ms, online: 0 of 30 frames build without a granted turn, with one the room is finished.
+Next action: land; then the deep check on the laptop, which gives the before/after in the game
 Blockers / unverified: no before/after measured in the game yet. The laptop's own frames.jsonl was not sent. The Bree sighting at 15:50 stays
 unexplained. Four drawers that never claim a turn: PERF.309

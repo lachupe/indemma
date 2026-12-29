@@ -28,6 +28,8 @@ time before they ask (about 31 ms after PERF.308), they get nothing for as long 
 - `src/runtime/world/world_terrain.gd:308` and `:328`: finished land jobs taken up, the land mask prepared.
 - `src/runtime/world/cave_formation_draw.gd:20` and `:47`: finished cave formations taken up, near ones asked for.
 
+`MapWindow.scene_waiting()` does not count their waiting work either, so it does not bring the 33 ms frame by itself.
+
 Fact and owner: `frame.stream_slice`, `src/runtime/core/frame_budget.gd:stream_slice`
 
 ## Acceptance
