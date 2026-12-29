@@ -205,6 +205,10 @@ class Work extends RefCounted:
 			for j: int in roundi(half):
 				patch(built.paving, west + 2.0 * i, west + 2.0 * i + 2.0, 2.0 * j - half, 2.0 * j - half + 2.0, 0.0, colour("hall"), 1.0)
 
+	func hall_slabs() -> void:
+		carver.light = dim
+		carver.joints(TypedRead.dict(data, "slabs"), TypedRead.num(bounds, "west"), TypedRead.num(stair, "foot"), TypedRead.num(bounds, "half"), 0.0)
+
 	func plaza_floor() -> void:
 		var flats := TypedRead.num(data, "hex")
 		var radius := flats / sqrt(3.0)
@@ -727,10 +731,12 @@ class Work extends RefCounted:
 		built.own_count += plaza.count() + cheek.count() + lines.count() + carver.triangles
 
 
-static func build(data: Dictionary, room: int) -> _Place.Built:
+static func build(data: Dictionary, room: int, slabs: bool = false) -> _Place.Built:
 	var work := Work.new(data, room)
 	work.stair_floor()
 	work.hall_floor()
+	if slabs:
+		work.hall_slabs()
 	work.plaza_floor()
 	work.walls()
 	work.vault()

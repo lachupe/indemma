@@ -101,24 +101,7 @@ class Work extends _Carving.Carver:
 		for i: int in TypedRead.int_of(steps, "count"):
 			solid("pale", Vector3(from + i * TypedRead.num(steps, "tread"), -wide, rise * i), Vector3(east + 0.02, wide, rise * (i + 1)), 0.03)
 		if slabs:
-			_joints(west, from, half)
-
-	func _joints(west: float, east: float, half: float) -> void:
-		var held := TypedRead.dict(data, "slabs")
-		var long := TypedRead.num(held, "long")
-		var wide := TypedRead.num(held, "wide")
-		var joint := TypedRead.num(held, "joint") * 0.5
-		var lift := 0.004
-		var rows := ceili(half * 2.0 / wide)
-		for row: int in rows:
-			var n := -wide * rows * 0.5 + wide * row
-			var next := minf(n + wide, half)
-			if row > 0:
-				face("joint", at(west, n - joint, lift), at(east, n - joint, lift), at(east, n + joint, lift), at(west, n + joint, lift), Vector3.UP)
-			var x := west + long * (0.5 if row % 2 == 1 else 1.0)
-			while x < east - 0.3:
-				face("joint", at(x - joint, maxf(n, -half), lift), at(x + joint, maxf(n, -half), lift), at(x + joint, next, lift), at(x - joint, next, lift), Vector3.UP)
-				x += long
+			joints(TypedRead.dict(data, "slabs"), west, from, half, 0.0)
 
 	func vault() -> void:
 		var high := num("height")

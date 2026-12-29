@@ -257,6 +257,22 @@ class Carver extends RefCounted:
 		root.add_child(instance)
 		return instance
 
+	func joints(held: Dictionary, west: float, east: float, half: float, floor_at: float) -> void:
+		var long := TypedRead.num(held, "long")
+		var wide := TypedRead.num(held, "wide")
+		var joint := TypedRead.num(held, "joint") * 0.5
+		var lift := floor_at + 0.004
+		var rows := ceili(half * 2.0 / wide)
+		for row: int in rows:
+			var n := -wide * rows * 0.5 + wide * row
+			var next := minf(n + wide, half)
+			if row > 0:
+				face("joint", at(west, n - joint, lift), at(east, n - joint, lift), at(east, n + joint, lift), at(west, n + joint, lift), Vector3.UP)
+			var x := west + long * (0.5 if row % 2 == 1 else 1.0)
+			while x < east - 0.3:
+				face("joint", at(x - joint, maxf(n, -half), lift), at(x + joint, maxf(n, -half), lift), at(x + joint, next, lift), at(x - joint, next, lift), Vector3.UP)
+				x += long
+
 	func hang_all() -> void:
 		for role: String in sheets:
 			if sheets[role].count() > 0:
