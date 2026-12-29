@@ -245,6 +245,18 @@ class WhereTheWindowStands(MadeUpSides):
             self.assertEqual(faces["a"]["window"]["at"], [8.0, 0.0], placed)
             self.assertEqual(faces["b"]["window"]["at"], [-8.0, 0.0], placed)
 
+    def test_a_room_a_storey_up_opens_over_the_room_its_exit_leads_down_to(self):
+        self.piece("1").update(cell=[0, 0, 1], centre=[0.5, 0.0], size=[2.0, 1.0], exits={"south": "2"})
+        self.piece("2").update(cell=[1, -1, 0], centre=[1.0, -1.0], size=[1.0, 1.0], exits={"north": "1"})
+        def windows(**more):
+            faces = way_sides.row(self.step, edge(key="1:south|2:north", dir_a="south", dir_b="north", **more))["faces"]
+            return faces["a"]["window"]["at"], faces["b"]["window"]["at"]
+
+        self.assertEqual(windows(), ([4.0, -8.0], [0.0, 8.0]))
+        self.assertEqual(windows(way_kind="door", door=door()), ([0.0, -8.0], [0.0, 8.0]))
+        self.piece("2").update(cell=[1, -1, -1])
+        self.assertEqual(windows(), ([0.0, -8.0], [0.0, 8.0]))
+
     def test_a_portals_hand_front_stands_the_window_of_its_face_where_the_hand_put_the_mouth(self):
         made = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})
         self.assertEqual(made["faces"]["b"]["window"]["at"], [-8.0, 5.25])
