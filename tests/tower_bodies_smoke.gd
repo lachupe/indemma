@@ -6,6 +6,9 @@ const HOST: String = "3855"
 const CHAPEL: String = "17858"
 const BESIDE_CHAPEL: String = "17857"
 const BELOW: Array[String] = ["17860", "14411", "115506", "116945"]
+const WIDER: String = "5630"
+const NARROWER: String = "5639"
+const WALL_MARGIN: float = 0.5
 
 var failed: bool = false
 
@@ -113,7 +116,40 @@ func a_room_keeps_its_walls_unless_the_body_walls_it() -> void:
 	for roof: MapRoof in made:
 		roof.get_parent().free()
 
+func a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(room: String, size: Vector2, offset: Vector2) -> void:
+	var map := alone(room, 1)
+	map.layout.rects.sizes[room] = size
+	map.layout.rects.centres[room] = Vector2(1, 0) + offset
+	var cluster := {"anchor": room, "rooms": [room], "cells": [Vector3i(1, 0, 1)], "roof": {}}
+	var placed := LidPlacement.of_house(map, cluster, map.layout.frame_of(room), Vector3i.ZERO)
+	check(placed.basis.is_equal_approx(Basis.IDENTITY), "the body of %s is not stretched again: %s" % [room, placed.basis])
+	var roof := roof_over(map, room, 1)
+	var targets := HouseKitCrown.crowns_on(roof, room)
+	check_eq(targets.size(), 1, "one body at %s" % room)
+	var walls := AABB()
+	var found := false
+	for row: Variant in TypedRead.arr(TypedRead.dict(targets[0], "crown"), "placements") if targets.size() == 1 else []:
+		var piece := TypedRead.dict_of(row)
+		var origin := TypedRead.arr(piece, "origin")
+		if TypedRead.text(piece, "layer") != "wall" or float(origin[1]) <= 0.0:
+			continue
+		var extent := TypedRead.arr(piece, "size")
+		var half := Vector3(float(extent[0]), float(extent[1]), float(extent[2])) * 0.5
+		var box := placed * AABB(Vector3(float(origin[0]), float(origin[1]), float(origin[2])) - half, half * 2.0)
+		walls = walls.merge(box) if found else box
+		found = true
+	check(found, "%s has walls of its own storey" % room)
+	var rect := map.layout.rect_of(room)
+	var drawn := Rect2(Vector2(rect.position.x, -rect.end.y) * Grid.SIZE, rect.size * Grid.SIZE)
+	var stands := Rect2(walls.position.x, walls.position.z, walls.size.x, walls.size.z)
+	check(drawn.grow(WALL_MARGIN).encloses(stands), "the walls of %s stay inside its drawn rect %s: %s" % [room, drawn, stands])
+	check(absf(stands.position.x - drawn.position.x) < WALL_MARGIN and absf(stands.end.x - drawn.end.x) < WALL_MARGIN,
+		"and reach both its sides %s: %s" % [drawn, stands])
+	roof.get_parent().free()
+
 func run() -> void:
+	a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(WIDER, Vector2(2.0, 1.0), Vector2(0.5, 0.0))
+	a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(NARROWER, Vector2(0.5, 2.0), Vector2(-0.25, 0.5))
 	a_tower_room_has_a_building_and_walls_to_the_ground()
 	a_tower_without_a_foot_stands_beside_its_neighbour()
 	a_tower_room_above_the_ground_brings_its_own_walls_down()

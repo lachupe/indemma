@@ -24,6 +24,16 @@ def foot(entry):
     return min(row["origin"][1] - row["size"][1] / 2 for row in entry["placements"])
 
 
+OPEN_TOPS = {
+    "759": "the words put the walker on the flat roof on top of the tower",
+    "11466": "the words put the walker out on the castle battlements",
+    "14351": "the words leave the ruined watchtower open above",
+    "66711": "the room is the roof of the tower",
+    "117251": "the room is the battlements of a tower",
+    "117452": "the room is the roof of a tower",
+}
+
+
 class TowerRule(unittest.TestCase):
     def test_an_upper_tower_room_stands_on_walls_from_the_ground(self):
         made, refused = towers.plans(laid(room(1, "Castle Yard", 0), room(2, "In the Tower over the Yard", 2, roofed=True)))
@@ -443,6 +453,15 @@ class TowerTown(unittest.TestCase):
 
     def test_no_way_out_is_behind_a_body_wall(self):
         self.assertEqual(shut_exits(self.table, self.at), [])
+
+    def test_a_named_open_top_loses_its_ceiling_once_its_open_row_is_written(self):
+        unceiled = json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["unceiled"]
+        opened = {held.id for held in self.at.values() if held.opened}
+        for rid, reason in OPEN_TOPS.items():
+            with self.subTest(room=rid, reason=reason):
+                if rid not in opened:
+                    self.skipTest(f"{rid} waits for its open row in the readings: {reason}")
+                self.assertIn(rid, unceiled)
 
 
 if __name__ == "__main__":
