@@ -18,6 +18,7 @@ class Held:
 	var own: Array[Material] = []
 	var looks: Array[Material] = []
 	var put: Array[Material] = []
+	var shadow: int = -1
 	var hides: bool = false
 	var shown: bool = true
 
@@ -170,6 +171,7 @@ static func _draw(piece: GeometryInstance3D, held: Held, own: Array[Material]) -
 		next.looks = _looks_of(piece, own)
 	if next != null:
 		next.put = _picture(piece, own, next.looks)
+	_cast(piece, held, next)
 	_put_on(piece, next.put if next != null else own)
 	_show(piece, held, next)
 	if next != null:
@@ -211,6 +213,15 @@ static func _put_on(piece: GeometryInstance3D, materials: Array[Material]) -> vo
 		if single.get_surface_override_material(slot - 1) != materials[slot]:
 			single.set_surface_override_material(slot - 1, materials[slot])
 
+static func _cast(piece: GeometryInstance3D, held: Held, next: Held) -> void:
+	var taken: bool = held != null and held.shadow >= 0 and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if next != null and piece.has_meta(DECK):
+		next.shadow = held.shadow if taken else int(piece.cast_shadow)
+		if next.shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			DrawReach.none(piece)
+	elif taken:
+		DrawReach.put_back(piece, held.shadow)
+
 static func _show(piece: GeometryInstance3D, held: Held, next: Held) -> void:
 	var taken: bool = held != null and held.hides and not piece.visible
 	var shown: bool = held.shown if taken else piece.visible
@@ -222,6 +233,8 @@ static func _show(piece: GeometryInstance3D, held: Held, next: Held) -> void:
 		piece.visible = shown
 
 static func _hides(piece: GeometryInstance3D, held: Held) -> bool:
+	if piece.has_meta(DECK) and held.shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+		return true
 	if not piece is MultiMeshInstance3D or held.own[0] != null or held.looks.is_empty() or _one_look(held.looks):
 		return false
 	return held.looks.any(func(look: Material) -> bool: return look != null and _look(piece, look) != look)
