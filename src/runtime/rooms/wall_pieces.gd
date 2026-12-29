@@ -70,12 +70,15 @@ const MODELS: Dictionary = {
 	# The rough stone set (Meshy image-to-3D meshy-t2.5, 2026-11-15, module:rough-stone-wall-set), each fitted by one uniform scale.
 	"rough": {"wall": "res://assets/wallkits/rough/wall.glb", "wall_half": "res://assets/wallkits/rough/wall-half.glb",
 		"wall_detail": "res://assets/wallkits/rough/wall-variant.glb"},
+	"earth": {"wall": "res://assets/house_parts/earth_walls/wall.glb", "wall_half": "res://assets/house_parts/earth_walls/wall-half.glb",
+		"wall_detail": "res://assets/house_parts/earth_walls/wall-roots.glb"},
 }
 ## A look's plain upper course by piece, what a wall raised with its ceiling is carried up in (course()): the timber
 ## wall without its rails and sill (the Towering Stable's wall repeated them up the wall like storeys).
 const COURSES: Dictionary = {
 	"timber": {"wall": "res://assets/wallkits/timber/wall-course.glb", "wall_half": "res://assets/wallkits/timber/wall-half-course.glb"},
 	"rough": {"wall": "res://assets/wallkits/rough/wall-course.glb"},
+	"earth": {"wall": "res://assets/house_parts/earth_walls/wall-course.glb", "wall_half": "res://assets/house_parts/earth_walls/wall-half-course.glb"},
 }
 
 ## The plain upper course of `piece` ("wall", "wall_half") in `look` (COURSES), or null.

@@ -805,3 +805,7 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 
 Hewn rock that is not dwarven work (`cut_rock`) takes `house_parts/hewn/` (`tools/house_lab/hewn_parts.py`): wall, half wall, a seamed bay, gate
 and one corner pier that reads the same from inside and outside, since the game turns no corner.
+
+The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
+the two upper courses a raised wall is carried up in, and a gate with a timber lintel (`look_gates.models`). Its corner pier is modelled, but a look
+has no corner piece in the game, so nothing places it yet.

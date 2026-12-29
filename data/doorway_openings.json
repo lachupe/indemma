@@ -375,6 +375,12 @@
    "shape": "stepped",
    "width": 2.8
   },
+  "house_parts/earth_walls/gate": {
+   "depth": 1.36,
+   "height": 3.5,
+   "shape": "arch",
+   "width": 2.95
+  },
   "house_parts/elven/gate-wide": {
    "depth": 1.2,
    "height": 3.6,
