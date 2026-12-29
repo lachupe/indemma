@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2345 — A player's own reports wait behind the game's learned notes and hit their hourly limit; the message calls the server busy
