@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Compare solved layout, water and route geometry"
 deep_check: "Inspect full approaches after package bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-plank-29"
-worktree: "mume3d-tharbad-plank-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-plank-29", "branch": "mapedit/tharbad-plank-29", "started": "2026-12-29T13:53:10Z"}
+stage: "handed-over"
+branch: "mapedit/tharbad-south-29"
+worktree: "mume3d-tharbad-south-29"
+stage_note: "Combined branch for approved Tharbad changes. Verify after bake per storage/topics/tharbad-29/south-postbake.md. Water from above, supports from river, dry standing area, both ends and tracks, lower lane and upper storey visibility."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-south-29", "branch": "mapedit/tharbad-south-29", "started": "2026-12-29T14:15:39Z"}
 ---
 
 # MAPEDIT.1636 — Tharbad short eastern planks and lower channel
