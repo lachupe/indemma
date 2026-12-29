@@ -14,6 +14,8 @@ verification: {"visual": "The land north of the reported room joins without a br
 topic_plan: "self"
 fast_check: "test_trunk_hollow.py"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1745 — this north terrain is broken.
@@ -134,3 +136,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1745.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-29 · 3fb26f34a68f · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 3fb26f34a68f
+- verdict: land
+- check: test_trunk_hollow.py
+- remaining: pictures after the next bake
+- source: storage/tmp/hardening/review-map.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
