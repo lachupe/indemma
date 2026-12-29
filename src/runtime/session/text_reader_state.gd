@@ -1312,7 +1312,12 @@ static func _extract_post_number_from_body(body: String) -> int:
 					break
 				end += 1
 			if end > 0:
-				return int(digits.substr(0, end))
+				var boundary: bool = end == digits.length()
+				if not boundary:
+					var tail: int = digits.unicode_at(end)
+					boundary = not ((tail >= 65 and tail <= 90) or (tail >= 97 and tail <= 122) or tail == 95)
+				if boundary:
+					return int(digits.substr(0, end))
 		checked += 1
 		if checked >= 2:
 			break
@@ -1323,9 +1328,6 @@ func _resolve_global_post_reply(scope: String, section: String, post_num: int, w
 		var parsed: int = _extract_post_number_from_body(body)
 		if parsed > 0:
 			return [parsed, was_next, false]
-		if was_next and body.strip_edges().split("\n", false).size() == 1:
-			_catch_up(section)
-			return [-1, false, true]
 	return [post_num, was_next, false]
 
 static func is_monospace_text(text: String) -> bool:

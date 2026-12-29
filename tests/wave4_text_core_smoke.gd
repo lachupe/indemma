@@ -231,8 +231,8 @@ func check_reader_state() -> void:
 
 	reader.note_command("news next")
 	reader.feed_terminal("There are no unread messages.\no HP:Fine>", true)
-	check(int(reader.global_unread["news"]) == 0 and not reader.posts_for("global", "news").any(func(row: Dictionary) -> bool: return bool(row["unread"])),
-		"news next with no unread messages clears count instead of leaving a dummy post")
+	check(int(reader.global_unread["news"]) == 0 and sync_requests == ["news"],
+		"news next with unknown post number requests quiet unread sync without prose heuristic: %s" % [sync_requests])
 
 	reader.forget()
 	sync_requests.clear()
@@ -308,6 +308,10 @@ func check_reader_state() -> void:
 	reader.feed_terminal("1) intro line\nBody.\no HP:Fine>", true)
 	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == -1,
 		"numbered body line is not mistaken for a post header")
+	reader.note_command("news next")
+	reader.feed_terminal("Post 1st edition\nBody.\no HP:Fine>", true)
+	check(reader.next_unread("news") == -1 and int(reader.global_unread["news"]) == 0,
+		"ordinal after Post is not mistaken for a post number")
 
 	check(ReaderPane.has_box_drawing("─── ═══ ┼") and not ReaderPane.has_box_drawing("A normal prose paragraph."),
 		"Unicode box-drawing characters trigger monospace detection")
@@ -728,13 +732,12 @@ func check_skill_intel() -> void:
 		and not intel.holds({"tags": ["comm", "comm.tell"], "plain": "Elrond tells you 'hi'"}),
 		"dialog track does not hold unrelated skill or tell lines")
 	var before_no_tracks: int = room_updates.size()
-	intel.feed_terminal("You stop searching, you don't recognise any tracks.\no HP:Fine>", true)
-	check(room_updates.size() == before_no_tracks + 1 and (room_updates[-1][0] as Array).is_empty(),
-		"don't recognise any tracks updates room tracks to empty")
-	intel.note_command("track", true)
-	intel.feed_terminal("You stop searching, you don't recognize any tracks.\no HP:Fine>", true)
-	check(room_updates.size() == before_no_tracks + 2 and (room_updates[-1][0] as Array).is_empty(),
-		"don't recognize any tracks updates room tracks to empty")
+	var track_link := OfflineLink.new()
+	intel.listen(track_link)
+	track_link.feed([[Protocol.MMAPPER_CHAR_TRACK, {"kind": "none"}]])
+	check(room_updates.size() == before_no_tracks + 1 and (room_updates[-1][0] as Array).is_empty() and intel.room_tracks.is_empty(),
+		"Char.Track kind none clears room tracks")
+	track_link.free()
 	intel.note_command("track", false)
 	check(not intel.holds({"tags": ["combat.skill"], "plain": "You carefully examine the ground around you, looking for tracks..."}),
 		"typed track does not hold the combat.skill line")

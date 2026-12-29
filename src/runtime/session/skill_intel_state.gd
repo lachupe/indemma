@@ -77,7 +77,17 @@ func _init() -> void:
 	custom_feed.clock = clock
 
 func listen(link: MumeLink) -> void:
-	PackageRouter.of(link).on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+	var router: PackageRouter = PackageRouter.of(link)
+	router.on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+	router.on(Protocol.MMAPPER_CHAR_TRACK, _on_track)
+
+func _on_track(_package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	if TypedRead.text(payload as Dictionary, "kind").strip_edges().to_lower() == "none":
+		room_tracks = []
+		track_raw = PackedStringArray()
+		track_room_updated.emit([] as Array[Dictionary], track_raw)
 
 func _on_whois(_package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -266,7 +276,7 @@ func _flush_mode() -> void:
 			var row: Dictionary = parse_track_line(line)
 			if not row.is_empty():
 				parsed.append(row)
-		if not parsed.is_empty() or _said_no_tracks(raw_copy) or (_from_dialog and not raw_copy.is_empty()):
+		if not parsed.is_empty() or _said_no_tracks(raw_copy):
 			room_tracks = parsed
 			track_raw = raw_copy
 			track_room_updated.emit(room_tracks.duplicate(), track_raw)
