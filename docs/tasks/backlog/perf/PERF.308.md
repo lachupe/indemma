@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance slow build"
 verification: {"scenario": "Online, quiet and uncapped, waiting side tiles and room props drain while the player stands still"}
 topic_plan: "self"
 fast_check: "frame_budget_smoke and room_ladder_smoke, red before"
 deep_check: "a laptop session in Bree and the Grey Havens: side_jobs and prop_queue return to 0"
+implementers: ["Performance slow build", "a97944b2-de05-5010-968c-04ccf9c2847a"]
+stage: "in-progress"
+branch: "perf/308-fill-at-30"
+worktree: "mume3d-perf-308"
+assignment: {"session": "a97944b2-de05-5010-968c-04ccf9c2847a", "name": "Performance slow build", "machine": "archalpha", "worktree": "mume3d-perf-308", "branch": "perf/308-fill-at-30", "started": "2026-12-29T19:40:01Z"}
 ---
 
 # PERF.308 — Online, side tiles and room props stop being drawn while frames run past their target
