@@ -10,12 +10,13 @@ verification: {"visual": "Check which rooms connect. Stagger the eastern platfor
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches after bake"
-stage: "in-progress"
-branch: "fix/rv-platform-29"
-worktree: "mume3d-rv-platform-29"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-platform-29", "branch": "fix/rv-platform-29", "started": "2026-12-29T08:34:31Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check ledges 8026-29 and river bank gallery posts after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
+branch: "fix/rv-lanefronts-29"
+worktree: "mume3d-rv-lanefronts-29"
+stage_note: "For Arch House Kit combined 1229a gate. b8874723946f99205c72866183f4e94e6654f048. 335 Python tests passed, zero separated exits across 20 route rooms. Check ledges 8026-29 and river bank gallery posts after bake."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T09:04:11Z"}
 ---
 
 # MAPEDIT.1594 — Step the eastern Bruinen platforms uphill and support the ledges
