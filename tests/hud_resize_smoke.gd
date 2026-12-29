@@ -72,10 +72,10 @@ func auto_sizes(size: Vector2i) -> void:
 	await room_text(hud, 1)
 	fits(hud, "%s short text" % size)
 	var tall: float = console.size.y
-	check(tall > size.y * 0.5 and not hud.info.description.scroll_active, "%s: a short text stands whole and leaves the Transcript more than half: %.0f" % [size, tall])
+	check(tall > hud.screen.y * 0.5 and not hud.info.description.scroll_active, "%s: a short text stands whole and leaves the Transcript more than half: %.0f" % [size, tall])
 	await room_text(hud, 60)
 	fits(hud, "%s long text" % size)
-	check(console.size.y >= size.y * 0.5 - 1.0 and console.size.y < tall, "%s: a very long text leaves the Transcript half the height: %.0f" % [size, console.size.y])
+	check(console.size.y >= hud.screen.y * 0.5 - 1.0 and console.size.y < tall, "%s: a very long text leaves the Transcript half the height: %.0f" % [size, console.size.y])
 	check(hud.info.description.scroll_active and hud.info.description.get_content_height() > hud.info.description.size.y
 		and hud.info.size.y >= hud.info.get_combined_minimum_size().y - 0.5, "%s: and the text scrolls inside the room info" % size)
 	await room_text(hud, 1)
