@@ -10,11 +10,12 @@ verification: {"visual": "Show rotten planks sunk in the muddy street, tracks ea
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "in-progress"
 branch: "mapedit/tharbad-mud-29"
 worktree: "mume3d-tharbad-mud-29"
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-mud-29", "branch": "mapedit/tharbad-mud-29", "started": "2026-12-29T02:44:46Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_tharbad_details.py", "test_vacated_cells.py"], "remaining": "Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1590 — Tharbad — rotten planks over mud and Black Moon Street’s missing southern block
@@ -51,3 +52,15 @@ Inspect the whole rooms and approaches after bake.
 
 11526 stays 1×2 over lower rooms, bridge drawing to muddy street with boards. 11525 south empty to continuous house. 11573 east end of plank path to wall stair landing, keep 11574 and river below.
 Undo by reverting the ticket change.
+
+## Independent review 2026-12-29 · 332b5a844ae5 · secondtown-codex
+
+- reviewer: secondtown-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 332b5a844ae5
+- verdict: land
+- check: test_tharbad_details.py, test_vacated_cells.py
+- remaining: Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.
+- source: <storage>/topics/tharbad-29/town-review2.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
