@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Show rotten planks sunk in the muddy street, tracks east to an open stone Back Alley landing at the city wall, a full house block south of Black Moon Street, and no spurious eastern building. Preserve every exit and clearance below."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1590 — Tharbad — rotten planks over mud and Black Moon Street’s missing southern block
