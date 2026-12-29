@@ -1346,13 +1346,15 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         sk.use({"edges": [], "kit_table": KIT_TABLE})
         self.addCleanup(sk.use, {"edges": []})
 
-    def gate(self, edge_of, fn, file="dungeonkit/gate", door=False, built=True):
+    def gate(self, edge_of, fn, file="dungeonkit/gate", door=False, built=True, flight=("", "")):
         rooms, edges = house_map()
         at = next(i for i, e in enumerate(edges) if e["key"] == edge_of)
         edges[at] = dict(edges[at], kind="opening", way_kind="door" if door else "open", discovery={"secret": False}, exit_a=True, exit_b=True,
                          doorway={"piece": "gate", "file": file, "family": "worked", "opening": dict(OPENING, depth=0.9)})
         if door:
             edges[at]["door"] = {"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "kit"}
+        if any(flight):
+            edges[at].update(exit_a=False, exit_b=False, flight_a=flight[0], flight_b=flight[1])
         if not built:
             edges[at].update({k: dict(edges[at][k], built=False) for k in ("kit_a", "kit_b") if k in edges[at]})
         composed, result = laid(rooms, edges, ground_of(fn))
@@ -1447,6 +1449,17 @@ class DoorwayBesideItsCourse(unittest.TestCase):
                 self.assertAlmostEqual(door.z, walls[0].z + sk.TIER_SINK, places=3)
                 self.assertAlmostEqual(door.v - walls[0].v, shift, places=3)
                 self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
+
+    def test_a_stairs_door_stands_on_the_lower_floor_where_its_flight_begins(self):
+        for high in (3.0, 6.0):
+            ground = lambda X, Y, high=high: np.where(Y > 0.5 * CELL, 0.0, high)
+            raised = self.gate("h:north|", ground, door=True)[0]
+            for flight in (("down", ""), ("", "up")):
+                door = self.gate("h:north|", ground, door=True, flight=flight)[0]
+                with self.subTest(high=high, flight=flight):
+                    self.assertGreater(raised.z, high - 2.0 * sk.TIER_SINK)
+                    self.assertAlmostEqual(door.z, 0.0, places=3)
+                    self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
 
     def test_below_the_foot_of_every_course_it_takes_the_lowest_ones_foot_and_offset(self):
         for opened in (True, False):
