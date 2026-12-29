@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "an item operation ending during the refresh's read asks the carried list again"}
+topic_plan: "self"
+fast_check: "quiet_room_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2354 — An item action during a hidden room read can leave the carried list unrefreshed
