@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab import dwarven_parts as stone, ring_parts
+from tools.house_lab import dwarven_parts as stone
+from tools.house_lab import ring_parts
 
 
 def strata(made, rings, light):
