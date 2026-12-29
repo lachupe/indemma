@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "Both alley mouths line up with one narrow street, both adjoining doors remain reachable."}
 topic_plan: "self"
 fast_check: "Compare all shared intervals, collisions and exit widths in the changed block."
 deep_check: "Inspect both approaches, the council and library doors and exterior preservation."
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "mapedit/fornost-city-1229"
+worktree: "mume3d-fornost-city29"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-city29", "branch": "mapedit/fornost-city-1229", "started": "2026-12-29T02:54:50Z"}
 ---
 
 # MAPEDIT.1592 — Fornost city — straighten Narrow Alley between Market Square and Arnor Square and keep the shop and library entrances clear
