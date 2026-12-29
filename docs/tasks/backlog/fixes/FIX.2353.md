@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Review
 
 indemma-reviewer f4ff6a37 LAND at bf2568aaf07f60888f412ec7f9509194d98fbf67; gate PASSED (4/4 Godot smokes incl. wave4_dialogs_smoke, 11/11 Python, gdlint 0, gate record on arch).
+
+## Validation
+
+tests/wave4_dialogs_smoke.gd verifies Warlords and Explorers buttons exist in GlobalReaderWindow.viewed_row and emit 'view warlords' and 'view explorers'.
