@@ -33,6 +33,7 @@ const LAP: float = 0.01
 const LAP_STEP: float = 0.016
 const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
 const ROOM_WALL: float = 2.0
+const ANNEX: String = "TowerAnnex"
 const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
@@ -1126,11 +1127,27 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 
 
 static func plans_on(roof: MapRoof, anchor_id: String, over: Array[Dictionary]) -> Array[Dictionary]:
-	var targets := (over if not over.is_empty() else crowns_on(roof, anchor_id)).duplicate()
-	var annex := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
-	if roof.anchor_id == anchor_id and not annex.is_empty():
-		targets.append({"crown": {"rooms": [anchor_id], "family": "castle", "placements": annex}, "shift": Vector3.ZERO})
-	return targets
+	return over if not over.is_empty() else crowns_on(roof, anchor_id)
+
+
+static func annex_of(anchor_id: String) -> Array:
+	return TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
+
+
+static func draw_annex(roof: MapRoof, anchor_id: String) -> void:
+	var rows := annex_of(anchor_id)
+	if rows.is_empty():
+		return
+	var plan: Array[Dictionary] = [{"crown": {"rooms": [anchor_id], "family": "castle", "placements": rows}, "shift": Vector3.ZERO}]
+	var holder := Node3D.new()
+	holder.name = ANNEX
+	roof.add_child(holder)
+	for node: MeshInstance3D in HouseDraft.ready_for(null, anchor_id, HouseDraft.used_by(roof, plan), true).pour.nodes():
+		PieceSurfaces.dress(node, {&"house_shade": shade_of(anchor_id)})
+		holder.add_child(node)
+		roof.pieces.append(node)
+		roof.labels.append(ANNEX)
+		roof.annex_stands = roof.annex_stands or node.has_meta(MapRoof.STANDS_WALL)
 
 
 static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:

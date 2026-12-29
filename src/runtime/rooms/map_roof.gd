@@ -230,6 +230,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 			else:
 				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 			add_domes(covered, anchor, look)
+	HouseKitCrown.draw_annex(self, anchor_id)
 	darken_secret_front(covered, catalogue)
 	refresh_extent()
 	draft = null
@@ -823,7 +824,7 @@ func seat_on(height: float, lowest: float) -> void:
 		finials[i].y += amount
 	var moving: Array[Node3D] = []
 	for piece: MeshInstance3D in pieces:
-		if piece != fascia and piece != bearing:
+		if piece != fascia and piece != bearing and label_of(piece) != HouseKitCrown.ANNEX:
 			moving.append(piece)
 	if fits_wall_top and window_panes != null:
 		moving.append(window_panes)
@@ -1589,12 +1590,13 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 
 var stands_walls: bool = false
 var walls_room: bool = false
+var annex_stands: bool = false
 
 func walls_stand() -> bool:
-	return stands_walls
+	return stands_walls or annex_stands
 
 func draws_walls() -> bool:
-	return walls_room if walls_stand() else visible and not taken_inside
+	return walls_room if stands_walls else visible and not taken_inside
 
 func take_off(inside: bool) -> void:
 	if walls_stand():

@@ -62,9 +62,34 @@ func a_tower_room_has_a_building_and_walls_to_the_ground() -> void:
 	check(standing.size() < roof.pieces.size(), "and the roof comes off")
 	roof.get_parent().free()
 
+func pieces_of(roof: MapRoof, beside: bool) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for piece: MeshInstance3D in roof.pieces:
+		if piece != roof.fascia and (roof.label_of(piece) == HouseKitCrown.ANNEX) == beside:
+			found.append(piece)
+	return found
+
+func span_of(pieces: Array[MeshInstance3D]) -> AABB:
+	var span := AABB()
+	for piece: MeshInstance3D in pieces:
+		var box: AABB = piece.transform * piece.mesh.get_aabb()
+		span = box if span.size == Vector3.ZERO else span.merge(box)
+	return span
+
 func a_tower_without_a_foot_stands_beside_its_neighbour() -> void:
 	var roof := roof_over(alone(HOST, 0), HOST, 0)
-	check(HouseKitCrown.build(roof, HOST), "the storey under the gate tower is drawn with the neighbour")
+	roof.build({"anchor": HOST, "rooms": [HOST], "cells": [Vector3i(1, 0, 0)], "capped": [false], "ridge_x": true,
+		"eaves": [[true, true, true, true]], "house": {}, "roof": {}},
+		{"tint": Color.WHITE, "saturation": 1.0, "roof": Color.GRAY, "gable": Color.GRAY})
+	var annex := pieces_of(roof, true)
+	var own := pieces_of(roof, false)
+	check(not annex.is_empty(), "the storey under the gate tower is drawn with the neighbour")
+	var lid := span_of(own)
+	check(not own.is_empty() and lid.position.x < -Grid.SIZE * 0.4 and lid.end.x > Grid.SIZE * 0.4, "the neighbour keeps a roof over its own room: %s" % lid)
+	check(roof.draws_walls() and not roof.walls_room, "a storey beside the room is no wall of the room")
+	var stood := span_of(annex)
+	roof.seat_on(roof.base - 0.4, roof.base - 0.4)
+	check(is_equal_approx(span_of(own).end.y, lid.end.y - 0.4) and span_of(annex).is_equal_approx(stood), "the roof sits down on its room's walls, the storey beside stays")
 	roof.take_off(true)
 	var standing := roof.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.visible)
 	check(roof.visible and not standing.is_empty() and standing.all(func(piece: MeshInstance3D) -> bool: return piece.has_meta(MapRoof.STANDS_WALL)),
