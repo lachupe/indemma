@@ -16,6 +16,14 @@ func joined(id: String, position: Array, exits: Dictionary) -> Dictionary:
 			"door_flags": [], "fields": {}, "attributes": {"dir": direction}}
 	return entry
 
+func check_tower_tops(window: MapWindow) -> void:
+	for id: String in ["11450", "14035", "16"]:
+		var open: bool = id != "16"
+		check(window.views[id].ceiled and drawn_over(window, id) != open, "Room %s, a roofed room, has a ceiling unless the tower table opens it: open %s" % [id, open])
+		check((window.views[id].get_node_or_null(MapRoomView.SHADE) == null) == open, "Room %s, with no sun flag, has a shade only under a roof: open %s" % [id, open])
+		var light: MapLighting.Daylight = MapLighting.own_daylight(BakedRooms.ROOFED, window.catalogue, window.overlay, id, Callable())
+		check((light == MapLighting.Daylight.FULL) == open, "Room %s has full daylight only where it is open to the sky: %s" % [id, light])
+
 func drawn_over(window: MapWindow, id: String) -> bool:
 	var view: MapRoomView = window.views[id]
 	return view.ceiling != null and view.ceiling.is_visible_in_tree()
@@ -188,7 +196,11 @@ func run() -> void:
 	map.index_room(joined("12", [2, 0, 0], {"west": "11", "east": "13"}))
 	map.index_room(joined("13", [3, 0, 0], {"west": "12", "east": "14"}))
 	map.index_room(joined("14", [4, 0, 0], {"west": "13", "east": "15"}))
-	map.index_room(joined("15", [5, 0, 0], {"west": "14"}))
+	map.index_room(joined("15", [5, 0, 0], {"west": "14", "east": "11450"}))
+	for top: Array in [["11450", 6, {"west": "15", "east": "14035"}], ["14035", 7, {"west": "11450", "east": "16"}], ["16", 8, {"west": "14035"}]]:
+		var entry: Dictionary = joined(top[0], [top[1], 0, 0], top[2])
+		entry["fields"].erase("sundeath")
+		map.index_room(entry)
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("10", {"roof_state": "gone"})
@@ -196,6 +208,8 @@ func run() -> void:
 	overlay.set_room_entry("13", {"roof_state": "half"})
 	overlay.set_room_entry("14", {"roof_state": "half", "materials": {"roof": "stone", "how": {"roof": "named"}}})
 	overlay.set_room_entry("15", {"roof_state": "holed", "materials": {"roof": "stone", "how": {"roof": "named"}}})
+	for id: String in ["11450", "16"]:
+		overlay.set_room_entry(id, {"roof_state": "whole"})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -204,7 +218,7 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	for id: String in ["10", "11", "12", "13", "14", "15"]:
+	for id: String in ["10", "11", "12", "13", "14", "15", "11450", "14035", "16"]:
 		check(window.views.has(id), "The window built room %s" % id)
 	if failed:
 		end_test(1)
@@ -220,6 +234,7 @@ func run() -> void:
 		for id: String in ["11", "12", "13", "14", "15"]:
 			check(drawn_over(window, id), "Room %s keeps its ceiling, seen from %s" % [id, stood])
 		check(window.views["10"].get_node_or_null(MapRoomView.SHADE) != null, "The sun flag's shade stays over the roofless room")
+		check_tower_tops(window)
 		window.roofing.set_ceilings(false)
 		window.roofing.set_ceilings(true)
 	check_parts_left_out(window)

@@ -4,6 +4,10 @@ import argparse
 import json
 import math
 import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.side_pieces.side_kits import LINING_DEPTH, LOOK_WALL_DEPTH, across_box, doorway_fit, module_depth, whole_file
 from tools.house_lab import part_mesh as M

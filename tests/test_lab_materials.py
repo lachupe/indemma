@@ -1,8 +1,11 @@
 # tier: fast
 import re
 import unittest
+from pathlib import Path
 
 from tools.house_lab import materials as M
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class LabMaterials(unittest.TestCase):
@@ -12,6 +15,14 @@ class LabMaterials(unittest.TestCase):
 
     def test_every_kit_material_has_an_entry(self):
         self.assertEqual(M.kit_keys() - set(self.doc["materials"]), set())
+
+    def test_every_plan_names_materials_the_kit_has(self):
+        unknown = set()
+        for path in (ROOT / "data/house_kit").rglob("*.json"):
+            for found in re.findall(r'"material":\s*"([^"]+)"', path.read_text(encoding="utf-8")):
+                if found != "turf" and found not in self.doc["materials"]:
+                    unknown.add((path.name, found))
+        self.assertEqual(set(), unknown)
 
     def test_every_layer_records_where_it_came_from(self):
         for layer in self.doc["layers"]:

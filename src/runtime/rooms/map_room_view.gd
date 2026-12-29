@@ -588,6 +588,32 @@ func build_mouth_lights(scale_by: float = 1.0) -> void:
 		MapLighting.lamp_built()
 		add_child(light)
 
+static func gallery_daylight(holder: Node3D, centre: Vector2, span: Vector2, rise: float, gap: float, gallery: Dictionary) -> void:
+	var side := Grid.SIDES.find(TypedRead.text(gallery, "stair_daylight"))
+	if side < 0:
+		return
+	var edge := Grid.OFFSETS[side]
+	var outward := Vector3(edge.x, 0.0, -edge.y)
+	var depth := absf(outward.x) * span.x + absf(outward.z) * span.y
+	var opening := rise - gap
+	var middle := Vector3(centre.x, -rise + opening * 0.5, -centre.y)
+	var light := SpotLight3D.new()
+	light.name = "GalleryDaylight"
+	light.transform = Transform3D(Basis.looking_at(-outward, Vector3.UP), middle + outward * (depth * 0.5 + opening * 0.65))
+	light.spot_range = opening * 2.45
+	light.spot_angle = 61.0
+	light.spot_attenuation = 0.75
+	light.spot_angle_attenuation = 0.85
+	light.light_specular = 0.0
+	light.shadow_enabled = false
+	light.light_energy = 0.0
+	light.visible = false
+	light.set_meta("energy", MapLighting.MOUTH_LIGHT_ENERGY)
+	light.set_meta("daylight", true)
+	light.add_to_group(RenderLayers.LAMP_GROUP)
+	MapLighting.lamp_built()
+	holder.add_child(light)
+
 const WAY_FILL_ENERGY: float = 0.8
 const WAY_FILL_DOWN: float = 0.6
 const WAY_FILL_OVER: float = 3.0
@@ -1224,7 +1250,7 @@ static func takes_shade(sundeath: String, roof: String) -> bool:
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), BakedRooms.roof_state(_catalogue, id)):
+	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), "" if BuildingIndex.roofless(_catalogue, id) else BakedRooms.roof_state(_catalogue, id)):
 		return
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
@@ -1252,7 +1278,7 @@ func set_ceiling(on: bool) -> void:
 		if not on: return
 		var holder: Node = get_parent()
 		var map: MapCatalogue = holder.get("catalogue") as MapCatalogue if holder != null else null
-		if open_over or map != null and CeilingScript.roofless(map, id): return
+		if open_over or map != null and BuildingIndex.roofless(map, id): return
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)

@@ -1611,7 +1611,7 @@
   },
   {
    "id": "side.what_stands",
-   "sees": "what stands on each side of a room (ADR 0041); on a side closed by a drop, whether its course stands on the rim at the upper room's floor (its own words or hand line say a standing thing shuts it: bake/side_pieces/side_rim.py wanted(), FIX.1350) or the drop stays bare; a built room under the open sky drawn over a room (the room facts' `built`, plan_world's `deck` or a frame storey over the first; not underground, not a deathtrap, not the inside of a hollow tree) is a roof, never open country: its closed sides without a way take the parapet, railing, palisade or battlements its words name, a named one in place of a course, else its built course, else a plain low edge of the building, and no bank or screen of the land; a side the words or a reading close with rock keeps it, and a hand line stands above all (bake/side_pieces/battlements.py roof_edge(), FIX.1917); the part of a room's side no edge covers, over a room an eye height lower, takes a closed edge of its own with that rim course (side_rim.open_sides(), MAPEDIT.1063)",
+   "sees": "what stands on each side of a room (ADR 0041); on a side closed by a drop, whether its course stands on the rim at the upper room's floor (its own words or hand line say a standing thing shuts it: bake/side_pieces/side_rim.py wanted(), FIX.1350) or the drop stays bare; a built room under the open sky drawn over a room (the room facts' `built`, plan_world's `deck` or a frame storey over the first; not underground, not a deathtrap, not the inside of a hollow tree) is a roof, never open country: its closed sides without a way take the parapet, railing, palisade or battlements its words name, a named one in place of a course, else its built course, else a plain low edge of the building, and no bank or screen of the land; on a stone tower's top (its name says tower, not a wooden one, not in a tree or on a ship) the building's edge takes the place of every course no words or hand line gave, a ruined-named tower's is its people's broken wall, and the planks of its floor make it no rail; a side the words or a reading close with rock keeps it, and a hand line stands above all (bake/side_pieces/battlements.py roof_edge(), FIX.1917); the part of a room's side no edge covers, over a room an eye height lower, takes a closed edge of its own with that rim course (side_rim.open_sides(), MAPEDIT.1063)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_compose.py",
    "record": "data/world/sides.json",
@@ -6561,7 +6561,7 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (House: 1.32 wide, 1.08 tall, dithered from 0.90 to 1.20 of the radius; house_shell_blocking in sight_cone.gdshaderinc)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (House: 1.32 wide, 1.08 tall, inside 0.90 of the radius kept at FAINT 0.24 = Palette.FADE_OPACITY of its pixels, dithered up to solid at 1.20, never cut out whole; house_shell_blocking in sight_cone.gdshaderinc)",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",
@@ -11802,6 +11802,29 @@
    "state": "settled"
   },
   {
+   "id": "house.tower_body",
+   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air (on a top the words open to the sky the tower adds no crown, parapet or ragged edge: the side's edge there is the bake's, battlements.roof_edge), or why a tower gets none (a tree, a wall top, a cave, a body of its own); and which tower tops the words open to the sky (the table's unceiled list), which with a roof baked gone makes a room roofless for its ceiling, its roof's shade and its daylight (BuildingIndex.roofless, the one place asked)",
+   "stage": "3 bake Python",
+   "owner": "tools/house_lab/tower_bodies.py:plans",
+   "record": "data/house_kit/tower_bodies.json (ordinary house-kit rows per storey anchor, written by the owner from the laid map)",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/rooms/room_ceiling.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_tower_bodies.py",
+    "tests/tower_bodies_smoke.gd"
+   ],
+   "drawn_check": "tests/test_tower_bodies.py (the table is what tools/house_lab/tower_bodies.py --check makes today)",
+   "ticket": "FEAT.887",
+   "state": "settled"
+  },
+  {
    "id": "house.kit_design",
    "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, shed, ruin, and a Dunlending's roundhouse, hall, byre), walls, state (kept, old, ramshackle by its words, a ruin with part of its roof), rooms, doorways, the part open to the air and a ruin's gaps, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin (by its name or its own fallen roof, fact house.ruin) is a ruin, and the people of the place (door_models.py builders()) decide the type before the asked model's look",
    "stage": "3 bake Python",
@@ -11876,7 +11899,7 @@
     "src/runtime/rooms/map_room_view.gd:takes_shade",
     "src/runtime/rooms/room_ceiling.gd:left_out",
     "src/runtime/rooms/room_ceiling.gd:broken_stone",
-    "src/runtime/rooms/room_ceiling.gd:roofless",
+    "src/runtime/map/building_index.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",
@@ -17120,7 +17143,7 @@
   },
   {
    "id": "building.storey_slot",
-   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
+   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court or a landing over a designated open stair bay in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_plinths.gd:terrace_gap",
    "record": "",
@@ -17499,6 +17522,25 @@
    ],
    "drawn_check": "tests/io_queue_smoke.gd (path-scoped read_text and settle return immediately without waiting on an unrelated slow IoQueue.run job)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "water.cascade",
+   "sees": "the path of water between an upstream cliff basin and the downstream waterfall lip within one frame",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/waterfalls.gd:cascade_line",
+   "record": "wall waterfall readings sharing a cascade name, basin sampled from the frame bed and outlet lip from the room of water",
+   "readers": [
+    "src/runtime/world/waterfalls.gd:cascade_mesh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/waterfalls_smoke.gd",
+    "tests/test_overlay_check.py"
+   ],
+   "drawn_check": "tests/waterfalls_smoke.gd connected_cascade (same level at the pool, continuous downhill course and exact lip)",
+   "ticket": "FIX.2265",
    "state": "settled"
   },
   {
@@ -18354,10 +18396,10 @@
   },
   {
    "id": "world.floor_shader",
-   "sees": "which shader draws a floor: terrain_floor, or terrain_floor_cut where land_sides is set; the water of a room is a sheet over it",
+   "sees": "which shader draws a floor: terrain_floor, or terrain_floor_cut where land_sides is set, and terrain_floor_over for the see-through twin of an uncut floor over the character; the water of a room is a sheet over it",
    "stage": "runtime: ground",
    "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
-   "record": "land_sides in the floor's parameters: terrain_floor_cut where set, else terrain_floor, for every terrain type (water 4 to 6 and the sea bottom 7 have a bed and bank from slot materials and a water sheet of water_surface.gdshader over them)",
+   "record": "land_sides in the floor's parameters: terrain_floor_cut where set, else terrain_floor, for every terrain type (water 4 to 6 and the sea bottom 7 have a bed and bank from slot materials and a water sheet of water_surface.gdshader over them); terrain_floor_over is only Palette.faded's copy of a terrain_floor material, which follows its source's parameters",
    "readers": [
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/world/local_space_root.gd"

@@ -1,0 +1,123 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const ABOVE: String = "5045"
+const HOST: String = "3855"
+const CHAPEL: String = "17858"
+const BESIDE_CHAPEL: String = "17857"
+const BELOW: Array[String] = ["17860", "14411", "115506", "116945"]
+
+var failed: bool = false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func alone(room: String, level: int) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	put(map, room, Vector3i(1, 0, level))
+	return map
+
+func put(map: MapCatalogue, room: String, cell: Vector3i) -> void:
+	map.index_room({"room_id": room, "server_id": "", "name": room, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+		"fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	BakedFixture.room_rows(map, {room: {"sky": BakedRooms.ROOFED}})
+
+func foot_of(rows: Array) -> float:
+	var lowest := 0.0
+	for row: Variant in rows:
+		var piece := TypedRead.dict_of(row)
+		lowest = minf(lowest, float(TypedRead.arr(piece, "origin")[1]) - float(TypedRead.arr(piece, "size")[1]) * 0.5)
+	return lowest
+
+func roof_over(map: MapCatalogue, room: String, level: int) -> MapRoof:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var roof := MapRoof.new()
+	roof.map_catalogue = map
+	roof.anchor_id = room
+	roof.rooms = [room]
+	roof.cells = [Vector3i(1, 0, level)]
+	roof.covered_cells = [Vector3i(1, 0, level)]
+	holder.add_child(roof)
+	return roof
+
+func a_tower_room_has_a_building_and_walls_to_the_ground() -> void:
+	var map := alone(ABOVE, 2)
+	var index := BuildingIndex.new()
+	index.resolve(index.planned(map, {}))
+	check_eq(index.key_held(ABOVE), ABOVE, "a tower room with no building of its own gets one")
+	var roof := roof_over(map, ABOVE, 2)
+	var targets := HouseKitCrown.crowns_on(roof, ABOVE)
+	check_eq(targets.size(), 1, "one body stands under the room")
+	var lowest := foot_of(TypedRead.arr(TypedRead.dict(targets[0], "crown"), "placements")) if targets.size() == 1 else 0.0
+	check(lowest < -2.0 * Grid.LEVEL_HEIGHT, "its walls go down two storeys into the ground: %s" % lowest)
+	check(HouseKitCrown.build(roof, ABOVE), "the body is drawn")
+	check(roof.has_node("HouseKitCrown"), "by the house kit's crown")
+	check(roof.walls_stand(), "its walls stand when the player is inside")
+	roof.take_off(true)
+	check(roof.visible, "so the body does not vanish")
+	var standing := roof.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.visible)
+	check(not standing.is_empty() and standing.all(func(piece: MeshInstance3D) -> bool: return piece.has_meta(MapRoof.STANDS_WALL)),
+		"the walls stay up")
+	check(standing.size() < roof.pieces.size(), "and the roof comes off")
+	roof.get_parent().free()
+
+func a_tower_without_a_foot_stands_beside_its_neighbour() -> void:
+	var roof := roof_over(alone(HOST, 0), HOST, 0)
+	check(HouseKitCrown.build(roof, HOST), "the storey under the gate tower is drawn with the neighbour")
+	roof.take_off(true)
+	var standing := roof.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.visible)
+	check(roof.visible and not standing.is_empty() and standing.all(func(piece: MeshInstance3D) -> bool: return piece.has_meta(MapRoof.STANDS_WALL)),
+		"and its walls stay when the neighbour's roof comes off")
+	check_eq(roof.get_parent().get_child_count(), 1, "with no piece left beside the lid")
+	roof.get_parent().free()
+
+func a_tower_room_above_the_ground_brings_its_own_walls_down() -> void:
+	var map := alone(CHAPEL, 1)
+	put(map, BESIDE_CHAPEL, Vector3i(2, 0, 1))
+	var roof := roof_over(map, CHAPEL, 1)
+	var targets := HouseKitCrown.crowns_on(roof, CHAPEL)
+	check_eq(targets.size(), 1, "the chapel has a body of its own")
+	var lowest := foot_of(TypedRead.arr(TypedRead.dict(targets[0], "crown"), "placements")) if targets.size() == 1 else 0.0
+	check(lowest < -Grid.LEVEL_HEIGHT, "and it reaches the ground from the storey above: %s" % lowest)
+	roof.get_parent().free()
+
+func a_hidden_body_gives_back_its_fade() -> void:
+	var roof := roof_over(alone(CHAPEL, 1), CHAPEL, 1)
+	check(HouseKitCrown.build(roof, CHAPEL), "a body to fade")
+	roof.set_faded(true)
+	check(roof.faded, "the body fades")
+	var window := MapWindow.new()
+	window.roofing.roofs["tower"] = roof
+	window.hide_frame()
+	check(not roof.visible and not roof.faded and roof.pieces.all(func(piece: MeshInstance3D) -> bool:
+		return piece.material_override == piece.get_meta("opaque_material") or piece.get_instance_shader_parameter("house_cutaway") == false),
+		"a hidden tower body drops its fade")
+	window.free()
+	roof.get_parent().free()
+
+func a_room_keeps_its_walls_unless_the_body_walls_it() -> void:
+	var window := MapWindow.new()
+	for room: String in BELOW + ([ABOVE] as Array[String]):
+		var roof := roof_over(alone(room, 2), room, 2)
+		check(HouseKitCrown.build(roof, room), "a body is drawn at %s" % room)
+		window.roofing.roofs[room] = roof
+	var crowned := window.roofing.crowned_rooms()
+	for room: String in BELOW:
+		check(window.roofing.roofs[room].walls_stand(), "the body of %s stands when the player is inside" % room)
+		check(not crowned.has(room), "a shaft, posts, rails or rubble are no wall of the room %s" % room)
+	check(crowned.has(ABOVE), "a body that walls the room itself stands for them")
+	var made: Array[MapRoof] = []
+	made.assign(window.roofing.roofs.values())
+	window.free()
+	for roof: MapRoof in made:
+		roof.get_parent().free()
+
+func run() -> void:
+	a_tower_room_has_a_building_and_walls_to_the_ground()
+	a_tower_without_a_foot_stands_beside_its_neighbour()
+	a_tower_room_above_the_ground_brings_its_own_walls_down()
+	a_hidden_body_gives_back_its_fade()
+	a_room_keeps_its_walls_unless_the_body_walls_it()
+	print("tower_bodies_smoke: %s" % ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)

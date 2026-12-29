@@ -31,6 +31,8 @@ const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
+const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
+const ROOM_WALL: float = 2.0
 const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
@@ -624,10 +626,10 @@ class Pour:
 	func _init(shown: bool = false) -> void:
 		only_shown = shown
 
-	func key_of(kind: String, colour: String) -> String:
-		var key := kind + "|" + colour
+	func key_of(kind: String, colour: String, stands: bool = false) -> String:
+		var key := kind + "|" + colour + ("|stands" if stands else "")
 		if not kinds.has(key):
-			kinds[key] = PackedStringArray([kind, colour])
+			kinds[key] = PackedStringArray([kind, colour, "stands"] if stands else [kind, colour])
 		return key
 
 	func material_of(key: String) -> Material:
@@ -635,8 +637,8 @@ class Pour:
 			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
 		return materials[key]
 
-	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:
-		var key := key_of(kind, colour)
+	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools, stands: bool = false) -> SurfaceTool:
+		var key := key_of(kind, colour, stands)
 		if not held.has(key):
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -646,8 +648,8 @@ class Pour:
 			held[key] = tool
 		return held[key]
 
-	func lay(laid: HouseKitParts.Laid) -> void:
-		var key := key_of(laid.material, laid.colour)
+	func lay(laid: HouseKitParts.Laid, stands: bool = false) -> void:
+		var key := key_of(laid.material, laid.colour, stands)
 		if not parts.has(key):
 			parts[key] = []
 		parts[key].append(laid)
@@ -674,6 +676,8 @@ class Pour:
 			node.mesh = mesh
 			node.material_override = material_of(key)
 			node.set_meta("opaque_material", material_of(key))
+			if kinds[key].size() > 2:
+				node.set_meta(MapRoof.STANDS_WALL, true)
 			DrawReach.cast(node)
 			made.append(node)
 		return made
@@ -846,8 +850,9 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		body.lanterns.append(at + shift)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
-		var held_by := TypedRead.text(TypedRead.dict_of(placements[laid.rows[0]]), "part")
-		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid)
+		var row := TypedRead.dict_of(placements[laid.rows[0]])
+		var held_by := TypedRead.text(row, "part")
+		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid, curtain_wall(src, row))
 	for at: int in placements.size():
 		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
@@ -878,10 +883,11 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		var held := pour.tools
 		var colour := str(p.get("colour", ""))
 		var pose := Transform3D(Basis.from_euler(rot), pos)
+		var stands := curtain_wall(src, p)
 		if filled.taken.has(at):
 			if filled.taken[at] == HouseKitParts.Level.RELIEF:
-				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
-				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
+				_append_relief(pour.tool_of(mat_name, colour, pour.middle, stands), sz, pose, true)
+				_append_relief(pour.tool_of(mat_name, colour, pour.far, stands), sz, pose, false)
 				continue
 			if filled.taken[at] == HouseKitParts.Level.FORM:
 				continue
@@ -892,7 +898,18 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 				held = pour.only_near
 			elif level == TypedRead.int_of(levels, "middle"):
 				held = pour.near_middle
-		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)
+		_emit_piece(pour.tool_of(mat_name, colour, held, stands), p, part, kind, sz, pose, stock)
+
+
+static func walls_a_room(src: Dictionary) -> bool:
+	return TypedRead.arr(src, "placements").any(func(item: Variant) -> bool:
+		var piece := TypedRead.dict_of(item)
+		return curtain_wall(src, piece) and TypedRead.text(piece, "part") in ROOM_WALL_PARTS \
+			and _vertical_span(piece, _as_vec3(piece.get("origin"))).y >= ROOM_WALL)
+
+
+static func curtain_wall(src: Dictionary, piece: Dictionary) -> bool:
+	return TypedRead.text(src, "family") == "castle" and TypedRead.text(piece, "layer") in ["wall", "walls"]
 
 
 static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, sides: bool) -> void:
@@ -1101,12 +1118,18 @@ static func roofs_over(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 
 static func build(roof: MapRoof, anchor_id: String) -> bool:
 	var over := roofs_over(roof, anchor_id)
-	if not over.is_empty():
-		var drawn := draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), over)
-		HouseKitRoofs.keep_true(roof, over)
-		return drawn
-	var targets := crowns_on(roof, anchor_id)
-	return not targets.is_empty() and draw_plans(roof, anchor_id, targets)
+	var targets := plans_on(roof, anchor_id, over)
+	var drawn := not targets.is_empty() and draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), targets)
+	HouseKitRoofs.keep_true(roof, over)
+	return drawn
+
+
+static func plans_on(roof: MapRoof, anchor_id: String, over: Array[Dictionary]) -> Array[Dictionary]:
+	var targets := (over if not over.is_empty() else crowns_on(roof, anchor_id)).duplicate()
+	var annex := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
+	if roof.anchor_id == anchor_id and not annex.is_empty():
+		targets.append({"crown": {"rooms": [anchor_id], "family": "castle", "placements": annex}, "shift": Vector3.ZERO})
+	return targets
 
 
 static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
@@ -1121,6 +1144,10 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 				and TypedRead.arr(roof_plan, "rooms") == [anchor_id] and not TypedRead.arr(roof_plan, "placements").is_empty() \
 				and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, roof_plan):
 			targets.append({"crown": roof_plan, "shift": Vector3.ZERO})
+			return targets
+		var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id)
+		if roof.anchor_id == anchor_id and not TypedRead.arr(tower, "placements").is_empty():
+			targets.append({"crown": tower, "shift": Vector3.ZERO})
 			return targets
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")
@@ -1188,6 +1215,7 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece["material"] = finish
 				piece.erase("colour")
 	holder.add_child(house)
+	house.add_to_group(MapRoof.STANDING_HOUSE)
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 
 
@@ -1298,8 +1326,11 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var is_old: bool = false
 	var wall_top: float = 0.0
 	var grounded: bool = false
+	roof.stands_walls = false
+	roof.walls_room = false
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
+		roof.walls_room = roof.walls_room or walls_a_room(src)
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
 		roof.wall_head = TypedRead.dict(src, "wall_head")
 		var shift: Vector3 = entry["shift"]
@@ -1331,6 +1362,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		first = false
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
+		roof.stands_walls = roof.stands_walls or node.has_meta(MapRoof.STANDS_WALL)
 	for at: Vector3 in pour.lanterns:
 		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():

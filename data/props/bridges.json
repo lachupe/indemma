@@ -2320,7 +2320,8 @@
    "today": "bridge:marble@east",
    "note": "A High, White Bridge",
    "model": "br1219_elven_ornate",
-   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)"
+   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)",
+   "arch_span": true
   },
   "mume:243347": {
    "map_id": 105229,
@@ -2338,8 +2339,9 @@
     "descends north"
    ],
    "said": "The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.",
-   "today": "bridge:marble@east",
-   "note": "The Curving Bridge"
+   "today": "bridge:marble@north",
+   "note": "MAPEDIT.1595, FIX.2064. The western span turns north to a flowered stair landing, with hedges on both edges.",
+   "built_model": "garden_curve"
   },
   "mume:8765881": {
    "map_id": 106515,

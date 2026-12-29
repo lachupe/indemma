@@ -133,10 +133,14 @@
 			"front": "map:105227 west",
 			"portals": {
 				"map:105227 west": {
-					"look": "door"
+					"look": "door",
+					"offset": [
+						-4,
+						26.25
+					]
 				}
 			},
-			"evidence": "Small Temple for Elbereth (110068) a legend home: one room, entered from Path towards the Northern Part of Elrond's Home (105227) by its west way, drawn only as a door there; the user, 2026-11-16, at 110068 (MAPEDIT.869): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+			"evidence": "MAPEDIT.1596. 105227 west from centre to [-4, 26.25]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Small Temple for Elbereth (110068) a legend home: one room, entered from Path towards the Northern Part of Elrond's Home (105227) by its west way, entered by a private door there; the user, 2026-11-16, at 110068 (MAPEDIT.869): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
 		},
 		"space:arcanum-s-branch": {
 			"display": "instance",
