@@ -8,11 +8,12 @@ renamed_from: []
 owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
 request_id: "acc070f17580a3870d5c908fc4c00aed"
 requested_at: "2026-11-18T23:46:05Z"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
 stage: "in-progress"
 branch: "mapedit/1019-carrock-1228"
 worktree: "mume3d-mapedit-1019-carrock-1228"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1019-carrock-1228", "branch": "mapedit/1019-carrock-1228", "started": "2026-12-28T12:50:43Z"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
+review: {"reviewer": "Carrock second review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "a9c86c96a9d3", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock)", "source": "<storage>/mapedits-1227/ten/review-1019-b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
@@ -177,3 +178,15 @@ The rock stands as a floor socket on 9601 over 8930, 8931 and a corner of 9605; 
 ## Note 2026-12-28
 
 Step 1 (the rock) reviewed LAND at a9c86c96a9d3b4cece044aac9adecf771da35036; arrival_spots, architecture, gem_stand, gems_schema and occupant_spots smokes pass there. Waits for the store's props pack: the branch that pushed it (Improving visuals track) lands first, then merge main, push the model, gate, pictures, hand to Bake. Open for step 2: the flat top, the climb, the cave mouth, walks 8930-8931 and 8914-8930 round the rock.
+
+## Independent review 2026-12-28 · a9c86c96a9d3 · Carrock second review
+
+- reviewer: Carrock second review
+- model: claude-sonnet-5-5
+- day: 2026-12-28
+- sha: a9c86c96a9d3
+- verdict: land
+- check: arrival_spots_smoke
+- remaining: bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock)
+- source: <storage>/mapedits-1227/ten/review-1019-b.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
