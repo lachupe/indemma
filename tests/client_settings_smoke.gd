@@ -292,7 +292,22 @@ func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButto
 	await settle()
 	check(app.commands.engine.binding("play", "F11") == "#slot %d" % number and page.key_of_slot(number) == "F11" and not dialog.capturing,
 		"pressed again it moves to the slot: %s '%s'" % [app.commands.engine.binding("play", "F11"), page.detail_title.text])
-	typed("#unbind F11")
+	for line: String in ["#bind -core global:F10=#slot %d", "#bind -core F10=#slot %d"]:
+		typed(line % number)
+	typed("#bind -core F9=bash dis $target")
+	await settle()
+	page.key_button.pressed.emit()
+	press_in(dialog, KEY_F8)
+	await settle()
+	var engine: CommandEngine = app.commands.engine
+	var slot_line: String = "#slot %d" % number
+	check(engine.binding("play", "F8") == slot_line and engine.binding("play", "F11") != slot_line,
+		"Set key replaces the key the slot showed: F8 '%s', F11 '%s'" % [engine.binding("play", "F8"), engine.binding("play", "F11")])
+	check(engine.binding("play", "F10") == slot_line and engine.binding("global", "F10") == slot_line and page.note.text.contains("F10"),
+		"and keeps the slot's other keys, named: %s" % page.note.text)
+	check(page.key_of_slot(number) != "F9", "the slot's key shows before a key of the cell's command: %s" % page.key_of_slot(number))
+	for key: String in ["play|F8", "play|F9", "play|F10", "play|F11", "global|F10"]:
+		engine.reset_binding(key)
 	skills.put(2, "")
 	await settle()
 

@@ -344,15 +344,34 @@ func take_key(written: String) -> void:
 		note.text = "%s runs %s (%s): nothing changed. %s and press %s again to move it here." % [InputBindings.shown_key(key), was,
 			KeysDialog.source_words(str(bound[1])), KEY_WORDS, InputBindings.shown_key(key)]
 		return
-	var laid: Dictionary = engine.effective_bindings()
-	for other: String in laid:
-		if other != key and str(laid[other][0]) == command and str(laid[other][1]) != "system":
-			engine.run("#unbind %s%s" % [layer_word(other), InputBindings.shown_key(other)])
+	var old: String = replaced_key(key, command)
 	engine.run("#bind %s%s={%s}" % [layer_word(key), InputBindings.shown_key(key), command])
+	var bound_now: bool = str(engine.effective_bindings().get(key, ["", ""])[0]) == command
+	if bound_now and not old.is_empty():
+		engine.run("#unbind %s%s" % [layer_word(old), InputBindings.shown_key(old)])
 	var kept: int = slot
 	refresh()
 	pick(kept)
-	note.text = "%s now presses slot %d%s." % [InputBindings.shown_key(key), kept, "" if was.is_empty() or was == command else " (it ran %s)" % was]
+	if not bound_now:
+		note.text = "%s was not bound: slot %d keeps its keys." % [InputBindings.shown_key(key), kept]
+		return
+	var others: PackedStringArray = bindings.hints(command)
+	var new_at: int = others.find(InputBindings.parse(written).chord.shown()) if InputBindings.parse(written).chord != null else -1
+	if new_at >= 0:
+		others.remove_at(new_at)
+	note.text = "%s now presses slot %d%s%s." % [InputBindings.shown_key(key), kept, "" if was.is_empty() or was == command else " (it ran %s)" % was,
+		"" if others.is_empty() else "; also on it: " + ", ".join(others)]
+
+func replaced_key(key: String, command: String) -> String:
+	var shown: String = key_of_slot(slot)
+	var laid: Dictionary = engine.effective_bindings()
+	for other: String in laid:
+		if other == key or other.get_slice("|", 0) != key.get_slice("|", 0) or str(laid[other][0]) != command or str(laid[other][1]) == "system":
+			continue
+		var spec: InputBindings.Spec = InputBindings.parse(other.substr(other.find("|") + 1))
+		if spec != null and spec.chord != null and spec.chord.shown() == shown:
+			return other
+	return ""
 
 func layer_word(key: String) -> String:
 	return "-char " if engine.character.bindings.has(key) else ""
