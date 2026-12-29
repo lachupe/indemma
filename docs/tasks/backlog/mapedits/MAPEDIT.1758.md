@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a1650b663a8932e2d9d2d69bdc39b404"
 requested_at: "2026-12-29T16:01:19Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In a fight your hit points show MUME's word instead of an outdated figure once a hit has landed that MUME gave no new count for"}
+topic_plan: "self"
+fast_check: "fight_prompt_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1758 — fight panel also shows full HP number even though the number is not known
