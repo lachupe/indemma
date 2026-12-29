@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "29a42101-26b3-5da6-908d-7615aaec9d97"
 verification: {"scenario": "in pictures of 21851, 21890 and 21807 the mallorns pass through openings in the flet deck"}
 topic_plan: "self"
 fast_check: "tests/dressing_flet_keep_out_smoke.gd"
 deep_check: "pictures on the rented machine"
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97"]
+stage: "in-progress"
+branch: "fix/flet-mallorns-1230"
+worktree: "mume3d-red-woods"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "29a42101-26b3-5da6-908d-7615aaec9d97", "machine": "archalpha", "worktree": "mume3d-red-woods", "branch": "fix/flet-mallorns-1230", "started": "2026-12-29T23:23:17Z"}
 ---
 
 # FIX.2360 — Cerin Amroth: mallorns stand again, trunks through openings in the flet deck
