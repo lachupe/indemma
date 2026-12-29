@@ -79,7 +79,10 @@ func run() -> void:
 	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "position": "standing"})])
 	await state(6, 3)
 	link.feed([[Protocol.ROOM_INFO, {"num": 701, "name": "A Lane of Elms", "exits": {}}]])
+	link.feed([ProtocolFrames.room_chars_set([])])
+	await settle(3)
 	await drain()
+	check(app.contexts.session.gate.auto_wait().is_empty(), "the gate lets the client ask: %s" % app.contexts.session.gate.auto_wait())
 	inventory.window.visible = true
 
 	await hidden_read()
