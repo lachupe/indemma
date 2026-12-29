@@ -10568,8 +10568,7 @@
 		},
 		"mume:5014262": {
 			"elevation": 4.7,
-			"instance_grade": 0.9,
-			"wall_kit": "finish_oak_panel"
+			"instance_grade": 0.9
 		},
 		"mume:5022925": {
 			"culture": "mannish",
