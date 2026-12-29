@@ -11,11 +11,12 @@ verification: {"scenario": "A plain world line beside a quiet look's answer show
 topic_plan: "self"
 fast_check: "TestTradeLines"
 deep_check: "ctest of indemma-libs"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/2229-quiet-world-lines-1229"
 worktree: "indemma-libs-2229"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "indemma-libs-2229", "branch": "fix/2229-quiet-world-lines-1229", "started": "2026-12-29T02:18:57Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "indemma-libs:df73a9e78b04", "verdict": "land", "check": ["indemma-libs:TestTradeLines"], "source": "storage/tmp/hardening/review-2229.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
@@ -56,3 +57,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Acceptance 2, why the collector's looks stay out of the client's command record: ExamineCapture.command_sent() counts one prompt to come per command and pairs answers with looks by that count. A quiet read's prompt is hidden and never reaches the client's output, so a recorded quiet look would hand the next typed look's answer to the wrong target. The answer of a quiet look reaches the collector by the reply package instead. Known limit of acceptance 1: a world line that no reader of the library knows is still taken with the answer.
+
+## Independent review 2026-12-29 · indemma-libs:df73a9e78b04 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-29
+- sha: indemma-libs:df73a9e78b04
+- verdict: land
+- check: indemma-libs:TestTradeLines
+- source: storage/tmp/hardening/review-2229.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
