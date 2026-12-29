@@ -95,6 +95,22 @@ func hurt_checks() -> void:
 	check(fights.hurt_due == INF, "a score reply that corrects an old count is no hurt")
 	vitals.receive("Char.Vitals", {"hp": 240})
 	check(fights.hurt_due < INF, "a fall MUME reports afterwards is one")
+	var time := SessionClock.frozen_at(100.0)
+	vitals.clock = time.seconds
+	var hit: Dictionary = {"kind": "blow", "actor": "A boar", "target": "you", "outcome": "hit"}
+	vitals.receive("Char.Vitals", {"hp": 240})
+	fights.hurt_due = INF
+	time.advance(5.0)
+	vitals.receive(Protocol.MMAPPER_COMBAT_EVENT, hit)
+	vitals.receive("Char.Vitals", {"hp": 200})
+	check(fights.hurt_due == INF, "a bare count that catches up with earlier hits is no hurt")
+	vitals.receive("Char.Vitals", {"hp": 190})
+	check(fights.hurt_due < INF, "the next fall is one")
+	fights.hurt_due = INF
+	time.advance(5.0)
+	vitals.receive(Protocol.MMAPPER_COMBAT_EVENT, hit)
+	vitals.receive("Char.Vitals", {"hp": 150, "hp-string": "wounded"})
+	check(fights.hurt_due < INF, "a fall to a worse word is one, also after an old count")
 	fights.free()
 	vitals.free()
 	engine.queue_free()
