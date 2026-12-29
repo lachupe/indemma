@@ -2444,7 +2444,8 @@
 			"local": {"at": [398.0, -22.0, -2.0], "evidence": "101335 Steep Path through the Vineyards: 399.5, -25, 1x6 -> 397.5, -25, 1x6 (cells x, y south-west corner, width x depth). The steep path comes down over the fields, two cells west, above the Vineyards 8020. \"a carefully built serpentine route\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -21.0, -2.0]},
 			"note": "MAPEDIT.1588, 29 December 2026. Vineyard path 101335 opposite the west turn to 101334.",
 			"place": {"spot:player": {"at": [0.0, 7.333333333333333]}},
-			"size": {"cells": [1.0, 6.0], "evidence": "101335 Steep Path through the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 6.0], "evidence": "101335 Steep Path through the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"south": "rivendell_wall"}
 		},
 		"mume:1151318": {
 			"local": {"at": [351.0, -34.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -23.0, -2.0]}
@@ -2821,6 +2822,8 @@
 		},
 		"mume:11839563": {
 			"local": {"at": [398.25, -7.0, 0.0], "evidence": "105227 Path towards the Northern Part of Elrond's Home: in the town 394, -22.5, 0.5x1 -> 394, -26.5, 0.5x5 (cells x, y south-west corner, width x depth). The garden path climbs the hillside from the Hunter's Guild 115621 to the northern entrance 105225 and meets both: \"It raises a bit towards the north and finally leads to one of the entrances of the sprawled Last Homely Home\". Undo: drop this line (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, -5.0, 0.0]},
+			"note": "MAPEDIT.1596. Stand at the northern garden cross-path, opposite the east opening and close to the temple turn.",
+			"place": {"spot:player": {"at": [0.0, 6.4]}},
 			"size": {"cells": [0.5, 5.0], "evidence": "105227 Path towards the Northern Part of Elrond's Home; the size its position's evidence gives (tools/place_by_hand.py, rivendell-hillside)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_wall"
 		},
@@ -4778,7 +4781,8 @@
 			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.752; the size its position's evidence gives", "in": "local", "origin": "hand"}
 		},
 		"mume:13882942": {
-			"local": {"at": [391.0, -29.0, -1.0], "evidence": "104123 Balcony of the Sunset 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [393.0, -29.0, -1.0]}
+			"local": {"at": [391.0, -29.0, -1.0], "evidence": "104123 Balcony of the Sunset 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [393.0, -29.0, -1.0]},
+			"wall_kits_by_side": {"east": "rivendell_wall"}
 		},
 		"mume:13884203": {
 			"local": {"at": [442.0, -58.0, 0.0], "evidence": "Twisting and Turning Tunnel (109554) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432) (the user, 2026-12-26) (tools/place_by_hand.py, mine-entrance)", "origin": "hand", "space": "space:mine-entrance", "was": [441.0, -59.0, 1.0]}
@@ -5683,7 +5687,8 @@
 			"local": {"at": [398.0, -26.75, -2.0], "evidence": "8020 Vineyards: 399.5, -28.5, 1x1 -> 397.5, -28.5, 1x3.5 (cells x, y south-west corner, width x depth). With the fields block; the Entrance Hall 99001 west of it and the steep path 101335 north of it follow. It reaches north to the steep path, the foot of the east climb of the hillside. \"On a steep slope near the valley ridge\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "origin": "hand", "space": "space:rivendell-2", "was": [403.0, -28.0, -2.0]},
 			"note": "MAPEDIT.1594, 29 December 2026. Stand at the vineyard crossing between the Entrance Hall west and the fields east, level with 99001 and 8021.",
 			"place": {"spot:player": {"at": [0.0, -5.714285714285714]}},
-			"size": {"cells": [1.0, 3.5], "evidence": "8020 Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 3.5], "evidence": "8020 Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"north": "rivendell_wall"}
 		},
 		"mume:14819651": {
 			"local": {"at": [355.0, -189.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: A Huge Dislocated Cavern (MMapper 60214): east of that", "origin": "hand", "space": "space:dunland"}
@@ -7245,7 +7250,8 @@
 		},
 		"mume:16397495": {
 			"local": {"at": [390.25, -19.25, -2.0], "evidence": "101330 Path Bordered by Pine Trees: 389.5, -25.5, 1x1 -> 389, -19.5, 2.5x0.5 (cells x, y south-west corner, width x depth). Lane behind the house (\"South of the path the slope is dominated by vineyards\"); starts where the west climb ends. \"South of the path the slope is dominated by vineyards\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [387.0, -21.0, -2.0]},
-			"size": {"cells": [2.5, 0.5], "evidence": "101330 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [2.5, 0.5], "evidence": "101330 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"south": "rivendell_wall"}
 		},
 		"mume:16398523": {
 			"hand": [{"at": [-3.5, 2.5], "evidence": "by hand (FEAT.200 village trial, 2026-11-06, the user: a Dunlending village's houses are its round huts, no Mannish or Bree house; the coordinator's brief: try the urgent-batch palisade, gatehouse and house in place): the palisaded Dunlending village under the Misty Mountains: In a Small Village (13965), \"A few houses lie scattered within the wooden palisade\"; the centre (13968) \"wooden houses ... with stone base\". So a hut beside the room, its people's round one. Undo: drop this line", "facing": 180.0, "prop": "hut:round", "scale": 1.8}]
@@ -7316,7 +7322,8 @@
 			"elevation": 0.0
 		},
 		"mume:1647928": {
-			"local": {"at": [390.0, -26.0, -2.0], "evidence": "96845 Warrior Training Yard 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -26.0, -2.0]}
+			"local": {"at": [390.0, -26.0, -2.0], "evidence": "96845 Warrior Training Yard 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -26.0, -2.0]},
+			"wall_kits_by_side": {"north": "rivendell_wall"}
 		},
 		"mume:16481696": {
 			"position": {"at": [197.0, -84.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [197.0, -82.0, 0.0]},
@@ -11439,7 +11446,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"); the size its position's evidence gives (tools/place_by_hand.py, fix10)", "origin": "hand"}
 		},
 		"mume:5897439": {
-			"local": {"at": [392.0, -27.0, -2.0], "evidence": "114372 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -27.0, -2.0]}
+			"local": {"at": [392.0, -27.0, -2.0], "evidence": "114372 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -27.0, -2.0]},
+			"wall_kits_by_side": {"north": "rivendell_wall"}
 		},
 		"mume:5905677": {
 			"dressed": true,
@@ -14155,6 +14163,9 @@
 		"mume:8903096": {
 			"local": {"at": [382.0, -134.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -134.0, 0.0]}
 		},
+		"mume:8905389": {
+			"wall_kits_by_side": {"north": "rivendell_wall"}
+		},
 		"mume:8908382": {
 			"local": {"at": [176.75, -120.0, 1.0], "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, mapedit-20261225-tom-bombadil)", "origin": "hand", "space": "space:tom-bombadils-house", "was": [177.0, -120.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1528 (the user, 2026-12-25; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261225-tom-bombadil)", "in": "local", "origin": "hand"},
@@ -14812,7 +14823,8 @@
 			"size": {"cells": [0.25, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mume:9546107": {
-			"local": {"at": [392.0, -26.0, -2.0], "evidence": "8012 The Rivendell Smithy 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -26.0, -2.0]}
+			"local": {"at": [392.0, -26.0, -2.0], "evidence": "8012 The Rivendell Smithy 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -26.0, -2.0]},
+			"wall_kits_by_side": {"south": "rivendell_wall"}
 		},
 		"mume:9547790": {
 			"local": {"at": [350.0, -32.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -17.0, -3.0]}
@@ -14993,7 +15005,8 @@
 		"mume:9757994": {
 			"local": {"at": [390.25, -29.5, -2.0], "evidence": "105081 Place surrounded by White Statues: 384, -6, 1x1 (in the place of the path over the Bruinen) -> 390, -30, 0.5x1, storey -2 (cells x, y south-west corner, width x depth). The round place of white statues on the ledge walk. \"ten yards in diameter\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [384.0, -6.0, -2.0]},
 			"side_kinds": {"south": {"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side", "kind": "railing", "make": "rivendell_rail"}},
-			"size": {"cells": [0.5, 1.0], "evidence": "105081 Place surrounded by White Statues; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 1.0], "evidence": "105081 Place surrounded by White Statues; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"north": "rivendell_wall"}
 		},
 		"mume:9758867": {
 			"local": {"at": [46, -85.25, 0.0], "evidence": "The Bakery's cell holds the whole block (the user: \"should all be taking exactly 1 room cell, the one currently occupied by the bakery. Leave streets unoccupied\"): the Bakery (1638) in the south half of its cell (46,-85), entered from Main Road (1629) south of it; the Dusty Hall and the Guard Post in the quarters north of it (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-bakery)", "origin": "hand", "space": "space:the-grey-havens", "was": [46.0, -85.0, 0.0]},
@@ -15665,13 +15678,13 @@
 		},
 		"space:a-pavilion": {
 			"display": "instance",
-			"evidence": "A Pavilion (103025) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101331 north from [392.0, -18.0] to [392.5, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. A Pavilion (103025) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:13509280 north",
 			"name": "A Pavilion",
 			"number": 986,
 			"origin": "hand",
-			"portals": {"mume:13509280 north": {"look": "door"}},
+			"portals": {"mume:13509280 north": {"at": [392.5, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:8428022"]
 		},
 		"space:a-perfectly-clean-hobbit-hole": {
@@ -15822,13 +15835,13 @@
 		},
 		"space:a-small-house": {
 			"display": "instance",
-			"evidence": "A Small House (104096) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its east way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101335 east from [399.0, -22.0] to [399, -20.25]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. A Small House (104096) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its east way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:11512999 east",
 			"name": "A Small House",
 			"number": 999,
 			"origin": "hand",
-			"portals": {"mume:11512999 east": {"look": "door"}},
+			"portals": {"mume:11512999 east": {"at": [399, -20.25], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:5072021"]
 		},
 		"space:a-small-house-2": {
@@ -16114,13 +16127,13 @@
 		},
 		"space:a-white-chamber": {
 			"display": "instance",
-			"evidence": "A White Chamber (103027) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101335 north from [398.0, -18.0] to [398, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. A White Chamber (103027) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:11512999 north",
 			"name": "A White Chamber",
 			"number": 988,
 			"origin": "hand",
-			"portals": {"mume:11512999 north": {"look": "door"}},
+			"portals": {"mume:11512999 north": {"at": [398, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:3781777"]
 		},
 		"space:a-wide-cave-16173": {
@@ -16399,13 +16412,13 @@
 		},
 		"space:angie-s-dwelling-place": {
 			"display": "instance",
-			"evidence": "Angie's Dwelling Place (103162) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101334 north from [397.0, -18.0] to [397, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Angie's Dwelling Place (103162) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:3361657 north",
 			"name": "Angie's Dwelling Place",
 			"number": 990,
 			"origin": "hand",
-			"portals": {"mume:3361657 north": {"look": "door"}},
+			"portals": {"mume:3361657 north": {"at": [397, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:13705442"]
 		},
 		"space:animal-den": {
@@ -20527,13 +20540,13 @@
 		},
 		"space:jaagern-s-foundry": {
 			"display": "instance",
-			"evidence": "Jaagern's Foundry (115387) a legend home: one room, entered from Path to the Fields (8045) by its south way, drawn only as a door there; the user, 2026-10-18: \"115387 legenhome, 99000 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 8045 south from [395.0, -30.0] to [395, -30]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Jaagern's Foundry (115387) a legend home: one room, entered from Path to the Fields (8045) by its south way, entered by a private door there; the user, 2026-10-18: \"115387 legenhome, 99000 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:5793841 south",
 			"name": "Jaagern's Foundry",
 			"number": 1022,
 			"origin": "hand",
-			"portals": {"mume:5793841 south": {"look": "door"}},
+			"portals": {"mume:5793841 south": {"at": [395, -30], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:7659105"]
 		},
 		"space:jaak-s-treehouse-among-the-living-vines": {
@@ -20615,13 +20628,13 @@
 		},
 		"space:kazadoe-s-praying-room": {
 			"display": "instance",
-			"evidence": "Kazadoe's Praying Room (103023) a legend home: one room, entered from Path Bordered by Pine Trees (101329) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101329 north from [389.0, -18.0] to [388.75, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Kazadoe's Praying Room (103023) a legend home: one room, entered from Path Bordered by Pine Trees (101329) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:4367437 north",
 			"name": "Kazadoe's Praying Room",
 			"number": 984,
 			"origin": "hand",
-			"portals": {"mume:4367437 north": {"look": "door"}},
+			"portals": {"mume:4367437 north": {"at": [388.75, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:459639"]
 		},
 		"space:kitchen-2": {
@@ -20868,13 +20881,13 @@
 		},
 		"space:maverick-s-sanctuary": {
 			"display": "instance",
-			"evidence": "Maverick's Sanctuary (103026) a legend home: one room, entered from Small Park among the Vineyards (101332) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101332 north from [394.0, -18.0] to [394.5, -18]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Maverick's Sanctuary (103026) a legend home: one room, entered from Small Park among the Vineyards (101332) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:10554640 north",
 			"name": "Maverick's Sanctuary",
 			"number": 987,
 			"origin": "hand",
-			"portals": {"mume:10554640 north": {"look": "door"}},
+			"portals": {"mume:10554640 north": {"at": [394.5, -18], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:10471146"]
 		},
 		"space:mayor-of-newbury-s-office": {
@@ -20900,13 +20913,13 @@
 		},
 		"space:mendez-hall-of-healing": {
 			"display": "instance",
-			"evidence": "Mendez' Hall of Healing (103024) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101330 north from [390.0, -18.0] to [390.25, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Mendez' Hall of Healing (103024) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:16397495 north",
 			"name": "Mendez' Hall of Healing",
 			"number": 985,
 			"origin": "hand",
-			"portals": {"mume:16397495 north": {"look": "door"}},
+			"portals": {"mume:16397495 north": {"at": [390.25, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:14690794"]
 		},
 		"space:michel-delving": {
@@ -23176,13 +23189,13 @@
 		},
 		"space:sjivi-s-royal-bedchamber": {
 			"display": "instance",
-			"evidence": "Sjivi's Royal Bedchamber (103759) a legend home: one room, entered from Path Bordered by Pine Trees (101333) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101333 north from [396.0, -18.0] to [396, -18.5]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Sjivi's Royal Bedchamber (103759) a legend home: one room, entered from Path Bordered by Pine Trees (101333) by its north way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:15829273 north",
 			"name": "Sjivi's Royal Bedchamber",
 			"number": 996,
 			"origin": "hand",
-			"portals": {"mume:15829273 north": {"look": "door"}},
+			"portals": {"mume:15829273 north": {"at": [396, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:2189341"]
 		},
 		"space:slate-tunnel": {
@@ -23288,13 +23301,13 @@
 		},
 		"space:small-temple-for-elbereth": {
 			"display": "instance",
-			"evidence": "Small Temple for Elbereth (110068) a legend home: one room, entered from Path towards the Northern Part of Elrond's Home (105227) by its west way, drawn only as a door there; the user, 2026-11-16, at 110068 (MAPEDIT.869): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry (the user, 2026-11-16 (MAPEDIT.861-874: Rivendell's legend homes)) (tools/place_by_hand.py, mapedit854-rivendell-legend-homes)",
+			"evidence": "MAPEDIT.1596. 105227 west from centre to [-4, 26.25]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Small Temple for Elbereth (110068) a legend home: one room, entered from Path towards the Northern Part of Elrond's Home (105227) by its west way, entered by a private door there; the user, 2026-11-16, at 110068 (MAPEDIT.869): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry (the user, 2026-11-16 (MAPEDIT.861-874: Rivendell's legend homes)) (tools/place_by_hand.py, mapedit854-rivendell-legend-homes)",
 			"family": "legend",
 			"front": "mume:11839563 west",
 			"name": "Small Temple for Elbereth",
 			"number": 1536,
 			"origin": "hand",
-			"portals": {"mume:11839563 west": {"look": "door"}},
+			"portals": {"mume:11839563 west": {"look": "door", "offset": [-4, 26.25]}},
 			"rooms": ["mm:110068"]
 		},
 		"space:smugglers-hovel": {
@@ -24756,13 +24769,13 @@
 		},
 		"space:tindomiel-s-garden-of-twilight": {
 			"display": "instance",
-			"evidence": "Tindomiel's Garden of Twilight (115658) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101330 south from [390.0, -20.0] to [390.25, -20]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Tindomiel's Garden of Twilight (115658) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its south way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:16397495 south",
 			"name": "Tindomiel's Garden of Twilight",
 			"number": 1023,
 			"origin": "hand",
-			"portals": {"mume:16397495 south": {"look": "door"}},
+			"portals": {"mume:16397495 south": {"at": [390.25, -20], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:8905389"]
 		},
 		"space:tom-bombadils-house": {
@@ -25025,13 +25038,13 @@
 		},
 		"space:wabbly-s-wizard-keep": {
 			"display": "instance",
-			"evidence": "Wabbly's Wizard Keep (103761) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "MAPEDIT.1596. 101331 south from [392.0, -20.0] to [392.5, -20]. Align the private threshold with the lane edge and the uphill crossing. Undo by keeping look alone. Wabbly's Wizard Keep (103761) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its south way, entered by a private door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
 			"family": "legend",
 			"front": "mume:13509280 south",
 			"name": "Wabbly's Wizard Keep",
 			"number": 998,
 			"origin": "hand",
-			"portals": {"mume:13509280 south": {"look": "door"}},
+			"portals": {"mume:13509280 south": {"at": [392.5, -20], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:6274207"]
 		},
 		"space:warehouse": {
