@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "5602c2460a3e992d054278faf0fa6098"
 requested_at: "2026-12-29T01:08:10Z"
 reporter: "86c4c606"
@@ -16,9 +16,9 @@ fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
-branch: "fix/reports-fornost-1229"
+branch: "fix/fornost-harmony-1726-1229"
 worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:49:56Z"}
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/fornost-harmony-1726-1229", "started": "2026-12-29T20:06:20Z"}
 ---
 
 # MAPEDIT.1726 — anyways the city must be closer to the west. the tower on the hill to the west got to be smaller. th
