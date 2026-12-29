@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Cause: a highlight rule '* tells you *' (green, bold, pulse) in the player's core.txt, most likely from the old starter highlights; new installs do not have it. Nothing changed. Asked the user whether to switch it off for everyone who still has the old default (recommended yes).
+
+## Note 2026-12-29
+
+Closed on the user's word, 2026-12-29, nothing changed. The rule '* tells you *' (green bold pulse) came from the old starter highlights by the code's evidence; this PC's core.txt and idwar.txt do not hold it, so it is on the machine the user played on. #unmark removes it.
