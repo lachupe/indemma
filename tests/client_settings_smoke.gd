@@ -104,6 +104,13 @@ func run() -> void:
 	check(dialog.command_field.get_line_count() == 3 and dialog.command_field.get_line(1) == "cast 'bless'",
 		"picked again, one step a line: %s" % dialog.command_field.text)
 	check(dialog.detail_title.text == "Edit alias · prep", "the editor is titled for it: %s" % dialog.detail_title.text)
+	dialog.filter.text = "cast shield"
+	dialog.refresh()
+	var found: int = row_named(dialog, "prep")
+	check(found >= 0 and KeysDialog.summary(str(dialog.shown[found][2]), "cast shield") == "3 lines · cast 'shield'",
+		"the filter finds words of the alias's own lines, and shows the line it found")
+	dialog.filter.text = ""
+	dialog.refresh()
 
 	dialog.show_tab("actions")
 	await settle()

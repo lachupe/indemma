@@ -477,11 +477,20 @@ static func profile_words(origin: String) -> String:
 static func own(origin: String) -> bool:
 	return origin == "core" or origin.begins_with("character:")
 
-static func summary(command: String) -> String:
+static func summary(command: String, search: String = "") -> String:
 	var steps: PackedStringArray = lines_of(command)
 	if steps.size() <= 1:
 		return command
-	return "%d lines · %s" % [steps.size(), steps[0].strip_edges()]
+	var wanted: PackedStringArray = RuleRows.search_words(search)
+	var told: String = steps[0]
+	var most: int = 0
+	for step: String in steps:
+		var text: String = RuleRows.searchable(step)
+		var found: int = Array(wanted).filter(func(word: String) -> bool: return word in text).size()
+		if found > most:
+			most = found
+			told = step
+	return "%d lines · %s" % [steps.size(), told]
 
 static func lines_of(command: String) -> PackedStringArray:
 	var out: PackedStringArray = []
@@ -627,7 +636,7 @@ func fill_table() -> void:
 		var command: String = str(row[2])
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 		var off: bool = not action.is_empty() and not bool(action.get("on", true))
-		item.set_text(1, summary(command) if not command.is_empty() or tab != "bindings" else "(unbound)")
+		item.set_text(1, summary(command, filter.text) if not command.is_empty() or tab != "bindings" else "(unbound)")
 		var covered: String = built_in_under(str(row[RuleRows.INFO]["key"])) if tab == "bindings" and over.is_empty() \
 			and str(row[3]) != "system" else ""
 		item.set_text(2, shown_source(str(row[3])) + (", over built-in" if not covered.is_empty() else ""))
