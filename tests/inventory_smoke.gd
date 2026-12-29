@@ -518,6 +518,18 @@ func run() -> void:
 	var before_poll: int = link.sent.size()
 	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll + 1 and link.sent.back() == "look", "open inventory polls stale room contents")
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var had_quiet: int = reader.quiet
+	var was_playing: bool = reader.playing
+	reader.quiet = 1
+	reader.playing = true
+	settle_reads_at_once(reader)
+	var before_quiet: int = link.sent.size()
+	check(inventory.read(inventory.room_query()) and link.sent.size() == before_quiet and str(reader.out.get("text", "")) == inventory.room_query(),
+		"the window's own room look is asked quietly, so the room is not printed into the transcript")
+	reader.stop()
+	reader.quiet = had_quiet
+	reader.playing = was_playing
 	inventory._asked_ground_ms = -1000000
 	app.vitals.vitals["opponent"] = "an orc"
 	check(not inventory.request_ground(), "ground polling pauses during combat")

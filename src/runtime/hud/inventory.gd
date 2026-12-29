@@ -1241,6 +1241,26 @@ func read_equipment() -> bool:
 	_asked_equipment_ms = Time.get_ticks_msec()
 	return true
 
+func read_ground(command: String) -> bool:
+	if ctx.session.quiet.ask(command, ground_reply.bind(command), AutoCommands.SOURCE_INVENTORY, "", false, self) != QuietRead.Way.QUIET:
+		return false
+	_asked_ground_ms = Time.get_ticks_msec()
+	return true
+
+func ground_reply(reply: Dictionary, command: String) -> void:
+	if not window.visible or reply.get("status") == "stopped":
+		return
+	_recovery_command = ""
+	if _recovery_commands.is_empty() or _recovery_commands[0] != command:
+		return
+	if reply.get("status") != "done":
+		read_again(command, str(reply.get("reason", "Busy.")))
+		return
+	_recovery_commands.pop_front()
+	_recovery_retry_ms = Time.get_ticks_msec()
+	if _recovery_commands.is_empty() and not _unverified_tabs:
+		window.say("State refreshed. " + _recovery_result)
+
 func equipment_reply(reply: Dictionary, prior: int) -> void:
 	if not window.visible or reply.get("status") == "stopped":
 		return
@@ -1263,6 +1283,8 @@ func equipment_reply(reply: Dictionary, prior: int) -> void:
 func read(command: String) -> bool:
 	if command == "equipment" and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 4:
 		return read_equipment()
+	if command == room_query() and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 1:
+		return read_ground(command)
 	if ctx == null:
 		return dispatch(command, false)
 	return ctx.sink().send_auto_by(command, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(command, false))

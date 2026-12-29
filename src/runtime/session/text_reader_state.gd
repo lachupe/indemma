@@ -11,6 +11,7 @@ signal room_board_changed(available: bool, label: String, target: String, kind: 
 signal help_subjects_updated(subjects: PackedStringArray)
 signal reply_expired(scope: String, section: String)
 signal unread_sync_needed(section: String)
+signal taken(scope: String, lines: PackedStringArray)
 
 const GLOBAL_BOARDS: PackedStringArray = ["news", "justice", "faq"]
 const GLOBAL_TITLES: Dictionary = {
@@ -818,10 +819,12 @@ func _on_pager_prompt(info: Dictionary) -> void:
 					_store_doc(_pending_scope, doc)
 					mark_post_seen(_pending_scope, _pending_section, int(resolved[0]), bool(resolved[1]))
 					document_opened.emit(_pending_scope, doc)
+					taken.emit(_pending_scope, chunk.split("\n", false))
 			else:
 				var updated: Dictionary = _append_to_doc(_pending_scope, _active_doc_id, chunk, true, raw_chunk)
 				if not updated.is_empty():
 					document_updated.emit(_pending_scope, updated)
+					taken.emit(_pending_scope, chunk.split("\n", false))
 	pager_active = true
 	pager_prompt = str(info["prompt"])
 	pager_pct = int(info["pct"])
@@ -856,6 +859,7 @@ func _finish_capture_on_prompt() -> void:
 			var updated: Dictionary = _append_to_doc(_pending_scope, _active_doc_id, tail, false, raw_tail)
 			if not updated.is_empty():
 				document_updated.emit(_pending_scope, updated)
+				taken.emit(_pending_scope, tail.split("\n", false))
 		_end_pager()
 		_capturing_mode = ""
 		_from_dialog = false
@@ -898,6 +902,7 @@ func _finish_capture_on_prompt() -> void:
 			_store_doc(_pending_scope, doc)
 			mark_post_seen(_pending_scope, _pending_section, int(resolved[0]), bool(resolved[1]))
 			document_opened.emit(_pending_scope, doc)
+			taken.emit(_pending_scope, body.split("\n", false))
 		_from_dialog = false
 		silent_sync = false
 
@@ -996,6 +1001,7 @@ func _commit_board_list(streaming: bool = false) -> void:
 			room_board_title = header_title
 		room_list_meta = meta
 		board_list_updated.emit(SCOPE_ROOM, _pending_section, merged, room_board_title)
+	taken.emit(_pending_scope, _capture_lines.duplicate())
 
 func _commit_help_subjects(_streaming: bool = false) -> void:
 	var topics: Array[String] = []

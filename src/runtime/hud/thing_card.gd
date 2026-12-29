@@ -104,6 +104,11 @@ var examine_popup: ExaminePopup = null
 ## The seconds a press is timed by; a test puts its own clock here.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
+const READING_WIDTH: float = 520.0
+const READING_HEIGHT: float = 260.0
+
+var _reading: String = ""
+
 var card := PanelContainer.new()
 var column := VBoxContainer.new()
 ## The subject the card is up for: its kind (&"" while the card is down) and its id or index.
@@ -583,6 +588,8 @@ func open(wanted: StringName, which: int, direct: bool = false) -> bool:
 		close()
 		return false
 	_armed = false
+	if kind != wanted or key != which:
+		_reading = ""
 	if direct and wanted == FIGURE:
 		price_on_click(which)
 	kind = wanted
@@ -609,6 +616,7 @@ func up() -> bool:
 
 func close() -> void:
 	_armed = false
+	_reading = ""
 	if not up():
 		return
 	kind = &""
@@ -620,6 +628,28 @@ func close() -> void:
 ## click in the scene opens a thing's card on.
 func container_at(point: Vector2) -> int:
 	return containers.index_at(point) if containers != null and is_instance_valid(containers) else -1
+
+func sign_index() -> int:
+	var held_by: Node = contents()
+	var ground: GroundItems = ctx.session.readers.room_objects if ctx != null and ctx.session.readers != null else null
+	if held_by == null or ground == null or ground.fixed == null:
+		return -1
+	for index: int in range(held_by.objects.size()):
+		if str(ground.fixed.kind_named(GroundItems.shown_name(held_by.objects[index])).get("kind", "")) == "sign":
+			return index
+	return -1
+
+func show_reading(body: String) -> bool:
+	var index: int = sign_index()
+	if index < 0 or (not (kind == THING and key == index) and not open(THING, index)):
+		return false
+	_reading = body
+	fill()
+	place()
+	return true
+
+func reads(lines: PackedStringArray) -> bool:
+	return up() and visible and not lines.is_empty() and _reading.contains(lines[0])
 
 func camera() -> Camera3D:
 	return get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -780,7 +810,7 @@ func standing_words(id: int) -> String:
 func fill() -> void:
 	var said: Array[Dictionary] = lines()
 	var fresh: Array[Dictionary] = figure_verbs(key) if kind == FIGURE else thing_verbs(key)
-	var from: int = [said, fresh].hash()
+	var from: int = [said, fresh, _reading].hash()
 	if from == _shown_from:
 		return
 	_shown_from = from
@@ -798,6 +828,8 @@ func fill() -> void:
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			label.custom_minimum_size.x = WIDTH
 		column.add_child(label)
+	if not _reading.is_empty():
+		column.add_child(reading_block(_reading))
 	for index: int in range(verbs.size()):
 		var verb: Dictionary = verbs[index]
 		var button := Button.new()
@@ -836,6 +868,24 @@ func fill() -> void:
 			at += 1
 	if visible:
 		resize()
+
+static func reading_block(body: String) -> ScrollContainer:
+	var label: Label = HudStyle.label(body, HudStyle.SMALL_SIZE, &"text")
+	label.name = "Reading"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var font: Font = HudStyle.monospace() if TextReaderState.is_monospace_text(body) else label.get_theme_font("font")
+	label.add_theme_font_override("font", font)
+	var extent: Vector2 = font.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE)
+	if not TextReaderState.is_monospace_text(body) and extent.x > WIDTH:
+		extent = font.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, WIDTH, HudStyle.SMALL_SIZE)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = WIDTH
+	var scroll := ScrollContainer.new()
+	scroll.name = "ReadingScroll"
+	var bar: float = 12.0
+	scroll.custom_minimum_size = Vector2(minf(ceilf(extent.x) + bar, READING_WIDTH), minf(ceilf(extent.y) + bar, READING_HEIGHT))
+	scroll.add_child(label)
+	return scroll
 
 ## The verb the card leads with, lit: the first of the first row that may be pressed now, where it is a keeper's role's or a
 ## container's (Look in, Open, Get from); -1 for none, Examine included.

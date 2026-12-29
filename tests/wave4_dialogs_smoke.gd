@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 var failed: bool = false
+var _log_sequence: int = 0
 
 func run() -> void:
 	await check_dialogs_and_layouts()
@@ -551,6 +552,18 @@ func check_window_link() -> void:
 	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
 	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
 		"an external viewer response is stored without reopening a dismissed board")
+	var news_lines: PackedStringArray = ["Message 2802 : Recent changes", "The eastern section has been shifted."]
+	app.session_controller.run_line("news read 2802")
+	log_line(link, "Elrond narrates 'hello'", ["comm"])
+	log_line(link, news_lines[0], ["text"])
+	link.terminal_output.emit("\n".join(news_lines) + "\no HP:Fine>", "mud", true)
+	log_line(link, news_lines[1], ["text"])
+	await settle(2)
+	var logged: String = "\n".join(app.console.lines_of("log"))
+	check(dialogs.is_news_open() and not logged.contains("Recent changes") and not logged.contains("eastern section")
+		and logged.contains("hello"), "a typed news reading stands in the News window and leaves the Log whole, whichever side of the text its lines come: %s" % logged)
+	check("\n".join(app.console.lines_of("main")).contains("eastern section"), "and stays in the transcript")
+	dialogs.global_reader.close()
 	await check_toolbox(app, dialogs, link)
 	await check_questions_in_turn(app, dialogs, link)
 	dialogs.open_intel("track")
@@ -1189,3 +1202,8 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 		app.readers.skill_intel.forget()
 		await settle(2)
 	root.content_scale_size = old_scale_size
+
+func log_line(link: OfflineLink, text: String, tags: Array) -> void:
+	_log_sequence += 1
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"seq": _log_sequence, "about": "other", "priority": 2.0, "route": "log",
+		"plain": text, "text": text, "tags": tags, "rule": null}]])

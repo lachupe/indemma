@@ -1080,3 +1080,23 @@ func in_the_game() -> void:
 	check(link.sent.is_empty(), "nothing is sent")
 	link.driving = true
 	card.close()
+	await read_the_sign()
+
+func read_the_sign() -> void:
+	card.close()
+	link.driving = true
+	app.remote_echo = true
+	contents([thing(0, "A wooden direction sign is here.", "a wooden direction sign")])
+	await settle(5)
+	app.session_controller.run_line("read sign")
+	link.feed([ProtocolFrames.terminal_output("A board points north to Westhill.\r\no HP:Fine>", "mud", true)])
+	await settle(3)
+	var reading := card.card.find_child("Reading", true, false) as Label
+	var dialogs: TextDialogs = null
+	for feature: Node in app.features:
+		if feature is TextDialogs:
+			dialogs = feature
+	check(card.up() and card.kind == ThingCard.THING and reading != null and reading.text == "A board points north to Westhill."
+		and dialogs != null and not dialogs.is_reader_open() and app.readers.text_reader.docs_for("room", "sign").size() == 1,
+		"a sign's reading stands on a card by the sign, the Room Reader stays shut and keeps it: %s" % card.text())
+	card.close()
