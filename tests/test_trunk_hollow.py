@@ -149,8 +149,8 @@ class ItsLoading(unittest.TestCase):
         row = lambda y: [0.0, y, 1.0, 1.0, 0, 0.0, 1.0, "", "roofed", "BRUSH"]
         edge = {"key": "1|north", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "exit_a": True, "exit_b": True, "passage": "level", "kind": "open"}
         return rooms.load_from({"frame": SPACE, "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [edge], "pilot": {}, "doors": {},
-                                "names": both({"name": "", "desc": "A dark place."}), "art": {}, "forms": both("natural"), "chambers": both(True), "trunks": said, "tight": {},
-                                "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "records": None, "index": {}})
+                                "names": both({"name": "", "desc": "A dark place."}), "art": {}, "forms": both("natural"), "chambers": both(True), "trunks": said, "tight": {}, "spans": {},
+                                "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "records": None, "index": {}})
 
     def test_the_edge_tables_trunk_reaches_the_shells_rooms(self):
         made = self.loaded({rid: {"lying": True, "axis": [0.0, 1.0]} for rid in "12"})

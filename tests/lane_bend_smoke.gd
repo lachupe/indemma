@@ -25,7 +25,44 @@ func run() -> void:
 		var middle := gap_at(view, 0.0)
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
 		view.free()
+	bay_clearance()
+	verge_clearance()
 	end_test()
+
+func verge_clearance() -> void:
+	for side: int in range(4):
+		var axis := side % 2
+		var units := Vector2.ONE
+		units[axis] = 0.5
+		var lane := Vector4(3.3, 3.5, 0.0, float(axis))
+		var radius := 2.0
+		var points := TreeStand.verge_points(lane, Vector2.ZERO, units, side, radius)
+		check(not points.is_empty(), "A half-width street has room for a tree on its open edge")
+		for at: Vector3 in points:
+			check(at.dot(RectIndex.side_normal(side)) > 0.0, "A verge tree stays on its specified side")
+			check(PropSlots.fits_floor(at, radius), "The trunk stays inside its room")
+			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
+		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
+
+func bay_clearance() -> void:
+	for axis: int in [0, 1]:
+		var lane := Vector4(2.5, 1.6, 2.5, float(axis))
+		var units := Vector2.ONE
+		units[axis] = 5.0 / Grid.SIZE
+		var along := 1 - axis
+		for end: float in [-1.0, 1.0]:
+			var first := RoomTown.bay_plot(lane, units, axis, end)
+			var second := RoomTown.bay_plot(lane, units, axis + 2, end)
+			var gap := (second.position[axis] - first.end[axis]) * units[axis]
+			check(gap >= lane.y and gap < 2.25, "Opposed bays keep a narrow, passable lane")
+			check(is_equal_approx(first.end[axis], -second.position[axis]), "The two windows face across the lane centre")
+			for plot: Rect2 in [first, second]:
+				var inner := absf(plot.get_center()[along]) - plot.size[along] * 0.5
+				check(inner >= 0.9 and inner + plot.size[along] <= StreetDressing.HALF - StreetDressing.RUN_MIN, "Bays leave the lamp and both junctions clear")
+				var edge := StreetDressing.lane_edge(lane, end * (inner + plot.size[along]))
+				check(gap >= 2.0 * edge, "The whole bay stays outside the widening lane")
+		units[axis] = 3.0 / Grid.SIZE
+		check(not RoomTown.bay_plot(lane, units, axis, 1.0).has_area(), "An undersized shoulder cannot take a bay")
 
 func meets(map: MapCatalogue, view: MapRoomView, side: int, at: float, width: float, said: String) -> void:
 	var gap := gap_at(view, Grid.SIZE * (-0.5 if side == 1 else 0.5))

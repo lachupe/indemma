@@ -627,6 +627,69 @@ class PlainArchedLeaves(MadeUpSides):
         self.assertEqual(made["leaf"]["per_face"]["a"]["model"]["file"], "res://assets/wallkits/plank/arch.glb")
 
 
+class SteppedHeads(MadeUpSides):
+    STEPPED_KITS: ClassVar[dict] = dict(KITS, stepped_heads={"arched_in": {"areas": ["Moria"], "spaces": ["space:moria"]}}, plain_leaves=[
+        {"materials": ["timber", ""], "file": "plank/door", "size": [1.1, 2.2, 0.25], "pair": False},
+    ], kits=dict(KITS["kits"], dwarf={"base": "worked", "leaf": "stone", "files": {"wall": "dwarf/wall", "gate": "dwarf/gate"},
+                                      "own_leaf": {"file": "dwarf/leaf", "size": [1.38, 2.69, 0.25], "pair": False}}))
+    STEPPED_LEAVES: ClassVar[dict] = dict(LEAVES, **{"wallkits/dwarf/leaf": {"width": 1.38, "height": 2.69, "shape": "square", "depth": 0.25},
+                                                     "wallkits/plank/door": {"width": 1.1, "height": 2.2, "shape": "square", "depth": 0.25}})
+    NARROW: ClassVar[dict] = {"width": 1.5, "height": 3.05, "shape": "stepped", "depth": 0.9}
+    WIDE: ClassVar[dict] = {"width": 2.8, "height": 3.45, "shape": "stepped", "depth": 1.1}
+
+    def setUp(self):
+        super().setUp()
+        for held in (mock.patch.object(wall_kits, "table", return_value=self.STEPPED_KITS),
+                     mock.patch.object(doorway_openings, "document", return_value={"openings": {}, "leaves": self.STEPPED_LEAVES})):
+            held.start()
+            self.addCleanup(held.stop)
+        self.step.people = types.SimpleNamespace(of=lambda rid: "")
+
+    def gated(self, opening, material="stone"):
+        walled = dict(WEAR, kit="dwarf")
+        return self.row(way_kind="door", door=door(leaf="kit", material=material),
+                        doorway={"piece": "gate", "file": "dwarf/gate", "opening": opening}, kit_a=walled, kit_b=walled)
+
+    def drawn(self, leaf):
+        return {f: os.path.basename(seat.get("model", {}).get("file", "")) for f, seat in leaf["per_face"].items()}
+
+    def test_a_narrow_stepped_head_takes_the_kits_square_stone_leaf_behind_it(self):
+        made = self.gated(self.NARROW)
+        self.assertEqual((made["opening"]["shape"], made["leaf"]["kind"], made["leaf"].get("plain")), ("stepped", "kit", None))
+        self.assertEqual(self.drawn(made["leaf"]), {"a": "leaf.glb", "b": "leaf.glb"})
+
+    def test_a_wide_stepped_head_no_leaf_model_fits_takes_the_wall_stone_or_planks(self):
+        stone = self.gated(self.WIDE)["leaf"]
+        self.assertEqual((stone["kind"], stone.get("plain")), ("slab", None))
+        self.assertEqual(stone["per_face"]["a"]["slab"]["kit"], "dwarf")
+        timber = self.gated(self.WIDE, "timber")["leaf"]
+        self.assertEqual((timber["kind"], timber.get("plain")), ("plank", None))
+
+    def test_a_timber_door_never_takes_the_stone_leaf(self):
+        leaf = self.gated(self.NARROW, "timber")["leaf"]
+        self.assertEqual((leaf["kind"], self.drawn(leaf)), ("kit", {"a": "door.glb", "b": "door.glb"}))
+
+    def test_a_kept_place_hangs_its_stepped_head_as_an_arch_does(self):
+        arched = self.gated(dict(self.NARROW, shape="arch"))
+        self.step.catalogue.rooms["2"]["fields"]["area"] = ["Moria"]
+        self.assertEqual(self.gated(self.NARROW), arched)
+        self.step.catalogue.rooms["2"]["fields"]["area"] = [""]
+        self.assertNotEqual(self.gated(self.NARROW), arched)
+        self.step.layout.space_of = lambda rid: "space:moria"
+        self.assertEqual(self.gated(self.NARROW)["opening"]["shape"], "arch")
+
+
+class ShippedSteppedHeads(unittest.TestCase):
+    def test_every_declared_piece_is_measured_stepped(self):
+        for file in wall_kits.part("stepped_heads")["files"]:
+            self.assertEqual(doorway_openings.of(file).get("shape"), doorway_openings.STEPPED, file)
+
+    def test_the_dwarven_leaf_hangs_behind_the_narrow_head_and_not_across_the_wide_one(self):
+        own = [wall_kits.leaf_of("dwarven")]
+        self.assertTrue(way_opening.fitted_leaf("kit", doorway_openings.of("wallkits/dwarven/gate"), own)["own"])
+        self.assertFalse(way_opening.fitted_leaf("kit", doorway_openings.of("house_parts/dwarven/gate-wide"), own)["own"])
+
+
 class WhatTheDrawerNeedsOfALeaf(MadeUpSides):
     rooms = {"1": {"cell": [0, 0, 0], "exits": {"east": "2"}}, "2": {"cell": [1, 0, 0], "exits": {"west": "1"}}}
 

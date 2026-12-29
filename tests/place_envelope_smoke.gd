@@ -224,9 +224,34 @@ func check_builder() -> void:
 		lowest = minf(lowest, point.y)
 	check(not canopy.is_empty() and highest >= PlaceEnvelope.CANOPY_TOP and highest <= PlaceEnvelope.CANOPY_TOP + PlaceEnvelope.CANOPY_HEAVE + 0.01
 		and lowest < 0.0, "One dark over the place, %.1f over its floor, down to %.1f past the reach" % [highest, lowest])
+	check_tall_canopy(plan)
 	check_straight_lines(plan, made)
 	check_brows()
 	check(not ((made["track"] as Dictionary)["points"] as PackedVector3Array).is_empty(), "A trodden track across the floor")
+
+func check_tall_canopy(plan: Dictionary) -> void:
+	var spec := {"hand": [{"prop": "statue:dwarven_stalagmite"}]}
+	var clearance_needed := RoomCeiling.monument_clearance(spec)
+	spec["hand"][0]["scale"] = 2.0
+	check(clearance_needed > Grid.LEVEL_HEIGHT and is_equal_approx(RoomCeiling.monument_clearance(spec),
+		2.0 * clearance_needed - Grid.LEVEL_HEIGHT), "Leave headroom above the tallest scaled carving")
+	var tall := plan.duplicate(true)
+	var hall := Rect2(48.5, -12.5, 16.0, 24.0)
+	tall["canopy_top"] = 20.0
+	tall["sheltered"] = [hall]
+	var made := PlaceEnvelope.make(tall)
+	var clearance := INF
+	var outer := INF
+	var centre := -INF
+	for point: Vector3 in made["canopy"]["points"]:
+		var at := Vector2(point.x, point.z)
+		if hall.grow(PlaceEnvelope.CANOPY_STEP).has_point(at):
+			clearance = minf(clearance, point.y)
+		if at == Vector2.ZERO:
+			centre = point.y
+		outer = minf(outer, point.y)
+	check(centre == 20.0 and clearance == 20.0 and outer < 0.0,
+		"The authored canopy clears the far hall and still drops into the surrounding rock")
 
 ## The user's second look (2026-10-16): "some straight line artefacts remain in the dark". What drew them, each given a
 ## natural edge: the canopy's fall, reckoned from the rectangles alone, met the flat top of the rock in lines parallel
