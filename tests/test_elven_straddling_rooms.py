@@ -28,5 +28,12 @@ class ElvenStraddlingRooms(unittest.TestCase):
         self.assertEqual(set(elven_roofs.roofed_rooms(world(["1", "3", "3"]), self.ROWS)), {"1"})
 
 
+    def test_a_covered_bridge_and_an_outhouse_of_boards_get_no_elven_roof(self):
+        rows = {"1": stood(WHOLE), "111186": stood(ASTRIDE), "3": stood(WHOLE)}
+        held = world(["1", "111186", "3"])
+        held.rooms["3"] = {"kit": "bree_board_blind"}
+        self.assertEqual(set(elven_roofs.roofed_rooms(held, rows)), {"1"})
+
+
 if __name__ == "__main__":
     unittest.main()
