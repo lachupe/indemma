@@ -10,12 +10,13 @@ verification: {"visual": "Check every long Rivendell side street for continuity,
 topic_plan: "self"
 fast_check: "arrival_spots_smoke"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-lanefronts-29"
 worktree: "mume3d-rv-lanefronts-29"
 stage_note: "Finish the west pine clearing after a full before/after front audit exposed a displaced north plot."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T08:35:03Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "fallsfirst and pinehigh", "model": "Codex", "day": "2026-12-29", "sha": "f4a70705efa7", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Inspect pine clearing with 3 house fronts, vineyard lane and garden after integrated roof refresh and bake.", "source": "storage/topics/rv-outdoor-28/pinehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1596 — Seat Rivendell lane frontages and side entrances on long rooms
@@ -60,4 +61,16 @@ Initial implementation on fix/rv-lanefronts-29.
 - check: way_placement_smoke
 - remaining: Check long lanes, private houses, Naron roof and garden stop after integrated roof refresh and bake.
 - source: storage/topics/rv-outdoor-28/fallshigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Independent review 2026-12-29 · f4a70705efa7 · fallsfirst and pinehigh
+
+- reviewer: fallsfirst and pinehigh
+- model: Codex
+- day: 2026-12-29
+- sha: f4a70705efa7
+- verdict: land
+- check: arrival_spots_smoke
+- remaining: Inspect pine clearing with 3 house fronts, vineyard lane and garden after integrated roof refresh and bake.
+- source: storage/topics/rv-outdoor-28/pinehigh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
