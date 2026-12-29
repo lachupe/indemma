@@ -16,7 +16,7 @@ branch: "fix/2231-shell-panel-1229"
 worktree: "mume3d-h2231"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2231", "branch": "fix/2231-shell-panel-1229", "started": "2026-12-29T02:30:27Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-review: {"reviewer": "indemma-reviewer-aafd11ef", "day": "2026-12-29", "sha": "1d6f0361ef42", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "SHELL_ROCK_TOP has no facts row and parity test; no check covers shell_low by regime", "source": "storage/tmp/hardening/review-2231.md", "holders": ["indemma-reviewer-aafd11ef"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "indemma-reviewer-aafd11ef", "day": "2026-12-29", "sha": "cd5c4c486574", "verdict": "land", "check": ["face_opening_smoke", "rock_held_cut_smoke", "test_cave_rock_top_parity.py"], "source": "storage/tmp/hardening/review-2231.md", "held_by": ["indemma-reviewer-aafd11ef"], "answers": "facts row cave.rock_top with a parity test; low_for() and panel_by_regime() cover map, third and eyes; judged at cc2824446a, same tree", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2231 — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)
@@ -62,4 +62,16 @@ Blockers / unverified: <explicit, or none>
 - remaining: SHELL_ROCK_TOP has no facts row and parity test; no check covers shell_low by regime
 - source: storage/tmp/hardening/review-2231.md
 - holders: indemma-reviewer-aafd11ef
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-29 · cd5c4c486574 · indemma-reviewer-aafd11ef
+
+- reviewer: indemma-reviewer-aafd11ef
+- day: 2026-12-29
+- sha: cd5c4c486574
+- verdict: land
+- check: face_opening_smoke, rock_held_cut_smoke, test_cave_rock_top_parity.py
+- source: storage/tmp/hardening/review-2231.md
+- held_by: indemma-reviewer-aafd11ef
+- answers: facts row cave.rock_top with a parity test; low_for() and panel_by_regime() cover map, third and eyes; judged at cc2824446a, same tree
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
