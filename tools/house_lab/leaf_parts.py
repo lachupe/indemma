@@ -151,7 +151,7 @@ def mannish_stone_leaf(name):
         tone = R.muted(rng, 0.84, 0.11, 0.035)
         slab(made, under + ends[0] + over + ends[1], -deep, deep, tone, R.BASE, rng.uniform(0, 8), rng.uniform(0.022, 0.034))
 
-    core = [(-half + 0.02, 0.01), (half - 0.02, 0.01), *((x, top(x) - 0.03) for x in np.linspace(half - 0.02, 0.02 - half, 15))]
+    core = [(-half + 0.004, 0.01), (half - 0.004, 0.01), *((x, top(x) - 0.004) for x in np.linspace(half - 0.004, 0.004 - half, 31))]
     slab(made, core, -0.075, 0.075, (0.5, 0.48, 0.45), R.BASE, 1.3, 0.006)
     low = 0.0
     courses = ((0.52, (0.18,)), (0.46, (-0.52, 0.66)), (0.5, (-0.08,)), (0.44, (-0.7, 0.44)), (0.5, (0.3,)), (0.46, (-0.4, 0.5)), (0.48, ()))

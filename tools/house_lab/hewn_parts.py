@@ -14,7 +14,8 @@ TOP, BACK = 4.15, -2.1
 LEDGES = (1.45, 2.85)
 RECESS = (0.17, 0.25, 0.34)
 EDGE = 0.45
-GATE_HALF, GATE_DEPTH, CLEAR, SPRING, CROWN = 2.2, 0.7, 1.375, 3.02, 3.4
+GATE_HALF, GATE_DEPTH, CLEAR, SPRING, CROWN = 2.2, 0.7, 1.375, 2.46, 3.41
+BOW = (1.0, 0.99, 0.97, 0.93, 0.85, 0.72, 0.55, 0.35, 0.18)
 PIER = 0.66
 
 
@@ -210,9 +211,8 @@ def wall(name, half, detail=False):
 
 
 def head(x):
-    corner = 0.42
-    off = abs(x) - (CLEAR - corner)
-    return SPRING + (CROWN - SPRING) * (1.0 - min(1.0, max(0.0, off) / corner) ** 2)
+    share = min(1.0, abs(x) / CLEAR)
+    return SPRING + (CROWN - SPRING) * math.sqrt(1.0 - 0.985 * share * share)
 
 
 def gate(name):
@@ -220,7 +220,7 @@ def gate(name):
     made.dirt = R.foot_dirt(0.55, 0.05, 0.6)
     seed = 0.61
     outline = [(-CLEAR, 0.0), (-CLEAR, 1.0), (-CLEAR, 2.0), (-CLEAR, SPRING - 0.3)]
-    outline += [(x, head(x)) for x in (-CLEAR, -1.3, -1.2, -1.08, -0.955, -0.5, 0.0, 0.5, 0.955, 1.08, 1.2, 1.3, CLEAR)]
+    outline += [(x, head(x)) for x in sorted({way * CLEAR * share for share in (*BOW, 0.0) for way in (-1.0, 1.0)})]
     outline += [(CLEAR, SPRING - 0.3), (CLEAR, 2.0), (CLEAR, 1.0), (CLEAR, 0.0)]
     cols = sorted({-GATE_HALF, -2.02, -1.84, -1.68, -1.52, GATE_HALF, 2.02, 1.84, 1.68, 1.52} | {x for x, _ in outline}
                   | {-0.73, -0.25, 0.25, 0.73})
