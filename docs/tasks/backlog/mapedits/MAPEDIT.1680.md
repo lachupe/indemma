@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "5c7755edee1c193035a895246d17c674"
 requested_at: "2026-12-29T00:04:02Z"
 reporter: "86c4c606"
@@ -14,8 +14,12 @@ verification: {"visual": "The reported room is drawn as a cave, with no built wa
 topic_plan: "self"
 fast_check: "masonry_rule_smoke"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-map-1229@3fb26f34a68f48d5fec0733039758a5251b46dd3"
+worktree: "mume3d-h1639"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-h1639", "branch": "fix/reports-map-1229@3fb26f34a68f48d5fec0733039758a5251b46dd3", "started": "2026-12-29T19:30:04Z"}
 ---
 
 # MAPEDIT.1680 — room name states fissure - this is a cave too
