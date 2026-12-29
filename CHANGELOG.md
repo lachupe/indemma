@@ -6,8 +6,6 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
-## 2026-12-29 — none needed, merge repair
-
 ## 2026-12-29 — On Avallone, in the Tangled Forest and in the Thorny Valley, the way up now climbs beside the lower room.
 
 ## 2026-12-29 — Three places where one room hung over another now lie side by side, joined by stairs or a slope.
@@ -21,10 +19,6 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Dwarven gates with stepped heads now close with a square leaf set behind the stonework.
 
 ## 2026-12-29 — A broken dwarven staircase now has gaps in its side walls and a broken edge round its opening.
-
-## 2026-12-29 — The Mindon stands on a white stone base instead of straight on the grass.
-
-## 2026-12-29 — The great hollow tree has a crown of leaves instead of solid lumps.
 
 ## 2026-12-29 — The broken staircase at the Chamber of the Mountaingate now shows broken steps and loose stones at its foot.
 
@@ -42,15 +36,11 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 
 ## 2026-12-29 — The smooth and black rock walls appear only in the rooms whose descriptions call for them.
 
-## 2026-12-29 — The large barn by Dwaling now has shuttered windows, and a hunter's cabin has its side doorway nearer the path.
-
 ## 2026-12-29 — A farmhouse door between two yard walls keeps its full height.
 
 ## 2026-12-29 — A collapsed barn in the pastures now stands with one side fallen in.
 
 ## 2026-12-29 — A few chambers and passages now have smoothly cut bare rock walls, black in one Dunland corridor.
-
-## 2026-12-29 — A small lamp no longer gives away where a secret way is.
 
 ## 2026-12-29 — Elven towers, ruins and the Hall of Celebration wear the newer elven walls.
 
@@ -66,17 +56,11 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 
 ## 2026-12-29 — The lone cabin in the forest has a tiny window in its green door.
 
-## 2026-12-29 — The White Tower, Isengard's guard tower and the Dark Tower show clean stonework near and far.
-
 ## 2026-12-29 — The Mindon, Elostirion, the Black Stone Tower and the great hollow tree have new outsides of their own.
 
 ## 2026-12-29 — Three Bree house windows that showed casing and shutters around a blank wall now have their glass.
 
-## 2026-12-29 — Seven shops and houses in Hobbiton, Rushey, Tookbank and Waymeet stand as hobbit cottages with round doors: stone under turf, white under thatch, or stone and thatch with a wing.
-
 ## 2026-12-29 — All over the map, caves whose descriptions call them small are now smaller, and tunnels called wide are wider.
-
-## 2026-12-29 — The dwarven hall home gets a stone door front in the hall's wall; the Rivendell home's new house is drawn once the elven house plans are regenerated after a bake.
 
 ## 2026-12-29 — Elven farmhouses and coastal shops now have carved roofs and fitted entrances.
 
@@ -106,8 +90,6 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 
 ## 2026-12-29 — The track to Forlond's gate no longer ends in the grass before it.
 
-## 2026-12-29 — no more cliffs on the one side a room's description leaves open
-
 ## 2026-12-29 — Cave exits that lead outdoors show the sky, the time of day and the weather in more places: one-way exits, exits to land drawn elsewhere, and ladders and climbs up into the open.
 
 ## 2026-12-29 — Some walls no longer stand beside or across a way where two rooms lie across one side of a long room.
@@ -119,8 +101,6 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Two old barns, a flimsy hut and a rundown riverside cottage get outsides of their own, and a simple stone home in Black Hill has its one window.
 
 ## 2026-12-29 — Room 69 and other halls: the way down no longer shows a flat green patch where the floor is open.
-
-## 2026-12-29 — The orcs' slave pit lies open in its floor, and a dark chasm falls away beside the deep caves.
 
 ## 2026-12-29 — The orcs' slave pit lies open in its floor, and a dark chasm falls away beside the deep caves.
 
