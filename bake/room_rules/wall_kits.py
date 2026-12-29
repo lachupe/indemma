@@ -54,6 +54,10 @@ def row(kit):
     return kits().get(kit, {})
 
 
+def made_of(kit):
+    return tuple(row(kit).get("made_of", ()))
+
+
 def look_gates():
     return part("look_gates")
 

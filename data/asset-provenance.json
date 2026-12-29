@@ -9083,15 +9083,15 @@
 				},
 				{
 					"path": "assets/wallkits/mannish/wall.glb",
-					"bytes": 235832,
-					"sha256": "2c833563c4cc9c262bf4f4a0c5d17872b6338f6be57a5f8f6721191d2c39e639",
+					"bytes": 193592,
+					"sha256": "776aa9c04b52b390988bb04f116e23d2b234a55ffb9e253833d257a7c3ff5be8",
 					"source": "storage/meshy/kit-mannish/wall-buttress",
 					"picture": "men/walls/stone-wall-buttress",
 					"picture_from": [
 						"men/walls/stone-wall"
 					],
 					"prompt": "Keep the same stonework exactly: the same grey-brown fieldstone blocks in uneven courses with pale mortar, the same footing course and flat coping of capstones, the same colours, the same three-quarter view and flat matte low-poly style. Plain light grey background, one object only, no text. Keep this exact wall section, its size and its flat vertical ends. Change only one thing: add ONE plain sloping buttress of the same stone against the middle of the front face, about a fifth of the wall's width, standing on the footing and leaning back to end under the coping, sticking out about half a metre at its foot.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then mirror_flank.py --cut 0.0 on the buttress wall (its left flank and that flank mirrored: the plain wall's own two models, jobs kit-mannish/wall and wall-b, came with a smeared texture and are not used), then fit_box.py --box=-2,2,0,4.15,-1,0 --stack 2"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then mirror_flank.py --cut 0.0 on the buttress wall (its left flank and that flank mirrored: the plain wall's own two models, jobs kit-mannish/wall and wall-b, came with a smeared texture and are not used), then fit_box.py --box=-2,2,0,4.15,-1,0 --stack 2, then tools/meshy/solid_bands.py, then tools/meshy_kit/turn_blocks.py --write"
 				},
 				{
 					"path": "assets/wallkits/mannish/wall_Image_0.jpg",
@@ -9100,15 +9100,15 @@
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-half.glb",
-					"bytes": 235832,
-					"sha256": "49b9d99121c6adc12a6dfa1a6a27504183b8aad32cd9a02be2561c2ee4ecc289",
+					"bytes": 145812,
+					"sha256": "548bda15fd2b12fc9f7e1a1c96cc2f6c3ada7524b320d4e81439a443626ad05a",
 					"source": "storage/meshy/kit-mannish/wall-buttress",
 					"picture": "men/walls/stone-wall-buttress",
 					"picture_from": [
 						"men/walls/stone-wall"
 					],
 					"prompt": "Keep the same stonework exactly: the same grey-brown fieldstone blocks in uneven courses with pale mortar, the same footing course and flat coping of capstones, the same colours, the same three-quarter view and flat matte low-poly style. Plain light grey background, one object only, no text. Keep this exact wall section, its size and its flat vertical ends. Change only one thing: add ONE plain sloping buttress of the same stone against the middle of the front face, about a fifth of the wall's width, standing on the footing and leaning back to end under the coping, sticking out about half a metre at its foot.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then as the wall, --box=-1,1,0,4.15,-1,0"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then as the wall, --box=-1,1,0,4.15,-1,0, then tools/meshy/solid_bands.py, then tools/meshy_kit/turn_blocks.py --write"
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-half_Image_0.jpg",
@@ -9117,15 +9117,15 @@
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-buttress.glb",
-					"bytes": 239984,
-					"sha256": "4ad6200b285e3daf0df7e3c3fe6e12c6511579a7e9fbd497515b81345764d018",
+					"bytes": 199452,
+					"sha256": "7cb9c9a0ec0c436609954df4fa85aa52d7c49d971da648847633f0d110bec751",
 					"source": "storage/meshy/kit-mannish/wall-buttress",
 					"picture": "men/walls/stone-wall-buttress",
 					"picture_from": [
 						"men/walls/stone-wall"
 					],
 					"prompt": "Keep the same stonework exactly: the same grey-brown fieldstone blocks in uneven courses with pale mortar, the same footing course and flat coping of capstones, the same colours, the same three-quarter view and flat matte low-poly style. Plain light grey background, one object only, no text. Keep this exact wall section, its size and its flat vertical ends. Change only one thing: add ONE plain sloping buttress of the same stone against the middle of the front face, about a fifth of the wall's width, standing on the footing and leaning back to end under the coping, sticking out about half a metre at its foot.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then fit_box.py --box=-2,2,0,4.15,-1.6,0 --turn 180 --stack 2 --stack-with the plain wall (the buttress below, the plain wall above)"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then fit_box.py --box=-2,2,0,4.15,-1.6,0 --turn 180 --stack 2 --stack-with the plain wall (the buttress below, the plain wall above), then tools/meshy/solid_bands.py, then tools/meshy_kit/turn_blocks.py --write"
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-buttress_Image_0.jpg",
@@ -22988,8 +22988,8 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/wallkits/mannish/wall-buttress.glb",
-					"bytes": 172956,
-					"sha256": "17c7f85c7d7ef343c0d671fd6226fdaf2b3ba504de7f268537f7797384a1a5f9"
+					"bytes": 132424,
+					"sha256": "b7a7dc289aa7c8381d3297fa3e4479c4d7ca77d5c90c26522def029ac51ad81c"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/wallkits/mannish/wall-buttress_Image_0.jpg",
@@ -22998,8 +22998,8 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/wallkits/mannish/wall-half.glb",
-					"bytes": 168808,
-					"sha256": "2ef774a1218ea95ff1a04166188a561b03dbb6102aa45870e4183e7bc6267c20"
+					"bytes": 78788,
+					"sha256": "43fe2e1ff3ed062c7872c6d25a29321b9db7f25ef4b361c9f3513e5055b5d205"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/wallkits/mannish/wall-half_Image_0.jpg",
@@ -23008,8 +23008,8 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/wallkits/mannish/wall.glb",
-					"bytes": 168808,
-					"sha256": "b9e71e0ce656154c9666076b8070e12f25dfed11470803ebc9f10458baffbf05"
+					"bytes": 126568,
+					"sha256": "f9a7d3155b972081079837efb6b8e6b2ec099bdc115d6b705a2b3424a035fbb5"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/wallkits/mannish/wall_Image_0.jpg",
@@ -33741,7 +33741,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures"
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures and lorien_shrine (the woodland shrine, its glass, the reed curtain and the crown ring)"
 			]
 		},
 		{
@@ -33777,6 +33777,21 @@
 			"added": "2026-12-22",
 			"notes": [
 				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-orc-camp",
+			"name": "The orc family's palisade, wall walk, metal gate with stone pillars, skull pole and guard tower (the camp before Dol Guldur)",
+			"author": "modelled by the project with tools/house_lab/orc_camp_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/orc_camp",
+			"imported_formats": ["glb"],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_*). Remake: python3 -m tools.house_lab.orc_camp_parts --out assets/house_parts/orc_camp"
 			]
 		},
 		{
@@ -34137,6 +34152,23 @@
 			"added": "2026-12-25",
 			"notes": [
 				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Roof curves, crests, gable windows and tracery come from the house's own kit roofs in elven_roofs.json, doors from the ways the town shows (tools/house_lab/rivendell_halls.py). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-hobbiton-1228",
+			"name": "Pre-built Hobbiton Hill miniature icon",
+			"author": "modelled by the project with tools/house_lab/hobbiton_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) modelled from the lanes, road and holes of Hobbiton Hill and painted from the baked land under it. Remake: python3 tools/house_lab/hobbiton_small.py"
 			]
 		},
 		{
@@ -37299,93 +37331,93 @@
 			"files": [
 				{
 					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_A.res",
-					"bytes": 746201,
-					"sha256": "84af255249486ab8cb97dec061141f3287d60be3f8342c502e9eb698af99970e"
+					"bytes": 684921,
+					"sha256": "c1941bccf3f95403cb778f4003972248ca91f602d2e9132895824cf6684403ef"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_B.res",
-					"bytes": 867205,
-					"sha256": "2adf30d213582306eee66f6c644b7a4c5529f051c26ae946f416cbea44b7188e"
+					"bytes": 902621,
+					"sha256": "87914ebb82bd489e9a0004adbfbacb1cdd5ead0b3df81220144c171ef5c78d69"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_C.res",
-					"bytes": 723925,
-					"sha256": "b874e64767621c12270c6e93fc4708b525c5e3cdd555b29702e1224d0a34f2aa"
+					"bytes": 667877,
+					"sha256": "97d21a436e0cb5ec4a31036cdda0b9540faae461262a55ea18310d9986563b0e"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Ancient_Giant.res",
-					"bytes": 1789359,
-					"sha256": "b640d2d1337fdeb9c0abe681563ac69e4c84445e9fe965bd6abb8d46fc4ed421"
+					"bytes": 1984195,
+					"sha256": "66362884ab604aeb36ad16c4378d802f6d80423285f248becc5583477d5876b3"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Ash.res",
-					"bytes": 1109097,
-					"sha256": "dae47d34e91ccbc1b02d8e949b7ba87239251651574ce670a2a0a9ebd5416503"
+					"bytes": 1106389,
+					"sha256": "bf51fee9795f4fe8c73e34e1410d568bea27efff6a512ff2600c9a575a163f68"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Beech.res",
-					"bytes": 1375769,
-					"sha256": "66af72ca64c13121941e560955b9af13658aa7f0afca16ccc0e84c01c77ff59b"
+					"bytes": 1415613,
+					"sha256": "c7fbd1aec1da47a0d9d6f60f0dcaf9283add48c4acadcffeb2cd18e6fcb01fd7"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Birch.res",
-					"bytes": 1391831,
-					"sha256": "0a97a07b95c9ad61f4a41156f18b86c877be69a295a6e520573a5719cb3e3fac"
+					"bytes": 1447923,
+					"sha256": "82e26f770d57325d67b1a4cf432c315f2d1140ff44c4e3c81ed45d5e9e47703b"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Broad_Oak.res",
-					"bytes": 1662051,
-					"sha256": "018783572aefc55f3a011250f93012802e7eb181288f364ae0f65e86c0bf1c3c"
+					"bytes": 1748839,
+					"sha256": "d6ff33fe0586dae5a793afa430a5af0f8ff2a4f781ac6cf97e61c8c6eb2825f9"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Elm.res",
-					"bytes": 1477045,
-					"sha256": "bb3417d3fc0fe0f9e12d1e5a5044fff146c47b0a872d13388325959743d9c44a"
+					"bytes": 1590461,
+					"sha256": "dd3f9ba157fe0608cb377fd013aad1329e062e41e5a54a324a840046e1374333"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Fir.res",
-					"bytes": 1318523,
-					"sha256": "446787756abf288164c9050f2c9c5e3ec3dde59fec076ffd0cb331a4f7add44c"
+					"bytes": 1315491,
+					"sha256": "dfb2abeeb10960b6d5280d532b878ee26214e06aec2c1c0bd10e2ba061c2f090"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Holly.res",
-					"bytes": 1280645,
-					"sha256": "2c96432a82bc9a50d68e534724ef112c85d7387027b7a29e74cd0de291f746be"
+					"bytes": 1330533,
+					"sha256": "23e55ce1e49a63cb46f590438a2d5e3406d71aea9c17ec69beb9357aef643fb2"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Mirkwood_Oak.res",
-					"bytes": 1523347,
-					"sha256": "5269d0c23cad401387b07a540689e31dce60ceba2258f6cdb88ef63e78c609da"
+					"bytes": 1688255,
+					"sha256": "0b54c6b6ecf5e8a4681dc1b102fa8bdc2f46567e8aecac1766da4c42c19297bd"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Pine.res",
-					"bytes": 1457177,
-					"sha256": "7e1575725448f0e9c7a00bc3811553ee8c0a8ed5c619b4516fb8160131e2d462"
+					"bytes": 1516161,
+					"sha256": "aefbc3ffc8aa495931aa1cfb1ced46eac8e063c9bc30b7e52d1c134c4cf5467e"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Slender_Poplar.res",
-					"bytes": 1468441,
-					"sha256": "02a80e9c058b9fc2c3c933ee521fbd694d71e18304837c3054f1f8427ae8b871"
+					"bytes": 1465733,
+					"sha256": "a9c651e92cdeb0e0f9cad502e40f380ce1f7ad9b37b63d0e8bb8ae5e12f1cc2c"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Willow.res",
-					"bytes": 1768152,
-					"sha256": "55c5af0f1502bba58ca423978b1a5165d1431dcdac91f2fe1bfae2617e24ae8c"
+					"bytes": 1877164,
+					"sha256": "e38de0b38ad6ad0c8cce25a26f400b431329bfd5aa99d931d011bba5d8e7e741"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Yew.res",
-					"bytes": 1244305,
-					"sha256": "4c69e042968a3c53d821d3ce7c20eaa142570e20fe82be4f95f55f082b11debd"
+					"bytes": 1315613,
+					"sha256": "559b0d2fadc381786771d8d26d4bf37a6f163f109c9133efd8d3e449ce466ff9"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Young_Broadleaf.res",
-					"bytes": 958615,
-					"sha256": "6975ec2609e697705b99da18ebaf994bb4cc362f8693758fb352f28c6562472b"
+					"bytes": 943295,
+					"sha256": "5384129b1d1d8ca21e95e807eee9db0727e8d164719df754b77a711740fb6122"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Young_Fir.res",
-					"bytes": 1059381,
-					"sha256": "b80e0c7ba6316b088a4050e32337a0cde99e3bbd3b904e7d93dce1a6973e1eeb"
+					"bytes": 1041541,
+					"sha256": "acc4892ec5caa2200da34289f0831e1652a606c2b684899d3c4daedc8c2e422a"
 				},
 				{
 					"path": "assets/props/leaf-crowns/apple.png",

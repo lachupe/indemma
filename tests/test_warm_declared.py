@@ -39,6 +39,7 @@ HELD_ELSEWHERE = {
     "render/stand_in_mesh.gd": "declared by StandIns.warm_drawn",
     "rooms/barrier_opening.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
     "rooms/cave_formations.gd": "declared by CaveFormationDraw.warm_drawn",
+    "rooms/mound_model.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "rooms/cave_mouth.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows; a ShaderMaterial wall is faded to palette_fade on the formats of Palette.fade_sources(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
     "rooms/field_foliage.gd": "specular 2 with vertex colours, held at formats 15, 23 and 31",

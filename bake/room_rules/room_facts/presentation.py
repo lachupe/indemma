@@ -40,7 +40,7 @@ RAIL_OWN_WORDS = ("iron", "steel", "bronze", "wood", "wooden", "oak")
 WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost")
 WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "posts", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
-                "tree", "branches", "leaves")
+                "tree", "branches", "leaves", "crumbled")
 ABOVE_BATTLEMENTS = re.compile(r"\babove\s+(?:the\s+)?(?:\w+\s+)?battlements?\b", re.I)
 PLACE_STEPS = 6
 REGION_STEPS = 6
@@ -353,7 +353,7 @@ def enclosure_name(name):
 
 
 def walled_building(w, rid):
-    return is_indoor(w, rid) or roofless_building(w, rid)
+    return is_indoor(w, rid) or roofless_building(w, rid) or bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))
 
 
 def stated_kind(w, rid):

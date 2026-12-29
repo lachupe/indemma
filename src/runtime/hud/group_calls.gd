@@ -352,7 +352,7 @@ func call_heard(who: String, said: String) -> Dictionary:
 	_recent[key] = at
 	show_call(call, answer)
 	if names_one(call):
-		call["offer"] = offers.asked(hud, who, str(call["named"]), BANNER_SECONDS)
+		offers.asked(hud, who, str(call["named"]), BANNER_SECONDS)
 	return call
 
 func reactions() -> Reactions:

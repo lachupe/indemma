@@ -157,6 +157,7 @@ var shaft_bottom: WindowHook = preload("res://src/runtime/world/shaft_bottom.gd"
 var sides := SideDraw.new()
 var house_fronts := HouseFronts.new()
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
+var frame_filler: WindowHook = preload("res://src/runtime/world/frame_filler.gd").new()
 
 var ladder_tail := RoomLadder.Tail.new()
 
@@ -169,7 +170,7 @@ func _init() -> void:
 	horizon.name = "DistantMap"
 	add_child(horizon)
 	add_child(surround)
-	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft, shaft_bottom]:
+	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, frame_filler, chimney_shaft, shaft_bottom]:
 		hook.attach(self)
 	cache.released.connect(surround.forget)
 	cache.released.connect(reach_preload.on_cache_released)
@@ -181,6 +182,7 @@ func _init() -> void:
 	add_child(place_cover); add_child(place_particles)
 	add_child(place_envelope)
 	add_child(map_filler)
+	add_child(frame_filler)
 	sides.attach(self)
 	add_child(sides)
 	house_fronts.name = "HouseFronts"
@@ -1268,6 +1270,7 @@ func hide_frame() -> FrameState:
 	for view: MapRoomView in views.values():
 		view.visible = false
 	for roof: MapRoof in roofing.roofs.values():
+		roof.set_faded(false)
 		roof.visible = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		root.visible = false

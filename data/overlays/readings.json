@@ -57,6 +57,7 @@
 		"mume:11075357": {"way_stands": {"north": {"stands": "the ruined tower", "quote": "the tower to the north. It is now partially ruined and covered in moss", "opening": false}}},
 		"mume:6058540": {"way_stands": {"west": {"stands": "the old stone wall", "quote": "the old stone wall rises high above the ground", "opening": false}}},
 		"mume:3176509": {"way_stands": {"east": {"stands": "the ancient tree", "quote": "a huge, menacing looking ancient tree", "opening": false}}},
+		"mume:16650841": {"curated": true, "suppress": ["column"], "note": "hand entry, 2026-12-29: the courtyard words \"like colonnades\" describe the two lines of mallorn trunks, not stone columns. Undo: drop this entry"},
 		"mume:16669669": {"way_stands": {"east": {"stands": "the tower", "quote": "leads through the bushes to the tower", "opening": false}}},
 		"mume:734416": {"way_stands": {"north": {"stands": "the stone house", "quote": "A small house of stone stands against the wall", "opening": false}}},
 		"mume:2783844": {"way_stands": {"east": {"stands": "the large tree", "quote": "stands an especially large tree, rotten pieces of bark", "opening": false}}},
@@ -2571,7 +2572,7 @@
 			"curated": true
 		},
 		"mm:97411": {
-			"hand": [{"prop": "table:feast", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"In the center an old table with 24 chairs around it waits to host the next feast\"", "at": [0, 3.0], "facing": 0}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"numerous torches\""}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: gem chandeliers under the starry ceiling"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of Durin's House"}],
+			"hand": [{"prop": "table:feast", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"In the center an old table with 24 chairs around it waits to host the next feast\"", "at": [0, 0], "facing": 0}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"numerous torches\""}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: gem chandeliers under the starry ceiling"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of Durin's House"}],
 			"suppress": ["table"],
 			"curated": true
 		},
@@ -3152,10 +3153,10 @@
 			"note": "hand entry, 2026-10-10 (the falls package): the hidden way north to Below a Waterfall (7457), a door with no name, is open: it passes behind the waterfall's curtain, no boulder hung in it (RoomSides.stated_open())"
 		},
 		"mume:15145329": {
-			"waterfall": {"basin": 10.0, "drop": 12.2, "evidence": "FEAT.633. 8026 places the great cataract east of the spur and 8027 sees the river churn down to the east. Ten metres beyond the path, from the gorge rim to the recessed pool. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
+			"waterfall": {"basin": 10.0, "cascade": "bruinen-gorge", "drop": 34.0, "evidence": "FIX.2265. From 8026 and 8027 the great cataract plunges several hundred yards east of the spur. Fit the drop to the eastern cliff at the scale of the valley, into the pool ten metres beyond the path, then follow the lower channel to 8030.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
 		},
 		"mume:8229673": {
-			"waterfall": {"behind": "opening", "drop": 6.1, "evidence": "FEAT.633. 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
+			"waterfall": {"behind": "opening", "cascade": "bruinen-gorge", "drop": 6.1, "evidence": "FIX.2265. After the great cataract and cascades, 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
 		},
 		"mume:4061045": {
 			"waterfall": {"side": "west", "partner": "across", "role": "top", "behind": "opening", "origin": "hand", "evidence": "hand entry, 2026-10-10 (MAPEDIT.25, the user: \"12353 and 12354 should look like a normal waterfall falling into 12353. To the east there might be some dark opening behind the waterfall, nothing else\"): the Cascade of the River Glanduin (12354) falls west into At the Bottom of the Falls (12353), the room beside it; a dark opening in the rock behind the curtain"}
@@ -3594,7 +3595,7 @@
 			"curated": true,
 			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below. Open sky added for FEAT.633 (2026-12-26).",
 			"hand": [
-				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [0.5, 0.94], "facing": 180.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
+				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [0.56, 0.89], "facing": 180.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
 			]
 		},
 		"mm:17859": {
@@ -3730,16 +3731,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Grand Entryway (115011, rivendell), a building: proofreading class A1 (I1), \"step into the circular entryway\"; roofed and indoors."
 		},
 		"mume:243347": {
-			"add": ["bridge:marble@east"],
+			"add": ["bridge:marble@north"],
 			"look_sky": "open",
 			"curated": true,
-			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo.",
-			"hand": [
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-4.2, 1.72], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge NW hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [4.2, 1.72], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge NE hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-4.2, -1.72], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge SW hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
-				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [4.2, -1.72], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge SE hedge, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""}
-			]
+			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo. MAPEDIT.1595 and FIX.2064, 2026-12-29. Turn north and carry both hedges on the curving deck."
 		},
 		"mume:6795791": {
 			"environment": "interior",
@@ -9619,12 +9614,16 @@
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.0, -3.6], "facing": 40.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": the junk the knoll is made of. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-4.4, 0.0], "facing": 180.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a mixture of ash, bones, gravel, and plain junk\": bones in the knoll. Undo: drop this line"},
 				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, 2.0], "facing": 15.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, -2.4], "facing": 280.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.0, -2.4], "facing": 280.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Burning Knoll (115250): \"a large pile of rotting flesh, trash and refuse\": trash waiting for the fire. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-4.2, -3.8], "facing": 25.0, "height": 1.3, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [4.4, -4.6], "facing": 70.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line"}
 			]
 		},
 		"mume:15320792": {
 			"hand": [
-				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [3.6, -0.4], "facing": 60.0, "height": 2.4, "tint": "none", "evidence": "FEAT.753: Trail before a Bloody Gate (115251): \"A skull is here, spiked to the end of a pole.\": the skull on its pole beside the trail. Undo: drop this line"}
+				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [3.6, -0.4], "facing": 60.0, "height": 2.4, "tint": "none", "evidence": "FEAT.753: Trail before a Bloody Gate (115251): \"A skull is here, spiked to the end of a pole.\": the skull on its pole beside the trail. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["orc_skull_pole"], "anchor": "floor", "at": [-6.1, 4.6], "facing": 8.0, "height": 5.2, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["orc_skull_pole"], "anchor": "floor", "at": [6.3, 5.4], "facing": -12.0, "height": 4.6, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line"}
 			],
 			"suppress": ["bones"]
 		},
@@ -9634,7 +9633,13 @@
 				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [4.8, -7.2], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": roots at the foot of the wall. Undo: drop this line"},
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-6.8, -6.8], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": stumps at the foot of the wall. Undo: drop this line"},
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-4.0, -6.8], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": stumps at the foot of the wall. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["single_driftwood_bough"], "anchor": "floor", "at": [2.0, -7.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": a broken branch. Undo: drop this line"}
+				{"prop": "lumber", "pieces": ["single_driftwood_bough"], "anchor": "floor", "at": [2.0, -7.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: At a Scarred Palisade (115481): \"Broken branches, roots and stumps litter the ground at the base of the wall\": a broken branch. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [4.9, -6.5], "facing": 200.0, "height": 0.8, "tint": "#3b3532", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-2.6, -6.2], "facing": 80.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [6.9, -5.4], "facing": 310.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "log", "pieces": ["m1121_log_fallen"], "anchor": "floor", "at": [1.6, -6.6], "facing": 12.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.4, 0.9], "facing": 35.0, "height": 0.22, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [2.7, -0.7], "facing": 160.0, "height": 0.22, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line"}
 			]
 		},
 		"mume:1455405": {
@@ -9649,7 +9654,9 @@
 			"hand": [
 				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [3.6, 0.0], "facing": 345.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
 				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 290.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
-				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.2, -3.6], "facing": 260.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"}
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-1.2, -3.6], "facing": 260.0, "height": 0.3, "tint": "none", "evidence": "FEAT.753: Trail in the Camp (115497): \"There are some rocks on the trail here\": a rock beside the trail. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [-5.0, 2.4], "facing": 70.0, "height": 0.45, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["m1121_rock_angular"], "anchor": "floor", "at": [4.2, 4.6], "facing": 200.0, "height": 0.35, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line"}
 			]
 		},
 		"mume:8246345": {
@@ -9666,7 +9673,16 @@
 			"hand": [
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [2.0, 2.8], "facing": 120.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
 				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [-3.6, 0.4], "facing": 125.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
-				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [1.6, -3.2], "facing": 355.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"}
+				{"prop": "stumps", "pieces": ["m1121_stump_cut"], "anchor": "floor", "at": [1.6, -3.2], "facing": 355.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Trail by the Barracks (115504): \"A few cut stumps\": a stump beside the trail. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [-5.2, 5.0], "facing": 10.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [4.6, -5.6], "facing": 130.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "anchor": "floor", "at": [6.4, 3.9], "facing": 220.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line"}
+			]
+		},
+		"mume:15492865": {
+			"hand": [
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [3.8, -4.2], "facing": 35.0, "height": 0.8, "tint": "none", "evidence": "FEAT.753: At a Crude Palisade (115515): \"There is some twisted and thorny undergrowth left\": thorn growth among the stumps. Undo: drop this line"},
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [-2.6, 4.6], "facing": 210.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: At a Crude Palisade (115515): \"There is some twisted and thorny undergrowth left\": thorn growth among the stumps. Undo: drop this line"}
 			]
 		},
 		"mume:3080492": {
@@ -9674,7 +9690,10 @@
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [3.6, 0.0], "facing": 130.0, "height": 0.65, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 55.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-1.6, -4.0], "facing": 140.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
-				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"}
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.2, 4.4], "facing": 275.0, "height": 0.55, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"a burning pile of animal carcasses\": a carcass by the fire. Undo: drop this line"},
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.753: Pile of Burning Carcasses (115507): \"Thick, grey smoke rises from a burning pile of animal carcasses\": the fire under the carcasses. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.4, 4.1], "facing": 10.0, "height": 0.6, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.2, -4.8], "facing": 160.0, "height": 0.5, "tint": "none", "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line"}
 			]
 		},
 		"mume:1585473": {
@@ -9703,7 +9722,9 @@
 				{"prop": "lumber:broken", "pieces": ["rustic_logs_fallen"], "anchor": "floor", "at": [-2.4, 7.2], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"causing several of the wooden logs to snap and splinter\": snapped logs before the breach. Undo: drop this line"},
 				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [4.4, 6.8], "facing": 180.0, "height": 0.7, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"causing several of the wooden logs to snap and splinter\": splintered timber before the breach. Undo: drop this line"},
 				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [3.6, -0.8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"},
-				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.2, -1.6], "facing": 345.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"}
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.2, -1.6], "facing": 345.0, "height": 0.4, "tint": "none", "evidence": "FEAT.753: Along a Palisade (115511): \"a few burnt stumps and chopped up roots\": chopped up roots. Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-4.6, -3.9], "facing": 50.0, "height": 0.5, "tint": "#3b3532", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line"},
+				{"prop": "roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [5.1, -5.2], "facing": 190.0, "height": 0.6, "tint": "#3b3532", "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line"}
 			]
 		},
 		"mume:10820456": {

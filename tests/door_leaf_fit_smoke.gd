@@ -259,7 +259,17 @@ func check_boulder_fits() -> void:
 func check_out_of_gap(holder: Node3D, leaf: MeshInstance3D, wide: float, label: String) -> void:
 	var door: Door = Door.of(leaf)
 	var into: Transform3D = door.frame.affine_inverse()
-	for away: bool in [false, true]:
+	if door.laid != null:
+		WayLid.turn_leaf(null, door.open_angle, leaf)
+		check(not leaf.visible and door.laid.visible and door.laid.get_child_count() > 0, "%s, %.1f wide, open: the stones lie laid out" % [label, wide])
+		for laid: Node in door.laid.get_children():
+			var rock := laid as MeshInstance3D
+			var lies: AABB = into * door.laid.transform * rock.transform * rock.mesh.get_aabb()
+			check(lies.position.x >= WayRubbleLook.LANE - 0.02 or lies.end.x <= -WayRubbleLook.LANE + 0.02,
+				"%s, %.1f wide: a laid stone stands beside the way (%s)" % [label, wide, lies])
+		WayLid.turn_leaf(null, 0.0, leaf)
+		check(leaf.visible and not door.laid.visible, "%s, %.1f wide, shut: only the heap stands" % [label, wide])
+	for away: bool in [false, true] if door.laid == null else []:
 		if away:
 			door.away_hinge = WayLid.away_hinge(null, leaf)
 		door.away = away

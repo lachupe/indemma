@@ -46,6 +46,8 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 		var hall := TreeDeck.piece(piece_name, TreeDeck.mesh_of(FOLDER + piece_name), Vector3.UP * TreeDeck.TOP)
 		if hall != null:
 			hall.name = "Hall" if i == 0 else "Hall%d" % i
+			if TypedRead.arr(RoomTrees.ALOFT.data, "passable").has(piece_name):
+				hall.set_meta(StandClear.WALKABLE, true)
 			view.add_child(hall)
 	var open := TreeDeck.open_sides(view)
 	var rail := TypedRead.text(row, "rail")
@@ -60,6 +62,40 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 		build_drapes(view, open)
 	if TypedRead.flag(row, "dividers"):
 		build_dividers(view)
+
+
+static func ground_row(key: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(RoomTrees.ALOFT.data, "ground_stands"), key)
+
+
+static func build_ground(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var row := ground_row(OverlayKeys.stable_key(catalogue, view.id))
+	for stand: Variant in TypedRead.arr(row, "stands"):
+		stand_on_ground(view, str(stand), str(stand).to_pascal_case(), 0.0)
+	var turned := TypedRead.dict(row, "turned")
+	for stand: Variant in turned:
+		var angles := TypedRead.arr(turned, str(stand))
+		for i: int in angles.size():
+			stand_on_ground(view, str(stand), "%s%d" % [str(stand).to_pascal_case(), i], -deg_to_rad(float(angles[i])))
+
+
+static func stand_on_ground(view: MapRoomView, stand: String, node_name: String, yaw: float) -> void:
+	var piece := TreeDeck.piece(stand, TreeDeck.mesh_of(FOLDER + stand), Vector3.ZERO)
+	if piece != null:
+		piece.name = node_name
+		piece.rotation.y = yaw
+		view.add_child(piece)
+
+
+static func undrawn(items: Array[Dictionary], fates: Dictionary, key: String) -> Array[Dictionary]:
+	var gone := TypedRead.arr(ground_row(key), "replaces")
+	if gone.is_empty():
+		return items
+	return PropFates.lose(items, fates, "the standing parts of the room draw this", func(item: Dictionary) -> bool: return gone.has(PropNames.kind_of(str(item["prop"]))))
+
+
+static func placed_spec(spec: Dictionary, kind: String, key: String) -> Dictionary:
+	return spec.merged({"place": "center"}, true) if TypedRead.arr(ground_row(key), "middle").has(kind) else spec
 
 
 static func build_chimes(view: MapRoomView, side_name: String) -> void:

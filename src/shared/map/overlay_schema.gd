@@ -39,7 +39,7 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
-const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
+const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach", "size"]
 const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
@@ -155,7 +155,7 @@ const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "sil
 	"orcish", "trollish"]
 const MATERIAL_STATES: Array[String] = ["ruined", "forgotten", "abandoned", "neglected", "worn", "defiled"]
 const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road", "named"]
-const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
+const MATERIAL_ROOFS: Array[String] = ["timber", "stone", "hide"]
 const MATERIAL_ROOF_STONES: Array[String] = ["slate", "dark_slate"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
@@ -169,7 +169,7 @@ const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
-const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen"]
+const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail"]
 const SIDE_HEIGHTS: Array[String] = ["low", "high"]
 const SIDE_ALONG: Array[String] = ["west half", "east half", "north half", "south half", "west end", "east end",
 	"north end", "south end"]
@@ -198,6 +198,7 @@ const SPACE_FIELDS: Dictionary = {
 	"earthworks": "earthworks",
 	"hillside": "hillside",
 	"ring_course": "ring_course",
+	"wood_round": "wood_round",
 	"frame": "frame", "parent": "space_parent",
 	"number": "space_number",
 	"aliases": "aliases",
@@ -459,6 +460,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return valid_hillside(value)
 		"ring_course":
 			return valid_ring_courses(value)
+		"wood_round":
+			return valid_wood_round(value)
 		"way":
 			return valid_way(value)
 		"portals":
@@ -609,6 +612,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				var way: bool = item in ["exit:up", "exit:down"]
 				if not value[item] is Dictionary or not valid_placement(value[item], WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
 					return false
+				if way and (value[item] as Dictionary).has("size"):
+					var dimensions: Variant = value[item]["size"]
+					if not dimensions is Array or (dimensions as Array).size() != 2:
+						return false
+					for axis: Variant in dimensions:
+						if not finite_number(axis) or float(axis) < 1.0 or float(axis) > 2.0 * ROOM_HALF:
+							return false
 				if way and (value[item] as Dictionary).has("reach") and not (finite_number(value[item]["reach"])
 						and float(value[item]["reach"]) > 0.0 and float(value[item]["reach"]) <= 2.0 * Grid.LEVEL_HEIGHT):
 					return false
@@ -780,9 +790,12 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				return false
 			if value.has("drop") and value.has("hole"):
 				return false
+			if value.has("cascade") and (not value.has("drop") or not value["cascade"] is String or TypedRead.text(value, "cascade").strip_edges().is_empty()):
+				return false
 			var height := "drop" if value.has("drop") else "hole"
+			var limit := Grid.SIZE * (4.0 if value.has("cascade") and value.has("basin") else 1.0)
 			if value.has(height) and (value.get("partner", "across") != "wall" or not finite_number(value[height])
-					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > Grid.SIZE):
+					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > limit):
 				return false
 			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
 					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
@@ -795,7 +808,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 							or (part == "along" and absf(float(value[part])) > 0.5):
 						return false
 					continue
-				if not part in ["side", "partner", "role", "basis", "origin", "evidence", "corner", "behind"] or not value[part] is String:
+				if not part in ["side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade"] or not value[part] is String:
 					return false
 			return true
 		"envelope":
@@ -1261,6 +1274,19 @@ static func valid_item_id(item: String) -> bool:
 			return rest.strip_edges() == rest and not rest.contains(" ")
 	var ordinal: String = rest.get_slice("#", 1)
 	return rest.contains("#") and ordinal.is_valid_int() and int(ordinal) >= 0 and not rest.get_slice("#", 0).is_empty()
+
+static func valid_wood_round(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var said: Dictionary = value
+	for key: Variant in said:
+		if not str(key) in ["clear", "band", "evidence"]:
+			return false
+	for part: Array in [["clear", 0, 3], ["band", 1, 5]]:
+		var number: Variant = said.get(part[0])
+		if not finite_number(number) or not is_equal_approx(float(number), roundf(float(number))) or float(number) < part[1] or float(number) > part[2]:
+			return false
+	return int(said["clear"]) + int(said["band"]) <= 5 and said.get("evidence") is String and not str(said["evidence"]).strip_edges().is_empty()
 
 static func valid_earthworks(value: Variant) -> bool:
 	if not value is Dictionary:

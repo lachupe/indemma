@@ -209,7 +209,7 @@ class Walls:
     def __init__(self, table, block, coarse=False, arc=6):
         self.openings, self.block, self.coarse, self.arc = table["openings"], block, coarse, arc
         self.half, self.corner = block["half"], block["corner"]
-        self.top = block["eave"] + (0.15 if coarse else 0.32)
+        self.top = block["eave"] + 0.32
         self.made = Solid("body")
         self.marks = self.heights()
 
@@ -259,7 +259,7 @@ class Walls:
             plain = [stops[0]]
             for (low, bay), (high, after) in pairwise(stops):
                 bowed = side == "front" and any(name.startswith("door") for name, _, _ in self.block.get("front", []))
-                gap = (1.0 if bowed else math.inf) if self.coarse else 1.6 if self.arc == 6 else 3.2
+                gap = (1.0 if bowed else math.inf) if self.coarse else 1.6 if self.arc == 6 else 3.2 if bowed else math.inf
                 count = 1 if bay else max(1, math.ceil((high - low) / gap))
                 plain += [(low + (high - low) * i / count, None) for i in range(1, count)] + [(high, after)]
             for at, bay in plain:
@@ -328,7 +328,7 @@ def loaf(block, openings, turf, level=NEAR):
     waves = [(lot.uniform(0.6, 1.7), lot.uniform(0.6, 1.7), lot.uniform(0.0, 6.0)) for _ in range(4)]
     made = Solid("body", smooth=62.0 if turf else 50.0)
     arc = {NEAR: 5, MIDDLE: 3, FAR: 3}[level]
-    least = {NEAR: 2.8, MIDDLE: 3.4, FAR: 5.0}[level]
+    least = {NEAR: 2.8, MIDDLE: 8.0, FAR: 5.0}[level]
     doors = any(name.startswith("door") for name, _, _ in block.get("front", []))
     each = [max(1, math.ceil(2 * (half - block["corner"]) / gap)) for half, gap in zip((block["half"][1], block["half"][0]) * 2, (least, least, least, min(least, {NEAR: 0.9, FAR: 1.0}.get(level, 1.8)) if doors else least), strict=True)]
     slope = math.hypot(deep, rise)
@@ -364,14 +364,15 @@ def loaf(block, openings, turf, level=NEAR):
 
     under = [ring(OVERHANG + 0.22, 0.0, 0.5, shade=0.45), *([] if coarse else [ring(0.24, 0.0, THICK + 0.13, shade=0.5)]), ring(0.05, 0.0, THICK * 0.8, shade=0.62), ring(0.0, 0.0, THICK * 0.4, shade=0.8)]
     over = [ring(0.09, 0.0, -0.02, shade=0.98)]
-    courses = {NEAR: round(slope / (COURSE if not turf else 0.9)), MIDDLE: 3, FAR: 2}[level]
+    laid = not turf and level != FAR
+    courses = round(slope / COURSE) if laid else {NEAR: round(slope / 0.9), MIDDLE: 3, FAR: 2}[level]
     for k in range(1, courses):
         inset = deep * k / courses
-        if turf or level != NEAR:
-            over.append(ring(inset, 0.0, shade=1.0 if turf else 0.93))
-        else:
+        if laid:
             over.append(ring(inset - 0.035, 0.0, shade=0.7))
             over.append(ring(inset, 0.075, shade=1.0))
+        else:
+            over.append(ring(inset, 0.0, shade=1.0 if turf else 0.93))
     over.append(ring(deep, 0.0))
     made.loft([*under, *over])
     made.over, made.rim = over, over[0]
@@ -422,18 +423,24 @@ def ridge_line(block):
     return max(a, b) - deep * block["steep_ends"] - 0.1, block["eave"] + block["rise"] - 0.12, a >= b
 
 
-def comb(block, level=NEAR):
+def comb(block, level=NEAR, highest=math.inf):
+    """The straw laid over the ridge; `highest` is the height it may not pass."""
     reach, top, along_x = ridge_line(block)
     made, rings = Solid("trim", smooth=45.0), []
-    count = 2 * max(3, round(reach / 0.66)) if level == NEAR else 2
+    count = 2 if level == FAR else 2 * max(3, round(reach / 0.66))
+    kept = {NEAR: range(8), MIDDLE: (0, 2, 3, 4, 6, 7), FAR: (0, 2, 4, 6, 7)}[level]
     for i in range(count + 1):
         x = -reach - 0.12 + (2 * reach + 0.24) * i / count
-        wide = 0.62 + 0.13 * (i % 2 if level == NEAR else 0.5)
-        fall = 0.5 + 0.13 * (i % 2)
+        proud = 0.5 if level == FAR else i % 2
+        wide, fall = 0.62 + 0.13 * proud, 0.5 + 0.13 * proud
         close = 0.8 if i in (0, count) else 1.0
         line = [(-wide, -fall), (-wide * 0.86, -fall + 0.16), (-0.3, 0.1), (0.0, 0.24), (0.3, 0.1), (wide * 0.86, -fall + 0.16), (wide, -fall), (0.0, -0.45)]
         sag = 0.14 * (x / (reach + OVERHANG)) ** 2
-        rings.append([made.at((x, top + sag + y * close, z * close) if along_x else (z * close, top + sag + y * close, -x), np.ones(3) * (0.72 if k in (0, 6, 7) else 0.98), (-1.0, 0.18 + 0.2 * k)) for k, (z, y) in enumerate(line)])
+        ring = []
+        for k in kept:
+            z, y = line[k][0] * close, min(highest, top + sag + line[k][1] * close)
+            ring.append(made.at((x, y, z) if along_x else (z, y, -x), np.ones(3) * (0.72 if k in (0, 6, 7) else 0.98), (-1.0, 0.18 + 0.2 * k)))
+        rings.append(ring)
     return made.loft(rings)
 
 
@@ -452,12 +459,14 @@ def slab(poly, levels, surface="body", tone=(1.0, 1.0, 1.0), put=None, smooth=35
     return made.loft(rings)
 
 
-def border(spec, turns, surface, wide, back, front, tone=(1.0, 1.0, 1.0), steps=16):
-    """A band swept round an opening, closed on itself where it `turns` the whole way."""
+def border(spec, turns, surface, wide, back, front, tone=(1.0, 1.0, 1.0), steps=16, inner=0.0, wedge=False):
+    """A band swept round an opening, closed on itself where it `turns` the whole way; a `wedge` has no outer side."""
     points, ways = outline(spec, steps)
     made, rings = Solid(surface, tone, 35.0), []
+    faced = ((inner, front, 0.95), (wide, front, 1.0))
+    section = ((inner + (wide - inner) * 0.7, back, 0.6), *faced) if wedge else ((inner, back, 0.6), *faced, (wide, back, 0.6))
     for (x, y), (wx, wy) in zip(points, ways, strict=True):
-        rings.append([made.at((x + wx * off, y + wy * off, z), np.array(tone) * shade) for off, z, shade in ((0.0, back, 0.6), (0.0, front, 0.95), (wide, front, 1.0), (wide, back, 0.6))])
+        rings.append([made.at((x + wx * off, y + wy * off, z), np.array(tone) * shade) for off, z, shade in section])
     return made.loft(rings, joined=turns)
 
 
@@ -466,8 +475,10 @@ def stones(spec, name, foot, level=NEAR):
     lot, made = random.Random(name), []
     door, bent = name.startswith("door"), spec["kind"] == "circle"
     band = 0.25 if door else 0.17
-    if door or level != NEAR:
-        made.append(border(spec, bent, "trim", band, -0.2, 0.05, steps=9 if level == NEAR else 8 if bent else 6))
+    if level != NEAR:
+        made.append(border(spec, bent, "trim", band + 0.035, -0.2 if door else -0.1, 0.07, steps=8 if bent else 6, inner=-0.02))
+    elif door:
+        made.append(border(spec, bent, "trim", band, -0.2, 0.05, steps=9))
     if foot:
         reach, low = spec["half"] + (0.3 if spec["kind"] != "round" else 0.14), -spec["high"] / 2
         box = [(-reach, low - 0.15), (reach, low - 0.15), (reach, low + 0.004), (-reach, low + 0.004)]
@@ -504,11 +515,30 @@ def bar(low, high, back, front, surface, tone=(1.0, 1.0, 1.0)):
     return slab(box, ((0.0, back, 0.8), (0.006, front, 1.0)), surface, tone)
 
 
+def rail(low, high, back, front):
+    """A bar of a window without the sides nobody sees from afar: its face, and an edge behind it."""
+    made, tall = Solid("accent", smooth=35.0), high[1] - low[1] > high[0] - low[0]
+    middle = [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2]
+    rings = []
+    for end in (0, 1):
+        if tall:
+            y = (low, high)[end][1]
+            row = ((low[0], y, front, 1.0), (high[0], y, front, 1.0), (middle[0], y, back, 0.8))
+        else:
+            x = (low, high)[end][0]
+            row = ((x, low[1], front, 1.0), (x, high[1], front, 1.0), (x, middle[1], back, 0.8))
+        rings.append([made.at((x, y, z), np.ones(3) * shade) for x, y, z, shade in row])
+    made.loft(rings, caps=False)
+    for ring in rings:
+        made.face(*ring)
+    return made
+
+
 def window(spec, name, level=NEAR):
-    made = [*stones(spec, name, spec["kind"] == "headed", level), border({**spec, "half": spec["half"] - 0.085, "high": spec["high"] - 0.17}, True, "accent", 0.1, -0.3, -0.12, steps=(18 if spec["kind"] == "circle" else 9) if level == NEAR else 8 if spec["kind"] == "circle" else 6)]
+    made = [*stones(spec, name, spec["kind"] == "headed", level), border({**spec, "half": spec["half"] - 0.085, "high": spec["high"] - 0.17}, True, "accent", 0.1, -0.3, -0.12, steps=(18 if spec["kind"] == "circle" else 9) if level == NEAR else 8 if spec["kind"] == "circle" else 6, wedge=level != NEAR)]
     half, high = spec["half"] - 0.06, spec["high"] / 2 - 0.06
     if level != NEAR:
-        return made
+        return [*made, rail((-0.026, -high), (0.026, high), -0.235, -0.155), rail((-half, -0.026), (half, 0.026), -0.235, -0.15), *([rail((-half, -0.36), (half, -0.32), -0.235, -0.165)] if spec["kind"] == "headed" else [])]
     made += [bar((-0.026, -high), (0.026, high), -0.235, -0.155, "accent"), bar((-half, -0.026), (half, 0.026), -0.235, -0.15, "accent")]
     if spec["kind"] == "headed":
         made.append(bar((-half, -0.36), (half, -0.32), -0.235, -0.165, "accent"))
@@ -609,7 +639,7 @@ def stack(high, level=NEAR):
     pots = []
     for x in (-0.2, 0.2):
         made, rings = Solid("accent", smooth=55.0), []
-        for r, y, shade in ((0.13, -0.15, 0.8), (0.13, 0.12, 1.0), (0.105, 0.2, 1.0), (0.12, 0.3, 0.9), (0.085, 0.3, 0.5), (0.08, 0.1, 0.12)):
+        for r, y, shade in ((0.13, -0.15, 0.8), (0.13, 0.12, 1.0), (0.105, 0.2, 1.0), (0.12, 0.3, 0.9), (0.085, 0.3, 0.5), (0.08, 0.1, 0.12))[:: 1 if level == NEAR else 2]:
             rings.append([made.at((x + r * math.cos(t), high + y, r * math.sin(t)), np.ones(3) * shade) for t in np.linspace(0.0, math.tau, 7 if level == NEAR else 5, endpoint=False)])
         pots.append(made.loft(rings))
     return [body, cap, *pots]
@@ -684,9 +714,9 @@ def stood(solids, at, turn=0.0):
     return solids
 
 
-def far_opening(spec, name, paint):
+def far_window(spec):
     points, _ = outline(spec, 7)
-    return [coloured(slab(points, ((0.0, -0.1, 1.0), (0.0, 0.03, 1.0))), paint if name.startswith("door") else GLASS_FAR)]
+    return [coloured(slab(points, ((0.0, -0.1, 1.0), (0.0, 0.03, 1.0))), GLASS_FAR)]
 
 
 def far_stack(high):
@@ -825,7 +855,7 @@ def walls_of(table, house, level):
     for name, at, turn in openings_of(spec):
         shape = openings[name]
         door = name.startswith("door")
-        held = far_opening(shape, name, spec["paint"]) if level == FAR else stones(shape, name, True, level) if door else window(shape, name, level)
+        held = (stones(shape, name, True, level) if door else window(shape, name, level)) if level != FAR else [] if door else far_window(shape)
         made += stood(held, (at[0], at[1] + shape["high"] / 2, at[2]), turn)
         if door:
             made += stood(flight(1 if level == FAR else spec["steps"], at[1], {NEAR: 7, MIDDLE: 3, FAR: 3}[level]), (at[0], 0.0, at[2]), turn)
@@ -839,9 +869,10 @@ def roof_of(table, house, level):
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
         made += Bank(table, {**spec["bank"], "front": []}, level).brow(level)
-    for block in spec.get("blocks", []):
-        body = loaf(block, table["openings"], turf, level)
-        extra = [] if level == FAR else [comb(block, level)] if not turf else grown(body, block) if level == NEAR else []
+    bodies = [(block, loaf(block, table["openings"], turf, level)) for block in spec.get("blocks", [])]
+    highest = max((point[1] for _, body in bodies for point in body.points), default=0.0) if level == FAR else math.inf
+    for block, body in bodies:
+        extra = [comb(block, level, highest)] if not turf else grown(body, block) if level == NEAR else []
         made += moved([body, *extra], block["at"])
     for x, z, high in spec["chimneys"] if level != FAR else []:
         made += moved([solid for solid in stack(high, level) if solid.surface == "accent"], (x, z))

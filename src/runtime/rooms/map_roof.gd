@@ -34,6 +34,7 @@ const STONE_DECK_HEIGHT: float = 0.28
 const STONE_PARAPET_HEIGHT: float = 0.85
 const STONE_PARAPET_THICK: float = 0.45
 const STONE_CORNICE: float = 0.22
+const HIDE_COVERING: Dictionary = {"tint": Color(0.5, 0.42, 0.34), "detail": 2, "rise": Vector2(3.4, 4.2)}
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
 const ELVEN_LOOKS: Dictionary = {
 	"slate": ELVEN,
@@ -74,6 +75,12 @@ const LID_KITS: Dictionary = {
 		"span": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"end": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73, "eave_y": 0.093},
+	},
+	"hide": {
+		"own_colour": true, "saturation": 1.0,
+		"span": {"piece": "orc_lid_span", "ridge_share": 0.89},
+		"end": {"piece": "orc_lid_end", "ridge_share": 0.89, "out": 1},
+		"single": {"piece": "orc_lid_single", "ridge_share": 0.74},
 	},
 }
 const KIT_SHADE: float = 0.2
@@ -215,7 +222,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	settle_eaves(catalogue, overlay)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
-	elif HouseKitCrown.build(self, anchor_id):
+	elif HouseKitCrown.build(self, anchor_id) and covering != "hide":
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
 	else:
@@ -242,6 +249,8 @@ func darken_secret_front(covered: Array[Vector3i], catalogue: MapCatalogue) -> v
 func lid_kit() -> String:
 	if covering == "elven":
 		return elven_look if LID_KITS.has(elven_look) else ""
+	if covering == "hide":
+		return covering
 	return "town" if COVERINGS.has(covering) else ""
 
 func drawn_eaves(catalogue: MapCatalogue, room: String, cell: Vector3i,
@@ -529,9 +538,9 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 				view.set_meta(HouseDoor.OUT, (seat.basis * out).normalized())
 			if not plan.is_empty():
 				DrawReach.cast(view)
-				view.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
+				Palette.dress(view, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 				if TypedRead.flag(plan, "old"):
-					view.set_instance_shader_parameter("house_age", 0.55)
+					Palette.dress(view, {&"house_age": HouseKitCrown.OLD})
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
@@ -564,7 +573,7 @@ func show_windows() -> void:
 	if window_panes != null:
 		if window_panes.material_override is ShaderMaterial and (window_panes.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
 			window_panes.visible = not taken_inside
-			window_panes.set_instance_shader_parameter("house_cutaway", faded)
+			Palette.dress(window_panes, {&"house_cutaway": true if faded else null})
 		else:
 			window_panes.visible = not taken_inside and not faded
 
@@ -617,6 +626,8 @@ func drop_piece(piece: MeshInstance3D) -> void:
 
 const TURF_MODEL: String = "TurfModel"
 const MODEL_FOOT: String = "model_foot"
+const STANDS_WALL: StringName = &"stands_wall"
+const STANDING_HOUSE: StringName = &"standing_house"
 
 var named_model: String = ""
 var house: Dictionary = {}
@@ -773,10 +784,10 @@ func fit_bearings() -> void:
 		var finish := HouseScans.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
 		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
-		bearing.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
+		Palette.dress(bearing, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 		if faded:
 			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-				bearing.set_instance_shader_parameter("house_cutaway", true)
+				Palette.dress(bearing, {&"house_cutaway": true})
 			else:
 				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
@@ -893,6 +904,10 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		if bool(slots.get("coursed", false)):
 			add_mesh(coursed(built), course_material(kit_name), "Roof")
 			continue
+		var scanned := HouseScans.piece_material(meshes[piece])
+		if scanned != null:
+			add_mesh(built, scanned, "Roof")
+			continue
 		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
 			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
 			float(slots.get("saturation", -1.0)) if own_colour else -1.0), "Roof")
@@ -973,6 +988,11 @@ func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapO
 		var steep: Vector2 = covering_kind()["rise"]
 		rise = snappedf(rng.randf_range(steep.x, steep.y), 0.05)
 		return
+	if cluster_is_hide(cluster, catalogue, overlay):
+		covering = "hide"
+		var pitch: Vector2 = HIDE_COVERING["rise"]
+		rise = snappedf(rng.randf_range(pitch.x, pitch.y), 0.05)
+		return
 	if cluster_is_stone(cluster, catalogue, overlay):
 		covering = "stone"
 		rise = STONE_PARAPET_HEIGHT
@@ -1031,7 +1051,19 @@ func covering_kind() -> Dictionary:
 		return ELVEN_LOOKS.get(elven_look, ELVEN)
 	if covering == "stone":
 		return STONE_COVERING
+	if covering == "hide":
+		return HIDE_COVERING
 	return COVERINGS.get(covering, COVERINGS["thatch"])
+
+static func cluster_is_hide(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
+	if catalogue == null or overlay == null or (not overlay.looks.is_valid() and not overlay.look_rule.is_valid()):
+		return false
+	var hides: int = 0
+	var rooms_read: Array = cluster.get("rooms", [])
+	for room: Variant in rooms_read:
+		if catalogue.room_table.has(str(room)):
+			hides += int(TypedRead.text(TypedRead.dict(overlay.resolve(catalogue, str(room)), "materials"), "roof") == "hide")
+	return hides > 0 and hides * 2 >= rooms_read.size()
 
 static func cluster_is_stone(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if not TypedRead.arr_of((cluster.get("roof", {}) as Dictionary).get("domes", [])).is_empty():
@@ -1132,7 +1164,7 @@ func weathering() -> Color:
 	return steps[absi(("weather:" + anchor_id).hash()) % steps.size()]
 
 func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Dictionary[Vector3i, Array]) -> void:
-	if covering == "slate" or covering == "elven" or rooms.size() > 3 or pieces.is_empty() or covered.is_empty():
+	if covering in ["slate", "elven", "hide"] or rooms.size() > 3 or pieces.is_empty() or covered.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("chimney:" + anchor_id).hash()
@@ -1587,7 +1619,20 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	pieces.append(view)
 	labels.append(label)
 
+var stands_walls: bool = false
+var walls_room: bool = false
+
+func walls_stand() -> bool:
+	return stands_walls
+
 func take_off(inside: bool) -> void:
+	if walls_stand():
+		visible = true
+		taken_inside = inside
+		show_windows()
+		for piece: MeshInstance3D in pieces:
+			piece.visible = not inside or piece.has_meta(STANDS_WALL)
+		return
 	if keeps_inside or turf_front.is_empty():
 		visible = keeps_inside or not inside
 		return
@@ -1635,14 +1680,16 @@ func set_faded(value: bool) -> void:
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-			piece.set_instance_shader_parameter("house_cutaway", value)
+			Palette.wear(piece, Palette.with_values(material as ShaderMaterial, {&"house_cutaway": true if value else null}))
 			continue
 		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
+		Palette.keep_cut(piece)
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
 				var own: Material = stack.get_meta("opaque_material") as Material
 				stack.material_override = seen_through(own, SightCone.NO_PLATE) if value else own
+				Palette.keep_cut(stack)
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

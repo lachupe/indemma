@@ -40,7 +40,9 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	var worn := HouseScans.piece_material(mesh)
+	var worn: Material = HouseScans.piece_material(mesh)
+	if worn == null:
+		worn = HouseScans.glass_material(mesh)
 	node.material_override = worn
 	node.set_meta(&"decorative", true)
 	if worn != null:
@@ -72,7 +74,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		cut_decks.append_array([WoodsmanDeck.FOLDER + outline, WoodsmanDeck.FOLDER + outline + WoodsmanDeck.FAR])
 	for path: String in models():
 		var whole := mesh_of(path)
-		if HouseScans.piece_finish(whole).is_empty():
+		if HouseScans.piece_finish(whole).is_empty() and HouseScans.glass_material(whole) == null:
 			continue
 		holder.add_child(piece(path, whole, Vector3.ZERO))
 		if path in cut_decks:
@@ -162,6 +164,7 @@ static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) ->
 	node.name = path.get_file().to_pascal_case()
 	node.material_override = HouseScans.piece_material(mesh)
 	node.set_meta(&"decorative", true)
+	Palette.dress(node, {&"house_cutaway": true})
 	parent.add_child(node)
 
 

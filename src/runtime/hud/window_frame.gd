@@ -8,6 +8,7 @@ const GRIPS: StringName = &"hud_window_grips"
 const MOVING: StringName = &"hud_window_moving"
 const DIALOG_AT: StringName = &"hud_dialog_placed_at"
 const DIALOG_WATCHED: StringName = &"hud_dialog_watched"
+const DIALOG_HELD: StringName = &"hud_dialog_held"
 const ABOVE_BARS: StringName = &"hud_window_above_bars"
 const LEAST := Vector2(240.0, 140.0)
 const GRIP_CORNER: float = 16.0
@@ -182,6 +183,33 @@ static func watch_dialog(window: Window, board: Hud, key: String, placed_at: Vec
 		return
 	window.set_meta(DIALOG_WATCHED, true)
 	window.visibility_changed.connect(board.keep_dialog.bind(window, key))
+
+static func hold_dialog(window: Window, board: Hud) -> void:
+	if window.has_meta(DIALOG_HELD):
+		return
+	window.set_meta(DIALOG_HELD, true)
+	window.add_child(DialogHold.new(board), false, Node.INTERNAL_MODE_BACK)
+
+static func keep_dialog_off_column(window: Window, board: Hud) -> void:
+	if board.strip_reserve() <= 0.0:
+		return
+	var border := window.get_theme_stylebox(&"embedded_border") as StyleBoxFlat
+	var frame: float = border.expand_margin_right if border != null and not window.borderless else 0.0
+	var most: int = maxi(floori(board.window_right() - frame) - window.size.x, 0)
+	if window.position.x > most:
+		window.position.x = most
+
+class DialogHold extends Node:
+	var board: Hud
+
+	func _init(held_by: Hud) -> void:
+		board = held_by
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _process(_delta: float) -> void:
+		var window := get_parent() as Window
+		if window.visible:
+			WindowFrame.keep_dialog_off_column(window, board)
 
 static func dialog_moved(window: Window) -> bool:
 	return not window.visible and window.position != Vector2i(window.get_meta(DIALOG_AT, window.position))

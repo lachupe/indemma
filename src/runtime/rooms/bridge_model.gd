@@ -2,12 +2,16 @@ class_name BridgeModel
 extends RefCounted
 
 const LOOK: String = "model:"
+const COVERED: String = "covered"
 const BOARDWALK := "mud_boardwalk"
 const Boardwalk = preload("res://src/runtime/rooms/mud_boardwalk.gd")
 const HIGH := "high_masonry_span"
 const OPEN_MARBLE := "open_marble_span"
-const BUILT: Array[String] = [HIGH, BOARDWALK, OPEN_MARBLE]
+const GARDEN := "garden_curve"
+const GardenBridge = preload("res://src/runtime/rooms/garden_bridge.gd")
+const BUILT: Array[String] = [HIGH, BOARDWALK, OPEN_MARBLE, GARDEN]
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
+const SUNK := &"sunk_road"
 const SINK: float = 0.03
 const WALK: String = "walk"
 const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner", "dwarven_causeway_bend"]
@@ -24,6 +28,9 @@ const OPENINGS: StringName = &"deck_openings"
 
 static func piece_of(look: String) -> String:
 	return look.trim_prefix(LOOK) if look.begins_with(LOOK) else ""
+
+static func roofs_itself(map: MapCatalogue, rooms: Array) -> bool:
+	return not rooms.is_empty() and rooms.all(func(id: Variant) -> bool: return TypedRead.text(BridgeCatalogue.room(OverlayKeys.stable_key(map, str(id))), "kind") == COVERED)
 
 static func owns(holder: Node) -> bool:
 	return holder != null and holder.get_node_or_null(NODE) != null
@@ -67,6 +74,8 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 		var drop := maxf(Grid.LEVEL_HEIGHT, bed_drop) + BridgeAbutment.FOOT
 		if piece == BOARDWALK:
 			Boardwalk.build(span, drop, landings)
+		elif piece == GARDEN:
+			GardenBridge.build(span)
 		elif piece == OPEN_MARBLE:
 			HighBridge.build_open_marble(span, drop)
 		else:
@@ -87,6 +96,7 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	var deck := Node3D.new()
 	if not profile.is_empty():
 		deck.set_meta(PROFILE, profile)
+		deck.set_meta(SUNK, true)
 	deck.name = NODE
 	deck.add_child(drawn)
 	for index: int in range(job.halves.size()):

@@ -66,9 +66,13 @@ def blind_sides(plot: plots.Plot) -> set[str]:
     return set.intersection(*(set(sides) for sides in plot.closed.values())) if plot.closed else set()
 
 
-def low_wall(plot: plots.Plot, members: list[str]) -> Callable | None:
+def shut_walls(plot: plots.Plot, members: list[str]) -> Callable | None:
+    """A closed side stays dark however the house is glazed, and a low one dark on the ground."""
     named = dict(zip(members, plot.cells, strict=True))
-    return (lambda room, side, storey, _at: storey == 0 and side in plot.low.get(named[room], ())) if plot.low else None
+    closed = {} if plot.parted else plot.closed
+    if not (plot.low or any(closed.values())):
+        return None
+    return lambda room, side, storey, _at: side in closed.get(named[room], ()) or storey == 0 and side in plot.low.get(named[room], ())
 
 
 def body_of(plot: plots.Plot) -> bree_crowns.Body | None:
@@ -141,7 +145,7 @@ def framed_crown(plot: plots.Plot) -> dict:
             window["at"][side in ("north", "south")] = 8.0 if side in ("north", "east") else -8.0
     around = beside_as_built(plot)
     crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around, body_of(plot),
-                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher), shut=low_wall(plot, members))
+                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher), shut=shut_walls(plot, members))
     crown["size"] = list(plot.size)
     if plot.roof in WALK_ROOFS:
         crown["walked"] = True

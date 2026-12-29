@@ -133,6 +133,8 @@ What a plan holds under its doorstep is its `plinth`, which the footing leaves o
 ## The flets and the rampart of Caras Galadhon
 
 `tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`.
+`tools/house_lab/lorien_shrine.py` builds in the same folder the woodland shrine and its hanging glass, a reed curtain and a narrow ring of boards round a crown flet's trunk; `data/props/aloft_tree.json` says which room stands which.
+A body is kept out of each placed part's own box (`stand_clear.gd`), so the open shrine is several parts: each column and each span of its railing stands alone, and its floor apart. A part listed under `passable` is walked through.
 The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, on arms from it. A step rises 0.18 and turns 4.5 degrees.
 The rampart is a stretch of 16 m with its foot on Y = 0 and the outside at +Z: walk at 4.5, crest at 5.62, bed of the fosse at -6.55, water at -6.12. The stretches a to d share the shape of their ends, so any order closes; each has blades of grass and a `-far` form. A shader bends them to the ring (`curved_run.gdshaderinc`).
 The stretch `a` carries the gate: its skin is cut before both ends of the passage, as wide as the front (`FRONT_HALF`). `gate-landing` is all the stone (an upright front with cheek walls at each end, the lane, the landing, the bridge), `gate-frame` the timber of the passage, `gate-far` both as plain faces beyond 75 m, `gate-leaf` one leaf of the Great Gates.
@@ -169,7 +171,7 @@ A platform's rail opens at each way out. A bridge carries its curve in the deck:
 
 `tools/blender/rivendell_parts.py` models the Last Homely House in cream stone and pale oak (FEAT.407, ADRs 0174 and 0548). Two pointed arches interlace inside each round-headed window, with a ring and leaf in pale wood. The balustrade stays white where the room text specifies white stone. The `--finish havens` option builds the Grey Havens bays and balustrade in `assets/house_parts/grey_havens/`, with cooler worn stone, silver-grey wood and a wave pattern.
 
-`places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces.
+`places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces. The pale boards of `havens_timber` are a street's face only: its inside partner `havens_panel` is the white stone, so a room under a roof shows boards only where its own words say wood.
 Every bay of a side that looks at the open has a window; a wall between two rooms has none. A room whose own words name another material keeps it, and a home (terrain INDOORS, not a room of a larger building) whose words say it is built of wood is wooden outside too (panels or furniture of wood are not enough). The river path, the northern entrance and the tree houses of Rivendell, the White Ship and the coast beyond it have an empty row and stay as they were.
 The closed edge of an open room there gets the kit's balustrade (`rail`) where the room's words name a balcony, balustrade or railing and no other material for it, also on the edge of a town with a low wall, hedge or fence (`side_kits.railed()`). A hand sets one on a single side where the words
 name a railing the rule leaves out (iron, oak) or no place row gives one: `side_kinds` `{"kind": "railing", "make": "rivendell_rail"}` (`havens_rail`, or `rivendell_dark_rail` where the words call it dark), under a roof too (`kit_face.crest_of()`).
@@ -499,6 +501,21 @@ notched logs (`vale_log`), a field-stone foot, shutters and gables in the place 
 After a change run `python3 -m tools.house_lab.log_parts` and `python3 -m tools.house_lab.plot_houses NAME...`. A Beorning design that is not in the table is refused by name: give it a row and model its thatch.
 `python3 -m tools.house_lab.vale_view --out tools/house_lab/vale_ring_view.json` writes the scene `ring_view.gd` draws (`--scene=res://tools/house_lab/vale_ring_view.json`). The eighth number of a view turns the
 gate's leaves, `trees` stands installed trees with the game's own levels, and `CHECK piece` prints the triangles of every level.
+The orc family (FEAT.753, the camp before Dol Guldur) is `assets/house_parts/orc_camp/`, made by `python3 -m tools.house_lab.orc_camp_parts --out assets/house_parts/orc_camp` on the same
+part class as Bree's line (`orc_parts.py` holds the logs, lashings, hides, skulls and metal it draws with). The game makes the parts' lower levels itself, as for every kit piece.
+
+- **Stockade**: runs of 8 m (two mixes and a patched one) and a corner crib, 6 m of leaning stakes on an earth foot. The rows `orc-camp` and `orc-camp-patched` of `gate_assembly.json` make a `ring_course` of them,
+  with the metal gate: two black leaves with a dragon in blood (one leaf, turned for the other; hinge at x = 0), a timber frame, and two twisted stone pillars that differ. `orc_stake_post` is a gate post that stands alone.
+- **Buildings**: the wall kits `orc_logs`, `orc_hides`, `orc_watch` (waist-high, for tower tops) and `orc_stone`, bays of 4 and 2 m and 4.15 m high, each with its doorway; the leaf is `door-leaf`. A room asks for one by `wall_kit`.
+- **Roofs**: a room whose `materials.roof` is `hide` gets the lids `lid-span`, `lid-end` and `lid-single`: hides sagging between bent poles.
+- **Rail**: the crest `orc_rail`, a lashed rail at the edge of a wall walk (`side_kinds`, `make`).
+- **Yard**: `orc_meat_rail` and `orc_skull_pole`.
+
+A piece has three materials at most, so parts that need others are files of their own; the finishes are in
+`pieces` of `materials.json`: `orc_timber` (weathered wood, rust, mud), `orc_iron`, `orc_rock`, `orc_hide` (hide, straw, wood) and `orc_bone`. The wood's scan is brought near a neutral grey there,
+and the logs' own vertex tones make them grey, fresh cut, barked or charred.
+`python3 -m tools.house_lab.orc_camp_scene` writes `orc_camp_view.json`, the camp for `ring_view.gd --scene=`. Its `growth` rows name tree and undergrowth pieces of the catalogue, drawn through `DressingLook` as the game
+draws them in the wood of `tone`; the `scene-stump-*` parts serve only that tool scene.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
@@ -645,10 +662,14 @@ turf. A doorway is always a frame with its door in a wall; the family has no fre
 
 | File | What it holds |
 |---|---|
-| `<house>-walls-near`, `-middle`, `-far` | walls, frames, steps, chimneys; far keeps the steps as one block and the openings as paint |
+| `<house>-walls-near`, `-middle`, `-far` | walls, frames, steps, chimneys; middle keeps the bars of the windows; far keeps the steps as one block and the windows as paint, and leaves the doorway to the leaf |
 | `<house>-roof-near`, `-middle`, `-far` | the covering, its comb and the pots; near a turf roof carries tufts of grass |
 | `<house>-leaf` | the door, one surface with its paint, iron and brass in the vertex tones |
 | `<house>-glass` | the panes the lab shows; a plan lays its own `window_pane` rows |
+
+The middle thatch keeps every course of the near one with the dark line under it, on a coarser outline; the far roof and the middle and far turf are plain. The comb lies on the thatch at every level, on the far one no higher than the straw under it: a plan holds the box of each part at each level, and the bake reads the plan. The box is also why the far level has no pots and no feet.
+
+A level is drawn once its error is under a pixel. `hobbit_plans.errors_of` measures it from the files with `tools/level_error.py`: the distance between the surfaces of two levels, both ways, that 95 percent of the area stays within, for the worst surface of the part. The tool writes it to `data/house_kit/level_errors.json` as [middle, far], in metres, by the name of the part without its level. The bake does not read that table: `HouseKitParts.errors_for` looks a part up when its file is laid, and `HouseKitCrown.Sheet` takes the largest among the parts it draws as one. A part the table does not hold, that is every other kit, counts with `HouseKitParts.LEVEL_ERRORS`.
 
 The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top.
 

@@ -865,9 +865,25 @@
 			"even": true,
 			"leaf": "none",
 			"rail": "havens_rail",
+			"inside": "havens_panel",
 			"files": {"wall": "../house_parts/town_finish/pale-wood-wall", "wall_half": "../house_parts/town_finish/pale-wood-wall-half", "wall_detail": "../house_parts/grey_havens/bay-window", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"},
 			"detail_share": 0,
 			"front": ["wall_detail", "wall"],
+			"own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
+				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
+			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
+		},
+		"havens_panel": {
+			"people": "elven",
+			"dir": "elven_house",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "none",
+			"files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/grey_havens/bay-window", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"},
+			"detail_share": 0,
+			"front": ["wall_detail"],
 			"own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
 			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
@@ -1123,6 +1139,46 @@
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
 			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
+},
+		"orc_logs": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"made_of": ["timber"],
+			"files": {"wall": "../house_parts/orc_camp/bay-logs", "wall_half": "../house_parts/orc_camp/bay-logs-half", "wall_detail": "../house_parts/orc_camp/bay-logs-mended", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"detail_share": 0.3,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_hides": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"made_of": ["timber", "canvas", "leather"],
+			"files": {"wall": "../house_parts/orc_camp/bay-hide", "wall_half": "../house_parts/orc_camp/bay-hide-half", "wall_detail": "../house_parts/orc_camp/bay-hide", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"detail_share": 0,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_watch": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"made_of": ["timber"],
+			"rail": "orc_rail",
+			"files": {"wall": "../house_parts/orc_camp/bay-watch", "wall_half": "../house_parts/orc_camp/bay-watch-half", "wall_detail": "../house_parts/orc_camp/bay-watch", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"detail_share": 0,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_stone": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone"},
+			"detail_share": 0.3,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
 		"cut_rock": {
 			"stone": "hewn",

@@ -1374,6 +1374,39 @@
 			"author": "House kit, 2026-12-26",
 			"made": "2026-12-26",
 			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.hobbiton-hill",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:hobbiton-small",
+			"piece": "hobbiton_small",
+			"space": "space:hobbiton-hill",
+			"rooms": {
+				"mume:10497036": "away"
+			},
+			"cells": [
+				[
+					162,
+					-74
+				]
+			],
+			"turn": 0,
+			"size": [
+				15.0,
+				15.0
+			],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": [
+				"sides"
+			],
+			"reason": "Hobbiton Hill from outside (space:hobbiton-hill, north of the bridge 2434, which carries no plate; laid from Overhill, 2458, its other way in): pre-built single-draw miniature of the hill's own lanes, road and holes. 2435: “the road leading to the hill is wide and its sides are covered by flowers and soft grass”; 2439: “The slope of the hill above it to the north is terraced”; 2440: “a few modest residential holes have been delved in the bank”; 2450: “The road winds up the hill and eastward around its green flank”. Hedges and elms round it, no wall. Undo: drop this row.",
+			"author": "House kit, 2026-12-28",
+			"made": "2026-12-28",
+			"request": "city-icons-1225"
 		}
 	]
 }

@@ -58,13 +58,13 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
-WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach")
+WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach", "size")
 PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
@@ -78,7 +78,7 @@ MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
 MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road", "named")
-MATERIAL_ROOFS = ("timber", "stone")
+MATERIAL_ROOFS = ("timber", "stone", "hide")
 MATERIAL_ROOF_STONES = ("slate", "dark_slate")
 FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 ENVIRONMENTS = ("interior", "outdoor")
@@ -94,7 +94,7 @@ ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
-RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -144,7 +144,7 @@ BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "
 AMOUNT_WORDS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
-WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind")
+WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade")
 HEX = "0123456789abcdefABCDEF"
 
 
@@ -397,6 +397,8 @@ def valid_space_value(kind, value):
         return valid_hillside(value)
     if kind == "ring_course":
         return valid_ring_course(value)
+    if kind == "wood_round":
+        return valid_wood_round(value)
     if kind == "way":
         return valid_way(value)
     if kind == "portals":
@@ -788,6 +790,17 @@ def valid_filler(value):
     return True
 
 
+def valid_wood_round(value):
+    """A space's ring of its region's own trees (FEAT.769): `clear` cells stay open round its rooms, `band` cells of wood follow, five at most together."""
+    if not isinstance(value, dict) or any(key not in ("clear", "band", "evidence") for key in value):
+        return False
+    for key, least, most in (("clear", 0, 3), ("band", 1, 5)):
+        number = value.get(key)
+        if not finite_number(number) or float(number) != round(float(number)) or not least <= number <= most:
+            return False
+    return value["clear"] + value["band"] <= 5 and isinstance(value.get("evidence"), str) and bool(value["evidence"].strip())
+
+
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
@@ -883,6 +896,10 @@ def valid_places(value):
         way = item in ("exit:up", "exit:down")
         if not isinstance(placed, dict) or not valid_placement(placed, WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
             return False
+        if way and "size" in placed:
+            size = placed["size"]
+            if not isinstance(size, list) or len(size) != 2 or not all(finite_number(n) and 1.0 <= float(n) <= 2.0 * ROOM_HALF for n in size):
+                return False
         if way and "reach" in placed and not (finite_number(placed["reach"]) and 0.0 < float(placed["reach"]) <= 2.0 * grid.LEVEL_HEIGHT):
             return False
     return True
@@ -958,8 +975,11 @@ def valid_waterfall(value):
         return False
     if "drop" in value and "hole" in value:
         return False
+    if "cascade" in value and ("drop" not in value or not isinstance(value["cascade"], str) or not value["cascade"].strip()):
+        return False
     height = "drop" if "drop" in value else "hole"
-    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= grid.CELL_UNITS):
+    limit = grid.CELL_UNITS * (4 if "cascade" in value and "basin" in value else 1)
+    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= limit):
         return False
     if "basin" in value and ("drop" not in value or "behind" in value or not finite_number(value["basin"])
                              or not 1.0 <= float(value["basin"]) <= grid.CELL_UNITS):

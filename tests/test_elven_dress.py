@@ -9,7 +9,7 @@ from pathlib import Path
 from bake.room_rules import wall_kits
 from tools.house_lab import block_roof as B
 from tools.house_lab import elven_dress as D
-from tools.house_lab import elven_roofs, part_mesh
+from tools.house_lab import elven_fitted, elven_roofs, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOKS = elven_roofs.read(elven_roofs.LOOKS_PATH)
@@ -75,6 +75,17 @@ def made(file: str) -> tuple[int, int]:
 
 
 class ElvenDress(unittest.TestCase):
+    def test_chimney_foot_follows_distance_across_the_ridge(self):
+        place = LOOKS["places"][RIVENDELL]
+        local = elven_roofs.looks_for(LOOKS, place)
+        shape = elven_roofs.shape_for(local, place, D.worn(place, ""), "")
+        profile = B.Profile(**shape["profile"])
+        for size, across in (((8, 16), 1), ((16, 8), 3), ((8, 8), 3)):
+            with self.subTest(size=size):
+                foot = dict(part="chimney_foot", layer="roof", material="stone", origin=[-1, 0, -3])
+                rows = elven_fitted.dress("1", size, {"place": RIVENDELL}, [foot])
+                self.assertEqual(rows[0]["origin"], [-1, round(profile.height(across, 4), 4), -3])
+
     def test_a_rooms_roof_takes_precedence_over_the_town_covering(self):
         names = elven_roofs.Names({"1": "bridge", "2": "slate", "3": "house"})
         place = {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"bridge": "white_tile", "slate": ""}}
@@ -83,6 +94,33 @@ class ElvenDress(unittest.TestCase):
                 self.assertEqual(names.covering(place, room, stated), look)
                 shape = elven_roofs.shape_for(LOOKS, place, look, "")
                 self.assertEqual(shape, SHAPE if look == "weathered_shingle" else elven_roofs.shape_of(LOOKS))
+
+    def test_valley_inlay_follows_the_tracery_and_sits_on_the_visible_beam_face(self):
+        local = elven_roofs.looks_for(LOOKS, LOOKS["places"][RIVENDELL])
+        look = elven_roofs.finish_of(local, SHAPE, "weathered_shingle")
+        colours = set()
+        for motif, design in look["dress"]["motifs"].items():
+            chosen = {**look, "dress": {**look["dress"], "tracery": [motif]}}
+            for side, (dx, dz) in B.SIDES.items():
+                wearer = D.Wearer("house", (D.Front(side, 0.0),), OWN_WALLS)
+                for over in (tuple(B.SIDES), ()):
+                    cover = B.Cover(B.Cell("1", 0, 0), (), (side,), over, ())
+                    rows = D.rows_of(cover, PROFILE, chosen, wearer=wearer)
+                    beam, = [r for r in rows if r["part"] == "gable_tie"]
+                    face = dx * beam["origin"][0] + dz * beam["origin"][2] + beam["size"][2] / 2
+                    relief = [r for r in rows if r["part"] == "gable_inlay"]
+                    self.assertTrue(relief)
+                    self.assertIn(motif, {r["part"] for r in rows})
+                    self.assertEqual({r["colour"] for r in relief}, {design["inlay"]})
+                    colours.add(beam["colour"])
+                    for row in relief:
+                        depths = [dx * (row["origin"][0] + x) + dz * (row["origin"][2] + z) for x, _, z in row["points"]]
+                        self.assertLess(min(depths), face)
+                        self.assertGreater(max(depths), face)
+                        self.assertEqual(row["role"], "cutaway")
+                        self.assertGreater(row["origin"][1] - row["size"][1] / 2, PROFILE.wall_top)
+        self.assertGreater(len(colours), 1)
+        self.assertFalse(any(row["part"] == "gable_inlay" for row in dressed(("south",), [D.Front("south", 0.0)])))
 
     def test_only_a_whole_cell_wears_a_post_on_top(self):
         for size, posts in (((1.0, 1.0), 1), ((1.0, 0.5), 0), ((0.5, 1.0), 0), ((0.5, 0.5), 0)):

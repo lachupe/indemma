@@ -2,6 +2,8 @@ class_name DressingKeepOuts
 extends RefCounted
 
 const ROOF_SEARCH: int = 2
+const TRUNK_ROOM: float = 1.0
+const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 
 var roads: Dictionary = {}
 var kept_clear: Array[Rect2] = []
@@ -11,6 +13,7 @@ var roofed_spans: Array[Vector2] = []
 var floor_height: float = 0.0
 var middle := Vector2.ZERO
 var drawn := Vector2.ONE
+var clearing: Dictionary = {}
 
 static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roads: Dictionary, relief_scale: float = 1.0) -> DressingKeepOuts:
 	var out := DressingKeepOuts.new()
@@ -18,11 +21,15 @@ static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roa
 	out.kept_clear = kept.duplicate()
 	out.middle = catalogue.layout.centre_of(id)
 	out.drawn = catalogue.layout.dims_of(id) * relief_scale
+	out.clearing = clearing_of(id)
 	if catalogue.layout.frame_of(id) == MapLayout.WORLD:
 		out.cut = FootRead.cut_feet_near(catalogue.layout, catalogue.layout.cell_of(id))
 		out.roofed = roofed_near(catalogue, id)
 		for other: String in roofed_rooms(catalogue, id):
 			out.roofed_spans.append(span_of(catalogue.layout, other))
+		for flet: String in flets_above(catalogue, id):
+			out.roofed.append(catalogue.layout.rect_of(flet))
+			out.roofed_spans.append(span_of(catalogue.layout, flet))
 	else:
 		for upper: String in roads_above(catalogue, id):
 			out.roofed.append(catalogue.layout.rect_of(upper))
@@ -71,6 +78,21 @@ static func roofed_rooms(catalogue: MapCatalogue, id: String) -> Array[String]:
 					out.append(other)
 	return out
 
+static func flets_above(catalogue: MapCatalogue, id: String) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var out: Array[String] = []
+	var cell: Vector3i = layout.cell_of(id)
+	var areas := ALOFT.data["kept_areas"] as Array
+	var here: float = height_of(layout, id)
+	for dx: int in range(-ROOF_SEARCH, ROOF_SEARCH + 1):
+		for dy: int in range(-ROOF_SEARCH, ROOF_SEARCH + 1):
+			for dz: int in range(ROOF_SEARCH + 1):
+				for other: String in layout.rooms_at(MapLayout.WORLD, cell + Vector3i(dx, dy, dz)):
+					if other != id and not out.has(other) and areas.has(catalogue.field(other, "area", "")) \
+							and BakedRooms.flag(catalogue, other, "aloft") and height_of(layout, other) > here:
+						out.append(other)
+	return out
+
 static func span_of(layout: MapLayout, id: String) -> Vector2:
 	var base: float = height_of(layout, id)
 	return Vector2(base, base + Grid.LEVEL_HEIGHT * layout.scale_of(id))
@@ -88,6 +110,26 @@ static func is_tree(group: String, light: bool) -> bool:
 func apply(groups: Dictionary[String, Array], light: bool) -> void:
 	apply_standing(groups, light)
 	drop_under_roofs(groups, light)
+
+static func clearing_of(id: String) -> Dictionary:
+	var stands := TypedRead.dict(ALOFT.data, "ground_stands")
+	for key: Variant in stands:
+		var row := TypedRead.dict(stands, str(key))
+		if TypedRead.text(row, "room") == id:
+			return TypedRead.dict(row, "clearing")
+	return {}
+
+static func cleared(plan: Dictionary, at: Vector2, reach: float, tree: bool) -> bool:
+	if plan.is_empty():
+		return false
+	var ring: float = TypedRead.num(plan, "ring")
+	if not tree:
+		return at.length() + reach > TypedRead.num(plan, "soft") and at.length() - reach < ring
+	if at.length() < ring + TRUNK_ROOM:
+		return true
+	var window := TypedRead.dict(plan, "window")
+	var ahead := Vector2.from_angle(deg_to_rad(TypedRead.num(window, "turn")))
+	return at.dot(ahead) > 0.0 and absf(at.cross(ahead)) < TypedRead.num(window, "half") + TRUNK_ROOM
 
 func drop_under_roofs(groups: Dictionary[String, Array], light: bool) -> void:
 	for group: String in groups:
@@ -119,6 +161,13 @@ func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 	return false
 
 func apply_standing(groups: Dictionary[String, Array], light: bool) -> void:
+	if not clearing.is_empty():
+		for group: String in groups:
+			var tree: bool = is_tree(group, light)
+			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
+				var at: Transform3D = pose
+				var reach: float = PiecePlacer.footprint(group, maxf(at.basis.x.length(), at.basis.z.length()), light)
+				return not cleared(clearing, Vector2(at.origin.x, at.origin.z), reach, tree))
 	if not roads.is_empty():
 		for group: String in groups:
 			if group in TerrainPlacing.GROUND_PIECES:
