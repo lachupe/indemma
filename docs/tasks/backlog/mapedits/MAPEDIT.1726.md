@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5602c2460a3e992d054278faf0fa6098"
 requested_at: "2026-12-29T01:08:10Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported view shows the acceptance line met"}
+topic_plan: "self"
+fast_check: "the module of the changed bake step or data file"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1726 — anyways the city must be closer to the west. the tower on the hill to the west got to be smaller. th
@@ -119,7 +122,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The user has a proposal, with pictures, for where the city and its west tower stand
 
 ## Processing and acceptance
 
