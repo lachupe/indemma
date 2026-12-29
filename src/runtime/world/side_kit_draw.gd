@@ -261,7 +261,7 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else pose.basis.z.dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else body_back(pose, path).dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)
@@ -272,6 +272,9 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			made[1] = worn
 			out[group + "|cave"] = made
 	return out
+
+static func body_back(pose: Transform3D, path: String) -> Vector3:
+	return pose.basis.z + pose.basis.x if path.get_file().contains("corner") else pose.basis.z
 
 static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
 	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})

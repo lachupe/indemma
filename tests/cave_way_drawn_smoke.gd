@@ -171,6 +171,20 @@ func scanned_cave_paint() -> void:
 			if group == "side|cave":
 				check_eq(painted(made), painted(RockMass.shell_rock(Color.html(CAVE_ROCK), [])), "%s in the colour of the shell beside it" % part)
 
+func cave_corner_faces() -> void:
+	var facts: Dictionary = {"path": WallKits.path_of("dwarven_cavern", "corner")}
+	var key: String = "kit:corner"
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
+	var body := Vector3(-0.5, 0.0, -0.5)
+	for turn: int in 4:
+		var pose := Transform3D(Basis(Vector3.UP, turn * PI * 0.5), Vector3.ZERO)
+		var groups: Dictionary = {"corner": ClosedBays.laid([key, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], key, [pose])}
+		var worn: Dictionary = SideKitDraw.cave_faces(groups, {key: facts}, "home:north|lane:south", shells, CAVE_ROCK, Vector3.ZERO)
+		check_eq(worn.has("corner|cave"), (pose * body).dot(out) < 0.0, "a corner turned %d quarters wears the rock when its body stands in the cave" % turn)
+
 func run() -> void:
 	own_plans()
 	unseen_sighted_found()
@@ -180,6 +194,7 @@ func run() -> void:
 	cave_kit_faces()
 	cave_rock_paint()
 	scanned_cave_paint()
+	cave_corner_faces()
 	JsonFile.forget()
 	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

@@ -242,13 +242,17 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 					cave = -RectIndex.side_normal(int(face[1]))
 			var ours: Dictionary[Mesh, String] = {}
 			var both_rooms: Dictionary[Mesh, bool] = {}
+			var lone: Dictionary[Mesh, bool] = {}
+			var at: Vector4 = SideKitDraw.wall_line(pieces, edge, shells.owned, map.layout, tile)
+			var line := Vector3(at.x, at.y, at.z)
 			for row: Array in (prepared["groups"][edge] as Dictionary).values():
 				var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
 				var path: String = TypedRead.text(facts, "path")
-				if WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()) and path != spur:
+				if WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()):
 					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
 					ours[shape] = str(row[0])
 					both_rooms[shape] = path.get_file().begins_with("gate")
+					lone[shape] = path == spur or path.get_file() == "cave-detail.glb"
 			if ours.is_empty():
 				continue
 			var holder := Node3D.new()
@@ -265,7 +269,8 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 						flat.append("%s %s" % [edge, ours[multi.mesh]])
 					continue
 				for pose: Transform3D in SideKitDraw.poses_of(multi.buffer):
-					if (pose * multi.mesh.get_aabb().get_center() - pose.origin).dot(cave) > 0.0:
+					var body: Vector3 = pose.origin - line if lone[multi.mesh] else pose * multi.mesh.get_aabb().get_center() - pose.origin
+					if body.dot(cave) > 0.0:
 						seams[edge] = true
 						if not rock:
 							flat.append("%s %s" % [edge, ours[multi.mesh]])
