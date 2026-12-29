@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What is wrong
+
+11 faces have words of web or boughs and no model: 107089 1, 108067 1, 106512 2, 106093 1, 106515 1, 112164 1, 106922 2, 112161 2 (Old Forest Road 8, Emyn-nu-Fuin 3). Look for ready models first.
