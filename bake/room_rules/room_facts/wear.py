@@ -302,6 +302,8 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     if not (any(look.hand_kit(w.overlay.data["rooms"].get(room)) for room in (rid, source)) or kit in (mine.get("wall_kits_by_side") or {}).values()):
         new = wall_kits.state_form(new, state)
     return new, wall, desolated
+
+
 def local_face(frame, family, kit):
     row = wall_kits.place_row([frame])
     if not isinstance(row, str):

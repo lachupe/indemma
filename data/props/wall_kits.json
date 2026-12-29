@@ -1,9 +1,9 @@
 {
 	"schema": 1,
-	"dwarven_default": {"dwarven": "dwarven", "dwarven_ruined": "dwarven_ruined", "dwarven_defiled": "dwarven_defiled", "dwarven_cut": "dwarven_cut"},
+	"dwarven_default": {"dwarven": "dwarven_hall", "dwarven_ruined": "dwarven_hall_ruined", "dwarven_defiled": "dwarven_hall_ruined", "dwarven_cut": "dwarven_hewn"},
 	"retired": {
 		"families": ["worked"],
-		"kept_people": ["dwarven"],
+		"kept_people": [],
 		"aged": ["worn", "neglected", "abandoned", "forgotten", "defiled"],
 		"kits": {
 			"mannish": {"": "bree_stone_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind", "rough_stone": "old_stone_blind", "hewn_rock": "old_stone_blind"},
@@ -23,6 +23,11 @@
 			"rough": {"": "old_stone_blind", "orcish": "orc_stone"}
 		},
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
+		"natural_face": {"worked": "cut_rock", "rough": "dwarven_cavern", "people": {"orcish": {"worked": "orc_rock", "rough": "orc_rock"}, "dwarven": {"worked": "dwarven_hewn", "rough": "dwarven_cavern"}}, "rough_words": "\\b(natural(ly)?|caves?|caverns?|grotto|crevice|fissure|chasm|boulders?|stalactites?|stalagmites?|rocky|water[- ]worn)\\b"},
+		"dwarven_held_areas": [],
+		"dwarven_hewn_areas": ["Moria"],
+		"dwarven_masonry_words": "\\b(masonry|bricks?|tiles?|tiled|stonework|(cut|dressed|square|squared|stone) blocks|blocks of (stone|marble|granite))\\b",
+		"dwarven_hewn_words": "^[^|]*\\b(mines?|tunnels?)\\b|\\b(picks?|pickaxes?)\\b",
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
 			{"kit": "finish_black_stone_white_mortar", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "^(?=.*\\bwhite mortar\\b)(?=.*?(?:\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|\\A(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b))"},
@@ -44,7 +49,7 @@
 			{"kit": "old_stone_blind", "from": ["numenorean"], "walls": ["wattle"], "state": ["abandoned", "forgotten"]}
 		]
 	},
-	"forms": {
+	"forms": {"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall_ruined"}, "dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"}, "dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"}, "dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"},
 		"dwarven": {"worn": "dwarven", "ruined": "dwarven"},
 		"numenorean-ashlar": {"worn": "old_stone_blind", "ruined": "old_stone_ruined"},
 		"bree_house": {"worn": "bree_house", "ruined": "finish_gapped_board"},

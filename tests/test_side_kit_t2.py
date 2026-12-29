@@ -1,5 +1,5 @@
-"""T2 (FIX.793): no dungeon kit where a face states another kit. A rock kit's face (cut_rock, dwarven_cut, orcish: base natural) on a side laid
-worked takes its kit's base piece, the cave kit's; an open way through stone takes its kit's own arch. Rules, no map state."""
+"""T2 (FIX.793): no dungeon kit where a face states another kit. A rock kit's face (cut_rock, dwarven_hewn, orc_rock: base natural) on a side
+laid worked takes its kit's own piece; an open way through stone takes its kit's own arch. Rules, no map state."""
 from __future__ import annotations
 
 import os
@@ -24,17 +24,22 @@ class NoDungeonWhereAKitIsStated(unittest.TestCase):
         sk.TABLE.clear()
         sk.TABLE.update(self.saved)
 
-    def test_a_rock_kits_face_on_a_worked_side_is_the_cave_kits_never_the_dungeons(self):
-        got = sk.file_of(sk.WALL, {"look": PLAIN, "kit": "t2_rock", "family": "worked"}, "a:north|b:south", "b", 0)
-        self.assertTrue(got.startswith(sk.wall_kits.packs()["natural"] + "/"), got)
+    def stand_in(self, words):
+        return sk.wall_kits.kit_file(sk.wall_kits.row(sk.wall_kits.natural_face("", words))["files"]["wall"])
 
-    def test_a_face_falls_to_the_pack_the_edge_bake_gives_it(self):
-        """r8a (finding 8): the pack a face's slot falls to is the face's `pack` (KitFace.face_pack(), written by the edge bake; the way's piece
-        falls to the same), else its kit's base pack (the kit's stand-in), else the bake stops."""
-        self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["natural"], "kit": "", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["natural"], sk.WALL))
-        self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["worked"], "kit": "", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["worked"], sk.WALL))
-        self.assertEqual(sk.own_module(sk.WALL, {"pack": "", "kit": "t2_worked", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["worked"], sk.WALL))
-        self.assertEqual(sk.own_module(sk.WALL, {"pack": "", "kit": "t2_rock", "family": "worked"}, "k", "a"), "%s/%s" % (sk.wall_kits.packs()["natural"], sk.WALL))
+    def test_a_rock_kits_face_on_a_worked_side_is_its_own_wall(self):
+        got = sk.file_of(sk.WALL, {"look": PLAIN, "kit": "t2_rock", "family": "worked"}, "a:north|b:south", "b", 0)
+        self.assertEqual(got, sk.wall_kits.kit_file(ROWS["t2_rock"]["files"]["wall"]))
+
+    def test_a_face_without_a_piece_of_its_own_stands_in_by_what_it_is(self):
+        """r8a (finding 8): the stand-in of a face's slot is read from the face's `pack` (KitFace.face_pack(), written by the edge bake), else its
+        kit's base, else the bake stops."""
+        rock, hewn = self.stand_in("cave"), self.stand_in("")
+        self.assertNotEqual(rock, hewn)
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["natural"], "kit": "", "family": "worked"}, "k", "a"), rock)
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": sk.wall_kits.packs()["worked"], "kit": "", "family": "worked"}, "k", "a"), hewn)
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": "", "kit": "t2_worked", "family": "worked"}, "k", "a"), hewn)
+        self.assertEqual(sk.own_module(sk.WALL, {"pack": "", "kit": "t2_rock", "family": "worked"}, "k", "a"), rock)
         with self.assertRaises(sk.NoKit):
             sk.own_module(sk.WALL, {"pack": "", "kit": "", "family": "worked"}, "k", "a")
 

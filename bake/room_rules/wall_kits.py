@@ -263,13 +263,60 @@ def ruling(rules, kit, look, materials, people, said):
     return ""
 
 
+def natural_face(people, words):
+    held = part("retired")["natural_face"]
+    kits_of = held["people"].get(people) or held
+    return str(kits_of["rough" if re.search(held["rough_words"], words, re.IGNORECASE) else "worked"])
+
+
+def built(kit):
+    return base(kit) != "natural" or row(kit).get("stone") == "hewn"
+
+
+def natural_way(piece, words):
+    files = row(natural_face("", words))["files"]
+    return kit_file(files.get(piece) or files["gate"])
+
+
+def natural_gates():
+    held = table().get("retired", {}).get("natural_face")
+    found = set()
+    for kits_of in (held, *held["people"].values()) if held else ():
+        for kit in (kits_of["worked"], kits_of["rough"]):
+            files = row(str(kit))["files"]
+            found |= {kit_file(files[piece]) for piece in ("gate", "gate_rock") if piece in files}
+    return found
+
+
+def stand_in_walls():
+    found = {}
+    for family, words in (("worked", ""), ("natural", "cave")) if table().get("retired", {}).get("natural_face") else ():
+        files = row(natural_face("", words))["files"]
+        found.update({kit_file(files[piece]): family for piece in ("wall", "wall_half", "wall_detail") if piece in files})
+    return found
+
+
+def dwarven_wall(family, new, said):
+    held = part("retired")
+    words = "%s | %s" % (said.get("name", ""), said.get("description", ""))
+    if family == "natural":
+        return natural_face("dwarven", words)
+    if re.search(held["dwarven_masonry_words"], words, re.IGNORECASE):
+        return new
+    if re.search(held["natural_face"]["rough_words"], str(said.get("name", "")), re.IGNORECASE):
+        return natural_face("dwarven", words)
+    if str(said.get("area", "")) in held["dwarven_hewn_areas"] or re.search(held["dwarven_hewn_words"], words, re.IGNORECASE):
+        return natural_face("dwarven", "")
+    return new
+
+
 def renewed(family, kit, look, materials, people, said=None):
     reads.touch(part_token("retired"))
     reads.touch(part_token("dwarven_default"))
     held, dwarven = table()["retired"], table().get("dwarven_default", {})
     stated = materials if isinstance(materials, dict) else {}
-    if kit in dwarven:
-        return str(dwarven[kit]), look, ""
+    if kit in dwarven and str((said or {}).get("area", "")) not in held["dwarven_held_areas"]:
+        return dwarven_wall(family, str(dwarven[kit]), said or {}), look, ""
     if people in held["kept_people"]:
         return kit, look, ""
     worked = family in held["families"]
