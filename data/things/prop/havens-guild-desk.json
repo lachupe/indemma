@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-guild-desk",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-guild-desk",
+    "forlond",
+    "mage alchemy table with flasks, spell sheets and small iron heating brazier"
+   ],
+   "picture": "things/prop/havens-guild-desk",
+   "shows": "mage alchemy table with flasks, spell sheets and small iron heating brazier",
+   "source": "meshy/havens-guild-desk",
+   "verdict": "candidate",
+   "why": "Clear space for work between the little pot and the bottle tray. The desk is wider at the original height. Check clearance by the legs."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-spring-pool",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-spring-pool",
+    "harlond",
+    "octagonal marble and stone natural-spring private bath with rock spout"
+   ],
+   "picture": "things/prop/havens-spring-pool",
+   "shows": "octagonal marble and stone natural-spring private bath with rock spout",
+   "source": "meshy/havens-spring-pool",
+   "verdict": "candidate",
+   "why": "The octagonal bath has a rock spout and individual seats. Water is static. Turn the spout away from the entrance."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

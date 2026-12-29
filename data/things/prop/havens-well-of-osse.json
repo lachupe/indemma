@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-well-of-osse",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-well-of-osse",
+    "harlond",
+    "large marble elven wellhead with clear fresh water and slate canopy"
+   ],
+   "picture": "things/prop/havens-well-of-osse",
+   "shows": "large marble Elven wellhead with clear fresh water and slate canopy",
+   "source": "meshy/havens-well-of-osse",
+   "verdict": "candidate",
+   "why": "The rope, bucket handle, crank and slate roof survived as geometry. Keep the crank clear of the street."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

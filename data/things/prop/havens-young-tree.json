@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-young-tree",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-young-tree",
+    "forlond",
+    "young indoor silver-barked tree planted in a carved marble planter bed"
+   ],
+   "picture": "things/prop/havens-young-tree",
+   "shows": "young indoor silver-barked tree planted in a carved marble planter bed",
+   "source": "meshy/havens-young-tree",
+   "verdict": "rejected",
+   "why": "Reject this raw version. The foliage cards have opaque grey edges."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

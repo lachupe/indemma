@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-whirlpool-carving",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-whirlpool-carving",
+    "harlond",
+    "framed ocean relief panel depicting a raging maelstrom"
+   ],
+   "picture": "things/prop/havens-whirlpool-carving",
+   "shows": "framed ocean relief panel depicting a raging maelstrom",
+   "source": "meshy/havens-whirlpool-carving",
+   "verdict": "candidate",
+   "why": "The vortex has real depth in the untextured mesh. The back has a repeated pattern and should face the wall. Match the width of the calm sea."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

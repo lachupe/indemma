@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-mariners-case",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-mariners-case",
+    "harlond",
+    "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell"
+   ],
+   "picture": "things/prop/havens-mariners-case",
+   "shows": "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell",
+   "source": "meshy/havens-mariners-case",
+   "verdict": "candidate",
+   "why": "The shell, coral, telescope and navigation instrument stand proud below the harbour painting. Check clearance at the shelf edge."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

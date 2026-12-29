@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-draped-lab",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-draped-lab",
+    "harlond",
+    "draped alchemical laboratory bench with glass flasks and stacked timber wine rack"
+   ],
+   "picture": "things/prop/havens-draped-lab",
+   "shows": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack",
+   "source": "meshy/havens-draped-lab",
+   "verdict": "candidate",
+   "why": "Curtain folds, bottle shapes and the open book remain clear in the geometry. A triangular mark on the back means this should sit against a wall."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

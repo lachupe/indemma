@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-tide-clock",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-tide-clock",
+    "harlond",
+    "huge standing maritime tallcase clock with cream dial and pendulum"
+   ],
+   "picture": "things/prop/havens-tide-clock",
+   "shows": "huge standing maritime tallcase clock with cream dial and pendulum",
+   "source": "meshy/havens-tide-clock",
+   "verdict": "candidate",
+   "why": "The brass pendulum stands clear of the walnut case. The dial detail is static. Slightly slimmer than its predecessor."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

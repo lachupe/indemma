@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-ship-weaving",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-ship-weaving",
+    "harlond",
+    "colourful woven havens swan-ship tapestry on bronze rod"
+   ],
+   "picture": "things/prop/havens-ship-weaving",
+   "shows": "colourful woven Havens swan-ship tapestry on bronze rod",
+   "source": "meshy/havens-ship-weaving",
+   "verdict": "candidate",
+   "why": "The bronze rod and woven tabs are separate shapes. Hang against a wall as the ship motif repeats on the reverse."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

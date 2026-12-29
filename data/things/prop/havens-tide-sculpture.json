@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-tide-sculpture",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-tide-sculpture",
+    "forlond",
+    "marble and sea-tinted twin sculpture of osse with bronze trident and uinen with calm ripple veil"
+   ],
+   "picture": "things/prop/havens-tide-sculpture",
+   "shows": "marble and sea-tinted twin sculpture of Osse with bronze trident and Uinen with calm ripple veil",
+   "source": "meshy/havens-tide-sculpture",
+   "verdict": "candidate",
+   "why": "The figures stand back to back. Carved folds and the pedestal relief hold up in profile. The finest trident tips rely on the texture."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

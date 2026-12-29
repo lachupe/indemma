@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-spice-cargo",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-spice-cargo",
+    "harlond",
+    "timber dunnage cargo crib stacked with spice chests and fragrant crates"
+   ],
+   "picture": "things/prop/havens-spice-cargo",
+   "shows": "timber dunnage cargo crib stacked with spice chests and fragrant crates",
+   "source": "meshy/havens-spice-cargo",
+   "verdict": "candidate",
+   "why": "The straps stand proud of the chest and crate. The sack is quite small. Keep the latch facing the path."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

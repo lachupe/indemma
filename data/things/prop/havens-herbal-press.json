@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-herbal-press",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-herbal-press",
+    "forlond",
+    "arcane wall shelf stocked with colourful potions and dried herbs"
+   ],
+   "picture": "things/prop/havens-herbal-press",
+   "shows": "arcane wall shelf stocked with colourful potions and dried herbs",
+   "source": "meshy/havens-herbal-press",
+   "verdict": "rejected",
+   "why": "Reject the raw open triangle through the back. The bottles and stoppers are distinct. See the repaired oak backing in the preview."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

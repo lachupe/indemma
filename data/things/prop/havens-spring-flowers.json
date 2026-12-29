@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-spring-flowers",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-spring-flowers",
+    "harlond",
+    "low stone garden bed with leafy bush and white and yellow flowers"
+   ],
+   "picture": "things/prop/havens-spring-flowers",
+   "shows": "low stone garden bed with leafy bush and white and yellow flowers",
+   "source": "meshy/havens-spring-flowers",
+   "verdict": "candidate",
+   "why": "The planter closely matches the previous proportions. White flowers break up the foliage, with a solid green core visible from above."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

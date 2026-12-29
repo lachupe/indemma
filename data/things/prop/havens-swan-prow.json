@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-swan-prow",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-swan-prow",
+    "forlond",
+    "snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the white ship foredeck (1841)"
+   ],
+   "picture": "things/prop/havens-swan-prow",
+   "shows": "snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the White Ship foredeck (1841)",
+   "source": "meshy/havens-swan-prow",
+   "verdict": "candidate",
+   "why": "Continuous curved neck, carved feather lines and gold bill. The new bow is narrower than the old deck section."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-golden-grove",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-golden-grove",
+    "forlond",
+    "towering green-and-red standard of lorien with golden mallorn emblem"
+   ],
+   "picture": "things/prop/havens-golden-grove",
+   "shows": "towering green-and-red standard of Lorien with golden mallorn emblem",
+   "source": "meshy/havens-golden-grove",
+   "verdict": "candidate",
+   "why": "The golden canopy and silver halls are readable against green. Use the banner against a wall as the fabric is very thin."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

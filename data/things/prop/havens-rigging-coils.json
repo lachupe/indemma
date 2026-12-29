@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-rigging-coils",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-rigging-coils",
+    "harlond",
+    "stacked coils of tarred hemp, coarse rigging and pale elven rope"
+   ],
+   "picture": "things/prop/havens-rigging-coils",
+   "shows": "stacked coils of tarred hemp, coarse rigging and pale elven rope",
+   "source": "meshy/havens-rigging-coils",
+   "verdict": "candidate",
+   "why": "The two coils are individually modelled. The fibres and carved stand read clearly. Allow extra depth at the quay."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

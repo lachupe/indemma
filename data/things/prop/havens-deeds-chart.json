@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-deeds-chart",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-deeds-chart",
+    "harlond",
+    "framed city division map board with dotted property grid"
+   ],
+   "picture": "things/prop/havens-deeds-chart",
+   "shows": "framed city division map board with dotted property grid",
+   "source": "meshy/havens-deeds-chart",
+   "verdict": "candidate",
+   "why": "The chart sits in a shallow case. The aged paper and drawn lines are surface detail."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

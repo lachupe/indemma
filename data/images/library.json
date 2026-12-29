@@ -35991,7 +35991,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-calm-carving",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c355-0994-74f8-854f-3942baf73b89",
+     "credits": 15,
+     "at": "2026-12-29 20:45"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-calm-carving.png"
    ],
@@ -36077,7 +36087,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-deeds-chart",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c351-1569-7250-8f04-a8f2f9557178",
+     "credits": 15,
+     "at": "2026-12-29 20:40"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-deeds-chart.png"
    ],
@@ -36099,7 +36119,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-dew-trellis",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c357-3d2c-725f-943d-f4f7838363ba",
+     "credits": 15,
+     "at": "2026-12-29 20:47"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-dew-trellis.png"
    ],
@@ -36121,7 +36151,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-draped-lab",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c356-8df6-7299-9ccc-74aed02fc642",
+     "credits": 15,
+     "at": "2026-12-29 20:46"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-draped-lab.png"
    ],
@@ -36177,7 +36217,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-fishing-rig",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c356-8e9f-7769-851b-5235065e1352",
+     "credits": 15,
+     "at": "2026-12-29 20:46"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-fishing-rig.png"
    ],
@@ -36199,7 +36249,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-golden-grove",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c34e-8674-7089-b2b2-0cb58217fe61",
+     "credits": 15,
+     "at": "2026-12-29 20:38"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-golden-grove.png"
    ],
@@ -36221,7 +36281,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-guild-desk",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c354-e830-72d1-9d85-3eab092b649f",
+     "credits": 15,
+     "at": "2026-12-29 20:44"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-guild-desk.png"
    ],
@@ -36243,7 +36313,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-hauberk-rack",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c356-aefa-7376-8f00-eb25a9d73c5a",
+     "credits": 15,
+     "at": "2026-12-29 20:46"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-hauberk-rack.png"
    ],
@@ -36265,7 +36345,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-herbal-press",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c354-4f09-7729-b03a-e5c7a9256a25",
+     "credits": 15,
+     "at": "2026-12-29 20:44"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-herbal-press.png"
    ],
@@ -36287,7 +36377,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-lore-press",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c354-de78-711d-9c6c-92c2776e18f8",
+     "credits": 15,
+     "at": "2026-12-29 20:44"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-lore-press.png"
    ],
@@ -36309,7 +36409,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-luggage-shelves",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c355-e349-750b-bae6-68e08ae53a9b",
+     "credits": 15,
+     "at": "2026-12-29 20:46"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-luggage-shelves.png"
    ],
@@ -36331,7 +36441,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-mariners-case",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c357-4635-742e-bab9-43fc96a501f4",
+     "credits": 15,
+     "at": "2026-12-29 20:47"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-mariners-case.png"
    ],
@@ -36483,7 +36603,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-repair-cradle",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c350-470e-7097-91fe-e0819041184a",
+     "credits": 15,
+     "at": "2026-12-29 20:39"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-repair-cradle.png"
    ],
@@ -36505,7 +36635,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-rigging-coils",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c353-a8cd-77ac-9117-24395fd7e6b2",
+     "credits": 15,
+     "at": "2026-12-29 20:43"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-rigging-coils.png"
    ],
@@ -36527,7 +36667,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-sea-font",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c355-d5c7-7698-9923-1448b53ad9ee",
+     "credits": 15,
+     "at": "2026-12-29 20:45"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-sea-font.png"
    ],
@@ -36549,7 +36699,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-ship-weaving",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c354-8656-730e-8585-6b21b574ff2f",
+     "credits": 15,
+     "at": "2026-12-29 20:44"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-ship-weaving.png"
    ],
@@ -36603,7 +36763,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-spice-cargo",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c354-4f89-75b2-befa-e4ec1e74d6dd",
+     "credits": 15,
+     "at": "2026-12-29 20:44"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-spice-cargo.png"
    ],
@@ -36625,7 +36795,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-spring-flowers",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c353-a918-75ee-bb3b-e44e4fb720e0",
+     "credits": 15,
+     "at": "2026-12-29 20:43"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-spring-flowers.png"
    ],
@@ -36647,7 +36827,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-spring-pool",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c354-7c59-7740-9ddd-b77d099965a7",
+     "credits": 15,
+     "at": "2026-12-29 20:44"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-spring-pool.png"
    ],
@@ -36669,7 +36859,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-storm-fresco",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c350-032e-7404-9bfc-0b243d38dafe",
+     "credits": 15,
+     "at": "2026-12-29 20:39"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-storm-fresco.png"
    ],
@@ -36691,7 +36891,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-swan-prow",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c34f-c147-7624-a0a4-2e13734579e8",
+     "credits": 15,
+     "at": "2026-12-29 20:39"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-swan-prow.png"
    ],
@@ -36713,7 +36923,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-tide-clock",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c356-aefc-72f5-98c6-ac11a27cd62b",
+     "credits": 15,
+     "at": "2026-12-29 20:46"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-tide-clock.png"
    ],
@@ -36735,7 +36955,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-tide-sculpture",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c351-0d5b-75d9-adf3-e9207157e2c5",
+     "credits": 15,
+     "at": "2026-12-29 20:40"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-tide-sculpture.png"
    ],
@@ -36789,7 +37019,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-tree-column",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c34d-002f-753b-af50-2ce3865d2107",
+     "credits": 15,
+     "at": "2026-12-29 20:37"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-tree-column.png"
    ],
@@ -36811,7 +37051,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-trophy-board",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c355-7986-71ee-a297-8d2c61b90ac4",
+     "credits": 15,
+     "at": "2026-12-29 20:45"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-trophy-board.png"
    ],
@@ -36897,7 +37147,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-well-of-osse",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c355-a84e-7184-a2f3-050ba5757407",
+     "credits": 15,
+     "at": "2026-12-29 20:45"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-well-of-osse.png"
    ],
@@ -36919,7 +37179,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-whirlpool-carving",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c355-1774-7459-94af-47a69581af5d",
+     "credits": 15,
+     "at": "2026-12-29 20:45"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-whirlpool-carving.png"
    ],
@@ -36941,7 +37211,17 @@
    "subject": "",
    "verdict": "",
    "notes": [],
-   "used_by": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-young-tree",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2c34e-8752-7736-8835-bd65b8534cfa",
+     "credits": 15,
+     "at": "2026-12-29 20:39"
+    }
+   ],
    "kept_at": [
     "keep/tripo-studio/havens-replacements-1229/havens-young-tree.png"
    ],

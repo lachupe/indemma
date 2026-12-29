@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-fishing-rig",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-fishing-rig",
+    "harlond",
+    "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets"
+   ],
+   "picture": "things/prop/havens-fishing-rig",
+   "shows": "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets",
+   "source": "meshy/havens-fishing-rig",
+   "verdict": "rejected",
+   "why": "Hold for revision. All four sails read in broadside but the assembly is too flat when viewed along the deck."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-lore-press",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-lore-press",
+    "forlond",
+    "1748, 1765, tall pale-wood elven lore bookcase packed with chronicles and scrolls"
+   ],
+   "picture": "things/prop/havens-lore-press",
+   "shows": "1748, 1765, tall pale-wood elven lore bookcase packed with chronicles and scrolls",
+   "source": "meshy/havens-lore-press",
+   "verdict": "candidate",
+   "why": "Distinct book spines, a rolled scroll and gold leaf decoration. The dark bookcase is narrower than its pale predecessor."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

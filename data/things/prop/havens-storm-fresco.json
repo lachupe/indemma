@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-storm-fresco",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-storm-fresco",
+    "forlond",
+    "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples"
+   ],
+   "picture": "things/prop/havens-storm-fresco",
+   "shows": "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples",
+   "source": "meshy/havens-storm-fresco",
+   "verdict": "candidate",
+   "why": "The waves and stone border are clear. A much wider, shallower panel than the original. Fit to available width."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

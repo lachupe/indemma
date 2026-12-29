@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-calm-carving",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-calm-carving",
+    "harlond",
+    "framed ocean relief panel depicting gentle calm sea ripples"
+   ],
+   "picture": "things/prop/havens-calm-carving",
+   "shows": "framed ocean relief panel depicting gentle calm sea ripples",
+   "source": "meshy/havens-calm-carving",
+   "verdict": "candidate",
+   "why": "The moon and low swells rise slightly above the stone. The motif repeats on the back. Mount flush and size to the available width."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

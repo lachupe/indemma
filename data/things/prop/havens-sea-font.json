@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-sea-font",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-sea-font",
+    "harlond",
+    "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb"
+   ],
+   "picture": "things/prop/havens-sea-font",
+   "shows": "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb",
+   "source": "meshy/havens-sea-font",
+   "verdict": "candidate",
+   "why": "The generated sea crystal is mostly submerged. The revised preview raises it above the octagonal rim."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

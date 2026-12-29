@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-hauberk-rack",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-hauberk-rack",
+    "harlond",
+    "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses"
+   ],
+   "picture": "things/prop/havens-hauberk-rack",
+   "shows": "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses",
+   "source": "meshy/havens-hauberk-rack",
+   "verdict": "candidate",
+   "why": "Three separate garments hang from carved hooks. The chain links are texture detail and the side panels project beyond the old rack."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

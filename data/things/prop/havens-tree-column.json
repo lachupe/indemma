@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-tree-column",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-tree-column",
+    "forlond",
+    "polished white marble column carved as a rooted tree with spreading bough capital"
+   ],
+   "picture": "things/prop/havens-tree-column",
+   "shows": "polished white marble column carved as a rooted tree with spreading bough capital",
+   "source": "meshy/havens-tree-column",
+   "verdict": "candidate",
+   "why": "The roots and interlaced capital survive in the geometry. The column is slimmer than the old support."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

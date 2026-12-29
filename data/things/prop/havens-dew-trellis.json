@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-dew-trellis",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-dew-trellis",
+    "harlond",
+    "garden timber trellis strung with dew-glistening cobwebs"
+   ],
+   "picture": "things/prop/havens-dew-trellis",
+   "shows": "garden timber trellis strung with dew-glistening cobwebs",
+   "source": "meshy/havens-dew-trellis",
+   "verdict": "rejected",
+   "why": "Reject the raw model. Four spikes project from the base. The corrected copy retains the open lattice and ivy but the fine web threads are indistinct."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

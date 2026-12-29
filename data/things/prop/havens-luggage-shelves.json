@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-luggage-shelves",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-luggage-shelves",
+    "harlond",
+    "travellers' luggage stowage rack filled with trunks and packs"
+   ],
+   "picture": "things/prop/havens-luggage-shelves",
+   "shows": "travellers' luggage stowage rack filled with trunks and packs",
+   "source": "meshy/havens-luggage-shelves",
+   "verdict": "candidate",
+   "why": "Two tiers of cases and strapped bundles, with distinct locks and handles. Wider than the previous rack at equal height."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

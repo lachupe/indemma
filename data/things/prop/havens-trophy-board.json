@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-trophy-board",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "havens-trophy-board",
+    "harlond",
+    "wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments"
+   ],
+   "picture": "things/prop/havens-trophy-board",
+   "shows": "wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments",
+   "source": "meshy/havens-trophy-board",
+   "verdict": "rejected",
+   "why": "Hold for revision. The fish reads as a painted sign in profile. The anchor and calls have some depth but the fish needs a projecting body and the board needs thickness."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}
