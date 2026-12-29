@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d3f65aab57c2c3b9cae230ded2bbaf6d"
 requested_at: "2026-12-29T10:43:24Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "Compare the saved report-1621 camera with the complete baked room and inspect adjoining exits from both sides"}
+topic_plan: "docs/tasks/backlog/features/FEAT.844.md"
+fast_check: "dwarven_hall_smoke and overlay validation"
+deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
 ---
 
 # MAPEDIT.1621 — why is this banner hanging in the air
