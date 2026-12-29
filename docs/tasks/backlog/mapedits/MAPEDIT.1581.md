@@ -92,3 +92,7 @@ Follow-up after approved Well Passage. User: Looks better. Please go over both H
 ## Note 2026-12-29
 
 First pass showed repeated large dark outlines at street height. Superseded both feat/havens-carving-1229 and feat/havens-well-1229 with cumulative feat/havens-silver-1229 @a3d8d4d52e. Two reviewers checked refined pattern, original Well Passage retained, narrow outlines with open central stone for relief. Captures 14 + 8, refreshing two Forlond views after an incomplete import cache. No bake for this runtime branch. Send only silver for landing.
+
+## Note 2026-12-29
+
+Handed over via b4d2e0ec537d to coordinator, feat/havens-silver-1229 @ a3d8d4d52e164e5d4fe93713fd318b97a3a20444 remote verified. Gate PASSED in 2714s, 5 of 5 uncached, 12 Python modules, handover check OK. Knowledge e824987 coastal-kit/index.html has 8 final street views, refreshed interiors show clothing rail. Next shared bake check vault and relief separately.
