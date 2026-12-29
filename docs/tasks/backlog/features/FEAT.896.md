@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Request and measure
 
 The user, 29 December 2026: "The buildings not really being a building was the issue, sort of. That roofs are separate, walls used are old kits. Rooms not proofread against their size and layout, prison cell looks exactly as town hall hearby or so." and "Not just this 3 places, this were general bugs, apparently applied everywhere". Census (storage/topics/old-kits-1229/BUILDINGS-summary.md): of 329 buildings above ground 66 have one planned roof, 62 one old cover pieced per cell, 97 a roof per room, 45 several, 20 part roofed, 29 none. Causes: map_buildings.joined() groups only stacked rooms inside an instance; no design for a cluster means the old cover (house_drawers.split, map_roof.gd); named ruins get nothing. Named places: the castle at Neni bridge (13 rooms, 12 roofs), the priest's fortress 5615-5625 (one old cover), 75954-75960.
+
+## Decision, 29 December 2026 (House kit session)
+
+ADR 0501 (the user: buildings are joined only by an explicit hand statement, never because they touch) stands. The general grouping rule of the design is not built; its 119 candidates are read one by one and joined by hand lines. One fitted roof by extending block_roof.py. Design: storage/topics/old-kits-1229/ONE-BUILDING.md.
