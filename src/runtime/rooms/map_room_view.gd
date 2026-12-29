@@ -183,6 +183,7 @@ const FACE_NOTCH: float = 1.3
 const FACE_HORN: float = 0.6
 
 const SHELL_MOUTH: float = 2.0
+const SHELL_ROCK_TOP: float = 2.6
 
 func land_spans_of(catalogue: MapCatalogue) -> Array:
 	return catalogue.layout.ground.land_spans(id)
@@ -853,6 +854,7 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	if drawer == "shell":
 		step["blind"] = shell_blind(catalogue, id, side)
 		step["blind_back"] = shell_depth(catalogue, id, side)
+		step["blind_low"] = SHELL_ROCK_TOP
 	if drawer != "bake":
 		return step
 	var ways: BakedEdges = BakedEdges.of(catalogue)

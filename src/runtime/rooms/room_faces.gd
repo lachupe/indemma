@@ -23,7 +23,7 @@ static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			var through: bool = (step.get("passage", [] as Array[Vector3]) as Array).has(opening)
 			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint, blind_back(step), blind_lift(step),
 				view.floor_tint() if through else Color.TRANSPARENT,
-				float(step.get("blind_top", 0.0)))
+				float(step.get("blind_top", 0.0)), float(step.get("blind_low", 0.0)))
 			if blind_rise(step) > 0.0:
 				hang_on_room(view, held, dark)
 			else:
@@ -59,7 +59,7 @@ static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: f
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
-static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0, floor_in: Color = Color.TRANSPARENT, wall_top: float = 0.0) -> MeshInstance3D:
+static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: float, tint: Color, back: float = BLIND_BACK, lift: float = 0.0, floor_in: Color = Color.TRANSPARENT, wall_top: float = 0.0, low: float = 0.0) -> MeshInstance3D:
 	var through: bool = floor_in.a > 0.0
 	var box: AABB = blind_box(normal, plane, opening, rise, back, PASSAGE_UNDER if through else FACE_TOE)
 	var node := MeshInstance3D.new()
@@ -70,12 +70,12 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	node.mesh = mesh
 	node.position = box.get_center()
 	var cut: Dictionary = {}
-	if lift > 0.0:
+	if lift > 0.0 or low > 0.0:
 		var floor_at: float = plane.y - box.get_center().y
 		var top: float = box.size.y * 0.5
 		if wall_top > 0.0:
 			top = minf(top, floor_at + wall_top)
-		cut = OpeningDark.opening_cut(into, opening.y + BLIND_JOINT, top, back + BLIND_THICK * 0.5)
+		cut = OpeningDark.opening_cut(into, opening.y + BLIND_JOINT, top, back + BLIND_THICK * 0.5, floor_at + low if low > 0.0 else INF)
 	if through:
 		var gate := Vector4(opening.y * PASSAGE_WIDE, opening.z - PASSAGE_HEAD, plane.y - box.get_center().y, back + BLIND_THICK * 0.5)
 		node.material_override = OpeningDark.passage(into, gate, floor_in, OpeningDark.ROCK * tint, lift, cut)

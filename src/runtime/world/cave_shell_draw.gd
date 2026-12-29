@@ -297,6 +297,7 @@ func clear_to(focus: Vector3) -> void:
 			wall.set_shader_parameter("cut_focus", focus)
 			wall.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS if on_map else radius)
 			wall.set_shader_parameter("cut_near_only", on_map)
+	RenderingServer.global_shader_parameter_set("shell_low", 1.0 if on_map else 0.0)
 	RenderingServer.global_shader_parameter_set("held_cut_focus", focus)
 	RenderingServer.global_shader_parameter_set("held_cut_radius", radius if regime == ViewRegime.THIRD else SightCone.Cave.RADIUS)
 
