@@ -317,9 +317,6 @@ func floor_gem_is_way(id: String, direction: String) -> bool:
 func floor_gems_of(id: String) -> Array:
 	return _floor_rooms.get(id, [])
 
-func floor_rooms() -> Array:
-	return _floor_rooms.keys()
-
 func floor_solids_of(id: String) -> Array:
 	return _floor_solid_rooms.get(id, [])
 
