@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"scenario": "A plain world line beside a quiet look's answer shows in the Transcript and is not part of the answer"}
 topic_plan: "self"
 fast_check: "TestTradeLines"
 deep_check: "ctest of indemma-libs"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/2229-quiet-world-lines-1229"
+worktree: "indemma-libs-2229"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "indemma-libs-2229", "branch": "fix/2229-quiet-world-lines-1229", "started": "2026-12-29T02:18:57Z"}
 ---
 
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
