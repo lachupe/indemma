@@ -1643,8 +1643,9 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 				conifer_kit.append(label)
 		elif own > 0:
 			broad_rooms += 1
-			kit_rooms += int(kit > 0)
-			if kit == 0:
+			var drawn_or_decked: bool = kit > 0 or decks_take_every_kit_tree(catalogue, overlay, id)
+			kit_rooms += int(drawn_or_decked)
+			if not drawn_or_decked:
 				bare.append("%s: own %d" % [label, own])
 		if kit > 0:
 			var mood: String = NatureKit.room_mood(catalogue, id)
@@ -1658,6 +1659,26 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 	check(conifer_kit.is_empty(), "Conifer rooms with trees draw the kit's broadleaf with the kit on (no conifer left): %s" % str(conifer_kit))
 	check(moods.size() >= 2, "The sample's rooms read more than one mood from their words: %s" % str(moods))
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, before)
+
+func decks_take_every_kit_tree(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())
+	var site: DressingSite = DressingSite.of(catalogue, overlay, id, ground.facts, GraphicsWords.light())
+	var keep_outs: DressingKeepOuts = site.keep_outs
+	if DressingKeepOuts.flets_above(catalogue, id).is_empty():
+		return false
+	var decks: Array[Rect2] = keep_outs.roofed
+	keep_outs.roofed = []
+	var plan: DressingPlan = site.place()["own"]
+	keep_outs.roofed = decks
+	var planted: int = 0
+	for rows: DressingRows in plan.rows:
+		if not NatureKit.is_kit_tree(rows.kind, site.light):
+			continue
+		for pose: Transform3D in rows.poses(rows.count):
+			planted += 1
+			if not keep_outs.under_a_roof(rows.kind, pose, site.light):
+				return false
+	return planted > 0
 
 func trees_in(view: MapRoomView, kit: bool) -> int:
 	var own: Dictionary = {}
