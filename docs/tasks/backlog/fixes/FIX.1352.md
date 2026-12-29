@@ -5,13 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d00b5fc5cbc3", "verdict": "land", "check": ["stones_buried_smoke"], "remaining": "bake 8t; the shadow before the gate at 116749; a few casters on the south wall; buried stumps, logs and bushes", "source": "storage/topics/bugfixing-1224b/review-independent-1352.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "Bugfixing"
 verification: {"scenario": "The acceptance bullets hold in the named test and count"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1352-2169-rock-mouths-1229"
+worktree: "mume3d-bf-1352"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/1352-2169-rock-mouths-1229", "started": "2026-12-29T09:47:33Z"}
 ---
 
 # FIX.1352 — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side
