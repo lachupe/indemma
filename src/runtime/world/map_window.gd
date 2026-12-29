@@ -14,6 +14,7 @@ var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var grade_doors: Array[String] = []
 var pending: Array[String] = []
+var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
 var near_houses: Dictionary[String, bool] = {}
@@ -592,6 +593,7 @@ func look_far(cells: int) -> void:
 	near_houses = {}
 	house_fronts.look_again()
 	if catalogue == null or not catalogue.room_table.has(current):
+		sync_far_galleries(MapLayout.WORLD)
 		return
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(current)
@@ -612,6 +614,42 @@ func look_far(cells: int) -> void:
 			far_houses[candidate] = true
 			if layout.rect_of(candidate).intersects(near):
 				near_houses[candidate] = true
+
+	sync_far_galleries(frame)
+
+func sync_far_galleries(frame: StringName) -> void:
+	var wanted: Dictionary[String, bool] = {}
+	if frame != MapLayout.WORLD and regime == ViewRegime.EYES:
+		var gallery := RoomPlinths.frame_gallery(frame)
+		var layout := catalogue.layout
+		for group: String in ["stair_bays", "courts"]:
+			var stair := group == "stair_bays"
+			for key: String in TypedRead.arr(gallery, group):
+				var lower := OverlayKeys.found_room(key, catalogue)
+				if not far_rooms.has(lower):
+					continue
+				var below := layout.rect_of(lower)
+				for upper: String in layout.taken_by(below, frame, layout.storey_of(lower) + 1):
+					if not far_rooms.has(upper) or (not stair and layout.rect_of(upper) != below):
+						continue
+					if RoomPlinths.gallery_at(catalogue, upper, lower, stair).is_empty():
+						continue
+					wanted[upper] = true
+					if not far_galleries.has(upper):
+						var stand := RoomPlinths.distant_gallery(catalogue, upper, lower, stair)
+						if stand == null:
+							continue
+						far_galleries[upper] = stand
+						add_child(stand)
+					var node := far_galleries[upper]
+					node.position = RectIndex.room_transform(layout, lower, frame, origin).origin
+					node.visible = details_shown and not views.has(upper)
+	for id: String in far_galleries.keys():
+		if not wanted.has(id):
+			var old := far_galleries[id]
+			remove_child(old)
+			old.queue_free()
+			far_galleries.erase(id)
 
 func ladder_waiting() -> bool:
 	return not pending.is_empty() or not ladder.idle() or not resting_pool.waking.is_empty() or not local_spaces.spaces_waiting.is_empty()
@@ -898,11 +936,15 @@ func set_rung(view: MapRoomView, rung: int) -> void:
 
 func show_view(id: String, view: MapRoomView) -> void:
 	views[id] = view
+	if far_galleries.has(id):
+		far_galleries[id].visible = false
 	views_changed()
 	house_fronts.let_go(id)
 
 func erase_view(id: String) -> void:
 	views.erase(id)
+	if far_galleries.has(id):
+		far_galleries[id].visible = details_shown
 	views_changed()
 	guides.forget(id)
 	_stale.erase(id)
@@ -1113,6 +1155,7 @@ func put_away(same_frame: bool = false) -> void:
 	cache.put(frame, storey, hide_frame(), built_for)
 
 func take_down() -> void:
+	sync_far_galleries(MapLayout.WORLD)
 	ladder.drop_all()
 	flush_stale()
 	resting_pool.flush_resting()
@@ -2158,6 +2201,8 @@ func set_details_shown(on: bool) -> void:
 	if on == details_shown:
 		return
 	details_shown = on
+	for id: String in far_galleries:
+		far_galleries[id].visible = on and not views.has(id)
 	guides.dirty = true
 	surround.visible = on and active_frame != MapLayout.WORLD and surround.body != null
 	for view: MapRoomView in views.values():
