@@ -1,7 +1,7 @@
 ---
 id: "FIX.2034"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 landed: "0a0751653abd 2026-12-28"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
@@ -100,3 +102,9 @@ The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (116613) 
 ## Decisions and evidence
 
 28 Dec, closing picture on storage/topics/bugfixing-1224b/seen-nb5-closing.png (main 1b3a1ecfb6), judged by the bug fixing session: 116613 north, door and way stand, the wall over the door is closed by rock (darker than the rock beside it). Still owed: the count of doorway feet over the whole map (0 left or each named) and an independent review.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

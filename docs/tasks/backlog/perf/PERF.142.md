@@ -1,22 +1,19 @@
 ---
 id: "PERF.142"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Compare Adaptive terrain main-thread work and time to ready with identical cuts and geometry. No mesh topology built on the main thread for ordinary runtime tiles."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare tile arrays, seams and empty detection. Exercise cancellation, shifted windows and replaced grounds in ring0 smoke tests."
 deep_check: "Check Adaptive arrival and walking, unchanged terrain geometry, main-thread time, readiness and GPU upload separately."
 landed: "7eb30d0d6256 2026-12-27"
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)", "Performance neighbours"]
-stage: "in-progress"
-branch: "perf/terrain-study-1227"
-worktree: "mume3d-studyterrain-1227"
-stage_note: "Measure first visible frame including reads and upload for C++ and prebaked paths."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-studyterrain-1227", "branch": "perf/terrain-study-1227", "started": "2026-12-27T16:13:33Z"}
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # PERF.142 — Ring-0 land tiles from the bake; zone map built in the Loading step
@@ -106,3 +103,9 @@ User: “Go on with prebaking the Adaptive terrain geometry, align with the bake
 ## Local Adaptive archive candidate
 
 perf/terrain-study-1227 @ 23f3e2327d55 integrates Python 8r/8re and worker decode. Independent static review completed. Arch freeze holds runtime and bake verification. Use storage/topics/crowd-native-1227/prod/baked_visible.md and the production harness. Bake contact 8f167aa4530a. No release bake launched.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

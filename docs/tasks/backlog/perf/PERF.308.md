@@ -1,7 +1,7 @@
 ---
 id: "PERF.308"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Performance slow build", "a97944b2-de05-5010-968c-04ccf9c2847a"]
 landed: "49eeb86da941 2026-12-30"
 landed_work: "49eeb86da941"
 review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-29", "sha": "49eeb86da941", "verdict": "land", "check": ["frame_budget_smoke", "room_ladder_smoke"], "measured": "before: in online frames of 45 ms a waiting room gets no time in 30 frames; after: it is built (room_ladder_smoke). Not measured in the game", "remaining": "the laptop session in Bree and the Grey Havens, with the before/after; four drawers in PERF.309", "source": "storage/topics/laptop-1228/slow-build-1229/review-PERF.308.md", "topic": {}, "recorded_by": "a97944b2-de05-5010-968c-04ccf9c2847a", "landed": "49eeb86da941 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the laptop session in Bree and the Grey Havens, with the before/after; four drawers in PERF.309 \u00b7 planned: scenario \u00b7 Online, quiet and uncapped, waiting side tiles and room props drain while the player stands still"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # PERF.308 — Online, side tiles and room props stop being drawn while frames run past their target
@@ -80,3 +80,9 @@ unexplained. Four drawers that never claim a turn: PERF.309
 - remaining: the laptop session in Bree and the Grey Havens, with the before/after; four drawers in PERF.309
 - source: storage/topics/laptop-1228/slow-build-1229/review-PERF.308.md
 - recorded_by: a97944b2-de05-5010-968c-04ccf9c2847a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

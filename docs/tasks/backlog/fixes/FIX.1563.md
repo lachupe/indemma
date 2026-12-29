@@ -1,7 +1,7 @@
 ---
 id: "FIX.1563"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,6 +13,8 @@ deep_check: "the landing bake's side pieces hold no lone arch piece"
 track: "House kit track"
 implementers: ["02d6b495-11ef-4133-9eae-d807571d85e8", "Claude fixer FIX.1563", "a7a3342b-fe48-4e61-87b0-e8bf1abb5363", "c84f8c91-0ace-450b-80d1-db65db2cc2be", "fixer led by Bake and house workers", "worker-fixer-FIX.1563-18f1c561", "worker-fixer-FIX.1563-df63b5e4", "worker-fixer-FIX.1563-f353a885"]
 review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "3d9a30cb18a1", "verdict": "land", "check": ["test_lone_arches_baked.py", "test_never_a_lone_arch.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1563 — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)
@@ -80,3 +82,9 @@ Checked against git: 973c357656 (fix/1563-lone-arch-1223) is part of origin/main
 - check: test_lone_arches_baked.py, test_never_a_lone_arch.py
 - source: storage/topics/house-kit-tickets-1229/closing-review.md
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

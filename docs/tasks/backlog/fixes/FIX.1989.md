@@ -1,11 +1,11 @@
 ---
 id: "FIX.1989"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["707fe81b88335bff73a6ae8073b5e286"]
 verification: {"scenario": "The north way of 1384 is seen and labelled, nothing over the deck"}
 topic_plan: "self"
@@ -13,10 +13,8 @@ fast_check: "bake-side mouth tests"
 deep_check: "views before and after"
 landed: "57018b20d81e 2026-12-28"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1228a"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:21:54Z"}
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384
@@ -151,3 +149,9 @@ Checked against git: 601f7ec112 (fix/bugfixing-joint-1227s) is part of origin/ma
 ## Decisions and evidence
 
 28 Dec, stopped by the bug fixing session: fix/1989-leg-before-mouth-1228 @ 2af3210497 (bridge leg before the mouth, test red and green) changes nothing one sees at 1384 (pictures south before and after identical), so it is not handed over. Hide probe at 1384 south: the dark mass is drawn by the world terrain node, the dripping dark pieces by the room's dressing; which mesh is not proven. Open: why no opening shows north. Next: a probe of 1384 that prints position, bounds and visibility of the entrance's own node.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
