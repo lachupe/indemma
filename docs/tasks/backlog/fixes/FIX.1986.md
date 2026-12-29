@@ -1,7 +1,7 @@
 ---
 id: "FIX.1986"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "a unit test on the rule"
 deep_check: "views before and after"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e54702266c1d 2026-12-29"
-landed_work: "e54702266c1d"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7e46cf6b8a43", "verdict": "land", "check": ["test_post_foot.py"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "review 88: the ground rule of piece_footing.surface() no longer reads the slope between two heights as ground; pictures of 111188 and 111186 seen", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 7e46cf6b8a43, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 The named sides read right in a picture and the same case is counted over the map"
 ---
 
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
@@ -101,3 +97,7 @@ The FIX.1977 mark does not cure it: 7991 south has one single post at that corne
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - answers: review 88: the ground rule of piece_footing.surface() no longer reads the slope between two heights as ground; pictures of 111188 and 111186 seen
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Verification 2026-12-29: failed
+
+The landing 39ef2040aa13 names it in a `Fixes:` trailer, but its rooms (111188) printed the same before and after the package (tools/room_changes.py show FIX.1986): an unchanged room cannot pass, so it is open again.
