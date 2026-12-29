@@ -10,11 +10,12 @@ verification: {"scenario": "a covered, unfound way shows and lights nothing on i
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/kept-side-callers-1229"
 worktree: "mume3d-bf-drawnface"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-drawnface", "branch": "fix/kept-side-callers-1229", "started": "2026-12-28T23:02:57Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "af1f99580c66", "verdict": "land", "check": ["house_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-144.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2236 — Other places still take a visit indoors for a found secret way
@@ -47,3 +48,14 @@ Next action: a red test per place.
 ## Decisions and evidence
 
 29 Dec, ruled by the Bugfixing session: the painted door stays on the street until the way is found, also after a visit indoors. ADR 0504 (the user): "A house with only hidden doors shows a painted shut door; the working door appears once found." house.side_concealed (FIX.1936) says the same of a visit to the other face. The house.shut clause "or by standing in a room that shows it" gives way. At most 45 houses (46 ways). Findings: storage/topics/bugfixing-1224b/2236-findings.md.
+
+## Independent review 2026-12-29 · af1f99580c66 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: af1f99580c66
+- verdict: land
+- check: house_ways_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-144.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
