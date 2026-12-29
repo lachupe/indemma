@@ -25,8 +25,9 @@ class SecretWayStaysDark(unittest.TestCase):
                 self.assertIn(call, function(path, name))
 
     def test_the_rule_is_what_the_player_has_found(self):
-        follow = function("src/runtime/rooms/secret_dark.gd", "follow")
-        self.assertIn(".way_unknown(", follow)
+        hidden = function("src/runtime/rooms/secret_dark.gd", "hidden")
+        self.assertIn("HouseDoor.kept_from(", hidden)
+        self.assertIn(".way_unknown(", hidden)
         self.assertIn("secrets_changed.connect(", function("src/runtime/rooms/secret_dark.gd", "watch"))
 
     def test_a_dark_window_keeps_its_frame(self):
