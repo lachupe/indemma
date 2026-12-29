@@ -713,6 +713,8 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				result[side]["openings"] = openings
 			if not blind.is_empty():
 				result[side]["blind"] = blind
+			if bool(result[side].get("ledge", false)):
+				result[side]["stairs"] = FaceDressing.stairs_at(catalogue, id, side)
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
 	RoomFaces.stand_on_walls(result, catalogue, id)

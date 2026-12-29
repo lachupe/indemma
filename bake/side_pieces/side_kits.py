@@ -546,6 +546,8 @@ def way_through(world, e, opening):
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
     walk = walk_line.crossing(world, e)
+    if e.get("door") and (e.get("flight_a") or e.get("flight_b")):
+        rec = dict(rec, flight=True)
     return dict(rec, walk=walk) if walk else rec
 
 
@@ -1351,12 +1353,13 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0, rec.get("faces"), walls=False)
-    raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
+    flight = bool(rec.get("flight")) and not blind
+    raised = way["piece"] == "gate" and rec.get("door") and not flight and lows[k] > lows[2] + TIER_SINK
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
     across, lifted, stands = 0.0, raised, False
     course, level = course_beside(g, laid), bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
-    if course and (foot < course[0] - sstand.FLOOR_AGREE or (raised and course[0] > course[1])):
+    if course and not flight and (foot < course[0] - sstand.FLOOR_AGREE or (raised and course[0] > course[1])):
         across = 0.0 if level else course[2]
         foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True
     walk = None if blind else rec.get("walk")

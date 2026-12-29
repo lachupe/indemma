@@ -551,7 +551,7 @@ def level_radius(ra, rb):
 
 def opens_wide(r):
     """Whether a natural room's ways to its like are wide: a chamber no words call small, a passage its words call wide."""
-    return (r.broad or holds_its_ways(r)) and not r.tight
+    return (r.broad or holds_its_ways(r)) and not (r.tight or r.passage)
 
 
 def own_share(r, f):
@@ -1124,7 +1124,7 @@ class StoreyField:
 
     def way_radius(self, r):
         """The radius of a narrow way of room `r`, one a folk and size of room (rooms.Room.way)."""
-        return self.kept(("way", r.folk, r.big, r.tight), lambda: r.way)
+        return self.kept(("way", r.folk, r.big, r.tight, r.passage), lambda: r.way)
 
     def near_lines(self, px, py, lines):
         """The distance from plan points to the nearest of `lines` [(x0, y0, x1, y1)]; 1e9 where there are none."""
@@ -1204,7 +1204,7 @@ class StoreyField:
         s = self.seed
         if r.trunk and r.bore:
             return trunk_hollow.shape(r)
-        bore = r.tight and not (r.chamber or r.small)
+        bore = (r.tight or r.passage > 0) and not (r.chamber or r.small)
         share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else own_share(r, f) * r.size.plan, PLAN_MOST)
         jitter = 0.0 if bore else f.jitter
         grow = 1.0 + jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
