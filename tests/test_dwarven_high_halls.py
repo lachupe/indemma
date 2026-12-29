@@ -63,7 +63,7 @@ class HighHalls(TestCase):
                     self.assertGreater(room["ceiling_rise"], LEVEL_HEIGHT)
 
     def test_bearings_leave_an_aisle_and_the_stairs_clear(self):
-        for phrase in ("great pillars tower", "massive pillars tower", "doric columns run",
+        for phrase in ("sparsely lit on either side", "great pillars tower", "massive pillars tower", "doric columns run",
                        "several pillars decorated", "shadows draping from the enormous pillars"):
             for room in self.matching(phrase):
                 self.assertEqual(overlay_check.hand_error(room["hand"]), "")
@@ -92,3 +92,38 @@ class HighHalls(TestCase):
             for item in ruins:
                 self.assertLess(item["height"], LEVEL_HEIGHT)
                 self.assertGreater(abs(item["at"][1]), 3.0)
+
+    def test_the_two_mural_wings_vault_above_the_crossings(self):
+        crossings = self.matching("sparsely lit on either side")
+        groups = set()
+        for room in self.matching("covered with cracked murals"):
+            group = room["ceiling_hall"]
+            groups.add(group)
+            members = [r for r in self.readings.values() if r.get("ceiling_hall") == group]
+            self.assertEqual(len(members), 2)
+            for member in members:
+                self.assertEqual(member["ceiling_rise"], room["ceiling_rise"])
+                for crossing in crossings:
+                    self.assertGreater(member["ceiling_rise"], crossing["ceiling_rise"])
+                    self.assertNotEqual(crossing.get("ceiling_hall"), group)
+        self.assertEqual(len(groups), 2)
+
+    def test_each_bracket_faces_the_aisle_and_seats_on_a_shaft(self):
+        rules = json.loads((DATA / "props/rules.json").read_text())
+        model, = rules["kinds"]["torch"]["appearances"]["dwarven"]["pieces"]
+        piece = json.loads((DATA / "props/imported_pieces.json").read_text())["pieces"][model["piece"]]
+        hanging_gap = 0.05
+        back = hanging_gap + (max(piece["width"], piece["depth"]) - piece["depth"]) * model["height"] / piece["height"] / 2
+        shaft_radius = 1.1 * 0.82 / 2
+        for room in self.matching("sparsely lit on either side"):
+            self.assertIn("torch", room["suppress"])
+            lights = [p for p in room["hand"] if p["prop"] == "torch:dwarven"]
+            self.assertCountEqual([p["facing"] for p in lights], [90, 270])
+            for light in lights:
+                x, y = light["at"]
+                self.assertEqual(light["facing"], 90 if x < 0 else 270)
+                columns = [p["at"] for p in room["hand"] if p["prop"] == "column"]
+                pier, = [a for a, b in columns if b == y and x * a > 0]
+                contact = shaft_radius - (abs(pier) - abs(x) + back)
+                self.assertTrue(0 <= contact <= 0.025)
+                self.assertGreater(abs(x) - back - piece["depth"], 2)
