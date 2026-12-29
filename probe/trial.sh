@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 out="$1"
 export PATH=/workspace/trial-bin:/workspace/venv/bin:$PATH GODOT_SLOTS=4 WORKTREE_READY_SKIP=1 GODOT_SILENCE_ROOT_WARNING=1
-export CMAKE_PREFIX_PATH=/workspace/qt BAKE_LOCK=/workspace/storage/bake.lock MUME_BAKE_STORE=/workspace/scratch/fix-2151-store/pieces.sqlite
+export CMAKE_PREFIX_PATH=/workspace/qt BAKE_LOCK=/workspace/storage/bake.lock MUME_BAKE_STORE=/workspace/scratch/fix-2151-store2/pieces.sqlite
 mkdir -p "$(dirname "$MUME_BAKE_STORE")"
 say() { echo "trial: $(date +%H:%M:%S) $*"; }
 restore() { git checkout -q -- bake/inputs/landform_facts.py data/overlays/found.json data/overlays/readings_sides.json; }
@@ -35,6 +35,9 @@ land() {
   tail -n 15 "$out/$name.release.log"
   grep -h '^P2151' "$out/$name.step5.log" "$out/$name.step7y.log" > "$out/$name.p2151.txt" 2>/dev/null
   say "$name: $(wc -l < "$out/$name.p2151.txt") probe lines"
+  local h; h="$(find "$out/world-$name" "$last"/5h -name heights.json 2>/dev/null | head -n 1)"
+  [[ -z "$h" ]] || gzip -c "$h" > "$out/$name.heights.json.gz"
+  cp "$out/$name.step5.log" "$out/$name.step5.full.log" 2>/dev/null
   rm -rf "$out/world-$name"
 }
 land rule

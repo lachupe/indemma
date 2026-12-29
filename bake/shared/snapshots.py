@@ -274,6 +274,8 @@ class Run:
 def probe(name, fine, note=None, extra=None):
     """A height field inside a stage, kept when this process bakes with --snapshots (a no-op else): `name` is "<stage>.<point>".
     `extra`: {name: array} saved beside it in height.npz (a pass's other inputs, for a replay: the mouths' canyon parts and water)."""
+    from bake.planes import probe2151
+    probe2151.at("snap: " + name, fine)
     if ACTIVE is not None:
         ACTIVE.probe(name, fine, note, extra)
 
@@ -301,9 +303,11 @@ def find(stage, run_path=None):
 
 def probe_world(name, world, note=None):
     """probe() of the fine grid a world folder holds now (the planes stage's passes write it between them)."""
+    from bake.shared.world_io import as_folder
+    from bake.planes import probe2151
+    probe2151.at("snap: " + name, as_folder(world).fine)
     if ACTIVE is None:
         return
-    from bake.shared.world_io import as_folder
     ACTIVE.probe(name, as_folder(world).fine, note)
 
 

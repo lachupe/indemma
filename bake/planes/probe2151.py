@@ -8,7 +8,7 @@ STATE = {}
 
 
 def ours(m):
-    return str(m["room"]) == ROOM and m["side"] == SIDE
+    return str(m["room"]) == ROOM and m["side"] in (SIDE, "south")
 
 
 def say(*parts):
@@ -54,6 +54,8 @@ def unrun(text, j0, i0, shape):
 
 
 def at(stage, fine):
+    if fine is None or fine.shape[0] <= max(ROWS) or fine.shape[1] <= max(COLUMNS):
+        return
     say("STAGE", stage)
     window(fine)
     if "win" not in STATE:
