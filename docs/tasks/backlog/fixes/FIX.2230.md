@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"scenario": "A test helper run with GIT_DIR and GIT_WORK_TREE set leaves that repository's config unchanged"}
 topic_plan: "self"
 fast_check: "test_git_env"
 deep_check: "landing gate"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/2230-test-git-env-1229"
+worktree: "mume3d-h2230"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229", "started": "2026-12-29T01:38:59Z"}
 ---
 
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
