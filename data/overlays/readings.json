@@ -1944,8 +1944,8 @@
 				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
 				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
 				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
-				{"prop": "torch:dwarven", "at": [-3.63, -4], "facing": 90, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
-				{"prop": "torch:dwarven", "at": [3.63, -4], "facing": 270, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+				{"prop": "torch:dwarven", "at": [-3.62, -4], "facing": 90, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.62, -4], "facing": 270, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
 			]
 		},
 		"mm:13167": {
@@ -1969,8 +1969,8 @@
 				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
 				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
 				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
-				{"prop": "torch:dwarven", "at": [-3.63, 4], "facing": 90, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
-				{"prop": "torch:dwarven", "at": [3.63, 4], "facing": 270, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+				{"prop": "torch:dwarven", "at": [-3.62, 4], "facing": 90, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.62, 4], "facing": 270, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
 			]
 		},
 		"mm:13171": {

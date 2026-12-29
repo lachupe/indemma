@@ -113,7 +113,7 @@ class HighHalls(TestCase):
         model, = rules["kinds"]["torch"]["appearances"]["dwarven"]["pieces"]
         piece = json.loads((DATA / "props/imported_pieces.json").read_text())["pieces"][model["piece"]]
         hanging_gap = 0.05
-        back = hanging_gap + (max(piece["width"], piece["depth"]) - piece["depth"]) * model["height"] / piece["height"] / 2
+        extents = (piece["width"], piece["depth"])
         shaft_radius = 1.1 * 0.82 / 2
         for room in self.matching("sparsely lit on either side"):
             self.assertIn("torch", room["suppress"])
@@ -124,6 +124,8 @@ class HighHalls(TestCase):
                 self.assertEqual(light["facing"], 90 if x < 0 else 270)
                 columns = [p["at"] for p in room["hand"] if p["prop"] == "column"]
                 pier, = [a for a, b in columns if b == y and x * a > 0]
-                contact = shaft_radius - (abs(pier) - abs(x) + back)
-                self.assertTrue(0 <= contact <= 0.025)
-                self.assertGreater(abs(x) - back - piece["depth"], 2)
+                for depth in extents:
+                    back = hanging_gap + (max(extents) - depth) * model["height"] / piece["height"] / 2
+                    contact = shaft_radius - (abs(pier) - abs(x) + back)
+                    self.assertTrue(0 <= contact <= 0.025)
+                    self.assertGreater(abs(x) - back - depth, 2)
