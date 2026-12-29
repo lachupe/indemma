@@ -5,6 +5,12 @@ class SlowFrame extends Node:
 	func _process(_delta: float) -> void:
 		OS.delay_msec(45)
 
+class SwitchedPacing extends "res://src/runtime/core/play_pacing.gd":
+	var gives_turns: bool = false
+
+	func least_turn() -> int:
+		return super.least_turn() if gives_turns else 0
+
 func run() -> void:
 	var laptop: String = GraphicsSettings.PRESETS["laptop"]["props"]
 	set_word(laptop)
@@ -50,12 +56,19 @@ func check_slow_frames(window: MapWindow) -> void:
 	var slow := SlowFrame.new()
 	slow.process_priority = 1
 	root.add_child(slow)
+	var pacing := SwitchedPacing.new()
+	window.budget.pacing = pacing
 	window.budget.play_turn = func(budget: FrameBudget) -> void:
 		budget.pacing.update(Time.get_ticks_usec(), true, false, false, true, budget.delays)
+	check(await await_frames_until(pacing.quiet, 10.0), "the window counts as quiet online play")
 	var built: Array[String] = []
 	window.ladder.build_ahead(ahead, window.active_frame, func(view: MapRoomView) -> void:
 		built.append(view.id)
 		view.queue_free())
+	for frame: int in range(30):
+		await process_frame
+	check(built.is_empty() and window.ladder.background_waiting(), "without a turn of its own the room waits as long as the frames are slow")
+	pacing.gives_turns = true
 	var frames: int = 0
 	while built.is_empty() and frames < 200:
 		await process_frame
