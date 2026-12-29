@@ -3247,7 +3247,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:12282911": {
-			"local": {"at": [214.0, -190.0, 1.0], "evidence": "MAPEDIT.494 (\"move this and eastern room one east\"): the Humble Workshop, west of the corridor on the same storey, one east; it stands over Chapman's Lane (11578). 464 (\"this and eastern room should be squeezed as well and placed 1e (and 1n)\") asked the same of the pair before 437 and 494: they stand in full cells, as 494 says Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -186.0, 1.0]}
+			"local": {"at": [214.0, -190.25, 1.0], "evidence": "MAPEDIT.1589 (2026-12-29): the words call this a small, dimly lit room. Keep the workshop over the lane, with its corridor to the east and the same hatch. Set the north wall back four metres south of the vine to clear the climb between the lane and its roof. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-chapman)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -186.0, 1.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1589 (2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-chapman)", "in": "local", "origin": "hand"}
 		},
 		"mume:12284136": {
 			"hand": [
@@ -9249,7 +9250,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
 		"mume:3638762": {
-			"local": {"at": [214.0, -190.0, 2.0], "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): On the Rooftop one east, straight over Chapman's Lane 11578 (its way down). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -185.0, 0.0]}
+			"local": {"at": [214.0, -190.0, 2.0], "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): On the Rooftop one east, straight over Chapman's Lane 11578 (its way down). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -185.0, 0.0]},
+			"place": {"exit:down": {"at": [6.1, 4.0], "facing": 90}}
 		},
 		"mume:3640729": {
 			"wall_kit": "havens_wall"
@@ -10799,7 +10801,9 @@
 			"local": {"at": [423.0, -139.0, 2.0], "evidence": "FIX.212: Platform in the Tree (22029) straight over 22030, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [423.0, -136.0, 2.0]}
 		},
 		"mume:525943": {
-			"local": {"at": [215.0, -191.0, -1.0], "evidence": "MAPEDIT.432 \"this room, room 1w and room 2w my be placed below the bridge in the city\" (the user, MAPEDIT.432, 2026-11-07): the Landing on the ledge below the bridge, its south the river (11593) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [220.0, -199.0, 0.0]}
+			"boundaries": {"north": "stone", "south": "none"},
+			"local": {"at": [215.0, -191.0, -1.0], "evidence": "MAPEDIT.432 \"this room, room 1w and room 2w my be placed below the bridge in the city\" (the user, MAPEDIT.432, 2026-11-07): the Landing on the ledge below the bridge, its south the river (11593) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [220.0, -199.0, 0.0]},
+			"side_kinds": {"north": {"evidence": "MAPEDIT.1589, the user 2026-12-29. Block north below the sight line to the inn. Undo: drop this line", "height": "low", "kind": "parapet"}, "south": {"evidence": "waterfront: dock water side (readings_place.json)", "kind": "sea_edge"}}
 		},
 		"mume:5259802": {
 			"local": {"at": [364.0, -130.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1266 (the user, 2026-11-28, at Crawlspace 118929: \"move this 3 rooms (this, 1n and 1ne) exactly 2s\"): Crawlspace two cells south, from (364,-128) to (364,-130), against Wide Cavern 118930 (its way south), no longer a line between them. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [365.0, -128.0, -1.0]}
@@ -12672,7 +12676,10 @@
 			"local": {"at": [501.0, -173.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dirty Tunnel 115333. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -141.0, 0.0]}
 		},
 		"mume:7308041": {
-			"local": {"at": [214.0, -190.0, 0.0], "evidence": "MAPEDIT.495 \"put this room 1s of grocery, its northern room\" (the user, MAPEDIT.495, 2026-11-07) and 462 (\"this room should be 1s of the grocery, place it properly\"): Chapman's Lane in the cell south of the Grocery (11537, 214,-189), on the street's storey, with the inn east of it (11532 W 11578) and the workshop over it; 430-433's ledge below stays one cell south (11577) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -198.0, 0.0]}
+			"boundaries": {"west": "stone"},
+			"local": {"at": [214.25, -190.0, 0.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"This is also A NARROW LANE\" and \"a huge, green VINE going up\". Keep the east face against the inn, north and south ways on their shared half and blind stone backs at the west below the workshop. Climb north of the inn door. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-chapman)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -198.0, 0.0]},
+			"place": {"exit:up": {"at": [4.2, 4.0], "facing": 270}},
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-chapman)", "in": "local", "origin": "hand"}
 		},
 		"mume:7323627": {
 			"elevation": 9.2,
@@ -14856,7 +14863,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:9636846": {
-			"local": {"at": [214.0, -191.0, -1.0], "evidence": "MAPEDIT.430 and 433 (\"just a bit lower, so that the eastern room fits under the bridge and this all looks like a ledge\"): Chapman's Lane 2s of the Grocery, one storey down Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -199.0, 0.0]}
+			"local": {"at": [214.0, -191.0, -1.0], "evidence": "MAPEDIT.430 and 433 (\"just a bit lower, so that the eastern room fits under the bridge and this all looks like a ledge\"): Chapman's Lane 2s of the Grocery, one storey down Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -199.0, 0.0]},
+			"ways": {"north": "stairs"}
 		},
 		"mume:9651502": {
 			"elevation": 6.8,
