@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Fit new Rivendell parts to the visible neighbours and vineyard fronts. Preserve openings, intended finishes and home privacy."}
 topic_plan: "self"
 fast_check: "wall_kits_smoke"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-faces-29"
+worktree: "mume3d-rv-faces-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-faces-29", "branch": "fix/rv-faces-29", "started": "2026-12-29T01:30:34Z"}
 ---
 
 # FIX.2244 — Replace legacy exterior panels around the Northern Last Homely Home
