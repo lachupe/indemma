@@ -19,7 +19,7 @@ extends Node3D
 # events come from the text, through MMapper.
 #
 # MUME's basic states are shown on the figures as EntityView's poses: sleeping lying down, resting
-# reclined apart from sitting, stunned, incapacitated and mortally wounded down on the ground (not a
+# sitting on the ground, stunned, incapacitated and mortally wounded down on the ground (not a
 # stagger), bashed knocked over and held on the ground until MUME gets the figure up, riding in the
 # saddle, casting held until the spell goes off, is broken or refused, and running away sprinting.
 # The player's own come from Char.Vitals -- its position and, where MUME sends them, its bashed,
