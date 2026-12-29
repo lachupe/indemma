@@ -10,13 +10,13 @@ verification: {"visual": "Inspect 104152 to 104122, 8002 to 7999, 8044 to 8003 a
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "Inspect approaches after bake"
-stage: "in-progress"
+review: {"reviewer": "grade-first and grade-fresh", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Inspect 6 approaches after bake. Stacked-only probe flags 104152 up, town rules and planner pass.", "source": "storage/topics/rv-outdoor-28/grade-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
 branch: "mapedit/rv-outdoor-28"
 worktree: "mume3d-rv-outdoor-28"
-stage_note: "Coordinator requests fresh gate after nb10. Correct root crossing grade between 8044 and 8003 per both descriptions. Only two hillside controls, no cell changes."
+stage_note: "NB10 merge 90118e9c58614a673068eb41730d3dea933a5b60. 167 Python tests plus landing gate. Inspect 6 approaches after bake. Stacked-only probe flags 104152 up, town rules and planner pass."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-outdoor-28", "branch": "mapedit/rv-outdoor-28", "started": "2026-12-28T22:01:56Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-review: {"reviewer": "grade-first and grade-fresh", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Inspect 6 approaches after bake. Stacked-only probe flags 104152 up, town rules and planner pass.", "source": "storage/topics/rv-outdoor-28/grade-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1587 — Rivendell — fit the Bruinen terrace stair and two pine climbs beside the paths
