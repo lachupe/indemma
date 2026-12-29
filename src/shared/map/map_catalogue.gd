@@ -108,6 +108,9 @@ func house_parted(house: Array) -> bool:
 func house_shut(house: Array, kept: Callable) -> bool:
 	return discovery != null and discovery.house_shut(self, house, kept)
 
+func way_hidden(id: String, direction: String) -> bool:
+	return discovery != null and discovery.way_hidden(self, id, direction)
+
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in room_table.values(id, "loadflag")
 
