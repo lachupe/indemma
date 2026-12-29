@@ -38,3 +38,7 @@ Compare the GLBs and rendered views in storage/stone-tree-felak. Check the place
 ## Handoff / resume
 
 Review the first visible change with the user before replacing installed files.
+
+## Note 2026-12-29
+
+First look on Dec 29. Private scratch storage/stone-tree-felak/Felak_Khazad_Tree.zip includes the pair, checks and three views plus comparison. 4.2 m at four current hall centres clears the pier plane. Nordri trial 2.8 m at 5.55,2.8 shifts 0.78 m inward. Both levels share one textured surface. 5051 and 1188 triangles, more vertices near than stock. User review of visible changes pending. No game or store edits.
