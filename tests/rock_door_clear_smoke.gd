@@ -7,6 +7,9 @@ const WAYS: Array[Array] = [["7349", "south"], ["107235", "west"], ["107238", "e
 const AHEAD: float = 4.0
 const ACROSS: Array[float] = [-0.35, 0.0, 0.35]
 const UP: Array[float] = [0.25, 0.5, 0.75]
+const EDGE: float = 0.2
+const LIFT: float = 0.2
+const LYING: float = 1.2
 
 var app: Node3D
 
@@ -46,29 +49,11 @@ func look(room: String, direction: String) -> void:
 	for piece: MeshInstance3D in icon.pieces:
 		if str(piece.name).begins_with("Opening"):
 			front = (piece.transform * piece.mesh.get_aabb()).position.z
-	print("rock_door_clear: %s %s: look %s, mouth at %s facing %s, sill %.2f, opening %s, dark at %.2f, room at %s, actor at %s" % [room, direction,
-			icon.get_meta(CaveMouth.LOOK, ""), stood.origin, -stood.basis.z.normalized(), sill, opening, front, view.global_position, app.actor.global_position])
 	var hits: Dictionary = {}
 	var rays: int = 0
 	var covered: int = 0
 	var meshes: Array[Node] = app.find_children("*", "MeshInstance3D", true, false)
 	var land: LandHeight = app.walker.land_height()
-	var multi: Array[Node] = app.find_children("*", "MultiMeshInstance3D", true, false)
-	for ahead: int in range(-8, 17):
-		var row: Array[float] = []
-		for across: float in [-0.6, 0.0, 0.6]:
-			var spot: Vector3 = stood * Vector3(across * opening.x, sill, front - ahead * 0.5)
-			row.append(snappedf(land.drawn_at(Vector2(spot.x, spot.z)) - spot.y, 0.01))
-		print("rock_door_clear: %s %s: land over sill %.1f before the dark: %s" % [room, direction, ahead * 0.5, row])
-	for node: Node in multi:
-		var many := node as MultiMeshInstance3D
-		if many.multimesh == null or many.multimesh.mesh == null or not many.is_visible_in_tree():
-			continue
-		for index: int in range(many.multimesh.instance_count if many.multimesh.visible_instance_count < 0 else many.multimesh.visible_instance_count):
-			var placed: Transform3D = many.global_transform * many.multimesh.get_instance_transform(index)
-			var span: AABB = placed * many.multimesh.mesh.get_aabb()
-			if span.intersects(AABB(stood * Vector3(-0.5, sill + 0.3, front - 2.0), Vector3.ONE)):
-				print("rock_door_clear: %s %s: scattered %s before the mouth, box %s" % [room, direction, app.get_path_to(many), span])
 	for across: float in ACROSS:
 		for up: float in UP:
 			var from: Vector3 = stood * Vector3(across * opening.x, sill + up * opening.y, front - AHEAD)
@@ -92,11 +77,33 @@ func look(room: String, direction: String) -> void:
 				WayObject.hold_open(view, state)
 				await settle(40)
 				var node := way.get_node_or_null(WayObject.LEAF_NODE) as Node3D
+				var drawn: Array[AABB] = []
+				var grown: bool = false
 				for child: Node in (node.find_children("*", "MeshInstance3D", true, false) if node != null else []):
 					var leaf := child as MeshInstance3D
+					grown = grown or str(leaf.get_meta("made", "")) == "growth"
+					if not leaf.is_visible_in_tree():
+						continue
 					var box: AABB = stood.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
-					print("rock_door_clear: %s %s: %s leaf %s visible %s box %s to %s" % [room, direction, "open" if state else "shut", leaf.name,
-							leaf.is_visible_in_tree(), box.position.snapped(Vector3.ONE * 0.01), box.end.snapped(Vector3.ONE * 0.01)])
+					drawn.append(box)
+					print("rock_door_clear: %s %s: %s leaf %s box %s to %s" % [room, direction, "open" if state else "shut", leaf.name,
+							box.position.snapped(Vector3.ONE * 0.01), box.end.snapped(Vector3.ONE * 0.01)])
+				if not grown:
+					continue
+				if state:
+					for box: AABB in drawn:
+						var middle: Vector3 = stood * box.get_center()
+						var ground: float = (stood.affine_inverse() * Vector3(middle.x, land.drawn_at(Vector2(middle.x, middle.z)), middle.z)).y
+						check(box.position.y <= ground + LIFT and box.end.y <= ground + LYING,
+								"%s %s: open, the brushwood lies on the ground: from %.2f to %.2f over ground at %.2f" % [room, direction, box.position.y, box.end.y, ground])
+						check(box.position.x >= opening.x * 0.5 - EDGE or box.end.x <= -opening.x * 0.5 + EDGE,
+								"%s %s: open, the brushwood lies beside the mouth: %.2f to %.2f across" % [room, direction, box.position.x, box.end.x])
+				else:
+					var whole: AABB = drawn[0]
+					for box: AABB in drawn:
+						whole = whole.merge(box)
+					check(whole.size.x <= opening.x + EDGE and whole.end.y <= sill + opening.y + EDGE,
+							"%s %s: shut, the brushwood is of the mouth's size: %.2f wide up to %.2f in %s" % [room, direction, whole.size.x, whole.end.y - sill, opening])
 	check(covered == 0, "%s %s: nothing stands before the opening: %d of %d lines to it are covered" % [room, direction, covered, rays])
 
 func first_hit(meshes: Array[Node], icon: PortalIcon, from: Vector3, to: Vector3) -> Dictionary:

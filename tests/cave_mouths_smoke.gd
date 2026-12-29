@@ -486,6 +486,20 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return "its sill %.2f off the land %.2f at its front" % [sill, ground]
 	return ""
 
+func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING)
+	var placed: Transform3D = front.transform * icon.transform
+	var face: float = ModelFooting.bounds(icon).position.z
+	for piece: MeshInstance3D in icon.pieces:
+		if str(piece.name).begins_with("Opening"):
+			face = (piece.transform * piece.mesh.get_aabb()).position.z
+	var sill: float = TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0))
+	for across: float in [-0.35, 0.0, 0.35]:
+		var at: Vector3 = placed * Vector3(across * opening.x, 0.0, face - 0.3)
+		if layout.ground.at(at.x, at.z) > (placed * Vector3(0.0, sill + opening.y * 0.25, 0.0)).y:
+			return true
+	return false
+
 const WATERLINE_NEAR: float = 0.35
 const LEDGE_DRY: float = 0.1
 
@@ -649,6 +663,8 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	var layout: MapLayout = map.layout
 	var bad: Array[String] = []
 	var looks: Dictionary = {}
+	var under_land: Array[String] = []
+	var knobs_seen: int = 0
 	for id: String in map.room_table.ids():
 		for way: Dictionary in layout.portals_from(id):
 			if str(way.get("look", "")) != "model":
@@ -693,6 +709,10 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					or (drawn == CaveMouth.INSET and (icon.has_meta("frame_model") or not labelled(icon, "Mouth").is_empty()))
 				if drawn != look or not marked:
 					bad.append("%s: %s decided, %s drawn (its mark %s)" % [key, look, drawn, marked])
+				if icon.has_meta(CaveMouth.KNOB) and icon.has_meta(MouthFrame.FRAME_OPENING) and layout.has_land():
+					knobs_seen += 1
+					if buried(layout, stood, icon):
+						under_land.append(key)
 				if drawn == CaveMouth.ABUTMENT:
 					var front: float = float(icon.get_meta("mouth_front", NAN))
 					var face: float = BridgeFace.over(map, id, CaveMouth.ABUT_OPENING)
@@ -707,6 +727,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				bad.append("%s: expected %s, got %s without a mouth decision" % [key, look, icon.kind])
 			stood.free()
 	print("Cave ways by mouth: %s" % [looks])
+	print("Rock mouths with land over the lowest quarter of the opening: %d of %d: %s" % [under_land.size(), knobs_seen, under_land])
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
 
 const SUBMERGED_SEEN: float = 1.0
