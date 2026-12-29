@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Check west returns, the joined gatehouse, street and doorway clearance and wall finishes in the new world"}
+topic_plan: "self"
+fast_check: "test_specs_apply.py and targeted house kit and layout tests"
+deep_check: "Walk the city in the release build"
 ---
 
 # MAPEDIT.1643 — Fornost — western perimeter, gatehouse, street widths and remaining legacy walls
