@@ -602,8 +602,8 @@ func check_lookup() -> void:
 	check(CaveKit.mesh("wall", "natural", "dwarven") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")
 	var hacked: Mesh = CaveKit.mesh("wall", "natural", "orcish")
 	check(hacked != null and hacked != CaveKit.mesh("wall", "natural") and CaveKit.kit_of(hacked) == "orcish" and CaveKit.family_of(hacked) == "natural"
-		and CaveKit.mesh("wall", "worked", "orcish") == wall and CaveKit.mesh("gate_rock", "natural", "orcish") == CaveKit.mesh("gate_rock", "natural"),
-		"The orcs' kit stands in for natural rock: its own wall there, the dungeon kit's in worked stone, and a cave's mouth stays the cave kit's")
+		and CaveKit.mesh("wall", "worked", "orcish") == hacked and CaveKit.mesh("gate_rock", "natural", "orcish") == CaveKit.mesh("gate_rock", "natural"),
+		"The orcs' kit stands in for natural rock: its own wall there and in worked stone, and a cave's mouth stays the cave kit's")
 	check(CaveKit.mesh("wall", "worked", "") == wall and CaveKit.mesh("wall", "worked", "no_such_kit") == wall, "No kit, or an unknown one, is the family's piece")
 	check(WallKits.path_of("elven_house", "gate") == WallKits.path_of("elven", "gate") and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven_house")) == "elven_house"
 		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven")) == "elven", "The elven house keeps the elven doorway, told as its own")
