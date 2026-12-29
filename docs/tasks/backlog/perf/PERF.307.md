@@ -89,11 +89,23 @@ Proposed order (Claude, 2026-12-29; each step measured before the next):
 5. Only if 1-4 miss the target: a trial of drawing the interface without redrawing the 3D world (the world in its own viewport).
    Godot's separate render thread is not proposed: the engine itself advises against it.
 
+Step 1, 2026-12-29: `DelayMeter` now times both ends inside the machine. Button to wire starts at the last time the game looked for
+input before the press (Godot gives a press no time stamp, so it is the most it can have been) and ends when the link's thread has
+written the bytes. MUME's bytes to screen starts at the socket read and ends at the drawn frame, for anything, the text and the
+room apart. In `heartbeat_smoke` with a frame held for 500 ms: from the key being seen to the bytes written 0.45 ms; the text waits
+for the whole held frame.
+
+Arch, no picture, stand-in MUME, 20 steps on 94211f3094 (`<storage>/play-server/20261229-185421-fastlink2`, read with
+`<storage>/perf/fast-link-1229/wire.py`): core's package to the position handled 24 ms median, 44 at the 90th; to the last package 29
+and 49, worst 398. One recorded step frame took 113 ms, 92 of it `session`. The stamps are too coarse to share this out by package.
+Not measured: anything drawn. The off-screen run grew to 12.8 GB with swap nearly full and earlyoom ended it: do not repeat it while memory is tight.
+The stand-in MUME crashes on an exit whose target is no room number (tools/play_server/stand_in.py:205), which ended the walk.
+
 ## Handoff / resume
 
 Updated: 2026-12-29 CET
-Commit: none
-Implemented: nothing; the study only
-Validation: none
-Next action: step 1, then a baseline walk on today's main
-Blockers / unverified: the figures predate PERF.250-260, which made several readers cheaper; today's main is not measured yet
+Commit: perf/307-fast-link-1229 @ 94211f3094 (step 1)
+Implemented: step 1, the two measures
+Validation: quick gate passed on 94211f3094 (4 smokes, 6 Python modules); not reviewed, not landed
+Next action: step 2, readers only record state and drawing reactions go through one late queue
+Blockers / unverified: the live baseline walk needs the user (asked of the session Live testing)
