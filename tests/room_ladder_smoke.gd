@@ -16,11 +16,21 @@ func run() -> void:
 	await check_cancel(window)
 	check_rungs(window)
 	check_side_rebuild(window)
+	check_ahead_apart(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
 	print("Room ladder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_ahead_apart(window: MapWindow) -> void:
+	window.settle_now()
+	check(window.filled() and not window.scene_waiting(), "a settled window is filled and misses nothing")
+	window.ladder.build_ahead(at(Vector2i(6, 6)), window.active_frame, func(_view: MapRoomView) -> void: pass)
+	check(window.ladder.background_waiting(), "a room built ahead waits for the background's turn")
+	check(window.filled(), "and does not hold back that the place is built")
+	check(not window.ladder_waiting() and not window.scene_waiting(), "nor does it take the window's turn or slow the frames")
+	window.ladder.drop_all()
 
 func check_order(window: MapWindow) -> void:
 	var body: String = at(Vector2i(-6, -6))

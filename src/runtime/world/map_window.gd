@@ -612,7 +612,10 @@ func look_far(cells: int) -> void:
 				near_houses[candidate] = true
 
 func ladder_waiting() -> bool:
-	return not pending.is_empty() or not ladder.idle() or not resting_pool.waking.is_empty() or not local_spaces.spaces_waiting.is_empty()
+	return not pending.is_empty() or not ladder.window_whole() or not resting_pool.waking.is_empty() or not local_spaces.spaces_waiting.is_empty()
+
+func scene_waiting() -> bool:
+	return ladder_waiting() or sides.tiles_waiting() or not roofing.ceilings_pending.is_empty() or roofing.lids_waiting()
 
 func ladder_priority() -> int:
 	if ladder.building(current) or (not pending.is_empty() and pending.front() == current):
@@ -622,12 +625,11 @@ func ladder_priority() -> int:
 func stream(delta: float) -> void:
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
-	var nearby_count: int = pending.size() + local_spaces.spaces_waiting.size()
-	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()), nearby_count)
+	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()), scene_waiting())
 	if budget.play_turn.is_valid():
 		KitLoad.poll()
 	follow_build()
-	if budget.yield_scenery():
+	if budget.yield_scenery() and not budget.turn_due():
 		if horizon.building:
 			budget.take(DISTANT, PRIORITY_DISTANT)
 		if not layout_pending and catalogue != null and ladder_waiting():
@@ -1440,7 +1442,7 @@ func note_built() -> void:
 	_building = ""
 
 func filled() -> bool:
-	return pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty()
+	return pending.is_empty() and ladder.rooms_building() == 0 and resting_pool.waking.is_empty()
 
 func note_pace(since: int, allowed: int) -> void:
 	if _building.is_empty() or allowed <= 0:

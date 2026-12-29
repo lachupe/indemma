@@ -31,7 +31,7 @@ class Tail:
 		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
-		var left: int = window.budget.take(&"fill.ahead")
+		var left: int = window.budget.take(&"fill.ahead", MapWindow.PRIORITY_PREFETCH if ladder.background_waiting() else -1)
 		if left <= 0:
 			return
 		window.budget.open(&"fill.ahead")
@@ -83,6 +83,12 @@ func window_whole() -> bool:
 		if view != null and window.views.get(view.id) == view:
 			return false
 	return true
+
+func rooms_building() -> int:
+	return _building.size()
+
+func background_waiting() -> bool:
+	return not _ahead.is_empty() or props_waiting() > 0
 
 func shells_waiting() -> int:
 	return _building.size() + _ahead.size()

@@ -41,6 +41,7 @@ func run() -> void:
 	check_ground_cover_turns()
 	check_adaptive_play()
 	check_quiet_budget()
+	await check_late_turn()
 	check_hold()
 	await check_text_turn()
 	await check_watched()
@@ -259,31 +260,63 @@ func check_quiet_budget() -> void:
 	var budget := fresh()
 	budget.target_held_usec = 12000
 	budget.base_held_usec = 5000
-	for tick: int in 24:
+	for tick: int in 40:
 		budget.pacing.update(100000 * tick, true, false, false, true, budget.delays)
 	budget.begin_frame(FrameBudget.Mode.REST, true)
 	check(budget.cap() == 15000, "a quiet stationary 30 fps view can use spare time beyond the preset")
 	budget.begin_frame(FrameBudget.Mode.STEP, false)
 	check(budget.cap() == 8000, "walking caps quiet work at eight milliseconds")
-	budget.begin_frame(FrameBudget.Mode.REST, true, 8)
-	check(budget.cap() == 20000 and budget.frame_target() == 40000 and Engine.max_fps == 30, "catch-up borrows headroom without changing the FPS cap")
+	for fps: int in [30, 60, 0]:
+		Engine.max_fps = fps
+		budget.begin_frame(FrameBudget.Mode.REST, true, true)
+		check(budget.frame_target() == 33333 and budget.cap() == 26333 and Engine.max_fps == fps,
+			"while the scene is missing something a frame lasts 33 ms and all it has left goes to the scene, the cap %d untouched (%d)" % [fps, budget.cap()])
+	Engine.max_fps = 20
+	budget.begin_frame(FrameBudget.Mode.REST, true, true)
+	check(budget.frame_target() == 50000, "a lower frame rate the player chose stays")
+	Engine.max_fps = 30
+	budget.begin_frame(FrameBudget.Mode.STEP, false, true)
+	check(budget.cap() == 8000, "walking keeps its eight milliseconds while the scene fills")
 	budget.base_held_usec = 26000
-	budget.begin_frame(FrameBudget.Mode.REST, true, 8)
-	check(budget.cap() == 12000, "measured base work and the margin reduce catch-up")
-	budget.begin_frame(FrameBudget.Mode.REST, true, 7)
-	check(budget.cap() == 5333 and not budget.catch_up, "the regular deadline returns as soon as the queue shrinks")
-	check(budget.pacing.remaining(budget.cap(), budget.frame_target(), 32000, 2400000) == 0, "an expired quiet frame admits no work")
+	budget.begin_frame(FrameBudget.Mode.REST, true, true)
+	check(budget.cap() == 5333, "measured base work and the margin reduce what is left")
+	check(budget.pacing.remaining(budget.cap(), budget.frame_target(), 32000, 2400000) == 0, "an expired quiet frame has nothing left")
+	Engine.max_fps = 0
+	budget.begin_frame(FrameBudget.Mode.REST, true)
+	check(budget.frame_target() == 33333, "a frame that misses its own target anyway aims at 30 a second")
+	Engine.max_fps = 30
 	budget.base_held_usec = 5000
 	Engine.max_fps = 60
 	budget.begin_frame(FrameBudget.Mode.REST, true)
 	check(budget.cap() == 9666, "a 60 fps target leaves less spare time")
 	Engine.max_fps = 0
-	budget.begin_frame(FrameBudget.Mode.REST, true, 8)
-	check(budget.cap() == 5000 and not budget.catch_up, "uncapped play uses the preset target")
+	budget.begin_frame(FrameBudget.Mode.REST, true)
+	check(budget.cap() == 5000 and budget.frame_target() == 12000, "with nothing missing uncapped play uses the preset target")
 	Engine.max_fps = 30
-	budget.pacing.update(2400000, true, true, false, true, budget.delays)
-	budget.begin_frame(FrameBudget.Mode.REST, true, 80)
-	check(not budget.catch_up and budget.cap() == 1000 and budget.frame_target() == 12000, "danger cancels catch-up immediately")
+	budget.pacing.update(4100000, true, true, false, true, budget.delays)
+	budget.begin_frame(FrameBudget.Mode.REST, true, true)
+	check(not budget.filling and budget.cap() == 1000 and budget.frame_target() == 12000, "danger stops the filling at once")
+	Engine.max_fps = previous
+
+func late_turns(budget: FrameBudget, fight: bool) -> int:
+	var served: int = 0
+	for frame: int in 8:
+		await process_frame
+		budget.pacing.update(Time.get_ticks_usec(), true, false, fight, true, budget.delays)
+		budget.begin_frame(FrameBudget.Mode.REST, true, true)
+		OS.delay_msec(45)
+		served += int(budget.take(&"side_draw.near", 1) > 0)
+	return served
+
+func check_late_turn() -> void:
+	var previous: int = Engine.max_fps
+	Engine.max_fps = 0
+	var budget := fresh()
+	budget.target_held_usec = 12000
+	for tick: int in range(40, 0, -1):
+		budget.pacing.update(Time.get_ticks_usec() - 100000 * tick, true, false, false, true, budget.delays)
+	check(await late_turns(budget, false) >= 3, "a queue that asks after the deadline of every frame is still served in quiet play")
+	check(await late_turns(budget, true) == 0, "a fight serves nothing after its deadline")
 	Engine.max_fps = previous
 
 func check_hold() -> void:
