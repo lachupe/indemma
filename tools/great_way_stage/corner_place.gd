@@ -43,7 +43,7 @@ class Work extends _Carving.Carver:
 		var west := num("west")
 		var east := num("east")
 		var half := num("half")
-		var high := num("crown")
+		var high := num("crown") + 1.6
 		var foot: Array[Vector2] = [Vector2(0.3, 0.0), Vector2(0.3, 0.75), Vector2(0.06, 1.0), Vector2(0.06, 1.08), Vector2(0.0, 1.08), Vector2(0.0, high)]
 		for i: int in foot.size() - 1:
 			var here := foot[i]
@@ -117,6 +117,17 @@ class Work extends _Carving.Carver:
 				beam(x, aisle * hand, half * hand, high, high, 0.6, 1.2)
 				if ribbed:
 					beam(x, aisle * hand, 0.0, high, crown, 0.6, 1.6)
+
+	func ceiling() -> void:
+		var west := num("west")
+		var east := num("east")
+		var side := num("height") + 1.0
+		for hand: float in [-1.0, 1.0]:
+			var inner := num("aisle") * hand
+			var outer := num("half") * hand
+			face("body", at(west, inner, side), at(east, inner, side), at(east, outer, side), at(west, outer, side), Vector3.DOWN)
+			face("body", at(west, inner, side), at(east, inner, side), at(east, 0.0, num("crown") + 1.2), at(west, 0.0, num("crown") + 1.2),
+				Vector3.DOWN)
 
 	func statues() -> void:
 		var held := TypedRead.dict(data, "statue")
@@ -244,6 +255,8 @@ static func build(data: Dictionary, materials: Dictionary[String, Material], sta
 	work.ground(slabs)
 	work.walls()
 	work.vault()
+	if ribbed:
+		work.ceiling()
 	work.statues()
 	work.shards()
 	work.finish()

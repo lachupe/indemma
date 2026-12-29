@@ -117,9 +117,9 @@ def granite(x, y):
     colour = colour * (0.95 + 0.05 * step(0.0, 0.12, edge))[..., None]
     broad = clouds(*warped(x, y, 51, 1.6), 14, 4, 53)
     colour = colour * (0.7 + 0.6 * broad)[..., None]
-    colour = mixed(colour, (136, 136, 136), step(0.52, 0.74, streaks(x, y, 61)) * 0.36)
-    colour = mixed(colour, (170, 170, 170), veins(x, y, 7, 71, 0.007, 0.42) * 0.5)
-    return mixed(colour, (152, 152, 152), veins(x, y, 16, 81, 0.007, 0.45) * 0.35)
+    colour = mixed(colour, (136, 136, 136), step(0.52, 0.74, streaks(x, y, 61)) * 0.2)
+    colour = mixed(colour, (170, 170, 170), veins(x, y, 7, 71, 0.005, 0.5) * 0.2)
+    return mixed(colour, (152, 152, 152), veins(x, y, 16, 81, 0.006, 0.5) * 0.14)
 
 
 def gabbro(x, y):

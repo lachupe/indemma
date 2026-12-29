@@ -16,7 +16,7 @@
   "door": {"half": 1.9, "high": 3.7, "deep": 3.0},
   "steps": {"from": 5.2, "rise": 0.2, "tread": 0.6, "count": 3, "half": 3.6},
   "slabs": {"long": 3.2, "wide": 1.9, "joint": 0.035},
-  "light": {"near": 9.0, "far": 21.0, "low": 6.0, "high": 17.0},
+  "light": {"near": 9.0, "far": 21.0, "low": 6.0, "high": 24.0},
   "statue": {
     "model": "res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb",
     "high": 6.0,
@@ -25,7 +25,7 @@
     "base": [1.45, 1.4],
     "cut": 0.3,
     "tilt": [0.3, 0.22],
-    "fallen": [3.3, -2.8]
+    "fallen": [2.6, -2.5]
   },
   "roughness": {"granite": 0.45, "gabbro": 0.35, "marble": 0.4},
   "sets": {
