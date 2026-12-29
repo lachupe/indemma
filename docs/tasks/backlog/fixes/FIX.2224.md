@@ -15,7 +15,7 @@ implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "handed-over"
 branch: "feat/share-choices-1228"
 worktree: "mume3d-share-choices"
-stage_note: "Gate 16 of 16 passed at 17a4e87aea; reviewed twice; handed to the coordinator."
+stage_note: "At 1a1405338f: gate 15 of 16; the one red, window_place_popup_smoke, is main's own (FIX.2253). Coordinator decides."
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:24Z"}
 ---
 
