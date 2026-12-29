@@ -22,6 +22,9 @@ func run() -> void:
 	lid_rule()
 	storey_cut()
 	between_samples()
+	floor_over_head()
+	rails()
+	hidden_sides()
 	camera.free()
 	window.free()
 	end_test()
@@ -94,10 +97,10 @@ func side(tile: Node3D, base: float, ids: PackedStringArray) -> MeshInstance3D:
 	return piece
 
 
-func fade_sides(tile: Node3D, focus: Vector3, crowned: Dictionary[String, bool]) -> void:
+func fade_sides(tile: Node3D, focus: Vector3, crowned: Dictionary[String, bool], rooms: Dictionary = {}) -> void:
 	camera.position = focus + Vector3(0, 14, 18)
 	camera.look_at(focus)
-	SideKitDraw.fade({0: tile}, camera, focus, true, {}, null, {}, {}, crowned)
+	SideKitDraw.fade({0: tile}, camera, focus, true, rooms, null, {}, {}, crowned)
 
 
 func middle(of: MapRoof) -> Vector3:
@@ -209,6 +212,43 @@ func crown_owns_side() -> void:
 	castle.free()
 
 
+func hidden_sides() -> void:
+	var tile := Node3D.new()
+	root.add_child(tile)
+	var piece := side(tile, 0.0, ["1"])
+	var holder := piece.get_parent() as Node3D
+	var focus := Vector3(0.0, 0.7, 0.0)
+	var none: Dictionary[String, bool] = {}
+	for way: int in 3:
+		var rooms: Dictionary = {}
+		fade_sides(tile, focus, none, rooms)
+		check(faint(piece) and rooms.size() == 1, "The side fades and counts its room")
+		put_away(tile, holder, way, true)
+		fade_sides(tile, focus, none, rooms)
+		check(piece.material_override == piece.get_meta("opaque_material") and rooms.is_empty() and not bool(holder.get_meta("faded", false)), "A hidden side gives back its mark, material and count (%d)" % way)
+		put_away(tile, holder, way, false)
+		fade_sides(tile, focus + Vector3(200.0, 0.0, 0.0), none, rooms)
+		check(solid(piece) and rooms.is_empty(), "It comes back whole when nothing is in the way (%d)" % way)
+	var crowned: Dictionary[String, bool] = {"1": true}
+	fade_sides(tile, focus, crowned)
+	check(not piece.visible, "The side under a crown is left to the crown")
+	put_away(tile, holder, 2, true)
+	fade_sides(tile, focus, crowned)
+	check(not piece.visible, "A masked side is not shown again by the fade")
+	tile.free()
+
+
+func put_away(tile: Node3D, holder: Node3D, way: int, away: bool) -> void:
+	if way == 0:
+		tile.visible = not away
+	elif way == 1:
+		holder.visible = not away
+	else:
+		holder.set_meta(SideKitDraw.MASKED_META, away)
+		for layer: Node in holder.get_children():
+			(layer as Node3D).visible = not away
+
+
 func below_the_floor() -> void:
 	var tile := Node3D.new()
 	root.add_child(tile)
@@ -252,6 +292,54 @@ func storey_cut() -> void:
 	WallFade.apply_storey_cut(holder, WallFade.STOREY_UNCUT)
 	check(solid(piece), "It is solid again without the cut")
 	holder.free()
+
+
+func floor_over_head() -> void:
+	var above := Node3D.new()
+	root.add_child(above)
+	var ground := MeshInstance3D.new()
+	var plate := BoxMesh.new()
+	plate.size = Vector3(16.0, 0.2, 16.0)
+	ground.mesh = plate
+	var floor_look: ShaderMaterial = RoomAttach.ground_material(null, {})
+	ground.material_override = floor_look
+	above.add_child(ground)
+	var relief: ShaderMaterial = MaterialLibrary.shaded(HouseScans.RELIEF_SHADER)
+	var slab := BoxMesh.new()
+	slab.material = relief
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = slab
+	many.instance_count = 1
+	many.set_instance_transform(0, Transform3D.IDENTITY)
+	var row := MultiMeshInstance3D.new()
+	row.multimesh = many
+	above.add_child(row)
+	WallFade.fade_all(above, true)
+	var both: Array[GeometryInstance3D] = [ground, row]
+	for piece: GeometryInstance3D in both:
+		var worn := piece.material_override as ShaderMaterial
+		var told: Variant = worn.get_shader_parameter("over_head") if worn != null else null
+		var left: float = 1.0
+		if told is float:
+			left = told
+		check(piece.visible and left > 0.0 and left < 0.5, "A floor over the figure's head is see-through and still drawn: %s at %.2f" % [piece.get_class(), left])
+	WallFade.fade_all(above, false)
+	check(ground.material_override == floor_look and row.material_override == null, "The floor is solid again")
+	above.free()
+
+
+func rails() -> void:
+	var deck := Node3D.new()
+	root.add_child(deck)
+	var lines: Array[PackedVector2Array] = [PackedVector2Array([Vector2(-8, 8), Vector2(8, 8)])]
+	TreeDeck.build_rails(deck, WoodsmanDeck.FOLDER + "rail", WoodsmanDeck.RAIL_LONG, WoodsmanDeck.FOLDER + "rail-post", false, lines)
+	var drawn_rails := deck.find_children("*", "MultiMeshInstance3D", true, false)
+	check(not drawn_rails.is_empty(), "The deck has rails")
+	for node: Node in drawn_rails:
+		var told: Variant = (node as MultiMeshInstance3D).get_instance_shader_parameter("house_cutaway")
+		check(told == true, "A rail between camera and figure fades: %s" % node.name)
+	deck.free()
 
 
 func between_samples() -> void:

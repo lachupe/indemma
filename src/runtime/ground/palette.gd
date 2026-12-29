@@ -108,6 +108,8 @@ static var _materials: Dictionary[String, ShaderMaterial] = {}
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
 	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic"]
 ## The see-through twins (faded()), by the source material's instance id and the opacity.
+const OVER_COPIES: StringName = &"over_copies"
+
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
@@ -339,11 +341,40 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	return copy
 
+static func over_shader(shader: Shader) -> Shader:
+	if shader == RoomAttach.floor_over_shader() or shader == RoomAttach.floor_shader():
+		return RoomAttach.floor_over_shader()
+	if shader == RoomAttach.floor_shader(true) or shader == HouseScans.RELIEF_SHADER:
+		return shader
+	return null
+
+static func lies_over(material: ShaderMaterial) -> bool:
+	return fades(material) or (material != null and over_shader(material.shader) != null)
+
+static func follow(material: ShaderMaterial) -> void:
+	for copy: ShaderMaterial in TypedRead.arr_of(material.get_meta(OVER_COPIES, [])):
+		for property: Dictionary in copy.shader.get_shader_uniform_list():
+			var parameter: StringName = property["name"]
+			if parameter != &"over_head":
+				copy.set_shader_parameter(parameter, material.get_shader_parameter(parameter))
+
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
 	var copy: ShaderMaterial
+	var over: Shader = over_shader(material.shader)
+	if over != null:
+		copy = material.duplicate() as ShaderMaterial
+		copy.shader = over
+		copy.set_shader_parameter("over_head", opacity)
+		if copy.has_meta(OVER_COPIES):
+			copy.remove_meta(OVER_COPIES)
+		var copies := TypedRead.arr_of(material.get_meta(OVER_COPIES, []))
+		copies.append(copy)
+		material.set_meta(OVER_COPIES, copies)
+		_faded[key] = copy
+		return copy
 	if material.shader == HOUSE_WALL:
 		copy = ShaderMaterial.new()
 		copy.shader = HOUSE_WALL_FADE

@@ -127,6 +127,9 @@ func release(view: MapRoomView) -> void:
 ## of it stands faded, are put right whether or not they could fade now.
 func look_again(id: String, view: MapRoomView = null) -> void:
 	_fade_fresh.append(id)
+	var woken: MapRoomView = window.views.get(id) as MapRoomView
+	if woken != null and _faded_decks.has(woken.get_instance_id()):
+		woken.set_meta("deck_faded", false)
 	if view != null and view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 
@@ -644,40 +647,53 @@ const DECK_OPACITY: float = 0.17
 ## seen through casts no shadow while it is, and its own casting comes back with its materials: the deck's
 ## shadow lay on the water under it and on everyone in it. A bridge's abutments (BridgeAbutment) stay solid.
 static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> void:
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
-		var piece := child as MeshInstance3D
-		if on == piece.has_meta("solid_materials"):
+	for child: Node in node.find_children("*", "GeometryInstance3D", true, false):
+		var piece := child as GeometryInstance3D
+		var single := child as MeshInstance3D
+		var batch := child as MultiMeshInstance3D
+		if on == piece.has_meta("solid_materials") or (single == null and (batch == null or batch.multimesh == null or batch.multimesh.mesh == null)):
 			continue
 		# A bridge's abutments stand on the ground at the deck's ends, beside the river, not over it: seen through,
 		# they stood as two tall panes of glass either side of the swimmer.
 		if on and piece.name == BridgeAbutment.NODE_NAME:
 			continue
-		var own := (piece.material_override if piece.material_override != null else piece.get_active_material(0)) as ShaderMaterial
-		if on and own != null and not Palette.fades(own):
+		var surfaces: int = single.get_surface_override_material_count() if single != null else 0
+		var first: Material = piece.material_override
+		if first == null:
+			first = single.get_active_material(0) if single != null else batch.multimesh.mesh.surface_get_material(0)
+		var own := first as ShaderMaterial
+		if on and own != null and not Palette.lies_over(own):
 			continue
 		if not on:
-			var kept: Array = piece.get_meta("solid_materials")
-			piece.material_override = kept[0]
-			for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
-				piece.set_surface_override_material(index, kept[index + 1])
+			var was: Array = piece.get_meta("solid_materials")
+			piece.material_override = was[0]
+			for index: int in range(mini(was.size() - 1, surfaces)):
+				single.set_surface_override_material(index, was[index + 1])
 			piece.remove_meta("solid_materials")
 			if piece.has_meta("solid_shadow"):
 				DrawReach.put_back(piece, piece.get_meta("solid_shadow"))
 				piece.remove_meta("solid_shadow")
 			continue
 		var kept: Array = [piece.material_override]
-		for index: int in range(piece.get_surface_override_material_count()):
-			kept.append(piece.get_surface_override_material(index))
+		for index: int in range(surfaces):
+			kept.append(single.get_surface_override_material(index))
 		piece.set_meta("solid_materials", kept)
 		piece.set_meta("solid_shadow", int(piece.cast_shadow))
 		DrawReach.none(piece)
-		if piece.material_override != null:
-			piece.material_override = see_through(piece.material_override, opacity)
+		if piece.material_override != null or single == null:
+			if first != null:
+				piece.material_override = over_head(first, opacity)
 			continue
-		for index: int in range(piece.get_surface_override_material_count()):
-			var active: Material = piece.get_active_material(index)
-			if active is StandardMaterial3D or Palette.fades(active as ShaderMaterial):
-				piece.set_surface_override_material(index, see_through(active, opacity))
+		for index: int in range(surfaces):
+			var active: Material = single.get_active_material(index)
+			if active is StandardMaterial3D or Palette.lies_over(active as ShaderMaterial):
+				single.set_surface_override_material(index, over_head(active, opacity))
+
+static func over_head(material: Material, opacity: float) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null and Palette.lies_over(shaded):
+		return Palette.faded(shaded, opacity)
+	return see_through(material, opacity)
 
 ## A see-through copy of a material at `opacity`, as Chamber.translucent_copy() makes one at a faded wall's:
 ## a palette material's faded twin (Palette.faded()), or a plain material with its alpha at `opacity`. Any
