@@ -18,7 +18,7 @@ assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardeni
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "892d3373f213", "verdict": "land", "check": ["test_room_changes.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 requests: []
-dropped_requests: ["MAPEDIT.1572"]
+dropped_requests: ["MAPEDIT.1572", "MAPEDIT.1573"]
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
@@ -84,3 +84,7 @@ The tickets carrying the note, judged again by the new rule (base not kept: the 
 ## Request link 2026-12-29
 
 only quoted as an example of a wrongly reopened ticket (requests none. dropped MAPEDIT.1572, which held camera in room 9545 at 7565:83.68:695.16:0:45.8)
+
+## Request link 2026-12-29
+
+only quoted as an example of a wrongly reopened ticket (requests none. dropped MAPEDIT.1573, which held camera in room 9548 at 7808:1.55:480:21.3:1.1)
