@@ -27,7 +27,7 @@ const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_flo
 const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"wall_runs", &"wall_feet", &"entry_centres",
 	&"entry_half_widths", &"street_widths", &"kept_sides", &"street_bend", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
-	&"rock_sample", &"yard_sample"]
+	&"rock_sample", &"yard_sample", &"worn_lane"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",
 	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"water_floor", &"cut_channel", &"culture_on", &"grass_floor", &"feet_layer", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
 const FEET_STAIN: String = "stain_feet"
