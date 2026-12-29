@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1686.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+FEAT.900 (smooth camera with a forward lead, handed over 29 Dec) changes this; after it lands run east and west from 6241 and judge the running ahead and the zooming out again.
