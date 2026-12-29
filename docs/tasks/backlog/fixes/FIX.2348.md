@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 verification: {"scenario": "Each view resizes itself or keeps the dragged size, by its own box"}
 topic_plan: "self"
 fast_check: "hud_resize_smoke"
 deep_check: "log_settings_smoke"
-implementers: ["hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["hud_resize_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-size.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-late3-1229@44de256e4b93aa09c46eb7624f7a18a9a16d0840"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-late3-1229@44de256e4b93aa09c46eb7624f7a18a9a16d0840", "started": "2026-12-29T19:46:46Z"}
 ---
 
 # FIX.2348 — The Log and the Transcript can be told, each for itself, to size themselves again
