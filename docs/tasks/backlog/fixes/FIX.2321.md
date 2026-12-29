@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2321 — Inventory open with nothing carried or worn repeats inventory and bare examine every ~5.4 s
