@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+SIZE = 4096
+METRES = 24.0
+ROWS = 256
+STONES = ("granite", "gabbro", "marble")
+
+
+def hashed(x, y, seed):
+    value = (x.astype(np.uint32) * np.uint32(374761393)) ^ (y.astype(np.uint32) * np.uint32(668265263)) ^ np.uint32(seed * 1274126177 & 0xFFFFFFFF)
+    value = (value ^ (value >> np.uint32(13))) * np.uint32(1274126177)
+    return ((value ^ (value >> np.uint32(16))) & np.uint32(0xFFFFFF)).astype(np.float32) / 16777216.0
+
+
+def smooth(x, y, cells, seed):
+    u, v = x / METRES * cells, y / METRES * cells
+    i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64)
+    a, b = u - i, v - j
+    a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+    i0, i1, j0, j1 = i % cells, (i + 1) % cells, j % cells, (j + 1) % cells
+    low = hashed(i0, j0, seed) * (1 - a) + hashed(i1, j0, seed) * a
+    high = hashed(i0, j1, seed) * (1 - a) + hashed(i1, j1, seed) * a
+    return (low * (1 - b) + high * b).astype(np.float32)
+
+
+def clouds(x, y, cells, octaves, seed):
+    total, weight, scale = 0.0, 0.0, 1.0
+    for k in range(octaves):
+        total = total + smooth(x, y, cells * 2**k, seed + k) * scale
+        weight += scale
+        scale *= 0.55
+    return total / weight
+
+
+def grains(x, y, cells, seed):
+    u, v = x / METRES * cells, y / METRES * cells
+    i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64)
+    best = np.full(x.shape, 9.0, np.float32)
+    second = best.copy()
+    pick = np.zeros(x.shape, np.float32)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            ci, cj = (i + di) % cells, (j + dj) % cells
+            away = np.hypot(i + di + hashed(ci, cj, seed) - u, j + dj + hashed(ci, cj, seed + 1) - v).astype(np.float32)
+            nearer = away < best
+            second = np.where(nearer, best, np.minimum(second, away))
+            pick = np.where(nearer, hashed(ci, cj, seed + 2), pick)
+            best = np.where(nearer, away, best)
+    return pick, second - best
+
+
+def laths(x, y, cells, seed, share, long, wide):
+    u, v = x / METRES * cells, y / METRES * cells
+    i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64)
+    step = METRES / cells
+    found = np.zeros(x.shape, np.float32)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            ci, cj = (i + di) % cells, (j + dj) % cells
+            dx = (u - i - di - hashed(ci, cj, seed)) * step
+            dy = (v - j - dj - hashed(ci, cj, seed + 1)) * step
+            turn = -0.8 + (hashed(ci, cj, seed + 2) + hashed(ci, cj, seed + 6) - 1.0) * 1.7
+            size = 0.3 + 0.9 * hashed(ci, cj, seed + 3) ** 2
+            stout = 0.6 + 0.9 * hashed(ci, cj, seed + 7)
+            run = dx * np.cos(turn) + dy * np.sin(turn)
+            side = -dx * np.sin(turn) + dy * np.cos(turn)
+            along = np.abs(run + side * 0.6) / (long * size)
+            across = np.abs(side) / (wide * size * stout)
+            inside = np.clip((1.0 - np.maximum(along, across) - 0.25 * along * across) * 4.0, 0, 1)
+            grain = 0.75 + 0.25 * np.sin(side * 1400.0 + hashed(ci, cj, seed + 8) * 6.3)
+            bright = (0.25 + 0.75 * hashed(ci, cj, seed + 4)) * grain
+            found = np.maximum(found, inside * bright * (hashed(ci, cj, seed + 5) < share))
+    return found
+
+
+def warped(x, y, seed, reach):
+    return (x + (clouds(x, y, 12, 4, seed) - 0.5) * reach, y + (clouds(x, y, 12, 4, seed + 40) - 0.5) * reach)
+
+
+def step(low, high, value):
+    share = np.clip((value - low) / (high - low), 0, 1)
+    return share * share * (3 - 2 * share)
+
+
+def mixed(a, b, share):
+    return a + (np.asarray(b, np.float32) - a) * share[..., None]
+
+
+def flat(x, colour):
+    return np.broadcast_to(np.asarray(colour, np.float32), x.shape + (3,))
+
+
+def streaks(x, y, seed):
+    wx, wy = warped(x, y, seed, 2.4)
+    return clouds((wx + wy) * 3.0, (wy - wx) * 1.0, 14, 3, seed + 7)
+
+
+def veins(x, y, cells, seed, wide, gate):
+    wx, wy = warped(x, y, seed + 3, 1.3)
+    line = np.abs(clouds(wx + wy, (wy - wx) * 3.0, cells, 4, seed) - 0.5)
+    shown = step(gate, gate + 0.14, clouds(x, y, 10, 2, seed + 90))
+    return np.maximum(1 - step(0.0, wide, line), (1 - step(0.0, wide * 7, line)) * 0.3) * shown
+
+
+def granite(x, y):
+    pick, edge = grains(x, y, 1100, 11)
+    colour = mixed(flat(x, (134, 137, 141)), (164, 163, 160), step(0.35, 0.75, pick))
+    colour = mixed(colour, (186, 185, 181), step(0.86, 0.9, pick))
+    dark, _ = grains(x, y, 760, 21)
+    patches = clouds(x, y, 40, 3, 31)
+    colour = mixed(colour, (46, 48, 52), step(0.93, 0.95, dark + (patches - 0.5) * 0.12) * 0.9)
+    colour = colour * (0.92 + 0.08 * step(0.0, 0.12, edge))[..., None]
+    broad = clouds(*warped(x, y, 51, 1.6), 14, 4, 53)
+    pale = step(0.52, 0.72, streaks(x, y, 61))
+    colour = colour * (0.72 + 0.56 * broad)[..., None]
+    colour = mixed(colour, (182, 182, 180), pale * 0.34)
+    return mixed(colour, (196, 196, 194), veins(x, y, 7, 71, 0.006, 0.5) * 0.45)
+
+
+def gabbro(x, y):
+    pick, edge = grains(x, y, 900, 111)
+    colour = mixed(flat(x, (24, 29, 29)), (50, 62, 58), pick)
+    colour = colour * (0.86 + 0.14 * step(0.0, 0.14, edge))[..., None]
+    broad = clouds(*warped(x, y, 151, 2.0), 16, 4, 153)
+    colour = mixed(colour, (82, 95, 88), step(0.46, 0.78, broad) * 0.62)
+    band = step(0.53, 0.74, streaks(x, y, 161))
+    colour = mixed(colour, (112, 122, 118), band * 0.5)
+    crowd = 0.3 + 0.7 * band
+    colour = mixed(colour, (138, 150, 145), laths(x, y, 380, 171, 0.45, 0.05, 0.014) * crowd)
+    return mixed(colour, (160, 170, 166), laths(x, y, 150, 181, 0.3, 0.1, 0.03) * 0.8)
+
+
+def marble(x, y):
+    broad = clouds(*warped(x, y, 251, 2.4), 12, 5, 253)
+    fine = clouds(x, y, 120, 3, 257)
+    colour = mixed(flat(x, (190, 190, 190)), (222, 220, 215), step(0.3, 0.68, broad))
+    colour = colour * (0.95 + 0.1 * fine)[..., None]
+    for cells, seed, wide, deep, gate in ((4, 261, 0.009, 0.62, 0.36), (8, 271, 0.007, 0.42, 0.46), (18, 281, 0.008, 0.2, 0.5)):
+        colour = mixed(colour, (92, 96, 102), veins(x, y, cells, seed, wide, gate) * deep)
+    return colour
+
+
+def drawn(name):
+    at = (np.arange(SIZE, dtype=np.float32) + 0.5) * METRES / SIZE
+    out = np.zeros((SIZE, SIZE, 3), np.uint8)
+    for top in range(0, SIZE, ROWS):
+        x, y = np.meshgrid(at, at[top:top + ROWS])
+        out[top:top + ROWS] = np.clip(globals()[name](x, y), 0, 255)
+    return Image.fromarray(out)
+
+
+def main():
+    folder = Path(sys.argv[1])
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in sys.argv[2:] or STONES:
+        picture = drawn(name)
+        picture.save(folder / f"{name}.png", compress_level=3)
+        print(name, np.asarray(picture).reshape(-1, 3).mean(axis=0).round(1))
+
+
+if __name__ == "__main__":
+    main()
