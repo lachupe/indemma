@@ -8,570 +8,299 @@
 
 | Task | Status | Priority |
 |---|---|---|
-| [FIX.791 — — Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it (root cause, 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.791.md) | assigned | P0 |
 | [FIX.800 — — One fact, one writer: a registry of what the player sees and who decides it, the architecture map, and the copies deleted](../../../../docs/tasks/backlog/fixes/FIX.800.md) | assigned | P0 |
-| [FIX.832 — — A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2, 2026-12-03)](../../../../docs/tasks/backlog/fixes/FIX.832.md) | assigned | P0 |
 | [FIX.1008 — — Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round](../../../../docs/tasks/backlog/fixes/FIX.1008.md) | open | P0 |
-| [FIX.1758 — — Stop package merges on unresolved conflicts](../../../../docs/tasks/backlog/fixes/FIX.1758.md) | needs-verification | P0 |
-| [FIX.1760 — — Preserve unreadable character knowledge across saves](../../../../docs/tasks/backlog/fixes/FIX.1760.md) | needs-verification | P0 |
-| [FIX.1761 — — Prevent deferred profile saves from undoing edits or deletion](../../../../docs/tasks/backlog/fixes/FIX.1761.md) | needs-verification | P0 |
-| [FIX.2091 — — Reconcile avatar vitals and score after stale HP or full moves](../../../../docs/tasks/backlog/fixes/FIX.2091.md) | needs-verification | P0 |
-| [FIX.2092 — — Reconcile group member vitals after partial reports](../../../../docs/tasks/backlog/fixes/FIX.2092.md) | needs-verification | P0 |
-| [FIX.2094 — — Match stat acknowledgements and break sheet timestamp ties](../../../../docs/tasks/backlog/fixes/FIX.2094.md) | needs-verification | P0 |
-| [FIX.2095 — — Refresh stale avatar vitals with quiet marked info](../../../../docs/tasks/backlog/fixes/FIX.2095.md) | needs-verification | P0 |
-| [FIX.371 — — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback](../../../../docs/tasks/backlog/fixes/FIX.371.md) | open | P1 |
-| [FIX.432 — — The exit out of 5532 is unrecognisable: only some rock on the ground](../../../../docs/tasks/backlog/fixes/FIX.432.md) | needs-verification | P1 |
-| [FIX.538 — — Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot](../../../../docs/tasks/backlog/fixes/FIX.538.md) | open | P1 |
-| [FIX.570 — — Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white boulder ring](../../../../docs/tasks/backlog/fixes/FIX.570.md) | open | P1 |
-| [FIX.793 — — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.793.md) | open | P1 |
-| [FIX.934 — — A model's own leaf per face is a measured fact](../../../../docs/tasks/backlog/fixes/FIX.934.md) | open | P1 |
-| [FIX.936 — — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)](../../../../docs/tasks/backlog/fixes/FIX.936.md) | open | P1 |
+| [FIX.371 — — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback](../../../../docs/tasks/backlog/fixes/FIX.371.md) | assigned | P1 |
+| [FIX.936 — — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)](../../../../docs/tasks/backlog/fixes/FIX.936.md) | assigned | P1 |
 | [FIX.937 — — FIX.915 follow-ups: the map hash still compared (F3), the forbid's hole (F4), adopt-by-match on the editor path (F5), mume: keys built by hand and bare map ids (F6), the lineage stop in release and land (F7)](../../../../docs/tasks/backlog/fixes/FIX.937.md) | assigned | P1 |
-| [FIX.1118 — — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west](../../../../docs/tasks/backlog/fixes/FIX.1118.md) | open | P1 |
-| [FIX.1192 — — A way up or down is never a plain slab, block or plank: a hole with its opening, a ladder, a stair or a hatch lying on the room's ground, one arrow per way](../../../../docs/tasks/backlog/fixes/FIX.1192.md) | open | P1 |
-| [FIX.1193 — — An exit the map shows opens its side: nothing drawn across it, a miniature's side to the world has no wall, the opening is at least the way's width](../../../../docs/tasks/backlog/fixes/FIX.1193.md) | open | P1 |
 | [FIX.1194 — — A lid sits on its walls at every scale and role (full size, squeezed, kit-built): no gap, no float, no plank, never missing while the house is entered](../../../../docs/tasks/backlog/fixes/FIX.1194.md) | open | P1 |
-| [FIX.1199 — — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block](../../../../docs/tasks/backlog/fixes/FIX.1199.md) | needs-verification | P1 |
-| [FIX.1233 — — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)](../../../../docs/tasks/backlog/fixes/FIX.1233.md) | needs-verification | P1 |
-| [FIX.1239 — — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)](../../../../docs/tasks/backlog/fixes/FIX.1239.md) | needs-verification | P1 |
-| [FIX.1247 — — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)](../../../../docs/tasks/backlog/fixes/FIX.1247.md) | needs-verification | P1 |
-| [FIX.1251 — — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)](../../../../docs/tasks/backlog/fixes/FIX.1251.md) | needs-verification | P1 |
 | [FIX.1265 — — Transcript shows examine output when clicking on a player](../../../../docs/tasks/backlog/fixes/FIX.1265.md) | open | P1 |
-| [FIX.1269 — — Unexpected white line in the log window](../../../../docs/tasks/backlog/fixes/FIX.1269.md) | open | P1 |
-| [FIX.1275 — — Dark circular translucent mesh artifact on the ground in Barazinbar (72)](../../../../docs/tasks/backlog/fixes/FIX.1275.md) | needs-verification | P1 |
 | [FIX.1291 — — Bree shared walls carry both room finishes across openings and cutaways](../../../../docs/tasks/backlog/fixes/FIX.1291.md) | open | P1 |
 | [FIX.1292 — — Resolve house footprints, openings and roofs from one plan including partial plots](../../../../docs/tasks/backlog/fixes/FIX.1292.md) | open | P1 |
 | [FIX.1293 — — Seat houses and special structures on measured supports and connect ways](../../../../docs/tasks/backlog/fixes/FIX.1293.md) | open | P1 |
-| [FIX.1296 — — Door and wall look fields answer in the receipt book: door_looks, door_sizes, door_leaves, one_sided_doors, masonry, materials (FIX.832 child 3)](../../../../docs/tasks/backlog/fixes/FIX.1296.md) | needs-verification | P1 |
-| [FIX.1304 — — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)](../../../../docs/tasks/backlog/fixes/FIX.1304.md) | open | P1 |
 | [FIX.1329 — — A date line that any player can write closes the link and stops the core's timers until the game restarts](../../../../docs/tasks/backlog/fixes/FIX.1329.md) | open | P1 |
-| [FIX.1351 — — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone](../../../../docs/tasks/backlog/fixes/FIX.1351.md) | open | P1 |
-| [FIX.1352 — — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side](../../../../docs/tasks/backlog/fixes/FIX.1352.md) | open | P1 |
-| [FIX.1400 — — A walked path that crosses a canyon drops by the canyon's whole depth](../../../../docs/tasks/backlog/fixes/FIX.1400.md) | open | P1 |
-| [FIX.1420 — — Copy / Reset rules: Reset bindings asks first and keeps a backup of every file it clears](../../../../docs/tasks/backlog/fixes/FIX.1420.md) | open | P1 |
+| [FIX.1400 — — A walked path that crosses a canyon drops by the canyon's whole depth](../../../../docs/tasks/backlog/fixes/FIX.1400.md) | assigned | P1 |
 | [FIX.1434 — — The import of an assistant's rules overwrites whole files without checking the backup, and a second import destroys the good one](../../../../docs/tasks/backlog/fixes/FIX.1434.md) | open | P1 |
-| [FIX.1496 — — Roofs in Rivendell stand up through the rooms above them (8015 and 8056 to 8057, 103176, 105212; 114395, 114396; 1638)](../../../../docs/tasks/backlog/fixes/FIX.1496.md) | needs-verification | P1 |
-| [FIX.1513 — — A hidden door's leaf comes through into the room it is secret from](../../../../docs/tasks/backlog/fixes/FIX.1513.md) | needs-verification | P1 |
 | [FIX.1536 — — Forlond north gate: the archway and the small city icon behind it are broken (146)](../../../../docs/tasks/backlog/fixes/FIX.1536.md) | open | P1 |
 | [FIX.1553 — — A bread shelf stands in the middle of the only doorway of The Bakery, Rivendell (7991): wall props in front of a drawn opening](../../../../docs/tasks/backlog/fixes/FIX.1553.md) | open | P1 |
-| [FIX.1565 — — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)](../../../../docs/tasks/backlog/fixes/FIX.1565.md) | open | P1 |
 | [FIX.1603 — — A ticket somebody worked on still says open: one skill takes it, tags it and leaves it in its true state](../../../../docs/tasks/backlog/fixes/FIX.1603.md) | open | P1 |
-| [FIX.1642 — — The painted land draws the path of a secret way the character has not found](../../../../docs/tasks/backlog/fixes/FIX.1642.md) | assigned | P1 |
-| [FIX.1692 — — Platforms up in trees lie inside the hill: 107060 Grey, Silky Ladders and 111335 Atop Tangled Boughs 8 under the ground since the bake of 12-25](../../../../docs/tasks/backlog/fixes/FIX.1692.md) | needs-verification | P1 |
-| [FIX.1708 — — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)](../../../../docs/tasks/backlog/fixes/FIX.1708.md) | needs-verification | P1 |
-| [FIX.1763 — — Land drawn pale and without its ground pattern when the game starts with a warm shader cache](../../../../docs/tasks/backlog/fixes/FIX.1763.md) | needs-verification | P1 |
-| [FIX.1789 — — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level](../../../../docs/tasks/backlog/fixes/FIX.1789.md) | needs-verification | P1 |
-| [FIX.1798 — — Join RoomFill reads and shell work on teardown and resume safely](../../../../docs/tasks/backlog/fixes/FIX.1798.md) | needs-verification | P1 |
-| [FIX.1800 — — Settle submissions racing IoQueue shutdown](../../../../docs/tasks/backlog/fixes/FIX.1800.md) | needs-verification | P1 |
-| [FIX.1801 — — Reap interrupted Godot commands and settle package slot records](../../../../docs/tasks/backlog/fixes/FIX.1801.md) | needs-verification | P1 |
-| [FIX.1803 — — Isolate concurrent AtomicFile temporary writes](../../../../docs/tasks/backlog/fixes/FIX.1803.md) | needs-verification | P1 |
-| [FIX.1805 — — Release final worker wait markers when ownership ends](../../../../docs/tasks/backlog/fixes/FIX.1805.md) | needs-verification | P1 |
-| [FIX.1806 — — Protect worker-visible world caches and build counters](../../../../docs/tasks/backlog/fixes/FIX.1806.md) | needs-verification | P1 |
-| [FIX.1807 — — Tie action timers to the lifetime of their figure](../../../../docs/tasks/backlog/fixes/FIX.1807.md) | needs-verification | P1 |
-| [FIX.1808 — — Isolate in-flight room work from live overlay edits](../../../../docs/tasks/backlog/fixes/FIX.1808.md) | needs-verification | P1 |
-| [FIX.1809 — — Isolate conflicting animation loop modes between figures](../../../../docs/tasks/backlog/fixes/FIX.1809.md) | needs-verification | P1 |
-| [FIX.1810 — — Release interrupted saddle modifiers on rapid remount](../../../../docs/tasks/backlog/fixes/FIX.1810.md) | needs-verification | P1 |
-| [FIX.1812 — — Synchronize barrier preload cancellation and discard late results](../../../../docs/tasks/backlog/fixes/FIX.1812.md) | needs-verification | P1 |
-| [FIX.1813 — — named_trees_smoke red on main: the massive tree's flet is no longer a rope span](../../../../docs/tasks/backlog/fixes/FIX.1813.md) | needs-verification | P1 |
-| [FIX.1816 — — Return accurate release download errors and conditional responses](../../../../docs/tasks/backlog/fixes/FIX.1816.md) | needs-verification | P1 |
-| [FIX.1817 — — Bound streamed request and picture bodies and enforce numeric limits](../../../../docs/tasks/backlog/fixes/FIX.1817.md) | needs-verification | P1 |
-| [FIX.1818 — — Keep obsolete release chunks recoverable across interrupted publication](../../../../docs/tasks/backlog/fixes/FIX.1818.md) | needs-verification | P1 |
-| [FIX.1819 — — Apply the current body effects to late weapon models](../../../../docs/tasks/backlog/fixes/FIX.1819.md) | needs-verification | P1 |
-| [FIX.1820 — — Use literal SQLite paths for every read-only piece reader](../../../../docs/tasks/backlog/fixes/FIX.1820.md) | needs-verification | P1 |
-| [FIX.1821 — — Own launcher checks through fetch and retry](../../../../docs/tasks/backlog/fixes/FIX.1821.md) | needs-verification | P1 |
-| [FIX.1822 — — Keep picture uploads and cleanup consistent across request races](../../../../docs/tasks/backlog/fixes/FIX.1822.md) | needs-verification | P1 |
-| [FIX.1823 — — Validate launcher response ranges and redirect addresses before continuing a download](../../../../docs/tasks/backlog/fixes/FIX.1823.md) | needs-verification | P1 |
-| [FIX.1824 — — Reap room tile shards on every producer exit](../../../../docs/tasks/backlog/fixes/FIX.1824.md) | needs-verification | P1 |
-| [FIX.1825 — — Protect ledger initialization, reconciliation and rollback](../../../../docs/tasks/backlog/fixes/FIX.1825.md) | needs-verification | P1 |
-| [FIX.1827 — — Copy current profile knowledge and read queued index edits](../../../../docs/tasks/backlog/fixes/FIX.1827.md) | needs-verification | P1 |
-| [FIX.1828 — — Preserve the first piece runner failure and stop using failed sinks](../../../../docs/tasks/backlog/fixes/FIX.1828.md) | needs-verification | P1 |
-| [FIX.1829 — — Keep board writes and sync consistent during failures](../../../../docs/tasks/backlog/fixes/FIX.1829.md) | needs-verification | P1 |
-| [FIX.1831 — — Surface background plane window worker failures](../../../../docs/tasks/backlog/fixes/FIX.1831.md) | needs-verification | P1 |
-| [FIX.1832 — — Preserve checkout arguments when collecting shots](../../../../docs/tasks/backlog/fixes/FIX.1832.md) | needs-verification | P1 |
-| [FIX.1833 — — Do not leak rejected client script objects](../../../../docs/tasks/backlog/fixes/FIX.1833.md) | needs-verification | P1 |
-| [FIX.1834 — — Restore project configuration on every export exit](../../../../docs/tasks/backlog/fixes/FIX.1834.md) | needs-verification | P1 |
-| [FIX.1835 — — Preserve migration inputs and report failed moves](../../../../docs/tasks/backlog/fixes/FIX.1835.md) | needs-verification | P1 |
-| [FIX.1836 — — Preserve the landing queue and argument boundaries across updates](../../../../docs/tasks/backlog/fixes/FIX.1836.md) | needs-verification | P1 |
-| [FIX.1837 — — Distinguish generated textures and light energy in material reuse](../../../../docs/tasks/backlog/fixes/FIX.1837.md) | needs-verification | P1 |
-| [FIX.1838 — — Keep worktree checks from unlinking shared peak files](../../../../docs/tasks/backlog/fixes/FIX.1838.md) | needs-verification | P1 |
-| [FIX.1840 — — Always finish play server shutdown when a child disappears](../../../../docs/tasks/backlog/fixes/FIX.1840.md) | needs-verification | P1 |
-| [FIX.1841 — — Accept only round-trippable piece store JSON](../../../../docs/tasks/backlog/fixes/FIX.1841.md) | needs-verification | P1 |
-| [FIX.1843 — — Require four in-bounds grid samples for bilinear height reads](../../../../docs/tasks/backlog/fixes/FIX.1843.md) | needs-verification | P1 |
-| [FIX.1844 — — Serialize gate alarms and atomically publish gate records](../../../../docs/tasks/backlog/fixes/FIX.1844.md) | needs-verification | P1 |
-| [FIX.1846 — — Propagate failed room and far tile writes](../../../../docs/tasks/backlog/fixes/FIX.1846.md) | needs-verification | P1 |
-| [FIX.1847 — — Rebuild damaged story and Arda cache entries](../../../../docs/tasks/backlog/fixes/FIX.1847.md) | needs-verification | P1 |
-| [FIX.1848 — — Prevent landing cleanup in the primary checkout](../../../../docs/tasks/backlog/fixes/FIX.1848.md) | needs-verification | P1 |
-| [FIX.1849 — — Dispatch lifecycle stages in their defined order on a fresh link](../../../../docs/tasks/backlog/fixes/FIX.1849.md) | needs-verification | P1 |
-| [FIX.1850 — — Validate complete R8 mip chains before use](../../../../docs/tasks/backlog/fixes/FIX.1850.md) | needs-verification | P1 |
-| [FIX.1851 — — Settle outstanding map jobs on transport release](../../../../docs/tasks/backlog/fixes/FIX.1851.md) | needs-verification | P1 |
-| [FIX.1852 — — Keep checkout sync lock contents and diagnostics safe](../../../../docs/tasks/backlog/fixes/FIX.1852.md) | needs-verification | P1 |
-| [FIX.1853 — — Preserve cancellation when a bake child already exited](../../../../docs/tasks/backlog/fixes/FIX.1853.md) | needs-verification | P1 |
-| [FIX.1854 — — Enforce single-line login and quiet reads and preserve nested command origin](../../../../docs/tasks/backlog/fixes/FIX.1854.md) | needs-verification | P1 |
-| [FIX.1855 — — Publish complete push lock ownership and read process identity safely](../../../../docs/tasks/backlog/fixes/FIX.1855.md) | needs-verification | P1 |
-| [FIX.1856 — — Retire stale guides and finish pending plans on view replacement](../../../../docs/tasks/backlog/fixes/FIX.1856.md) | needs-verification | P1 |
-| [FIX.1857 — — Handle failed client reads and validate telnet text framing](../../../../docs/tasks/backlog/fixes/FIX.1857.md) | needs-verification | P1 |
-| [FIX.1858 — — Keep screen derivatives defined across dithered fragments](../../../../docs/tasks/backlog/fixes/FIX.1858.md) | needs-verification | P1 |
-| [FIX.1859 — — Include active story and Arda cache roots in the step audit](../../../../docs/tasks/backlog/fixes/FIX.1859.md) | needs-verification | P1 |
-| [FIX.1860 — — Invalidate obsolete rule command callbacks and track pending paths](../../../../docs/tasks/backlog/fixes/FIX.1860.md) | needs-verification | P1 |
-| [FIX.1861 — — Synchronize mesh readback metadata and failed disk staging](../../../../docs/tasks/backlog/fixes/FIX.1861.md) | needs-verification | P1 |
-| [FIX.1862 — — Clear stale selection rings on model replacement](../../../../docs/tasks/backlog/fixes/FIX.1862.md) | needs-verification | P1 |
-| [FIX.1863 — — Keep detached entity motion safe across retire and reuse](../../../../docs/tasks/backlog/fixes/FIX.1863.md) | needs-verification | P1 |
-| [FIX.1864 — — Validate rig roots and retain sibling skinned geometry](../../../../docs/tasks/backlog/fixes/FIX.1864.md) | needs-verification | P1 |
-| [FIX.1865 — — Scope playback resume positions to compatible recordings](../../../../docs/tasks/backlog/fixes/FIX.1865.md) | needs-verification | P1 |
-| [FIX.1866 — — Account for room budget and water mode in Godot result reuse](../../../../docs/tasks/backlog/fixes/FIX.1866.md) | needs-verification | P1 |
-| [FIX.1867 — — Protect nested shared world fixtures from mutation](../../../../docs/tasks/backlog/fixes/FIX.1867.md) | needs-verification | P1 |
-| [FIX.1868 — — Prevent new compiler exclusions and catch multiline warning suppressions](../../../../docs/tasks/backlog/fixes/FIX.1868.md) | needs-verification | P1 |
-| [FIX.1869 — — Close blind spots in architectural source checks](../../../../docs/tasks/backlog/fixes/FIX.1869.md) | needs-verification | P1 |
-| [FIX.1870 — — Test behavior behind positive source checks](../../../../docs/tasks/backlog/fixes/FIX.1870.md) | needs-verification | P1 |
-| [FIX.1871 — — Exercise geometry rules without fixed map counts or fixture-wide skips](../../../../docs/tasks/backlog/fixes/FIX.1871.md) | needs-verification | P1 |
-| [FIX.1872 — — Separate elapsed-time diagnostics from functional regressions](../../../../docs/tasks/backlog/fixes/FIX.1872.md) | needs-verification | P1 |
-| [FIX.1873 — — Surface test assertion failures in gate diagnostics](../../../../docs/tasks/backlog/fixes/FIX.1873.md) | needs-verification | P1 |
-| [FIX.1874 — — Establish gem fixture prerequisites independently of the result](../../../../docs/tasks/backlog/fixes/FIX.1874.md) | needs-verification | P1 |
-| [FIX.1875 — — Check invalid action slot refusal and unchanged bindings](../../../../docs/tasks/backlog/fixes/FIX.1875.md) | needs-verification | P1 |
-| [FIX.1876 — — Bound the interactive import wait across both locks](../../../../docs/tasks/backlog/fixes/FIX.1876.md) | needs-verification | P1 |
-| [FIX.1877 — — Confine automated import and export to the rules folder](../../../../docs/tasks/backlog/fixes/FIX.1877.md) | needs-verification | P1 |
-| [FIX.1878 — — Synchronize session clock changes with the link worker](../../../../docs/tasks/backlog/fixes/FIX.1878.md) | needs-verification | P1 |
-| [FIX.1879 — — Parse complete ANSI color parameters and split terminal escapes](../../../../docs/tasks/backlog/fixes/FIX.1879.md) | needs-verification | P1 |
-| [FIX.1880 — — Use one MMapper endpoint interpretation for connection and probe](../../../../docs/tasks/backlog/fixes/FIX.1880.md) | needs-verification | P1 |
-| [FIX.1881 — — Enforce the protocol size bound in bytes and validate known message shapes](../../../../docs/tasks/backlog/fixes/FIX.1881.md) | needs-verification | P1 |
-| [FIX.1882 — — Clear per-character action and combat state at the reader boundary](../../../../docs/tasks/backlog/fixes/FIX.1882.md) | needs-verification | P1 |
-| [FIX.1883 — — Retire the callback of a closed window while draining its outstanding read](../../../../docs/tasks/backlog/fixes/FIX.1883.md) | needs-verification | P1 |
-| [FIX.1885 — — Use fixed-length comparison for administrator credentials](../../../../docs/tasks/backlog/fixes/FIX.1885.md) | needs-verification | P1 |
-| [FIX.1887 — — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)](../../../../docs/tasks/backlog/fixes/FIX.1887.md) | needs-verification | P1 |
-| [FIX.1902 — — Rooms whose words deny a thing get it drawn: "No torches light it" draws torches (105777)](../../../../docs/tasks/backlog/fixes/FIX.1902.md) | needs-verification | P1 |
-| [FIX.1909 — — Underground ways show open sky or a black void where no room is drawn across](../../../../docs/tasks/backlog/fixes/FIX.1909.md) | open | P1 |
 | [FIX.1923 — — Cave rock looks smeared and full of black flecks (all caves)](../../../../docs/tasks/backlog/fixes/FIX.1923.md) | open | P1 |
 | [FIX.1924 — — A cave entrance inside one place is a grey box before the hill, its rock roof stands out as a lid (112161 west)](../../../../docs/tasks/backlog/fixes/FIX.1924.md) | open | P1 |
-| [FIX.1942 — — Every step into a room with people in it freezes the game 1-3 s in the Blue Mountains halls: the crowd is laid out on the last room's floor first](../../../../docs/tasks/backlog/fixes/FIX.1942.md) | needs-verification | P1 |
-| [FIX.1946 — — Position sync: wrong terrain or an id the map lacks loses the player](../../../../docs/tasks/backlog/fixes/FIX.1946.md) | needs-verification | P1 |
-| [FIX.1949 — — A roofed room with a visible window and silent words gets no daylight through it](../../../../docs/tasks/backlog/fixes/FIX.1949.md) | open | P1 |
-| [FIX.1959 — — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart](../../../../docs/tasks/backlog/fixes/FIX.1959.md) | needs-verification | P1 |
-| [FIX.1960 — — backriding is not shown](../../../../docs/tasks/backlog/fixes/FIX.1960.md) | needs-verification | P1 |
-| [FIX.1961 — — the drop down for night button appears on the left side of the screen](../../../../docs/tasks/backlog/fixes/FIX.1961.md) | needs-verification | P1 |
 | [FIX.1964 — — door flickers](../../../../docs/tasks/backlog/fixes/FIX.1964.md) | open | P1 |
-| [FIX.1965 — — the door north is no highlighted](../../../../docs/tasks/backlog/fixes/FIX.1965.md) | needs-verification | P1 |
-| [FIX.1966 — — clicked get all, while seeing just lantern, looted map too](../../../../docs/tasks/backlog/fixes/FIX.1966.md) | needs-verification | P1 |
-| [FIX.1967 — — crate or checst in a room does not remember its place](../../../../docs/tasks/backlog/fixes/FIX.1967.md) | needs-verification | P1 |
-| [FIX.1968 — — output of gandalfs says is broken in several lines in log](../../../../docs/tasks/backlog/fixes/FIX.1968.md) | needs-verification | P1 |
-| [FIX.1969 — — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci](../../../../docs/tasks/backlog/fixes/FIX.1969.md) | needs-verification | P1 |
-| [FIX.1970 — — this messages about auto examines, equipmentauto etc are not needed in this window](../../../../docs/tasks/backlog/fixes/FIX.1970.md) | needs-verification | P1 |
-| [FIX.1971 — — no need to show (spell: bless) and (bless), i.e. twice, show just the latter](../../../../docs/tasks/backlog/fixes/FIX.1971.md) | needs-verification | P1 |
-| [FIX.1972 — — Thurn is actually a dwarf, not a man](../../../../docs/tasks/backlog/fixes/FIX.1972.md) | needs-verification | P1 |
-| [FIX.1973 — — Do this "mark as friend" and "do not anger" even work?](../../../../docs/tasks/backlog/fixes/FIX.1973.md) | needs-verification | P1 |
-| [FIX.1976 — — Play keys act on the login screen: I opens the inventory while no text field has the caret](../../../../docs/tasks/backlog/fixes/FIX.1976.md) | needs-verification | P1 |
-| [FIX.1980 — — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)](../../../../docs/tasks/backlog/fixes/FIX.1980.md) | needs-verification | P1 |
-| [FIX.1988 — — Harlond east approach bridge hangs above its support](../../../../docs/tasks/backlog/fixes/FIX.1988.md) | open | P1 |
-| [FIX.1989 — — North exit missing beneath the large bridge at 1384](../../../../docs/tasks/backlog/fixes/FIX.1989.md) | needs-verification | P1 |
-| [FIX.1990 — — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373](../../../../docs/tasks/backlog/fixes/FIX.1990.md) | needs-verification | P1 |
+| [FIX.1989 — — North exit missing beneath the large bridge at 1384](../../../../docs/tasks/backlog/fixes/FIX.1989.md) | parked | P1 |
 | [FIX.1991 — — Rivendell shows floating upper boxes and a neighbouring instance on the pine approach](../../../../docs/tasks/backlog/fixes/FIX.1991.md) | open | P1 |
-| [FIX.1992 — — Rivendell northern entrance has an opening in the building shell](../../../../docs/tasks/backlog/fixes/FIX.1992.md) | needs-verification | P1 |
-| [FIX.1995 — — Rivendell’s Bruinen crossing 8035 loses its pale stone and single arch](../../../../docs/tasks/backlog/fixes/FIX.1995.md) | needs-verification | P1 |
-| [FIX.2016 — — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)](../../../../docs/tasks/backlog/fixes/FIX.2016.md) | needs-verification | P1 |
-| [FIX.2022 — — A cave wall's opening may be cut for a way the player has not found, when the room is drawn again after its build (cave_shell_draw.cut_holes skips the unknown-way check)](../../../../docs/tasks/backlog/fixes/FIX.2022.md) | needs-verification | P1 |
-| [FIX.2030 — — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)](../../../../docs/tasks/backlog/fixes/FIX.2030.md) | open | P1 |
-| [FIX.2033 — — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)](../../../../docs/tasks/backlog/fixes/FIX.2033.md) | needs-verification | P1 |
+| [FIX.2030 — — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)](../../../../docs/tasks/backlog/fixes/FIX.2030.md) | assigned | P1 |
 | [FIX.2036 — — A found secret door before a model belongs on the model's own wall](../../../../docs/tasks/backlog/fixes/FIX.2036.md) | open | P1 |
-| [FIX.2051 — — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden](../../../../docs/tasks/backlog/fixes/FIX.2051.md) | open | P1 |
-| [FIX.2056 — — Every tell prints that the tell variable is read-only: the old starter rule still sets it](../../../../docs/tasks/backlog/fixes/FIX.2056.md) | needs-verification | P1 |
-| [FIX.2058 — — A tell leaves an empty line under it in the Log; audit the Log for extra empty lines](../../../../docs/tasks/backlog/fixes/FIX.2058.md) | needs-verification | P1 |
-| [FIX.2059 — — A player is drawn as another race (Kwarin the Broadbeam, a dwarf, stands as an old man); each seen player keeps one model](../../../../docs/tasks/backlog/fixes/FIX.2059.md) | needs-verification | P1 |
-| [FIX.2060 — — Remove the gtell words from under a group member's card](../../../../docs/tasks/backlog/fixes/FIX.2060.md) | needs-verification | P1 |
-| [FIX.2061 — — Communications keeps the lines' colours; your own group tell in the Log has the tell colour](../../../../docs/tasks/backlog/fixes/FIX.2061.md) | needs-verification | P1 |
-| [FIX.2062 — — The who and where window does not close on Escape](../../../../docs/tasks/backlog/fixes/FIX.2062.md) | needs-verification | P1 |
-| [FIX.2063 — — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)](../../../../docs/tasks/backlog/fixes/FIX.2063.md) | needs-verification | P1 |
-| [FIX.2065 — — The words leads and following are written over the name on a group member's card](../../../../docs/tasks/backlog/fixes/FIX.2065.md) | needs-verification | P1 |
-| [FIX.2066 — — Moves do not update: your own bar and the group member's card](../../../../docs/tasks/backlog/fixes/FIX.2066.md) | needs-verification | P1 |
-| [FIX.2068 — — A campfire a player makes is not seen in the room](../../../../docs/tasks/backlog/fixes/FIX.2068.md) | needs-verification | P1 |
 | [FIX.2069 — — Hidden ways into a hillside: the land shows a level notch and a slot before the unfound mouth (111814 east, 2718 west; 140 of 303 mouths are hidden)](../../../../docs/tasks/backlog/fixes/FIX.2069.md) | open | P1 |
-| [FIX.2072 — — The Communications window cannot be moved](../../../../docs/tasks/backlog/fixes/FIX.2072.md) | needs-verification | P1 |
-| [FIX.2073 — — The word healthy goes from a group member's card](../../../../docs/tasks/backlog/fixes/FIX.2073.md) | needs-verification | P1 |
-| [FIX.2074 — — After a report made in the full-screen Transcript the keys go to the world, not the command line](../../../../docs/tasks/backlog/fixes/FIX.2074.md) | needs-verification | P1 |
-| [FIX.2075 — — The scroll icon beside the own status says nothing about what it is](../../../../docs/tasks/backlog/fixes/FIX.2075.md) | needs-verification | P1 |
-| [FIX.2076 — — A tell you send stands twice: the typed line and `You tell ...`](../../../../docs/tasks/backlog/fixes/FIX.2076.md) | needs-verification | P1 |
-| [FIX.2077 — — Reports about saved mobs go to the system log only](../../../../docs/tasks/backlog/fixes/FIX.2077.md) | needs-verification | P1 |
-| [FIX.2078 — — The mouse over the Transcript shows tooltips of things behind it](../../../../docs/tasks/backlog/fixes/FIX.2078.md) | needs-verification | P1 |
-| [FIX.2079 — — A tell or other speech MUME wraps shows an empty line between its rows](../../../../docs/tasks/backlog/fixes/FIX.2079.md) | needs-verification | P1 |
-| [FIX.2080 — — Communications says a speaker's name twice: Kwarin: Kwarin tells you](../../../../docs/tasks/backlog/fixes/FIX.2080.md) | needs-verification | P1 |
-| [FIX.2081 — — F11 files a bug report again (shipped default)](../../../../docs/tasks/backlog/fixes/FIX.2081.md) | needs-verification | P1 |
-| [FIX.2082 — — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water](../../../../docs/tasks/backlog/fixes/FIX.2082.md) | open | P1 |
-| [FIX.2083 — — Covered secret ways: the kit's own gate piece still stands round the closed wall (8031 north, 8033 south; up to 550 covered ways)](../../../../docs/tasks/backlog/fixes/FIX.2083.md) | open | P1 |
-| [FIX.2084 — — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling](../../../../docs/tasks/backlog/fixes/FIX.2084.md) | open | P1 |
-| [FIX.2088 — — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts](../../../../docs/tasks/backlog/fixes/FIX.2088.md) | needs-verification | P1 |
-| [FIX.2107 — — End unsent quiet reads immediately and distinguish requests across clients](../../../../docs/tasks/backlog/fixes/FIX.2107.md) | needs-verification | P1 |
-| [FIX.2113 — — Rivendell pavilion ivy does not mount on the white structure after the nb3 bake (test_rivendell_interiors, red on main)](../../../../docs/tasks/backlog/fixes/FIX.2113.md) | open | P1 |
-| [FIX.2123 — — Lower right for the release: grouped icons, Abandon on a follower's card, and the variables under their own names](../../../../docs/tasks/backlog/fixes/FIX.2123.md) | open | P1 |
+| [FIX.2134 — — Recognise missed equipment changes without mistaking campfire or container actions for gear](../../../../docs/tasks/backlog/fixes/FIX.2134.md) | open | P1 |
+| [FIX.2148 — — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found](../../../../docs/tasks/backlog/fixes/FIX.2148.md) | open | P1 |
+| [FIX.2185 — — Rivendell entrance 8037 shows exposed stacked slab edges on the eastern view from 8036](../../../../docs/tasks/backlog/fixes/FIX.2185.md) | open | P1 |
+| [FIX.2187 — — Rivendell 8037 painted arch and silver plaque look flat and dark under the gallery](../../../../docs/tasks/backlog/fixes/FIX.2187.md) | open | P1 |
+| [FIX.2195 — — The Transcript shows the whole answer of the client's own info read when the war fame has no number (unknown at war)](../../../../docs/tasks/backlog/fixes/FIX.2195.md) | open | P1 |
+| [FIX.2227 — — Open rooms joined by up and down stand side by side with a stair, not hung above each other](../../../../docs/tasks/backlog/fixes/FIX.2227.md) | needs-verification | P1 |
+| [FIX.2244 — — Replace legacy exterior panels around the Northern Last Homely Home](../../../../docs/tasks/backlog/fixes/FIX.2244.md) | open | P1 |
+| [FIX.2245 — — Use Tharbad house parts in the Inner Yard instance](../../../../docs/tasks/backlog/fixes/FIX.2245.md) | open | P1 |
+| [FIX.2246 — — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits](../../../../docs/tasks/backlog/fixes/FIX.2246.md) | assigned | P1 |
+| [FIX.2247 — — One rule for what stands between camera and player: new house walls, crowns and roofs fade as the old walls did, none stays solid and none vanishes whole](../../../../docs/tasks/backlog/fixes/FIX.2247.md) | open | P1 |
+| [FIX.2248 — — Indoor places still on the old automatic layout, and towers drawn as hanging floors: census, order, then place by hand](../../../../docs/tasks/backlog/fixes/FIX.2248.md) | open | P1 |
+| [FIX.2249 — — A room takes its size from its own words: huge halls and long corridors no longer fill one cell](../../../../docs/tasks/backlog/fixes/FIX.2249.md) | assigned | P1 |
+| [FIX.2250 — — Read but not drawn: ruined, worn and forgotten rooms, cave floors, marble and brick walls get what their words say](../../../../docs/tasks/backlog/fixes/FIX.2250.md) | assigned | P1 |
+| [FIX.2252 — — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return](../../../../docs/tasks/backlog/fixes/FIX.2252.md) | open | P1 |
+| [FIX.2265 — — Give the Bruinen waterfall a high visible plunge into the lower gorge](../../../../docs/tasks/backlog/fixes/FIX.2265.md) | open | P1 |
+| [FIX.2266 — — Keep fitted roofs and open watch platforms off the legacy wall path](../../../../docs/tasks/backlog/fixes/FIX.2266.md) | open | P1 |
+| [FIX.2268 — — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain](../../../../docs/tasks/backlog/fixes/FIX.2268.md) | open | P1 |
+| [FIX.2269 — — Fornost — carry moving water through the two dry tunnels to the grate](../../../../docs/tasks/backlog/fixes/FIX.2269.md) | open | P1 |
+| [FIX.2275 — — Minas Brethil — carry the local river under the plank bridge outside the east wall](../../../../docs/tasks/backlog/fixes/FIX.2275.md) | open | P1 |
+| [FIX.2289 — — Face mirrored roof braces and shutters outward and fit chimney feet across the ridge](../../../../docs/tasks/backlog/fixes/FIX.2289.md) | open | P1 |
+| [FIX.2290 — — With the Inventory window open the room's answer to the hidden examine shows in the Transcript every few seconds](../../../../docs/tasks/backlog/fixes/FIX.2290.md) | open | P1 |
+| [FIX.2304 — — Keep the main house galleries under the observatory at valley distance](../../../../docs/tasks/backlog/fixes/FIX.2304.md) | open | P1 |
+| [FIX.2320 — — First real room after login stays Undiscovered until a typed look](../../../../docs/tasks/backlog/fixes/FIX.2320.md) | open | P1 |
+| [FIX.2340 — — Check the actual edge landing of a stair up to a raised deck](../../../../docs/tasks/backlog/fixes/FIX.2340.md) | open | P1 |
+| [FIX.2357 — — Tests landed red with package wide1229b](../../../../docs/tasks/backlog/fixes/FIX.2357.md) | open | P1 |
 | [FIX.16 — Modern combat messages](../../../../docs/tasks/backlog/fixes/FIX.16.md) | parked | P2 |
 | [FIX.212 — — Caras Galadhon's green earth wall and its fosse (Lorien's wall rooms drawn as stone boxes)](../../../../docs/tasks/backlog/fixes/FIX.212.md) | open | P2 |
 | [FIX.226 — — A Great Hall (34276): a stretched, shattered rock band between the wall's cornice and the vault](../../../../docs/tasks/backlog/fixes/FIX.226.md) | parked | P2 |
-| [FIX.295 — — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles](../../../../docs/tasks/backlog/fixes/FIX.295.md) | needs-verification | P2 |
-| [FIX.297 — — 7658 A Washed-out Trail: a way over the water the map calls SHALLOW is land, not a pond of its square](../../../../docs/tasks/backlog/fixes/FIX.297.md) | open | P2 |
-| [FIX.383 — — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)](../../../../docs/tasks/backlog/fixes/FIX.383.md) | needs-verification | P2 |
-| [FIX.386 — — Tests: fix or delete the cases that are always skipped or cannot fail (quick_gate strace cases, surface_native, water_flume/water_sheet SKIP passes, side_land, separator_audit)](../../../../docs/tasks/backlog/fixes/FIX.386.md) | needs-verification | P2 |
-| [FIX.426 — — Open neighbours' ceilings run on as one where the game draws them unlike (the Great Hall's rock seams; vaults of rooms of other sizes, scales or floors)](../../../../docs/tasks/backlog/fixes/FIX.426.md) | parked | P2 |
-| [FIX.484 — — Instance culture mannish picks a town house for mud huts (12864) and the Dunlending encampment package (12856, 12855, 12836)](../../../../docs/tasks/backlog/fixes/FIX.484.md) | open | P2 |
+| [FIX.484 — — Instance culture mannish picks a town house for mud huts (12864) and the Dunlending encampment package (12856, 12855, 12836)](../../../../docs/tasks/backlog/fixes/FIX.484.md) | assigned | P2 |
 | [FIX.534 — — Wall follow-ups after FIX.532](../../../../docs/tasks/backlog/fixes/FIX.534.md) | open | P2 |
 | [FIX.545 — — Grey Havens: city wall on the land sides only, open harbours; a white elven town-wall set](../../../../docs/tasks/backlog/fixes/FIX.545.md) | open | P2 |
-| [FIX.546 — — Green banks as default room separators between open rooms](../../../../docs/tasks/backlog/fixes/FIX.546.md) | open | P2 |
 | [FIX.562 — — Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 east ('the room has no plate on the land'), so the elven tower model never stands there](../../../../docs/tasks/backlog/fixes/FIX.562.md) | open | P2 |
-| [FIX.564 — — A hand open_water side kind draws boulders and land where no water room lies beyond (Tharbad docks 119659 south)](../../../../docs/tasks/backlog/fixes/FIX.564.md) | needs-verification | P2 |
 | [FIX.575 — — Rooms' floor shader (terrain_land) costs half the GPU frame on the Intel iGPU](../../../../docs/tasks/backlog/fixes/FIX.575.md) | assigned | P2 |
-| [FIX.584 — — A dark smear along the Greenway just north of Bree 117098](../../../../docs/tasks/backlog/fixes/FIX.584.md) | needs-verification | P2 |
-| [FIX.586 — — Black specks scattered over open land far off (Bree 117098, Hobbiton 2492, zoom 140-300)](../../../../docs/tasks/backlog/fixes/FIX.586.md) | needs-verification | P2 |
 | [FIX.638 — — Stray bright lines in the night, dawn and sunrise sky](../../../../docs/tasks/backlog/fixes/FIX.638.md) | open | P2 |
 | [FIX.639 — — Chasm of Unqalome: see the spiral down the shaft (cave shell)](../../../../docs/tasks/backlog/fixes/FIX.639.md) | needs-verification | P2 |
-| [FIX.641 — — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs](../../../../docs/tasks/backlog/fixes/FIX.641.md) | needs-verification | P2 |
-| [FIX.679 — — Smugglers Burrow 110036: the outside stream (6326) is drawn into the cave view as dark flat wings](../../../../docs/tasks/backlog/fixes/FIX.679.md) | needs-decision | P2 |
 | [FIX.687 — — test_gem_fit judges gem rows on the last baked world: a row whose rooms the branch moves (layout/found) is refused before the package bake](../../../../docs/tasks/backlog/fixes/FIX.687.md) | parked | P2 |
-| [FIX.692 — — Zaram Durinul's pool: a basin of water in a dry room, not a pale raised patch](../../../../docs/tasks/backlog/fixes/FIX.692.md) | open | P2 |
 | [FIX.711 — — Ost-in-Edhil, a few rooms south of the bridge: closed west side to rooms on higher land, nothing drawn in the west rooms seen from the lower level](../../../../docs/tasks/backlog/fixes/FIX.711.md) | needs-decision | P2 |
 | [FIX.717 — — Compatibility renderer: rocks, bushes and grass tufts on the land draw black, the land's rock and colour washed out](../../../../docs/tasks/backlog/fixes/FIX.717.md) | open | P2 |
-| [FIX.730 — — Release build on Wayland (Hyprland, Intel): the restart into the Mobile renderer freezes before its first frame](../../../../docs/tasks/backlog/fixes/FIX.730.md) | open | P2 |
 | [FIX.737 — — Review every verify warning and counting limit (data/count_bands.json): which still mean a defect, which are stale, and lower or close each](../../../../docs/tasks/backlog/fixes/FIX.737.md) | assigned | P2 |
-| [FIX.747 — — The cave shell lays no floor its words state: 123 shell rooms draw raw rock under stated flagstones, planks or tiles (119135, 119136, 2454)](../../../../docs/tasks/backlog/fixes/FIX.747.md) | assigned | P2 |
-| [FIX.749 — — 14677 A Small Knoll: a black square stands in the land under the cliff; 14679 has rocks floating overhead (after the Crevice rework)](../../../../docs/tasks/backlog/fixes/FIX.749.md) | open | P2 |
-| [FIX.773 — — Gem dike invisible: one drawn hedge-and-dike body for gem rings and room sides](../../../../docs/tasks/backlog/fixes/FIX.773.md) | open | P2 |
 | [FIX.790 — — Sides across a frame border know no room across: a frame's side facing another frame's room draws its own course blind (Fornost ruins 3933-3935 east: a fence where the town's wall stands)](../../../../docs/tasks/backlog/fixes/FIX.790.md) | open | P2 |
-| [FIX.808 — — What clears between the camera and the figure: one sight rule, not five tests](../../../../docs/tasks/backlog/fixes/FIX.808.md) | needs-verification | P2 |
-| [FIX.811 — — terrain.class: one owner for the terrain's class (walled, built or dug, plate, who draws a room); the 25 copies the room.sky forbid still knows](../../../../docs/tasks/backlog/fixes/FIX.811.md) | needs-verification | P2 |
-| [FIX.840 — — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)](../../../../docs/tasks/backlog/fixes/FIX.840.md) | needs-verification | P2 |
-| [FIX.848 — — A steep way whose notch could only cut through a room's floor stays steep: give it a ramp or move the way](../../../../docs/tasks/backlog/fixes/FIX.848.md) | assigned | P2 |
 | [FIX.850 — — Rule output left in the hand layer: house_in_place flags, wave space lines and joins (FIX.797 H1 follow-up)](../../../../docs/tasks/backlog/fixes/FIX.850.md) | assigned | P2 |
-| [FIX.873 — — Cover kinds of amount many or littered thin far through PiecePlacer.thinning(), as props do (Fable's ruling on FIX.754)](../../../../docs/tasks/backlog/fixes/FIX.873.md) | needs-verification | P2 |
 | [FIX.892 — — A rock's top stacked over its foot draws no rock: the cell's land should rise from the foot to the top (22650, 17792; FIX.568 follow-up)](../../../../docs/tasks/backlog/fixes/FIX.892.md) | open | P2 |
-| [FIX.906 — — WayRules places a way in a stretched room as if its shape units were room units (side_support, the against-the-wall spots); the sides rows' window at may be the same class](../../../../docs/tasks/backlog/fixes/FIX.906.md) | needs-verification | P2 |
 | [FIX.962 — — Bree: an open stepped hollow with a dark blue floor north of Old East Road 117089, by the Prancing Pony (roofed rooms of space:bree drawn without lid or walls)](../../../../docs/tasks/backlog/fixes/FIX.962.md) | open | P2 |
-| [FIX.963 — — Side meshes draw one model each: a side's variant is chosen by a rule (words, culture, state, hand), not a single list](../../../../docs/tasks/backlog/fixes/FIX.963.md) | open | P2 |
 | [FIX.964 — — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit](../../../../docs/tasks/backlog/fixes/FIX.964.md) | assigned | P2 |
 | [FIX.976 — — Lay a world footprint's level into the land so the side measure sees it](../../../../docs/tasks/backlog/fixes/FIX.976.md) | open | P2 |
-| [FIX.979 — — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states](../../../../docs/tasks/backlog/fixes/FIX.979.md) | needs-verification | P2 |
-| [FIX.1024 — — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)](../../../../docs/tasks/backlog/fixes/FIX.1024.md) | assigned | P2 |
 | [FIX.1069 — — A world plate's permanent cut stands before its room is drawn: with discovery on (a room not seen) and while the window streams, the land is cut for seen:<room> plates with nothing drawn](../../../../docs/tasks/backlog/fixes/FIX.1069.md) | open | P2 |
 | [FIX.1070 — — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole](../../../../docs/tasks/backlog/fixes/FIX.1070.md) | open | P2 |
-| [FIX.1123 — — Place automatic props using the room's sky, terrain and reading](../../../../docs/tasks/backlog/fixes/FIX.1123.md) | open | P2 |
 | [FIX.1137 — — geo_tool's live layout (laid_live) goes with the GD layout stack (bake split batch 4/5)](../../../../docs/tasks/backlog/fixes/FIX.1137.md) | open | P2 |
-| [FIX.1211 — — A kit wall over an unfound secret way: decide between the doorway arch with a cut cover and the plain wall until found](../../../../docs/tasks/backlog/fixes/FIX.1211.md) | open | P2 |
-| [FIX.1219 — — R10 residue: water rooms of one river joined through a neck under 3 points, and shallow riverbank rooms whose water stands apart from the river beside them](../../../../docs/tasks/backlog/fixes/FIX.1219.md) | open | P2 |
+| [FIX.1211 — — A kit wall over an unfound secret way: decide between the doorway arch with a cut cover and the plain wall until found](../../../../docs/tasks/backlog/fixes/FIX.1211.md) | assigned | P2 |
 | [FIX.1220 — — River Lhun's sea reach at 104303: the water sheet stops in a hard edge against the land to the north-east instead of running on](../../../../docs/tasks/backlog/fixes/FIX.1220.md) | open | P2 |
 | [FIX.1232 — — Room 14417: its front stair at a frame front stands within the footing margin of 14416's core](../../../../docs/tasks/backlog/fixes/FIX.1232.md) | parked | P2 |
 | [FIX.1237 — — Four Quaternius _Arms outfits have no import on the laptop and fall back to stand-in shapes](../../../../docs/tasks/backlog/fixes/FIX.1237.md) | parked | P2 |
-| [FIX.1302 — — The other hand layers' rows and the space lines answer: gems, landmarks, rivers, land summits, instances, space fields (FIX.832 child 9)](../../../../docs/tasks/backlog/fixes/FIX.1302.md) | needs-verification | P2 |
 | [FIX.1324 — — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today](../../../../docs/tasks/backlog/fixes/FIX.1324.md) | open | P2 |
-| [FIX.1355 — — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage](../../../../docs/tasks/backlog/fixes/FIX.1355.md) | needs-verification | P2 |
 | [FIX.1356 — — Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf](../../../../docs/tasks/backlog/fixes/FIX.1356.md) | assigned | P2 |
 | [FIX.1359 — — A legend home on a two-cell room gets only a door, not its house](../../../../docs/tasks/backlog/fixes/FIX.1359.md) | open | P2 |
-| [FIX.1364 — — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms](../../../../docs/tasks/backlog/fixes/FIX.1364.md) | needs-verification | P2 |
-| [FIX.1366 — — Mirkwood's web tunnels lie under open sky though the game says no sun reaches them](../../../../docs/tasks/backlog/fixes/FIX.1366.md) | open | P2 |
-| [FIX.1369 — — An iron throne lies unused, and every throne with no named look is a chair](../../../../docs/tasks/backlog/fixes/FIX.1369.md) | needs-verification | P2 |
-| [FIX.1372 — — What a reading says about a side does not reach the side's pieces](../../../../docs/tasks/backlog/fixes/FIX.1372.md) | open | P2 |
-| [FIX.1374 — — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms](../../../../docs/tasks/backlog/fixes/FIX.1374.md) | open | P2 |
-| [FIX.1381 — — A cave's pit always goes in the corner, where its arrow is lost under the wall's rock](../../../../docs/tasks/backlog/fixes/FIX.1381.md) | open | P2 |
 | [FIX.1383 — — A stone wall course is laid in front of the hobbit holes on Small Street](../../../../docs/tasks/backlog/fixes/FIX.1383.md) | open | P2 |
-| [FIX.1387 — — A sentence about a level side decides what a way up or down looks like](../../../../docs/tasks/backlog/fixes/FIX.1387.md) | open | P2 |
 | [FIX.1407 — — Moria: read every room's whole description and terrain to decide dwarven hall or cavern](../../../../docs/tasks/backlog/fixes/FIX.1407.md) | parked | P2 |
 | [FIX.1463 — — Passages and roads under a house roof: Angmar's keep (28) and the spiders' trunk (17) wear old house lids](../../../../docs/tasks/backlog/fixes/FIX.1463.md) | open | P2 |
-| [FIX.1476 — — A stepped hole in the ground (blue shows through) south-west of the building at 103155](../../../../docs/tasks/backlog/fixes/FIX.1476.md) | needs-verification | P2 |
-| [FIX.1489 — — Trunks, walls and props open in front of the figure as a grid of dots](../../../../docs/tasks/backlog/fixes/FIX.1489.md) | needs-verification | P2 |
-| [FIX.1497 — — reach_preload_smoke is red on main: plans, frame switch, rooms built in steps](../../../../docs/tasks/backlog/fixes/FIX.1497.md) | needs-verification | P2 |
-| [FIX.1501 — — Gables in Bree and Fornost pass into a neighbour's room one storey up](../../../../docs/tasks/backlog/fixes/FIX.1501.md) | needs-verification | P2 |
 | [FIX.1509 — — 16 rooms of finished stonework below Ost-in-Edhil stand in bare rock, because a kit is voted per space](../../../../docs/tasks/backlog/fixes/FIX.1509.md) | open | P2 |
 | [FIX.1529 — — Small Bree draws no house for the taphouse and Mantra's chamber (117718, 119723)](../../../../docs/tasks/backlog/fixes/FIX.1529.md) | open | P2 |
-| [FIX.1545 — — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back](../../../../docs/tasks/backlog/fixes/FIX.1545.md) | open | P2 |
-| [FIX.1546 — — A tree that carries a flet with rope bridges is drawn low, and three small faults of the named trees](../../../../docs/tasks/backlog/fixes/FIX.1546.md) | open | P2 |
-| [FIX.1549 — — A way down whose words say slope is shrunk to a hole when its room has no place for it (115143 down)](../../../../docs/tasks/backlog/fixes/FIX.1549.md) | open | P2 |
-| [FIX.1559 — — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places](../../../../docs/tasks/backlog/fixes/FIX.1559.md) | assigned | P2 |
-| [FIX.1563 — — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)](../../../../docs/tasks/backlog/fixes/FIX.1563.md) | open | P2 |
-| [FIX.1568 — — A border ridge's crest stands as one flat level per map column](../../../../docs/tasks/backlog/fixes/FIX.1568.md) | needs-verification | P2 |
-| [FIX.1577 — — A bridge's solid end may stand in an ordinary way out of the room under it (12826, 12833, 38154, 96425, 98125)](../../../../docs/tasks/backlog/fixes/FIX.1577.md) | open | P2 |
+| [FIX.1545 — — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back](../../../../docs/tasks/backlog/fixes/FIX.1545.md) | needs-verification | P2 |
+| [FIX.1549 — — A way down whose words say slope is shrunk to a hole when its room has no place for it (115143 down)](../../../../docs/tasks/backlog/fixes/FIX.1549.md) | assigned | P2 |
+| [FIX.1563 — — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)](../../../../docs/tasks/backlog/fixes/FIX.1563.md) | assigned | P2 |
 | [FIX.1586 — — A black slit between the top of an elven kit wall and the ceiling, seen from the middle of the room (13353 north and south, 114535)](../../../../docs/tasks/backlog/fixes/FIX.1586.md) | open | P2 |
-| [FIX.1587 — — The way up in an elven hall is a mossy boulder stair that covers a window (1496 north, Rivendell-style kit room)](../../../../docs/tasks/backlog/fixes/FIX.1587.md) | needs-verification | P2 |
-| [FIX.1592 — — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road](../../../../docs/tasks/backlog/fixes/FIX.1592.md) | needs-verification | P2 |
-| [FIX.1599 — — Hand prop lines cannot carry the amount word, so hand-placed bones never thin out on zooming](../../../../docs/tasks/backlog/fixes/FIX.1599.md) | open | P2 |
-| [FIX.1602 — — Rooms of the map without an area have no region and are drawn in ordinary country colours](../../../../docs/tasks/backlog/fixes/FIX.1602.md) | open | P2 |
 | [FIX.1605 — — Twelve falling sides of 4.5 or more in built rooms need the cave shell cut again (after flat floors, FIX.1585)](../../../../docs/tasks/backlog/fixes/FIX.1605.md) | open | P2 |
-| [FIX.1613 — — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)](../../../../docs/tasks/backlog/fixes/FIX.1613.md) | needs-verification | P2 |
 | [FIX.1614 — — Two Fornost homes push their roofs through the sewer rooms over them (119733 under 4018, 119734 beside 4019 and 4020)](../../../../docs/tasks/backlog/fixes/FIX.1614.md) | open | P2 |
-| [FIX.1619 — — The height solver ties no two doors of one place to each other](../../../../docs/tasks/backlog/fixes/FIX.1619.md) | parked | P2 |
-| [FIX.1620 — — A hump of land stands across the way from 8746 east to 8747](../../../../docs/tasks/backlog/fixes/FIX.1620.md) | needs-decision | P2 |
-| [FIX.1621 — — Seen from a house the pasture outside is an empty plain: no grass, fence, trees or cliffs (110627 south to 110430)](../../../../docs/tasks/backlog/fixes/FIX.1621.md) | needs-decision | P2 |
-| [FIX.1623 — — Elven gable windows turn into plain grey boards from a short distance](../../../../docs/tasks/backlog/fixes/FIX.1623.md) | needs-verification | P2 |
-| [FIX.1641 — — Dark slits in the rock at the rim of a cave shell's way down (105603)](../../../../docs/tasks/backlog/fixes/FIX.1641.md) | needs-verification | P2 |
 | [FIX.1649 — — Tharbad's old zigzag wall in 28 hand-placed pieces and three gems still wear the old module and its smeared stone](../../../../docs/tasks/backlog/fixes/FIX.1649.md) | open | P2 |
-| [FIX.1652 — — 3852 Small Pond under the Cliff (Fornost) draws no pond: its floor is dry paving with a puddle under the stream](../../../../docs/tasks/backlog/fixes/FIX.1652.md) | needs-decision | P2 |
-| [FIX.1655 — — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house](../../../../docs/tasks/backlog/fixes/FIX.1655.md) | needs-verification | P2 |
-| [FIX.1661 — — On a long typed walk the room stepped into may not stand yet: the next steps' rooms have no place of their own in the window's build queue](../../../../docs/tasks/backlog/fixes/FIX.1661.md) | needs-verification | P2 |
-| [FIX.1662 — — A door in a way over the ground lies on the floor away from its rock face](../../../../docs/tasks/backlog/fixes/FIX.1662.md) | parked | P2 |
 | [FIX.1663 — — A plank bridge moved by hand under another bridge keeps its old floor: 12833 stands 3.3 and 4.3 over its two banks](../../../../docs/tasks/backlog/fixes/FIX.1663.md) | parked | P2 |
-| [FIX.1664 — — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)](../../../../docs/tasks/backlog/fixes/FIX.1664.md) | open | P2 |
-| [FIX.1669 — — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east](../../../../docs/tasks/backlog/fixes/FIX.1669.md) | open | P2 |
-| [FIX.1672 — — Rivendell 105212: a black timber gate wall in the east and an old grey town gate in the south, where the text has white carved stone](../../../../docs/tasks/backlog/fixes/FIX.1672.md) | needs-verification | P2 |
-| [FIX.1673 — — 107107 and 108048: blue-black stepped ground under the web tunnels](../../../../docs/tasks/backlog/fixes/FIX.1673.md) | parked | P2 |
+| [FIX.1664 — — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)](../../../../docs/tasks/backlog/fixes/FIX.1664.md) | assigned | P2 |
 | [FIX.1676 — — Ancient Broken Road: 118667's west wall and 118668's east wall are not drawn from inside; gaps between the wall pieces of 118675](../../../../docs/tasks/backlog/fixes/FIX.1676.md) | open | P2 |
-| [FIX.1678 — — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it](../../../../docs/tasks/backlog/fixes/FIX.1678.md) | needs-verification | P2 |
 | [FIX.1679 — — A hidden way's rock covers the whole archway while it is shut, carved frame included](../../../../docs/tasks/backlog/fixes/FIX.1679.md) | open | P2 |
-| [FIX.1680 — — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole](../../../../docs/tasks/backlog/fixes/FIX.1680.md) | needs-verification | P2 |
-| [FIX.1681 — — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn](../../../../docs/tasks/backlog/fixes/FIX.1681.md) | open | P2 |
 | [FIX.1682 — — 11794 Brushy Grassland: the hut's door is far too big for the hut](../../../../docs/tasks/backlog/fixes/FIX.1682.md) | open | P2 |
-| [FIX.1683 — — Small faults seen in the closing pictures of 25 Dec](../../../../docs/tasks/backlog/fixes/FIX.1683.md) | needs-decision | P2 |
-| [FIX.1684 — — Mural rock pictures are read after the Loading step: missing from the preload list](../../../../docs/tasks/backlog/fixes/FIX.1684.md) | needs-verification | P2 |
-| [FIX.1685 — — 93651 Inside a Small Stone Building: terrain draws through the floor](../../../../docs/tasks/backlog/fixes/FIX.1685.md) | needs-verification | P2 |
-| [FIX.1686 — — The river under the Mighty Tree Bridge 116166 rose toward its deck; the bake must keep a bridge's room clear of its underside](../../../../docs/tasks/backlog/fixes/FIX.1686.md) | needs-verification | P2 |
-| [FIX.1688 — — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault](../../../../docs/tasks/backlog/fixes/FIX.1688.md) | needs-verification | P2 |
 | [FIX.1689 — — Cave rock with a named stone shows no tool marks: 481 of 1,312 hand-cut cave rooms look like plain natural rock](../../../../docs/tasks/backlog/fixes/FIX.1689.md) | assigned | P2 |
-| [FIX.1690 — — Old Orc Caves torture chamber 15290: the cover of the hidden door named rack is a bright bookcase; it should be a torture rack or rock and not draw the eye](../../../../docs/tasks/backlog/fixes/FIX.1690.md) | needs-verification | P2 |
-| [FIX.1691 — — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence](../../../../docs/tasks/backlog/fixes/FIX.1691.md) | needs-verification | P2 |
-| [FIX.1693 — — Cobwebbed Tube 107061, up in the trees, stands on the ground below the room that climbs to it](../../../../docs/tasks/backlog/fixes/FIX.1693.md) | needs-verification | P2 |
-| [FIX.1695 — — Two smokes are red on main: map_report_smoke counts two doubly claimed cells, overlay_provenance_smoke finds no baked looks](../../../../docs/tasks/backlog/fixes/FIX.1695.md) | needs-verification | P2 |
-| [FIX.1697 — — Sentry house 93651: the south wall's west bay has a short foot and water shows under it](../../../../docs/tasks/backlog/fixes/FIX.1697.md) | needs-verification | P2 |
-| [FIX.1698 — — Sentry house 93651: sky shows through gaps in the north wall](../../../../docs/tasks/backlog/fixes/FIX.1698.md) | needs-decision | P2 |
-| [FIX.1700 — — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge](../../../../docs/tasks/backlog/fixes/FIX.1700.md) | needs-verification | P2 |
-| [FIX.1701 — — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)](../../../../docs/tasks/backlog/fixes/FIX.1701.md) | open | P2 |
-| [FIX.1705 — — Entering room 117061 holds the main thread 439 ms while its large model is stood](../../../../docs/tasks/backlog/fixes/FIX.1705.md) | assigned | P2 |
-| [FIX.1706 — — Rivendell: Naron's mansion (103760) stands in Day's Laboratory (110120)](../../../../docs/tasks/backlog/fixes/FIX.1706.md) | needs-verification | P2 |
-| [FIX.1707 — — Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb](../../../../docs/tasks/backlog/fixes/FIX.1707.md) | needs-verification | P2 |
-| [FIX.1710 — — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)](../../../../docs/tasks/backlog/fixes/FIX.1710.md) | open | P2 |
-| [FIX.1711 — — way_placement_smoke red after nb1225: 93651's way down off its plate, 101335 down / 8020 wrong builder or rise](../../../../docs/tasks/backlog/fixes/FIX.1711.md) | open | P2 |
-| [FIX.1712 — — Troll Warrens 109512 to 109516: the ceiling hole is 6.2 m off its climb (the room above covers only the east half)](../../../../docs/tasks/backlog/fixes/FIX.1712.md) | open | P2 |
-| [FIX.1714 — — A miniature house stands with its back to the way that enters it: the ruined cottage 2227 blocks its own entrance from 2224](../../../../docs/tasks/backlog/fixes/FIX.1714.md) | open | P2 |
-| [FIX.1720 — — First play: 'Save & Enter World' returns to the character list without entering](../../../../docs/tasks/backlog/fixes/FIX.1720.md) | needs-verification | P2 |
-| [FIX.1721 — — At 1280x720 a long message on the line above the bottom bars is drawn over the Log](../../../../docs/tasks/backlog/fixes/FIX.1721.md) | needs-verification | P2 |
-| [FIX.1725 — — Underground doorways filled with orange earth: the surrounding land of the place stands on the doorway's plane (10 of 34 checked, e.g. 116587 north, 38534 south)](../../../../docs/tasks/backlog/fixes/FIX.1725.md) | needs-verification | P2 |
-| [FIX.1729 — — The winding stair of the Last Homely House's northern entrance (105225) stands where people stand: stairs_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.1729.md) | needs-verification | P2 |
-| [FIX.1730 — — A hobbit front with a round green door stands alone on the ground beside the stone sentry house at Tharbad's north gate (93651, by 11214 east)](../../../../docs/tasks/backlog/fixes/FIX.1730.md) | needs-verification | P2 |
-| [FIX.1734 — — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)](../../../../docs/tasks/backlog/fixes/FIX.1734.md) | needs-verification | P2 |
+| [FIX.1705 — — Entering room 117061 holds the main thread 439 ms while its large model is stood](../../../../docs/tasks/backlog/fixes/FIX.1705.md) | open | P2 |
+| [FIX.1714 — — A miniature house stands with its back to the way that enters it: the ruined cottage 2227 blocks its own entrance from 2224](../../../../docs/tasks/backlog/fixes/FIX.1714.md) | assigned | P2 |
+| [FIX.1734 — — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)](../../../../docs/tasks/backlog/fixes/FIX.1734.md) | assigned | P2 |
 | [FIX.1735 — — The mouth of the ventilation shaft (17501 south) is drawn on the ground, the words place it up the cliff](../../../../docs/tasks/backlog/fixes/FIX.1735.md) | assigned | P2 |
-| [FIX.1736 — — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)](../../../../docs/tasks/backlog/fixes/FIX.1736.md) | needs-verification | P2 |
-| [FIX.1737 — — Bushes, reeds, boulders and other cover drawn as models are kept off house floors by their root only, so they may reach in through the wall](../../../../docs/tasks/backlog/fixes/FIX.1737.md) | needs-verification | P2 |
-| [FIX.1738 — — In a stretched room the walker's climb-out, way arrows, hatch and kept-clear spots sit off a ground stair (they read land units as room units)](../../../../docs/tasks/backlog/fixes/FIX.1738.md) | needs-verification | P2 |
-| [FIX.1739 — — way_records.set_arrow writes room units where every other way offset is in shape units (next bake)](../../../../docs/tasks/backlog/fixes/FIX.1739.md) | needs-verification | P2 |
-| [FIX.1740 — — The figure walks out through a side's old middle, not through its drawn opening: walker, far ways and model footing still ask the cell's middle](../../../../docs/tasks/backlog/fixes/FIX.1740.md) | needs-verification | P2 |
-| [FIX.1741 — — Red on main: land lies over the drawn floor in Rivendell 18155 (2 cm) and 101329 (15 cm), instance_floors_smoke](../../../../docs/tasks/backlog/fixes/FIX.1741.md) | needs-verification | P2 |
-| [FIX.1747 — — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces](../../../../docs/tasks/backlog/fixes/FIX.1747.md) | needs-verification | P2 |
-| [FIX.1748 — — A house front placed by the room's footprint stands beside or over the end of its walk](../../../../docs/tasks/backlog/fixes/FIX.1748.md) | needs-verification | P2 |
-| [FIX.1749 — — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way](../../../../docs/tasks/backlog/fixes/FIX.1749.md) | needs-verification | P2 |
-| [FIX.1750 — — A found hidden door of planks is a flat brown board without boards, straps or latch](../../../../docs/tasks/backlog/fixes/FIX.1750.md) | needs-verification | P2 |
-| [FIX.1754 — — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour](../../../../docs/tasks/backlog/fixes/FIX.1754.md) | needs-verification | P2 |
-| [FIX.1764 — — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256](../../../../docs/tasks/backlog/fixes/FIX.1764.md) | needs-verification | P2 |
-| [FIX.1767 — — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit](../../../../docs/tasks/backlog/fixes/FIX.1767.md) | needs-verification | P2 |
-| [FIX.1768 — — Great hall 34381 looking east: the rock wall to the cave 34382 ends far below the hall's ceiling, torn at its top, with black above it](../../../../docs/tasks/backlog/fixes/FIX.1768.md) | open | P2 |
-| [FIX.1770 — — Forest under the Ridge 5706 looking west: two tall boulders stand in the cave mouth and a sharp pyramid of ground stands beside it](../../../../docs/tasks/backlog/fixes/FIX.1770.md) | open | P2 |
-| [FIX.1773 — — Pale straight-edged shards of land on the river bank south-east of 1162](../../../../docs/tasks/backlog/fixes/FIX.1773.md) | needs-verification | P2 |
-| [FIX.1774 — — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it](../../../../docs/tasks/backlog/fixes/FIX.1774.md) | open | P2 |
-| [FIX.1775 — — Tharbad's docks (11597): spikes of ground stand up at the water](../../../../docs/tasks/backlog/fixes/FIX.1775.md) | open | P2 |
-| [FIX.1776 — — At 13 house fronts whose door stands to one side the figure walks to the side's middle, up to 5 m beside the door](../../../../docs/tasks/backlog/fixes/FIX.1776.md) | needs-verification | P2 |
-| [FIX.1777 — — House front 8344 west: the figure enters at the edge of the door, because the walk takes the middle of the model's box and not of its door leaf](../../../../docs/tasks/backlog/fixes/FIX.1777.md) | needs-verification | P2 |
-| [FIX.1778 — — 17 closed sides underground still have no wall at the lower room's floor, and the check of the side pieces passes them](../../../../docs/tasks/backlog/fixes/FIX.1778.md) | open | P2 |
-| [FIX.1779 — — 58 rooms outside burned land name a lying tree in their words and draw none](../../../../docs/tasks/backlog/fixes/FIX.1779.md) | open | P2 |
-| [FIX.1780 — — Four burned rooms keep standing trunks although their words only lay trees down (5862, 105938, 106527, 114296)](../../../../docs/tasks/backlog/fixes/FIX.1780.md) | open | P2 |
-| [FIX.1781 — — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds](../../../../docs/tasks/backlog/fixes/FIX.1781.md) | needs-verification | P2 |
-| [FIX.1782 — — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away](../../../../docs/tasks/backlog/fixes/FIX.1782.md) | needs-verification | P2 |
-| [FIX.1783 — — Lorien 21821 north: the city's white bridge is drawn 8 m east of the road and the gap in the hedge](../../../../docs/tasks/backlog/fixes/FIX.1783.md) | open | P2 |
-| [FIX.1784 — — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520](../../../../docs/tasks/backlog/fixes/FIX.1784.md) | needs-verification | P2 |
-| [FIX.1786 — — A thin pale strip of cave rock hangs across the opened room 109697](../../../../docs/tasks/backlog/fixes/FIX.1786.md) | needs-verification | P2 |
-| [FIX.1787 — — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured](../../../../docs/tasks/backlog/fixes/FIX.1787.md) | needs-verification | P2 |
-| [FIX.1788 — — 17 water banks keep a step of 2.4 to 4 m behind them because the dry room is too small, 116680 south first](../../../../docs/tasks/backlog/fixes/FIX.1788.md) | needs-verification | P2 |
-| [FIX.1790 — — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south](../../../../docs/tasks/backlog/fixes/FIX.1790.md) | needs-verification | P2 |
-| [FIX.1791 — — Closed sides with an open strip that FIX.1778 leaves: under two one-way exit doors, on the higher side of four caves, and 15 sides above ground](../../../../docs/tasks/backlog/fixes/FIX.1791.md) | open | P2 |
-| [FIX.1792 — — The bake puts a house front's window at the middle of the model's box, the game walks to its door leaf; and the porch lamp hangs at the box's middle](../../../../docs/tasks/backlog/fixes/FIX.1792.md) | open | P2 |
-| [FIX.1793 — — A lying trunk is kept off paths by its middle only, so its ends can lie across the way](../../../../docs/tasks/backlog/fixes/FIX.1793.md) | needs-verification | P2 |
-| [FIX.1794 — — Water rooms 18606 and 22340 name fallen trees on their banks and draw none, because a water room has no cover record](../../../../docs/tasks/backlog/fixes/FIX.1794.md) | needs-verification | P2 |
-| [FIX.1795 — — Portal 15689 south: a closed boulder door in an earthwork, with a dark panel in it that never opens](../../../../docs/tasks/backlog/fixes/FIX.1795.md) | needs-decision | P2 |
-| [FIX.1797 — — 799 single needles of ground over 1 m on the whole map, 101 of them over 2 m: sort the wanted ones from the faults](../../../../docs/tasks/backlog/fixes/FIX.1797.md) | open | P2 |
-| [FIX.1802 — — A smooth pale panel stands above the doorway at 54 seams between a cave and a masonry room, seen from the cave](../../../../docs/tasks/backlog/fixes/FIX.1802.md) | open | P2 |
-| [FIX.1814 — — 17 ways lead into a house whose front the layout does not know](../../../../docs/tasks/backlog/fixes/FIX.1814.md) | open | P2 |
-| [FIX.1815 — — Exit markers and labels stand inside a house that fills part of its cell](../../../../docs/tasks/backlog/fixes/FIX.1815.md) | needs-verification | P2 |
-| [FIX.1826 — — Rock still fills the opening of a hidden cave mouth after it is found](../../../../docs/tasks/backlog/fixes/FIX.1826.md) | open | P2 |
+| [FIX.1774 — — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it](../../../../docs/tasks/backlog/fixes/FIX.1774.md) | assigned | P2 |
+| [FIX.1783 — — Lorien 21821 north: the city's white bridge is drawn 8 m east of the road and the gap in the hedge](../../../../docs/tasks/backlog/fixes/FIX.1783.md) | assigned | P2 |
+| [FIX.1792 — — The bake puts a house front's window at the middle of the model's box, the game walks to its door leaf; and the porch lamp hangs at the box's middle](../../../../docs/tasks/backlog/fixes/FIX.1792.md) | assigned | P2 |
 | [FIX.1842 — — A dry room near the water but diagonal or offset to it gets a floor under the water level](../../../../docs/tasks/backlog/fixes/FIX.1842.md) | open | P2 |
 | [FIX.1845 — — Plain 118814 lies 8 under the stream 118771 that shares its side](../../../../docs/tasks/backlog/fixes/FIX.1845.md) | open | P2 |
-| [FIX.1886 — — A square block of earth stands along a house wall where the ground beside it is lower](../../../../docs/tasks/backlog/fixes/FIX.1886.md) | parked | P2 |
 | [FIX.1890 — — Empty land beside a river stands under the water (closed sides over empty cells)](../../../../docs/tasks/backlog/fixes/FIX.1890.md) | open | P2 |
-| [FIX.1891 — — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)](../../../../docs/tasks/backlog/fixes/FIX.1891.md) | needs-verification | P2 |
-| [FIX.1892 — — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint](../../../../docs/tasks/backlog/fixes/FIX.1892.md) | needs-verification | P2 |
-| [FIX.1893 — — An unfound hidden way in a house or behind a leaf cover still shows a door](../../../../docs/tasks/backlog/fixes/FIX.1893.md) | open | P2 |
-| [FIX.1894 — — A way drawn by a model without a leaf looks open when it is shut](../../../../docs/tasks/backlog/fixes/FIX.1894.md) | open | P2 |
 | [FIX.1895 — — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9](../../../../docs/tasks/backlog/fixes/FIX.1895.md) | open | P2 |
-| [FIX.1896 — — Ten house fronts in Bree are missing: the house's frame and its space disagree](../../../../docs/tasks/backlog/fixes/FIX.1896.md) | open | P2 |
-| [FIX.1897 — — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged](../../../../docs/tasks/backlog/fixes/FIX.1897.md) | needs-verification | P2 |
-| [FIX.1898 — — A roofed room's light counts a hidden, unfound way to open sky as a view outside](../../../../docs/tasks/backlog/fixes/FIX.1898.md) | needs-verification | P2 |
-| [FIX.1901 — — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist](../../../../docs/tasks/backlog/fixes/FIX.1901.md) | open | P2 |
-| [FIX.1903 — — A word rule sets an archway in palisades and caves where the words say opening or empty doorway](../../../../docs/tasks/backlog/fixes/FIX.1903.md) | open | P2 |
-| [FIX.1905 — — In rooms larger or smaller than one cell the house's inner footprint is read in the wrong unit: in eight of them figures walk into the house](../../../../docs/tasks/backlog/fixes/FIX.1905.md) | needs-verification | P2 |
-| [FIX.1906 — — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)](../../../../docs/tasks/backlog/fixes/FIX.1906.md) | open | P2 |
-| [FIX.1907 — — Above ground a higher room's wall ends over the lower floor and leaves a see-through strip (117725 east, 117726 east)](../../../../docs/tasks/backlog/fixes/FIX.1907.md) | needs-verification | P2 |
-| [FIX.1908 — — Built stone rooms closed by a raw brown earth or rock face from floor to ceiling (60230 west, 60233 east, 60832 north, 37206 south)](../../../../docs/tasks/backlog/fixes/FIX.1908.md) | needs-verification | P2 |
-| [FIX.1910 — — A flat-topped wedge of raw earth stands between a house and the next room (120175)](../../../../docs/tasks/backlog/fixes/FIX.1910.md) | needs-verification | P2 |
-| [FIX.1911 — — A cave-kit half wall beside a gate stays flat-coloured towards the cave](../../../../docs/tasks/backlog/fixes/FIX.1911.md) | open | P2 |
-| [FIX.1913 — — A crystal cave's rock is covered in grey and black squares](../../../../docs/tasks/backlog/fixes/FIX.1913.md) | needs-verification | P2 |
-| [FIX.1914 — — White ice spikes close a side because the text calls the water icy (15558 to 15607; 103 sides carry ice)](../../../../docs/tasks/backlog/fixes/FIX.1914.md) | needs-verification | P2 |
-| [FIX.1915 — — Three houses with an open door also show a painted shut door at their hidden way (2477 west, 2479 west, 3175 west)](../../../../docs/tasks/backlog/fixes/FIX.1915.md) | open | P2 |
-| [FIX.1916 — — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)](../../../../docs/tasks/backlog/fixes/FIX.1916.md) | open | P2 |
-| [FIX.1917 — — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)](../../../../docs/tasks/backlog/fixes/FIX.1917.md) | open | P2 |
-| [FIX.1918 — — The land round a city falls to the river's level on every side, so a dark zigzag bank runs through the field north of Tharbad](../../../../docs/tasks/backlog/fixes/FIX.1918.md) | open | P2 |
-| [FIX.1919 — — A stated number of benches, shelves or tables draws one when the words do not set them along the walls](../../../../docs/tasks/backlog/fixes/FIX.1919.md) | needs-verification | P2 |
-| [FIX.1920 — — 105226 north (Rivendell): the house hangs in the air above its own door leaf, with sky and far land under its walls](../../../../docs/tasks/backlog/fixes/FIX.1920.md) | needs-verification | P2 |
-| [FIX.1922 — — 102075 north: dark upright gaps stand open between the wall pieces of a closed stone wall](../../../../docs/tasks/backlog/fixes/FIX.1922.md) | open | P2 |
-| [FIX.1925 — — Doors in rooms narrower or wider than a cell are squeezed or stretched with the room (112185 south)](../../../../docs/tasks/backlog/fixes/FIX.1925.md) | open | P2 |
-| [FIX.1927 — — Wall pieces laid by rule sink into bulging cave rock (forge hood 8618, shackles 9241)](../../../../docs/tasks/backlog/fixes/FIX.1927.md) | needs-verification | P2 |
-| [FIX.1929 — — A roofed room's own daylight is never read: rooms with sunlight in their words, or with a roof that is gone or holed, are lit like closed ones](../../../../docs/tasks/backlog/fixes/FIX.1929.md) | needs-verification | P2 |
-| [FIX.1930 — — The side of a hidden way gets no window while the walls like it do, which tells of the way](../../../../docs/tasks/backlog/fixes/FIX.1930.md) | needs-verification | P2 |
+| [FIX.1896 — — Ten house fronts in Bree are missing: the house's frame and its space disagree](../../../../docs/tasks/backlog/fixes/FIX.1896.md) | assigned | P2 |
+| [FIX.1906 — — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)](../../../../docs/tasks/backlog/fixes/FIX.1906.md) | assigned | P2 |
 | [FIX.1931 — — Beorn farm far models exceed the triangle budget and lose furniture width](../../../../docs/tasks/backlog/fixes/FIX.1931.md) | open | P2 |
-| [FIX.1932 — — A cave room's floor is torn at its rim and shows a black wedge, seen from above (9280, 5113)](../../../../docs/tasks/backlog/fixes/FIX.1932.md) | needs-verification | P2 |
-| [FIX.1933 — — Buildings whose door is painted on or modelled half open look the same shut and open: give the models a real leaf](../../../../docs/tasks/backlog/fixes/FIX.1933.md) | open | P2 |
-| [FIX.1935 — — Orcish gate model has stones wound inside out: slits show through it at a slant (75 sides)](../../../../docs/tasks/backlog/fixes/FIX.1935.md) | open | P2 |
-| [FIX.1936 — — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)](../../../../docs/tasks/backlog/fixes/FIX.1936.md) | needs-verification | P2 |
+| [FIX.1935 — — Orcish gate model has stones wound inside out: slits show through it at a slant (75 sides)](../../../../docs/tasks/backlog/fixes/FIX.1935.md) | assigned | P2 |
 | [FIX.1937 — — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it](../../../../docs/tasks/backlog/fixes/FIX.1937.md) | open | P2 |
-| [FIX.1938 — — Rock round a hidden way up or down in a cave passage opens only once the way is found](../../../../docs/tasks/backlog/fixes/FIX.1938.md) | open | P2 |
-| [FIX.1939 — — Land beside water is dug under its level after the surface stage (8197 S, 8196 S, 8554 N, 14635 W, 14721 W)](../../../../docs/tasks/backlog/fixes/FIX.1939.md) | open | P2 |
-| [FIX.1940 — — 8197's reading turns a wall going up (cutting off passage south) into a cliff down](../../../../docs/tasks/backlog/fixes/FIX.1940.md) | open | P2 |
+| [FIX.1939 — — Land beside water is dug under its level after the surface stage (8197 S, 8196 S, 8554 N, 14635 W, 14721 W)](../../../../docs/tasks/backlog/fixes/FIX.1939.md) | assigned | P2 |
 | [FIX.1941 — — 104256 west: a black upright gap stands open between the wall right of the stair and the wall piece in front of it](../../../../docs/tasks/backlog/fixes/FIX.1941.md) | open | P2 |
-| [FIX.1943 — — Fornost seen from the south: a huge black rock of hundreds of steps stands behind the town, with flecks of light on every step](../../../../docs/tasks/backlog/fixes/FIX.1943.md) | needs-verification | P2 |
-| [FIX.1944 — — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red](../../../../docs/tasks/backlog/fixes/FIX.1944.md) | needs-verification | P2 |
 | [FIX.1945 — — A timber gate over 2 m stands alone, taller than the low stone yard wall beside it (101803 east / 104517 west; 9 such gates)](../../../../docs/tasks/backlog/fixes/FIX.1945.md) | open | P2 |
-| [FIX.1947 — — Inside a ruin whose roof is gone a whole plank ceiling is drawn (9714, 9169)](../../../../docs/tasks/backlog/fixes/FIX.1947.md) | needs-verification | P2 |
-| [FIX.1948 — — A large tent (18795) is drawn inside with stone walls and a plank ceiling](../../../../docs/tasks/backlog/fixes/FIX.1948.md) | needs-verification | P2 |
-| [FIX.1950 — — The separation guard of hand placements does not read the seed layer](../../../../docs/tasks/backlog/fixes/FIX.1950.md) | open | P2 |
-| [FIX.1951 — — InventoryWindow leaves stale Offer/Sell action buttons after selling and leaving a shop](../../../../docs/tasks/backlog/fixes/FIX.1951.md) | open | P2 |
-| [FIX.1953 — — Fornost's high cliff is nearly black and its slope has a saw-toothed edge](../../../../docs/tasks/backlog/fixes/FIX.1953.md) | open | P2 |
-| [FIX.1955 — — Inside a tent the ceiling is of planks and the floor of paving: no cloth ceiling look exists](../../../../docs/tasks/backlog/fixes/FIX.1955.md) | open | P2 |
-| [FIX.1956 — — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)](../../../../docs/tasks/backlog/fixes/FIX.1956.md) | open | P2 |
-| [FIX.1957 — — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south](../../../../docs/tasks/backlog/fixes/FIX.1957.md) | open | P2 |
-| [FIX.1958 — — Moria: the lava climbs the stairs of a lava room and shows between the steps (116587, 96690, 116597)](../../../../docs/tasks/backlog/fixes/FIX.1958.md) | needs-verification | P2 |
+| [FIX.1953 — — Fornost's high cliff is nearly black and its slope has a saw-toothed edge](../../../../docs/tasks/backlog/fixes/FIX.1953.md) | parked | P2 |
+| [FIX.1955 — — Inside a tent the ceiling is of planks and the floor of paving: no cloth ceiling look exists](../../../../docs/tasks/backlog/fixes/FIX.1955.md) | assigned | P2 |
 | [FIX.1974 — — Match East Temple room artwork to verified rooms and preserve discovery](../../../../docs/tasks/backlog/fixes/FIX.1974.md) | assigned | P2 |
-| [FIX.1975 — — Outside, shuttered square windows are drawn over a kit wall's own arched windows (1627 west)](../../../../docs/tasks/backlog/fixes/FIX.1975.md) | needs-verification | P2 |
-| [FIX.1977 — — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops](../../../../docs/tasks/backlog/fixes/FIX.1977.md) | needs-verification | P2 |
-| [FIX.1978 — — The step between a street and a house with a fine floor is computed with the wrong sign](../../../../docs/tasks/backlog/fixes/FIX.1978.md) | open | P2 |
 | [FIX.1983 — — Hidden ways into rooms of no building are covered by planks or gates that may give them away](../../../../docs/tasks/backlog/fixes/FIX.1983.md) | open | P2 |
-| [FIX.1985 — — Rivendell 111187 north: a stone wall stands behind the open double door](../../../../docs/tasks/backlog/fixes/FIX.1985.md) | open | P2 |
 | [FIX.1986 — — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door](../../../../docs/tasks/backlog/fixes/FIX.1986.md) | open | P2 |
-| [FIX.1987 — — Forlond wall textures break at distance on Lhun Street](../../../../docs/tasks/backlog/fixes/FIX.1987.md) | open | P2 |
 | [FIX.1993 — — Ingrove figures and scenery appear to scale differently at distance](../../../../docs/tasks/backlog/fixes/FIX.1993.md) | open | P2 |
-| [FIX.1994 — — Ingrove house panels show old surfaces and gaps](../../../../docs/tasks/backlog/fixes/FIX.1994.md) | open | P2 |
-| [FIX.1997 — — Underground rooms beside open land show a sky mixed with rock, or a black one](../../../../docs/tasks/backlog/fixes/FIX.1997.md) | open | P2 |
-| [FIX.1998 — — Define shoreline foam for negative distances from its crest](../../../../docs/tasks/backlog/fixes/FIX.1998.md) | open | P2 |
+| [FIX.1994 — — Ingrove house panels show old surfaces and gaps](../../../../docs/tasks/backlog/fixes/FIX.1994.md) | assigned | P2 |
+| [FIX.1997 — — Underground rooms beside open land show a sky mixed with rock, or a black one](../../../../docs/tasks/backlog/fixes/FIX.1997.md) | assigned | P2 |
 | [FIX.2000 — — Tall grass ground draws fewer and shorter blades than meadow, so overgrown rooms read short](../../../../docs/tasks/backlog/fixes/FIX.2000.md) | open | P2 |
-| [FIX.2002 — — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)](../../../../docs/tasks/backlog/fixes/FIX.2002.md) | needs-verification | P2 |
-| [FIX.2003 — — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway](../../../../docs/tasks/backlog/fixes/FIX.2003.md) | open | P2 |
-| [FIX.2004 — — A street rises to a hidden house door its side still covers, once the house was visited](../../../../docs/tasks/backlog/fixes/FIX.2004.md) | needs-verification | P2 |
-| [FIX.2005 — — Two rooms across one side: a raised room's side is measured to the first in cell order, not the one its exit leads to](../../../../docs/tasks/backlog/fixes/FIX.2005.md) | open | P2 |
-| [FIX.2007 — — face_rows_smoke red on main: the prepared faces of room 15333 differ from the faces worked out live](../../../../docs/tasks/backlog/fixes/FIX.2007.md) | open | P2 |
-| [FIX.2008 — — murals_smoke red on main: an orc cave hangs the same frieze again within 4.5 m](../../../../docs/tasks/backlog/fixes/FIX.2008.md) | open | P2 |
-| [FIX.2009 — — cliff_face_smoke red on main: two rooms build different cliffs for one shared face](../../../../docs/tasks/backlog/fixes/FIX.2009.md) | needs-verification | P2 |
-| [FIX.2010 — — test_store_paths red on main: a test spells a home folder](../../../../docs/tasks/backlog/fixes/FIX.2010.md) | needs-verification | P2 |
 | [FIX.2011 — — Holed and half-gone roofs: the four rooms whose house model is the building keep a whole roof, and the open side does not follow the words](../../../../docs/tasks/backlog/fixes/FIX.2011.md) | open | P2 |
-| [FIX.2015 — — Main red in four Python tests after the 2026-12-27 morning landing (shared script used by the game only, closing card in a centring box, get_meta null default, fixed user:// path in a smoke)](../../../../docs/tasks/backlog/fixes/FIX.2015.md) | needs-verification | P2 |
-| [FIX.2017 — — A house front's door is half buried in the slope before it (98918 north)](../../../../docs/tasks/backlog/fixes/FIX.2017.md) | open | P2 |
-| [FIX.2018 — — Flat grey facets without a ground texture between the street and a house front (117664 east)](../../../../docs/tasks/backlog/fixes/FIX.2018.md) | open | P2 |
-| [FIX.2019 — — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)](../../../../docs/tasks/backlog/fixes/FIX.2019.md) | open | P2 |
-| [FIX.2020 — — rules_build_smoke is red: two portal models float with no foot (Circle under the Black Trees 8.5, Tree Village 4.2) and one stands on water (Guardroom by the Covered Bridge)](../../../../docs/tasks/backlog/fixes/FIX.2020.md) | open | P2 |
-| [FIX.2024 — — stairs_smoke is red on main: people stand on the stairs up in two tunnels (107215 Rough Tunnel, 108615 Underground Ravine)](../../../../docs/tasks/backlog/fixes/FIX.2024.md) | open | P2 |
-| [FIX.2025 — — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)](../../../../docs/tasks/backlog/fixes/FIX.2025.md) | open | P2 |
 | [FIX.2026 — — one_building_map_smoke is red on main: two Rivendell rooms overlap on one storey (7988 and 8035)](../../../../docs/tasks/backlog/fixes/FIX.2026.md) | open | P2 |
-| [FIX.2027 — — Other places subtract the raises of two rooms that stand on different grounds (a lifted house beside a street), as FIX.1978 did](../../../../docs/tasks/backlog/fixes/FIX.2027.md) | open | P2 |
-| [FIX.2029 — — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)](../../../../docs/tasks/backlog/fixes/FIX.2029.md) | needs-verification | P2 |
 | [FIX.2031 — — buildings_smoke is red on main: parts of rooms reach into the roof of the building they stand in (tree house 107263 and others, 38 lines)](../../../../docs/tasks/backlog/fixes/FIX.2031.md) | open | P2 |
 | [FIX.2034 — — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond](../../../../docs/tasks/backlog/fixes/FIX.2034.md) | open | P2 |
-| [FIX.2035 — — Black boxes stand in the north wall of a ruined cottage (2227 north), seen from a normal camera](../../../../docs/tasks/backlog/fixes/FIX.2035.md) | open | P2 |
-| [FIX.2039 — — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading](../../../../docs/tasks/backlog/fixes/FIX.2039.md) | open | P2 |
+| [FIX.2035 — — Black boxes stand in the north wall of a ruined cottage (2227 north), seen from a normal camera](../../../../docs/tasks/backlog/fixes/FIX.2035.md) | assigned | P2 |
 | [FIX.2041 — — A doorway shows on the side of a room that has no exit there (34378 to 34341, 119770 to 101339)](../../../../docs/tasks/backlog/fixes/FIX.2041.md) | open | P2 |
 | [FIX.2042 — — Ice cave 119239: an ochre patch of other stone over the north door](../../../../docs/tasks/backlog/fixes/FIX.2042.md) | open | P2 |
 | [FIX.2045 — — Cave 5614 looking north: large dark blades and loose rock sheets stand in the room](../../../../docs/tasks/backlog/fixes/FIX.2045.md) | open | P2 |
-| [FIX.2046 — — House of Mirdain 13343: from inside the floor and the ceiling of the room are black](../../../../docs/tasks/backlog/fixes/FIX.2046.md) | open | P2 |
-| [FIX.2048 — — Rocks and bushes at the edge of six platforms: a tower top, three tree platforms and two ship decks](../../../../docs/tasks/backlog/fixes/FIX.2048.md) | open | P2 |
-| [FIX.2052 — — Seven rooms draw furniture with the numbers of other items: reread answers are matched by list position](../../../../docs/tasks/backlog/fixes/FIX.2052.md) | open | P2 |
-| [FIX.2053 — — Counts add up two mentions of one thing, and count things the words say are gone](../../../../docs/tasks/backlog/fixes/FIX.2053.md) | open | P2 |
-| [FIX.2054 — — Thirty sets of columns, torches and statues stand fewer than the number the words state](../../../../docs/tasks/backlog/fixes/FIX.2054.md) | open | P2 |
 | [FIX.2055 — — Ordinary ways into a separately drawn place without any door or doorway in sight (105522 north, 108548 east and four more), and a single arch at 4598 north](../../../../docs/tasks/backlog/fixes/FIX.2055.md) | open | P2 |
-| [FIX.2070 — — Sapo's Smial 119462: the north wall shows the street's door and its leaves from inside, though the room has no way north](../../../../docs/tasks/backlog/fixes/FIX.2070.md) | open | P2 |
-| [FIX.2085 — — A hidden game window is taken for a seen one after a few seconds, so the game crawls at one frame a second again and again](../../../../docs/tasks/backlog/fixes/FIX.2085.md) | needs-verification | P2 |
-| [FIX.2086 — — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty](../../../../docs/tasks/backlog/fixes/FIX.2086.md) | needs-verification | P2 |
-| [FIX.2087 — — A backstabbed orc that fights back leaves its place and turns: skill_acts_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.2087.md) | needs-verification | P2 |
-| [FIX.2089 — — The armour name keeps the old palette's colour after a palette switch](../../../../docs/tasks/backlog/fixes/FIX.2089.md) | needs-verification | P2 |
-| [FIX.2090 — — effects_strip_smoke: the fullest fight row check at 1280 is red on main](../../../../docs/tasks/backlog/fixes/FIX.2090.md) | needs-verification | P2 |
-| [FIX.2096 — — tooltips_smoke is red on main: five button tooltips repeat their word, 11 disabled controls give no reason (ceiling 9)](../../../../docs/tasks/backlog/fixes/FIX.2096.md) | needs-verification | P2 |
-| [FIX.2098 — — skill_slots_smoke is red: its hints expect no slot key, F1-F12 are bound](../../../../docs/tasks/backlog/fixes/FIX.2098.md) | needs-verification | P2 |
-| [FIX.2101 — — Houses the words name are missing until their hidden way is found: 133 building fronts without a reading (1048 s, 2023 s, 3023 n, 4662 w, 9062 n, 9191 w, 9723 n, 10359 n)](../../../../docs/tasks/backlog/fixes/FIX.2101.md) | open | P2 |
-| [FIX.2102 — — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log](../../../../docs/tasks/backlog/fixes/FIX.2102.md) | needs-verification | P2 |
-| [FIX.2104 — — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)](../../../../docs/tasks/backlog/fixes/FIX.2104.md) | open | P2 |
+| [FIX.2070 — — Sapo's Smial 119462: the north wall shows the street's door and its leaves from inside, though the room has no way north](../../../../docs/tasks/backlog/fixes/FIX.2070.md) | parked | P2 |
+| [FIX.2101 — — Houses the words name are missing until their hidden way is found: 133 building fronts without a reading (1048 s, 2023 s, 3023 n, 4662 w, 9062 n, 9191 w, 9723 n, 10359 n)](../../../../docs/tasks/backlog/fixes/FIX.2101.md) | assigned | P2 |
 | [FIX.2105 — — Rocks west of the old mountain hut (8558) bake about 1.56 times bigger and reach to its roof edge](../../../../docs/tasks/backlog/fixes/FIX.2105.md) | open | P2 |
-| [FIX.2111 — — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake](../../../../docs/tasks/backlog/fixes/FIX.2111.md) | open | P2 |
-| [FIX.2114 — — The Toolbox column switch in Settings does nothing](../../../../docs/tasks/backlog/fixes/FIX.2114.md) | open | P2 |
-| [FIX.2116 — — Sync map files pile up in user://sync, and a damaged one of the right length is never rewritten](../../../../docs/tasks/backlog/fixes/FIX.2116.md) | open | P2 |
 | [FIX.2119 — — Rooms that mention surrounding fields, plains or grass are read as walled-in places](../../../../docs/tasks/backlog/fixes/FIX.2119.md) | open | P2 |
 | [FIX.2120 — — A line right after a whole stat leaves an ended effect standing; info can still drop wounds](../../../../docs/tasks/backlog/fixes/FIX.2120.md) | open | P2 |
-| [FIX.2121 — — A read refused because of a fight waits and goes later, and never stops the open sheet](../../../../docs/tasks/backlog/fixes/FIX.2121.md) | needs-verification | P2 |
-| [FIX.2122 — — Detail-level model files lose their piece's loading stand-in (the Beorn byre's far levels read block)](../../../../docs/tasks/backlog/fixes/FIX.2122.md) | open | P2 |
-| [FIX.2124 — — A tell whose closing tag comes on the next line loses its mark or goes missing in the Log](../../../../docs/tasks/backlog/fixes/FIX.2124.md) | open | P2 |
-| [FIX.2125 — — A one-step cave preview shows caves the bake never makes](../../../../docs/tasks/backlog/fixes/FIX.2125.md) | open | P2 |
-| [FIX.431 — — Too many murals at 5532 and 5533: the words say a few, barely visible](../../../../docs/tasks/backlog/fixes/FIX.431.md) | needs-verification | P3 |
+| [FIX.2125 — — A one-step cave preview shows caves the bake never makes](../../../../docs/tasks/backlog/fixes/FIX.2125.md) | assigned | P2 |
+| [FIX.2138 — — Frost lies as pale translucent discs cut by the ground's facets](../../../../docs/tasks/backlog/fixes/FIX.2138.md) | open | P2 |
+| [FIX.2141 — — Urgent pool work can wait until a background group ends](../../../../docs/tasks/backlog/fixes/FIX.2141.md) | open | P2 |
+| [FIX.2143 — — Five hidden ways are not marked secret, so Discovery mode shows them openly](../../../../docs/tasks/backlog/fixes/FIX.2143.md) | open | P2 |
+| [FIX.2147 — — A hidden way down leaves an open hole in the room's floor before it is found (774 down)](../../../../docs/tasks/backlog/fixes/FIX.2147.md) | open | P2 |
+| [FIX.2151 — — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north](../../../../docs/tasks/backlog/fixes/FIX.2151.md) | open | P2 |
+| [FIX.2153 — — 13 short cave sides get rock spurs that stand about 2 past their end](../../../../docs/tasks/backlog/fixes/FIX.2153.md) | open | P2 |
+| [FIX.2160 — — Roofs are borrowed through underground passages: Seer's Lodging (117687) in Bree gets a stone roof from the crypt below it](../../../../docs/tasks/backlog/fixes/FIX.2160.md) | assigned | P2 |
+| [FIX.2162 — — Outdoor stone walls and wooden palisades stand inside rooms built of a people's own pieces (111188 west, 111186 north)](../../../../docs/tasks/backlog/fixes/FIX.2162.md) | assigned | P2 |
+| [FIX.2167 — — Beorning houses show plank insides through their doorways; make the insides logs](../../../../docs/tasks/backlog/fixes/FIX.2167.md) | open | P2 |
+| [FIX.2177 — — Bree houses: planned windows that lie across a joint of two wall pieces are not drawn (18 windows, 9 houses, a lead)](../../../../docs/tasks/backlog/fixes/FIX.2177.md) | assigned | P2 |
+| [FIX.2181 — — Keep the sloping hall to Dum Khazdul visible from both floors](../../../../docs/tasks/backlog/fixes/FIX.2181.md) | needs-verification | P2 |
+| [FIX.2190 — — An underground doorway opens onto nothing (97313 south), and face_opening_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.2190.md) | parked | P2 |
+| [FIX.2194 — — Login window: the words 'Account or character name' are cut off at the top](../../../../docs/tasks/backlog/fixes/FIX.2194.md) | open | P2 |
+| [FIX.2196 — — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory](../../../../docs/tasks/backlog/fixes/FIX.2196.md) | open | P2 |
+| [FIX.2197 — — Black geometry obscures Dum Khazdul, the mountain in Gabil Felak and the ceiling in Kizdin Crafts](../../../../docs/tasks/backlog/fixes/FIX.2197.md) | needs-verification | P2 |
+| [FIX.2200 — — Give Rivendell Observatory visible arched supports from the valley](../../../../docs/tasks/backlog/fixes/FIX.2200.md) | open | P2 |
+| [FIX.2201 — — Carry Rivendell tree cover down the valley from rim to river](../../../../docs/tasks/backlog/fixes/FIX.2201.md) | open | P2 |
+| [FIX.2214 — — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier](../../../../docs/tasks/backlog/fixes/FIX.2214.md) | open | P2 |
+| [FIX.2216 — — Give important Elven stairs continuous ornament and readable landings from both directions](../../../../docs/tasks/backlog/fixes/FIX.2216.md) | open | P2 |
+| [FIX.2217 — — Blue Mountains — broad engraved Marble Staircase and Fortune’s Delving landing](../../../../docs/tasks/backlog/fixes/FIX.2217.md) | open | P2 |
+| [FIX.2220 — — 32 houses show a door on a hidden, covered way before the player finds it](../../../../docs/tasks/backlog/fixes/FIX.2220.md) | open | P2 |
+| [FIX.2229 — — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown](../../../../docs/tasks/backlog/fixes/FIX.2229.md) | open | P2 |
+| [FIX.2230 — — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree](../../../../docs/tasks/backlog/fixes/FIX.2230.md) | open | P2 |
+| [FIX.2236 — — Other places still take a visit indoors for a found secret way](../../../../docs/tasks/backlog/fixes/FIX.2236.md) | open | P2 |
+| [FIX.2239 — — Rivendell pine trail lacks the root steps between 8044 and 8003](../../../../docs/tasks/backlog/fixes/FIX.2239.md) | open | P2 |
+| [FIX.2240 — — Stairs 5424 east and 5426 east still end at a closed wall or a door half hidden by rock](../../../../docs/tasks/backlog/fixes/FIX.2240.md) | open | P2 |
+| [FIX.2242 — — Keep heather and clover visible when Minimum streams small foliage textures](../../../../docs/tasks/backlog/fixes/FIX.2242.md) | open | P2 |
+| [FIX.2255 — — Four places built as house kit outsides read as drawn nowhere in entrance_models_smoke](../../../../docs/tasks/backlog/fixes/FIX.2255.md) | open | P2 |
+| [FIX.2256 — — Roomless cells inside a city block lie as bare gravel](../../../../docs/tasks/backlog/fixes/FIX.2256.md) | open | P2 |
+| [FIX.2259 — — Black specks on the Grey Havens low walls (the plain box parapet; 1683 west, 1635 north)](../../../../docs/tasks/backlog/fixes/FIX.2259.md) | assigned | P2 |
+| [FIX.2261 — — Open tower tops are baked as roofed rooms: black sky and indoor light](../../../../docs/tasks/backlog/fixes/FIX.2261.md) | open | P2 |
+| [FIX.2262 — — Climbs over rock and rubble are drawn as a rope with slabs](../../../../docs/tasks/backlog/fixes/FIX.2262.md) | open | P2 |
+| [FIX.2264 — — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop](../../../../docs/tasks/backlog/fixes/FIX.2264.md) | open | P2 |
+| [FIX.2270 — — Guide: refresh outdated slides, fix inverted click_on_anyone, F11/slots, fighting tooltip, and two_keyboards](../../../../docs/tasks/backlog/fixes/FIX.2270.md) | open | P2 |
+| [FIX.2277 — — Fornost and ring houses: upper windows are drawn as stone; a ramshackle barn's door may stand outside its wall](../../../../docs/tasks/backlog/fixes/FIX.2277.md) | open | P2 |
+| [FIX.2280 — — Fountains and basins of Lorien and the Ingrove have faces turned inside out: bits of the bowl are missing](../../../../docs/tasks/backlog/fixes/FIX.2280.md) | open | P2 |
+| [FIX.2282 — — 33 objects of Forlond and Harlond are drawn far darker than their colours say](../../../../docs/tasks/backlog/fixes/FIX.2282.md) | open | P2 |
+| [FIX.2284 — — The four wing roofs of Beorn's hall are paper thin and their boards lie inside them](../../../../docs/tasks/backlog/fixes/FIX.2284.md) | open | P2 |
+| [FIX.2288 — — A pilaster of the wall stands in the middle of an open doorway (111188)](../../../../docs/tasks/backlog/fixes/FIX.2288.md) | open | P2 |
+| [FIX.2291 — — A tall model that loads late around the player stays closed, or keeps the size of its stand-in](../../../../docs/tasks/backlog/fixes/FIX.2291.md) | assigned | P2 |
+| [FIX.2296 — — Orient Rivendell glass pane faces outward and respect landmark height caps](../../../../docs/tasks/backlog/fixes/FIX.2296.md) | open | P2 |
+| [FIX.2297 — — Grey Havens: Hermit's Shack shutter and pier barrier Z-fighting, shack roof hull winding](../../../../docs/tasks/backlog/fixes/FIX.2297.md) | open | P2 |
+| [FIX.2298 — — Harlond small icon: restore Vineyard Home planted flower and garden beds](../../../../docs/tasks/backlog/fixes/FIX.2298.md) | open | P2 |
+| [FIX.2299 — — city_ring: _KIT_FILES and _ASSEMBLY_FILES globals bypass code_ran.memo](../../../../docs/tasks/backlog/fixes/FIX.2299.md) | open | P2 |
+| [FIX.2300 — — city_ring lay_side: front early return skips gate spans, way_spans and concealed gate_cover](../../../../docs/tasks/backlog/fixes/FIX.2300.md) | open | P2 |
+| [FIX.2301 — — side_city stacked_town: integer cell check falsely suppresses outer edges on disjoint fractional rooms](../../../../docs/tasks/backlog/fixes/FIX.2301.md) | assigned | P2 |
+| [FIX.2302 — — city_ring lay_course_ring: empty wall keys skip gate plan_rows, apart, gate_ways and standalone gate pieces](../../../../docs/tasks/backlog/fixes/FIX.2302.md) | assigned | P2 |
+| [FIX.2303 — — building_size and side_kits: module-level dict caches passed to glb.measure bypass memo_sites](../../../../docs/tasks/backlog/fixes/FIX.2303.md) | open | P2 |
+| [FIX.2305 — — The character sheet needs scrolling at 1280x800 with full data (character_sheet_smoke is red on main)](../../../../docs/tasks/backlog/fixes/FIX.2305.md) | assigned | P2 |
+| [FIX.2306 — — Applying play updates replaces lists, so one player's update can wipe the rooms another player found](../../../../docs/tasks/backlog/fixes/FIX.2306.md) | open | P2 |
+| [FIX.2307 — — entrance_fronts ways_of: skip gem-fronted ways instead of seating/carving pads](../../../../docs/tasks/backlog/fixes/FIX.2307.md) | open | P2 |
+| [FIX.2308 — — A cave's way out opens on flat plain squares, not on the real land round its mouth](../../../../docs/tasks/backlog/fixes/FIX.2308.md) | assigned | P2 |
+| [FIX.2312 — — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open](../../../../docs/tasks/backlog/fixes/FIX.2312.md) | open | P2 |
+| [FIX.2314 — — On long and very short stairs the figure walks beside the steps or through the far floor](../../../../docs/tasks/backlog/fixes/FIX.2314.md) | open | P2 |
+| [FIX.2316 — — Separate the Woodland Shrine stained glass petals from the pane in Lórien](../../../../docs/tasks/backlog/fixes/FIX.2316.md) | open | P2 |
+| [FIX.2317 — — Restore the water and soft crystal glow to Ulmo's fountain in Rivendell](../../../../docs/tasks/backlog/fixes/FIX.2317.md) | open | P2 |
+| [FIX.2318 — — Support a two-storey ladder and masonry below a linked tower roof](../../../../docs/tasks/backlog/fixes/FIX.2318.md) | open | P2 |
+| [FIX.2321 — — Inventory open with nothing carried or worn repeats inventory and bare examine every ~5.4 s](../../../../docs/tasks/backlog/fixes/FIX.2321.md) | assigned | P2 |
+| [FIX.2322 — — Inventory, Skills and Trophies stack directly on top of one another](../../../../docs/tasks/backlog/fixes/FIX.2322.md) | open | P2 |
+| [FIX.2327 — — Fornost — verify roof cutaways across new houses and rooms including Minas](../../../../docs/tasks/backlog/fixes/FIX.2327.md) | open | P2 |
+| [FIX.2328 — — Weave living mallorn wood into the Great Library's screened walls in Lórien](../../../../docs/tasks/backlog/fixes/FIX.2328.md) | open | P2 |
+| [FIX.2329 — — Give Elven dwellings grown from living trees the bark and bough wall kit](../../../../docs/tasks/backlog/fixes/FIX.2329.md) | open | P2 |
+| [FIX.2330 — — Give Rivendell's tower spiral and carved wooden flights the Elven stair treatment](../../../../docs/tasks/backlog/fixes/FIX.2330.md) | open | P2 |
+| [FIX.2332 — — Dwaling village seen from the fish market (17242 north): a castle wall in front, a large house standing on two hobbit holes](../../../../docs/tasks/backlog/fixes/FIX.2332.md) | assigned | P2 |
+| [FIX.2333 — — The last doubled walls after FIX.793: six places and the Hobbiton overlap](../../../../docs/tasks/backlog/fixes/FIX.2333.md) | open | P2 |
+| [FIX.2334 — — Combat: face player and opponent toward each other as soon as engagement starts](../../../../docs/tasks/backlog/fixes/FIX.2334.md) | open | P2 |
+| [FIX.2336 — — Figures crossing a found secret's floor cut hover at the closed floor's height](../../../../docs/tasks/backlog/fixes/FIX.2336.md) | open | P2 |
+| [FIX.2337 — — Consent dialog: split into General info + Selections / Explanation, default Send/Tickets/Profile ON and auto-examine OFF](../../../../docs/tasks/backlog/fixes/FIX.2337.md) | open | P2 |
+| [FIX.2338 — — Lamps hang below and columns stop short of the ceiling in rough-cut cave rooms](../../../../docs/tasks/backlog/fixes/FIX.2338.md) | open | P2 |
+| [FIX.2341 — — Small stones on cave floors are drawn inside out](../../../../docs/tasks/backlog/fixes/FIX.2341.md) | open | P2 |
+| [FIX.2342 — — Entrance models stand too high or too low when the game starts in a room above or below the ground storey](../../../../docs/tasks/backlog/fixes/FIX.2342.md) | open | P2 |
+| [FIX.2343 — — A found secret opening in a cave can stay covered by rock until you walk on](../../../../docs/tasks/backlog/fixes/FIX.2343.md) | open | P2 |
+| [FIX.2344 — — Holds, ropes and cracks of tall climbs turn away from the cliff in their middle part](../../../../docs/tasks/backlog/fixes/FIX.2344.md) | open | P2 |
+| [FIX.2345 — — A player's own reports wait behind the game's learned notes and hit their hourly limit; the message calls the server busy](../../../../docs/tasks/backlog/fixes/FIX.2345.md) | open | P2 |
+| [FIX.2348 — — The Log and the Transcript can be told, each for itself, to size themselves again](../../../../docs/tasks/backlog/fixes/FIX.2348.md) | open | P2 |
+| [FIX.2351 — — The village well's model is ugly and needs a better one (havens_osse_well)](../../../../docs/tasks/backlog/fixes/FIX.2351.md) | open | P2 |
+| [FIX.2352 — — 15 doorway walls outside Bree are missing in the shipped side file (11 in the Catacombs)](../../../../docs/tasks/backlog/fixes/FIX.2352.md) | open | P2 |
+| [FIX.2353 — — News/Viewed quick actions: add Warlords (view warlords) and Explorers (view explorers)](../../../../docs/tasks/backlog/fixes/FIX.2353.md) | open | P2 |
+| [FIX.2355 — — The camera zooms out too far and too fast while walking (Route up to 69, Two heights at 59 a second)](../../../../docs/tasks/backlog/fixes/FIX.2355.md) | open | P2 |
+| [FIX.2356 — — A farther room can overtake a nearer one while the land fills (room_ladder_smoke red in full gates)](../../../../docs/tasks/backlog/fixes/FIX.2356.md) | open | P2 |
 | [FIX.473 — — MMapper carries hunger and thirst in the effects list beside MMapper.Char.Needs: drop them there](../../../../docs/tasks/backlog/fixes/FIX.473.md) | open | P3 |
-| [FIX.646 — — Cave in the Cliff 13237: an opening in its shell wall towards the river (FIX.636 inside)](../../../../docs/tasks/backlog/fixes/FIX.646.md) | needs-decision | P3 |
 | [FIX.748 — — 102813 Inside a Towering Keep: the column is a stretched sandstone block, the words say a grey stone column, hexagonal, widening to the ceiling](../../../../docs/tasks/backlog/fixes/FIX.748.md) | open | P3 |
-| [FIX.1018 — — Click-only process starts go through one posix_spawn helper (no fork of the whole game)](../../../../docs/tasks/backlog/fixes/FIX.1018.md) | needs-verification | P3 |
 | [FIX.1132 — — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187](../../../../docs/tasks/backlog/fixes/FIX.1132.md) | needs-decision | P3 |
 | [FIX.1234 — — House lab: a four-way wall joint in a dwarven hall gets a column, not a flush pier](../../../../docs/tasks/backlog/fixes/FIX.1234.md) | open | P3 |
-| [FIX.1390 — — A path over an empty cell between two rooms in line twists, and is a trail between two roads](../../../../docs/tasks/backlog/fixes/FIX.1390.md) | needs-verification | P3 |
-| [FIX.1411 — — A steep-path climb drawn as a ledge or ladder is not walked: the figure goes straight up the path's line (8695 to 8749)](../../../../docs/tasks/backlog/fixes/FIX.1411.md) | needs-verification | P3 |
-| [FIX.1417 — — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms](../../../../docs/tasks/backlog/fixes/FIX.1417.md) | open | P3 |
-| [FIX.1432 — — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame](../../../../docs/tasks/backlog/fixes/FIX.1432.md) | open | P3 |
-| [FIX.1437 — — 17 cave ways down (ladders, slopes, none a pit) hide their arrow behind the rock's height from some camera turns](../../../../docs/tasks/backlog/fixes/FIX.1437.md) | parked | P3 |
-| [FIX.1439 — — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines](../../../../docs/tasks/backlog/fixes/FIX.1439.md) | needs-verification | P3 |
-| [FIX.1445 — — Implicit derivatives read after a per-pixel discard are undefined: the cave shell discards before its derivative reads](../../../../docs/tasks/backlog/fixes/FIX.1445.md) | parked | P3 |
+| [FIX.1432 — — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame](../../../../docs/tasks/backlog/fixes/FIX.1432.md) | assigned | P3 |
 | [FIX.1450 — — Street setts are painted over planks and rushes in six rooms](../../../../docs/tasks/backlog/fixes/FIX.1450.md) | open | P3 |
-| [FIX.1454 — — Rope bridge 21924 ignores its storey, and 106065 with four more stacked rooms has nothing under it](../../../../docs/tasks/backlog/fixes/FIX.1454.md) | parked | P3 |
-| [FIX.1455 — — The land falls away inside the room before the side's line at 11781 west and 2162 east](../../../../docs/tasks/backlog/fixes/FIX.1455.md) | open | P3 |
+| [FIX.1455 — — The land falls away inside the room before the side's line at 11781 west and 2162 east](../../../../docs/tasks/backlog/fixes/FIX.1455.md) | assigned | P3 |
 | [FIX.1456 — — Props are set where a side's hedge, fence or rocks now stand (29 places, deepest 120839 east 1.8)](../../../../docs/tasks/backlog/fixes/FIX.1456.md) | open | P3 |
 | [FIX.1464 — — The ransacked farmhouse 120682 reads earth walls from the cellar below, and defiled is no worn state](../../../../docs/tasks/backlog/fixes/FIX.1464.md) | open | P3 |
-| [FIX.1469 — — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)](../../../../docs/tasks/backlog/fixes/FIX.1469.md) | open | P3 |
-| [FIX.1471 — — 103155: blue strips at the wall feet and a blue wedge](../../../../docs/tasks/backlog/fixes/FIX.1471.md) | needs-verification | P3 |
-| [FIX.1473 — — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west](../../../../docs/tasks/backlog/fixes/FIX.1473.md) | needs-verification | P3 |
-| [FIX.1576 — — Side pieces still take a room named beside a hill as hill land](../../../../docs/tasks/backlog/fixes/FIX.1576.md) | parked | P3 |
 | [FIX.1584 — — Lifted hills leave a few odd steps beside valley floors and paths](../../../../docs/tasks/backlog/fixes/FIX.1584.md) | open | P3 |
-| [FIX.1624 — — The found tool's own way rules let a climb lean inside a side passage](../../../../docs/tasks/backlog/fixes/FIX.1624.md) | open | P3 |
-| [FIX.1626 — — The hollow trunk beside On a Branch has no doorway at the platform](../../../../docs/tasks/backlog/fixes/FIX.1626.md) | needs-decision | P3 |
-| [FIX.1627 — — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows](../../../../docs/tasks/backlog/fixes/FIX.1627.md) | open | P3 |
-| [FIX.1629 — — Five closed cave pairs behind doors keep steps planned into the rock (9361/9362, 109557/109560, 111384/111388, 115081/115088, 116036/116037)](../../../../docs/tasks/backlog/fixes/FIX.1629.md) | open | P3 |
+| [FIX.1624 — — The found tool's own way rules let a climb lean inside a side passage](../../../../docs/tasks/backlog/fixes/FIX.1624.md) | assigned | P3 |
+| [FIX.1627 — — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows](../../../../docs/tasks/backlog/fixes/FIX.1627.md) | needs-verification | P3 |
 | [FIX.1670 — — 106417: what is left of the ceiling is not drawn on the east and north walls](../../../../docs/tasks/backlog/fixes/FIX.1670.md) | open | P3 |
-| [FIX.1687 — — A palisade ring gate's own way in (3902 west, 3933 east) draws nothing but the bake does not record it as none](../../../../docs/tasks/backlog/fixes/FIX.1687.md) | needs-verification | P3 |
-| [FIX.1694 — — Two stated cliffs beside tree platforms are left out: 107548 north and 111064 west](../../../../docs/tasks/backlog/fixes/FIX.1694.md) | open | P3 |
-| [FIX.1702 — — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone](../../../../docs/tasks/backlog/fixes/FIX.1702.md) | needs-verification | P3 |
-| [FIX.1703 — — Dead band code: RoomBands.build_band and the BandSite jobs only it creates](../../../../docs/tasks/backlog/fixes/FIX.1703.md) | needs-verification | P3 |
 | [FIX.1704 — — Headless: material_get_instance_shader_parameters gets a null material (warm_kinds_census, house_parts_smoke, reach_preload_smoke)](../../../../docs/tasks/backlog/fixes/FIX.1704.md) | parked | P3 |
-| [FIX.1709 — — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes](../../../../docs/tasks/backlog/fixes/FIX.1709.md) | needs-verification | P3 |
-| [FIX.1715 — — A tent's door is only painted on: Large_Tent at 14432 has no opening behind its flap, so the way in from 14428 is walled](../../../../docs/tasks/backlog/fixes/FIX.1715.md) | parked | P3 |
-| [FIX.1716 — — Shop and guild windows keep 'Asking the keeper/teacher…' after the request has ended](../../../../docs/tasks/backlog/fixes/FIX.1716.md) | needs-verification | P3 |
-| [FIX.1717 — — News window lists MUME's bare prompt as a post when the reply is empty](../../../../docs/tasks/backlog/fixes/FIX.1717.md) | needs-verification | P3 |
-| [FIX.1719 — — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch](../../../../docs/tasks/backlog/fixes/FIX.1719.md) | needs-verification | P3 |
-| [FIX.1724 — — A slope moved to another corner of a cave room can rise away from the room it leads to (115782 to 115783; after the next bake 109516 to 109517)](../../../../docs/tasks/backlog/fixes/FIX.1724.md) | open | P3 |
-| [FIX.1727 — — Entering a room with things on the floor, people walk off the heap's place in view](../../../../docs/tasks/backlog/fixes/FIX.1727.md) | needs-verification | P3 |
-| [FIX.1753 — — A ceiling of black slate is drawn as pale dressed stone (119778, 119779, 119800)](../../../../docs/tasks/backlog/fixes/FIX.1753.md) | needs-verification | P3 |
-| [FIX.1755 — — Nineteen cave rooms whose words name cobwebs show none: a smaller web would find a hold](../../../../docs/tasks/backlog/fixes/FIX.1755.md) | open | P3 |
-| [FIX.1756 — — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap](../../../../docs/tasks/backlog/fixes/FIX.1756.md) | open | P3 |
-| [FIX.1757 — — The village model at 14094 east stands on the room's corner, 8 units beside its road](../../../../docs/tasks/backlog/fixes/FIX.1757.md) | needs-verification | P3 |
-| [FIX.1884 — — Six Moria caves lie so close under a hall floor that a player troll's head is in the roof (37786, 38151, 38154, 38186, 38187, 38188)](../../../../docs/tasks/backlog/fixes/FIX.1884.md) | open | P3 |
-| [FIX.1900 — — Logs drawn as props stand under the water in 12356: the log kind has no rule to lie on dry land](../../../../docs/tasks/backlog/fixes/FIX.1900.md) | open | P3 |
-| [FIX.1912 — — Cave walls, floor and rim lean up to 0.24 units into built rooms at the cave's height](../../../../docs/tasks/backlog/fixes/FIX.1912.md) | open | P3 |
-| [FIX.1979 — — The census of closed sides counts a rock face from floor heights without checking that one is drawn](../../../../docs/tasks/backlog/fixes/FIX.1979.md) | open | P3 |
-| [FIX.1982 — — Rooms up a tree inside a miniature with its own land may still cut a hole in that land (suspected, instance_surround.gd)](../../../../docs/tasks/backlog/fixes/FIX.1982.md) | open | P3 |
-| [FIX.1984 — — 117690 north: no lower wall under the higher of two roofed rooms](../../../../docs/tasks/backlog/fixes/FIX.1984.md) | open | P3 |
-| [FIX.2006 — — A tree trunk shows a gap from afar at Lhun Street (104477)](../../../../docs/tasks/backlog/fixes/FIX.2006.md) | open | P3 |
-| [FIX.2012 — — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell](../../../../docs/tasks/backlog/fixes/FIX.2012.md) | open | P3 |
-| [FIX.2014 — — A container may be placed in the ends of a long prop: container_view.gd reads its radius and not its length](../../../../docs/tasks/backlog/fixes/FIX.2014.md) | needs-verification | P3 |
+| [FIX.1982 — — Rooms up a tree inside a miniature with its own land may still cut a hole in that land (suspected, instance_surround.gd)](../../../../docs/tasks/backlog/fixes/FIX.1982.md) | assigned | P3 |
 | [FIX.2021 — — The piece store accepts Infinity and NaN: give the unset footprint_centre a real value, then refuse them](../../../../docs/tasks/backlog/fixes/FIX.2021.md) | open | P3 |
-| [FIX.2028 — — town_sides_smoke now and then finds the gate room 3902 not built](../../../../docs/tasks/backlog/fixes/FIX.2028.md) | open | P3 |
-| [FIX.2037 — — Two kit walls over lava end short of the drop (96690 north, 116587 north)](../../../../docs/tasks/backlog/fixes/FIX.2037.md) | open | P3 |
+| [FIX.2037 — — Two kit walls over lava end short of the drop (96690 north, 116587 north)](../../../../docs/tasks/backlog/fixes/FIX.2037.md) | assigned | P3 |
 | [FIX.2040 — — At nine doorways the two rooms' records disagree about the ground's height, so the door keeps its old foot (96000/96001, 37597/37598 and seven more)](../../../../docs/tasks/backlog/fixes/FIX.2040.md) | open | P3 |
-| [FIX.2043 — — The arm of a crossing bridge runs to the room's edge and sticks through a kit wall where no way leads (116587 west)](../../../../docs/tasks/backlog/fixes/FIX.2043.md) | open | P3 |
-| [FIX.2044 — — Dark patches in a ruin that stays up around the player: back faces of its hollow walls and rubble under the cutaway (2227)](../../../../docs/tasks/backlog/fixes/FIX.2044.md) | open | P3 |
+| [FIX.2043 — — The arm of a crossing bridge runs to the room's edge and sticks through a kit wall where no way leads (116587 west)](../../../../docs/tasks/backlog/fixes/FIX.2043.md) | assigned | P3 |
+| [FIX.2044 — — Dark patches in a ruin that stays up around the player: back faces of its hollow walls and rubble under the cutaway (2227)](../../../../docs/tasks/backlog/fixes/FIX.2044.md) | assigned | P3 |
 | [FIX.2047 — — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening](../../../../docs/tasks/backlog/fixes/FIX.2047.md) | open | P3 |
 | [FIX.2049 — — Doors whose foot is far from the ground before them: sort a list of 150 (117802 east, 120663 south, 120878 west, 11993 north)](../../../../docs/tasks/backlog/fixes/FIX.2049.md) | open | P3 |
 | [FIX.2057 — — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge](../../../../docs/tasks/backlog/fixes/FIX.2057.md) | open | P3 |
 | [FIX.2064 — — Bridge 105229: its words name dense green hedges along both sides of the path in place of banisters; the bridge shows none](../../../../docs/tasks/backlog/fixes/FIX.2064.md) | open | P3 |
 | [FIX.2071 — — Loose cave furniture (pots, crates, stones, stumps) stands inside the solid rock, unseen](../../../../docs/tasks/backlog/fixes/FIX.2071.md) | open | P3 |
 | [FIX.2099 — — Falls: the floor below a fall is found by a shared name word, not by height (7136 Roaring Waterfall takes 7058, which lies above it)](../../../../docs/tasks/backlog/fixes/FIX.2099.md) | open | P3 |
-| [FIX.2100 — — A lamp or candle on a moved host stays at the host's old place in cave rooms](../../../../docs/tasks/backlog/fixes/FIX.2100.md) | open | P3 |
-| [FIX.2103 — — Keys window: say that the old key is silent after a built-in command moves, and say built-in everywhere](../../../../docs/tasks/backlog/fixes/FIX.2103.md) | open | P3 |
-| [FIX.2109 — — Raised rooms whose words describe walls and windows stand open behind a rail: treehouses, halls in trees, a bedroom](../../../../docs/tasks/backlog/fixes/FIX.2109.md) | open | P3 |
-| [FIX.2110 — — terrain_smoke check_mask_cells sometimes reads the terrain mask while it is still empty and fails](../../../../docs/tasks/backlog/fixes/FIX.2110.md) | open | P3 |
-| [FIX.2115 — — A dragged window can cover the toolbox column's buttons](../../../../docs/tasks/backlog/fixes/FIX.2115.md) | open | P3 |
+| [FIX.2109 — — Raised rooms whose words describe walls and windows stand open behind a rail: treehouses, halls in trees, a bedroom](../../../../docs/tasks/backlog/fixes/FIX.2109.md) | assigned | P3 |
+| [FIX.2144 — — A hedge or wall named as far off is drawn on the room's own side, and 'eastward' is not read as a side](../../../../docs/tasks/backlog/fixes/FIX.2144.md) | open | P3 |
+| [FIX.2149 — — Delete the small town drawing (SmallTown): no place uses it since Bree has its own miniature model](../../../../docs/tasks/backlog/fixes/FIX.2149.md) | open | P3 |
+| [FIX.2161 — — What a room of the storey above lays shows inside the room below it (111188 east and north, 111186 north)](../../../../docs/tasks/backlog/fixes/FIX.2161.md) | assigned | P3 |
+| [FIX.2164 — — Things hung by hand on a kit wall keep a fixed distance and float or sink when the bake changes the wall piece](../../../../docs/tasks/backlog/fixes/FIX.2164.md) | assigned | P3 |
+| [FIX.2174 — — The patch of a hidden level cave way meets the tiles' ceiling at its edge](../../../../docs/tasks/backlog/fixes/FIX.2174.md) | assigned | P3 |
+| [FIX.2178 — — Cream pillars and thin slabs stand on the street before a house (3895 south)](../../../../docs/tasks/backlog/fixes/FIX.2178.md) | assigned | P3 |
+| [FIX.2179 — — The cover of a hidden way in a low wall stands prouder or lower than the wall beside it (9191 south, 13964 west)](../../../../docs/tasks/backlog/fixes/FIX.2179.md) | assigned | P3 |
+| [FIX.2207 — — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)](../../../../docs/tasks/backlog/fixes/FIX.2207.md) | open | P3 |
+| [FIX.2208 — — The Mayor's Office 2217: the roof stands 1.44 above its walls](../../../../docs/tasks/backlog/fixes/FIX.2208.md) | assigned | P3 |
+| [FIX.2221 — — Outer kit homes lose their model when a bake changes their way: nothing keeps homes.json in step](../../../../docs/tasks/backlog/fixes/FIX.2221.md) | open | P3 |
+| [FIX.2222 — — A flat black square lies in the Ingrove room 9548 (stone_blocks prop, material lane-a)](../../../../docs/tasks/backlog/fixes/FIX.2222.md) | assigned | P3 |
+| [FIX.2225 — — Other house kits still change level at fixed distances instead of their measured error](../../../../docs/tasks/backlog/fixes/FIX.2225.md) | assigned | P3 |
+| [FIX.2228 — — Beorn's stable and granary (9702, 9704) are logs outside and planks inside](../../../../docs/tasks/backlog/fixes/FIX.2228.md) | assigned | P3 |
+| [FIX.2238 — — A shut heap of stones shows a flat brown board behind its stones (111069)](../../../../docs/tasks/backlog/fixes/FIX.2238.md) | open | P3 |
+| [FIX.2254 — — Whether a water room lies under rock depends on which room is asked first, where ways lead one way](../../../../docs/tasks/backlog/fixes/FIX.2254.md) | open | P3 |
+| [FIX.2257 — — Test runs without a window can crash (exit 134) when many threads read models at once](../../../../docs/tasks/backlog/fixes/FIX.2257.md) | open | P3 |
+| [FIX.2258 — — Dark four-cornered patches on the rock slope beside room 580, and a black pit beside 2016](../../../../docs/tasks/backlog/fixes/FIX.2258.md) | open | P3 |
+| [FIX.2260 — — The numenorean wall, its half and the numenorean-ashlar wall show their flat back to the room](../../../../docs/tasks/backlog/fixes/FIX.2260.md) | assigned | P3 |
+| [FIX.2263 — — Web and bough walls have no model of their own](../../../../docs/tasks/backlog/fixes/FIX.2263.md) | assigned | P3 |
+| [FIX.2274 — — A row of houses leaves its corner empty for houses that are not there; an unknown roof is guessed from words](../../../../docs/tasks/backlog/fixes/FIX.2274.md) | assigned | P3 |
+| [FIX.2276 — — House builder: steps stand off the wall, a battlement and a rock ceiling can overlap](../../../../docs/tasks/backlog/fixes/FIX.2276.md) | assigned | P3 |
+| [FIX.2278 — — House tools: far walls missing on a stepped building without a roof, hedge end shaded inside out, three lesser faults](../../../../docs/tasks/backlog/fixes/FIX.2278.md) | open | P3 |
+| [FIX.2279 — — Hobbit houses seen from afar have wood-tinted window panes; three lesser faults in the Hobbit and Bree tools](../../../../docs/tasks/backlog/fixes/FIX.2279.md) | assigned | P3 |
+| [FIX.2281 — — An effect that ends while a long stat list waits at the pager can come back as active](../../../../docs/tasks/backlog/fixes/FIX.2281.md) | open | P3 |
+| [FIX.2283 — — Nineteen merlons of Tharbad's south gatehouse are flat](../../../../docs/tasks/backlog/fixes/FIX.2283.md) | assigned | P3 |
+| [FIX.2285 — — Framed plain houses get rock under their own stone foot](../../../../docs/tasks/backlog/fixes/FIX.2285.md) | assigned | P3 |
+| [FIX.2286 — — Chimney pots of ten Beorning house plans are flat grey: their material does not exist](../../../../docs/tasks/backlog/fixes/FIX.2286.md) | open | P3 |
+| [FIX.2287 — — Turned and open faces left in house part models, and thirteen slits in the orc camp gate pillars](../../../../docs/tasks/backlog/fixes/FIX.2287.md) | open | P3 |
+| [FIX.2292 — — A room built at once still counts as unfinished until a later sweep](../../../../docs/tasks/backlog/fixes/FIX.2292.md) | open | P3 |
+| [FIX.2295 — — After the world is set up anew the land keeps old floor cuts and holes for a moment](../../../../docs/tasks/backlog/fixes/FIX.2295.md) | open | P3 |
+| [FIX.2309 — — Three houses are made a second time after they were built in steps (1704, 8015, 8058): plot_house_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.2309.md) | open | P3 |
+| [FIX.2311 — — A model that cannot be read leaves whoever waits for it waiting for good](../../../../docs/tasks/backlog/fixes/FIX.2311.md) | open | P3 |
+| [FIX.2313 — — Edhil ruin low finds: unweathered trapdoor leaf, course phase on half walls and gates](../../../../docs/tasks/backlog/fixes/FIX.2313.md) | assigned | P3 |
+| [FIX.2315 — — Small faults of ways and doors found by reading, none seen in play today](../../../../docs/tasks/backlog/fixes/FIX.2315.md) | assigned | P3 |
+| [FIX.2323 — — Ctrl+L focused the command line instead of opening Transcript in laptop live run](../../../../docs/tasks/backlog/fixes/FIX.2323.md) | assigned | P3 |
+| [FIX.2324 — — One window of the house at 117693 is lit unevenly: window_light_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.2324.md) | open | P3 |
+| [FIX.2325 — — The found crack at 60185 west is a brown slab that does not match the rock, with dark slits above it](../../../../docs/tasks/backlog/fixes/FIX.2325.md) | assigned | P3 |
+| [FIX.2326 — — Five wall textures of elven and dwarven gates are read after the loading step ended](../../../../docs/tasks/backlog/fixes/FIX.2326.md) | open | P3 |
+| [FIX.2331 — — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening](../../../../docs/tasks/backlog/fixes/FIX.2331.md) | assigned | P3 |
+| [FIX.2335 — — A look typed right after an unanswered automatic examine is hidden from the Transcript](../../../../docs/tasks/backlog/fixes/FIX.2335.md) | open | P3 |
+| [FIX.2339 — — Many single background jobs that each wait for a model read could stop the game](../../../../docs/tasks/backlog/fixes/FIX.2339.md) | assigned | P3 |
+| [FIX.2346 — — Two open ways into the rock under bridges are flat black (11595 north, 1384 north)](../../../../docs/tasks/backlog/fixes/FIX.2346.md) | open | P3 |
+| [FIX.2347 — — The grey stone rim of the gate door swings open together with its planks](../../../../docs/tasks/backlog/fixes/FIX.2347.md) | assigned | P3 |
+| [FIX.2349 — — Rock ceilings are told up to a third of a metre away from where they are drawn](../../../../docs/tasks/backlog/fixes/FIX.2349.md) | assigned | P3 |
+| [FIX.2350 — — Things hung from a cave-shell ceiling are measured against a ceiling the player does not see](../../../../docs/tasks/backlog/fixes/FIX.2350.md) | assigned | P3 |
+| [FIX.2354 — — An item action during a hidden room read can leave the carried list unrefreshed](../../../../docs/tasks/backlog/fixes/FIX.2354.md) | assigned | P3 |
 
 ## Done or superseded — retained evidence
 
@@ -585,8 +314,10 @@
 | [FIX.518 — — Ways down into instances drawn as a cave mouth (rocks and an upright dark opening) over the stairwell](../../../../docs/tasks/backlog/fixes/FIX.518.md) | done | P0 |
 | [FIX.560 — — A package's forced spec apply lets an older spec overwrite newer hand lines (castle keep, tent camp, small elven tower lost)](../../../../docs/tasks/backlog/fixes/FIX.560.md) | done | P0 |
 | [FIX.652 — — A house model from another layer shows through the Last Bridge Fortress's underground rooms; a house laid where no house is](../../../../docs/tasks/backlog/fixes/FIX.652.md) | done | P0 |
+| [FIX.791 — — Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it (root cause, 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.791.md) | done | P0 |
 | [FIX.818 — — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting](../../../../docs/tasks/backlog/fixes/FIX.818.md) | done | P0 |
 | [FIX.823 — — ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and the TTABLE-IS abort made safe in the libs](../../../../docs/tasks/backlog/fixes/FIX.823.md) | done | P0 |
+| [FIX.832 — — A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2, 2026-12-03)](../../../../docs/tasks/backlog/fixes/FIX.832.md) | done | P0 |
 | [FIX.833 — — Every exit of the map is one way record naming its far room (649 exits with none of their own)](../../../../docs/tasks/backlog/fixes/FIX.833.md) | done | P0 |
 | [FIX.922 — — A door leaf and its opening come from two deciders and do not fit](../../../../docs/tasks/backlog/fixes/FIX.922.md) | done | P0 |
 | [FIX.996 — — macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile), MacBook Pro Radeon Pro 5300M](../../../../docs/tasks/backlog/fixes/FIX.996.md) | done | P0 |
@@ -611,8 +342,17 @@
 | [FIX.1295 — — House models moved and receipted: an unseated or plateless hand house model moves and notes moved, house_model and the house fields answer (FIX.832 child 2, slice b, ADR 0216)](../../../../docs/tasks/backlog/fixes/FIX.1295.md) | done | P0 |
 | [FIX.1320 — — Record shader warm-up progress for GPU failures](../../../../docs/tasks/backlog/fixes/FIX.1320.md) | done | P0 |
 | [FIX.1479 — — A landing package applies again the hand specs its branch already carries applied](../../../../docs/tasks/backlog/fixes/FIX.1479.md) | done | P0 |
+| [FIX.1758 — — Stop package merges on unresolved conflicts](../../../../docs/tasks/backlog/fixes/FIX.1758.md) | done | P0 |
 | [FIX.1759 — — Keep skips and stale native or Python results out of test passes](../../../../docs/tasks/backlog/fixes/FIX.1759.md) | done | P0 |
+| [FIX.1760 — — Preserve unreadable character knowledge across saves](../../../../docs/tasks/backlog/fixes/FIX.1760.md) | done | P0 |
+| [FIX.1761 — — Prevent deferred profile saves from undoing edits or deletion](../../../../docs/tasks/backlog/fixes/FIX.1761.md) | done | P0 |
+| [FIX.2091 — — Reconcile avatar vitals and score after stale HP or full moves](../../../../docs/tasks/backlog/fixes/FIX.2091.md) | done | P0 |
+| [FIX.2092 — — Reconcile group member vitals after partial reports](../../../../docs/tasks/backlog/fixes/FIX.2092.md) | done | P0 |
 | [FIX.2093 — — Keep interrupted stat from erasing effects](../../../../docs/tasks/backlog/fixes/FIX.2093.md) | done | P0 |
+| [FIX.2094 — — Match stat acknowledgements and break sheet timestamp ties](../../../../docs/tasks/backlog/fixes/FIX.2094.md) | done | P0 |
+| [FIX.2095 — — Refresh stale avatar vitals with quiet marked info](../../../../docs/tasks/backlog/fixes/FIX.2095.md) | done | P0 |
+| [FIX.2135 — — Protect partial container listings and invalidate ambiguous container identities](../../../../docs/tasks/backlog/fixes/FIX.2135.md) | done | P0 |
+| [FIX.2136 — — Reconcile source and destination after uncertain transfers and refresh visible container first](../../../../docs/tasks/backlog/fixes/FIX.2136.md) | done | P0 |
 | [FIX.12 — Gaps in miniatures in Discovery mode, what is left](../../../../docs/tasks/backlog/fixes/FIX.12.md) | done | P1 |
 | [FIX.36 — Culling and cliffs in the NOC area are not quite good](../../../../docs/tasks/backlog/fixes/FIX.36.md) | done | P1 |
 | [FIX.41 — Fornost needs the same roof work as Bree](../../../../docs/tasks/backlog/fixes/FIX.41.md) | done | P1 |
@@ -779,6 +519,7 @@
 | [FIX.406 — — Red on main: big_places_smoke, the River Bottom cave is laid out as a miniature, not a hand-made instance](../../../../docs/tasks/backlog/fixes/FIX.406.md) | done | P1 |
 | [FIX.410 — — store.sh push from a checkout whose store.json is behind the store's pack head silently drops the newer files](../../../../docs/tasks/backlog/fixes/FIX.410.md) | done | P1 |
 | [FIX.415 — — The bake's bank side piece reads as loose orange boulders on grass; draw it as one low grassy earth bank](../../../../docs/tasks/backlog/fixes/FIX.415.md) | done | P1 |
+| [FIX.432 — — The exit out of 5532 is unrecognisable: only some rock on the ground](../../../../docs/tasks/backlog/fixes/FIX.432.md) | done | P1 |
 | [FIX.434 — — 11601 Warehouse's north DOOR exit to 11594 (iron gates) is drawn as plain wall: a listed exit walled shut](../../../../docs/tasks/backlog/fixes/FIX.434.md) | done | P1 |
 | [FIX.442 — — Instances vacate cells and the bake leaves hollows and emptied sides](../../../../docs/tasks/backlog/fixes/FIX.442.md) | done | P1 |
 | [FIX.451 — — In-game windows stand in the dialog region, never over the room panel](../../../../docs/tasks/backlog/fixes/FIX.451.md) | done | P1 |
@@ -809,6 +550,7 @@
 | [FIX.532 — — Walls of towns and places: nothing beside a town, kit walls cut for another room's way](../../../../docs/tasks/backlog/fixes/FIX.532.md) | done | P1 |
 | [FIX.533 — — The ledges' notch is lost to the planes stage's later passes: 38 of 55 shipped courses not on their land](../../../../docs/tasks/backlog/fixes/FIX.533.md) | superseded | P1 |
 | [FIX.537 — — One wall dressing per complex (Blue Mountains)](../../../../docs/tasks/backlog/fixes/FIX.537.md) | done | P1 |
+| [FIX.538 — — Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot](../../../../docs/tasks/backlog/fixes/FIX.538.md) | superseded | P1 |
 | [FIX.539 — — Squeeze-in: a place with no free land beyond its side takes a third of the parent room, its entrance at the edge](../../../../docs/tasks/backlog/fixes/FIX.539.md) | done | P1 |
 | [FIX.540 — — Town gates: the gate room is the gate; Tharbad north and south gates, a new Fornost south gate](../../../../docs/tasks/backlog/fixes/FIX.540.md) | superseded | P1 |
 | [FIX.542 — — 2718 west: the dwarven tunnel portal sits 3.0 high on the Scary hilltop as a stone box](../../../../docs/tasks/backlog/fixes/FIX.542.md) | done | P1 |
@@ -824,6 +566,7 @@
 | [FIX.567 — — place_by_hand.py apply on arrows.json drops 257 other arrow lines from layout_hand.json](../../../../docs/tasks/backlog/fixes/FIX.567.md) | done | P1 |
 | [FIX.568 — — White boulder rings: rock side bands and high-country groups strew pale low-poly boulders (22650 On Top of the Huge Rock)](../../../../docs/tasks/backlog/fixes/FIX.568.md) | done | P1 |
 | [FIX.569 — — A village's field gate drawn as a big stone triumph arch: Birch Gate 10332 east (trellised white-birch gate)](../../../../docs/tasks/backlog/fixes/FIX.569.md) | done | P1 |
+| [FIX.570 — — Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white boulder ring](../../../../docs/tasks/backlog/fixes/FIX.570.md) | done | P1 |
 | [FIX.572 — — Land shader takes 10+ min (or never) to compile on Intel: street-stone code inlined 15-45 times](../../../../docs/tasks/backlog/fixes/FIX.572.md) | done | P1 |
 | [FIX.573 — — Land bake warm-up gives up after 90 s and freezes the frame on an unready pipeline (laptop bake)](../../../../docs/tasks/backlog/fixes/FIX.573.md) | done | P1 |
 | [FIX.595 — — Verifier red: Portal and entrance models: three portals with no model, the tent floats 1.0, a cave front's empty frame, mouths with no pocket, smials not found](../../../../docs/tasks/backlog/fixes/FIX.595.md) | done | P1 |
@@ -893,6 +636,7 @@
 | [FIX.788 — — store.sh push says done when the world pack never reached the store: verify origin holds what was sent](../../../../docs/tasks/backlog/fixes/FIX.788.md) | done | P1 |
 | [FIX.789 — — Landing tools: the queue does not start a line added after a package ended; queued landings fill the disk with worktrees](../../../../docs/tasks/backlog/fixes/FIX.789.md) | done | P1 |
 | [FIX.792 — — One support surface: nothing stands on a number, everything stands on drawn ground (flying rocks; root cause 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.792.md) | done | P1 |
+| [FIX.793 — — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.793.md) | done | P1 |
 | [FIX.794 — — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.794.md) | done | P1 |
 | [FIX.795 — — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.795.md) | done | P1 |
 | [FIX.796 — — One surface, one light, one water: owners, height ranks and allowed light per surface (flicker, tearing, far light; root cause 2026-12-02)](../../../../docs/tasks/backlog/fixes/FIX.796.md) | done | P1 |
@@ -955,6 +699,7 @@
 | [FIX.929 — — A space's front that is only its way out draws nothing outside (7268 N, the Lonely Hill)](../../../../docs/tasks/backlog/fixes/FIX.929.md) | done | P1 |
 | [FIX.930 — — A way's piece never sticks into a neighbour room (a rule test on made rooms, held at the map's 161)](../../../../docs/tasks/backlog/fixes/FIX.930.md) | done | P1 |
 | [FIX.933 — — A city's own leaf way with nothing laid: the city lays no course, its seat reads course:city](../../../../docs/tasks/backlog/fixes/FIX.933.md) | done | P1 |
+| [FIX.934 — — A model's own leaf per face is a measured fact](../../../../docs/tasks/backlog/fixes/FIX.934.md) | done | P1 |
 | [FIX.935 — — A space's rooms or shell stand across a way into it](../../../../docs/tasks/backlog/fixes/FIX.935.md) | done | P1 |
 | [FIX.943 — — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut](../../../../docs/tasks/backlog/fixes/FIX.943.md) | done | P1 |
 | [FIX.947 — — instance_cache_smoke red: side pieces judged on the loader's layout before commit (PERF.54)](../../../../docs/tasks/backlog/fixes/FIX.947.md) | done | P1 |
@@ -1016,6 +761,7 @@
 | [FIX.1112 — — Character creation: the body is chosen by the avatar picture only; drop the separate body arrows (old low-poly kit and other races' bodies show)](../../../../docs/tasks/backlog/fixes/FIX.1112.md) | done | P1 |
 | [FIX.1116 — — Footsteps not heard on the Road to the Grey Havens (1871) with the footstep sounds switched on](../../../../docs/tasks/backlog/fixes/FIX.1116.md) | done | P1 |
 | [FIX.1117 — — A plant drawn as a few flat green triangles beside the body at A Worn Path (253)](../../../../docs/tasks/backlog/fixes/FIX.1117.md) | done | P1 |
+| [FIX.1118 — — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west](../../../../docs/tasks/backlog/fixes/FIX.1118.md) | done | P1 |
 | [FIX.1119 — — Grass cover drawn in square blocks over the fields at Far Downs (2043), new](../../../../docs/tasks/backlog/fixes/FIX.1119.md) | done | P1 |
 | [FIX.1120 — — A tree's canopy stretched flat and floating over Sandy Ground (1158): the flying platform](../../../../docs/tasks/backlog/fixes/FIX.1120.md) | done | P1 |
 | [FIX.1121 — — Up in a Tree (1379) has two ground levels: the deck and a dark see-through sheet under it](../../../../docs/tasks/backlog/fixes/FIX.1121.md) | done | P1 |
@@ -1032,7 +778,10 @@
 | [FIX.1187 — — Room Info drags as wide as the free space beside it; no fixed screen share](../../../../docs/tasks/backlog/fixes/FIX.1187.md) | done | P1 |
 | [FIX.1189 — — Hand-over and landing refuse a ticket branch without a Fixes or Root trailer](../../../../docs/tasks/backlog/fixes/FIX.1189.md) | done | P1 |
 | [FIX.1190 — — An instance's walls are not drawn for 15 seconds or more after entering (A Nice Garden 102596)](../../../../docs/tasks/backlog/fixes/FIX.1190.md) | done | P1 |
+| [FIX.1192 — — A way up or down is never a plain slab, block or plank: a hole with its opening, a ladder, a stair or a hatch lying on the room's ground, one arrow per way](../../../../docs/tasks/backlog/fixes/FIX.1192.md) | done | P1 |
+| [FIX.1193 — — An exit the map shows opens its side: nothing drawn across it, a miniature's side to the world has no wall, the opening is at least the way's width](../../../../docs/tasks/backlog/fixes/FIX.1193.md) | done | P1 |
 | [FIX.1196 — — Model reads stall behind the cold shader warm-up: walls appear 10 s after the room](../../../../docs/tasks/backlog/fixes/FIX.1196.md) | done | P1 |
+| [FIX.1199 — — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block](../../../../docs/tasks/backlog/fixes/FIX.1199.md) | done | P1 |
 | [FIX.1204 — — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask](../../../../docs/tasks/backlog/fixes/FIX.1204.md) | done | P1 |
 | [FIX.1205 — — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock](../../../../docs/tasks/backlog/fixes/FIX.1205.md) | done | P1 |
 | [FIX.1207 — — A way whose words name a ladder (or a climb) is drawn as stairs, a slope, a hole or a trapdoor when nothing stands beside it](../../../../docs/tasks/backlog/fixes/FIX.1207.md) | done | P1 |
@@ -1042,8 +791,10 @@
 | [FIX.1223 — — Status board store: a conflicted pull --rebase in append() is left in progress and commit() commits the conflict markers into the event log](../../../../docs/tasks/backlog/fixes/FIX.1223.md) | done | P1 |
 | [FIX.1226 — — Gate landings starve behind back-to-back packages](../../../../docs/tasks/backlog/fixes/FIX.1226.md) | done | P1 |
 | [FIX.1227 — — Board store commits git conflict markers into event logs](../../../../docs/tasks/backlog/fixes/FIX.1227.md) | done | P1 |
+| [FIX.1233 — — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)](../../../../docs/tasks/backlog/fixes/FIX.1233.md) | done | P1 |
 | [FIX.1236 — — Sound beds and points are read after the Loading step: missing from the ADR 0404 preload list](../../../../docs/tasks/backlog/fixes/FIX.1236.md) | done | P1 |
 | [FIX.1238 — — In an instance, a click on a door picks the region label (Lhun Valley) behind it; region marks stay drawn while zoomed well in](../../../../docs/tasks/backlog/fixes/FIX.1238.md) | done | P1 |
+| [FIX.1239 — — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)](../../../../docs/tasks/backlog/fixes/FIX.1239.md) | done | P1 |
 | [FIX.1240 — — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)](../../../../docs/tasks/backlog/fixes/FIX.1240.md) | done | P1 |
 | [FIX.1241 — — Never a single archway: a lone archway frame stands free in a room, on no wall (5621 Dark Hallway; the user's hard rule)](../../../../docs/tasks/backlog/fixes/FIX.1241.md) | done | P1 |
 | [FIX.1242 — — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)](../../../../docs/tasks/backlog/fixes/FIX.1242.md) | done | P1 |
@@ -1051,9 +802,11 @@
 | [FIX.1244 — — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)](../../../../docs/tasks/backlog/fixes/FIX.1244.md) | done | P1 |
 | [FIX.1245 — — The green sheet next to the stair at The Great Gates (17903) is back](../../../../docs/tasks/backlog/fixes/FIX.1245.md) | done | P1 |
 | [FIX.1246 — — Trees stand inside Animal Pen (8343)](../../../../docs/tasks/backlog/fixes/FIX.1246.md) | done | P1 |
+| [FIX.1247 — — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)](../../../../docs/tasks/backlog/fixes/FIX.1247.md) | done | P1 |
 | [FIX.1248 — — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up](../../../../docs/tasks/backlog/fixes/FIX.1248.md) | done | P1 |
 | [FIX.1249 — — A deathtrap exit is drawn as a floating dark monolith beside the room (8548 On the Edge, west)](../../../../docs/tasks/backlog/fixes/FIX.1249.md) | done | P1 |
 | [FIX.1250 — — End of the Path (8344): the west side flickers](../../../../docs/tasks/backlog/fixes/FIX.1250.md) | done | P1 |
+| [FIX.1251 — — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)](../../../../docs/tasks/backlog/fixes/FIX.1251.md) | done | P1 |
 | [FIX.1252 — — A climb's shaft rim is always drawn as rough rock: the dressed white stone well at 2713 (up to 2712 A Water Well) shows a rock face](../../../../docs/tasks/backlog/fixes/FIX.1252.md) | done | P1 |
 | [FIX.1254 — — The user's own checkout import waits behind packages for an exclusive Godot slot and gives up](../../../../docs/tasks/backlog/fixes/FIX.1254.md) | done | P1 |
 | [FIX.1255 — — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)](../../../../docs/tasks/backlog/fixes/FIX.1255.md) | done | P1 |
@@ -1061,18 +814,22 @@
 | [FIX.1261 — — godot_slot.sh grants a slot while an --exclusive run holds the machine (test_exclusive_waits_for_all_and_keeps_others_out red under load)](../../../../docs/tasks/backlog/fixes/FIX.1261.md) | done | P1 |
 | [FIX.1263 — — A land tile shows garbage (black and colour noise) before its bake pass has drawn](../../../../docs/tasks/backlog/fixes/FIX.1263.md) | done | P1 |
 | [FIX.1267 — — Lower-right effect notifications do not recognize effects cast on player](../../../../docs/tasks/backlog/fixes/FIX.1267.md) | done | P1 |
+| [FIX.1269 — — Unexpected white line in the log window](../../../../docs/tasks/backlog/fixes/FIX.1269.md) | done | P1 |
 | [FIX.1271 — — Mob and prop shadows render with strange stippled/dithered artifacts](../../../../docs/tasks/backlog/fixes/FIX.1271.md) | done | P1 |
 | [FIX.1272 — — Earth mound blocks north door at East Gate of Bree (120219)](../../../../docs/tasks/backlog/fixes/FIX.1272.md) | done | P1 |
 | [FIX.1273 — — Open empty space and missing walls for instance between 117072 and 117086](../../../../docs/tasks/backlog/fixes/FIX.1273.md) | done | P1 |
 | [FIX.1274 — — Crystal clusters still appear on floor in Felak Barazinkheled (33)](../../../../docs/tasks/backlog/fixes/FIX.1274.md) | done | P1 |
+| [FIX.1275 — — Dark circular translucent mesh artifact on the ground in Barazinbar (72)](../../../../docs/tasks/backlog/fixes/FIX.1275.md) | done | P1 |
 | [FIX.1276 — — Down exit tears terrain at On the Shore of a Lake (606)](../../../../docs/tasks/backlog/fixes/FIX.1276.md) | done | P1 |
 | [FIX.1279 — — Shell-plane 2-unit tie on corner-touching rooms draws rock under shell floor (sloping_runs_smoke, 38115)](../../../../docs/tasks/backlog/fixes/FIX.1279.md) | done | P1 |
 | [FIX.1286 — — land_package.sh: normalize origin/ prefix and refuse to continue when a requested resume branch or nonexistent branch fails to merge](../../../../docs/tasks/backlog/fixes/FIX.1286.md) | done | P1 |
 | [FIX.1287 — — stairs_smoke red on main: room 113385's winding stair down runs into the prop stone_blocks and looks into the void](../../../../docs/tasks/backlog/fixes/FIX.1287.md) | done | P1 |
 | [FIX.1288 — — Instance far plane: a side of a frame's land turns to sea to the horizon when one border point is sea (Grey Havens east, MAPEDIT.1465)](../../../../docs/tasks/backlog/fixes/FIX.1288.md) | done | P1 |
 | [FIX.1289 — — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)](../../../../docs/tasks/backlog/fixes/FIX.1289.md) | done | P1 |
+| [FIX.1296 — — Door and wall look fields answer in the receipt book: door_looks, door_sizes, door_leaves, one_sided_doors, masonry, materials (FIX.832 child 3)](../../../../docs/tasks/backlog/fixes/FIX.1296.md) | done | P1 |
 | [FIX.1297 — — Way fields answer in the receipt book: way_models, ways, climb, path_course, trodden, road_style, streets, up_a_tree (FIX.832 child 4)](../../../../docs/tasks/backlog/fixes/FIX.1297.md) | done | P1 |
 | [FIX.1301 — — The Godot layout answers the elevation lines of rooms in spaces: found.gd's hand section merged into the receipt book (FIX.832 child 8)](../../../../docs/tasks/backlog/fixes/FIX.1301.md) | done | P1 |
+| [FIX.1304 — — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)](../../../../docs/tasks/backlog/fixes/FIX.1304.md) | done | P1 |
 | [FIX.1305 — — Ledges drawn as ladders: 42 of 46 shipped ledge courses are 'notch lost' because the planes stage rewrites the land after the notch](../../../../docs/tasks/backlog/fixes/FIX.1305.md) | done | P1 |
 | [FIX.1306 — — Show a bake once with its actual phase and keep map intake compatible with ticket stages](../../../../docs/tasks/backlog/fixes/FIX.1306.md) | done | P1 |
 | [FIX.1309 — — Repair stale gate fixture citations that block the project audit on main](../../../../docs/tasks/backlog/fixes/FIX.1309.md) | done | P1 |
@@ -1090,6 +847,8 @@
 | [FIX.1347 — — Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there](../../../../docs/tasks/backlog/fixes/FIX.1347.md) | done | P1 |
 | [FIX.1349 — — A house's opening is levelled to its room's own floor, not to the ground room it stands on](../../../../docs/tasks/backlog/fixes/FIX.1349.md) | done | P1 |
 | [FIX.1350 — — A side closed by a drop looks open from above: give its rim a standing course](../../../../docs/tasks/backlog/fixes/FIX.1350.md) | done | P1 |
+| [FIX.1351 — — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone](../../../../docs/tasks/backlog/fixes/FIX.1351.md) | done | P1 |
+| [FIX.1352 — — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side](../../../../docs/tasks/backlog/fixes/FIX.1352.md) | done | P1 |
 | [FIX.1353 — — A dry room over a water room in the same cell counts as two rooms in one cell](../../../../docs/tasks/backlog/fixes/FIX.1353.md) | done | P1 |
 | [FIX.1395 — — Far bilberry and heather bushes draw giant single leaves, and the free shrubs change detail at twice the intended distance](../../../../docs/tasks/backlog/fixes/FIX.1395.md) | done | P1 |
 | [FIX.1396 — — A house whose model is refused still counts as that model for some readers: a roof hangs over the ruin 1020 with no walls](../../../../docs/tasks/backlog/fixes/FIX.1396.md) | done | P1 |
@@ -1102,6 +861,7 @@
 | [FIX.1415 — — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel](../../../../docs/tasks/backlog/fixes/FIX.1415.md) | done | P1 |
 | [FIX.1418 — — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake](../../../../docs/tasks/backlog/fixes/FIX.1418.md) | done | P1 |
 | [FIX.1419 — — The landing kind calls a shader change runtime code only, but the bake's far step wakes on it: the Godot reach never follows shaders or their includes](../../../../docs/tasks/backlog/fixes/FIX.1419.md) | done | P1 |
+| [FIX.1420 — — Copy / Reset rules: Reset bindings asks first and keeps a backup of every file it clears](../../../../docs/tasks/backlog/fixes/FIX.1420.md) | done | P1 |
 | [FIX.1421 — — Line fate: an edit writes the new rule before the old one goes](../../../../docs/tasks/backlog/fixes/FIX.1421.md) | done | P1 |
 | [FIX.1422 — — Camera on the move: the wheel is undone while you run and spoils your resting zoom; a slow walk pumps in and out](../../../../docs/tasks/backlog/fixes/FIX.1422.md) | done | P1 |
 | [FIX.1430 — — The status board shows where every unlanded branch is: planned, handed over or not handed over](../../../../docs/tasks/backlog/fixes/FIX.1430.md) | done | P1 |
@@ -1113,12 +873,14 @@
 | [FIX.1478 — — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed](../../../../docs/tasks/backlog/fixes/FIX.1478.md) | done | P1 |
 | [FIX.1484 — — Captures shoot before the map's hooks finish building and inside the exit-line and land-cut fades](../../../../docs/tasks/backlog/fixes/FIX.1484.md) | done | P1 |
 | [FIX.1493 — — Captures draw the ground clutter, whose chunks fill a shared budget in thread order, and cannot leave it out](../../../../docs/tasks/backlog/fixes/FIX.1493.md) | done | P1 |
+| [FIX.1496 — — Roofs in Rivendell stand up through the rooms above them (8015 and 8056 to 8057, 103176, 105212; 114395, 114396; 1638)](../../../../docs/tasks/backlog/fixes/FIX.1496.md) | done | P1 |
 | [FIX.1502 — — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting](../../../../docs/tasks/backlog/fixes/FIX.1502.md) | done | P1 |
 | [FIX.1503 — — A house with only hidden doors shows a painted shut door](../../../../docs/tasks/backlog/fixes/FIX.1503.md) | done | P1 |
 | [FIX.1505 — — About 90 dwarven and elven rooms of finished stonework stand in bare cut rock](../../../../docs/tasks/backlog/fixes/FIX.1505.md) | done | P1 |
 | [FIX.1508 — — A secret door shows on both sides although only one room's words name it, or stays covered on both](../../../../docs/tasks/backlog/fixes/FIX.1508.md) | done | P1 |
 | [FIX.1511 — — Shop, Yours tab: one selection for Offer and Sell, and Sell names the item](../../../../docs/tasks/backlog/fixes/FIX.1511.md) | done | P1 |
 | [FIX.1512 — — Inventory window: Sell and Offer use the places of before a deal until the list is read again](../../../../docs/tasks/backlog/fixes/FIX.1512.md) | done | P1 |
+| [FIX.1513 — — A hidden door's leaf comes through into the room it is secret from](../../../../docs/tasks/backlog/fixes/FIX.1513.md) | done | P1 |
 | [FIX.1516 — — A failed verify step shows only its last lines in the package log, so a second red is missed](../../../../docs/tasks/backlog/fixes/FIX.1516.md) | done | P1 |
 | [FIX.1517 — — A low cover of hedge, rocks or fence shows the top of the hidden door behind it](../../../../docs/tasks/backlog/fixes/FIX.1517.md) | done | P1 |
 | [FIX.1527 — — The sentry house 93651 of Tharbad stands on the river bed: the layout does not read its slab floor](../../../../docs/tasks/backlog/fixes/FIX.1527.md) | done | P1 |
@@ -1138,6 +900,7 @@
 | [FIX.1560 — — The shader warm-up stays on: only the launcher turns it off](../../../../docs/tasks/backlog/fixes/FIX.1560.md) | done | P1 |
 | [FIX.1562 — — Twenty planned houses do not fit their rooms and are not drawn as planned (16 in Bree)](../../../../docs/tasks/backlog/fixes/FIX.1562.md) | done | P1 |
 | [FIX.1564 — — A tinted ore prop freed before it was drawn prints 'Parameter material is null'](../../../../docs/tasks/backlog/fixes/FIX.1564.md) | done | P1 |
+| [FIX.1565 — — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)](../../../../docs/tasks/backlog/fixes/FIX.1565.md) | done | P1 |
 | [FIX.1567 — — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)](../../../../docs/tasks/backlog/fixes/FIX.1567.md) | done | P1 |
 | [FIX.1570 — — shader_compile_smoke passes although a shader does not compile: shaders loaded with the scripts report their error before the test starts listening](../../../../docs/tasks/backlog/fixes/FIX.1570.md) | done | P1 |
 | [FIX.1571 — — A landed client fix is reopened because its rooms printed the same, though the landing baked nothing](../../../../docs/tasks/backlog/fixes/FIX.1571.md) | done | P1 |
@@ -1159,24 +922,169 @@
 | [FIX.1617 — — The game freezes 12 to 17 s once after the world opens: the land's base mask waits for every queued land job](../../../../docs/tasks/backlog/fixes/FIX.1617.md) | done | P1 |
 | [FIX.1638 — — Windows only where there is open air before them: none into a neighbour's wall, another building, or an instance's rock](../../../../docs/tasks/backlog/fixes/FIX.1638.md) | done | P1 |
 | [FIX.1640 — — Figures past the 36th stay invisible after others leave; a look makes the crowd forget its places](../../../../docs/tasks/backlog/fixes/FIX.1640.md) | done | P1 |
+| [FIX.1642 — — The painted land draws the path of a secret way the character has not found](../../../../docs/tasks/backlog/fixes/FIX.1642.md) | done | P1 |
+| [FIX.1692 — — Platforms up in trees lie inside the hill: 107060 Grey, Silky Ladders and 111335 Atop Tangled Boughs 8 under the ground since the bake of 12-25](../../../../docs/tasks/backlog/fixes/FIX.1692.md) | done | P1 |
+| [FIX.1708 — — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)](../../../../docs/tasks/backlog/fixes/FIX.1708.md) | done | P1 |
 | [FIX.1722 — — Unattended runs play the game's sound on the desktop](../../../../docs/tasks/backlog/fixes/FIX.1722.md) | done | P1 |
 | [FIX.1744 — — Guild window shows 'No teacher answered here' when keeper description does not match MUME's prac teacher name](../../../../docs/tasks/backlog/fixes/FIX.1744.md) | done | P1 |
+| [FIX.1763 — — Land drawn pale and without its ground pattern when the game starts with a warm shader cache](../../../../docs/tasks/backlog/fixes/FIX.1763.md) | done | P1 |
 | [FIX.1765 — — Keep accepted embedded input through initial connection without replay](../../../../docs/tasks/backlog/fixes/FIX.1765.md) | done | P1 |
 | [FIX.1766 — — Stop embedded writes after a core fault and report the first cause once](../../../../docs/tasks/backlog/fixes/FIX.1766.md) | done | P1 |
+| [FIX.1789 — — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level](../../../../docs/tasks/backlog/fixes/FIX.1789.md) | done | P1 |
+| [FIX.1798 — — Join RoomFill reads and shell work on teardown and resume safely](../../../../docs/tasks/backlog/fixes/FIX.1798.md) | done | P1 |
 | [FIX.1799 — — Keep nested Godot slot requests within verified ownership](../../../../docs/tasks/backlog/fixes/FIX.1799.md) | done | P1 |
+| [FIX.1800 — — Settle submissions racing IoQueue shutdown](../../../../docs/tasks/backlog/fixes/FIX.1800.md) | done | P1 |
+| [FIX.1801 — — Reap interrupted Godot commands and settle package slot records](../../../../docs/tasks/backlog/fixes/FIX.1801.md) | done | P1 |
+| [FIX.1803 — — Isolate concurrent AtomicFile temporary writes](../../../../docs/tasks/backlog/fixes/FIX.1803.md) | done | P1 |
 | [FIX.1804 — — Keep hang reporting independent of a blocked I/O writer](../../../../docs/tasks/backlog/fixes/FIX.1804.md) | done | P1 |
+| [FIX.1805 — — Release final worker wait markers when ownership ends](../../../../docs/tasks/backlog/fixes/FIX.1805.md) | done | P1 |
+| [FIX.1806 — — Protect worker-visible world caches and build counters](../../../../docs/tasks/backlog/fixes/FIX.1806.md) | done | P1 |
+| [FIX.1807 — — Tie action timers to the lifetime of their figure](../../../../docs/tasks/backlog/fixes/FIX.1807.md) | done | P1 |
+| [FIX.1808 — — Isolate in-flight room work from live overlay edits](../../../../docs/tasks/backlog/fixes/FIX.1808.md) | done | P1 |
+| [FIX.1809 — — Isolate conflicting animation loop modes between figures](../../../../docs/tasks/backlog/fixes/FIX.1809.md) | done | P1 |
+| [FIX.1810 — — Release interrupted saddle modifiers on rapid remount](../../../../docs/tasks/backlog/fixes/FIX.1810.md) | done | P1 |
 | [FIX.1811 — — Keep conflicting playback modes local to each audio voice](../../../../docs/tasks/backlog/fixes/FIX.1811.md) | done | P1 |
+| [FIX.1812 — — Synchronize barrier preload cancellation and discard late results](../../../../docs/tasks/backlog/fixes/FIX.1812.md) | done | P1 |
+| [FIX.1813 — — named_trees_smoke red on main: the massive tree's flet is no longer a rope span](../../../../docs/tasks/backlog/fixes/FIX.1813.md) | done | P1 |
+| [FIX.1816 — — Return accurate release download errors and conditional responses](../../../../docs/tasks/backlog/fixes/FIX.1816.md) | done | P1 |
+| [FIX.1817 — — Bound streamed request and picture bodies and enforce numeric limits](../../../../docs/tasks/backlog/fixes/FIX.1817.md) | done | P1 |
+| [FIX.1818 — — Keep obsolete release chunks recoverable across interrupted publication](../../../../docs/tasks/backlog/fixes/FIX.1818.md) | done | P1 |
+| [FIX.1819 — — Apply the current body effects to late weapon models](../../../../docs/tasks/backlog/fixes/FIX.1819.md) | done | P1 |
+| [FIX.1820 — — Use literal SQLite paths for every read-only piece reader](../../../../docs/tasks/backlog/fixes/FIX.1820.md) | done | P1 |
+| [FIX.1821 — — Own launcher checks through fetch and retry](../../../../docs/tasks/backlog/fixes/FIX.1821.md) | done | P1 |
+| [FIX.1822 — — Keep picture uploads and cleanup consistent across request races](../../../../docs/tasks/backlog/fixes/FIX.1822.md) | done | P1 |
+| [FIX.1823 — — Validate launcher response ranges and redirect addresses before continuing a download](../../../../docs/tasks/backlog/fixes/FIX.1823.md) | done | P1 |
+| [FIX.1824 — — Reap room tile shards on every producer exit](../../../../docs/tasks/backlog/fixes/FIX.1824.md) | done | P1 |
+| [FIX.1825 — — Protect ledger initialization, reconciliation and rollback](../../../../docs/tasks/backlog/fixes/FIX.1825.md) | done | P1 |
+| [FIX.1827 — — Copy current profile knowledge and read queued index edits](../../../../docs/tasks/backlog/fixes/FIX.1827.md) | done | P1 |
+| [FIX.1828 — — Preserve the first piece runner failure and stop using failed sinks](../../../../docs/tasks/backlog/fixes/FIX.1828.md) | done | P1 |
+| [FIX.1829 — — Keep board writes and sync consistent during failures](../../../../docs/tasks/backlog/fixes/FIX.1829.md) | done | P1 |
 | [FIX.1830 — — Repair only verified oversized pipeline caches](../../../../docs/tasks/backlog/fixes/FIX.1830.md) | done | P1 |
+| [FIX.1831 — — Surface background plane window worker failures](../../../../docs/tasks/backlog/fixes/FIX.1831.md) | done | P1 |
+| [FIX.1832 — — Preserve checkout arguments when collecting shots](../../../../docs/tasks/backlog/fixes/FIX.1832.md) | done | P1 |
+| [FIX.1833 — — Do not leak rejected client script objects](../../../../docs/tasks/backlog/fixes/FIX.1833.md) | done | P1 |
+| [FIX.1834 — — Restore project configuration on every export exit](../../../../docs/tasks/backlog/fixes/FIX.1834.md) | done | P1 |
+| [FIX.1835 — — Preserve migration inputs and report failed moves](../../../../docs/tasks/backlog/fixes/FIX.1835.md) | done | P1 |
+| [FIX.1836 — — Preserve the landing queue and argument boundaries across updates](../../../../docs/tasks/backlog/fixes/FIX.1836.md) | done | P1 |
+| [FIX.1837 — — Distinguish generated textures and light energy in material reuse](../../../../docs/tasks/backlog/fixes/FIX.1837.md) | done | P1 |
+| [FIX.1838 — — Keep worktree checks from unlinking shared peak files](../../../../docs/tasks/backlog/fixes/FIX.1838.md) | done | P1 |
 | [FIX.1839 — — Reject incomplete native body palettes before geometry generation](../../../../docs/tasks/backlog/fixes/FIX.1839.md) | superseded | P1 |
+| [FIX.1840 — — Always finish play server shutdown when a child disappears](../../../../docs/tasks/backlog/fixes/FIX.1840.md) | done | P1 |
+| [FIX.1841 — — Accept only round-trippable piece store JSON](../../../../docs/tasks/backlog/fixes/FIX.1841.md) | done | P1 |
+| [FIX.1843 — — Require four in-bounds grid samples for bilinear height reads](../../../../docs/tasks/backlog/fixes/FIX.1843.md) | done | P1 |
+| [FIX.1844 — — Serialize gate alarms and atomically publish gate records](../../../../docs/tasks/backlog/fixes/FIX.1844.md) | done | P1 |
+| [FIX.1846 — — Propagate failed room and far tile writes](../../../../docs/tasks/backlog/fixes/FIX.1846.md) | done | P1 |
+| [FIX.1847 — — Rebuild damaged story and Arda cache entries](../../../../docs/tasks/backlog/fixes/FIX.1847.md) | done | P1 |
+| [FIX.1848 — — Prevent landing cleanup in the primary checkout](../../../../docs/tasks/backlog/fixes/FIX.1848.md) | done | P1 |
+| [FIX.1849 — — Dispatch lifecycle stages in their defined order on a fresh link](../../../../docs/tasks/backlog/fixes/FIX.1849.md) | done | P1 |
+| [FIX.1850 — — Validate complete R8 mip chains before use](../../../../docs/tasks/backlog/fixes/FIX.1850.md) | done | P1 |
+| [FIX.1851 — — Settle outstanding map jobs on transport release](../../../../docs/tasks/backlog/fixes/FIX.1851.md) | done | P1 |
+| [FIX.1852 — — Keep checkout sync lock contents and diagnostics safe](../../../../docs/tasks/backlog/fixes/FIX.1852.md) | done | P1 |
+| [FIX.1853 — — Preserve cancellation when a bake child already exited](../../../../docs/tasks/backlog/fixes/FIX.1853.md) | done | P1 |
+| [FIX.1854 — — Enforce single-line login and quiet reads and preserve nested command origin](../../../../docs/tasks/backlog/fixes/FIX.1854.md) | done | P1 |
+| [FIX.1855 — — Publish complete push lock ownership and read process identity safely](../../../../docs/tasks/backlog/fixes/FIX.1855.md) | done | P1 |
+| [FIX.1856 — — Retire stale guides and finish pending plans on view replacement](../../../../docs/tasks/backlog/fixes/FIX.1856.md) | done | P1 |
+| [FIX.1857 — — Handle failed client reads and validate telnet text framing](../../../../docs/tasks/backlog/fixes/FIX.1857.md) | done | P1 |
+| [FIX.1858 — — Keep screen derivatives defined across dithered fragments](../../../../docs/tasks/backlog/fixes/FIX.1858.md) | done | P1 |
+| [FIX.1859 — — Include active story and Arda cache roots in the step audit](../../../../docs/tasks/backlog/fixes/FIX.1859.md) | done | P1 |
+| [FIX.1860 — — Invalidate obsolete rule command callbacks and track pending paths](../../../../docs/tasks/backlog/fixes/FIX.1860.md) | done | P1 |
+| [FIX.1861 — — Synchronize mesh readback metadata and failed disk staging](../../../../docs/tasks/backlog/fixes/FIX.1861.md) | done | P1 |
+| [FIX.1862 — — Clear stale selection rings on model replacement](../../../../docs/tasks/backlog/fixes/FIX.1862.md) | done | P1 |
+| [FIX.1863 — — Keep detached entity motion safe across retire and reuse](../../../../docs/tasks/backlog/fixes/FIX.1863.md) | done | P1 |
+| [FIX.1864 — — Validate rig roots and retain sibling skinned geometry](../../../../docs/tasks/backlog/fixes/FIX.1864.md) | done | P1 |
+| [FIX.1865 — — Scope playback resume positions to compatible recordings](../../../../docs/tasks/backlog/fixes/FIX.1865.md) | done | P1 |
+| [FIX.1866 — — Account for room budget and water mode in Godot result reuse](../../../../docs/tasks/backlog/fixes/FIX.1866.md) | done | P1 |
+| [FIX.1867 — — Protect nested shared world fixtures from mutation](../../../../docs/tasks/backlog/fixes/FIX.1867.md) | done | P1 |
+| [FIX.1868 — — Prevent new compiler exclusions and catch multiline warning suppressions](../../../../docs/tasks/backlog/fixes/FIX.1868.md) | done | P1 |
+| [FIX.1869 — — Close blind spots in architectural source checks](../../../../docs/tasks/backlog/fixes/FIX.1869.md) | done | P1 |
+| [FIX.1870 — — Test behavior behind positive source checks](../../../../docs/tasks/backlog/fixes/FIX.1870.md) | done | P1 |
+| [FIX.1871 — — Exercise geometry rules without fixed map counts or fixture-wide skips](../../../../docs/tasks/backlog/fixes/FIX.1871.md) | done | P1 |
+| [FIX.1872 — — Separate elapsed-time diagnostics from functional regressions](../../../../docs/tasks/backlog/fixes/FIX.1872.md) | done | P1 |
+| [FIX.1873 — — Surface test assertion failures in gate diagnostics](../../../../docs/tasks/backlog/fixes/FIX.1873.md) | done | P1 |
+| [FIX.1874 — — Establish gem fixture prerequisites independently of the result](../../../../docs/tasks/backlog/fixes/FIX.1874.md) | done | P1 |
+| [FIX.1875 — — Check invalid action slot refusal and unchanged bindings](../../../../docs/tasks/backlog/fixes/FIX.1875.md) | done | P1 |
+| [FIX.1876 — — Bound the interactive import wait across both locks](../../../../docs/tasks/backlog/fixes/FIX.1876.md) | done | P1 |
+| [FIX.1877 — — Confine automated import and export to the rules folder](../../../../docs/tasks/backlog/fixes/FIX.1877.md) | done | P1 |
+| [FIX.1878 — — Synchronize session clock changes with the link worker](../../../../docs/tasks/backlog/fixes/FIX.1878.md) | done | P1 |
+| [FIX.1879 — — Parse complete ANSI color parameters and split terminal escapes](../../../../docs/tasks/backlog/fixes/FIX.1879.md) | done | P1 |
+| [FIX.1880 — — Use one MMapper endpoint interpretation for connection and probe](../../../../docs/tasks/backlog/fixes/FIX.1880.md) | done | P1 |
+| [FIX.1881 — — Enforce the protocol size bound in bytes and validate known message shapes](../../../../docs/tasks/backlog/fixes/FIX.1881.md) | done | P1 |
+| [FIX.1882 — — Clear per-character action and combat state at the reader boundary](../../../../docs/tasks/backlog/fixes/FIX.1882.md) | done | P1 |
+| [FIX.1883 — — Retire the callback of a closed window while draining its outstanding read](../../../../docs/tasks/backlog/fixes/FIX.1883.md) | done | P1 |
+| [FIX.1885 — — Use fixed-length comparison for administrator credentials](../../../../docs/tasks/backlog/fixes/FIX.1885.md) | done | P1 |
+| [FIX.1887 — — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)](../../../../docs/tasks/backlog/fixes/FIX.1887.md) | done | P1 |
+| [FIX.1902 — — Rooms whose words deny a thing get it drawn: "No torches light it" draws torches (105777)](../../../../docs/tasks/backlog/fixes/FIX.1902.md) | done | P1 |
+| [FIX.1909 — — Underground ways show open sky or a black void where no room is drawn across](../../../../docs/tasks/backlog/fixes/FIX.1909.md) | done | P1 |
+| [FIX.1942 — — Every step into a room with people in it freezes the game 1-3 s in the Blue Mountains halls: the crowd is laid out on the last room's floor first](../../../../docs/tasks/backlog/fixes/FIX.1942.md) | done | P1 |
+| [FIX.1946 — — Position sync: wrong terrain or an id the map lacks loses the player](../../../../docs/tasks/backlog/fixes/FIX.1946.md) | done | P1 |
+| [FIX.1949 — — A roofed room with a visible window and silent words gets no daylight through it](../../../../docs/tasks/backlog/fixes/FIX.1949.md) | done | P1 |
 | [FIX.1952 — — AccountLines drops non-ASCII character names and short no-host Delete columns](../../../../docs/tasks/backlog/fixes/FIX.1952.md) | done | P1 |
+| [FIX.1959 — — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart](../../../../docs/tasks/backlog/fixes/FIX.1959.md) | done | P1 |
+| [FIX.1960 — — backriding is not shown](../../../../docs/tasks/backlog/fixes/FIX.1960.md) | done | P1 |
+| [FIX.1961 — — the drop down for night button appears on the left side of the screen](../../../../docs/tasks/backlog/fixes/FIX.1961.md) | done | P1 |
 | [FIX.1962 — — in keymap, do not show "ask" for prompting commands, put the actual meaning behind](../../../../docs/tasks/backlog/fixes/FIX.1962.md) | done | P1 |
 | [FIX.1963 — — The door to the north, it is still sticking out of the doorway](../../../../docs/tasks/backlog/fixes/FIX.1963.md) | superseded | P1 |
+| [FIX.1965 — — the door north is no highlighted](../../../../docs/tasks/backlog/fixes/FIX.1965.md) | done | P1 |
+| [FIX.1966 — — clicked get all, while seeing just lantern, looted map too](../../../../docs/tasks/backlog/fixes/FIX.1966.md) | done | P1 |
+| [FIX.1967 — — crate or checst in a room does not remember its place](../../../../docs/tasks/backlog/fixes/FIX.1967.md) | done | P1 |
+| [FIX.1968 — — output of gandalfs says is broken in several lines in log](../../../../docs/tasks/backlog/fixes/FIX.1968.md) | done | P1 |
+| [FIX.1969 — — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci](../../../../docs/tasks/backlog/fixes/FIX.1969.md) | done | P1 |
+| [FIX.1970 — — this messages about auto examines, equipmentauto etc are not needed in this window](../../../../docs/tasks/backlog/fixes/FIX.1970.md) | done | P1 |
+| [FIX.1971 — — no need to show (spell: bless) and (bless), i.e. twice, show just the latter](../../../../docs/tasks/backlog/fixes/FIX.1971.md) | done | P1 |
+| [FIX.1972 — — Thurn is actually a dwarf, not a man](../../../../docs/tasks/backlog/fixes/FIX.1972.md) | done | P1 |
+| [FIX.1973 — — Do this "mark as friend" and "do not anger" even work?](../../../../docs/tasks/backlog/fixes/FIX.1973.md) | done | P1 |
+| [FIX.1976 — — Play keys act on the login screen: I opens the inventory while no text field has the caret](../../../../docs/tasks/backlog/fixes/FIX.1976.md) | done | P1 |
+| [FIX.1980 — — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)](../../../../docs/tasks/backlog/fixes/FIX.1980.md) | done | P1 |
+| [FIX.1988 — — Harlond east approach bridge hangs above its support](../../../../docs/tasks/backlog/fixes/FIX.1988.md) | done | P1 |
+| [FIX.1990 — — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373](../../../../docs/tasks/backlog/fixes/FIX.1990.md) | done | P1 |
+| [FIX.1992 — — Rivendell northern entrance has an opening in the building shell](../../../../docs/tasks/backlog/fixes/FIX.1992.md) | done | P1 |
+| [FIX.1995 — — Rivendell’s Bruinen crossing 8035 loses its pale stone and single arch](../../../../docs/tasks/backlog/fixes/FIX.1995.md) | done | P1 |
 | [FIX.1996 — — Keep terrain shader loop counts independent of player elevation](../../../../docs/tasks/backlog/fixes/FIX.1996.md) | done | P1 |
+| [FIX.2016 — — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)](../../../../docs/tasks/backlog/fixes/FIX.2016.md) | done | P1 |
+| [FIX.2022 — — A cave wall's opening may be cut for a way the player has not found, when the room is drawn again after its build (cave_shell_draw.cut_holes skips the unknown-way check)](../../../../docs/tasks/backlog/fixes/FIX.2022.md) | done | P1 |
 | [FIX.2032 — — Make the distant tree shader compile on Compatibility while retaining alpha compensation](../../../../docs/tasks/backlog/fixes/FIX.2032.md) | done | P1 |
+| [FIX.2033 — — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)](../../../../docs/tasks/backlog/fixes/FIX.2033.md) | done | P1 |
 | [FIX.2050 — — Finish simulated pipeline saves before the shader warm-up smoke exits](../../../../docs/tasks/backlog/fixes/FIX.2050.md) | done | P1 |
+| [FIX.2051 — — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden](../../../../docs/tasks/backlog/fixes/FIX.2051.md) | done | P1 |
+| [FIX.2056 — — Every tell prints that the tell variable is read-only: the old starter rule still sets it](../../../../docs/tasks/backlog/fixes/FIX.2056.md) | done | P1 |
+| [FIX.2058 — — A tell leaves an empty line under it in the Log; audit the Log for extra empty lines](../../../../docs/tasks/backlog/fixes/FIX.2058.md) | done | P1 |
+| [FIX.2059 — — A player is drawn as another race (Kwarin the Broadbeam, a dwarf, stands as an old man); each seen player keeps one model](../../../../docs/tasks/backlog/fixes/FIX.2059.md) | done | P1 |
+| [FIX.2060 — — Remove the gtell words from under a group member's card](../../../../docs/tasks/backlog/fixes/FIX.2060.md) | done | P1 |
+| [FIX.2061 — — Communications keeps the lines' colours; your own group tell in the Log has the tell colour](../../../../docs/tasks/backlog/fixes/FIX.2061.md) | done | P1 |
+| [FIX.2062 — — The who and where window does not close on Escape](../../../../docs/tasks/backlog/fixes/FIX.2062.md) | done | P1 |
+| [FIX.2063 — — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)](../../../../docs/tasks/backlog/fixes/FIX.2063.md) | done | P1 |
+| [FIX.2065 — — The words leads and following are written over the name on a group member's card](../../../../docs/tasks/backlog/fixes/FIX.2065.md) | done | P1 |
+| [FIX.2066 — — Moves do not update: your own bar and the group member's card](../../../../docs/tasks/backlog/fixes/FIX.2066.md) | done | P1 |
 | [FIX.2067 — — Floating tells sit a bit higher above the action bar](../../../../docs/tasks/backlog/fixes/FIX.2067.md) | done | P1 |
+| [FIX.2068 — — A campfire a player makes is not seen in the room](../../../../docs/tasks/backlog/fixes/FIX.2068.md) | done | P1 |
+| [FIX.2072 — — The Communications window cannot be moved](../../../../docs/tasks/backlog/fixes/FIX.2072.md) | done | P1 |
+| [FIX.2073 — — The word healthy goes from a group member's card](../../../../docs/tasks/backlog/fixes/FIX.2073.md) | done | P1 |
+| [FIX.2074 — — After a report made in the full-screen Transcript the keys go to the world, not the command line](../../../../docs/tasks/backlog/fixes/FIX.2074.md) | done | P1 |
+| [FIX.2075 — — The scroll icon beside the own status says nothing about what it is](../../../../docs/tasks/backlog/fixes/FIX.2075.md) | done | P1 |
+| [FIX.2076 — — A tell you send stands twice: the typed line and `You tell ...`](../../../../docs/tasks/backlog/fixes/FIX.2076.md) | done | P1 |
+| [FIX.2077 — — Reports about saved mobs go to the system log only](../../../../docs/tasks/backlog/fixes/FIX.2077.md) | done | P1 |
+| [FIX.2078 — — The mouse over the Transcript shows tooltips of things behind it](../../../../docs/tasks/backlog/fixes/FIX.2078.md) | done | P1 |
+| [FIX.2079 — — A tell or other speech MUME wraps shows an empty line between its rows](../../../../docs/tasks/backlog/fixes/FIX.2079.md) | done | P1 |
+| [FIX.2080 — — Communications says a speaker's name twice: Kwarin: Kwarin tells you](../../../../docs/tasks/backlog/fixes/FIX.2080.md) | done | P1 |
+| [FIX.2081 — — F11 files a bug report again (shipped default)](../../../../docs/tasks/backlog/fixes/FIX.2081.md) | done | P1 |
+| [FIX.2082 — — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water](../../../../docs/tasks/backlog/fixes/FIX.2082.md) | done | P1 |
+| [FIX.2083 — — Covered secret ways: the kit's own gate piece still stands round the closed wall (8031 north, 8033 south; up to 550 covered ways)](../../../../docs/tasks/backlog/fixes/FIX.2083.md) | superseded | P1 |
+| [FIX.2084 — — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling](../../../../docs/tasks/backlog/fixes/FIX.2084.md) | done | P1 |
+| [FIX.2088 — — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts](../../../../docs/tasks/backlog/fixes/FIX.2088.md) | done | P1 |
 | [FIX.2097 — — Remove the wimpy 999 heart button beside the own hit-point bar](../../../../docs/tasks/backlog/fixes/FIX.2097.md) | done | P1 |
 | [FIX.2106 — — Launcher and reports cannot reach Cloudflare when a player's IPv6 is broken: connect over IPv4 too](../../../../docs/tasks/backlog/fixes/FIX.2106.md) | done | P1 |
+| [FIX.2107 — — End unsent quiet reads immediately and distinguish requests across clients](../../../../docs/tasks/backlog/fixes/FIX.2107.md) | done | P1 |
+| [FIX.2113 — — Rivendell pavilion ivy does not mount on the white structure after the nb3 bake (test_rivendell_interiors, red on main)](../../../../docs/tasks/backlog/fixes/FIX.2113.md) | done | P1 |
+| [FIX.2123 — — Lower right for the release: grouped icons, Abandon on a follower's card, and the variables under their own names](../../../../docs/tasks/backlog/fixes/FIX.2123.md) | done | P1 |
+| [FIX.2145 — — The game crashes (signal 11, main thread) when room 8033 is shown with its hidden way south unfound](../../../../docs/tasks/backlog/fixes/FIX.2145.md) | done | P1 |
+| [FIX.2159 — — The room details window names a hidden way up or down before it is found](../../../../docs/tasks/backlog/fixes/FIX.2159.md) | done | P1 |
+| [FIX.2186 — — A porch lamp and lit windows show where a secret way is](../../../../docs/tasks/backlog/fixes/FIX.2186.md) | done | P1 |
+| [FIX.2191 — — Thatched roofs and tree trunks jump to a much simpler shape while zooming at play distance](../../../../docs/tasks/backlog/fixes/FIX.2191.md) | done | P1 |
+| [FIX.2234 — — A hobbit cottage is sometimes drawn as its old boulder model instead of the house kit's green roofed one](../../../../docs/tasks/backlog/fixes/FIX.2234.md) | done | P1 |
+| [FIX.2243 — — The table for per-object shader values overflows: endless instance_buffer_pos errors in the console, and cuts, lamps and house shades go wrong](../../../../docs/tasks/backlog/fixes/FIX.2243.md) | done | P1 |
+| [FIX.2253 — — The map requests page opens 8 pixels too short (window_place_popup_smoke red on main since nb10)](../../../../docs/tasks/backlog/fixes/FIX.2253.md) | done | P1 |
+| [FIX.2267 — — A black panel stands in front of a house whose wall is see-through](../../../../docs/tasks/backlog/fixes/FIX.2267.md) | done | P1 |
+| [FIX.2319 — — Wrapped quiet info reply leaks I<hex> marker lines to Log when war fame has no number](../../../../docs/tasks/backlog/fixes/FIX.2319.md) | superseded | P1 |
 | [FIX.2 — The real GPU in a real window](../../../../docs/tasks/backlog/fixes/FIX.2.md) | done | P2 |
 | [FIX.4 — After rent the character is still shown](../../../../docs/tasks/backlog/fixes/FIX.4.md) | done | P2 |
 | [FIX.13 — Mobs leave by the right exit: tune it live](../../../../docs/tasks/backlog/fixes/FIX.13.md) | done | P2 |
@@ -1273,6 +1181,8 @@
 | [FIX.270 — — place_by_hand.py --force keeps the fields a spec does not name (rooms, note, floor, name)](../../../../docs/tasks/backlog/fixes/FIX.270.md) | done | P2 |
 | [FIX.272 — — Way pieces drawn untextured on the land (steps, boulders, stones of ways up and down)](../../../../docs/tasks/backlog/fixes/FIX.272.md) | done | P2 |
 | [FIX.290 — — No bare wedge for a way up or down: steps on roads and in built places, the kit's ramp in the open](../../../../docs/tasks/backlog/fixes/FIX.290.md) | done | P2 |
+| [FIX.295 — — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles](../../../../docs/tasks/backlog/fixes/FIX.295.md) | done | P2 |
+| [FIX.297 — — 7658 A Washed-out Trail: a way over the water the map calls SHALLOW is land, not a pond of its square](../../../../docs/tasks/backlog/fixes/FIX.297.md) | done | P2 |
 | [FIX.299 — — Floating stones on the Nanduin cliff faces at 261 (boulders stand in the air on the face, seen on main 2026-10-26)](../../../../docs/tasks/backlog/fixes/FIX.299.md) | done | P2 |
 | [FIX.301 — — Rock runs beside an obvious natural fall: the land closes the side](../../../../docs/tasks/backlog/fixes/FIX.301.md) | done | P2 |
 | [FIX.302 — — City walls drawn where a room's words say a wall of jagged rocks: review every such placement](../../../../docs/tasks/backlog/fixes/FIX.302.md) | done | P2 |
@@ -1329,8 +1239,10 @@
 | [FIX.378 — — Mighty Tree Bridge drawn twice: flickers (MAPEDIT.413)](../../../../docs/tasks/backlog/fixes/FIX.378.md) | done | P2 |
 | [FIX.379 — — Dam on the Greyflood: up/down and west both lead to water, bridge-and-below heights wrong (MAPEDIT.405)](../../../../docs/tasks/backlog/fixes/FIX.379.md) | done | P2 |
 | [FIX.382 — — Intermittent futex deadlock in the parallel layout load (layout_pipeline.gd after line 462, WorkerThreadPool)](../../../../docs/tasks/backlog/fixes/FIX.382.md) | superseded | P2 |
+| [FIX.383 — — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)](../../../../docs/tasks/backlog/fixes/FIX.383.md) | done | P2 |
 | [FIX.384 — — Tests: check worktree prerequisites once at the start of a run (native build, store pull, water bins) instead of 15 smokes going red](../../../../docs/tasks/backlog/fixes/FIX.384.md) | done | P2 |
 | [FIX.385 — — Tests: one compile pass first, and stop the run when it fails](../../../../docs/tasks/backlog/fixes/FIX.385.md) | done | P2 |
+| [FIX.386 — — Tests: fix or delete the cases that are always skipped or cannot fail (quick_gate strace cases, surface_native, water_flume/water_sheet SKIP passes, side_land, separator_audit)](../../../../docs/tasks/backlog/fixes/FIX.386.md) | done | P2 |
 | [FIX.387 — — MAPEDIT.270: the way down in the Tree House 1983 flickers; its arrow stands alone and the drop to 1982 is 2.3](../../../../docs/tasks/backlog/fixes/FIX.387.md) | superseded | P2 |
 | [FIX.388 — — A dock or pier in a realised hand space escapes the bake's dock rule (Hobbiton pier 114593 stands dry)](../../../../docs/tasks/backlog/fixes/FIX.388.md) | done | P2 |
 | [FIX.389 — — A hand 'none' on a side with a door is turned back to stone (house_model hole 2430 keeps its street wall)](../../../../docs/tasks/backlog/fixes/FIX.389.md) | done | P2 |
@@ -1356,6 +1268,7 @@
 | [FIX.423 — — The horizon's job queue asks the pool about a finished task (Invalid Task ID, thousands of times in ground_audit_smoke)](../../../../docs/tasks/backlog/fixes/FIX.423.md) | done | P2 |
 | [FIX.424 — — A growth way's gap has no growth either side of it in the bake (1552 east), for P2.2](../../../../docs/tasks/backlog/fixes/FIX.424.md) | done | P2 |
 | [FIX.425 — — A cave entered from water shows no entrance at all (FIX.422 left it bare): a mouth at the water's edge](../../../../docs/tasks/backlog/fixes/FIX.425.md) | done | P2 |
+| [FIX.426 — — Open neighbours' ceilings run on as one where the game draws them unlike (the Great Hall's rock seams; vaults of rooms of other sizes, scales or floors)](../../../../docs/tasks/backlog/fixes/FIX.426.md) | done | P2 |
 | [FIX.427 — — A detached job inherits its starter's locks: land.sh's queue lock held by the background import (40 min deadlock)](../../../../docs/tasks/backlog/fixes/FIX.427.md) | done | P2 |
 | [FIX.428 — — The landing's probe left out the edge step: a change of the edge step's code landed with no bake (FEAT.217 follow-up's door looks)](../../../../docs/tasks/backlog/fixes/FIX.428.md) | done | P2 |
 | [FIX.429 — — The Rests of Argonbar 12917 is broken: murals flicker, columns too massive, floating opening walls and a plank door outside, the hut off its ground](../../../../docs/tasks/backlog/fixes/FIX.429.md) | done | P2 |
@@ -1417,6 +1330,7 @@
 | [FIX.536 — — The ring always: every town, village and camp, its kind from the words](../../../../docs/tasks/backlog/fixes/FIX.536.md) | done | P2 |
 | [FIX.541 — — Ring holes and extra rings: houses on the edge, towers, islands](../../../../docs/tasks/backlog/fixes/FIX.541.md) | done | P2 |
 | [FIX.543 — — preview_bake bakes room moves against the stale shipped found.json](../../../../docs/tasks/backlog/fixes/FIX.543.md) | done | P2 |
+| [FIX.546 — — Green banks as default room separators between open rooms](../../../../docs/tasks/backlog/fixes/FIX.546.md) | done | P2 |
 | [FIX.547 — — Rocks in the marshes](../../../../docs/tasks/backlog/fixes/FIX.547.md) | done | P2 |
 | [FIX.550 — — High Ledge 8604: an unsaid closed hollow 5.7 deep after the trivial-1115 map edits](../../../../docs/tasks/backlog/fixes/FIX.550.md) | done | P2 |
 | [FIX.553 — — Trail rooms draw a crossroads: every side exit of a trail room is painted as trail (13709 runs N-S)](../../../../docs/tasks/backlog/fixes/FIX.553.md) | done | P2 |
@@ -1424,6 +1338,7 @@
 | [FIX.557 — — Forest 3162 never finishes building with the warm-up off](../../../../docs/tasks/backlog/fixes/FIX.557.md) | done | P2 |
 | [FIX.561 — — A building model's footprint shows a flat plate where the model does not cover it (mansion 4771 yards)](../../../../docs/tasks/backlog/fixes/FIX.561.md) | done | P2 |
 | [FIX.563 — — found refresh on the ThinkPad: written_layers reads a gzipped layer as text; refusal over the last found.json commits](../../../../docs/tasks/backlog/fixes/FIX.563.md) | done | P2 |
+| [FIX.564 — — A hand open_water side kind draws boulders and land where no water room lies beyond (Tharbad docks 119659 south)](../../../../docs/tasks/backlog/fixes/FIX.564.md) | done | P2 |
 | [FIX.565 — — Empty cells inside a town space drawn as closed box houses (Tharbad 11545 west, 11602 east)](../../../../docs/tasks/backlog/fixes/FIX.565.md) | done | P2 |
 | [FIX.566 — — The land under a portal piece standing between two rooms goes transparent (the farm by Fallow Fields 117421/117432)](../../../../docs/tasks/backlog/fixes/FIX.566.md) | done | P2 |
 | [FIX.571 — — Props flush with the floor fight it: flower beds, fountain and pool, door leaf sills, chessboard squares (the rooms round 105219, MAPEDIT.860)](../../../../docs/tasks/backlog/fixes/FIX.571.md) | done | P2 |
@@ -1436,7 +1351,9 @@
 | [FIX.581 — — The start's shader warm-up stays off for good after two killed starts](../../../../docs/tasks/backlog/fixes/FIX.581.md) | done | P2 |
 | [FIX.582 — — A block of large tree crowns floats over the hills north-west of the Old Forest (seen from 3185)](../../../../docs/tasks/backlog/fixes/FIX.582.md) | done | P2 |
 | [FIX.583 — — Snow pieces at 7649 stand as flat bright-white blocks](../../../../docs/tasks/backlog/fixes/FIX.583.md) | superseded | P2 |
+| [FIX.584 — — A dark smear along the Greenway just north of Bree 117098](../../../../docs/tasks/backlog/fixes/FIX.584.md) | done | P2 |
 | [FIX.585 — — land_stages.py moves a ticket already at stage user back to shots when a landing's commit message names it](../../../../docs/tasks/backlog/fixes/FIX.585.md) | done | P2 |
+| [FIX.586 — — Black specks scattered over open land far off (Bree 117098, Hobbiton 2492, zoom 140-300)](../../../../docs/tasks/backlog/fixes/FIX.586.md) | done | P2 |
 | [FIX.587 — — Verifier red: the new ruined wall kits break the kit rules (mannish_ruined leafless, ruined modules off, plain wall listed as a variant)](../../../../docs/tasks/backlog/fixes/FIX.587.md) | done | P2 |
 | [FIX.588 — — Verifier red: python_unittests: desolation model pictures break the import rule; the stand-in catalogue names removed portal_icon functions](../../../../docs/tasks/backlog/fixes/FIX.588.md) | done | P2 |
 | [FIX.589 — — Verifier red: Meshy furniture of models-1119 off the body's size (dwarven bench 1.99 long, bed, table, chair)](../../../../docs/tasks/backlog/fixes/FIX.589.md) | done | P2 |
@@ -1475,6 +1392,7 @@
 | [FIX.632 — — Doors with no baked leaf in Hobbiton and Bree](../../../../docs/tasks/backlog/fixes/FIX.632.md) | done | P2 |
 | [FIX.637 — — No twilight: dawn (hour 5.2) and dusk (19.2) look like full night](../../../../docs/tasks/backlog/fixes/FIX.637.md) | done | P2 |
 | [FIX.640 — — Cave 8438 lit against an open sky-blue background](../../../../docs/tasks/backlog/fixes/FIX.640.md) | done | P2 |
+| [FIX.641 — — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs](../../../../docs/tasks/backlog/fixes/FIX.641.md) | done | P2 |
 | [FIX.643 — — map_smoke fails 'Full map loaded asynchronously' under a renderer (headless passes)](../../../../docs/tasks/backlog/fixes/FIX.643.md) | done | P2 |
 | [FIX.644 — — terrain_smoke hangs early in its checks under a renderer (killed at 900 s, no shot reached)](../../../../docs/tasks/backlog/fixes/FIX.644.md) | done | P2 |
 | [FIX.649 — — Fish Farm 17240 on the River by its words: a building its words put on the water (design; rules_build_smoke, portal on water)](../../../../docs/tasks/backlog/fixes/FIX.649.md) | done | P2 |
@@ -1493,6 +1411,7 @@
 | [FIX.674 — — buildings_smoke lid survey pairs an instance-drawn building with its unlaid map neighbours (12035 Inside the Shed vs 11365)](../../../../docs/tasks/backlog/fixes/FIX.674.md) | done | P2 |
 | [FIX.677 — — Dialogs in first and third person keep the pointer held; no key frees it but Escape](../../../../docs/tasks/backlog/fixes/FIX.677.md) | done | P2 |
 | [FIX.678 — — Settings > Log and Transcript tab shows empty](../../../../docs/tasks/backlog/fixes/FIX.678.md) | done | P2 |
+| [FIX.679 — — Smugglers Burrow 110036: the outside stream (6326) is drawn into the cave view as dark flat wings](../../../../docs/tasks/backlog/fixes/FIX.679.md) | done | P2 |
 | [FIX.680 — — Keep release snapshots and their parent chains through pruning](../../../../docs/tasks/backlog/fixes/FIX.680.md) | done | P2 |
 | [FIX.682 — — Ruined rooms on a storey the cave shell does not draw look into the void (120784, 60832, 119035)](../../../../docs/tasks/backlog/fixes/FIX.682.md) | superseded | P2 |
 | [FIX.683 — — verify_tickets room picker reads a file:line number as a room (FIX.317 'world_terrain.gdshader:646' -> room 646)](../../../../docs/tasks/backlog/fixes/FIX.683.md) | done | P2 |
@@ -1502,6 +1421,7 @@
 | [FIX.688 — — A gem bed's side that drops more than the land between can ease is a sheer, unowned face painted earth: make it an owned rock face](../../../../docs/tasks/backlog/fixes/FIX.688.md) | done | P2 |
 | [FIX.690 — — doors_smoke: three lid/slab checks fail on main (cloth lid at 120, seamless door 140, one-sided secret 160)](../../../../docs/tasks/backlog/fixes/FIX.690.md) | done | P2 |
 | [FIX.691 — — One ceiling over an open space: rooms open onto a hall share its ceiling (Gabil Felak's mixed ceilings)](../../../../docs/tasks/backlog/fixes/FIX.691.md) | done | P2 |
+| [FIX.692 — — Zaram Durinul's pool: a basin of water in a dry room, not a pale raised patch](../../../../docs/tasks/backlog/fixes/FIX.692.md) | done | P2 |
 | [FIX.693 — — The window close x slightly bigger everywhere](../../../../docs/tasks/backlog/fixes/FIX.693.md) | done | P2 |
 | [FIX.694 — — Paint: a full-size field room's plate centre and its rect may disagree (2219 at c 134,-89 painted only up to its centre row and column)](../../../../docs/tasks/backlog/fixes/FIX.694.md) | done | P2 |
 | [FIX.698 — — A received tell shows twice: near the avatar and above the action bar; keep only the lower one](../../../../docs/tasks/backlog/fixes/FIX.698.md) | done | P2 |
@@ -1525,6 +1445,7 @@
 | [FIX.727 — — Two doors into a roofed place with no wall and no doorway piece on their side: 17396 E, 9083 N (entrance_report, on main)](../../../../docs/tasks/backlog/fixes/FIX.727.md) | done | P2 |
 | [FIX.728 — — handover_check refuses a NEEDS BAKE branch whose only red is a test main does not have yet](../../../../docs/tasks/backlog/fixes/FIX.728.md) | done | P2 |
 | [FIX.729 — — 118889: its side passage sits behind a rock overhang since the s1129q shell changes (B1/B2/FIX.655)](../../../../docs/tasks/backlog/fixes/FIX.729.md) | done | P2 |
+| [FIX.730 — — Release build on Wayland (Hyprland, Intel): the restart into the Mobile renderer freezes before its first frame](../../../../docs/tasks/backlog/fixes/FIX.730.md) | done | P2 |
 | [FIX.731 — — B10a follow-up: a plate grows to hold its way-down opening only where the land already lies at its floor (growth removed 11-30: it cut the land, seams)](../../../../docs/tasks/backlog/fixes/FIX.731.md) | done | P2 |
 | [FIX.732 — — Dark grey boxes float over 110560's yard: leftover hole boxes (MapWindow.build_mass) of rooms the world draws off their cell](../../../../docs/tasks/backlog/fixes/FIX.732.md) | done | P2 |
 | [FIX.733 — — Side land: a notch cuts a third room's stand its way's strip crosses (97983 ground seam, s1130h)](../../../../docs/tasks/backlog/fixes/FIX.733.md) | done | P2 |
@@ -1534,6 +1455,8 @@
 | [FIX.739 — — Windows fit the free region beside the room panel: size classes, reflow before clamp, a strict region smoke](../../../../docs/tasks/backlog/fixes/FIX.739.md) | done | P2 |
 | [FIX.740 — — land.sh leaves the user checkout behind quietly when its fast-forward is refused (an untracked file in the way)](../../../../docs/tasks/backlog/fixes/FIX.740.md) | done | P2 |
 | [FIX.745 — — tools/blender/meshy_finish.py defaults to flat shading and 256 px textures; the house rule is smooth at 1024 px (tools/meshy/family.json)](../../../../docs/tasks/backlog/fixes/FIX.745.md) | done | P2 |
+| [FIX.747 — — The cave shell lays no floor its words state: 123 shell rooms draw raw rock under stated flagstones, planks or tiles (119135, 119136, 2454)](../../../../docs/tasks/backlog/fixes/FIX.747.md) | done | P2 |
+| [FIX.749 — — 14677 A Small Knoll: a black square stands in the land under the cliff; 14679 has rocks floating overhead (after the Crevice rework)](../../../../docs/tasks/backlog/fixes/FIX.749.md) | done | P2 |
 | [FIX.752 — — Bridge decks with a way out across the span: the rail runs on and no arm leads off (Durin's Chimney)](../../../../docs/tasks/backlog/fixes/FIX.752.md) | done | P2 |
 | [FIX.753 — — Ways flagged NO_MATCH with no room at their end are drawn as real ways (the user overrode four)](../../../../docs/tasks/backlog/fixes/FIX.753.md) | done | P2 |
 | [FIX.754 — — Scattered bones, skulls and armour drawn as props do not change with zoom (the amount rule rises only for cover kinds on the dial)](../../../../docs/tasks/backlog/fixes/FIX.754.md) | done | P2 |
@@ -1543,6 +1466,7 @@
 | [FIX.769 — — store.sh pull leaves files a new pack version dropped: take them away (kept set first)](../../../../docs/tasks/backlog/fixes/FIX.769.md) | done | P2 |
 | [FIX.771 — — MMapper marks 12 rooms changed right after a plain map load (a save would rewrite the map)](../../../../docs/tasks/backlog/fixes/FIX.771.md) | done | P2 |
 | [FIX.772 — — UI review (Fable 2026-12-01): the high findings: confirm targets, login hint, hotkeys in service windows, guild count, log off and exit safety, character select keys](../../../../docs/tasks/backlog/fixes/FIX.772.md) | done | P2 |
+| [FIX.773 — — Gem dike invisible: one drawn hedge-and-dike body for gem rings and room sides](../../../../docs/tasks/backlog/fixes/FIX.773.md) | done | P2 |
 | [FIX.775 — — One-sided secret door in a kit wall never shows: the bake runs the kit wall whole on both faces](../../../../docs/tasks/backlog/fixes/FIX.775.md) | done | P2 |
 | [FIX.776 — — UI review (Fable 2026-12-01): the medium and low findings, one place: start window, login, log off, character select, profiles, services, room details, cards](../../../../docs/tasks/backlog/fixes/FIX.776.md) | done | P2 |
 | [FIX.782 — — Launcher install safety: a running game, the lock, power loss, needless rewrites, journal holes (review 2026-12-01 F3-F5, F9, F13)](../../../../docs/tasks/backlog/fixes/FIX.782.md) | done | P2 |
@@ -1552,8 +1476,10 @@
 | [FIX.801 — — #ungag and switching a gag off cannot reach the shipped or include-file gags #gag lists](../../../../docs/tasks/backlog/fixes/FIX.801.md) | done | P2 |
 | [FIX.804 — — Remove the share and count ratchets; replace each with the rule it stands for](../../../../docs/tasks/backlog/fixes/FIX.804.md) | done | P2 |
 | [FIX.805 — — How big a figure is: one size table, not two size-word tables and five height literals](../../../../docs/tasks/backlog/fixes/FIX.805.md) | done | P2 |
+| [FIX.808 — — What clears between the camera and the figure: one sight rule, not five tests](../../../../docs/tasks/backlog/fixes/FIX.808.md) | done | P2 |
 | [FIX.809 — — Word and marker size on screen: one pixels-per-unit formula, not seven](../../../../docs/tasks/backlog/fixes/FIX.809.md) | done | P2 |
 | [FIX.810 — — How tall a tree stands: one size table per growth class, not six ranges](../../../../docs/tasks/backlog/fixes/FIX.810.md) | done | P2 |
+| [FIX.811 — — terrain.class: one owner for the terrain's class (walled, built or dug, plate, who draws a room); the 25 copies the room.sky forbid still knows](../../../../docs/tasks/backlog/fixes/FIX.811.md) | done | P2 |
 | [FIX.812 — — MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not](../../../../docs/tasks/backlog/fixes/FIX.812.md) | done | P2 |
 | [FIX.813 — — Platform over the Fiery Pit (752) is not drawn as a platform over lava: no deck, no lava sheet under it, no glow](../../../../docs/tasks/backlog/fixes/FIX.813.md) | done | P2 |
 | [FIX.815 — — collector_perf_smoke red on main: Collector.new() without a classifier calls noun() on null](../../../../docs/tasks/backlog/fixes/FIX.815.md) | done | P2 |
@@ -1561,7 +1487,9 @@
 | [FIX.835 — — A building front slid along its side leaves its room's door threshold unlevelled (118427 W, w7 release verify)](../../../../docs/tasks/backlog/fixes/FIX.835.md) | done | P2 |
 | [FIX.836 — — facts.py merge: two merge bases give a virtual base with conflict markers; fall back to a real merge base](../../../../docs/tasks/backlog/fixes/FIX.836.md) | done | P2 |
 | [FIX.837 — — A pattern that does not compile prints a Godot ERROR beside its own named problem (live_capture.gd:230); show_error off where the caller reports](../../../../docs/tasks/backlog/fixes/FIX.837.md) | done | P2 |
+| [FIX.840 — — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)](../../../../docs/tasks/backlog/fixes/FIX.840.md) | done | P2 |
 | [FIX.843 — — A hand side line on a land room's face that a way from a local frame crosses is not applied (12379 N)](../../../../docs/tasks/backlog/fixes/FIX.843.md) | done | P2 |
+| [FIX.848 — — A steep way whose notch could only cut through a room's floor stays steep: give it a ramp or move the way](../../../../docs/tasks/backlog/fixes/FIX.848.md) | done | P2 |
 | [FIX.849 — — The game reads the in-place building model from the bake's record (FIX.797 follow-up)](../../../../docs/tasks/backlog/fixes/FIX.849.md) | superseded | P2 |
 | [FIX.854 — — facts.json conflicts on every parallel landing: a merge driver that merges facts rows by id (facts.py merge) inside land.sh](../../../../docs/tasks/backlog/fixes/FIX.854.md) | done | P2 |
 | [FIX.855 — — found_equivalence_smoke crashes now and then (signal 11 in map_catalogue read_nodes), passes alone](../../../../docs/tasks/backlog/fixes/FIX.855.md) | done | P2 |
@@ -1580,6 +1508,7 @@
 | [FIX.869 — — Dead tangents after FIX.529: ensure_tangents in ~20 .glb.import files and the ARRAY_TANGENT carriers (imported_source, nature_kit, shader_warmup)](../../../../docs/tasks/backlog/fixes/FIX.869.md) | superseded | P2 |
 | [FIX.870 — — One house: a modelled main front plus a plain second door splits into two buildings (FIX.707 follow-up)](../../../../docs/tasks/backlog/fixes/FIX.870.md) | done | P2 |
 | [FIX.871 — — Seated mouths: other readers still list mouths_of(SEATED), verify adds the floor by hand, lay_bank's tear exit leaves the way unlaid (FIX.645 follow-up)](../../../../docs/tasks/backlog/fixes/FIX.871.md) | done | P2 |
+| [FIX.873 — — Cover kinds of amount many or littered thin far through PiecePlacer.thinning(), as props do (Fable's ruling on FIX.754)](../../../../docs/tasks/backlog/fixes/FIX.873.md) | done | P2 |
 | [FIX.874 — — A keeper's last fallback spot skips the floor rule and may stand in a doorway (RoomLayout.keeper_spot, after FIX.806)](../../../../docs/tasks/backlog/fixes/FIX.874.md) | done | P2 |
 | [FIX.875 — — Input guards: plain sys.exit and SystemExit guards in bake/ join the contract (each in GUARDS or an allowlist with a reason, ratchet down)](../../../../docs/tasks/backlog/fixes/FIX.875.md) | done | P2 |
 | [FIX.876 — — gate_auto.py asks stale.py --decide instead of running release.sh --probe itself (one owner of the probe)](../../../../docs/tasks/backlog/fixes/FIX.876.md) | superseded | P2 |
@@ -1599,6 +1528,7 @@
 | [FIX.899 — — Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at once, 1 while a package gates](../../../../docs/tasks/backlog/fixes/FIX.899.md) | done | P2 |
 | [FIX.900 — — Landing tools round 2: land.sh refuses a fresh world with world-pending 4; facts.py check after the script merge](../../../../docs/tasks/backlog/fixes/FIX.900.md) | done | P2 |
 | [FIX.901 — — Gate slot rules A, B, C (Fable test-startup)](../../../../docs/tasks/backlog/fixes/FIX.901.md) | done | P2 |
+| [FIX.906 — — WayRules places a way in a stretched room as if its shape units were room units (side_support, the against-the-wall spots); the sides rows' window at may be the same class](../../../../docs/tasks/backlog/fixes/FIX.906.md) | done | P2 |
 | [FIX.909 — — layout_pipeline_smoke red since way-records-795: the test's reference loader did not set the loader's way-records meta](../../../../docs/tasks/backlog/fixes/FIX.909.md) | done | P2 |
 | [FIX.910 — — Engine errors in a bug ticket keep unquoted user:// paths that name a character (IoQueue 'could not write %s')](../../../../docs/tasks/backlog/fixes/FIX.910.md) | done | P2 |
 | [FIX.911 — — The deck over the body seen through: a room of a storey drawn over the body's room (Tharbad's bridge over Under the Bridge)](../../../../docs/tasks/backlog/fixes/FIX.911.md) | done | P2 |
@@ -1624,6 +1554,7 @@
 | [FIX.958 — — Off-screen runs choose their GPU and display in one place: cage wherever installed, the display in every timing row](../../../../docs/tasks/backlog/fixes/FIX.958.md) | done | P2 |
 | [FIX.959 — — test_bake_stale runs 220 s alone and times out at 300 s in loaded gates](../../../../docs/tasks/backlog/fixes/FIX.959.md) | superseded | P2 |
 | [FIX.961 — — Rule engine hygiene](../../../../docs/tasks/backlog/fixes/FIX.961.md) | done | P2 |
+| [FIX.963 — — Side meshes draw one model each: a side's variant is chosen by a rule (words, culture, state, hand), not a single list](../../../../docs/tasks/backlog/fixes/FIX.963.md) | done | P2 |
 | [FIX.965 — — Ambience beds play at their recorded level: bed.forest_dark and bed.mountain are too loud; level every bed to one loudness target](../../../../docs/tasks/backlog/fixes/FIX.965.md) | done | P2 |
 | [FIX.966 — — tests/test_quick_gate.py takes 301 s alone, at the gate's 300 s limit: make the test fast (the limit stays)](../../../../docs/tasks/backlog/fixes/FIX.966.md) | done | P2 |
 | [FIX.967 — — Hand-written until/grep wait loops match each other's job names and deadlock two gates](../../../../docs/tasks/backlog/fixes/FIX.967.md) | done | P2 |
@@ -1636,6 +1567,7 @@
 | [FIX.974 — — The cave shell's plane of who owns the rock is storey-blind: kept rooms of other storeys claim a shell room's edge (37221, 34322, 41092)](../../../../docs/tasks/backlog/fixes/FIX.974.md) | done | P2 |
 | [FIX.977 — — A front stair at a face: the plate should reach the face, the stair does not leave it](../../../../docs/tasks/backlog/fixes/FIX.977.md) | done | P2 |
 | [FIX.978 — — Ticket pictures taken on the laptop come out dim (dusk or night look) while the arch runner's are noon](../../../../docs/tasks/backlog/fixes/FIX.978.md) | done | P2 |
+| [FIX.979 — — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states](../../../../docs/tasks/backlog/fixes/FIX.979.md) | done | P2 |
 | [FIX.981 — — The shared-reds rule compares the test name only: a red that changed its cause under the same name is accepted](../../../../docs/tasks/backlog/fixes/FIX.981.md) | done | P2 |
 | [FIX.984 — — The land stage's bytes move with the hash seed on a made-up land: a set or dict order leaks](../../../../docs/tasks/backlog/fixes/FIX.984.md) | done | P2 |
 | [FIX.986 — — Four fast smokes fail alone on LEAK: the exit walk stops before the script keeper again (FIX.165 returns); prove reds FIX.818/862/864, FEAT.475, PERF.49](../../../../docs/tasks/backlog/fixes/FIX.986.md) | done | P2 |
@@ -1651,6 +1583,7 @@
 | [FIX.1016 — — Room card: no row for a mount another character rides](../../../../docs/tasks/backlog/fixes/FIX.1016.md) | done | P2 |
 | [FIX.1017 — — Shipped keys: R replies, F flees; the reply field picks the name with Up and Down](../../../../docs/tasks/backlog/fixes/FIX.1017.md) | done | P2 |
 | [FIX.1023 — — A river's bank does not take the slope and shade of the floor across its side: both read 0 at 8556](../../../../docs/tasks/backlog/fixes/FIX.1023.md) | done | P2 |
+| [FIX.1024 — — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)](../../../../docs/tasks/backlog/fixes/FIX.1024.md) | done | P2 |
 | [FIX.1025 — — The Treetop Enclave, a storey over the grove, is not built ahead among the grove's rooms](../../../../docs/tasks/backlog/fixes/FIX.1025.md) | done | P2 |
 | [FIX.1026 — — The room dossier shows no Props in its Developer section](../../../../docs/tasks/backlog/fixes/FIX.1026.md) | done | P2 |
 | [FIX.1027 — — A place's words (a hollow in a tree, a small hut) give it no front](../../../../docs/tasks/backlog/fixes/FIX.1027.md) | done | P2 |
@@ -1685,6 +1618,7 @@
 | [FIX.1114 — — Third person: the camera follows the mouse by default](../../../../docs/tasks/backlog/fixes/FIX.1114.md) | done | P2 |
 | [FIX.1115 — — World smokes leak the session (SessionController and its peers) at exit when a test ends soon after play](../../../../docs/tasks/backlog/fixes/FIX.1115.md) | done | P2 |
 | [FIX.1122 — — Settings: the keys section kept nothing after FIX.1113; settings_sections_smoke red on land/v021](../../../../docs/tasks/backlog/fixes/FIX.1122.md) | done | P2 |
+| [FIX.1123 — — Place automatic props using the room's sky, terrain and reading](../../../../docs/tasks/backlog/fixes/FIX.1123.md) | done | P2 |
 | [FIX.1125 — — camera_keep_out_smoke red at 8223 (Mountain Peak): the camera line to the body passes the land in 2 of 144 poses (allowed in 0.2.1)](../../../../docs/tasks/backlog/fixes/FIX.1125.md) | superseded | P2 |
 | [FIX.1126 — — figures_ground_smoke red at 7829: a goblin behind stands in the stairwell at rest (allowed in 0.2.1)](../../../../docs/tasks/backlog/fixes/FIX.1126.md) | done | P2 |
 | [FIX.1127 — — verify_tickets.rooms_of reads any bare number in a title as a room (PERF.53 'RTX 5060' -> #goto 5060)](../../../../docs/tasks/backlog/fixes/FIX.1127.md) | done | P2 |
@@ -1741,6 +1675,7 @@
 | [FIX.1216 — — test_dirty StoppedRun checks that a killed runner ended right after taking its lock, which can be before the process shows as ended](../../../../docs/tasks/backlog/fixes/FIX.1216.md) | done | P2 |
 | [FIX.1217 — — headless_gpu_run: an off-screen run clashed on X display :1, the user's desktop display](../../../../docs/tasks/backlog/fixes/FIX.1217.md) | done | P2 |
 | [FIX.1218 — — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)](../../../../docs/tasks/backlog/fixes/FIX.1218.md) | done | P2 |
+| [FIX.1219 — — R10 residue: water rooms of one river joined through a neck under 3 points, and shallow riverbank rooms whose water stands apart from the river beside them](../../../../docs/tasks/backlog/fixes/FIX.1219.md) | done | P2 |
 | [FIX.1224 — — test_godot_slot test_stagger fails the landing gate on timing (1.91 s < 1.95 s)](../../../../docs/tasks/backlog/fixes/FIX.1224.md) | done | P2 |
 | [FIX.1225 — — Two model files with a space in the name never load; their stand-in stays](../../../../docs/tasks/backlog/fixes/FIX.1225.md) | done | P2 |
 | [FIX.1228 — — Hand side line 1619 E (mapedit1119-havens-rocky-crag): no rock kind of its family fits its band, held hand_unlaid](../../../../docs/tasks/backlog/fixes/FIX.1228.md) | done | P2 |
@@ -1762,6 +1697,7 @@
 | [FIX.1298 — — Sky, light, look and ceiling fields answer in the receipt book (FIX.832 child 5)](../../../../docs/tasks/backlog/fixes/FIX.1298.md) | done | P2 |
 | [FIX.1299 — — Land, water and plant fields answer in the receipt book (FIX.832 child 6)](../../../../docs/tasks/backlog/fixes/FIX.1299.md) | done | P2 |
 | [FIX.1300 — — Prop and place fields answer in the receipt book: props, add, baked_props, remove, accents, place, landmark (FIX.832 child 7)](../../../../docs/tasks/backlog/fixes/FIX.1300.md) | done | P2 |
+| [FIX.1302 — — The other hand layers' rows and the space lines answer: gems, landmarks, rivers, land summits, instances, space fields (FIX.832 child 9)](../../../../docs/tasks/backlog/fixes/FIX.1302.md) | done | P2 |
 | [FIX.1303 — — hand_edits_hold_smoke reads the receipts for the fields it does not measure itself (FIX.832 child 10, acceptance 3)](../../../../docs/tasks/backlog/fixes/FIX.1303.md) | done | P2 |
 | [FIX.1307 — — Use the landing label in the board CLI session backlogs and adrift tickets](../../../../docs/tasks/backlog/fixes/FIX.1307.md) | done | P2 |
 | [FIX.1308 — — Recognize verified generated Codex worker forms in tool-only landings](../../../../docs/tasks/backlog/fixes/FIX.1308.md) | done | P2 |
@@ -1784,23 +1720,31 @@
 | [FIX.1345 — — land.sh reports a gate that found no slot (exit 75) as failed tests, so a package can drop good branches for lack of memory](../../../../docs/tasks/backlog/fixes/FIX.1345.md) | done | P2 |
 | [FIX.1346 — — Opened tree crowns show as a dot grid in forests instead of fading out](../../../../docs/tasks/backlog/fixes/FIX.1346.md) | done | P2 |
 | [FIX.1354 — — A room stacked over another counts its storey from the ground, not from the floor under it](../../../../docs/tasks/backlog/fixes/FIX.1354.md) | done | P2 |
+| [FIX.1355 — — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage](../../../../docs/tasks/backlog/fixes/FIX.1355.md) | done | P2 |
 | [FIX.1357 — — An underground room under a house reads as a cave, not a cellar](../../../../docs/tasks/backlog/fixes/FIX.1357.md) | done | P2 |
 | [FIX.1358 — — A ruined house has whole furniture and no ruin props](../../../../docs/tasks/backlog/fixes/FIX.1358.md) | done | P2 |
 | [FIX.1360 — — A house drawn round the player fades out whole, so its inside looks like an open floor](../../../../docs/tasks/backlog/fixes/FIX.1360.md) | done | P2 |
 | [FIX.1361 — — The walk between two rooms joined twice takes the other exit's path](../../../../docs/tasks/backlog/fixes/FIX.1361.md) | done | P2 |
 | [FIX.1362 — — Every sign in the game is a modern diamond board: use the installed medieval sign models](../../../../docs/tasks/backlog/fixes/FIX.1362.md) | done | P2 |
 | [FIX.1363 — — A hand's open cave mouth stays covered with boulders when the map hides its door](../../../../docs/tasks/backlog/fixes/FIX.1363.md) | done | P2 |
+| [FIX.1364 — — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms](../../../../docs/tasks/backlog/fixes/FIX.1364.md) | done | P2 |
+| [FIX.1366 — — Mirkwood's web tunnels lie under open sky though the game says no sun reaches them](../../../../docs/tasks/backlog/fixes/FIX.1366.md) | done | P2 |
 | [FIX.1367 — — The land rises under a room up a tree, so a branch stands on a hill](../../../../docs/tasks/backlog/fixes/FIX.1367.md) | done | P2 |
 | [FIX.1368 — — A house over the water stands on its side line and over the lawn behind, not inside its water room](../../../../docs/tasks/backlog/fixes/FIX.1368.md) | done | P2 |
+| [FIX.1369 — — An iron throne lies unused, and every throne with no named look is a chair](../../../../docs/tasks/backlog/fixes/FIX.1369.md) | done | P2 |
 | [FIX.1370 — — Barns and the insides of trees are drawn with the town's stone kit](../../../../docs/tasks/backlog/fixes/FIX.1370.md) | done | P2 |
 | [FIX.1371 — — Wall blocks named by one edge spread to the natural sides of the same run](../../../../docs/tasks/backlog/fixes/FIX.1371.md) | done | P2 |
+| [FIX.1372 — — What a reading says about a side does not reach the side's pieces](../../../../docs/tasks/backlog/fixes/FIX.1372.md) | done | P2 |
 | [FIX.1373 — — Road paint climbs the walls of a narrow pass](../../../../docs/tasks/backlog/fixes/FIX.1373.md) | done | P2 |
+| [FIX.1374 — — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms](../../../../docs/tasks/backlog/fixes/FIX.1374.md) | done | P2 |
 | [FIX.1377 — — "Drawn here" in the room details is shown to every player](../../../../docs/tasks/backlog/fixes/FIX.1377.md) | done | P2 |
 | [FIX.1378 — — Inventory window: the ground list opens too small, and the window should reach lower](../../../../docs/tasks/backlog/fixes/FIX.1378.md) | done | P2 |
 | [FIX.1379 — — The light the player carries is too weak under rock](../../../../docs/tasks/backlog/fixes/FIX.1379.md) | done | P2 |
 | [FIX.1380 — — Client language: commands and rules that did other than written (review 2026-12-21)](../../../../docs/tasks/backlog/fixes/FIX.1380.md) | done | P2 |
+| [FIX.1381 — — A cave's pit always goes in the corner, where its arrow is lost under the wall's rock](../../../../docs/tasks/backlog/fixes/FIX.1381.md) | done | P2 |
 | [FIX.1385 — — A room whose name only mentions a hill is lifted as the hill itself](../../../../docs/tasks/backlog/fixes/FIX.1385.md) | done | P2 |
 | [FIX.1386 — — Wild berries and fruit are drawn as a grocer's crates](../../../../docs/tasks/backlog/fixes/FIX.1386.md) | done | P2 |
+| [FIX.1387 — — A sentence about a level side decides what a way up or down looks like](../../../../docs/tasks/backlog/fixes/FIX.1387.md) | done | P2 |
 | [FIX.1391 — — The gates of a building model used at a second place never open](../../../../docs/tasks/backlog/fixes/FIX.1391.md) | done | P2 |
 | [FIX.1398 — — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar](../../../../docs/tasks/backlog/fixes/FIX.1398.md) | done | P2 |
 | [FIX.1399 — — Key hints on Alt never overlap, and the lower right's icon buttons have names](../../../../docs/tasks/backlog/fixes/FIX.1399.md) | done | P2 |
@@ -1829,6 +1773,7 @@
 | [FIX.1465 — — Reopening a closed ticket leaves it without a stage, so no picture run or landing list finds it](../../../../docs/tasks/backlog/fixes/FIX.1465.md) | done | P2 |
 | [FIX.1466 — — A command on several tickets reports each as done, then writes none of them when one is refused](../../../../docs/tasks/backlog/fixes/FIX.1466.md) | done | P2 |
 | [FIX.1467 — — A large smooth untextured grey-green sheet stands west of 2226 beside a turf-roofed stone house, and a thin white line runs through a small house north-west of it](../../../../docs/tasks/backlog/fixes/FIX.1467.md) | done | P2 |
+| [FIX.1476 — — A stepped hole in the ground (blue shows through) south-west of the building at 103155](../../../../docs/tasks/backlog/fixes/FIX.1476.md) | done | P2 |
 | [FIX.1477 — — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too](../../../../docs/tasks/backlog/fixes/FIX.1477.md) | done | P2 |
 | [FIX.1480 — — A landing package holds the version of a map edit stated as applied, and one start's list never reaches another](../../../../docs/tasks/backlog/fixes/FIX.1480.md) | superseded | P2 |
 | [FIX.1481 — — A land tile drawn before the water levels are published keeps its old water: publishing the levels queues no redraw of the tiles it reaches](../../../../docs/tasks/backlog/fixes/FIX.1481.md) | done | P2 |
@@ -1836,11 +1781,14 @@
 | [FIX.1483 — — Three gaps in tests: the bulwarks' expected sides, a ship's lower storeys, and the made-up world's folder after a failed bake](../../../../docs/tasks/backlog/fixes/FIX.1483.md) | done | P2 |
 | [FIX.1485 — — From inside a house the world outside is drawn half as bright as standing in it](../../../../docs/tasks/backlog/fixes/FIX.1485.md) | done | P2 |
 | [FIX.1488 — — Walking between two rooms of one house keeps the first room's sky, haze and fog](../../../../docs/tasks/backlog/fixes/FIX.1488.md) | done | P2 |
+| [FIX.1489 — — Trunks, walls and props open in front of the figure as a grid of dots](../../../../docs/tasks/backlog/fixes/FIX.1489.md) | done | P2 |
 | [FIX.1491 — — A miniature's roof lid built ahead keeps the default eave height when the grid mode changed before the arrival](../../../../docs/tasks/backlog/fixes/FIX.1491.md) | done | P2 |
 | [FIX.1492 — — On Mobile and Compatibility, figures do not fade in and out at doors: only Forward+ draws a mesh's transparency](../../../../docs/tasks/backlog/fixes/FIX.1492.md) | done | P2 |
 | [FIX.1495 — — Secret doors shown from the start because a reading says 'stated' where the room's words name no door](../../../../docs/tasks/backlog/fixes/FIX.1495.md) | done | P2 |
+| [FIX.1497 — — reach_preload_smoke is red on main: plans, frame switch, rooms built in steps](../../../../docs/tasks/backlog/fixes/FIX.1497.md) | done | P2 |
 | [FIX.1498 — — A room the window still wants is built again while walking (long_frames_smoke red)](../../../../docs/tasks/backlog/fixes/FIX.1498.md) | done | P2 |
 | [FIX.1500 — — Laptop setting: drawn bushes fall to their coarsest shape about 8 m away, with huge flat leaves](../../../../docs/tasks/backlog/fixes/FIX.1500.md) | done | P2 |
+| [FIX.1501 — — Gables in Bree and Fornost pass into a neighbour's room one storey up](../../../../docs/tasks/backlog/fixes/FIX.1501.md) | done | P2 |
 | [FIX.1504 — — Hidden doors that the room's words name openly are not shown, because no reading row says so](../../../../docs/tasks/backlog/fixes/FIX.1504.md) | done | P2 |
 | [FIX.1510 — — Plain houses on plots push their tiles into a higher room beside them](../../../../docs/tasks/backlog/fixes/FIX.1510.md) | done | P2 |
 | [FIX.1514 — — The fitted Inn of the Seven Stars and nine elven roof plans still give a hidden door's side away](../../../../docs/tasks/backlog/fixes/FIX.1514.md) | done | P2 |
@@ -1860,25 +1808,38 @@
 | [FIX.1541 — — The land is cut under a room that a tree or tower model hides: nothing is drawn there (22618, the big oak)](../../../../docs/tasks/backlog/fixes/FIX.1541.md) | done | P2 |
 | [FIX.1542 — — The game can hang at quit on work left in the pool: CompileWait markers and an unfinished small town plan](../../../../docs/tasks/backlog/fixes/FIX.1542.md) | done | P2 |
 | [FIX.1544 — — Take the poor blackthorn, hawthorn and wild rose bushes out; hazel, juniper and bilberry stand there](../../../../docs/tasks/backlog/fixes/FIX.1544.md) | done | P2 |
+| [FIX.1546 — — A tree that carries a flet with rope bridges is drawn low, and three small faults of the named trees](../../../../docs/tasks/backlog/fixes/FIX.1546.md) | done | P2 |
 | [FIX.1547 — — A hand-lined side becomes the twin of a held bridge side and loses its pieces (8552 east, 10 pieces to 0)](../../../../docs/tasks/backlog/fixes/FIX.1547.md) | done | P2 |
 | [FIX.1548 — — A hand-lined side near a town footprint is left bare by the interface rule (5047 north, the old castle's ruined wall)](../../../../docs/tasks/backlog/fixes/FIX.1548.md) | done | P2 |
 | [FIX.1551 — — Three baked walls miss their stretch by 1.1 to 1.6 cm (117677, 117725, 1699 north); room_windows_smoke names them until the cure is baked](../../../../docs/tasks/backlog/fixes/FIX.1551.md) | done | P2 |
 | [FIX.1556 — — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)](../../../../docs/tasks/backlog/fixes/FIX.1556.md) | done | P2 |
+| [FIX.1559 — — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places](../../../../docs/tasks/backlog/fixes/FIX.1559.md) | done | P2 |
 | [FIX.1561 — — Twenty door leaves on house models stand 4 to 18 cm beside their doorway on the world landed on 23 December (test_way_window_gates is red on main)](../../../../docs/tasks/backlog/fixes/FIX.1561.md) | done | P2 |
+| [FIX.1568 — — A border ridge's crest stands as one flat level per map column](../../../../docs/tasks/backlog/fixes/FIX.1568.md) | done | P2 |
 | [FIX.1569 — — A hand value for a room's floor or state is lost: bake readers take it from different overlay layers](../../../../docs/tasks/backlog/fixes/FIX.1569.md) | done | P2 |
 | [FIX.1574 — — Tharbad gatehouse 11540: the model's slabs and the room's cobbles lie at one height and show through each other](../../../../docs/tasks/backlog/fixes/FIX.1574.md) | done | P2 |
 | [FIX.1575 — — Elven wall beside an arch (13338 south): outer panels plain and flat next to textured ones, a visible seam](../../../../docs/tasks/backlog/fixes/FIX.1575.md) | done | P2 |
+| [FIX.1577 — — A bridge's solid end may stand in an ordinary way out of the room under it (12826, 12833, 38154, 96425, 98125)](../../../../docs/tasks/backlog/fixes/FIX.1577.md) | done | P2 |
+| [FIX.1587 — — The way up in an elven hall is a mossy boulder stair that covers a window (1496 north, Rivendell-style kit room)](../../../../docs/tasks/backlog/fixes/FIX.1587.md) | done | P2 |
+| [FIX.1592 — — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road](../../../../docs/tasks/backlog/fixes/FIX.1592.md) | done | P2 |
 | [FIX.1593 — — Creature idle cries hold MUME's position words in the audio code: test_audio_no_game_text is red on main](../../../../docs/tasks/backlog/fixes/FIX.1593.md) | done | P2 |
 | [FIX.1596 — — A hidden or sneaking figure compiles a shader in play: the veil's depth pass is held on no skinned format; close the gap for every state of a figure](../../../../docs/tasks/backlog/fixes/FIX.1596.md) | done | P2 |
 | [FIX.1597 — — A room rebuild owed for another reason is lost when its changed side is no longer wanted](../../../../docs/tasks/backlog/fixes/FIX.1597.md) | done | P2 |
 | [FIX.1598 — — A way in from an underwater room stands on the pond's surface instead of under it (3166 east)](../../../../docs/tasks/backlog/fixes/FIX.1598.md) | done | P2 |
+| [FIX.1599 — — Hand prop lines cannot carry the amount word, so hand-placed bones never thin out on zooming](../../../../docs/tasks/backlog/fixes/FIX.1599.md) | done | P2 |
 | [FIX.1600 — — An exit through a fence gets the jambs of an arch nobody named (3028 east)](../../../../docs/tasks/backlog/fixes/FIX.1600.md) | done | P2 |
 | [FIX.1601 — — A room's hand-given materials are lost: floor and state are read from different overlay layers (5765)](../../../../docs/tasks/backlog/fixes/FIX.1601.md) | superseded | P2 |
+| [FIX.1602 — — Rooms of the map without an area have no region and are drawn in ordinary country colours](../../../../docs/tasks/backlog/fixes/FIX.1602.md) | done | P2 |
 | [FIX.1606 — — Forest trees asked for before their model has loaded may keep missing extra trees and dial levels](../../../../docs/tasks/backlog/fixes/FIX.1606.md) | done | P2 |
 | [FIX.1608 — — Eight gates between two separately built areas still wear the cave arch: each side needs its own arch](../../../../docs/tasks/backlog/fixes/FIX.1608.md) | done | P2 |
+| [FIX.1613 — — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)](../../../../docs/tasks/backlog/fixes/FIX.1613.md) | done | P2 |
 | [FIX.1616 — — The room fill's faces task reads discovery knowledge while the main loop writes it, and is not waited for at teardown](../../../../docs/tasks/backlog/fixes/FIX.1616.md) | done | P2 |
 | [FIX.1618 — — Landing deletes the landed branches on GitHub](../../../../docs/tasks/backlog/fixes/FIX.1618.md) | done | P2 |
+| [FIX.1619 — — The height solver ties no two doors of one place to each other](../../../../docs/tasks/backlog/fixes/FIX.1619.md) | done | P2 |
+| [FIX.1620 — — A hump of land stands across the way from 8746 east to 8747](../../../../docs/tasks/backlog/fixes/FIX.1620.md) | done | P2 |
+| [FIX.1621 — — Seen from a house the pasture outside is an empty plain: no grass, fence, trees or cliffs (110627 south to 110430)](../../../../docs/tasks/backlog/fixes/FIX.1621.md) | done | P2 |
 | [FIX.1622 — — Black sky at noon through the open door of the Lumberjack's Hut (104736 east), the wood outside is dark](../../../../docs/tasks/backlog/fixes/FIX.1622.md) | done | P2 |
+| [FIX.1623 — — Elven gable windows turn into plain grey boards from a short distance](../../../../docs/tasks/backlog/fixes/FIX.1623.md) | done | P2 |
 | [FIX.1625 — — A building found while walking in Discovery gets no ground under it until the land is rebuilt (the baked watch list is always empty)](../../../../docs/tasks/backlog/fixes/FIX.1625.md) | done | P2 |
 | [FIX.1628 — — Godot slots book 15 percent over a run's peak and runs wait while memory is free](../../../../docs/tasks/backlog/fixes/FIX.1628.md) | done | P2 |
 | [FIX.1631 — — Indoor bridge rooms lay paving below the bridge where the words name none (5110 Bridge across the Fissure)](../../../../docs/tasks/backlog/fixes/FIX.1631.md) | done | P2 |
@@ -1889,59 +1850,265 @@
 | [FIX.1636 — — A room finished at once plans its bridge deck on the main thread](../../../../docs/tasks/backlog/fixes/FIX.1636.md) | done | P2 |
 | [FIX.1637 — — Land grass grows through the floor of a small hut standing on the land (104736)](../../../../docs/tasks/backlog/fixes/FIX.1637.md) | done | P2 |
 | [FIX.1639 — — Play-test driving: popup dialog buttons invisible to press, click coordinates differ from screenshot pixels, open panels missing from windows, ticket uploads not blocked in test sessions](../../../../docs/tasks/backlog/fixes/FIX.1639.md) | done | P2 |
+| [FIX.1641 — — Dark slits in the rock at the rim of a cave shell's way down (105603)](../../../../docs/tasks/backlog/fixes/FIX.1641.md) | done | P2 |
 | [FIX.1643 — — Messages told to the status line reach no player, and #createticket's answer is not in the Log](../../../../docs/tasks/backlog/fixes/FIX.1643.md) | done | P2 |
 | [FIX.1644 — — An automatic equipment request right after prac takes the practice table as its reply](../../../../docs/tasks/backlog/fixes/FIX.1644.md) | done | P2 |
 | [FIX.1650 — — A side piece posed before its model came keeps the stand-in's shape and facts, and its tile may be uploaded again and again](../../../../docs/tasks/backlog/fixes/FIX.1650.md) | done | P2 |
 | [FIX.1651 — — character_sheet_smoke fails on main: the full character sheet does not fit one page at 1280x800](../../../../docs/tasks/backlog/fixes/FIX.1651.md) | done | P2 |
+| [FIX.1652 — — 3852 Small Pond under the Cliff (Fornost) draws no pond: its floor is dry paving with a puddle under the stream](../../../../docs/tasks/backlog/fixes/FIX.1652.md) | done | P2 |
+| [FIX.1655 — — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house](../../../../docs/tasks/backlog/fixes/FIX.1655.md) | done | P2 |
 | [FIX.1658 — — Prop editor: after a restart, editing a room's props drops the list of earlier sessions; a move undone after a save stays in the export](../../../../docs/tasks/backlog/fixes/FIX.1658.md) | superseded | P2 |
 | [FIX.1659 — — Fornost alley (rooms 3894/3918): the doorway opening misses the path, which runs beside it](../../../../docs/tasks/backlog/fixes/FIX.1659.md) | done | P2 |
 | [FIX.1660 — — A sentence about two sides without a comma gives each side the other's words: 98679 south gets a hedge where the words say a stone wall](../../../../docs/tasks/backlog/fixes/FIX.1660.md) | done | P2 |
+| [FIX.1661 — — On a long typed walk the room stepped into may not stand yet: the next steps' rooms have no place of their own in the window's build queue](../../../../docs/tasks/backlog/fixes/FIX.1661.md) | done | P2 |
+| [FIX.1662 — — A door in a way over the ground lies on the floor away from its rock face](../../../../docs/tasks/backlog/fixes/FIX.1662.md) | done | P2 |
 | [FIX.1665 — — play_updates_smoke is red on main: its made-up orc has a made-for body since the new creature bodies](../../../../docs/tasks/backlog/fixes/FIX.1665.md) | done | P2 |
 | [FIX.1666 — — Shared map code that only the retired prop editor called is still there](../../../../docs/tasks/backlog/fixes/FIX.1666.md) | done | P2 |
 | [FIX.1667 — — Dark strip on the floor along a wall in roofed rooms: the sun seems to shine through the ceiling](../../../../docs/tasks/backlog/fixes/FIX.1667.md) | done | P2 |
 | [FIX.1668 — — overlay_keys_smoke is red on main: it reads a made-up map that never went through the bake](../../../../docs/tasks/backlog/fixes/FIX.1668.md) | done | P2 |
+| [FIX.1669 — — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east](../../../../docs/tasks/backlog/fixes/FIX.1669.md) | done | P2 |
 | [FIX.1671 — — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black](../../../../docs/tasks/backlog/fixes/FIX.1671.md) | done | P2 |
+| [FIX.1672 — — Rivendell 105212: a black timber gate wall in the east and an old grey town gate in the south, where the text has white carved stone](../../../../docs/tasks/backlog/fixes/FIX.1672.md) | done | P2 |
+| [FIX.1673 — — 107107 and 108048: blue-black stepped ground under the web tunnels](../../../../docs/tasks/backlog/fixes/FIX.1673.md) | done | P2 |
 | [FIX.1674 — — A hole's plate is searched as if every room were one cell: in a 1x2 room the opening lies 3 m outside its plate (3191 Old Forest)](../../../../docs/tasks/backlog/fixes/FIX.1674.md) | done | P2 |
 | [FIX.1675 — — Front stairs: 299 of 373 ways down with a plate have their opening outside it, because the layout step writes them without fitting a plate](../../../../docs/tasks/backlog/fixes/FIX.1675.md) | done | P2 |
 | [FIX.1677 — — Stairs and slopes going down, and the left-turning causeway corner, are lit from the wrong side: a mirrored double-sided model has its normals turned inward](../../../../docs/tasks/backlog/fixes/FIX.1677.md) | done | P2 |
+| [FIX.1678 — — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it](../../../../docs/tasks/backlog/fixes/FIX.1678.md) | done | P2 |
+| [FIX.1680 — — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole](../../../../docs/tasks/backlog/fixes/FIX.1680.md) | done | P2 |
+| [FIX.1681 — — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn](../../../../docs/tasks/backlog/fixes/FIX.1681.md) | done | P2 |
+| [FIX.1683 — — Small faults seen in the closing pictures of 25 Dec](../../../../docs/tasks/backlog/fixes/FIX.1683.md) | done | P2 |
+| [FIX.1684 — — Mural rock pictures are read after the Loading step: missing from the preload list](../../../../docs/tasks/backlog/fixes/FIX.1684.md) | done | P2 |
+| [FIX.1685 — — 93651 Inside a Small Stone Building: terrain draws through the floor](../../../../docs/tasks/backlog/fixes/FIX.1685.md) | done | P2 |
+| [FIX.1686 — — The river under the Mighty Tree Bridge 116166 rose toward its deck; the bake must keep a bridge's room clear of its underside](../../../../docs/tasks/backlog/fixes/FIX.1686.md) | done | P2 |
+| [FIX.1688 — — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault](../../../../docs/tasks/backlog/fixes/FIX.1688.md) | done | P2 |
+| [FIX.1690 — — Old Orc Caves torture chamber 15290: the cover of the hidden door named rack is a bright bookcase; it should be a torture rack or rock and not draw the eye](../../../../docs/tasks/backlog/fixes/FIX.1690.md) | done | P2 |
+| [FIX.1691 — — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence](../../../../docs/tasks/backlog/fixes/FIX.1691.md) | done | P2 |
+| [FIX.1693 — — Cobwebbed Tube 107061, up in the trees, stands on the ground below the room that climbs to it](../../../../docs/tasks/backlog/fixes/FIX.1693.md) | done | P2 |
+| [FIX.1695 — — Two smokes are red on main: map_report_smoke counts two doubly claimed cells, overlay_provenance_smoke finds no baked looks](../../../../docs/tasks/backlog/fixes/FIX.1695.md) | done | P2 |
+| [FIX.1697 — — Sentry house 93651: the south wall's west bay has a short foot and water shows under it](../../../../docs/tasks/backlog/fixes/FIX.1697.md) | done | P2 |
+| [FIX.1698 — — Sentry house 93651: sky shows through gaps in the north wall](../../../../docs/tasks/backlog/fixes/FIX.1698.md) | done | P2 |
 | [FIX.1699 — — Grass tufts draw through house floors (17823, 93651 west wall)](../../../../docs/tasks/backlog/fixes/FIX.1699.md) | done | P2 |
+| [FIX.1700 — — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge](../../../../docs/tasks/backlog/fixes/FIX.1700.md) | done | P2 |
+| [FIX.1701 — — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)](../../../../docs/tasks/backlog/fixes/FIX.1701.md) | done | P2 |
+| [FIX.1706 — — Rivendell: Naron's mansion (103760) stands in Day's Laboratory (110120)](../../../../docs/tasks/backlog/fixes/FIX.1706.md) | done | P2 |
+| [FIX.1707 — — Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb](../../../../docs/tasks/backlog/fixes/FIX.1707.md) | done | P2 |
+| [FIX.1710 — — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)](../../../../docs/tasks/backlog/fixes/FIX.1710.md) | done | P2 |
+| [FIX.1711 — — way_placement_smoke red after nb1225: 93651's way down off its plate, 101335 down / 8020 wrong builder or rise](../../../../docs/tasks/backlog/fixes/FIX.1711.md) | done | P2 |
+| [FIX.1712 — — Troll Warrens 109512 to 109516: the ceiling hole is 6.2 m off its climb (the room above covers only the east half)](../../../../docs/tasks/backlog/fixes/FIX.1712.md) | done | P2 |
 | [FIX.1713 — — SidePieces.of() reads a refused file again on every lookup (11 MB each time)](../../../../docs/tasks/backlog/fixes/FIX.1713.md) | done | P2 |
 | [FIX.1718 — — 37927 north: the room's own rock face fills the lower two thirds of its doorway](../../../../docs/tasks/backlog/fixes/FIX.1718.md) | done | P2 |
+| [FIX.1720 — — First play: 'Save & Enter World' returns to the character list without entering](../../../../docs/tasks/backlog/fixes/FIX.1720.md) | done | P2 |
+| [FIX.1721 — — At 1280x720 a long message on the line above the bottom bars is drawn over the Log](../../../../docs/tasks/backlog/fixes/FIX.1721.md) | done | P2 |
 | [FIX.1723 — — The landing gate lets a forbidden shader form through: shader_compile_smoke is not in the landing set for a changed .gdshader, and tools/facts.py never scans shader files](../../../../docs/tasks/backlog/fixes/FIX.1723.md) | done | P2 |
+| [FIX.1725 — — Underground doorways filled with orange earth: the surrounding land of the place stands on the doorway's plane (10 of 34 checked, e.g. 116587 north, 38534 south)](../../../../docs/tasks/backlog/fixes/FIX.1725.md) | done | P2 |
+| [FIX.1729 — — The winding stair of the Last Homely House's northern entrance (105225) stands where people stand: stairs_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.1729.md) | done | P2 |
+| [FIX.1730 — — A hobbit front with a round green door stands alone on the ground beside the stone sentry house at Tharbad's north gate (93651, by 11214 east)](../../../../docs/tasks/backlog/fixes/FIX.1730.md) | done | P2 |
 | [FIX.1731 — — Guild window shows the previous teacher's table for a new teacher that gives none](../../../../docs/tasks/backlog/fixes/FIX.1731.md) | done | P2 |
 | [FIX.1732 — — Group calls banner and line centre on the whole screen and can overlap the Log](../../../../docs/tasks/backlog/fixes/FIX.1732.md) | done | P2 |
 | [FIX.1733 — — Play queued behind a paging character list is dropped silently when sending fails](../../../../docs/tasks/backlog/fixes/FIX.1733.md) | done | P2 |
+| [FIX.1736 — — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)](../../../../docs/tasks/backlog/fixes/FIX.1736.md) | done | P2 |
+| [FIX.1737 — — Bushes, reeds, boulders and other cover drawn as models are kept off house floors by their root only, so they may reach in through the wall](../../../../docs/tasks/backlog/fixes/FIX.1737.md) | done | P2 |
+| [FIX.1738 — — In a stretched room the walker's climb-out, way arrows, hatch and kept-clear spots sit off a ground stair (they read land units as room units)](../../../../docs/tasks/backlog/fixes/FIX.1738.md) | done | P2 |
+| [FIX.1739 — — way_records.set_arrow writes room units where every other way offset is in shape units (next bake)](../../../../docs/tasks/backlog/fixes/FIX.1739.md) | done | P2 |
+| [FIX.1740 — — The figure walks out through a side's old middle, not through its drawn opening: walker, far ways and model footing still ask the cell's middle](../../../../docs/tasks/backlog/fixes/FIX.1740.md) | done | P2 |
+| [FIX.1741 — — Red on main: land lies over the drawn floor in Rivendell 18155 (2 cm) and 101329 (15 cm), instance_floors_smoke](../../../../docs/tasks/backlog/fixes/FIX.1741.md) | done | P2 |
 | [FIX.1742 — — Red on main: plant_colour_smoke ends in a script error (no 'parts' on a Dictionary), so plant colours are unchecked](../../../../docs/tasks/backlog/fixes/FIX.1742.md) | done | P2 |
 | [FIX.1743 — — Backspace (\b) in MUME terminal output (casting spinner) is kept verbatim in the Log](../../../../docs/tasks/backlog/fixes/FIX.1743.md) | done | P2 |
 | [FIX.1745 — — GameHands: type supports TextEdit, press prefers exact button text, and open PopupMenu items can be pressed by name](../../../../docs/tasks/backlog/fixes/FIX.1745.md) | done | P2 |
 | [FIX.1746 — — Play server: client life timer starts after ready and check windows --pictures saves screenshots](../../../../docs/tasks/backlog/fixes/FIX.1746.md) | done | P2 |
+| [FIX.1747 — — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces](../../../../docs/tasks/backlog/fixes/FIX.1747.md) | done | P2 |
+| [FIX.1748 — — A house front placed by the room's footprint stands beside or over the end of its walk](../../../../docs/tasks/backlog/fixes/FIX.1748.md) | done | P2 |
+| [FIX.1749 — — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way](../../../../docs/tasks/backlog/fixes/FIX.1749.md) | done | P2 |
+| [FIX.1750 — — A found hidden door of planks is a flat brown board without boards, straps or latch](../../../../docs/tasks/backlog/fixes/FIX.1750.md) | done | P2 |
 | [FIX.1751 — — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy](../../../../docs/tasks/backlog/fixes/FIX.1751.md) | done | P2 |
 | [FIX.1752 — — WindowPlace.popup sizes autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog) to 55-136 px wide and 2600-4600 px tall](../../../../docs/tasks/backlog/fixes/FIX.1752.md) | done | P2 |
+| [FIX.1754 — — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour](../../../../docs/tasks/backlog/fixes/FIX.1754.md) | done | P2 |
 | [FIX.1762 — — A name lost and found again in a fight must not make a charmed creature change sides](../../../../docs/tasks/backlog/fixes/FIX.1762.md) | done | P2 |
+| [FIX.1764 — — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256](../../../../docs/tasks/backlog/fixes/FIX.1764.md) | done | P2 |
+| [FIX.1767 — — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit](../../../../docs/tasks/backlog/fixes/FIX.1767.md) | done | P2 |
+| [FIX.1768 — — Great hall 34381 looking east: the rock wall to the cave 34382 ends far below the hall's ceiling, torn at its top, with black above it](../../../../docs/tasks/backlog/fixes/FIX.1768.md) | done | P2 |
 | [FIX.1769 — — Hall 96469 looking east: a low band of rock stands across the opening to the cave](../../../../docs/tasks/backlog/fixes/FIX.1769.md) | done | P2 |
+| [FIX.1770 — — Forest under the Ridge 5706 looking west: two tall boulders stand in the cave mouth and a sharp pyramid of ground stands beside it](../../../../docs/tasks/backlog/fixes/FIX.1770.md) | done | P2 |
 | [FIX.1771 — — Puddles on dirt roads are drawn as a net of thin veins (Hobbiton 1911)](../../../../docs/tasks/backlog/fixes/FIX.1771.md) | done | P2 |
 | [FIX.1772 — — Stone bridge 8088 (A Sloping Bridge) is a bare pale slab with no stones, rail or edge, its west end torn over the bank](../../../../docs/tasks/backlog/fixes/FIX.1772.md) | done | P2 |
+| [FIX.1773 — — Pale straight-edged shards of land on the river bank south-east of 1162](../../../../docs/tasks/backlog/fixes/FIX.1773.md) | done | P2 |
+| [FIX.1775 — — Tharbad's docks (11597): spikes of ground stand up at the water](../../../../docs/tasks/backlog/fixes/FIX.1775.md) | done | P2 |
+| [FIX.1776 — — At 13 house fronts whose door stands to one side the figure walks to the side's middle, up to 5 m beside the door](../../../../docs/tasks/backlog/fixes/FIX.1776.md) | done | P2 |
+| [FIX.1777 — — House front 8344 west: the figure enters at the edge of the door, because the walk takes the middle of the model's box and not of its door leaf](../../../../docs/tasks/backlog/fixes/FIX.1777.md) | done | P2 |
+| [FIX.1778 — — 17 closed sides underground still have no wall at the lower room's floor, and the check of the side pieces passes them](../../../../docs/tasks/backlog/fixes/FIX.1778.md) | done | P2 |
+| [FIX.1779 — — 58 rooms outside burned land name a lying tree in their words and draw none](../../../../docs/tasks/backlog/fixes/FIX.1779.md) | done | P2 |
+| [FIX.1780 — — Four burned rooms keep standing trunks although their words only lay trees down (5862, 105938, 106527, 114296)](../../../../docs/tasks/backlog/fixes/FIX.1780.md) | done | P2 |
+| [FIX.1781 — — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds](../../../../docs/tasks/backlog/fixes/FIX.1781.md) | done | P2 |
+| [FIX.1782 — — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away](../../../../docs/tasks/backlog/fixes/FIX.1782.md) | done | P2 |
+| [FIX.1784 — — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520](../../../../docs/tasks/backlog/fixes/FIX.1784.md) | done | P2 |
 | [FIX.1785 — — Broken wooden furniture is drawn as black rock heaps: cellar 119035 has 23 of them](../../../../docs/tasks/backlog/fixes/FIX.1785.md) | done | P2 |
+| [FIX.1786 — — A thin pale strip of cave rock hangs across the opened room 109697](../../../../docs/tasks/backlog/fixes/FIX.1786.md) | done | P2 |
+| [FIX.1787 — — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured](../../../../docs/tasks/backlog/fixes/FIX.1787.md) | done | P2 |
+| [FIX.1788 — — 17 water banks keep a step of 2.4 to 4 m behind them because the dry room is too small, 116680 south first](../../../../docs/tasks/backlog/fixes/FIX.1788.md) | done | P2 |
+| [FIX.1790 — — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south](../../../../docs/tasks/backlog/fixes/FIX.1790.md) | done | P2 |
+| [FIX.1791 — — Closed sides with an open strip that FIX.1778 leaves: under two one-way exit doors, on the higher side of four caves, and 15 sides above ground](../../../../docs/tasks/backlog/fixes/FIX.1791.md) | done | P2 |
+| [FIX.1793 — — A lying trunk is kept off paths by its middle only, so its ends can lie across the way](../../../../docs/tasks/backlog/fixes/FIX.1793.md) | done | P2 |
+| [FIX.1794 — — Water rooms 18606 and 22340 name fallen trees on their banks and draw none, because a water room has no cover record](../../../../docs/tasks/backlog/fixes/FIX.1794.md) | done | P2 |
+| [FIX.1795 — — Portal 15689 south: a closed boulder door in an earthwork, with a dark panel in it that never opens](../../../../docs/tasks/backlog/fixes/FIX.1795.md) | done | P2 |
 | [FIX.1796 — — Way 106718 south: the framed doorway is filled by brown rock, the flat end of the cave shell's way-out stub 1.38 m past the window](../../../../docs/tasks/backlog/fixes/FIX.1796.md) | done | P2 |
+| [FIX.1797 — — 799 single needles of ground over 1 m on the whole map, 101 of them over 2 m: sort the wanted ones from the faults](../../../../docs/tasks/backlog/fixes/FIX.1797.md) | done | P2 |
+| [FIX.1802 — — A smooth pale panel stands above the doorway at 54 seams between a cave and a masonry room, seen from the cave](../../../../docs/tasks/backlog/fixes/FIX.1802.md) | done | P2 |
+| [FIX.1814 — — 17 ways lead into a house whose front the layout does not know](../../../../docs/tasks/backlog/fixes/FIX.1814.md) | done | P2 |
+| [FIX.1815 — — Exit markers and labels stand inside a house that fills part of its cell](../../../../docs/tasks/backlog/fixes/FIX.1815.md) | done | P2 |
+| [FIX.1826 — — Rock still fills the opening of a hidden cave mouth after it is found](../../../../docs/tasks/backlog/fixes/FIX.1826.md) | done | P2 |
+| [FIX.1886 — — A square block of earth stands along a house wall where the ground beside it is lower](../../../../docs/tasks/backlog/fixes/FIX.1886.md) | done | P2 |
 | [FIX.1888 — — Start-up bar and details: drop time-left estimates and unify step list in execution order](../../../../docs/tasks/backlog/fixes/FIX.1888.md) | done | P2 |
 | [FIX.1889 — — Guide: focus fighting slide on core combat and remove help_with_keys slide](../../../../docs/tasks/backlog/fixes/FIX.1889.md) | done | P2 |
+| [FIX.1891 — — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)](../../../../docs/tasks/backlog/fixes/FIX.1891.md) | done | P2 |
+| [FIX.1892 — — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint](../../../../docs/tasks/backlog/fixes/FIX.1892.md) | done | P2 |
+| [FIX.1893 — — An unfound hidden way in a house or behind a leaf cover still shows a door](../../../../docs/tasks/backlog/fixes/FIX.1893.md) | done | P2 |
+| [FIX.1894 — — A way drawn by a model without a leaf looks open when it is shut](../../../../docs/tasks/backlog/fixes/FIX.1894.md) | done | P2 |
+| [FIX.1897 — — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged](../../../../docs/tasks/backlog/fixes/FIX.1897.md) | done | P2 |
+| [FIX.1898 — — A roofed room's light counts a hidden, unfound way to open sky as a view outside](../../../../docs/tasks/backlog/fixes/FIX.1898.md) | done | P2 |
 | [FIX.1899 — — The room mob list holds player characters from saved room contents (about 80 names, 130 rooms)](../../../../docs/tasks/backlog/fixes/FIX.1899.md) | done | P2 |
+| [FIX.1901 — — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist](../../../../docs/tasks/backlog/fixes/FIX.1901.md) | done | P2 |
+| [FIX.1903 — — A word rule sets an archway in palisades and caves where the words say opening or empty doorway](../../../../docs/tasks/backlog/fixes/FIX.1903.md) | done | P2 |
 | [FIX.1904 — — A second start while the old game still writes the pipeline cache can begin with an empty cache](../../../../docs/tasks/backlog/fixes/FIX.1904.md) | done | P2 |
+| [FIX.1905 — — In rooms larger or smaller than one cell the house's inner footprint is read in the wrong unit: in eight of them figures walk into the house](../../../../docs/tasks/backlog/fixes/FIX.1905.md) | done | P2 |
+| [FIX.1907 — — Above ground a higher room's wall ends over the lower floor and leaves a see-through strip (117725 east, 117726 east)](../../../../docs/tasks/backlog/fixes/FIX.1907.md) | done | P2 |
+| [FIX.1908 — — Built stone rooms closed by a raw brown earth or rock face from floor to ceiling (60230 west, 60233 east, 60832 north, 37206 south)](../../../../docs/tasks/backlog/fixes/FIX.1908.md) | done | P2 |
+| [FIX.1910 — — A flat-topped wedge of raw earth stands between a house and the next room (120175)](../../../../docs/tasks/backlog/fixes/FIX.1910.md) | done | P2 |
+| [FIX.1911 — — A cave-kit half wall beside a gate stays flat-coloured towards the cave](../../../../docs/tasks/backlog/fixes/FIX.1911.md) | done | P2 |
+| [FIX.1913 — — A crystal cave's rock is covered in grey and black squares](../../../../docs/tasks/backlog/fixes/FIX.1913.md) | done | P2 |
+| [FIX.1914 — — White ice spikes close a side because the text calls the water icy (15558 to 15607; 103 sides carry ice)](../../../../docs/tasks/backlog/fixes/FIX.1914.md) | done | P2 |
+| [FIX.1915 — — Three houses with an open door also show a painted shut door at their hidden way (2477 west, 2479 west, 3175 west)](../../../../docs/tasks/backlog/fixes/FIX.1915.md) | done | P2 |
+| [FIX.1916 — — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)](../../../../docs/tasks/backlog/fixes/FIX.1916.md) | done | P2 |
+| [FIX.1917 — — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)](../../../../docs/tasks/backlog/fixes/FIX.1917.md) | done | P2 |
+| [FIX.1918 — — The land round a city falls to the river's level on every side, so a dark zigzag bank runs through the field north of Tharbad](../../../../docs/tasks/backlog/fixes/FIX.1918.md) | done | P2 |
+| [FIX.1919 — — A stated number of benches, shelves or tables draws one when the words do not set them along the walls](../../../../docs/tasks/backlog/fixes/FIX.1919.md) | done | P2 |
+| [FIX.1920 — — 105226 north (Rivendell): the house hangs in the air above its own door leaf, with sky and far land under its walls](../../../../docs/tasks/backlog/fixes/FIX.1920.md) | done | P2 |
 | [FIX.1921 — — 111187 north: the elven door leaf is half as wide as its pointed arch, bare stone blocks show on both sides of it](../../../../docs/tasks/backlog/fixes/FIX.1921.md) | superseded | P2 |
+| [FIX.1922 — — 102075 north: dark upright gaps stand open between the wall pieces of a closed stone wall](../../../../docs/tasks/backlog/fixes/FIX.1922.md) | done | P2 |
+| [FIX.1925 — — Doors in rooms narrower or wider than a cell are squeezed or stretched with the room (112185 south)](../../../../docs/tasks/backlog/fixes/FIX.1925.md) | done | P2 |
 | [FIX.1926 — — Ice caves are drawn as brown rock (8608 Icy Cave)](../../../../docs/tasks/backlog/fixes/FIX.1926.md) | done | P2 |
+| [FIX.1927 — — Wall pieces laid by rule sink into bulging cave rock (forge hood 8618, shackles 9241)](../../../../docs/tasks/backlog/fixes/FIX.1927.md) | done | P2 |
 | [FIX.1928 — — Furniture cannot stand by the walls of a room wider than one cell](../../../../docs/tasks/backlog/fixes/FIX.1928.md) | superseded | P2 |
+| [FIX.1929 — — A roofed room's own daylight is never read: rooms with sunlight in their words, or with a roof that is gone or holed, are lit like closed ones](../../../../docs/tasks/backlog/fixes/FIX.1929.md) | done | P2 |
+| [FIX.1930 — — The side of a hidden way gets no window while the walls like it do, which tells of the way](../../../../docs/tasks/backlog/fixes/FIX.1930.md) | done | P2 |
+| [FIX.1932 — — A cave room's floor is torn at its rim and shows a black wedge, seen from above (9280, 5113)](../../../../docs/tasks/backlog/fixes/FIX.1932.md) | done | P2 |
+| [FIX.1933 — — Buildings whose door is painted on or modelled half open look the same shut and open: give the models a real leaf](../../../../docs/tasks/backlog/fixes/FIX.1933.md) | done | P2 |
 | [FIX.1934 — — Guide: make palette selector choice obvious with prompt text and selected option row below](../../../../docs/tasks/backlog/fixes/FIX.1934.md) | done | P2 |
+| [FIX.1936 — — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)](../../../../docs/tasks/backlog/fixes/FIX.1936.md) | done | P2 |
+| [FIX.1938 — — Rock round a hidden way up or down in a cave passage opens only once the way is found](../../../../docs/tasks/backlog/fixes/FIX.1938.md) | done | P2 |
+| [FIX.1940 — — 8197's reading turns a wall going up (cutting off passage south) into a cliff down](../../../../docs/tasks/backlog/fixes/FIX.1940.md) | done | P2 |
+| [FIX.1943 — — Fornost seen from the south: a huge black rock of hundreds of steps stands behind the town, with flecks of light on every step](../../../../docs/tasks/backlog/fixes/FIX.1943.md) | done | P2 |
+| [FIX.1944 — — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red](../../../../docs/tasks/backlog/fixes/FIX.1944.md) | done | P2 |
+| [FIX.1947 — — Inside a ruin whose roof is gone a whole plank ceiling is drawn (9714, 9169)](../../../../docs/tasks/backlog/fixes/FIX.1947.md) | done | P2 |
+| [FIX.1948 — — A large tent (18795) is drawn inside with stone walls and a plank ceiling](../../../../docs/tasks/backlog/fixes/FIX.1948.md) | done | P2 |
+| [FIX.1950 — — The separation guard of hand placements does not read the seed layer](../../../../docs/tasks/backlog/fixes/FIX.1950.md) | done | P2 |
+| [FIX.1951 — — InventoryWindow leaves stale Offer/Sell action buttons after selling and leaving a shop](../../../../docs/tasks/backlog/fixes/FIX.1951.md) | done | P2 |
 | [FIX.1954 — — Guide: replace old hobbit mascot on leave_it_behind, how_the_world_is_drawn, and help_the_map_grow](../../../../docs/tasks/backlog/fixes/FIX.1954.md) | done | P2 |
+| [FIX.1956 — — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)](../../../../docs/tasks/backlog/fixes/FIX.1956.md) | done | P2 |
+| [FIX.1957 — — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south](../../../../docs/tasks/backlog/fixes/FIX.1957.md) | done | P2 |
+| [FIX.1958 — — Moria: the lava climbs the stairs of a lava room and shows between the steps (116587, 96690, 116597)](../../../../docs/tasks/backlog/fixes/FIX.1958.md) | done | P2 |
+| [FIX.1975 — — Outside, shuttered square windows are drawn over a kit wall's own arched windows (1627 west)](../../../../docs/tasks/backlog/fixes/FIX.1975.md) | done | P2 |
+| [FIX.1977 — — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops](../../../../docs/tasks/backlog/fixes/FIX.1977.md) | done | P2 |
+| [FIX.1978 — — The step between a street and a house with a fine floor is computed with the wrong sign](../../../../docs/tasks/backlog/fixes/FIX.1978.md) | done | P2 |
 | [FIX.1981 — — The razed village's entrance north of 8896 is drawn as a gate again, though the user asked to hide it](../../../../docs/tasks/backlog/fixes/FIX.1981.md) | superseded | P2 |
+| [FIX.1985 — — Rivendell 111187 north: a stone wall stands behind the open double door](../../../../docs/tasks/backlog/fixes/FIX.1985.md) | done | P2 |
+| [FIX.1987 — — Forlond wall textures break at distance on Lhun Street](../../../../docs/tasks/backlog/fixes/FIX.1987.md) | done | P2 |
+| [FIX.1998 — — Define shoreline foam for negative distances from its crest](../../../../docs/tasks/backlog/fixes/FIX.1998.md) | done | P2 |
 | [FIX.1999 — — A thicket, forest or forested peak reads open where the player stands: the walking disc keeps all growth ankle-high](../../../../docs/tasks/backlog/fixes/FIX.1999.md) | done | P2 |
 | [FIX.2001 — — look_sky_smoke is red on main: a room drawn under rock gets a vault ceiling](../../../../docs/tasks/backlog/fixes/FIX.2001.md) | done | P2 |
+| [FIX.2002 — — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)](../../../../docs/tasks/backlog/fixes/FIX.2002.md) | done | P2 |
+| [FIX.2003 — — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway](../../../../docs/tasks/backlog/fixes/FIX.2003.md) | done | P2 |
+| [FIX.2004 — — A street rises to a hidden house door its side still covers, once the house was visited](../../../../docs/tasks/backlog/fixes/FIX.2004.md) | done | P2 |
+| [FIX.2005 — — Two rooms across one side: a raised room's side is measured to the first in cell order, not the one its exit leads to](../../../../docs/tasks/backlog/fixes/FIX.2005.md) | done | P2 |
+| [FIX.2007 — — face_rows_smoke red on main: the prepared faces of room 15333 differ from the faces worked out live](../../../../docs/tasks/backlog/fixes/FIX.2007.md) | done | P2 |
+| [FIX.2008 — — murals_smoke red on main: an orc cave hangs the same frieze again within 4.5 m](../../../../docs/tasks/backlog/fixes/FIX.2008.md) | done | P2 |
+| [FIX.2009 — — cliff_face_smoke red on main: two rooms build different cliffs for one shared face](../../../../docs/tasks/backlog/fixes/FIX.2009.md) | done | P2 |
+| [FIX.2010 — — test_store_paths red on main: a test spells a home folder](../../../../docs/tasks/backlog/fixes/FIX.2010.md) | done | P2 |
 | [FIX.2013 — — Building rooms: a value turns empty between check and use on a worker thread (town_sides_smoke fails now and then)](../../../../docs/tasks/backlog/fixes/FIX.2013.md) | done | P2 |
+| [FIX.2015 — — Main red in four Python tests after the 2026-12-27 morning landing (shared script used by the game only, closing card in a centring box, get_meta null default, fixed user:// path in a smoke)](../../../../docs/tasks/backlog/fixes/FIX.2015.md) | done | P2 |
+| [FIX.2017 — — A house front's door is half buried in the slope before it (98918 north)](../../../../docs/tasks/backlog/fixes/FIX.2017.md) | done | P2 |
+| [FIX.2018 — — Flat grey facets without a ground texture between the street and a house front (117664 east)](../../../../docs/tasks/backlog/fixes/FIX.2018.md) | done | P2 |
+| [FIX.2019 — — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)](../../../../docs/tasks/backlog/fixes/FIX.2019.md) | done | P2 |
+| [FIX.2020 — — rules_build_smoke is red: two portal models float with no foot (Circle under the Black Trees 8.5, Tree Village 4.2) and one stands on water (Guardroom by the Covered Bridge)](../../../../docs/tasks/backlog/fixes/FIX.2020.md) | done | P2 |
 | [FIX.2023 — — Ten readers of a room's records answer empty in silence once the room is built (people in stalagmites, lost rock colour, flat floor on a slope)](../../../../docs/tasks/backlog/fixes/FIX.2023.md) | done | P2 |
+| [FIX.2024 — — stairs_smoke is red on main: people stand on the stairs up in two tunnels (107215 Rough Tunnel, 108615 Underground Ravine)](../../../../docs/tasks/backlog/fixes/FIX.2024.md) | done | P2 |
+| [FIX.2025 — — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)](../../../../docs/tasks/backlog/fixes/FIX.2025.md) | done | P2 |
+| [FIX.2027 — — Other places subtract the raises of two rooms that stand on different grounds (a lifted house beside a street), as FIX.1978 did](../../../../docs/tasks/backlog/fixes/FIX.2027.md) | done | P2 |
+| [FIX.2029 — — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)](../../../../docs/tasks/backlog/fixes/FIX.2029.md) | done | P2 |
 | [FIX.2038 — — Far models lose their long thin parts: door braces, edge strips, door width](../../../../docs/tasks/backlog/fixes/FIX.2038.md) | done | P2 |
+| [FIX.2039 — — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading](../../../../docs/tasks/backlog/fixes/FIX.2039.md) | done | P2 |
+| [FIX.2046 — — House of Mirdain 13343: from inside the floor and the ceiling of the room are black](../../../../docs/tasks/backlog/fixes/FIX.2046.md) | done | P2 |
+| [FIX.2048 — — Rocks and bushes at the edge of six platforms: a tower top, three tree platforms and two ship decks](../../../../docs/tasks/backlog/fixes/FIX.2048.md) | done | P2 |
+| [FIX.2052 — — Seven rooms draw furniture with the numbers of other items: reread answers are matched by list position](../../../../docs/tasks/backlog/fixes/FIX.2052.md) | done | P2 |
+| [FIX.2053 — — Counts add up two mentions of one thing, and count things the words say are gone](../../../../docs/tasks/backlog/fixes/FIX.2053.md) | done | P2 |
+| [FIX.2054 — — Thirty sets of columns, torches and statues stand fewer than the number the words state](../../../../docs/tasks/backlog/fixes/FIX.2054.md) | done | P2 |
+| [FIX.2085 — — A hidden game window is taken for a seen one after a few seconds, so the game crawls at one frame a second again and again](../../../../docs/tasks/backlog/fixes/FIX.2085.md) | done | P2 |
+| [FIX.2086 — — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty](../../../../docs/tasks/backlog/fixes/FIX.2086.md) | done | P2 |
+| [FIX.2087 — — A backstabbed orc that fights back leaves its place and turns: skill_acts_smoke is red on main](../../../../docs/tasks/backlog/fixes/FIX.2087.md) | done | P2 |
+| [FIX.2089 — — The armour name keeps the old palette's colour after a palette switch](../../../../docs/tasks/backlog/fixes/FIX.2089.md) | done | P2 |
+| [FIX.2090 — — effects_strip_smoke: the fullest fight row check at 1280 is red on main](../../../../docs/tasks/backlog/fixes/FIX.2090.md) | done | P2 |
+| [FIX.2096 — — tooltips_smoke is red on main: five button tooltips repeat their word, 11 disabled controls give no reason (ceiling 9)](../../../../docs/tasks/backlog/fixes/FIX.2096.md) | done | P2 |
+| [FIX.2098 — — skill_slots_smoke is red: its hints expect no slot key, F1-F12 are bound](../../../../docs/tasks/backlog/fixes/FIX.2098.md) | done | P2 |
+| [FIX.2102 — — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log](../../../../docs/tasks/backlog/fixes/FIX.2102.md) | done | P2 |
+| [FIX.2104 — — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)](../../../../docs/tasks/backlog/fixes/FIX.2104.md) | done | P2 |
 | [FIX.2108 — — Keep the New zone found card clear of the right-hand toolbox during slide and display](../../../../docs/tasks/backlog/fixes/FIX.2108.md) | done | P2 |
+| [FIX.2111 — — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake](../../../../docs/tasks/backlog/fixes/FIX.2111.md) | done | P2 |
 | [FIX.2112 — — A pulled ticket does not say who reported it, and a player cannot leave a contact for questions](../../../../docs/tasks/backlog/fixes/FIX.2112.md) | done | P2 |
+| [FIX.2114 — — The Toolbox column switch in Settings does nothing](../../../../docs/tasks/backlog/fixes/FIX.2114.md) | done | P2 |
+| [FIX.2116 — — Sync map files pile up in user://sync, and a damaged one of the right length is never rewritten](../../../../docs/tasks/backlog/fixes/FIX.2116.md) | done | P2 |
 | [FIX.2117 — — Build the cover clearance test room with its stored door swing facts](../../../../docs/tasks/backlog/fixes/FIX.2117.md) | done | P2 |
 | [FIX.2118 — — XP and TP stand as two lines one over the other in the status corner, without numbers](../../../../docs/tasks/backlog/fixes/FIX.2118.md) | done | P2 |
+| [FIX.2121 — — A read refused because of a fight waits and goes later, and never stops the open sheet](../../../../docs/tasks/backlog/fixes/FIX.2121.md) | done | P2 |
+| [FIX.2122 — — Detail-level model files lose their piece's loading stand-in (the Beorn byre's far levels read block)](../../../../docs/tasks/backlog/fixes/FIX.2122.md) | done | P2 |
+| [FIX.2124 — — A tell whose closing tag comes on the next line loses its mark or goes missing in the Log](../../../../docs/tasks/backlog/fixes/FIX.2124.md) | done | P2 |
+| [FIX.2126 — — Rooms described as sunlit are dimmer by day than rooms that only have a window](../../../../docs/tasks/backlog/fixes/FIX.2126.md) | done | P2 |
+| [FIX.2127 — — door_leaf_kits_smoke does not know a kit that hangs its base's leaf (tall_board_opening)](../../../../docs/tasks/backlog/fixes/FIX.2127.md) | done | P2 |
+| [FIX.2128 — — The lines between the lower-right icon groups do not read as separators](../../../../docs/tasks/backlog/fixes/FIX.2128.md) | done | P2 |
+| [FIX.2129 — — Signal 11 in a picture run while land builds: tile_store.gd section() read from a pool thread (seen once, memory low)](../../../../docs/tasks/backlog/fixes/FIX.2129.md) | done | P2 |
+| [FIX.2131 — — Walking from one shop straight into another keeps the first keeper's Mend and Resize buttons in the inventory](../../../../docs/tasks/backlog/fixes/FIX.2131.md) | done | P2 |
+| [FIX.2132 — — A table with a lamp on it slides along the cave wall or stays in the rock: the lamp's own circle takes its host's place](../../../../docs/tasks/backlog/fixes/FIX.2132.md) | done | P2 |
+| [FIX.2133 — — sdraw group says a nested miniature's footprint does not hold it when it does (tools/edit/ops_groups.gd)](../../../../docs/tasks/backlog/fixes/FIX.2133.md) | done | P2 |
+| [FIX.2137 — — Room 14861 draws no cobweb: hung_ways_smoke red on main](../../../../docs/tasks/backlog/fixes/FIX.2137.md) | done | P2 |
+| [FIX.2139 — — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627](../../../../docs/tasks/backlog/fixes/FIX.2139.md) | done | P2 |
+| [FIX.2150 — — Side facts from a reading's rises rows never ask the sides reading: five closed sides go against it](../../../../docs/tasks/backlog/fixes/FIX.2150.md) | done | P2 |
+| [FIX.2152 — — The hidden boulder door 108657 south shows an empty cave mouth](../../../../docs/tasks/backlog/fixes/FIX.2152.md) | done | P2 |
+| [FIX.2154 — — Cave 13415: once the way up is found its steps stand outside the rock and the cave ceiling stays closed over it](../../../../docs/tasks/backlog/fixes/FIX.2154.md) | superseded | P2 |
+| [FIX.2155 — — Hut frontage evidence missing in 9700, 9703 and 11507](../../../../docs/tasks/backlog/fixes/FIX.2155.md) | done | P2 |
+| [FIX.2156 — — Wall art missing in 1773 and rock paint reaching foreground objects in 12916 and 5608](../../../../docs/tasks/backlog/fixes/FIX.2156.md) | done | P2 |
+| [FIX.2157 — — Lone tree in 10353 exceeds its height class in feature_dressing_smoke](../../../../docs/tasks/backlog/fixes/FIX.2157.md) | done | P2 |
+| [FIX.2158 — — Elven tents (1585-1588, 1590) and the shepherdess' log cabin (581, 582) get grey slate roofs: cloth and thatch instead](../../../../docs/tasks/backlog/fixes/FIX.2158.md) | done | P2 |
+| [FIX.2163 — — The lines between the sections of the vertical button column are hardly visible](../../../../docs/tasks/backlog/fixes/FIX.2163.md) | done | P2 |
+| [FIX.2165 — — The room card says fighting YOU after the fight ended, or misses one that began](../../../../docs/tasks/backlog/fixes/FIX.2165.md) | done | P2 |
+| [FIX.2166 — — One click on an exit marked as a death trap walks straight in](../../../../docs/tasks/backlog/fixes/FIX.2166.md) | done | P2 |
+| [FIX.2168 — — Swapping in a sharp texture holds one frame 250-480 ms when the machine is short of memory: its picture data is read back from swap on the main thread](../../../../docs/tasks/backlog/fixes/FIX.2168.md) | done | P2 |
+| [FIX.2172 — — Dragging the last small group bar onto a card does not swap them (group_cards_drag_smoke is red on main)](../../../../docs/tasks/backlog/fixes/FIX.2172.md) | done | P2 |
+| [FIX.2173 — — window_escape_smoke is red on main: the PlaceCard dialog has no Escape route in the test](../../../../docs/tasks/backlog/fixes/FIX.2173.md) | done | P2 |
+| [FIX.2175 — — Three tests leave more objects behind than allowed on main: containers_smoke 77, placement_contract_smoke 63, portal_icons_smoke 130 (limit 50)](../../../../docs/tasks/backlog/fixes/FIX.2175.md) | done | P2 |
+| [FIX.2176 — — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)](../../../../docs/tasks/backlog/fixes/FIX.2176.md) | done | P2 |
+| [FIX.2180 — — An unticked box or ring in a dropdown menu cannot be seen](../../../../docs/tasks/backlog/fixes/FIX.2180.md) | done | P2 |
+| [FIX.2182 — — Keep fittings clear of dwarven wall piers and reliefs without dropping shelves](../../../../docs/tasks/backlog/fixes/FIX.2182.md) | done | P2 |
+| [FIX.2188 — — Clear the living dwarven burial aisles and place sealed sarcophagi with votive lamps](../../../../docs/tasks/backlog/fixes/FIX.2188.md) | done | P2 |
+| [FIX.2192 — — Orkish Outpost 112256: a pale paved strip lies along the inside of the palisade on forest ground](../../../../docs/tasks/backlog/fixes/FIX.2192.md) | done | P2 |
+| [FIX.2193 — — Rose Garden 116170: the south row of roses is buried in the thicket on the garden's side](../../../../docs/tasks/backlog/fixes/FIX.2193.md) | done | P2 |
+| [FIX.2198 — — Right-click on a carp highlights it but leaves the player with No target at A Big Pond](../../../../docs/tasks/backlog/fixes/FIX.2198.md) | done | P2 |
+| [FIX.2199 — — Check the Global Reader unread count after displaying News posts](../../../../docs/tasks/backlog/fixes/FIX.2199.md) | done | P2 |
+| [FIX.2202 — — The stat peek's spell timers warn in the console and lose their colour: labels have no style for 'effect gained'](../../../../docs/tasks/backlog/fixes/FIX.2202.md) | done | P2 |
+| [FIX.2203 — — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened](../../../../docs/tasks/backlog/fixes/FIX.2203.md) | done | P2 |
+| [FIX.2204 — — On a Graceful Bridge 111186: a second roof floats 3.6 above the railing](../../../../docs/tasks/backlog/fixes/FIX.2204.md) | done | P2 |
+| [FIX.2205 — — Rock Face 7972 is drawn as part of the Stone Hallway; the place the user gave it no longer applies](../../../../docs/tasks/backlog/fixes/FIX.2205.md) | done | P2 |
+| [FIX.2213 — — Black corners round the door leaf in a dwarven gate with a stepped head](../../../../docs/tasks/backlog/fixes/FIX.2213.md) | done | P2 |
+| [FIX.2215 — — Let the vault continue over the open Dum Khazdul aisle without a straight panel across it](../../../../docs/tasks/backlog/fixes/FIX.2215.md) | done | P2 |
+| [FIX.2218 — — Rivendell observatory capture triggers a mesh readback during roof visibility checks](../../../../docs/tasks/backlog/fixes/FIX.2218.md) | done | P2 |
+| [FIX.2219 — — Seat dwarven hall ribs directly on substantial column capitals](../../../../docs/tasks/backlog/fixes/FIX.2219.md) | done | P2 |
+| [FIX.2224 — — Examined bulletin boards are kept and sent as items, with the names and headings players wrote](../../../../docs/tasks/backlog/fixes/FIX.2224.md) | done | P2 |
+| [FIX.2226 — — The floor hole over a covered way down is cut before the player finds it](../../../../docs/tasks/backlog/fixes/FIX.2226.md) | superseded | P2 |
+| [FIX.2235 — — A house front shows a secret way from the street once the room behind it was visited](../../../../docs/tasks/backlog/fixes/FIX.2235.md) | done | P2 |
+| [FIX.2241 — — Shift stepping gives way to a player's own Shift+letter binding and refuses without a word](../../../../docs/tasks/backlog/fixes/FIX.2241.md) | done | P2 |
+| [FIX.2271 — — A house's stone foundation stretches up into the wall on a slope, or gets a rock lump under it](../../../../docs/tasks/backlog/fixes/FIX.2271.md) | done | P2 |
+| [FIX.2272 — — House parts' cached shapes are changed on the main thread while workers copy them](../../../../docs/tasks/backlog/fixes/FIX.2272.md) | done | P2 |
+| [FIX.2273 — — A hilly room with a house door loses its hill and is drawn flat](../../../../docs/tasks/backlog/fixes/FIX.2273.md) | done | P2 |
+| [FIX.2293 — — With hidden auto commands switched off, the level check shows its raw answer (MMXP and numbers), not readable words](../../../../docs/tasks/backlog/fixes/FIX.2293.md) | done | P2 |
+| [FIX.2294 — — Hung things such as cobwebs drop to the floor or shift when their model loads late](../../../../docs/tasks/backlog/fixes/FIX.2294.md) | done | P2 |
+| [FIX.2310 — — Hobbit holes of a Shire village seen from outside turn their backs to the green: the round doors face the hedge](../../../../docs/tasks/backlog/fixes/FIX.2310.md) | done | P2 |
 | [FIX.3 — The player's own blows: what is left](../../../../docs/tasks/backlog/fixes/FIX.3.md) | done | P3 |
 | [FIX.30 — `stat` and `prac` not sent at login](../../../../docs/tasks/backlog/fixes/FIX.30.md) | done | P3 |
 | [FIX.35 — Does looking around collect all six exits?](../../../../docs/tasks/backlog/fixes/FIX.35.md) | done | P3 |
@@ -1975,6 +2142,7 @@
 | [FIX.409 — — 105399 east: the bake frames a secret door, the game builds an ordinary door of growth](../../../../docs/tasks/backlog/fixes/FIX.409.md) | done | P3 |
 | [FIX.412 — — Worn paths through hedge and wood gaps painted on the land (entrance rule R1)](../../../../docs/tasks/backlog/fixes/FIX.412.md) | done | P3 |
 | [FIX.421 — — Offline: every movement goes through doors by default; door-blocking is a developer option](../../../../docs/tasks/backlog/fixes/FIX.421.md) | done | P3 |
+| [FIX.431 — — Too many murals at 5532 and 5533: the words say a few, barely visible](../../../../docs/tasks/backlog/fixes/FIX.431.md) | done | P3 |
 | [FIX.433 — — Offline door opening feels slow: check the leaf's animation speed](../../../../docs/tasks/backlog/fixes/FIX.433.md) | done | P3 |
 | [FIX.458 — — Settings: the Keys tab is a page or is gone; Graphics notes in plain words](../../../../docs/tasks/backlog/fixes/FIX.458.md) | done | P3 |
 | [FIX.459 — — Glued prompt seen live: note when MUME sends no go-ahead (combat, pager, type-ahead)](../../../../docs/tasks/backlog/fixes/FIX.459.md) | superseded | P3 |
@@ -1983,6 +2151,7 @@
 | [FIX.634 — — Gnawed bones prop renders as flat black lumps](../../../../docs/tasks/backlog/fixes/FIX.634.md) | done | P3 |
 | [FIX.635 — — Roofed dark arch standing over water at 16026](../../../../docs/tasks/backlog/fixes/FIX.635.md) | done | P3 |
 | [FIX.636 — — Dark block standing in the Glanduin river at A High Clifftop 12773](../../../../docs/tasks/backlog/fixes/FIX.636.md) | done | P3 |
+| [FIX.646 — — Cave in the Cliff 13237: an opening in its shell wall towards the river (FIX.636 inside)](../../../../docs/tasks/backlog/fixes/FIX.646.md) | done | P3 |
 | [FIX.696 — — The close x glyph a bit bigger inside its 28 px target](../../../../docs/tasks/backlog/fixes/FIX.696.md) | done | P3 |
 | [FIX.699 — — Key names: accept Keypad5, Keypad_5 and Kp5 as well as 'Keypad 5'](../../../../docs/tasks/backlog/fixes/FIX.699.md) | done | P3 |
 | [FIX.718 — — MMapper TestClient::defaultCharacterEncodingIsUtf8 reads the user's real config](../../../../docs/tasks/backlog/fixes/FIX.718.md) | superseded | P3 |
@@ -2004,6 +2173,7 @@
 | [FIX.989 — — planes_faces.json ships per-tile timing and seconds fields: timings belong in the log, not a shipped file (the FIX.975 class)](../../../../docs/tasks/backlog/fixes/FIX.989.md) | done | P3 |
 | [FIX.990 — — Piece store: drop kinds no step owns](../../../../docs/tasks/backlog/fixes/FIX.990.md) | done | P3 |
 | [FIX.1006 — — Profile selector: the Role column says only "plays Idwar", repeating the profile's name](../../../../docs/tasks/backlog/fixes/FIX.1006.md) | done | P3 |
+| [FIX.1018 — — Click-only process starts go through one posix_spawn helper (no fork of the whole game)](../../../../docs/tasks/backlog/fixes/FIX.1018.md) | done | P3 |
 | [FIX.1028 — — The light, sky and lamp rules are unguarded: their test's made-up maps are never baked (56 checks)](../../../../docs/tasks/backlog/fixes/FIX.1028.md) | done | P3 |
 | [FIX.1029 — — The prop rules are unguarded: their test's made-up maps are never baked and are edited between checks (17 checks)](../../../../docs/tasks/backlog/fixes/FIX.1029.md) | done | P3 |
 | [FIX.1030 — — The one-drawer-per-side test stops at a script error: it asks the removed Godot edge producer for its table's stamp](../../../../docs/tasks/backlog/fixes/FIX.1030.md) | done | P3 |
@@ -2031,23 +2201,33 @@
 | [FIX.1384 — — "Pot-holes" in a road's words are read as a hole in the ground](../../../../docs/tasks/backlog/fixes/FIX.1384.md) | done | P3 |
 | [FIX.1388 — — Wooden supports are drawn as columns](../../../../docs/tasks/backlog/fixes/FIX.1388.md) | done | P3 |
 | [FIX.1389 — — The place words of another noun put the pillars in the middle of the room](../../../../docs/tasks/backlog/fixes/FIX.1389.md) | done | P3 |
+| [FIX.1390 — — A path over an empty cell between two rooms in line twists, and is a trail between two roads](../../../../docs/tasks/backlog/fixes/FIX.1390.md) | done | P3 |
 | [FIX.1392 — — A place that is only seen: a model in view of a room with no way to it](../../../../docs/tasks/backlog/fixes/FIX.1392.md) | done | P3 |
 | [FIX.1394 — — Boulders named on a slope stop at the room's edge and do not lie on the land beyond](../../../../docs/tasks/backlog/fixes/FIX.1394.md) | done | P3 |
 | [FIX.1405 — — The room card drops a missing thing on the same side as a drawn one](../../../../docs/tasks/backlog/fixes/FIX.1405.md) | done | P3 |
+| [FIX.1411 — — A steep-path climb drawn as a ledge or ladder is not walked: the figure goes straight up the path's line (8695 to 8749)](../../../../docs/tasks/backlog/fixes/FIX.1411.md) | done | P3 |
+| [FIX.1417 — — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms](../../../../docs/tasks/backlog/fixes/FIX.1417.md) | done | P3 |
 | [FIX.1423 — — Settings: the help text of Invert vertical look (Y) describes the setting switched off](../../../../docs/tasks/backlog/fixes/FIX.1423.md) | done | P3 |
 | [FIX.1424 — — The bake places furniture through walls and the game moves it at load (the bed of 117660, about 65 pieces in 56 Bree rooms)](../../../../docs/tasks/backlog/fixes/FIX.1424.md) | done | P3 |
 | [FIX.1427 — — The shared-cell warning stops excusing rooms by the word bridge in their names](../../../../docs/tasks/backlog/fixes/FIX.1427.md) | done | P3 |
 | [FIX.1436 — — The cave shell reads its second stone with texture() inside a per-pixel branch: an undefined mip level, thin seams possible](../../../../docs/tasks/backlog/fixes/FIX.1436.md) | done | P3 |
+| [FIX.1437 — — 17 cave ways down (ladders, slopes, none a pit) hide their arrow behind the rock's height from some camera turns](../../../../docs/tasks/backlog/fixes/FIX.1437.md) | done | P3 |
+| [FIX.1439 — — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines](../../../../docs/tasks/backlog/fixes/FIX.1439.md) | done | P3 |
 | [FIX.1442 — — map_info_glyphs fills a const dictionary, which is read-only at run time](../../../../docs/tasks/backlog/fixes/FIX.1442.md) | done | P3 |
+| [FIX.1445 — — Implicit derivatives read after a per-pixel discard are undefined: the cave shell discards before its derivative reads](../../../../docs/tasks/backlog/fixes/FIX.1445.md) | done | P3 |
 | [FIX.1446 — — A damaged block of a compressed game file can be read as good data](../../../../docs/tasks/backlog/fixes/FIX.1446.md) | done | P3 |
 | [FIX.1447 — — The open side census measures a house on a side as a thin line: 2746 east and 1927 north count as open](../../../../docs/tasks/backlog/fixes/FIX.1447.md) | done | P3 |
+| [FIX.1454 — — Rope bridge 21924 ignores its storey, and 106065 with four more stacked rooms has nothing under it](../../../../docs/tasks/backlog/fixes/FIX.1454.md) | done | P3 |
 | [FIX.1457 — — Two readers pick a different ground room for a space with several portals (spaces.py first, the other last)](../../../../docs/tasks/backlog/fixes/FIX.1457.md) | done | P3 |
 | [FIX.1458 — — Four callers still ask the default masonry family without the room's sky (finish_of_room, wall_depths, frames.py, legend_house)](../../../../docs/tasks/backlog/fixes/FIX.1458.md) | done | P3 |
 | [FIX.1459 — — A Godot test whose own import gets no slot still shows as a red test](../../../../docs/tasks/backlog/fixes/FIX.1459.md) | done | P3 |
 | [FIX.1462 — — tests/ground_audit_smoke.gd reads layout._surface, which MapLayout does not have](../../../../docs/tasks/backlog/fixes/FIX.1462.md) | done | P3 |
 | [FIX.1468 — — An overlay edit in the editor leaves the room's kept wall facts as they were](../../../../docs/tasks/backlog/fixes/FIX.1468.md) | superseded | P3 |
+| [FIX.1469 — — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)](../../../../docs/tasks/backlog/fixes/FIX.1469.md) | done | P3 |
 | [FIX.1470 — — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616](../../../../docs/tasks/backlog/fixes/FIX.1470.md) | done | P3 |
+| [FIX.1471 — — 103155: blue strips at the wall feet and a blue wedge](../../../../docs/tasks/backlog/fixes/FIX.1471.md) | done | P3 |
 | [FIX.1472 — — 103155: about twenty stone rubble heaps where the words say garbage, bones and rags](../../../../docs/tasks/backlog/fixes/FIX.1472.md) | done | P3 |
+| [FIX.1473 — — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west](../../../../docs/tasks/backlog/fixes/FIX.1473.md) | done | P3 |
 | [FIX.1486 — — A capture run goes on after a refused set-up line: a misspelt @hide layer hides nothing and the run still shoots every view](../../../../docs/tasks/backlog/fixes/FIX.1486.md) | done | P3 |
 | [FIX.1487 — — The capture console smoke checks #hide right after it is applied, not in the frames a shot draws](../../../../docs/tasks/backlog/fixes/FIX.1487.md) | done | P3 |
 | [FIX.1490 — — A miniature built ahead for another frame leaves the lids of its realised rooms at their authored cell](../../../../docs/tasks/backlog/fixes/FIX.1490.md) | done | P3 |
@@ -2058,12 +2238,15 @@
 | [FIX.1518 — — Things inside a container under old numbers after a put, where item commands are not confirmed](../../../../docs/tasks/backlog/fixes/FIX.1518.md) | done | P3 |
 | [FIX.1540 — — A profile's high view farther out than 400 comes back at 400](../../../../docs/tasks/backlog/fixes/FIX.1540.md) | done | P3 |
 | [FIX.1566 — — Five dwarven gates are drawn half a unit clear of their own wall (96472 north, 96684 south, 37879 north, 37881 north, 102725 south)](../../../../docs/tasks/backlog/fixes/FIX.1566.md) | done | P3 |
+| [FIX.1576 — — Side pieces still take a room named beside a hill as hill land](../../../../docs/tasks/backlog/fixes/FIX.1576.md) | done | P3 |
 | [FIX.1578 — — move_paths.py --dry-run stops on the real map: 175 old entries name files that no longer exist](../../../../docs/tasks/backlog/fixes/FIX.1578.md) | done | P3 |
 | [FIX.1594 — — forest_filler_smoke fails on a busy machine: its 1000 rounds run inside one shared frame budget](../../../../docs/tasks/backlog/fixes/FIX.1594.md) | done | P3 |
 | [FIX.1595 — — PlaceEnvelope has a job queue but never reports its work, so a place can count as drawn too early](../../../../docs/tasks/backlog/fixes/FIX.1595.md) | done | P3 |
 | [FIX.1607 — — From a house beside a gloomy wood the land outside is drawn too bright and steps at the door](../../../../docs/tasks/backlog/fixes/FIX.1607.md) | done | P3 |
 | [FIX.1611 — — An escaped character cut right before the account name lets the live flow show the name, and an emptied piece logs an engine error on save](../../../../docs/tasks/backlog/fixes/FIX.1611.md) | done | P3 |
 | [FIX.1612 — — test_bake_manifest CodeKey fails now and then on the rented machine: two same-size writes in one clock tick](../../../../docs/tasks/backlog/fixes/FIX.1612.md) | done | P3 |
+| [FIX.1626 — — The hollow trunk beside On a Branch has no doorway at the platform](../../../../docs/tasks/backlog/fixes/FIX.1626.md) | done | P3 |
+| [FIX.1629 — — Five closed cave pairs behind doors keep steps planned into the rock (9361/9362, 109557/109560, 111384/111388, 115081/115088, 116036/116037)](../../../../docs/tasks/backlog/fixes/FIX.1629.md) | done | P3 |
 | [FIX.1630 — — way_ends_agree.py names the bake-only causes (the shell's seat(), floor_rises()) and the 33 ends still unexplained: 29 up ends by reach, 13253/13254/13294 pulled, 93651 plate fit](../../../../docs/tasks/backlog/fixes/FIX.1630.md) | done | P3 |
 | [FIX.1645 — — Guild window stays on 'refused: busy' when opened right after Info](../../../../docs/tasks/backlog/fixes/FIX.1645.md) | done | P3 |
 | [FIX.1646 — — Texts name menu paths that no longer exist](../../../../docs/tasks/backlog/fixes/FIX.1646.md) | done | P3 |
@@ -2073,6 +2256,55 @@
 | [FIX.1654 — — place_culture.json says GENERATED, but its tool no longer writes it: a plain run gives 1638 rooms, the file holds 1711 and 14 corrected rows](../../../../docs/tasks/backlog/fixes/FIX.1654.md) | done | P3 |
 | [FIX.1656 — — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)](../../../../docs/tasks/backlog/fixes/FIX.1656.md) | done | P3 |
 | [FIX.1657 — — The edge table plans a house on a room the layout counts as no building (110127)](../../../../docs/tasks/backlog/fixes/FIX.1657.md) | done | P3 |
+| [FIX.1687 — — A palisade ring gate's own way in (3902 west, 3933 east) draws nothing but the bake does not record it as none](../../../../docs/tasks/backlog/fixes/FIX.1687.md) | done | P3 |
+| [FIX.1694 — — Two stated cliffs beside tree platforms are left out: 107548 north and 111064 west](../../../../docs/tasks/backlog/fixes/FIX.1694.md) | done | P3 |
 | [FIX.1696 — — room_reading.py check stops with KeyError '?' in height_census: an exit direction '?' is unknown to it](../../../../docs/tasks/backlog/fixes/FIX.1696.md) | done | P3 |
+| [FIX.1702 — — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone](../../../../docs/tasks/backlog/fixes/FIX.1702.md) | done | P3 |
+| [FIX.1703 — — Dead band code: RoomBands.build_band and the BandSite jobs only it creates](../../../../docs/tasks/backlog/fixes/FIX.1703.md) | done | P3 |
+| [FIX.1709 — — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes](../../../../docs/tasks/backlog/fixes/FIX.1709.md) | done | P3 |
+| [FIX.1715 — — A tent's door is only painted on: Large_Tent at 14432 has no opening behind its flap, so the way in from 14428 is walled](../../../../docs/tasks/backlog/fixes/FIX.1715.md) | done | P3 |
+| [FIX.1716 — — Shop and guild windows keep 'Asking the keeper/teacher…' after the request has ended](../../../../docs/tasks/backlog/fixes/FIX.1716.md) | done | P3 |
+| [FIX.1717 — — News window lists MUME's bare prompt as a post when the reply is empty](../../../../docs/tasks/backlog/fixes/FIX.1717.md) | done | P3 |
+| [FIX.1719 — — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch](../../../../docs/tasks/backlog/fixes/FIX.1719.md) | done | P3 |
+| [FIX.1724 — — A slope moved to another corner of a cave room can rise away from the room it leads to (115782 to 115783; after the next bake 109516 to 109517)](../../../../docs/tasks/backlog/fixes/FIX.1724.md) | done | P3 |
 | [FIX.1726 — — About 40 path patterns in the facts registry match no file, nearly all tests/*: those halves of the rules guard nothing](../../../../docs/tasks/backlog/fixes/FIX.1726.md) | done | P3 |
+| [FIX.1727 — — Entering a room with things on the floor, people walk off the heap's place in view](../../../../docs/tasks/backlog/fixes/FIX.1727.md) | done | P3 |
 | [FIX.1728 — — A charmed mob outside the group changes sides in a fight when the player's blow runs out](../../../../docs/tasks/backlog/fixes/FIX.1728.md) | done | P3 |
+| [FIX.1753 — — A ceiling of black slate is drawn as pale dressed stone (119778, 119779, 119800)](../../../../docs/tasks/backlog/fixes/FIX.1753.md) | done | P3 |
+| [FIX.1755 — — Nineteen cave rooms whose words name cobwebs show none: a smaller web would find a hold](../../../../docs/tasks/backlog/fixes/FIX.1755.md) | done | P3 |
+| [FIX.1756 — — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap](../../../../docs/tasks/backlog/fixes/FIX.1756.md) | done | P3 |
+| [FIX.1757 — — The village model at 14094 east stands on the room's corner, 8 units beside its road](../../../../docs/tasks/backlog/fixes/FIX.1757.md) | done | P3 |
+| [FIX.1884 — — Six Moria caves lie so close under a hall floor that a player troll's head is in the roof (37786, 38151, 38154, 38186, 38187, 38188)](../../../../docs/tasks/backlog/fixes/FIX.1884.md) | done | P3 |
+| [FIX.1900 — — Logs drawn as props stand under the water in 12356: the log kind has no rule to lie on dry land](../../../../docs/tasks/backlog/fixes/FIX.1900.md) | done | P3 |
+| [FIX.1912 — — Cave walls, floor and rim lean up to 0.24 units into built rooms at the cave's height](../../../../docs/tasks/backlog/fixes/FIX.1912.md) | done | P3 |
+| [FIX.1979 — — The census of closed sides counts a rock face from floor heights without checking that one is drawn](../../../../docs/tasks/backlog/fixes/FIX.1979.md) | done | P3 |
+| [FIX.1984 — — 117690 north: no lower wall under the higher of two roofed rooms](../../../../docs/tasks/backlog/fixes/FIX.1984.md) | done | P3 |
+| [FIX.2006 — — A tree trunk shows a gap from afar at Lhun Street (104477)](../../../../docs/tasks/backlog/fixes/FIX.2006.md) | done | P3 |
+| [FIX.2012 — — 176 toothed corners of cliff edges remain where the land touches a room, water or a shell](../../../../docs/tasks/backlog/fixes/FIX.2012.md) | done | P3 |
+| [FIX.2014 — — A container may be placed in the ends of a long prop: container_view.gd reads its radius and not its length](../../../../docs/tasks/backlog/fixes/FIX.2014.md) | done | P3 |
+| [FIX.2028 — — town_sides_smoke now and then finds the gate room 3902 not built](../../../../docs/tasks/backlog/fixes/FIX.2028.md) | done | P3 |
+| [FIX.2100 — — A lamp or candle on a moved host stays at the host's old place in cave rooms](../../../../docs/tasks/backlog/fixes/FIX.2100.md) | done | P3 |
+| [FIX.2103 — — Keys window: say that the old key is silent after a built-in command moves, and say built-in everywhere](../../../../docs/tasks/backlog/fixes/FIX.2103.md) | done | P3 |
+| [FIX.2110 — — terrain_smoke check_mask_cells sometimes reads the terrain mask while it is still empty and fails](../../../../docs/tasks/backlog/fixes/FIX.2110.md) | done | P3 |
+| [FIX.2115 — — A dragged window can cover the toolbox column's buttons](../../../../docs/tasks/backlog/fixes/FIX.2115.md) | done | P3 |
+| [FIX.2130 — — Test maps with a two-target exit fail with an unreadable edge table](../../../../docs/tasks/backlog/fixes/FIX.2130.md) | done | P3 |
+| [FIX.2140 — — A cave room resized in the editor can keep its old rock face: the kept face's key has no room size](../../../../docs/tasks/backlog/fixes/FIX.2140.md) | done | P3 |
+| [FIX.2142 — — A tall timber gate stands in a wall that reaches only to the waist](../../../../docs/tasks/backlog/fixes/FIX.2142.md) | superseded | P3 |
+| [FIX.2146 — — A kill seen from far out leaves the corpse too large after zooming in, until the ground is listed again](../../../../docs/tasks/backlog/fixes/FIX.2146.md) | done | P3 |
+| [FIX.2169 — — Four doors in rock mouths may still stand empty when found: 107235 west, 107238 east, 11595 north, 7349 south](../../../../docs/tasks/backlog/fixes/FIX.2169.md) | done | P3 |
+| [FIX.2170 — — Cave kit walls and gates in the cave's rock are darker than the cave around them](../../../../docs/tasks/backlog/fixes/FIX.2170.md) | done | P3 |
+| [FIX.2171 — — An opened heap of stones leaves one stone hanging in the air and cuts into the cave wall (111069)](../../../../docs/tasks/backlog/fixes/FIX.2171.md) | done | P3 |
+| [FIX.2183 — — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open](../../../../docs/tasks/backlog/fixes/FIX.2183.md) | done | P3 |
+| [FIX.2184 — — Slivers of daylight show along the top of the wall once the hidden way is found (2482 east)](../../../../docs/tasks/backlog/fixes/FIX.2184.md) | done | P3 |
+| [FIX.2189 — — Background jobs that read files leave one small object per file in memory (engine fault): find ours that still do](../../../../docs/tasks/backlog/fixes/FIX.2189.md) | done | P3 |
+| [FIX.2206 — — Room 2300: a wall torch stands in the mouth of the east way](../../../../docs/tasks/backlog/fixes/FIX.2206.md) | done | P3 |
+| [FIX.2209 — — Shepherdess' cabin 580 keeps its old model although its kit cabin exists](../../../../docs/tasks/backlog/fixes/FIX.2209.md) | done | P3 |
+| [FIX.2210 — — Five framed doorways, most in the Grey Havens, where the paving does not run on](../../../../docs/tasks/backlog/fixes/FIX.2210.md) | done | P3 |
+| [FIX.2211 — — Exit lines: an engine error when every line of a set is hidden, and one late rebuild in the test](../../../../docs/tasks/backlog/fixes/FIX.2211.md) | done | P3 |
+| [FIX.2212 — — Map tests left behind by decided changes: face_rows, redhorn_pass, variance (two checks), bridge_deck_crowd](../../../../docs/tasks/backlog/fixes/FIX.2212.md) | done | P3 |
+| [FIX.2223 — — exit_lines_smoke ends with about 60 leaked RefCounted objects](../../../../docs/tasks/backlog/fixes/FIX.2223.md) | superseded | P3 |
+| [FIX.2231 — — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)](../../../../docs/tasks/backlog/fixes/FIX.2231.md) | done | P3 |
+| [FIX.2232 — — The chains in the troll cave 118890 hang half a metre inside the rock](../../../../docs/tasks/backlog/fixes/FIX.2232.md) | done | P3 |
+| [FIX.2233 — — A fifth of the orc gate model's faces are wound inside out](../../../../docs/tasks/backlog/fixes/FIX.2233.md) | superseded | P3 |
+| [FIX.2237 — — Lookup windows: three rare ways a question or its Asking line goes wrong](../../../../docs/tasks/backlog/fixes/FIX.2237.md) | done | P3 |
+| [FIX.2251 — — Rooms that are not one plain cell get no windows of their own (up to 73 rooms)](../../../../docs/tasks/backlog/fixes/FIX.2251.md) | done | P3 |

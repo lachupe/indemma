@@ -12,36 +12,22 @@ verification: {}
 # FIX.2357 — Tests landed red with package wide1229b
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-29, after the package's gate failed: "land the bake, land the non-bake and we keep working on the fixes. Be it bake or not".
+Outcome: every test postponed at the landing of package wide1229b is green on main again, or has its own ticket.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Green on main: elven_lids_map_smoke entrance_models_smoke lighting_smoke props_smoke room_materials_smoke side_one_drawer_smoke town_sides_smoke warm_held_smoke test_city_crowns test_door_fit test_hand_wall_kits_baked test_house_drawers_ratchet test_tharbad_small_baked.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The tests named above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Gate at 6577154abb; logs in storage/packages/wide1229b/land.log, notes in storage/tmp/bake-rerun-1229/reds-sweep.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29
+Next action: land the fixes already on integration/bake-1229-1300 (lighting, elven lids, city crowns, Tharbad small, most of entrance models).
