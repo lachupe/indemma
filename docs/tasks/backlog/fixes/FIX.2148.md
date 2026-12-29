@@ -71,3 +71,7 @@ Blockers / unverified: none
 ## Decisions and evidence
 
 Proposal, not built (review 104, worker's note of 28 Dec): DiscoveryController.note_live_visit learns a way only if it was walked or is not KnownWays.hidden_way, so a teleport or flee between two rooms joined by one hidden way no longer marks it found. Cost: a real step the matcher misses no longer finds it either.
+
+## Decisions and evidence
+
+29 Dec: the combined branch integration/bake-1229-1300 fails test_bake_runtime_separate (way.shut_floor decided in src/shared). Bugfixing decides: DiscoveryPolicy.way_hidden owns it, shared code asks through WayKnowledge.way_hidden, the bake records it as an ask of its own kind. Branch fix/2148-hidden-way-owner-1229.
