@@ -66,3 +66,7 @@ Found while measuring PERF.303 (independent review, 29 Dec). SkyRule.sunless_wat
 - remaining: the tests' largest body has 3 rooms, so the old 80-room limit is unguarded; one empty commit with the mirror line on top; gate; bake; a look at 112397
 - source: storage/tmp/hardening/review-2254.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-29
+
+State 2026-12-29 16:15: tip 5ce9636cab07b1e40352424cc6ed7f1aadc515aa (the reviewed 70a22df1e5 and one empty commit with the mirror line). Review LAND. Landing gate PASSED in 322 s: 5 of 5 Godot parts, 40 Python modules; needs a bake. waterfront_smoke with the map: 221 checks ok. handover_check REFUSED: 111 commits behind main, and the store. Not handed over on purpose: it is for the bake after 29 December, so merge main once that landing is in, pull the store, import, gate again, then hand over. After the bake: a look at 112397.
