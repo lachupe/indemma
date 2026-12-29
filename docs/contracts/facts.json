@@ -5125,7 +5125,7 @@
   },
   {
    "id": "house.sight_cut",
-   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; the inner side of its base plate, lying lowest at most 0.5 m above the model's foot, is left out wherever it lies (the height rounded up to 0.25 m, one twin material per material and height: Palette.opened()); a house put away inside still fades whole when seen from outside",
+   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; the inner side of its base plate, lying lowest at most 0.5 m above the model's foot, is left out wherever it lies (the height rounded up to 0.25 m, one twin material per material and height: Palette.opened()); a house put away inside is solid with the one lens when seen from outside",
    "stage": "6 game",
    "owner": "src/runtime/rooms/map_roof.gd:seen_through",
    "record": "",
@@ -6671,7 +6671,7 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35, on at every tilt outside first person), models/caps/way stair models (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles; WallFade.see_past_stairs), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (House: 1.32 wide, 1.08 tall, inside 0.90 of the radius kept at FAINT 0.24 = Palette.FADE_OPACITY of its pixels, dithered up to solid at 1.20, never cut out whole; house_shell_blocking in sight_cone.gdshaderinc)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35, on at every tilt outside first person), models/caps/way stair models (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles; WallFade.see_past_stairs), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); everything solid in the way that is not the figure's own building opens by the one lens (Lens: the canopies' radius and line, a clean edge, nothing under a sill KNEE 0.1 of the radius below the figure's middle, nothing at or beyond the figure; lens_opens in sight_cone.gdshaderinc, worn by Palette.lensed())",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",
@@ -6688,7 +6688,6 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/world/shaders/sight_cone.gdshaderinc",
     "src/runtime/world/shaders/palette.gdshaderinc",
-    "src/runtime/houses/shaders/house_cutaway.gdshaderinc",
     "src/runtime/world/shaders/land_vertex.gdshaderinc",
     "src/runtime/world/shaders/land_shell.gdshaderinc",
     "bake/land_painter/land_vertex.gdshaderinc"
@@ -6847,8 +6846,29 @@
    "state": "settled"
   },
   {
+   "id": "sight.own_building",
+   "sees": "which rooms count as the building the figure is in: their lid is not drawn, a wall of theirs in the way is cut to a low solid edge (SightCone.WALL_LOW 0.6 over the floor, times the room's scale) and never opened by the lens",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/window_roofs.gd:own_building",
+   "record": "",
+   "readers": [
+    "src/runtime/world/wall_fade.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/rooms/chamber.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/one_lens_smoke.gd"
+   ],
+   "drawn_check": "tests/one_lens_smoke.gd: the own building's near wall is cut, its far wall and another building's lid and wall are not",
+   "ticket": "FEAT.903",
+   "state": "settled"
+  },
+  {
    "id": "side.closer_sight",
-   "sees": "how a piece that closes a side shows where it stands between the camera and the figure: like a wall, faded to the walls' opacity (Palette.FADE_OPACITY) in the sight cone and never left out, so the side still reads closed and the figure shows through it; leaves that close nothing (trees, crowns, a dressing thicket) are left out in the same cone",
+   "sees": "how a piece that closes a side shows where it stands between the camera and the figure: its leaves thinned to a set share (Palette.FADE_OPACITY) in the sight cone and never left out, so the side still reads closed and the figure shows through it; leaves that close nothing (trees, crowns, a dressing thicket) are left out in the same cone",
    "stage": "game runtime",
    "owner": "src/runtime/ground/palette.gd:foliage",
    "record": "data/world/side_pieces.bin (a record's CLOSES_BIT)",
@@ -18586,7 +18606,7 @@
     "tests/test_wall_surfaces.py",
     "tests/material_library_smoke.gd"
    ],
-   "drawn_check": "tests/material_library_smoke.gd (check_wall_surfaces: every mapped kit picture is drawn with its scan, its cut twin too, its see-through twin keeps the picture)",
+   "drawn_check": "tests/material_library_smoke.gd (check_wall_surfaces: every mapped kit picture is drawn with its scan, its cut twin too, its copy with the lens keeps the picture)",
    "ticket": "FEAT.743",
    "state": "settled"
   },
@@ -18606,7 +18626,7 @@
    "guards": [
     "tests/material_library_smoke.gd"
    ],
-   "drawn_check": "tests/material_library_smoke.gd (check_palette_pbr verifies Palette.shade and Palette.faded preserve authored roughness and metallic)",
+   "drawn_check": "tests/material_library_smoke.gd (check_palette_pbr verifies Palette.shade and Palette.lensed preserve authored roughness and metallic)",
    "ticket": "FEAT.611",
    "state": "settled"
   },
@@ -18634,10 +18654,10 @@
   },
   {
    "id": "world.floor_shader",
-   "sees": "which shader draws a floor: terrain_floor, or terrain_floor_cut where land_sides is set, and terrain_floor_over for the see-through twin of an uncut floor over the character; the water of a room is a sheet over it",
+   "sees": "which shader draws a floor: terrain_floor, or terrain_floor_cut where land_sides is set, and terrain_floor_over for the copy with the lens of an uncut floor over the character; the water of a room is a sheet over it",
    "stage": "runtime: ground",
    "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
-   "record": "land_sides in the floor's parameters: terrain_floor_cut where set, else terrain_floor, for every terrain type (water 4 to 6 and the sea bottom 7 have a bed and bank from slot materials and a water sheet of water_surface.gdshader over them); terrain_floor_over is only Palette.faded's copy of a terrain_floor material, which follows its source's parameters",
+   "record": "land_sides in the floor's parameters: terrain_floor_cut where set, else terrain_floor, for every terrain type (water 4 to 6 and the sea bottom 7 have a bed and bank from slot materials and a water sheet of water_surface.gdshader over them); terrain_floor_over is only Palette.lensed's copy of a terrain_floor material, which follows its source's parameters",
    "readers": [
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/world/local_space_root.gd"
@@ -21901,20 +21921,13 @@
   },
   {
    "id": "model.seen_through",
-   "sees": "how a model that stands for a place (a tree, a house, a tower, a hill, a cave mouth) shows while it is between the camera and the figure: one see-through layer, the surface nearest the eye, at one opacity; its depth is laid first, so its other leaves, walls and back faces never add up to a dark mass, and it goes on casting its shadow. Among the see-through things a veiled figure draws first, then the model, then names and stamps (SeeThroughOrder), so neither a sneaking figure nor a name is lost behind it",
+   "sees": "how a model that stands for a place (a tree, a house, a tower, a hill, a cave mouth) shows while it is between the camera and the figure: its own solid material with the one lens, every part of it opened together and casting its shadow; its leaf cards keep their own tuft edge, and a material that can take no lens stays whole",
    "stage": "6 game",
-   "owner": "src/runtime/render/material_library.gd:faded_model",
+   "owner": "src/runtime/ground/palette.gd:lensed",
    "record": "",
    "readers": [
     "src/runtime/rooms/portal_icon.gd",
-    "src/runtime/rooms/hill_door.gd",
-    "src/runtime/render/see_through_order.gd",
-    "src/runtime/bodies/body_fade.gd",
-    "src/runtime/bodies/nameplate.gd",
-    "src/runtime/bodies/steady_label.gd",
-    "src/runtime/bodies/social_billboard.gd",
-    "src/runtime/bodies/cast_ring.gd",
-    "src/runtime/world/place_label_view.gd"
+    "src/runtime/render/piece_surfaces.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -21934,8 +21947,8 @@
    "guards": [
     "tests/space_model_smoke.gd"
    ],
-   "drawn_check": "tests/space_model_smoke.gd check_one_layer(): the materials every piece of a tree, a house, a tower and the built shapes wears while seen through, their depth pass and their place in the order",
-   "ticket": "FIX.2033",
+   "drawn_check": "tests/space_model_smoke.gd check_one_layer(): every piece of a tree, a house, a tower and the built shapes wears its own material with the lens while in the way, and is as built after",
+   "ticket": "FEAT.903",
    "state": "settled"
   },
   {
@@ -22312,7 +22325,7 @@
   },
   {
    "id": "material.piece_requests",
-   "sees": "what a drawn piece wears while it is cut at a storey, seen through as a deck, a side, a thing in the way, or opened as a shell: worked out from its own materials, shadow and all requests at once, so any order gives the same picture and the last request leaving gives the piece back as built",
+   "sees": "what a drawn piece wears while it is cut at a storey, opened by the lens as a deck, a side or a thing in the way, cut low as the own building's wall, or opened as a shell: worked out from its own materials, shadow and all requests at once, so any order gives the same picture and the last request leaving gives the piece back as built",
    "stage": "runtime",
    "owner": "src/runtime/render/piece_surfaces.gd:claim",
    "record": "",

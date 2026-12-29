@@ -41,7 +41,7 @@ grey, multiplies them. Normal, roughness and occlusion come from the scan and th
 `WallSurfaces.follow_ground_fine()` changes the walls when the setting changes.
 
 Draw calls are the same: one material for a mesh, look and shade, as before. Video memory: 8 MB for the three layers once, 1.4 MB for each map in use.
-A see-through wall (`Palette.faded()`) shows the kit's picture without the scan; a cut wall (`Palette.cut()`) keeps it.
+A wall in the way (`Palette.lensed()`) and a cut wall (`Palette.cut()`) both keep the kit's scan.
 
 ## Remake
 

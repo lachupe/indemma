@@ -139,13 +139,13 @@ past 10.25 they would leave the vault. The wall ends in the tower's body (`cover
 other side the footprint crosses lays round it; no side piece stands on the gate's side, and a room outside the gate that is no room of the
 town keeps no wall of its own. The timber leaves and the planks and bars round them are the way object's (`WayObject.TowerGate`) and hang on
 the face of the room that holds the tower, so Discovery shows tower and gate together. Props and figures of every room under it keep out of
-its two legs (`KeptClear.tower_legs()`). Seen from outside it is the whole tower, solid, and see-through only while the character stands in a
-stub, the camera is in it, or it stands between the camera and the character. While the character stands in its body (under it) it opens like a
+its two legs (`KeptClear.tower_legs()`). Seen from outside it is the whole tower, solid; while the character stands in a
+stub, the camera is in it, or it stands between the camera and the character it wears the lens ("Taking it off"). While the character stands in its body (under it) it opens like a
 house (ADR 0600, `SideKitDraw.fade_over()`): the whole tower is not drawn and its open form (`OPEN_FORMS`: front wall, back wall, the two side
 masses with the passage's walls, the floor; `city_towers.OPEN_PARTS`, one GLB each at the tower's origin) stands at the same pose. Those parts
 end at `city_towers.CUT` = 10.55 m, under a coping: above the vault's soffit (9.19) and the arch's ring of stones, so each arch still reads
-whole, below the corbels and ledges, which are lid with the vault, the deck, the breastwork and the hut. A part is see-through only while it
-stands between the camera and the character (the camera's see-through setting, as for house walls); the others stay solid, and the gate's
+whole, below the corbels and ledges, which are lid with the vault, the deck, the breastwork and the hut. A part is cut to the low edge only while it
+stands between the camera and the character (the camera's see-through setting, as for house walls); the others stay whole, and the gate's
 leaves and ironwork are the way object's and do not change. The lid is per tower model on a tile, not per tower: the world has one gate
 tower. `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
 and stops the bake when the game's map lacks the room or its door (`checks.gate_problems()`), and a gate in no stone ring is a T0 failure
@@ -245,8 +245,8 @@ Where two rooms side by side stand at different heights, the higher room builds 
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
 along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
-(`land_sides`), for every terrain type (an uncut floor seen through over the character is a copy with `terrain_floor_over.gdshader`,
-`Palette.faded()`, which follows its source's parameters): dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
+(`land_sides`), for every terrain type (an uncut floor in the way over the character is a copy with `terrain_floor_over.gdshader`,
+`Palette.lensed()`, which follows its source's parameters): dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
 by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
 The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
 hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the
@@ -379,15 +379,27 @@ eaves top out at 9.17 m, below the wall's north parapet, with the house's own so
 `WindowRoofs.walked_over()` counts only rooms of another building, so standing on the tower top takes no roof off the
 row. A room under a stone crown has a stone ceiling (`HouseKitCrown.stone_crown()`). The walls have a door bay at each
 way out, a plain wall while the way is hidden and not found (docs/current/house-parts.md, "A hidden way in a Fornost house"). Each body
-has one lid; it opens when the player stands in one of its rooms, and the other stays, the see-through fade still fading
-any lid that would hide the figure or a room behind a faded wall from the player.
+has one lid; it comes off when the player stands in one of its rooms, and the other stays, wearing the lens while it
+would hide the figure or a room behind an opened wall from the player.
 
-**Taking it off.** `WindowRoofs.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
-keeps its front. With see-through walls on, any other lid fades only where it stands between the camera and the character
-(`blocks()`): inside the cone from the eye to the figure's middle, `SightCone.covers_box()`, the one test the leaves use
-too (`SightCone.cone_at()`, `RADIUS` 6 units at the figure at room scale, narrowing to the eye). A lid behind
-the figure or beside the cone stays (FIX.672; the near-the-character `looms()` rule, `CLOSE_REACH` 26, is gone). A wall
-fades by its own plane test (`Chamber.fades()`): its plane separates the camera from the character.
+**Taking it off** (ADR 0602). Two rules, and no see-through, dotted or milky layer in either. Both are off in first
+person and with see-through walls off, and everything is put back when the camera moves away.
+
+*The character's own building* (`WindowRoofs.own_building()`: the rooms whose lid holds the current room, the one
+answer the walls, sides and kit walls read). Its lid is not drawn (`take_off()`; a smial keeps its front). A wall of it
+that stands between the camera and the character is cut to a low solid edge, `SightCone.low_wall()`: the floor plus
+`WALL_LOW` 0.6 times the room's scale (`PieceSurfaces.LOW_WALL`; the lower of it and a storey cut wins). Doors, windows
+and wall pieces in that wall are cut with it, as are the gate tower's open parts. The cut shaders of house walls and of
+the palette draw the back faces as a flat stone top. Props in these rooms keep their small cone
+(`SightCone.Props`, radius 1.6) with a clean edge, and leaves keep their tufts.
+
+*Anything else in the way* (another building's roof and walls, a tower or gate from outside, a model, a stair, a deck or
+storey over the body) keeps its own solid material and wears the one lens (`Palette.lensed()`, `SightCone.Lens`,
+`lens_opens()` in `sight_cone.gdshaderinc`): a clean round opening on the line from the eye to the figure, 6 units at the
+figure at room scale and narrowing to the eye, nothing at or beyond the figure and nothing under a sill just over the
+floor. Only a piece claimed as in the way wears it. Which pieces are in the way is judged as before: a lid by
+`blocks()` (`SightCone.covers_box()`, `cone_at()`; FIX.672), a wall by its own plane test (`Chamber.fades()`), ADR 0092.
+A plain material that glows, is unshaded, blends, faces the camera or is mapped by position stays whole.
 
 ## Ceilings
 
