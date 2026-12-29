@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1651.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Review 2: library fix/question-1651-1229@74114b8842 LAND; client fix/question-card-1651-1229@5eb503d3d6 HOLD: the client's own timed commands (coins, news, people, shop first step) pass its gate while a question is open. Being corrected. Order: library on the libs' main, native rebuild, then client.
