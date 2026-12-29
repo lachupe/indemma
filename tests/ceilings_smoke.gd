@@ -4,6 +4,8 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const HIDDEN_BED: float = 0.55
+const HEIGHT_TOLD: float = 0.25
 
 var failed: bool = false
 
@@ -1112,28 +1114,47 @@ func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
 					found["short_at"].append("%s side %d: wall %.2f under %.2f" % [id, side, top, meets])
 	return found
 
+func face_over(view: MapRoomView, kind: String, x: float, z: float) -> float:
+	var face: float = -INF
+	var coursed: bool = kind == RoomCeiling.HEWN or kind == RoomCeiling.VAULT
+	for surface: int in range(view.ceiling.mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(view.ceiling.mesh, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(points.size()))
+		for t: int in range(0, order.size() - 2, 3):
+			if coursed and absf(colours[order[t]].r - HIDDEN_BED) < 0.01:
+				continue
+			var y: float = straight_over(points[order[t]], points[order[t + 1]], points[order[t + 2]], x, z)
+			if not is_nan(y) and y > 1.0 and y <= 50.0:
+				face = maxf(face, y)
+	return face
+
 func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
-	var wanted: Dictionary = {RoomCeiling.CUT: ["36", "105602", "109555", "111213"], RoomCeiling.ROCK: [], RoomCeiling.HEWN: [], RoomCeiling.VAULT: []}
-	for id: String in wanted[RoomCeiling.CUT]:
+	var named: Array[String] = ["36", "105602", "109555", "111213"]
+	var wanted: Dictionary = {RoomCeiling.CUT: named.duplicate(), RoomCeiling.ROCK: [], RoomCeiling.HEWN: [], RoomCeiling.VAULT: []}
+	for id: String in named:
 		check(laid.catalogue.room_table.has(id) and str(RoomCeiling.outline_of(laid.catalogue, laid.overlay, id)["kind"]) == RoomCeiling.CUT,
 			"%s has a rough-cut ceiling" % id)
 	for key: Variant in laid.overlay.data["rooms"]:
-		if not laid.catalogue.room_table.has(str(key)):
+		if not laid.catalogue.room_table.has(str(key)) or named.has(str(key)):
 			continue
 		var outline: Dictionary = RoomCeiling.outline_of(laid.catalogue, laid.overlay, str(key))
-		var rooms: Array = wanted.get(str(outline["kind"]), [])
-		if str(outline["kind"]) != RoomCeiling.CUT and wanted.has(str(outline["kind"])) and not bool(outline.get("unseen", false)):
-			rooms.append(str(key))
+		if wanted.has(str(outline["kind"])) and not bool(outline.get("unseen", false)):
+			(wanted[str(outline["kind"])] as Array).append(str(key))
+	var shells: TileStore = TileStore.of(laid.catalogue)
+	print("Rough-cut rooms the cave shell draws, so their own ceiling is not the one seen: %s" % [named.filter(shells.owns)])
 	for kind: String in wanted:
 		var sampled: int = 0
 		var apart: float = 0.0
 		var apart_at: String = ""
 		var used: Array[String] = []
+		var each: Dictionary = {}
 		var built: int = 0
 		for id: String in wanted[kind]:
-			if kind != RoomCeiling.CUT and (used.size() >= 3 or built >= 60):
+			if used.size() >= 3 or built >= 60:
 				break
-			if not laid.catalogue.room_table.has(id):
+			if not laid.catalogue.room_table.has(id) or shells.owns(id):
 				continue
 			built += 1
 			var near := MapWindow.new()
@@ -1144,31 +1165,28 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 			near.update_boundaries()
 			near.roofing.set_ceilings(true)
 			var view: MapRoomView = near.views.get(id)
-			if view != null and drawn_ceiling(view) and not view.has_meta(CaveRoomField.SHELL):
+			if view != null and drawn_ceiling(view):
 				used.append(id)
-				var faces: PackedVector3Array = view.ceiling.mesh.get_faces()
 				var into: Transform3D = view.ceiling.transform.affine_inverse()
 				for x: int in range(-2, 3):
 					for z: int in range(-2, 3):
 						var at := Vector3(x * 2.9 + 0.13, 0.0, z * 2.9 + 0.21)
 						var local: Vector3 = into * at
-						var sheet: float = -INF
-						for t: int in range(0, faces.size(), 3):
-							var y: float = straight_over(faces[t], faces[t + 1], faces[t + 2], local.x, local.z)
-							if not is_nan(y) and y > 1.0 and y <= 50.0:
-								sheet = maxf(sheet, y)
-						if sheet == -INF:
+						var face: float = face_over(view, kind, local.x, local.z)
+						if face == -INF:
 							continue
-						var drawn: float = (view.ceiling.transform * Vector3(local.x, sheet, local.z)).y - GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(at.x, at.z))
+						var drawn: float = (view.ceiling.transform * Vector3(local.x, face, local.z)).y - GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(at.x, at.z))
 						var told: float = RoomCeiling.height_over(view, laid.catalogue, laid.overlay, at)
 						sampled += 1
-						if absf(told - drawn) > apart:
-							apart = absf(told - drawn)
+						var off: float = absf(told - drawn)
+						each[id] = maxf(float(each.get(id, 0.0)), off)
+						if off > apart:
+							apart = off
 							apart_at = "%s at %s: told %.2f, drawn %.2f" % [id, Vector2(at.x, at.z), told, drawn]
 			near.queue_free()
 			await process_frame
-		print("Heights under %s ceilings of %s: %d points, furthest apart %.3f (%s)" % [kind, used, sampled, apart, apart_at])
-		check(sampled >= 20 and apart <= float({RoomCeiling.ROCK: 0.35, RoomCeiling.HEWN: 0.35}.get(kind, 0.25)), "height_over() is the drawn %s ceiling: %d points, %s" % [kind, sampled, apart_at])
+		print("Heights under %s ceilings of %s: %d points, furthest apart %.3f (%s), by room %s" % [kind, used, sampled, apart, apart_at, each])
+		check(used.size() >= 2 and sampled >= 20 and apart <= HEIGHT_TOLD, "height_over() is the drawn %s ceiling: %d points in %s, %s" % [kind, sampled, used, apart_at])
 
 func drawn_ceiling(view: MapRoomView) -> bool:
 	return view.ceiling != null and view.ceiling.mesh != null
