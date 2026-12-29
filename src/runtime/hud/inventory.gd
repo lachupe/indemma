@@ -215,8 +215,14 @@ func use_classifier(shared: ItemClassifier) -> void: # the session's one table i
 	window.doll.classifier = shared
 
 func drop_for_question() -> void:
-	_queued_move.clear()
+	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
+	if not _queued_move.is_empty():
+		_queued_move.clear()
+		model.revert()
+		refresh_if_open()
 	_queued_look = ""
+	if asked_for:
+		window.say("Not sent: MUME asks a question. Answer it, then try again.", HudStyle.ink(null, &"warning"))
 	if operations.has_more():
 		operations.cancel("MUME asks a question: remaining commands cancelled.")
 
