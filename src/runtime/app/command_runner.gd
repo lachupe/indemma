@@ -35,6 +35,7 @@ var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
+var prompt_openers: Dictionary[String, Callable] = {}
 var tell_candidates := LastTeller.Candidates.new()
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
@@ -887,8 +888,14 @@ func ask(args: String, context: Dictionary) -> void:
 		else:
 			engine.said.emit("#prompt: %s is no option (-value=WORD, -pick=VAR)" % option, true)
 			return
+	var template: String = CommandEngine.unbrace(args.substr(colon + 1).strip_edges())
+	if initial.is_empty() and picking and pick_var == CommandEngine.TELLERS and prompt_openers.has(template):
+		var opener: Callable = prompt_openers[template]
+		if opener.is_valid():
+			opener.call()
+			return
 	var options: PackedStringArray = list_of(engine.value_of(pick_var, context)) if picking else PackedStringArray()
-	prompt.ask(engine.substitute(" ".join(head), context, false), CommandEngine.unbrace(args.substr(colon + 1).strip_edges()),
+	prompt.ask(engine.substitute(" ".join(head), context, false), template,
 		initial, Callable(), options, picking)
 
 func pick_name(label: String, command: String, taker: Callable) -> void:

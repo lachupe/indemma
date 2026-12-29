@@ -4,6 +4,7 @@ extends PanelContainer
 signal answered(text: String, command: String)
 
 const MAX_VISIBLE_PICKS: int = 6
+const DEFAULT_BOTTOM_OFFSET: float = -232.0
 
 var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
@@ -87,7 +88,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_bottom = -232.0
+	offset_bottom = DEFAULT_BOTTOM_OFFSET
 
 func attach_search(line: LineEdit, results: Control, go: Button) -> void:
 	search = line

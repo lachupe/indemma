@@ -355,10 +355,11 @@ func check_dialogs_and_layouts() -> void:
 			"bare track opens SkillIntelWindow on Track tab")
 		var log_rect: Rect2 = console.get_global_rect()
 		var intel_rect: Rect2 = skill_intel.get_global_rect()
-		check(not intel_rect.intersects(log_rect) and intel_rect.position.x >= log_rect.end.x
-			and intel_rect.end.x <= hud.status_corner.left() and intel_rect.size.y <= maxf(log_rect.size.y * SkillIntelWindow.LOG_SHARE, skill_intel.get_combined_minimum_size().y) + 1.0,
-			"the information window stands between the Log and the stat corner, 3/4 of the Log's height or its own least at %s: %s beside %s"
-			% [screen, intel_rect, log_rect])
+		var corner: Rect2 = hud.corner_region(WindowPlace.CORNER_LEAST)
+		check(not intel_rect.intersects(log_rect) and intel_rect.end.x <= hud.window_right() + 0.5
+			and is_equal_approx(intel_rect.end.x, corner.end.x) and is_equal_approx(intel_rect.end.y, corner.end.y),
+			"the information window opens in the lower-right corner beside the toolbox at %s: %s in %s"
+			% [screen, intel_rect, corner])
 		check(skill_intel.get_parent() == hud.log_layer and hud.log_layer.layer < hud.popup_layer.layer
 			and not skill_intel.is_in_group(DialogStack.GROUP),
 			"the information window is a background window under every pop-up and no dialog of Escape's")
@@ -829,6 +830,56 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	check(link.sent == ["who"], "and is never sent: %s" % [link.sent])
 	dialogs.forget()
 
+	app.readers.skill_intel.forget()
+	app.readers.text_reader.forget()
+	link.sent.clear()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	check(link.sent == ["weather"] and dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING,
+		"Weather asks and shows Asking: %s" % dialogs.global_reader.pane.doc_title.text)
+	dialogs.global_reader.close()
+	dialogs.open_news_section("")
+	check(dialogs.global_reader.pane.doc_title.text != PeoplePage.ASKING,
+		"opening News after closing unanswered Weather clears Asking")
+	dialogs.global_reader.close()
+	app.readers.text_reader.forget()
+
+	var fake_weather_time: Array[float] = [100.0]
+	app.readers.text_reader.clock = func() -> float: return fake_weather_time[0]
+	link.sent.clear()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	check(dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING, "Weather shows Asking before REPLY_WAIT")
+	fake_weather_time[0] += TextReaderState.REPLY_WAIT + 0.1
+	dialogs.inputs.look(0.1)
+	check(dialogs.global_reader.pane.doc_title.text != PeoplePage.ASKING,
+		"Weather clears Asking once REPLY_WAIT elapses with no answer")
+	app.readers.text_reader.clock = app.readers.text_reader.default_clock.wall
+	dialogs.global_reader.close()
+	app.readers.text_reader.forget()
+
+	begin.call()
+	link.terminal_output.emit("o HP:Fine>", "mud", true)
+	window.close()
+	toolbox.button_of(&"toolbox.where").pressed.emit()
+	await settle(2)
+	check(link.sent == ["who"], "Where after a bare prompt and closing still waits for Who: %s" % [link.sent])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "where"], "then Where is sent once Who answers: %s" % [link.sent])
+	link.terminal_output.emit("Player               Distance    Direction  Room\nAlder                Very near   North      East Road\no HP:Fine>", "mud", true)
+	dialogs.forget()
+
+	begin.call()
+	app.commands.run(TextDialogs.WHOIS_PROMPT)
+	prompt.pick.text = "Ann"
+	prompt.confirm_pick()
+	await settle(2)
+	check(link.sent == ["who"], "a key bound to WHOIS_PROMPT waits for Who: %s" % [link.sent])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "whois Ann"], "then WHOIS_PROMPT asks after Who answers: %s" % [link.sent])
+	link.terminal_output.emit("Ann the Baker is a Hobbit.\no HP:Fine>", "mud", true)
+	dialogs.forget()
+
 func check_unread_notice(app: MapExplorer, dialogs: TextDialogs) -> void:
 	var notice: UnreadBanner = dialogs.unread_banner
 	notice.show_unread("News of Arda (2)", "news")
@@ -882,9 +933,18 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
 	var replies: Dictionary[String, String] = {"who": "Players\n-------\n      Birch the Smith", "quests": "Quests:\n\n  Find the bridge."}
+	var old_scale_size: Vector2i = root.content_scale_size
+	var many_players: PackedStringArray = ["Players", "-------"]
+	for idx: int in range(18):
+		many_players.append("      Player%02d the Tall" % idx)
+	var tall_who: String = "\n".join(many_players) + "\no HP:Fine>"
+	var tellers: PackedStringArray = ["Alden", "Beren", "Cirdan", "Dori", "Elrond", "Finrod"]
 	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = screen
-		await settle(4)
+		root.content_scale_size = screen
+		await settle(2)
+		app.hud.layout(Vector2(screen))
+		await settle(2)
 		var column: Rect2 = app.hud.toolbox.get_global_rect()
 		check(app.hud.toolbox.is_visible_in_tree() and column.position.y >= 0.0, "the toolbox is on screen at %s: %s" % [screen, column])
 		var areas: Dictionary[String, Rect2] = {"minimap": app.hud.shown_map()}
@@ -909,3 +969,91 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 			check(app.console.channel == "log" and app.readers.important_log.held == held + 1 and not "\n".join(app.console.lines_of("log")).contains(line)
 				and "\n".join(app.console.lines_of("main")).contains(line), "%s keeps its reply in the transcript only at %s" % [command, screen])
 			tool.pressed.emit()
+		var corner: Rect2 = app.hud.corner_region(WindowPlace.CORNER_LEAST)
+		var comms_btn: Button = app.hud.toolbox.button_of(&"game.comms")
+		var who_btn: Button = app.hud.toolbox.button_of(&"toolbox.who")
+		var whois_btn: Button = app.hud.toolbox.button_of(&"toolbox.whois")
+		var prompt: PromptField = app.commands.prompt
+		var screen_rect := Rect2(Vector2.ZERO, Vector2(screen))
+		comms_btn.pressed.emit()
+		who_btn.pressed.emit()
+		link.feed([ProtocolFrames.terminal_output(tall_who, "mud", true)])
+		await settle(4)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		var comms_rect: Rect2 = dialogs.comms_drawer.get_global_rect()
+		var intel_rect: Rect2 = dialogs.skill_intel.get_global_rect()
+		var bars_rect: Rect2 = app.hud.bars.get_global_rect()
+		var log_rect: Rect2 = app.console.get_global_rect()
+		check(not intel_rect.intersects(comms_rect), "SkillIntelWindow does not overlap CommsDrawer at %s: %s vs %s" % [screen, intel_rect, comms_rect])
+		check(not intel_rect.intersects(log_rect) and not intel_rect.intersects(column) and intel_rect.end.y <= bars_rect.position.y + 0.5,
+			"SkillIntelWindow stays clear of Log, toolbox and bars beside Comms at %s: %s" % [screen, intel_rect])
+		check(not comms_rect.intersects(log_rect) and not comms_rect.intersects(column) and comms_rect.end.y <= bars_rect.position.y + 0.5,
+			"CommsDrawer stays clear of Log, toolbox and bars at %s: %s" % [screen, comms_rect])
+		comms_btn.pressed.emit()
+		await settle(4)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		var alone_rect: Rect2 = dialogs.skill_intel.get_global_rect()
+		check(is_equal_approx(alone_rect.end.x, corner.end.x) and is_equal_approx(alone_rect.end.y, corner.end.y),
+			"closing Comms returns SkillIntelWindow to the lower-right corner at %s: %s vs %s" % [screen, alone_rect, corner])
+		for teller: String in tellers:
+			app.commands.note_candidate(teller, LastTeller.Tier.TELL)
+		app.commands.pick_name("whois", TextDialogs.WHOIS_COMMAND, func(_n: String) -> void: pass)
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		var pick_prompt_closed: Rect2 = prompt.get_global_rect()
+		check(prompt.pick_list.visible and prompt.pick_list_box.get_child_count() == 6,
+			"Whois prompt shows 6 teller rows at %s: visible=%s count=%d" % [screen, prompt.pick_list.visible, prompt.pick_list_box.get_child_count()])
+		check(not pick_prompt_closed.intersects(dialogs.skill_intel.get_global_rect()) and screen_rect.encloses(pick_prompt_closed),
+			"tall Whois pick list clears tall Who window at %s (comms closed): %s vs %s" % [screen, pick_prompt_closed, dialogs.skill_intel.get_global_rect()])
+		comms_btn.pressed.emit()
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		var pick_prompt_open: Rect2 = prompt.get_global_rect()
+		check(not pick_prompt_open.intersects(dialogs.skill_intel.get_global_rect())
+			and not dialogs.skill_intel.get_global_rect().intersects(dialogs.comms_drawer.get_global_rect())
+			and screen_rect.encloses(pick_prompt_open),
+			"tall Whois pick list clears tall Who window at %s (comms open): %s vs %s" % [screen, pick_prompt_open, dialogs.skill_intel.get_global_rect()])
+		var tall_h: float = prompt.size.y
+		prompt.pick.text = "zzzzz"
+		prompt.pick.text_changed.emit("zzzzz")
+		await settle(2)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(not prompt.pick_list.visible and prompt.size.y < tall_h - 40.0,
+			"hiding pick list shrinks PromptField back down at %s: %s -> %s" % [screen, tall_h, prompt.size.y])
+		prompt.cancel()
+		comms_btn.pressed.emit()
+		dialogs.skill_intel.close()
+		app.commands.run("#prompt -value=hi say: say $0")
+		await settle(2)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(is_equal_approx(prompt.offset_bottom, PromptField.DEFAULT_BOTTOM_OFFSET)
+			and is_equal_approx((prompt.offset_left + prompt.offset_right) * 0.5, 0.0)
+			and prompt.size.y < tall_h - 40.0,
+			"reopening a single-line prompt resets offsets and height at %s: offsets=(%s,%s,%s,%s) size=%s" % [
+				screen, prompt.offset_left, prompt.offset_top, prompt.offset_right, prompt.offset_bottom, prompt.size])
+		prompt.cancel()
+		whois_btn.pressed.emit()
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()) and screen_rect.encloses(prompt.get_global_rect()),
+			"Whois button prompt clears SkillIntelWindow at %s (comms closed): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		comms_btn.pressed.emit()
+		await settle(3)
+		app.hud.layout(Vector2(screen))
+		await settle(1)
+		check(not prompt.get_global_rect().intersects(dialogs.skill_intel.get_global_rect()) and screen_rect.encloses(prompt.get_global_rect()),
+			"Whois button prompt clears SkillIntelWindow at %s (comms open): %s vs %s" % [screen, prompt.get_global_rect(), dialogs.skill_intel.get_global_rect()])
+		prompt.cancel()
+		comms_btn.pressed.emit()
+		dialogs.skill_intel.close()
+		app.commands.forget_tellers()
+		app.readers.skill_intel.forget()
+		await settle(2)
+	root.content_scale_size = old_scale_size

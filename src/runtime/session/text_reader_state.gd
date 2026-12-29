@@ -9,6 +9,7 @@ signal board_list_updated(scope: String, section: String, posts: Array[Dictionar
 signal pager_changed(active: bool, prompt: String, pct: int, narrow: bool)
 signal room_board_changed(available: bool, label: String, target: String, kind: String)
 signal help_subjects_updated(subjects: PackedStringArray)
+signal reply_expired(scope: String, section: String)
 
 const GLOBAL_BOARDS: PackedStringArray = ["news", "justice", "faq"]
 const GLOBAL_TITLES: Dictionary = {
@@ -570,11 +571,14 @@ func _drop_unanswered_doc() -> void:
 		return
 	if not _trimmed_capture_pair()[0].is_empty():
 		return
+	var scope: String = _pending_scope
+	var section: String = _pending_section
 	_capturing_mode = ""
 	_pending_post_number = -1
 	_pending_was_next = false
 	_pending_force_mono = false
 	_clear_captures()
+	reply_expired.emit(scope, section)
 
 func _clear_captures() -> void:
 	_capture_lines.clear()

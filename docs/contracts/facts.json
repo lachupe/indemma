@@ -11755,22 +11755,6 @@
    "state": "settled"
   },
   {
-   "id": "house.plain_lid",
-   "sees": "which wall-kit buildings wear one stored roof plan and what it looks like: groups of two or more one-storey rooms of one building (baked clusters joined by the hand's one_roof), roofed, built and whole, none under the sky, in a tower body, with a roof of its own or in a city another session owns",
-   "stage": "tool, ahead of the game",
-   "owner": "tools/house_lab/plain_lids.py:build",
-   "record": "data/house_kit/plain_lids.json: `of` (room to plan) and `roofs` (the plans)",
-   "readers": [
-    "src/runtime/houses/house_kit_roofs.gd:plain_lid",
-    "src/runtime/houses/house_kit_crown.gd:boarded",
-    "tools/house_drawers.py:plain_lidded"
-   ],
-   "mirrors": [],
-   "drawn_check": "tests/test_plain_lids.py (stored data only; no picture yet)",
-   "ticket": "FEAT.896",
-   "state": "open"
-  },
-  {
    "id": "house.legend_garden",
    "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594 and 108508 need no row); any other legend home takes its stored plot house or its roofed kit house",
    "stage": "3 bake layout and the game",
@@ -11815,29 +11799,6 @@
    ],
    "drawn_check": "tools/house_types.py (every place on the old roofs, its type and what it gets)",
    "ticket": "FEAT.692",
-   "state": "settled"
-  },
-  {
-   "id": "house.tower_body",
-   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air (on a top the words open to the sky the tower adds no crown, parapet or ragged edge: the side's edge there is the bake's, battlements.roof_edge), or why a tower gets none (a tree, a wall top, a cave, a body of its own); and which tower tops the words open to the sky (the table's unceiled list), which with a roof baked gone makes a room roofless for its ceiling, its roof's shade and its daylight (BuildingIndex.roofless, the one place asked)",
-   "stage": "3 bake Python",
-   "owner": "tools/house_lab/tower_bodies.py:plans",
-   "record": "data/house_kit/tower_bodies.json (ordinary house-kit rows per storey anchor, written by the owner from the laid map)",
-   "readers": [
-    "src/runtime/map/building_index.gd",
-    "src/runtime/houses/house_kit_crown.gd",
-    "src/runtime/rooms/room_ceiling.gd",
-    "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/render/map_lighting.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_tower_bodies.py",
-    "tests/tower_bodies_smoke.gd"
-   ],
-   "drawn_check": "tests/test_tower_bodies.py (the table is what tools/house_lab/tower_bodies.py --check makes today)",
-   "ticket": "FEAT.887",
    "state": "settled"
   },
   {
@@ -12827,6 +12788,25 @@
    "drawn_check": "tests/test_cave_stone.py test_granite_row_is_a_dark_neutral_grey_twice_repeated_at_reduced_contrast and test_the_repeat_tiles_colour_height_and_normals_twice (the tone on a made-up picture)",
    "ticket": "FIX.1689",
    "state": "open"
+  },
+  {
+   "id": "cave.outside_from_above",
+   "sees": "what stands round a cave's rock: its way out's sky and ground, or, from the raised camera in a space all under rock, the dark, with the ground left out only where the cave shell draws the rock and so leaves it a lone square",
+   "stage": "game light",
+   "owner": "src/runtime/render/map_lighting.gd:raised_view",
+   "record": "",
+   "readers": [
+    "src/runtime/world/instance_surround.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "tests": [
+    "tests/outdoor_ways_rule_smoke.gd",
+    "tests/instance_surround_smoke.gd"
+   ],
+   "drawn_check": "tests/instance_surround_smoke.gd",
+   "ticket": "FIX.2176",
+   "state": "settled"
   },
   {
    "id": "frame.way_out",
@@ -17541,25 +17521,6 @@
    "state": "settled"
   },
   {
-   "id": "water.cascade",
-   "sees": "the path of water between an upstream cliff basin and the downstream waterfall lip within one frame",
-   "stage": "world rendering",
-   "owner": "src/runtime/world/waterfalls.gd:cascade_line",
-   "record": "wall waterfall readings sharing a cascade name, basin sampled from the frame bed and outlet lip from the room of water",
-   "readers": [
-    "src/runtime/world/waterfalls.gd:cascade_mesh"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/waterfalls_smoke.gd",
-    "tests/test_overlay_check.py"
-   ],
-   "drawn_check": "tests/waterfalls_smoke.gd connected_cascade (same level at the pool, continuous downhill course and exact lip)",
-   "ticket": "FIX.2265",
-   "state": "settled"
-  },
-  {
    "id": "water.frame_current",
    "sees": "how rapidly a current moves on an instance river and where its surface breaks into whitewater below a fall or in rapids",
    "stage": "world rendering",
@@ -18510,9 +18471,9 @@
   },
   {
    "id": "camera.moving_size",
-   "sees": "how far out the high view's camera goes while the character is on the move: the ground the last steps covered up to the place's cap, or the one height the player's wheel gave it on the move (nearer than the resting zoom too), kept for the session until the high view is reset; the resting zoom is the base and never changes by it",
+   "sees": "how far out the high view's camera goes while the character is on the move, chosen by Settings > Camera & View > Moving camera in the high view: heights (Two heights, default: stays at the resting height until the wheel is turned while moving, remembers both heights across restarts, eases between them at HEIGHT_RATE with view on the character), one (One height: never changes height, wheel sets resting), little (Out a little: eases to 1.25x resting height up to the place cap, view on the character, wheel sets resting), or route (Frame the route: frames covered ground up to the place/rock cap, or the wheel's moving height); wheel turns begun on the move stay attributed to the moving height across WHEEL_GRACE_MS (500 ms) without drifting back; Escape/Reset view returns to the player's resting height without erasing heights, and Reset heights restores defaults",
    "stage": "runtime: camera",
-   "owner": "src/runtime/world/travel_zoom.gd:paced_size",
+   "owner": "src/runtime/world/travel_zoom.gd:wanted",
    "record": "",
    "readers": [
     "src/runtime/app/camera_controller.gd"
@@ -18524,7 +18485,7 @@
     "tests/map_smoke.gd"
    ],
    "drawn_check": "tests/map_smoke.gd (moving_wheel_checks turns the wheel on the move and reads the camera's size)",
-   "ticket": "FIX.1422",
+   "ticket": "FEAT.726",
    "state": "settled"
   },
   {
@@ -20393,16 +20354,6 @@
       "src/**/*.gdshaderinc"
      ],
      "allow": [],
-     "known": [
-      "src/runtime/world/shaders/cave_shell_top.gdshader",
-      "src/runtime/world/shaders/inlay_lines.gdshader",
-      "src/runtime/world/shaders/lamp_glow.gdshader",
-      "src/runtime/world/shaders/rock_held.gdshaderinc",
-      "src/runtime/world/shaders/shell_cells.gdshaderinc",
-      "src/runtime/world/shaders/stand_in.gdshaderinc",
-      "src/runtime/world/shaders/window_glow.gdshader"
-     ],
-     "removed_by": "FIX.2243 stage B",
      "sample": [
       "instance uniform float cut_y = 1.0e6;"
      ]
@@ -20415,53 +20366,6 @@
    ],
    "drawn_check": "tests/storey_rendering_smoke.gd: lower-storey tall models and kit walls receive cut_y below the upper floor and clear on descent; upper-storey views, roofs, and kit walls over the figure are cut away or faded and restore when moving aside",
    "ticket": "FIX.1247",
-   "state": "settled"
-  },
-  {
-   "id": "material.piece_requests",
-   "sees": "what a drawn piece wears while it is cut at a storey, seen through as a deck, a side, a thing in the way, or opened as a shell: worked out from its own materials, shadow and all requests at once, so any order gives the same picture and the last request leaving gives the piece back as built",
-   "stage": "runtime",
-   "owner": "src/runtime/render/piece_surfaces.gd:claim",
-   "record": "",
-   "readers": [
-    "src/runtime/houses/house_kit_crown.gd",
-    "src/runtime/render/water_shaders.gd",
-    "src/runtime/rooms/chamber.gd",
-    "src/runtime/rooms/map_roof.gd",
-    "src/runtime/rooms/map_terrain.gd",
-    "src/runtime/rooms/portal_icon.gd",
-    "src/runtime/rooms/prop_wall_art.gd",
-    "src/runtime/rooms/rock_held.gd",
-    "src/runtime/rooms/room_attach.gd",
-    "src/runtime/rooms/secret_dark.gd",
-    "src/runtime/world/ground_cover.gd",
-    "src/runtime/world/local_space_root.gd",
-    "src/runtime/world/side_kit_draw.gd",
-    "src/runtime/world/wall_fade.gd",
-    "src/runtime/world/window_roofs.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "\\b(solid_materials|solid_shadow|storey_cut_materials|storey_cut_fade|storey_faded|over_shadow|shell_own)\\b",
-     "paths": [
-      "src/**/*.gd",
-      "tools/**/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "sample": [
-      "piece.set_meta(\"solid_materials\", kept)"
-     ]
-    }
-   ],
-   "guards": [
-    "tests/fade_orders_smoke.gd",
-    "tests/fade_callers_smoke.gd",
-    "tests/stair_claims_smoke.gd"
-   ],
-   "drawn_check": "tests/fade_orders_smoke.gd: walls, a tower body, a stair, a deck, batches and lids are asked for every request in every order, and compared with how they started",
-   "ticket": "FIX.2291",
    "state": "settled"
   },
   {
@@ -20478,12 +20382,17 @@
     "src/runtime/world/wall_fade.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/render/material_library.gd",
-    "tools/lib/house_lab_looks.gd"
+    "tools/lib/house_lab_looks.gd",
+    "src/runtime/bodies/silhouettes.gd",
+    "src/runtime/rooms/prop_lights.gd",
+    "src/runtime/rooms/rock_held.gd",
+    "src/runtime/rooms/secret_dark.gd",
+    "src/runtime/rooms/way_looks/inlay_look.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "set_instance_shader_parameter\\(&?\"(house_|cut_|shell_middle)",
+     "pattern": "set_instance_shader_parameter\\(",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd"
@@ -21900,6 +21809,183 @@
    ],
    "drawn_check": "tests/face_opening_smoke.gd (no upright face of a room beside stands in the doorway of a way that crosses it)",
    "ticket": "FIX.2005",
+   "state": "settled"
+  },
+  {
+   "id": "house.smoke",
+   "sees": "which houses smoke from their chimneys, and which as a smithy",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/chimney_smoke.gd:hearth_of",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:draw_plans",
+    "src/runtime/rooms/map_roof.gd:smoke_at",
+    "src/runtime/rooms/map_roof.gd:add_chimney",
+    "src/runtime/rooms/map_roof.gd:smoke_smithy",
+    "src/runtime/rooms/portal_icon.gd:hearth",
+    "src/runtime/rooms/portal_icon.gd:place_shell"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/chimney_smoke_smoke.gd"
+   ],
+   "drawn_check": "tests/chimney_smoke_smoke.gd",
+   "ticket": "FEAT.882",
+   "state": "settled"
+  },
+  {
+   "id": "share.kinds",
+   "sees": "which kinds (rooms, exits, items, creatures, objects, tickets, avatar) this install sends",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/finds_share.gd:shares",
+   "record": "",
+   "readers": [
+    "src/runtime/app/explorer_root.gd:take_consent",
+    "src/runtime/features/look_exchange.gd:next_job",
+    "src/runtime/hud/collector_pill.gd:tick_menu",
+    "src/runtime/hud/share_switches.gd:register"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finds_share_smoke.gd"
+   ],
+   "drawn_check": "tests/finds_share_smoke.gd",
+   "ticket": "FEAT.880",
+   "state": "settled"
+  },
+  {
+   "id": "item.words",
+   "sees": "which words of a reply to examining a thing are the thing's own, kept and sent",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/thing_words.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/session/item_database.gd:record_object",
+    "src/runtime/session/json_store.gd:drop_mistaken",
+    "src/runtime/features/finds_share.gd:may_go",
+    "src/runtime/features/collector.gd:object_targets"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/finds_updates.py",
+     "of": "src/runtime/session/thing_words.gd",
+     "parity": "tests/test_finds_updates.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd",
+    "tests/test_finds_updates.py"
+   ],
+   "drawn_check": "tests/collector_smoke.gd",
+   "ticket": "FIX.2224",
+   "state": "settled"
+  },
+  {
+   "id": "house.plain_lid",
+   "sees": "which wall-kit buildings wear one stored roof plan and what it looks like: groups of two or more one-storey rooms of one building (baked clusters joined by the hand's one_roof), roofed, built and whole, none under the sky, in a tower body, with a roof of its own or in a city another session owns",
+   "stage": "tool, ahead of the game",
+   "owner": "tools/house_lab/plain_lids.py:build",
+   "record": "data/house_kit/plain_lids.json: `of` (room to plan) and `roofs` (the plans)",
+   "readers": [
+    "src/runtime/houses/house_kit_roofs.gd:plain_lid",
+    "src/runtime/houses/house_kit_crown.gd:boarded",
+    "tools/house_drawers.py:plain_lidded"
+   ],
+   "mirrors": [],
+   "drawn_check": "tests/test_plain_lids.py (stored data only; no picture yet)",
+   "ticket": "FEAT.896",
+   "state": "open"
+  },
+  {
+   "id": "house.tower_body",
+   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air (on a top the words open to the sky the tower adds no crown, parapet or ragged edge: the side's edge there is the bake's, battlements.roof_edge), or why a tower gets none (a tree, a wall top, a cave, a body of its own); and which tower tops the words open to the sky (the table's unceiled list), which with a roof baked gone makes a room roofless for its ceiling, its roof's shade and its daylight (BuildingIndex.roofless, the one place asked)",
+   "stage": "3 bake Python",
+   "owner": "tools/house_lab/tower_bodies.py:plans",
+   "record": "data/house_kit/tower_bodies.json (ordinary house-kit rows per storey anchor, written by the owner from the laid map)",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/rooms/room_ceiling.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_tower_bodies.py",
+    "tests/tower_bodies_smoke.gd"
+   ],
+   "drawn_check": "tests/test_tower_bodies.py (the table is what tools/house_lab/tower_bodies.py --check makes today)",
+   "ticket": "FEAT.887",
+   "state": "settled"
+  },
+  {
+   "id": "water.cascade",
+   "sees": "the path of water between an upstream cliff basin and the downstream waterfall lip within one frame",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/waterfalls.gd:cascade_line",
+   "record": "wall waterfall readings sharing a cascade name, basin sampled from the frame bed and outlet lip from the room of water",
+   "readers": [
+    "src/runtime/world/waterfalls.gd:cascade_mesh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/waterfalls_smoke.gd",
+    "tests/test_overlay_check.py"
+   ],
+   "drawn_check": "tests/waterfalls_smoke.gd connected_cascade (same level at the pool, continuous downhill course and exact lip)",
+   "ticket": "FIX.2265",
+   "state": "settled"
+  },
+  {
+   "id": "material.piece_requests",
+   "sees": "what a drawn piece wears while it is cut at a storey, seen through as a deck, a side, a thing in the way, or opened as a shell: worked out from its own materials, shadow and all requests at once, so any order gives the same picture and the last request leaving gives the piece back as built",
+   "stage": "runtime",
+   "owner": "src/runtime/render/piece_surfaces.gd:claim",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/render/water_shaders.gd",
+    "src/runtime/rooms/chamber.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/prop_wall_art.gd",
+    "src/runtime/rooms/rock_held.gd",
+    "src/runtime/rooms/room_attach.gd",
+    "src/runtime/rooms/secret_dark.gd",
+    "src/runtime/world/ground_cover.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/wall_fade.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(solid_materials|solid_shadow|storey_cut_materials|storey_cut_fade|storey_faded|over_shadow|shell_own)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "piece.set_meta(\"solid_materials\", kept)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/fade_orders_smoke.gd",
+    "tests/fade_callers_smoke.gd",
+    "tests/stair_claims_smoke.gd"
+   ],
+   "drawn_check": "tests/fade_orders_smoke.gd: walls, a tower body, a stair, a deck, batches and lids are asked for every request in every order, and compared with how they started",
+   "ticket": "FIX.2291",
    "state": "settled"
   },
   {

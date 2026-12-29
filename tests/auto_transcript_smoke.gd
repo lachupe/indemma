@@ -37,8 +37,7 @@ func drain() -> void:
 		await answer([])
 
 func ranger_target() -> Dictionary:
-	app.collector.rebuild()
-	for one: Dictionary in app.collector.queue:
+	for one: Dictionary in app.collector.mob_targets():
 		if str(one["kind"]) == "mob" and int(one.get("occupant", -1)) == RANGER:
 			return one
 	return {}
@@ -198,9 +197,11 @@ func read_with_an_answer_or_a_failure() -> void:
 
 	before = main_text()
 	quiet.ask(QuietRead.LEVEL_REQUEST, Callable(), AutoCommands.SOURCE_LEVEL, "info MMXP")
+	link.feed([[Protocol.MMAPPER_CHAR_LEVEL, {"level": 9, "xp": 1000, "neededXp": 200, "tp": 3, "neededTp": 4,
+		"text": "MMXP 9 1000 200 3 4"}]])
 	await answer(["MMXP 9 1000 200 3 4"])
 	written = written_since(before)
-	check(written.count("info MMXP") == 1 and written.contains("MMXP 9 1000 200 3 4"),
+	check(written.count("info MMXP") == 1 and written.contains("level 9, 200 experience to go") and not written.contains("MMXP 9"),
 		"one readable command and its answer: %s" % written)
 
 	var shown: String = main_text()

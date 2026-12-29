@@ -88,6 +88,9 @@ static func bent_edge(lane: Vector4, bend: Vector2, side: int, along: float, plo
 	return edge * sqrt(1.0 + slope * slope) + RoadLines.road_bend(offset, reach, wide, out) * (-1.0 if side < 2 else 1.0)
 
 static func flank_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: int, along: float, plot: Vector2) -> float:
+	if bend.is_zero_approx() and not TypedRead.text(profile, "bay_kit").is_empty():
+		var flare := clampf((HALF - absf(along)) / RUN_MIN, 0.0, 1.0)
+		along = signf(along) * HALF * (1.0 - flare)
 	var edge := bent_edge(lane, bend, side, along, plot)
 	var axis: int = 2 if side % 2 == 1 else 0
 	if keeps_width(profile, lane, axis, signf(RectIndex.side_normal(side)[axis]), plot[side % 2]):

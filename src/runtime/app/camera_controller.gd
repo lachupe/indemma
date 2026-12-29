@@ -201,6 +201,16 @@ const WALK_CAMERA_NAMES: Dictionary[StringName, String] = {&"off": "Off", &"gent
 const WALK_CAMERA_DEFAULT: StringName = &"normal"
 ## The walking camera chosen (WALK_CAMERA's keys); the settings file's "walking_camera".
 var walk_camera: StringName = WALK_CAMERA_DEFAULT
+const HIGH_MOVING: Array[StringName] = [TravelZoom.HIGH_HEIGHTS, TravelZoom.HIGH_ONE, TravelZoom.HIGH_LITTLE, TravelZoom.HIGH_ROUTE]
+const HIGH_MOVING_NAMES: Dictionary[StringName, String] = {
+	&"heights": "Two heights",
+	&"one": "One height",
+	&"little": "Out a little",
+	&"route": "Frame the route",
+}
+const HIGH_MOVING_DEFAULT: StringName = TravelZoom.HIGH_HEIGHTS
+var high_moving_camera: StringName = HIGH_MOVING_DEFAULT
+var _global_high_moving: StringName = HIGH_MOVING_DEFAULT
 const HIGH_FRAMINGS: Dictionary[StringName, Dictionary] = {
 	&"classic": {"pitch": 0.8, "zoom": 21.0, "yaw": 0.0},
 	&"oblique": {"pitch": 0.60, "zoom": 22.0, "yaw": 0.49},
@@ -225,6 +235,7 @@ var _covered_for: String = ""
 var _pose_shown: bool = false
 ## The pose last saved, and how long the one shown has stood unsaved (keep_view()).
 var _pose_saved := Vector2.ZERO
+var _moving_saved: float = INF
 var _pose_unsaved: float = 0.0
 ## How long a tilt or a zoom stands before it is saved: a drag writes once, when it is over.
 const POSE_SAVE_AFTER: float = 1.5
@@ -281,6 +292,7 @@ func saved_settings() -> Dictionary:
 	var saved: Dictionary = {
 		"relative_keys": third_keys.on,
 		"walking_camera": String(walk_camera),
+		"high_moving_camera": String(high_moving_camera),
 		"high_framing": String(high_framing),
 		"mouse_sensitivity": mouse_sensitivity,
 		"mouse_invert_x": mouse_invert_x,
@@ -296,6 +308,10 @@ func saved_settings() -> Dictionary:
 func load_settings(settings: Dictionary) -> void:
 	third_keys.on = TypedRead.flag(settings, "relative_keys", true)
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
+	_global_high_moving = high_moving_camera_in(settings.get("high_moving_camera", ""))
+	high_moving_camera = _global_high_moving
+	if ports != null and ports.body != null:
+		ports.body.travel_zoom.high_mode = high_moving_camera
 	high_framing = high_framing_in(settings.get("high_framing", ""))
 	_poses[HIGH_VIEW] = high_preset()
 	third_mouse_chosen = settings.has(THIRD_MOUSE_KEY)
@@ -354,6 +370,31 @@ func set_wheel_zoom_speed(value: float) -> void:
 static func walk_camera_in(saved: Variant) -> StringName:
 	var named := StringName(str(saved))
 	return named if WALK_CAMERA.has(named) else WALK_CAMERA_DEFAULT
+
+static func high_moving_camera_in(saved: Variant) -> StringName:
+	var named := StringName(str(saved))
+	return named if named in HIGH_MOVING else HIGH_MOVING_DEFAULT
+
+func set_high_moving_camera(which: StringName) -> void:
+	high_moving_camera = high_moving_camera_in(which)
+	if ports != null and ports.body != null:
+		ports.body.travel_zoom.high_mode = high_moving_camera
+		if high_moving_camera == TravelZoom.HIGH_ROUTE:
+			ports.body.travel_zoom.forget_choice()
+			_moving_saved = INF
+	if ports != null and ports.ui != null:
+		ports.ui.remember_settings()
+
+func reset_high_heights() -> void:
+	_poses[HIGH_VIEW] = high_preset()
+	if ports != null and ports.body != null:
+		ports.body.travel_zoom.forget_choice()
+	_moving_saved = INF
+	if mode() == HIGH_VIEW or (mode() == THIRD_PERSON and _covered):
+		put_view(_poses[HIGH_VIEW])
+	if ports != null and ports.ui != null:
+		ports.ui.remember_settings()
+		ports.ui.tell("High view heights reset (%d)." % int(roundf(high_preset().y)))
 
 static func high_framing_in(saved: Variant) -> StringName:
 	var named := StringName(str(saved))
@@ -447,7 +488,16 @@ func keep_looking() -> void:
 
 ## Escape, the start and a jump to a room: the camera back on the character in the orbit mode shown, as made.
 func reset_view() -> void:
-	set_view_mode(orbit_mode(), true)
+	var target: StringName = orbit_mode()
+	if target == HIGH_VIEW:
+		var was_first: bool = mode() == FIRST_PERSON
+		var resting: float = ports.body.zoom_base() if mode() == HIGH_VIEW and _pose_shown else _poses[HIGH_VIEW].y
+		_poses[HIGH_VIEW] = Vector2(high_preset().x, resting)
+		set_view_mode(HIGH_VIEW, false)
+		if was_first:
+			put_view(_poses[HIGH_VIEW])
+		return
+	set_view_mode(target, true)
 
 ## The camera at `pose` (tilt, zoom) for the mode shown, following the character: the high view faces north unless
 ## `keep_turn`, third person keeps the way it faces. Under a roof or in an instance the high view's pose stands in for
@@ -470,6 +520,7 @@ func put_view(pose: Vector2, keep_turn: bool = false) -> void:
 	if not ports.body_view.current.is_empty(): ports.body.rig.follow(ports.body.ghost if ports.body_view.peeking else ports.body.actor, true)
 	ports.body.rig.update_camera()
 	_pose_saved = shown_pose()
+	_moving_saved = ports.body.travel_zoom.chosen
 	_pose_shown = true
 
 ## Whether the map camera is third person's (OrbitRig.third, ThirdPersonCamera's rules): third person shown, not under a
@@ -501,6 +552,8 @@ func shown_pose() -> Vector2:
 
 ## The zoom Escape puts back (InputController.view_at_rest()).
 func chosen_base() -> float:
+	if orbit_mode() == HIGH_VIEW:
+		return _poses[HIGH_VIEW].y
 	return preset_for(orbit_mode()).y
 
 func under_cover() -> bool:
@@ -528,6 +581,11 @@ func update_reset_offer() -> void:
 ## Each frame the map camera is shown: under a roof or in an instance third person stands at the high view's pose and
 ## the player's tilt keeps the old floor (OrbitRig.PITCH_LEAST_COVERED); out again it is itself, as it was left. A tilt
 ## or a zoom the player set and left for POSE_SAVE_AFTER is the mode's own, and saved.
+static func same_height(a: float, b: float) -> bool:
+	if is_inf(a) and is_inf(b):
+		return true
+	return is_finite(a) and is_finite(b) and is_equal_approx(a, b)
+
 func keep_view(delta: float) -> void:
 	update_reset_offer()
 	if ports.body.first_person() or ports.body_view.current.is_empty():
@@ -550,7 +608,8 @@ func keep_view(delta: float) -> void:
 	if _covered and mode() == THIRD_PERSON:
 		return
 	var pose: Vector2 = shown_pose()
-	if pose.is_equal_approx(_pose_saved) or ports.body.combat_camera.framing:
+	var moving_height: float = ports.body.travel_zoom.chosen
+	if (pose.is_equal_approx(_pose_saved) and same_height(moving_height, _moving_saved)) or ports.body.combat_camera.framing:
 		_pose_unsaved = 0.0
 		return
 	_pose_unsaved += delta
@@ -558,6 +617,7 @@ func keep_view(delta: float) -> void:
 		_pose_unsaved = 0.0
 		_poses[mode()] = pose
 		_pose_saved = pose
+		_moving_saved = moving_height
 		ports.ui.remember_settings()
 
 ## The orbit modes' tilts and zooms as the profile keeps them (Settings, the character section "profile_view": "camera"); the
@@ -566,11 +626,20 @@ func saved_view() -> Dictionary:
 	var poses: Dictionary = {}
 	for which: StringName in _poses:
 		poses[String(which)] = [snappedf(_poses[which].x, 0.001), snappedf(_poses[which].y, 0.01)]
+	poses["high_moving_camera"] = String(high_moving_camera)
+	if high_moving_camera == TravelZoom.HIGH_HEIGHTS and ports != null and ports.body != null and is_finite(ports.body.travel_zoom.chosen):
+		poses["high_moving"] = snappedf(ports.body.travel_zoom.chosen, 0.01)
 	return poses
 
 func restore_view(saved: Variant) -> void:
 	_poses = PRESETS.duplicate()
+	if ports != null and ports.body != null:
+		ports.body.travel_zoom.forget_choice()
 	if not saved is Dictionary:
+		high_moving_camera = _global_high_moving
+		if ports != null and ports.body != null:
+			ports.body.travel_zoom.high_mode = high_moving_camera
+		_moving_saved = INF
 		return
 	var kept_poses: Dictionary = saved
 	for which: StringName in PRESETS:
@@ -579,6 +648,15 @@ func restore_view(saved: Variant) -> void:
 			var tilt: float = clampf(TypedRead.num_of(pose[0]), least_tilt(which, false), OrbitRig.PITCH_MOST)
 			var size: float = maxf(TypedRead.num_of(pose[1]), closest_zoom(which))
 			_poses[which] = Vector2(tilt, size)
+	high_moving_camera = high_moving_camera_in(kept_poses["high_moving_camera"]) if kept_poses.has("high_moving_camera") else _global_high_moving
+	if ports != null and ports.body != null:
+		ports.body.travel_zoom.high_mode = high_moving_camera
+		var moving_height: float = TypedRead.num(kept_poses, "high_moving", INF)
+		if high_moving_camera == TravelZoom.HIGH_HEIGHTS and kept_poses.has("high_moving") and is_finite(moving_height):
+			ports.body.travel_zoom.choose(maxf(moving_height, OrbitRig.CLOSEST) * maxf(ports.body.travel_zoom.room_scale, 0.001), INF)
+		else:
+			ports.body.travel_zoom.forget_choice()
+		_moving_saved = ports.body.travel_zoom.chosen
 
 func nearby_view() -> void:
 	if ports.body_view.current.is_empty(): return
@@ -686,9 +764,13 @@ func set_resting_zoom(shown: float) -> void:
 
 func take_wheel(shown: float) -> void:
 	var zoom: TravelZoom = ports.body.travel_zoom
-	if mode() != THIRD_PERSON and zoom.turned(shown, _zoom_shown, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()):
-		return
-	set_resting_zoom(shown / zoom.scale)
+	if mode() != THIRD_PERSON:
+		var was_unset: bool = high_moving_camera == TravelZoom.HIGH_HEIGHTS and not is_finite(zoom.chosen)
+		if zoom.turned(shown, _zoom_shown, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()):
+			if was_unset and is_finite(zoom.chosen) and ports != null and ports.ui != null:
+				ports.ui.tell("Moving height set to %d (resting %d)." % [int(roundf(zoom.chosen)), int(roundf(ports.body.zoom_base()))])
+			return
+	set_resting_zoom(shown / maxf(zoom.scale, 0.001))
 	zoom.scale = shown / maxf(ports.body.zoom_base() * view_scale(), 0.001)
 
 func pace_zoom(delta: float) -> void:
@@ -727,9 +809,10 @@ func pace_zoom(delta: float) -> void:
 		_bounds_for = place_key
 		ports.body.travel_zoom.bounds = TravelZoom.place_extent(ports.map.window(), ports.body_view.current)
 		ports.body.travel_zoom.under_rock = TravelZoom.rock_place(ports.map.window(), ports.body_view.current)
+	ports.body.travel_zoom.high_mode = high_moving_camera
+	ports.body.travel_zoom.most_size = third_walk_most(ports.body.zoom_base(), walk_camera) if mode() == THIRD_PERSON else INF
 	if _zoom_shown < 0.0 or not is_equal_approx(ports.body.rig.camera.size, _zoom_shown):
 		take_wheel(ports.body.rig.camera.size)
-	ports.body.travel_zoom.most_size = third_walk_most(ports.body.zoom_base(), walk_camera) if mode() == THIRD_PERSON else INF
 	var size: float = minf(ports.body.travel_zoom.advance(delta, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()), ports.body.rig.max_zoom)
 	ports.body.rig.pace_look = ports.body.travel_zoom.look
 	ports.body.rig.pace_weight = ports.body.travel_zoom.weight

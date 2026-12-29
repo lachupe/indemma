@@ -451,6 +451,14 @@ static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	return not str(leaf.get("kind", "none")) in ["none", ""] and WayRecords.shuts(row_in) and seats(row_in).has(f)
 
+static func mouth_hangs(row_in: Dictionary, f: String) -> bool:
+	var leaf := TypedRead.dict(row_in, "leaf")
+	if TypedRead.text(leaf, "kind", "none") in ["none", ""] or not WayRecords.shuts(row_in) or leafless(row_in, f):
+		return false
+	var faces := TypedRead.dict(row_in, "faces")
+	var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
+	return not seats(row_in).any(func(seat: String) -> bool: return TypedRead.text(TypedRead.dict(faces, seat), "frame") == frame)
+
 static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -514,9 +522,11 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 func draw_state(open: bool, found: bool) -> void:
 	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	var knob := CaveMouth.knob_of(self, own_face())
+	if knob != null and now == NOTHING and mouth_hangs(row, face):
+		now = LEAF
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)
-	var knob := CaveMouth.knob_of(self, own_face())
 	if knob != null:
 		knob.visible = now != COVER
 	if now == shown:
@@ -1674,7 +1684,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:
-		CaveMouth.knob_seat_leaves(node, Vector2(board.x, board.y))
+		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y))
 	return node
 
 func hang_own_gate(node: Node3D, hung: Dictionary) -> void:
