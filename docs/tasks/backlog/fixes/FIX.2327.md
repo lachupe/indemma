@@ -10,11 +10,12 @@ verification: {"scenario": "Check lids open and restore across Fornost rooms and
 topic_plan: "self"
 fast_check: "Check every roof cluster and its room membership"
 deep_check: "Godot map cutaway sweep"
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
 branch: "mapedit/fornost-castle-29"
 worktree: "mume3d-fornost-minas"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-castle-29", "started": "2026-12-29T13:57:38Z"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "reviewlids29", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "e6f93c45e054", "verdict": "land", "check": ["fornost_lids_smoke"], "measured": "Upper room 17855 follows the garrison crown. All legend house members reach fallback cutaways.", "remaining": "Check the rendered lids before release and again after the combined bake.", "source": "storage/fornost-castle29/review-lids1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # FIX.2327 — Fornost — verify roof cutaways across new houses and rooms including Minas
@@ -53,3 +54,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · e6f93c45e054 · reviewlids29
+
+- reviewer: reviewlids29
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: e6f93c45e054
+- verdict: land
+- check: fornost_lids_smoke
+- measured: Upper room 17855 follows the garrison crown. All legend house members reach fallback cutaways.
+- remaining: Check the rendered lids before release and again after the combined bake.
+- source: storage/fornost-castle29/review-lids1.md
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
