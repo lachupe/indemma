@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "59351507c781b4605833c3592c1d472a"
 requested_at: "2026-12-29T01:08:56Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "The reported view shows the acceptance line met"}
 topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/reports-fornost-1229"
+worktree: "mume3d-hs-fornost"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:15Z"}
 ---
 
 # MAPEDIT.1728 — Oww, this is way too high!
