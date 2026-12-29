@@ -405,7 +405,7 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		return
 	if not effect in CombatFeed.HARMS and phase in ["up", "refresh", "resisted"]:
 		dir.landings.tell(effect)
-	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
+	if not effect in CombatFeed.HARMS and phase in ["up", "refresh"]:
 		var strength: String = Spells.named(str(event.get("effect", ""))) if effect == "heal" else ""
 		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who, "spell": strength})
 	if view == null:
