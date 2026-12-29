@@ -1685,7 +1685,7 @@ func leaf_node(found: bool = false) -> Node3D:
 				board.x = float(span["to"]) - float(span["from"])
 				board.y = TypedRead.num(span, "top", board.y)
 				break
-	var middle := Vector3(0.0, board.y * 0.5, 0.0 if lift else size.z * 0.5)
+	var middle := Vector3(0.0, board.y * 0.5, TypedRead.num(TypedRead.dict(leaf, "model"), "at") if lift else size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()

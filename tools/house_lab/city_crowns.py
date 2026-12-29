@@ -201,6 +201,57 @@ def _way_doors(
     return tuple(found.values())
 
 
+def _upper_gaps(cells: list[tuple[int, int]], frooms: dict, rooms: dict, ed: dict) -> list[tuple[str, float, float, float, float]]:
+    over = sorted((rid for rid, row in frooms.items() if 0 < row[4] * float(P.LEVEL) < float(CITY_WALL_HEIGHT) and _room_cell(row) in cells), key=int)
+    width = (max(cell[0] for cell in cells) - min(cell[0] for cell in cells) + 1) * 16
+    depth = (max(cell[1] for cell in cells) - min(cell[1] for cell in cells) + 1) * 16
+    gaps = []
+    for way in _way_doors("wall-row", over, cells, frooms, rooms, ed):
+        rid, side = way.source.rpartition(":")[2].split("-")
+        at = float(way.at)
+        if not 0 < at < (width if side in ("north", "south") else depth):
+            continue
+        if way.source.startswith(SECRET_WAY):
+            raise ValueError(f"{rid} {side}: a hidden way over the wall row needs a shut bay of its own")
+        drawn = _drawn_opening(rid, side, ed)
+        foot = frooms[rid][4] * float(P.LEVEL)
+        gaps.append((side, at - drawn[0] / 2, at + drawn[0] / 2, foot, foot + drawn[1]))
+    return gaps
+
+
+def _drawn_opening(rid: str, side: str, ed: dict) -> tuple[float, float]:
+    for edge in ed.get("edges") or ():
+        opening = (edge.get("doorway") or {}).get("opening")
+        if opening and (rid, side) in ((str(edge.get("a")), edge.get("dir_a")), (str(edge.get("b")), edge.get("dir_b"))):
+            return float(opening["width"]), float(opening["height"])
+    stock = P.PARTS["portal"].opening
+    return float(stock.clear), float(stock.head)
+
+
+def _cut_faces(placements: list[dict], gaps: list[tuple[str, float, float, float, float]]) -> list[dict]:
+    for side, lo, hi, foot, head in gaps:
+        placements = [piece for p in placements for piece in
+                      (_cut_face(p, side, lo, hi, foot, head) if p["key"].startswith(side + "/") and shut_bays.is_face(p) else [p])]
+    return placements
+
+
+def _cut_face(piece: dict, side: str, lo: float, hi: float, foot: float, head: float) -> list[dict]:
+    axis = 0 if side in ("north", "south") else 2
+    (x, y, z), (long, tall, thick) = piece["origin"], piece["size"]
+    mid = (x, y, z)[axis]
+    left, right, low, high = mid - long / 2, mid + long / 2, y - tall / 2, y + tall / 2
+    a, b, c, d = max(left, lo), min(right, hi), max(low, foot), min(high, head)
+    if b - a < 1e-6 or d - c < 1e-6:
+        return [piece]
+    out = []
+    for name, x0, x1, y0, y1 in (("before", left, a, low, high), ("after", b, right, low, high), ("under", a, b, low, c), ("over", a, b, d, high)):
+        if x1 - x0 > 1e-6 and y1 - y0 > 1e-6:
+            origin = [x, (y0 + y1) / 2, z]
+            origin[axis] = (x0 + x1) / 2
+            out.append(dict(piece, key=f"{piece['key']}/{name}", origin=origin, size=[x1 - x0, y1 - y0, thick], raised=y0 > 1e-6))
+    return out
+
+
 def _wall_fixture(cells: list[tuple[int, int]], openings: tuple[plan.Opening, ...] = ()) -> plan.Fixture:
     min_x = min(cell[0] for cell in cells)
     max_x = max(cell[0] for cell in cells)
@@ -217,6 +268,7 @@ def _wall_fixture(cells: list[tuple[int, int]], openings: tuple[plan.Opening, ..
 
 def _wall_placements(
     cells: list[tuple[int, int]], placements: list[dict], joined: dict[str, tuple[tuple[float, float], ...]] | None = None,
+    gaps: list[tuple[str, float, float, float, float]] | tuple = (),
 ) -> list[dict]:
     width = (max(cell[0] for cell in cells) - min(cell[0] for cell in cells) + 1) * 16
     depth = (max(cell[1] for cell in cells) - min(cell[1] for cell in cells) + 1) * 16
@@ -237,6 +289,7 @@ def _wall_placements(
                 p = dict(p, origin=[p["origin"][0], (bottom + height) / 2, p["origin"][2]],
                          size=[p["size"][0], height - bottom, p["size"][2]])
         out.append(p)
+    out = _cut_faces(out, list(gaps))
     joined = joined or {}
     out += _walk_edges(width, depth, height, joined)
     for side in ("north", "south"):
@@ -648,7 +701,7 @@ def _extract_crown(
                 win_hoods[key[:-5]] = (cp, True)
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
-            if p["part"] in WALL_BODY_PARTS and p["role"] != "anchor":
+            if p["part"] in WALL_BODY_PARTS and p["role"] != "anchor" and not p.get("raised"):
                 kept.append({
                     "key": cp["key"] + "/plinth",
                     "part": "plinth",
@@ -948,7 +1001,8 @@ def build_fornost_crowns() -> dict:
             if kind == "wall":
                 fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms, ed))
                 stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
-                extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements, _ring_runs(cells, courses))}
+                extra = {"placements_of": lambda placements, cells=cells, gaps=_upper_gaps(cells, frooms, rooms, ed):
+                         _wall_placements(cells, placements, _ring_runs(cells, courses), gaps)}
             else:
                 touch = _touch_span(cells, wall_cells)
                 hidden = _hidden_outer_sides(body, ed)
