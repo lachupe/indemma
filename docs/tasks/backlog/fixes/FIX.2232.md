@@ -6,15 +6,15 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
-verification: {"scenario": "Build the wall props in 118890 and 784 and check their attachment to the cave with props_smoke"}
-topic_plan: "self"
-fast_check: "props_smoke"
-deep_check: "props_smoke"
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 stage: "in-progress"
 branch: "fix/shackles-2232"
 worktree: "mume3d-shackles-2232"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-shackles-2232", "branch": "fix/shackles-2232", "started": "2026-12-29T08:54:07Z"}
+verification: {"test": "props_smoke checks 118890 chains and 784 lamp within existing shell wall clearances"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "hung_rock_smoke and hung_ways_smoke check drawn rock and way clearance"
 ---
 
 # FIX.2232 — The chains in the troll cave 118890 hang half a metre inside the rock
