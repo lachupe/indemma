@@ -34,6 +34,29 @@ class SmoothRockTest(unittest.TestCase):
                 rows, order = parts.PARTS[part](full, parts.KINDS[name]).rows()
                 self.assertEqual((FOLDER / f"{full}.glb").read_bytes(), parts.R.glb(full, "town_rock", rows, order), full)
 
+    def test_dressed_black_stone_is_the_old_stones_courses_in_black(self):
+        kit = read("data/props/wall_kits.json")["kits"]["finish_black_stone"]
+        named = set(re.findall(r"town_finish/black-stone-[a-z-]+", json.dumps(kit)))
+        self.assertEqual(named, {f"town_finish/black-stone-{part}" for part in parts.DRESSED})
+        for part in parts.DRESSED:
+            data = (FOLDER / f"black-stone-{part}.glb").read_bytes()
+            self.assertEqual(data, parts.dressed(part), part)
+            light = []
+            for held in (data, (FOLDER.parent / "old_stone" / f"{part}.glb").read_bytes()):
+                model = Model(held)
+                tones = [model.read(piece["attributes"]["COLOR_0"]) for mesh in model.doc["meshes"] for piece in mesh["primitives"]]
+                light.append(np.concatenate(tones)[:, :3].mean())
+            self.assertLess(light[0], light[1] / 4, part)
+        measured = read("data/doorway_openings.json")
+        opening = measured["openings"]["house_parts/town_finish/black-stone-gate"]
+        self.assertEqual(opening, measured["openings"]["house_parts/old_stone/gate"])
+        leaf = measured["leaves"]["house_parts/mannish/door-leaf"]
+        self.assertEqual((kit["own_leaf"]["file"], kit["own_leaf"]["pair"], leaf["shape"]), ("../house_parts/mannish/door-leaf", False, opening["shape"]))
+        self.assertLess(0.0, opening["width"] - leaf["width"])
+        self.assertLess(opening["width"] - leaf["width"], 0.2)
+        self.assertLess(0.0, opening["height"] - leaf["height"])
+        self.assertLess(opening["height"] - leaf["height"], 0.1)
+
     def test_the_rock_is_a_scan_and_black_rock_is_dark(self):
         house = read("data/house_kit/materials.json")
         layer = house["materials"][house["pieces"]["town_rock"]["base"]["material"]]["layer"]

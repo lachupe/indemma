@@ -149,6 +149,17 @@ class RetiredKits(unittest.TestCase):
         self.assertEqual("finish_black_rock", drawn("building"))
         self.assertNotEqual("finish_black_rock", drawn("stated"))
 
+    def test_black_stone_the_words_call_laid_is_dressed_and_raw_black_rock_stays_rock(self):
+        def drawn(words):
+            return wall_kits.renewed("worked", "mannish", "", {"walls": "dressed_stone"}, "mannish", {"description": words})[0]
+
+        for words in ("The walls are constructed of black marble.", "The walls consist of black stone bricks.", "The walls are made of black stone laid in rings.",
+                      "The room is built with small square pieces of black stone.", "The tower walls rise here. The walls are of black stone."):
+            self.assertEqual("finish_black_stone", drawn(words), words)
+        for words in ("The black walls glisten.", "The walls are made of black rock.", "The walls are of black stone."):
+            self.assertEqual("finish_black_rock", drawn(words), words)
+        self.assertNotEqual("finish_black_stone", drawn("The floor is laid with black marble."))
+
     def test_rock_walls_borrowed_from_a_building_say_the_lenders_words(self):
         said = 'walls hewn_rock (building) as Cellar, 1 step away, description: "cut from the rock"'
         rooms = {

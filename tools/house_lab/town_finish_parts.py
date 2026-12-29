@@ -427,6 +427,16 @@ def slab_leaf(name: str, kind: Kind) -> Build:
 PARTS = {"wall": wall, "wall-half": half_wall, "wall-window": window, "corner": corner, "gate": gate, "leaf": slab_leaf}
 
 
+DRESSED = ("wall", "wall-half", "gate", "corner", "pillar-foot", "pillar-shaft", "pillar-head")
+DRESSED_TONE = 0.84
+
+
+def dressed(part: str) -> bytes:
+    rows, order = O.PARTS[part](part).arrays()
+    rows[:, 6:9] *= np.asarray(BLACK_ROCK) / DRESSED_TONE
+    return R.glb("black-stone-%s" % part, O.FINISH, rows, order)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Models the painted, hung and working walls of single houses and the pale wood walls of the elven village (docs/current/house-parts.md)")
     parser.add_argument("--out", required=True)
@@ -441,6 +451,10 @@ def main() -> None:
             with open(os.path.join(args.out, full + ".glb"), "wb") as handle:
                 handle.write(R.glb(full, kind.finish, rows, order))
             print("town_finish_parts: %s %d triangles %s %s" % (full, len(order), np.round(rows[:, :3].min(0), 3).tolist(), np.round(rows[:, :3].max(0), 3).tolist()))
+
+    for part in DRESSED:
+        with open(os.path.join(args.out, "black-stone-%s.glb" % part), "wb") as handle:
+            handle.write(dressed(part))
 
 
 if __name__ == "__main__":
