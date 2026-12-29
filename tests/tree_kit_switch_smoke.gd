@@ -76,7 +76,9 @@ func judge(kit: String, when: String) -> void:
 
 func path_in(kind: String, kit_light: bool) -> String:
 	var levels: Array[String] = NatureMeshes.lod_paths_of(NatureKit.entry_of(kind, false))
-	return levels[0] if kit_light and not levels.is_empty() else NatureKit.path_of(kind, kit_light)
+	if kit_light and not levels.is_empty() and not NatureMeshes.light_levels(NatureKit.entry_of(kind, true)):
+		return levels[0]
+	return NatureKit.path_of(kind, kit_light)
 
 func triangles(mesh: Mesh) -> int:
 	var total: int = 0

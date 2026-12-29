@@ -56,12 +56,18 @@ static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	FrameBudget.end(mesh_label)
 	return found
 
-static func _mark_leaves(tree: Mesh) -> void:
-	if tree.get_surface_count() < 2 or tree.has_meta(Palette.CANOPY_CUTOUT):
+static func _mark_leaves(tree: Mesh, entry: Dictionary) -> void:
+	if tree.has_meta(Palette.CANOPY_CUTOUT):
 		return
 	for surface: int in range(tree.get_surface_count()):
 		var own := tree.surface_get_material(surface) as StandardMaterial3D
-		if own != null and own.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and Palette.is_leaves(tree, surface):
+		if own == null:
+			continue
+		if light_levels(entry) and own.albedo_texture != null:
+			var model := PlantColours.key_of(TypedRead.text(entry, "path"))
+			if PlantColours.models().has(model):
+				own.set_meta(PlantColours.MODEL, model)
+		if own.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and Palette.is_leaves(tree, surface):
 			own.set_meta(Palette.CANOPY_CUTOUT, true)
 			tree.set_meta(Palette.CANOPY_CUTOUT, true)
 
@@ -110,8 +116,8 @@ static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 
 static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
 	var made: Mesh = _made_from(scene, entry, lod_scenes)
-	if made != null and TypedRead.flag(entry, "tree"):
-		_mark_leaves(made)
+	if made != null and (light_levels(entry) or (TypedRead.flag(entry, "tree") and made.get_surface_count() >= 2)):
+		_mark_leaves(made, entry)
 	return made
 
 static func _made_from(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary) -> Mesh:
@@ -176,7 +182,8 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 		drawn[index] = KitDarken.of(drawn[index], entry)
 	var near: Mesh = drawn.pop_front()
 	var measure: float = level_measure(full.get_aabb().size, entry) * float(entry.get(GROWN, 1.0))
-	return with_lod_surfaces(near, drawn, lod_keys(measure, drawn.size(), PIXELS_FROM_MIDDLE if skipped > 0 else LEVEL_PIXELS))
+	var sizes: Array[float] = PIXELS_FROM_MIDDLE if skipped > 0 or light_levels(entry) else LEVEL_PIXELS
+	return with_lod_surfaces(near, drawn, lod_keys(measure, drawn.size(), sizes))
 
 static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
 	var grown: float = float(entry.get(GROWN, 1.0))
@@ -235,12 +242,15 @@ const BY_SIDE: StringName = &"levels_by_side"
 static func _is_field_source(source: String) -> bool:
 	return FieldFoliage.is_field_source(source)
 
+static func light_levels(entry: Dictionary) -> bool:
+	return TypedRead.flag(entry, "light_levels")
+
 static func starts_reduced(entry: Dictionary) -> bool:
-	return bool(entry.get("reduced", false)) or bool(entry.get("light", false))
+	return not light_levels(entry) and (TypedRead.flag(entry, "reduced") or TypedRead.flag(entry, "light"))
 
 static func light_from_own_levels(piece: String) -> bool:
-	var levels: Array[String] = lod_paths_of(entry_of(piece, false))
-	return not levels.is_empty() and GraphicsSettings.room_build()["trees"] == "light" \
+	var levels := lod_paths_of(entry_of(piece, false))
+	return not levels.is_empty() and GraphicsWords.light() and not light_levels(entry_of(piece, true)) \
 		and levels.all(func(path: String) -> bool: return ResourceLoader.exists(path))
 
 static func _grown(piece: String) -> float:
