@@ -77,6 +77,14 @@ Use [stairs, lanes and intersections](moria-art.md#stairs-lanes-and-intersection
 4. Test the complete troll wing 38181–38198 two cells east and 6.9 lower. Reject the old nine-room move because passage 38184–38185 crosses the well. Check the hidden door 38186–38193 from above and below. Investigate hatch 111037–38190 independently.
 5. Design and traverse the new long approaches 37443–38025, 38180–38181 and 38166–38194 before accepting the move. Repeat neighbouring route counts. If one fails, hold the wing and recompute the well. A view through the well never creates a fourth exit.
 
+### Section review · 29 December 2026
+
+Carry the north gallery start forward as a candidate. The opening is 14 m across. A 3 m flight leaves an 8 m open centre. From the upper landing to the Copper Road landing, use 69 rises over one and a quarter turns measured between landing centres. Set the lower landing on the northeast side so the final flight clears the north mouth. Keep both landings as ledges. The vault crown at +17.2 leaves 1.2 m below the Ceremonial Hall. See `storage/moria-long-stair-1229/section.png` and `section.md` for the geometry and limits.
+
+Hold map work. The next Claude layout brief is to fit the 2.4 m rise into the short south tunnel and the 1.1 m drop to the north, with a plan and section through each opening. Compare a short stepped threshold inside the tunnel with adjusting the last flight and bottom landing. Keep the two exits separate, avoid the opposing overhead flight, and measure headroom after stone thickness and guards. Retain all connections. Report collisions against both the existing rooms and the proposed complete troll wing move. Do not move rooms in the live map.
+
+Then test both hands of the spiral in the normal High view. The current eye-level study shows the Copper Road arch only at the east rim. From the first step the flight is hard to follow. Adjust the opening and landing before adding light or ornament. The kit owner needs measured pier and bearing clearances before making any special part.
+
 ## Inner places and the larger layout
 
 After the first junction pass, compare continuous and detached versions only where a specific gain has been named. The 7-place and 17-place trials freed none of the three junctions. Keep each junction in the backbone. For a complex connector with two mouths, require a drawing of both returns, orientation, travel direction, alternate paths, sight, sound and discovery. Check scripted movement as well as map exits. Drop the split if it merely hides an awkward bend.
