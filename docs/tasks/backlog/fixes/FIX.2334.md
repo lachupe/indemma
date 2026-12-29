@@ -12,23 +12,27 @@ verification: {}
 # FIX.2334 — Combat: face player and opponent toward each other as soon as engagement starts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-29, noticing on `fighting.webp`): "On your fighting screenshot the char and the enemy are not looking at each other. Is that a general bug?" -> "oookay, fix, please".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome:
+- Add `CombatDirector.face_engaged()` (called from `pick_opponent()` and `on_figure_drawn()`, with `_faced_opponent` reset on disengage and `on_room_reset()`) so that as soon as `Char.Vitals` enters combat with an opponent, `CombatBlows.face_off(self, actor, foe, true)` turns both the player and their opponent to face each other immediately — without waiting for the player to land a blow and without fighting manual camera/body turning on subsequent HP ticks.
+- Add a regression check in `tests/combat_smoke.gd` verifying both `actor` and `foe_view` turn toward each other upon engagement before any blow event arrives.
+
+Depends on: none
+Constraints: Guard `is_inside_tree()` before `global_position`; only face once per engaged opponent (not every vitals tick); no comments in new code.
+
+Fact and owner: `src/runtime/world/combat_director.gd` (`CombatDirector`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Entering combat (`Char.Vitals` engaged with an opponent) immediately turns both the player's figure and the opponent's figure to face each other before any blow event arrives.
+- Switching opponents or re-engaging in a new room turns toward the new opponent; repeated vitals ticks for the same opponent do not override player turning.
+- `tests/combat_smoke.gd` and `rented.sh gate --landing --add-test=combat_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/combat_smoke.gd`
+- `rented.sh gate fix/combat-face-on-engage-1229 --landing --add-test=combat_smoke.gd`
 
 ## Decisions and evidence
 
