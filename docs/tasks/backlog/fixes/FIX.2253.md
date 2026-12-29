@@ -21,14 +21,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `MapRequestsPage` and any autowrap `AcceptDialog` opened through `WindowPlace.popup()` opens at least as tall as its settled `get_contents_minimum_size()` at `1280x720` and `1600x900`.
+- `window_place_popup_smoke` and `window_move_resize_smoke` pass with no clipped content or regressions.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/window_place_popup_smoke.gd`
+- `tests/window_move_resize_smoke.gd`
+- `tools/quick_gate.sh --landing`
 
 ## Decisions and evidence
 
