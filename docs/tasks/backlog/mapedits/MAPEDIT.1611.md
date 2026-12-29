@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1611"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e212a1ce9adc9695698ec6a17cd10b8c"
+requested_at: "2026-12-29T00:13:50Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5944",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5944"
+  },
+  "created_at": "2026-12-29T00:13:50Z",
+  "description": "the ground is still fucked up, the house is not sitting where it should, like W W S S",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 257906,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 203.9,
+      "looking_down_degrees": 25.5,
+      "position": [
+        5130.47,
+        20.91,
+        705.54
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "e212a1ce9adc9695698ec6a17cd10b8c",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          346,
+          -81
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          346,
+          -81,
+          1.01052987575531
+        ]
+      },
+      "key": "mume:13680431",
+      "map_id": "5944",
+      "mmapper_cell": [
+        346,
+        -81,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T00:13:56.305Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks south-southwest (heading about 204°) and down about 25°, from high above and to the east of the room. The player stands on the cobbled road in the lower centre of the view, and the viewed room is Old East Road (map id 5944). The client's exits line reads north, east and west.
+
+**What is drawn:**
+- **Ground:** Most of the view is grass. A cobbled road runs diagonally from lower-left to right across the foreground, and the player stands on it. Dirt and yellow-green patches surround it.
+- **Dark slab:** A flat, dark blue-grey rectangle with dashed light lines sits on the upper-centre of the view, north of the road and beyond the cobbles. It is not grass or road, and it has no visible edges or walls. Small objects (a bench-like shape, a small barrel or cart) sit on its far left edge.
+- **House:** A two-storey timber-and-plaster house with a brown tiled roof stands on the north-west part of the dark slab. It appears to float slightly above the slab, not set into the ground.
+- **Door:** A tall brown wooden door stands upright at the slab's near (south) edge, not attached to any wall.
+- **Props and terrain:** A picket fence and a ploughed field with stacked hay lie to the west. Hedges and bushes line the road and east side. A dark standing figure with a lantern is near the player's position.
+- **Labels:** "bushypath" floats in the upper right.
+- **Minimap:** The top-right minimap shows the area; the "Caravanserai" labels are visible.
+
+**What looks wrong against the request:**
+- The house sits on the dark slab, not on the ground it should occupy. The request asks for it to move "W W S S" (guess: two steps west, then two south). I cannot confirm the target position from the picture.
+- The dark slab covers the area where the road or grass should be, which matches the complaint that "the ground is still fucked up."
+- The door stands upright, separate from the house.
+
+**Also seen:** The dark slab looks like a misplaced ground tile with no edges, and the house seems to hover above it.
+
+**Likely target:** Old East Road, id 5944. I am fairly sure about this, since it is the only captured room and it is the viewed room. I am less sure which pieces the request means. The house and the dark slab are the most likely subjects.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1611.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

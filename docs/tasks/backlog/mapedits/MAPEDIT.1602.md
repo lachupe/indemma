@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1602"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "f8fe07292726bcca6886ac76f78ac4ea"
+requested_at: "2026-12-29T00:02:12Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1602 — there is no exit s
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5110",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5110"
+  },
+  "created_at": "2026-12-29T00:02:12Z",
+  "description": "there is no exit s",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 148764,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0.4,
+      "looking_down_degrees": 39.2,
+      "position": [
+        3743.72,
+        36.43,
+        967.04
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "f8fe07292726bcca6886ac76f78ac4ea",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          260,
+          -93
+        ],
+        "frame": "space:weathertop-2",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:weathertop-2",
+        "position": [
+          260,
+          -93,
+          0
+        ]
+      },
+      "key": "mume:14269026",
+      "map_id": "5110",
+      "mmapper_cell": [
+        260,
+        -94,
+        0
+      ],
+      "name": "Bridge across the Fissure"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T00:02:18.953Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands above and south of the room, looking north (heading about 0 degrees) and tilted down about 39 degrees. It is high above the floor. The viewed and current room is Bridge across the Fissure (map id 5110).
+
+**What is drawn:**
+- **Centre, north (far):** A wide grey-brown flagstone floor fills the middle of the view. A brick wall with a stepped top runs along the far (north) edge.
+- **Left (west) and right (east):** Tall pale stone walls line both sides of the floor and run toward the viewer.
+- **Near (south), centre:** A narrow stone causeway runs down toward the bottom of the frame. It has low pillars or posts at its near end, and the walkway continues past the bottom edge. It does not end in a wall.
+- **Near, centre:** The player figure stands on the causeway. A "W" label is drawn above it.
+- **Right side, mid-distance:** A "D" label sits near a small orange lantern or torch on the right edge.
+- **Left side:** A dark boulder or stalagmite lies against the wall.
+- **Surroundings:** Dark rock fills the background on all sides. The top-right minimap shows the surrounding rooms.
+
+**What looks wrong against the request:** The request says "there is no exit s", which most likely means the room has no south exit and one should be there. The room's listed exits are only north and east. In the picture, the causeway runs open toward the south edge of the view with no wall or door across it. Its near end is not closed, so it looks like an unmapped south opening.
+
+**Also seen:** The "D" label and the lantern are not clearly exits, so they may be a down exit or simply a prop. The pillars at the causeway's near end are not fully legible.
+
+**Likely target:** Room 5110, Bridge across the Fissure (map id 5110). I am fairly confident about the room, because it is the only captured room and the viewed room. I am moderately confident about the missing south exit on the causeway, since that is my reading of the open passage toward the camera. The "s" in the request is cut off, so it might be a partial word, but "south" fits the picture.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1602.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
