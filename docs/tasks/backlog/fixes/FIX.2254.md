@@ -12,23 +12,19 @@ verification: {}
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while measuring PERF.303 (independent review, 29 Dec 2026).
+Outcome: whether a water room lies under rock no longer depends on which room is asked first.
+Depends on: none
+Constraints: bake input; one rule in both languages (bake/room_rules/room_facts/sky.py, tools/found_gd/rooms/sky_rule.gd).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A body of water is one, whichever way its exits lead: every room of it has the same answer, whatever room is asked first, in both languages.
+- 112397 and 112394, one open swamp in Emyn-nu-Fuin, are both open; no other room of the shipped map changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_room_facts.py, room_sky_smoke, test_sky_parity.py; after the bake a look at 112397.
 
 ## Decisions and evidence
 
