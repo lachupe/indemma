@@ -75,8 +75,6 @@ const KIND_NAMES: Dictionary[String, String] = {"exits": "Examine exits automati
 	"mobs": "Examine mobs automatically", "items_objects": "Examine items and objects automatically"}
 ## How long Careful stays shunned after the last sign of a fight (the user: "turns back on if no fight for 1-2 minutes").
 const SHUN_SECONDS: int = 90
-## A look of its own went to MUME (FIX.213), `said` in a few words (describe()), after its Log line ("· examining
-## the hardened ranger (auto: collector)", CommandSink.send_auto()): AutoCommands keeps its reply out of the Log.
 signal asked(target: Dictionary, command: String, said: String)
 
 ## How many words of an object's line are tried before it is given up for the session.
@@ -426,8 +424,10 @@ func blocked() -> String:
 		return "shunned"
 	return ""
 
-## Whether the next look may go now: the room has settled, the interval has passed, and MUME has
-## answered everything sent to it.
+func quiet_reader() -> QuietRead:
+	var reader: QuietRead = ctx.session.quiet
+	return reader if reader != null and reader.quiet >= 1 else null
+
 func ready_to_speak() -> bool:
 	var now: int = now_ms()
 	if now - _last_sent_ms < interval_ms or now - _quiet_since_ms < settle_ms or now - _player_ms < player_quiet_ms:
@@ -437,6 +437,10 @@ func ready_to_speak() -> bool:
 		return false
 	# Nor while the player is in the middle of typing a command (FIX.43).
 	if ctx.ui.command_pending():
+		return false
+	var reader: QuietRead = quiet_reader()
+	if reader != null and (not reader.playing or not reader.allowed() or reader.reading() or not reader.queue.is_empty()
+			or not reader.settled() or not reader.gate_open()):
 		return false
 	return capture.idle()
 
@@ -467,16 +471,44 @@ func ask(target: Dictionary) -> void:
 	if target.has("occupant"):
 		_examined_ids[int(target["occupant"])] = true
 	var command: String = str(target["command"])
-	_asking = true
-	var went: bool = ctx.commands.send_auto(command, AutoCommands.SOURCE_COLLECTOR, describe(target), true)
-	_asking = false
-	if went:
+	if send_look(target, command):
 		sent += 1
 		last_command = command
 		note("asked: %s (%s %s)" % [command, target["kind"], target["key"]])
 		asked.emit(target, command, describe(target))
 	else:
 		note("not sent: " + command)
+
+func send_look(target: Dictionary, command: String) -> bool:
+	var reader: QuietRead = quiet_reader()
+	if reader != null:
+		return ctx.sink().auto_refusal().is_empty() and reader.ask(command, on_quiet_look.bind(target, command),
+			AutoCommands.SOURCE_COLLECTOR, describe(target)) != QuietRead.Way.NONE
+	_asking = true
+	var went: bool = ctx.commands.send_auto(command, AutoCommands.SOURCE_COLLECTOR, describe(target), true)
+	_asking = false
+	return went
+
+func on_quiet_look(reply: Dictionary, target: Dictionary, command: String) -> void:
+	match str(reply.get("status", "")):
+		"done":
+			capture.answer(target, command, "\n".join(PackedStringArray(TypedRead.arr_of(reply.get("lines", [])))))
+		"refused", "stopped":
+			untry(target)
+			_stale = true
+		_:
+			on_given_up(target, command, str(reply.get("reason", "")))
+
+func untry(target: Dictionary) -> void:
+	var id: String = target_id(target)
+	_tried.erase(id)
+	if target.has("occupant"):
+		_examined_ids.erase(int(target["occupant"]))
+	var used: PackedStringArray = _used_words.get(id, PackedStringArray())
+	var at: int = used.find(str(target.get("word", "")))
+	if at >= 0:
+		used.remove_at(at)
+		_used_words[id] = used
 
 # -- The queue ------------------------------------------------------------------------------
 
@@ -999,12 +1031,7 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 	note("reply to %s: %s, %d characters" % [command, said if not said.is_empty() else kind, text.length()])
 	_stale = true
 	if said == "dark":
-		_tried.erase(id)
-		var used: PackedStringArray = _used_words.get(id, PackedStringArray())
-		var at: int = used.find(str(target.get("word", "")))
-		if at >= 0:
-			used.remove_at(at)
-			_used_words[id] = used
+		untry(target)
 		_blocked[id] = true
 		return
 	if said == "absent":

@@ -123,6 +123,21 @@ class Across(unittest.TestCase):
         step = map_elevation.across(view_of(catalogue, overlay, layout), layout, "a", 2)
         self.assertEqual((step["room"], step["rise"], step["joined"], step["face"]), ("b", 3.0, False, True))
 
+    def two_across(self, a_exits=None, c_exits=None):
+        rooms = {"a": room("a", 0, 0, "FIELD", a_exits), "b": room("b", 1, 0, "FIELD"), "c": room("c", 1, 0, "FIELD", c_exits)}
+        catalogue, overlay, layout = made(rooms, elevation={"b": 3.0})
+        step = map_elevation.across(view_of(catalogue, overlay, layout), layout, "a", 2)
+        return step["room"], step["rise"], step["joined"], step["face"]
+
+    def test_the_exit_picks_the_room_across(self):
+        self.assertEqual(self.two_across(a_exits={"east": "c"}), ("c", 0.0, True, False))
+
+    def test_a_one_way_coming_in_picks_the_room_across(self):
+        self.assertEqual(self.two_across(c_exits={"west": "a"}), ("c", 0.0, True, False))
+
+    def test_with_no_way_the_first_room_across_stands(self):
+        self.assertEqual(self.two_across(), ("b", 3.0, False, True))
+
     def test_nothing_beside_nothing_across(self):
         catalogue, overlay, layout = made({"a": room("a", 0, 0, "FIELD")})
         self.assertEqual(map_elevation.across(view_of(catalogue, overlay, layout), layout, "a", 0), {})

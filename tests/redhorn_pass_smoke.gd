@@ -34,7 +34,7 @@ func run() -> void:
 		app.window.reload_visuals(true)
 		if not await await_until(func() -> bool: return app.window.drawn_whole(), 60.0, "a mountain room's surroundings built"):
 			return
-		country(map)
+		await country(map)
 		hanging(map, stand)
 	end_test(1 if failed else 0)
 
@@ -48,13 +48,26 @@ func mountain_room(map: MapCatalogue) -> String:
 func falls_keep_no_floor(map: MapCatalogue) -> void:
 	var falls: int = 0
 	var floored: PackedStringArray = []
+	var worded: int = 0
+	var level: int = 0
+	var unlike: PackedStringArray = []
 	for id: String in map.room_table.ids():
 		if not map.layout.deathtrap(id):
 			continue
-		falls += 1
-		if ElevationRead.level_floor(map.layout, id):
-			floored.append(id)
-	check(falls > 0 and floored.is_empty(), "No deathtrap keeps the level floor of a hall (%d deathtraps): %s" % [falls, floored.slice(0, 8)])
+		if BakedRooms.flag(map, id, "undrawn"):
+			falls += 1
+			if ElevationRead.level_floor(map.layout, id) or map.placed(id):
+				floored.append(id)
+			continue
+		worded += 1
+		var as_any_room: bool = map.layout.frame_of(id) == MapLayout.WORLD and map.layout.built_or_dug(id) \
+			and absf(map.layout.ground.raise_of(id)) <= ElevationRead.SAME
+		level += 1 if as_any_room else 0
+		if not map.placed(id) or (as_any_room and not ElevationRead.level_floor(map.layout, id)):
+			unlike.append(id)
+	check(falls > 0 and floored.is_empty(), "No undrawn deathtrap is placed or keeps the level floor of a hall (%d undrawn): %s" % [falls, floored.slice(0, 8)])
+	check(level > 0 and unlike.is_empty(), "A deathtrap drawn by its words is placed, and a built one on the ground keeps its level floor (%d drawn, %d on the ground): %s" % [
+		worded, level, unlike.slice(0, 8)])
 
 func ways(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
@@ -171,10 +184,11 @@ func country(map: MapCatalogue) -> void:
 	if surface == null or not bool(surface.get("loaded")):
 		check(false, "The world surface is loaded")
 		return
-	var image: Image = app.world_terrain.country
-	if image == null:
-		check(false, "The land's country is shown")
+	var inputs: LandInputsFile = app.world_terrain.land_inputs
+	if inputs == null:
+		check(false, "The land's baked inputs, which hold its country, are read")
 		return
+	var image: Image = inputs.country()
 	var layout: MapLayout = map.layout
 	var at := func(cell: Vector3i) -> float:
 		return image.get_pixel(cell.x - int(surface.get("west")), int(surface.get("north")) - cell.y).r
@@ -185,7 +199,7 @@ func country(map: MapCatalogue) -> void:
 	var dark: int = 0
 	for cell: Vector3i in mountains:
 		dark += 1 if at.call(cell) <= 0.99 else 0
-	check(not mountains.is_empty() and dark == 0, "Every cell of a mountain room reads above 0.99 in the country shown: %d of %d do not" % [dark, mountains.size()])
+	check(not mountains.is_empty() and dark == 0, "Every cell of a mountain room reads above 0.99 in the baked country: %d of %d do not" % [dark, mountains.size()])
 	var none: int = 0
 	var fields: int = 0
 	for id: String in map.room_table.ids():
@@ -195,10 +209,12 @@ func country(map: MapCatalogue) -> void:
 		fields += 1
 		none += 1 if at.call(layout.cell_of(id)) == 0.0 else 0
 	check(fields > 1000 and none == fields, "No room of fields takes the mountains' ground (but one sharing its cell with a mountain room): %d of %d at none" % [none, fields])
-	var rings: Array = app.world_terrain.materials
-	check(not rings.is_empty() and bool((rings[0] as ShaderMaterial).get_shader_parameter("country_on"))
-		and (rings[0] as ShaderMaterial).get_shader_parameter("world_land") is Texture2DArray,
-		"The land's rings read the mountains' country (country_on, world_land)")
+	var rings: Array[ShaderMaterial] = app.world_terrain.materials
+	var pictured := func() -> bool:
+		return not rings.is_empty() and rings[0].get_shader_parameter("land_place") != null \
+			and rings[0].get_shader_parameter("far_levels") != null
+	await await_frames_until(pictured, 60.0)
+	check(pictured.call(), "The land's rings read the pictures the mountains' country is painted into (land_place, far_levels)")
 
 func hanging(map: MapCatalogue, stand: String) -> void:
 	var layout: MapLayout = map.layout

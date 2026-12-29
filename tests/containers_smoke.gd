@@ -374,9 +374,10 @@ func spawned_checks() -> void:
 	ContainerView.shine(stone_ring, 0.5)
 	check(is_equal_approx(stone_ring.transparency, 1.0 - ContainerView.RING_STRENGTH * 0.5) and shared.albedo_color == colour_before,
 		"fading a ring changes its own transparency and leaves the shared material alone: %f" % stone_ring.transparency)
-	var warm_ring: Dictionary = ContainerView.warm_drawn().back()
-	check((warm_ring["piece"] as MeshInstance3D).material_override == shared, "the warm-up's ring piece carries the same material")
-	(warm_ring["piece"] as Node).free()
+	var warm: Array[Dictionary] = ContainerView.warm_drawn()
+	check((warm.back()["piece"] as MeshInstance3D).material_override == shared, "the warm-up's ring piece carries the same material")
+	for drawn: Dictionary in warm:
+		(drawn["piece"] as Node).free()
 	check(stone["padlock"] != null and bool((stone["padlock"] as Node).get_meta("pickproof"))
 		and ((stone["padlock"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.is_equal_approx(ContainerView.DARK_IRON),
 		"pickproof: the padlock in dark iron")

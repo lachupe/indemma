@@ -722,14 +722,18 @@ func control_checks(registry: MenuRegistry) -> void:
 			var tool: Button = hud.toolbox.button_of(pair[1])
 			check(registry.find(pair[1]) != null and tool != null and tool.icon != null and tool.tooltip_text.begins_with(str(pair[0])),
 				"Toolbox %s has its menu entry, icon and name even when disabled" % pair[0])
-	var group_opener: Button = hud.group.group_button
-	var group_open: bool = hud.menu.windows.is_open("group")
-	check(registry.find(GroupButton.ENTRY) != null and group_opener.icon != null and not group_opener.disabled and group_opener.tooltip_text.begins_with("Group")
-		and hud.toolbox.get_node_or_null("Group") == null, "Group has its button by the player's cards, not in the toolbox, and its menu entry")
-	group_opener.pressed.emit()
-	check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
-	group_opener.pressed.emit()
-	check(hud.menu.windows.is_open("group") == group_open, "and a second press puts it back")
+	var group_opener: Button = hud.toolbox.button_of(&"toolbox.group")
+	check(group_opener != null, "Group has its button in the column of tools")
+	if group_opener != null:
+		var comms: Button = hud.toolbox.button_of(&"game.comms")
+		check(group_opener.get_parent() == comms.get_parent() and group_opener.get_index() == comms.get_index() + 1
+			and hud.group.find_children("*", "Button", false, false).is_empty(),
+			"with the people, right after Comms, and no button by the player's cards")
+		var group_open: bool = hud.menu.windows.is_open("group")
+		group_opener.pressed.emit()
+		check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
+		group_opener.pressed.emit()
+		check(hud.menu.windows.is_open("group") == group_open, "and a second press puts it back")
 	var column: MenuRegistry.Entry = registry.find(&"view.toolbox")
 	check(hud.toolbox.visible and column.is_ticked(), "the toolbox column starts shown and ticked")
 	registry.run(&"view.toolbox")

@@ -6,6 +6,7 @@ const STATIONS: Array[float] = [-4.0, 4.0]
 const PIER_FACE := Grid.SIZE * 0.5 - 1.18
 const PILASTER_WIDTH := 1.05
 const SHAFT_WIDTH := 1.74
+const CORE := 0.82
 enum Finish { STONE, MARBLE, THREADED, OBSIDIAN }
 
 
@@ -113,16 +114,17 @@ static func lozenge(tool: SurfaceTool, face: Vector3, normal: Vector3, band: flo
 
 
 static func support(tool: SurfaceTool, foot: Vector3, height: float, width: float, depth: float, attached: bool, facing: Vector3 = Vector3.FORWARD) -> void:
-	var end := end_height(height)
+	var end := end_height(height, attached)
 	var shaft := height - end * 2.0
 	var middle := foot + Vector3.UP * height * 0.5
-	block(tool, middle, Vector3(width * 0.72, shaft, depth * 0.72), 0.78)
+	var core := 0.72 if attached else CORE
+	block(tool, middle, Vector3(width * core, shaft, depth * core), 0.78)
 	var faces: Array[Vector3] = [facing]
 	if not attached:
 		faces.append_array([Vector3.BACK, Vector3.LEFT, Vector3.RIGHT])
 	for normal: Vector3 in faces:
 		var frame := Basis(Vector3.UP.cross(normal), Vector3.UP, normal)
-		var radius := (depth if normal.x == 0.0 else width) * 0.36
+		var radius := (depth if normal.x == 0.0 else width) * core * 0.5
 		for hand: float in [-1.0, 1.0]:
 			var rail := middle + normal * (radius + 0.014) + frame.x * width * hand * (0.25 if attached else 0.18)
 			tool.set_color(Color(0.96, 0.91, 0.8))
@@ -130,8 +132,8 @@ static func support(tool: SurfaceTool, foot: Vector3, height: float, width: floa
 	for hand: float in [1.0, -1.0]:
 		var origin := foot if hand > 0 else foot + Vector3.UP * height
 		var at := 0.0
-		var collar := Vector3(0.34, 0.8, 0.62)
-		for course: Vector3 in [Vector3(0.32, 1.0, 0.81), Vector3(0.19, 0.91, 0.97), collar, Vector3(0.15, 0.86, 1.0)]:
+		var collar := Vector3(0.34, 0.8 if attached else 0.86, 0.62)
+		for course: Vector3 in [Vector3(0.32, 1.0, 0.81), Vector3(0.19, 0.91, 0.97), collar, Vector3(0.15, 0.86 if attached else 0.91, 1.0)]:
 			var centre := origin + Vector3.UP * (hand * end * (at + course.x * 0.5))
 			var size := Vector3(width * course.y, end * course.x, depth * course.y)
 			block(tool, centre, size, course.z)
@@ -150,7 +152,7 @@ static func jambs(plan: Dictionary, side: int) -> bool:
 
 
 static func full_piers(plan: Dictionary) -> bool:
-	return not bool(plan.get("brackets_only", false)) and not bool(plan.get("painted", false))
+	return not TypedRead.flag(plan, "brackets_only") and not TypedRead.flag(plan, "painted") and not TypedRead.flag(plan, "loose_columns")
 
 
 static func seam(tool: SurfaceTool, start: Vector3, finish: Vector3, normal: Vector3, width: float) -> void:
@@ -184,10 +186,43 @@ static func ruby(tool: SurfaceTool, at: Vector3, normal: Vector3, height: float,
 			seam(tool, base + arm * (band * 0.61), base + arm * (width * 0.46) + Vector3.UP * width * 0.34, normal, band * 0.56)
 
 
+static func loose_column(item: Dictionary) -> bool:
+	return not item.has("pieces") and not item.has("at") and PropNames.kind_of(TypedRead.text(item, "prop")) == "column"
+
+
+static func column_stations(items: Array[Dictionary], turn: int, placed: Array[Vector3] = []) -> Array[float]:
+	var stations: Array[float] = []
+	var seats := placed.duplicate()
+	for item: Dictionary in items:
+		if item.has("pieces") or PropNames.kind_of(TypedRead.text(item, "prop")) != "column":
+			continue
+		var at := TypedRead.arr(item, "at")
+		if at.size() >= 2:
+			seats.append(Vector3(TypedRead.num_of(at[0]), 0.0, -TypedRead.num_of(at[1])))
+	for seat: Vector3 in seats:
+		var along := seat.x if turn % 2 == 0 else -seat.z
+		var station := snappedf(along if turn < 2 else -along, 0.0001)
+		if station not in stations:
+			stations.append(station)
+	stations.sort()
+	return stations
+
+
+static func interior_ribs(plan: Dictionary) -> Array[float]:
+	var stations: Array[float] = []
+	if plan.has("column_stations"):
+		stations = plan["column_stations"]
+	if not stations.is_empty() or TypedRead.flag(plan, "painted"):
+		return stations
+	return STATIONS
+
+
 static func piers(plan: Dictionary, side: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
-	if jambs(plan, posmod(side + int(plan["turn"]), 4)) and full_piers(plan):
-		for station: float in STATIONS:
+	var local := posmod(side + TypedRead.int_of(plan, "turn"), 4)
+	if jambs(plan, local) and full_piers(plan):
+		for rib: float in interior_ribs(plan):
+			var station := rib if local == 1 else -rib
 			parts.append({"from": station - PILASTER_WIDTH * 0.5, "to": station + PILASTER_WIDTH * 0.5,
 				"face": PIER_FACE, "kind": "pier"})
 	return parts
@@ -203,8 +238,8 @@ static func finish_of(text: String) -> int:
 	return Finish.STONE
 
 
-static func end_height(height: float) -> float:
-	return minf(height * 0.24, 0.85)
+static func end_height(height: float, attached: bool = true) -> float:
+	return minf(height * 0.24, 0.85 if attached else 1.25)
 
 
 static func polished(finish: int) -> ShaderMaterial:
@@ -216,7 +251,7 @@ static func polished(finish: int) -> ShaderMaterial:
 static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var start := end_height(height)
+	var start := end_height(height, false)
 	var shaft := height - start * 2.0
 	var steps := 2 * maxi(1, roundi(shaft / 1.4))
 	var rise := shaft / steps
@@ -225,7 +260,7 @@ static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
 		var across := Vector3.UP.cross(normal)
 		for hand: float in [-1.0, 1.0]:
 			tool.set_color(Color(1.0, 0.74, 0.33) if finish == Finish.OBSIDIAN and hand > 0 else Color(0.87, 0.93, 1.0))
-			var centre := across * hand * SHAFT_WIDTH * 0.07 + normal * SHAFT_WIDTH * 0.36
+			var centre := across * hand * SHAFT_WIDTH * 0.07 + normal * SHAFT_WIDTH * CORE * 0.5
 			var bend := across * swing * (hand if finish == Finish.OBSIDIAN else 1.0)
 			var low := centre + bend + Vector3.UP * start
 			for i: int in steps:

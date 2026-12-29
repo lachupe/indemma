@@ -447,8 +447,8 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		ports.ui.remember_settings(),
 		func() -> bool: return session_controller.transcript.show_stat, 12)
 	entries.add_check(&"view.log_auto", log, "Automatic commands in the Log", func() -> void:
-		ports.ui.console.set_auto_shown("", not ports.ui.console.auto_shown()),
-		func() -> bool: return ports.ui.console.auto_shown(), 20)
+		ports.ui.console.auto_filter.set_shown("", not ports.ui.console.auto_filter.shown()),
+		func() -> bool: return ports.ui.console.auto_filter.shown(), 20)
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
 	entries.add_separator(data, 5, "Local recording")
 	entries.add_separator(data, 14, "Shared data")

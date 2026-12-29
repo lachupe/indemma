@@ -492,6 +492,8 @@ barrier_preload_smoke fast
 kit_load_smoke fast
 reed_beds_smoke fast
 bridge_deck_crowd_smoke map
+bridge_deck_rooms_smoke map
+headless_settle_freed_smoke fast
 bridge_placeholders_smoke fast
 examine_marks_smoke fast
 edge_ways_smoke fast
@@ -724,6 +726,7 @@ warm_pick_smoke fast
 model_levels_smoke fast
 room_build_readback_smoke fast
 secret_owner_smoke fast
+cave_secret_patches_smoke fast
 way_kind_rules_smoke fast
 shipped_fonts_smoke fast
 main_thread_waits_smoke fast
@@ -987,3 +990,4 @@ changed_rooms_smoke fast
 look_exchange_smoke fast
 secret_lamp_smoke fast
 wall_look_roof_smoke fast
+auto_transcript_smoke fast

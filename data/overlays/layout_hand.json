@@ -4240,6 +4240,9 @@
 			"local": {"at": [422, -138.975, 0.0], "evidence": "FIX.212: A Small Forge (21985) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22024, on the city's ring), so that its way up meets it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [422.0, -139.0, 0.0]},
 			"size": {"cells": [1.0, 1.05], "evidence": "FIX.212; the size its position's evidence gives (tools/place_by_hand.py, caras-galadhon-wall)", "in": "local", "origin": "hand"}
 		},
+		"mume:13263155": {
+			"wall_kits_by_side": {"west": "havens_timber"}
+		},
 		"mume:13266459": {
 			"suppress": ["altar"]
 		},
@@ -4661,7 +4664,8 @@
 			"local": {"at": [40.75, -87.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [41.0, -87.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
-			"wall_kit": "havens_wall"
+			"wall_kit": "havens_wall",
+			"wall_kits_by_side": {"east": "havens_house"}
 		},
 		"mume:13766011": {
 			"local": {"at": [379.0, -131.0, -4.0], "evidence": "MAPEDIT.1348 (the user, 2026-12-01, at Swirling Pool 119150: \"move this room 1west\"): one cell west, from (380,-131) to (379,-131) on the same storey, against Dark Stream 118959 (378,-131), its way west, which closes the one-cell gap between them. Only this room moves: Noisy Grotto 119151 stays at (380,-131) one storey up, so the way up is no longer stacked and leads up and east; Submerged Chamber 119152 stays at (380,-133) one storey down. Undo: drop this line and re-apply cavern-abr-troll.json, which held it at (380,-131) (spec mapedit-20261221-swirling-pool) (the user, 2026-12-01 (MAPEDIT.1348; the Troll Caves; map-edit batch 1221, 2026-12-21)) (tools/place_by_hand.py, mapedit-20261221-swirling-pool)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -131.0, -4.0]}
@@ -4928,7 +4932,8 @@
 			"local": {"at": [456.0, -64.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [456.0, -68.0, 0.0]}
 		},
 		"mume:14084621": {
-			"local": {"at": [39.5, -85.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Sailmaker’s Workshop east with its neighbours, preserving the west door to Grand Quay and the bench positions within the workshop. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [39.0, -85.0, 0.0]}
+			"local": {"at": [39.5, -85.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Move the Sailmaker’s Workshop east with its neighbours, preserving the west door to Grand Quay and the bench positions within the workshop. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [39.0, -85.0, 0.0]},
+			"wall_kits_by_side": {"east": "havens_timber"}
 		},
 		"mume:14091629": {
 			"position": {"at": [543.0, -76.0, 0.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792: \"unsqueeze and move this room 1n\"): At the Bottom of a Ravine 107793 the whole cell south of it (543,-76), taking the half 107792 left, so the two still meet (their way north and south) and 107793 meets In a Narrow Ravine 107795 south. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [543.0, -73.0, 0.0]},
@@ -5050,7 +5055,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20; the size its position's evidence gives (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand"}
 		},
 		"mume:14241667": {
-			"wall_kit": "havens_wall"
+			"wall_kit": "havens_wall",
+			"wall_kits_by_side": {"east": "havens_house", "south": "havens_timber"}
 		},
 		"mume:14255637": {
 			"wall_kit": "old_stone_blind"
@@ -5890,7 +5896,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:15041126": {
-			"wall_kit": "havens_wall"
+			"wall_kit": "havens_wall",
+			"wall_kits_by_side": {"east": "havens_house", "north": "havens_house", "west": "havens_house"}
 		},
 		"mume:15042230": {
 			"wall_kit": "old_stone_ruined"
@@ -6470,7 +6477,9 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the granite walls that form this room\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:15579688": {
-			"local": {"at": [28.0, -87.0, 2.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 1.0]}
+			"climb": {"evidence": "FIX.2227: \"Steps from the court below lead up to this terrace\" (1807). Undo: drop this line (spec hand-20261228-avallone-terrace)", "kind": "stairs", "origin": "hand", "rise": 2.4},
+			"elevation": 0.0,
+			"local": {"at": [28.0, -87.0, 2.0], "evidence": "FIX.2227: the Court of Chimes keeps its place, at the foot of the steps to the terrace (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-avallone-terrace)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 1.0]}
 		},
 		"mume:15581701": {
 			"elevation": 4.6,
@@ -7942,6 +7951,11 @@
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: tree wood, \"cut out of trees, parts of which still form the walls\", \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
 			"wall_kit": "finish_pale_wood"
 		},
+		"mume:2135077": {
+			"climb": {"evidence": "FIX.2227: \"The valley goes up a steep slope to the south\" (108026). Undo: drop this line (spec hand-20261228-thorny-valley)", "kind": "slope", "origin": "hand", "rise": 2.4},
+			"elevation": -2.4,
+			"local": {"at": [553.0, -72.0, 0.0], "evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"The valley goes up a steep slope to the south\" (108026), so the valley lies north of the ground above it, 2.4 m down. The depth is the one the words rule gave the valley already (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-thorny-valley)", "origin": "hand", "space": "space:a-space-in-the-old-forest-road-2", "was": [553.0, -73.0, -1.0]}
+		},
 		"mume:2137388": {
 			"local": {"space": "space:a-mill-yard"},
 			"size": {"cells": [2.0, 3.0], "grow": "ne", "in": "local"}
@@ -8577,7 +8591,8 @@
 		"mume:295825": {
 			"local": {"at": [44.75, -84.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Small Cobblestone Street is lightly travelled. Keep the western home and its sign on the lane, with a way east into the orchard. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [45.0, -84.0, 0.0]},
 			"scale": 1,
-			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Small Cobblestone Street is lightly travelled. Keep the western home and its sign on the lane, with a way east into the orchard. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Small Cobblestone Street is lightly travelled. Keep the western home and its sign on the lane, with a way east into the orchard. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"west": "havens_timber"}
 		},
 		"mume:2958962": {
 			"dressed": true,
@@ -9261,7 +9276,8 @@
 			"local": {"at": [40.25, -86.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Continue the workshop frontage south to Ossë’s Well and retain the west entrance to the Ropeworks. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [40.0, -86.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Continue the workshop frontage south to Ossë’s Well and retain the west entrance to the Ropeworks. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
-			"wall_kit": "havens_wall"
+			"wall_kit": "havens_wall",
+			"wall_kits_by_side": {"west": "havens_house"}
 		},
 		"mume:3666142": {
 			"region": "goblin_caves"
@@ -9361,6 +9377,9 @@
 		"mume:3763182": {
 			"local": {"at": [212.0, -198.0, 0.0], "evidence": "MAPEDIT.921 (the user, 2026-11-17, at Outside the South Gate 11602: \"this room has to be normal size room, also without a fake building to the east\"): one cell, straight south of Inside the South Gate 11507 (its way north), replacing FIX.540's three-cell room; the house drawn in the empty cells east is code (FIX.565). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [248.0, -173.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.921 (the user, 2026-11-17, at Outside the South Gate 11602; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-tharbad)", "in": "local", "origin": "hand"}
+		},
+		"mume:3768891": {
+			"wall_kits_by_side": {"west": "havens_timber"}
 		},
 		"mume:377071": {
 			"local": {"at": [392.0, -28.0, -2.0], "evidence": "8006 The Fountain Square 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -28.0, -2.0]}
@@ -10549,8 +10568,7 @@
 		},
 		"mume:5014262": {
 			"elevation": 4.7,
-			"instance_grade": 0.9,
-			"wall_kit": "finish_oak_panel"
+			"instance_grade": 0.9
 		},
 		"mume:5022925": {
 			"culture": "mannish",
@@ -11711,7 +11729,8 @@
 			"local": {"at": [41.75, -86.3125, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Crab Alley is narrow enough to talk between windows. Bring the north edge toward the Tailor’s Shop and continue west to the Crab Lane bend. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [42.0, -86.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.5, 0.375], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Crab Alley is narrow enough to talk between windows. Bring the north edge toward the Tailor’s Shop and continue west to the Crab Lane bend. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
-			"wall_kit": "havens_wall"
+			"wall_kit": "havens_wall",
+			"wall_kits_by_side": {"north": "havens_timber", "south": "havens_house"}
 		},
 		"mume:6271569": {
 			"wall_kit": "bree_stone"
@@ -12161,12 +12180,20 @@
 		"mume:6734335": {
 			"local": {"at": [353.0, -195.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Circular Tunnel (MMapper 60209): east again", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:6736657": {
+			"climb": {"evidence": "FIX.2227: \"The ground slopes steeply towards the east\" (106803). Undo: drop this line (spec hand-20261228-tangled-ravine)", "kind": "slope", "origin": "hand", "rise": 2.4},
+			"elevation": -2.4,
+			"local": {"at": [553.0, -88.0, 0.0], "evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"The ground slopes steeply towards the east\" (106803), \"the bottom of the hollow\" (106804), so the hollow lies east, 2.4 m down. The depth is the one the words rule gave the hollow already (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-tangled-ravine)", "origin": "hand", "space": "space:tangled-forest", "was": [552.0, -88.0, -1.0]}
+		},
 		"mume:6742471": {
 			"position": {"at": [592.0, -69.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Precarious Overhang 111518 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -78.0, 0.0]}
 		},
 		"mume:6743391": {"boundaries": {"east": "none"}, "curated": true, "note": "FEAT.633 (review of the Havens, finding 2; our reading, not decided by the user): Viewing Platform over the Quay (1797, valinor): its words say \"No wall protects the unwary as this is a working platform\", yet the town's edge put a wall on its east side. No wall there. Undo: drop this row (rows house-kit-join-1223)"},
 		"mume:6745621": {
 			"region": "goblin_caves"
+		},
+		"mume:6753139": {
+			"wall_kits_by_side": {"east": "havens_timber"}
 		},
 		"mume:6754365": {
 			"local": {"at": [35.0, -34.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 32 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -37.0, -2.0]},
@@ -12945,6 +12972,9 @@
 			"local": {"at": [94.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (94, -191.5) at -9.2 to (94, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:19516]", "origin": "reading", "space": "space:moria", "was": [94.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:7642973": {
+			"wall_kits_by_side": {"east": "havens_timber"}
+		},
 		"mume:7646250": {
 			"local": {"at": [218.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [223.0, -200.0, 0.0]}
 		},
@@ -13070,7 +13100,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "8062 Patio; the size its position's evidence gives (tools/place_by_hand.py, rivendell-hillside)", "in": "local", "origin": "hand"}
 		},
 		"mume:7784161": {
-			"local": {"at": [28.0, -87.0, 3.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 2.0]}
+			"elevation": 2.4,
+			"local": {"at": [28.0, -86.0, 2.0], "evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"Steps from the court below lead up to this terrace\" (1807), so the terrace stands beside the court, 2.4 m up, north of it, keeping the move north of the ship (FIX.596). The side and the height are our choice (the user, 2026-12-28) (tools/place_by_hand.py, hand-20261228-avallone-terrace)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -90.0, 2.0]}
 		},
 		"mume:7787277": {
 			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
@@ -14220,7 +14251,8 @@
 			"local": {"at": [40.25, -85.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Maintain the narrow north–south run between the workshops and storage buildings. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [40.0, -85.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Maintain the narrow north–south run between the workshops and storage buildings. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
-			"wall_kit": "havens_wall"
+			"wall_kit": "havens_wall",
+			"wall_kits_by_side": {"east": "havens_house", "west": "havens_timber"}
 		},
 		"mume:9038079": {
 			"local": {"at": [515.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -173.0, 1.0]}
@@ -14585,7 +14617,8 @@
 		},
 		"mume:938608": {
 			"local": {"at": [44.0, -84.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): An Old Statue's (108329) way south, out of the Elven Village, ran across the north wall of the Home of the Old Elven Mage (1621), which has no exit (over_ways 1621:north over 108329:south). The Home drawn half a cell deep in the south half of its cell (y -84.5..-84): its only way, east into the Small Cobblestone Street (1615), kept; the statue's way south now leaves over the free half cell, the Home's north wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -84.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"east": "havens_timber"}
 		},
 		"mume:9387854": {
 			"local": {"at": [356.0, -19.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -7.0, -3.0]}
