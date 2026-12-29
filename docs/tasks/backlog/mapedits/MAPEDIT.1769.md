@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "050f3a001dc7ccd53926dbeb83da4ab1"
 requested_at: "2026-12-29T19:40:38Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Switch to first person in a room with several people, then in a fight"}
+topic_plan: "self"
+fast_check: "first_person_smoke"
+deep_check: "first_person_smoke"
 ---
 
 # MAPEDIT.1769 — We should fix NPCs, they shouldn't all turn around and to you as soon as you turn on FPS mode
@@ -115,7 +118,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Switching into or out of first person moves and turns nobody in the room; a running fight keeps its lines.
 
 ## Processing and acceptance
 
