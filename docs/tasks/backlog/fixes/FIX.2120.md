@@ -56,3 +56,7 @@ From the review of indemma-libs land/libs-joint-1227b (<storage>/readings/libs-j
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: indemma-libs fix/2120-ended-effects-1228 @ 14687a19954630eb0683927ec0f6ee9a874b26c0. Review 151 LAND. 39 of 40 library tests, only ProtocolVocab red as on main; together with FIX.2195 the same. New tests red on the earlier version. Not seen live. Rest: FIX.2281 (pager pause). Spec wording for the game repository: storage/topics/bugfixing-1224b/2120-findings.md, goes with the next no-bake collection.
+
+## Decisions and evidence
+
+29 Dec: the wording for the protocol document is in fix/bugfixing-nobake-1229n (next no-bake branch); the cure itself is the library branch fix/2120-ended-effects-1228 @ 14687a1995.
