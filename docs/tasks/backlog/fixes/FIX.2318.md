@@ -12,9 +12,9 @@ deep_check: "Check open and blocked columns and the supporting terrace slab on l
 verification: {"visual": "Climb the aligned ladder from the east landing to a supported roof with a clear hole"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
-branch: "fix/fornost-roof-29"
-worktree: "mume3d-minas-river"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-minas-river", "branch": "fix/fornost-roof-29", "started": "2026-12-29T12:49:17Z"}
+branch: "mapedit/fornost-east-29"
+worktree: "mume3d-fornost-minas"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-east-29", "started": "2026-12-29T13:08:16Z"}
 ---
 
 # FIX.2318 — Support a two-storey ladder and masonry below a linked tower roof

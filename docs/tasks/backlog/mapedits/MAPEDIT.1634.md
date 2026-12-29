@@ -12,9 +12,9 @@ deep_check: "Compare the solved rooms, house frontages, east wall and tower ladd
 verification: {"visual": "Straight east wall, all 14 fronts, east crown matches west with climb from landing"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
-branch: "mapedit/fornost-square-29"
+branch: "mapedit/fornost-east-29"
 worktree: "mume3d-fornost-minas"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-square-29", "started": "2026-12-29T12:47:43Z"}
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-east-29", "started": "2026-12-29T13:08:13Z"}
 ---
 
 # MAPEDIT.1634 — Fornost straight east wall, Dreary Glade and matching high gate towers
