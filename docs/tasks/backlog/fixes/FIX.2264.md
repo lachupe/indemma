@@ -15,7 +15,7 @@ branch: "fix/fornost-crafts-29"
 worktree: "mume3d-fornost-crafts"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-crafts", "branch": "fix/fornost-crafts-29", "started": "2026-12-29T08:31:45Z"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-review: {"reviewer": "craftlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7206eb56e773", "verdict": "land", "check": ["test_crafts_join.py", "test_open_air.py", "test_street_fronts.py"], "remaining": "Check drawn shops and turn at Jester\u2019s Corner in the release build", "source": "storage/fornost-city29/crafts-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+review: {"reviewer": "craftlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7206eb56e773", "verdict": "land", "check": ["test_open_air.py", "test_street_fronts.py"], "measured": "3.6 m shared join, 2.4 m tailor door, 5.51 m east plot", "remaining": "Check drawn shops and turn at Jester\u2019s Corner in the release build", "source": "storage/fornost-city29/crafts-review.md and scratch test_crafts_join.py (parent failed, tip passed)", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # FIX.2264 — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop
@@ -52,4 +52,17 @@ Pending profile and checks.
 - check: test_crafts_join.py, test_open_air.py, test_street_fronts.py
 - remaining: Check drawn shops and turn at Jester’s Corner in the release build
 - source: storage/fornost-city29/crafts-review.md
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Independent review 2026-12-29 · 7206eb56e773 · craftlook
+
+- reviewer: craftlook
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 7206eb56e773
+- verdict: land
+- check: test_open_air.py, test_street_fronts.py
+- measured: 3.6 m shared join, 2.4 m tailor door, 5.51 m east plot
+- remaining: Check drawn shops and turn at Jester’s Corner in the release build
+- source: storage/fornost-city29/crafts-review.md and scratch test_crafts_join.py (parent failed, tip passed)
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
