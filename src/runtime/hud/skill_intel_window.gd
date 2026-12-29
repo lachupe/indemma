@@ -175,7 +175,8 @@ func set_own_name(provider: Callable) -> void:
 
 func open(tab: String = "", focus_lookup: bool = false) -> void:
 	var beside_list: bool = state != null and state.asking_whois() and active_tab in [PlayerList.WHO, PlayerList.WHERE] and tab == "whois" and not focus_lookup
-	if tab in TABS and not beside_list:
+	var background_who: bool = tab == PlayerList.WHO and active_tab == "whois" and wanted and not focus_lookup
+	if tab in TABS and not beside_list and not background_who:
 		show_tab(tab)
 	if focus_lookup:
 		_capture_prior_focus()

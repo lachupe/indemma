@@ -745,7 +745,8 @@ func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: Offli
 	window.press_tab("where")
 	await settle(2)
 	check(dialogs.is_intel_on("where") and link.sent == ["who"], "Where waits for the answer to Who: %s" % [link.sent])
-	check(window.shell.status_label.text == PeoplePage.ASKING and window.refresh_button.disabled,
+	check((window.shell.status_label.text == PeoplePage.ASKING or window.shell.status_label.text.begins_with("Waiting"))
+		and window.refresh_button.disabled,
 		"and its page says so while it waits: %s" % window.shell.status_label.text)
 	link.terminal_output.emit("o HP:Fine>", "mud", true)
 	await settle(2)

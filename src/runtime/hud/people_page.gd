@@ -320,7 +320,10 @@ func _render_whois(lines: PackedStringArray, card: WhoisCard, answered_for: Stri
 		_shown_copy_text = _plain_card_text(card)
 		_sync_detail_actions(card.name)
 	else:
-		_shown_player = answered_for if not answered_for.is_empty() else _requested_display
+		if not _requested_display.is_empty() and (answered_for.is_empty() or fold_name(answered_for) == fold_name(_requested_display)):
+			_shown_player = _requested_display
+		else:
+			_shown_player = answered_for if not answered_for.is_empty() else _requested_display
 		detail_title.text = _shown_player if not _shown_player.is_empty() else "Player details"
 		detail_about.visible = false
 		detail_status.visible = false
@@ -347,6 +350,7 @@ func clear_all() -> void:
 	_asking_sources.clear()
 	_asking_whois = false
 	_blocked_reason = ""
+	search_input.text = ""
 	_rebuild_list(false)
 	_show_idle_detail()
 	status_changed.emit()
