@@ -195,7 +195,7 @@ static func tall_cairn(across: float, deep: float) -> Array[Array]:
 	_part(parts, dome(shape), Transform3D(Basis.from_scale(Vector3.ONE * CORE_INSET), Vector3.ZERO), _stone(CORE_TONE), "Mound")
 	var half: float = maxf(1.15, radius * 0.36)
 	var clear := Rect2(-half, -radius - 1.0, half * 2.0, radius * 0.75 + 1.0)
-	_courses(parts, shape, 8, radius * 0.45, clear)
+	_courses(parts, shape, 8, radius * 0.46, clear)
 	_fallen(parts, shape, 11, WEATHERED_TONE)
 	var hollow := ShapeLibrary.make_box(Vector3(CAIRN_GAP + 0.4, CAIRN_GAP_HIGH + 0.1, 1.7))
 	_part(parts, hollow, Transform3D(Basis(), Vector3(0.0, CAIRN_GAP_HIGH * 0.5, front + 0.95)),
