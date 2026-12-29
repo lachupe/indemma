@@ -52,3 +52,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-29: given to the session of fix/fade-owner-1229, which adds the missing row today.
+
+## Decisions and evidence
+
+29 Dec: the fades session tried the missing row and withdrew it: the census never produces rock_mass f=536870935 (Side_kit_cavekit_gate-rock), so an owner in tools/warm_kinds_census.gd has to declare it. Tonight's bake removes the cavekit gates: look again after it, the ticket may fall away.
