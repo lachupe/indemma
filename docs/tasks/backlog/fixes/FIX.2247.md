@@ -61,3 +61,7 @@ First build fix/see-through-1229 @ 17bcf45c85 held by review (storage/topics/old
 ## 29 December: first measurement
 
 tools/sight_probe.gd on main and on fix/see-through2-1229 @ d7e2da1013, 138 rooms: building causes identical before and after, so the branch does not yet solve the general problem. Proven causes: floors of the storey above stay solid (11593, 11599), some crown finishes ignore the cut-out (11596, and 3864 on the branch), side walls hidden though not in the way (14 of 138 rooms). Results: storage/rented/results/fix-see-through2-1229-1229-035443-3437426/probe.
+
+## Engine run on the fix
+
+b6c4bc3320: 8 of 8 smokes pass. The probe reached about 130 of 200 sampled rooms in its time. Still blocked: house walls at 107061 and 107062, roofs at 9188 and 1020, cave tops at 22633, 37350, 37377, 41080, 115425, a chimney shaft at 111035, some props. The same run on main is under way for the comparison. Causes of the rest are being traced on fix/see-through3-1229.
