@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1651"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9baaa21fa501346d8c4d7301411194fb"
+requested_at: "2026-12-29T15:34:15Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "18052",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "18052"
+  },
+  "created_at": "2026-12-29T15:34:15Z",
+  "description": "Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 111282,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        -461,
+        26.25,
+        1256.81
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "9baaa21fa501346d8c4d7301411194fb",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          -3,
+          -112
+        ],
+        "frame": "space:halls-of-awaiting",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:halls-of-awaiting",
+        "position": [
+          -3,
+          -112,
+          0
+        ]
+      },
+      "key": "mume:4489332",
+      "map_id": "18052",
+      "mmapper_cell": [
+        -3,
+        -112,
+        0
+      ],
+      "name": "Halls of Awaiting"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T15:34:26.661Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks north (heading 0) from high above, tilted about 46° down with a 40° field of view. The player, Agronom, stands in the lower-middle of the view. The viewed room is 18052, Halls of Awaiting. The stated camera position is far from the room's cell in the display frame, so the room match is uncertain.
+
+**2. What is drawn:**
+- **Ground:** A dark grey-brown flagstone floor covers most of the view.
+- **Far side (north):** A pale stone wall with three pointed arched windows runs across the upper middle. A dark stone block with a small lit fire or brazier sits against it on the left.
+- **Left:** A dark stone chair-like structure, and a "chessboard" prop on the floor.
+- **Centre:** A figure labelled "Steward" stands near the wall. The player's figure is lower-centre with a cyan selection ring.
+- **Right and top right:** Dark grey brick or stone wall surfaces. A dark slab lies on the floor at lower right.
+- **Overlay:** A small minimap at top right shows grey room squares. A bug-report text box sits at bottom centre over the view, containing the typed text "…een, this needs a raise and be shown as selection". The transcript shows the "#createticket … add a picture of your screen? It is queued once you answer" line, and repeated "[yes/no]" prompts.
+
+**3. What looks wrong against the request:**
+- The request says the question did not appear on screen and should be raised and shown as a selection. In the picture, the question exists only as a line in the transcript and as the bug-report text box. No yes/no selection dialog is visible over the view.
+- Also seen: the wall arrangement at upper right is uneven. The dark walls and floor edges do not clearly match a single room outline.
+
+**4. Likely target:** The request most likely points at the bug-report or question prompt overlay (the "add a picture of your screen?" dialog), not at a map piece. Confidence is moderate. The room match is Halls of Awaiting (18052), with lower confidence because of the camera position.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1651.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

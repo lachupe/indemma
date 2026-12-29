@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1658"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "47c495f2f69f92ca9435ffa77d994b17"
+requested_at: "2026-12-29T15:42:37Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1658 — Why cant I set the binding key here?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117094",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117094"
+  },
+  "created_at": "2026-12-29T15:42:37Z",
+  "description": "Why cant I set the binding key here?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 124780,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        3392,
+        26.25,
+        1240.81
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "47c495f2f69f92ca9435ffa77d994b17",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          238,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          238,
+          -111,
+          0
+        ]
+      },
+      "key": "mume:6681408",
+      "map_id": "117094",
+      "mmapper_cell": [
+        238,
+        -111,
+        0
+      ],
+      "name": "West Gate of Bree"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T15:42:43.866Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The screenshot is mainly the client's Settings window (Slots & Quick tab) drawn over the game. The 3D map behind it is almost entirely dark and hidden. The request's context gives a camera heading of 0 (north) and a downward tilt of about 45.8°, but no map geometry is clearly visible. The viewed room is West Gate of Bree.
+
+**2. What is drawn:**
+- **Settings overlay (centre):** Action bar slots F1–F12 and keypad/slots 14–24. Slot 14 is selected and labelled "Slot 14 · no key (#bind KEY=#slot 14 gives one)". Its fields are "Holds: Alias: we" with a text box "we", "Runs: we", "Asks (e.g. tell:)", and buttons "Clear slot" and "Set".
+- **Bug-report box (lower centre):** Contains the request text "Why cant I set the binding key here?"
+- **Left panel:** Room name "West Gate of Bree", map id #117094, exits N[door], E, S, W[door]. Chat transcript scrolls below.
+- **Bottom bar:** Action buttons (Kill, Bash, Open, Close and others) and quick-action labels "Alt+2 · Say open" and "Alt+3 · Open blackdoor · n".
+- **Ground and walls:** Not legible in the picture.
+
+**3. What looks wrong against the request:** Nothing in the map is wrong. The Slot 14 panel has no key-capture field, so there is no place to press a key here. The panel text points to typing `#bind KEY=#slot 14` in the command line instead. This is a UI/help question, not a map edit, so no map change looks needed.
+
+**Also seen:** The 3D background is too dark to judge floors, walls or props. The Slot 14 "Holds" alias is "we" and the room exits appear in the left panel only.
+
+**4. Rooms:** West Gate of Bree (map id 117094). I am fairly confident it is the viewed room, because the context names it as viewed and current, and the left panel shows it. I am not confident the picture shows any map feature that needs changing, since the request is about the settings dialog.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1658.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
