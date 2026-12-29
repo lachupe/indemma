@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0ee21cc0274997b0ff981f76d60942fd"
 requested_at: "2026-12-29T16:02:06Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Pointing at an effect under your portrait now shows what it is"}
+topic_plan: "self"
+fast_check: "effects_strip_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1755 — no tooltip on effects at avatar
