@@ -1094,7 +1094,7 @@
 			"own_colour": true,
 			"leaf": "base",
 			"made_of": ["timber"],
-			"files": {"wall": "../house_parts/orc_camp/bay-logs", "wall_half": "../house_parts/orc_camp/bay-logs-half", "wall_detail": "../house_parts/orc_camp/bay-logs-mended", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"files": {"wall": "../house_parts/orc_camp/bay-logs", "wall_half": "../house_parts/orc_camp/bay-logs-half", "wall_detail": "../house_parts/orc_camp/bay-logs-mended", "gate": "../house_parts/orc_camp/gate-way-logs", "corner": "../house_parts/orc_camp/corner-logs"},
 			"detail_share": 0.3,
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
@@ -1104,7 +1104,7 @@
 			"own_colour": true,
 			"leaf": "base",
 			"made_of": ["timber", "canvas", "leather"],
-			"files": {"wall": "../house_parts/orc_camp/bay-hide", "wall_half": "../house_parts/orc_camp/bay-hide-half", "wall_detail": "../house_parts/orc_camp/bay-hide", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"files": {"wall": "../house_parts/orc_camp/bay-hide", "wall_half": "../house_parts/orc_camp/bay-hide-half", "wall_detail": "../house_parts/orc_camp/bay-hide", "gate": "../house_parts/orc_camp/gate-way-logs", "corner": "../house_parts/orc_camp/corner-logs"},
 			"detail_share": 0,
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
@@ -1115,7 +1115,7 @@
 			"leaf": "base",
 			"made_of": ["timber"],
 			"rail": "orc_rail",
-			"files": {"wall": "../house_parts/orc_camp/bay-watch", "wall_half": "../house_parts/orc_camp/bay-watch-half", "wall_detail": "../house_parts/orc_camp/bay-watch", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"files": {"wall": "../house_parts/orc_camp/bay-watch", "wall_half": "../house_parts/orc_camp/bay-watch-half", "wall_detail": "../house_parts/orc_camp/bay-watch", "gate": "../house_parts/orc_camp/gate-way-logs", "corner": "../house_parts/orc_camp/corner-logs"},
 			"detail_share": 0,
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
@@ -1124,7 +1124,7 @@
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "base",
-			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone"},
+			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone", "corner": "../house_parts/orc_camp/corner-stone"},
 			"detail_share": 0.3,
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},
@@ -1133,7 +1133,7 @@
 			"base": "natural",
 			"own_colour": true,
 			"leaf": "base",
-			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone"},
+			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone", "corner": "../house_parts/orc_camp/corner-stone"},
 			"detail_share": 0.3,
 			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
 		},

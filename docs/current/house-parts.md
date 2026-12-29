@@ -205,7 +205,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 ## The inside walls of Fornost
 
-`python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000.
+`python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000. The corner pier is 1.1 across.
 `data/props/wall_kits.json` names four kinds: `fornost_blind` (smooth), `fornost_mended` (patched now and then), `fornost_house` (patches and windows) and `fornost_ruined` (worn and broken). A house gets one by a hand `wall_kit`, chosen from its words; `tools/place_by_hand/fornost_house_walls.json` lists all 42 with them. A house whose words name no wall gets `fornost_house`; windowless or unworn rooms (the soldiers' quarters, the Savoury Tavern, the Circular Temple with its tower stairs) `fornost_blind`; the Poorhouse and Olly's Tavern `fornost_mended`; the stables with their missing walls `fornost_ruined`. The guardhouse cabin (3903) has plank walls (`bree_board_blind`), the passage under the city wall (3855) the stone of its gate towers (`old_stone_blind`). The gate towers keep the older, coarser `old_stone`.
 
 ## The finishes single houses and halls name
@@ -522,7 +522,7 @@ part class as Bree's line (`orc_parts.py` holds the logs, lashings, hides, skull
 
 - **Stockade**: runs of 8 m (two mixes and a patched one) and a corner crib, 6 m of leaning stakes on an earth foot. The rows `orc-camp` and `orc-camp-patched` of `gate_assembly.json` make a `ring_course` of them,
   with the metal gate: two black leaves with a dragon in blood (one leaf, turned for the other; hinge at x = 0), a timber frame, and two twisted stone pillars that differ. `orc_stake_post` is a gate post that stands alone.
-- **Buildings**: the wall kits `orc_logs`, `orc_hides`, `orc_watch` (waist-high, for tower tops) and `orc_stone`, bays of 4 and 2 m and 4.15 m high, each with its doorway; the leaf is `door-leaf`. A room asks for one by `wall_kit`.
+- **Buildings**: the wall kits `orc_logs`, `orc_hides`, `orc_watch` (waist-high, for tower tops) and `orc_stone`, bays of 4 and 2 m and 4.15 m high, each with its doorway; the leaf is `door-leaf`. A corner of walls gets a post over the joint: `corner-logs` (bound logs, 1,096 triangles) or `corner-stone` (quoins with two rusted bands, 1,302), 1.26 across. A room asks for one by `wall_kit`.
 - **Roofs**: a room whose `materials.roof` is `hide` gets the lids `lid-span`, `lid-end` and `lid-single`: hides sagging between bent poles.
 - **Rail**: the crest `orc_rail`, a lashed rail at the edge of a wall walk (`side_kinds`, `make`).
 - **Yard**: `orc_meat_rail` and `orc_skull_pole`.
