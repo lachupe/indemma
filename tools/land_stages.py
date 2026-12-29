@@ -230,7 +230,7 @@ def work_files(root: Path, base: str, head: str, shas: list[str]) -> set[str]:
 
 BAKED_WORLD = "data/world/manifest.json"
 LOOKS = ("assets/", "data/render/floor_tiles.json", "data/render/material_kinds/", "data/render/placed_models.json",
-         "data/landmarks.json", "data/overlays/landmarks_hand.json")
+         "data/landmarks.json")
 FAILED = re.compile(r"^## (?:Verification \S+ failed\b|Acceptance \S+ broken\b|Reopened \d{4}-)")
 VOID = re.compile(r"^(?:## Note \S+ the failed verification above|The 'Verification \S+ failed' above) is void")
 JUDGED = re.compile(r"^(?:## Verification ([0-9a-f]{7,40}) failed|(?:The landing|Bake) ([0-9a-f]{7,40}) (?:names it|did not hold))")
@@ -280,6 +280,16 @@ def landed_before(root: Path, base: str, ident: str) -> bool:
     return any(int(git(root, "show", "-s", "--format=%ct", sha)) > when for sha in held)
 
 
+def looks() -> tuple[str, ...]:
+    """LOOKS and the hand layer of landmarks, whose name stands only in hand_layer_files. Asked for only once a bake is judged:
+    the land tools also run where there is no bake/."""
+    top = str(Path(__file__).resolve().parents[1])
+    if top not in sys.path:
+        sys.path.append(top)
+    from bake.shared import hand_layer_files  # noqa: PLC0415
+    return (*LOOKS, Path(hand_layer_files.path_of("landmarks")).relative_to(hand_layer_files.PROJECT).as_posix())
+
+
 def unjudged(root: Path, base: str, head: str, ident: str, files: set[str]) -> str:
     """Why unchanged room prints say nothing against the ticket, "" when they do: not_baked()'s reasons, and what a print
     cannot show (FIX.2214): it names a model or a picture without reading it and leaves out a neighbour's landmark, and the base
@@ -287,7 +297,7 @@ def unjudged(root: Path, base: str, head: str, ident: str, files: set[str]) -> s
     reason = not_baked(root, base, head, files)
     if reason:
         return reason
-    if any(path.startswith(LOOKS) for path in files):
+    if any(path.startswith(looks()) for path in files):
         return "its work changes a model, a picture or a landmark, which a room's print does not show"
     return "an earlier landing already brought its work into the base" if landed_before(root, base, ident) else ""
 
