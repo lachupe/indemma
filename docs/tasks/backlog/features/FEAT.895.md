@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 verification: {"scenario": "Lookup window opens in the lower-right corner beside the toolbox column, sits clear of Communications when both are open, and Whois prompt never overlaps its title"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke, comms_window_move_smoke"
 deep_check: "landing gate"
 track: "UX & UI track"
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+stage: "in-progress"
+branch: "feat/lookup-window-right-1229"
+worktree: "mume3d-lookup-right"
+assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/lookup-window-right-1229", "started": "2026-12-29T09:48:56Z"}
 ---
 
 # FEAT.895 — Open the lookup window beside the right column like Communications, without overlap
