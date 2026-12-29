@@ -10,11 +10,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2272-2271-house-parts-1229"
 worktree: "mume3d-bf-2272"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2272", "branch": "fix/2272-2271-house-parts-1229", "started": "2026-12-29T09:47:07Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "f09743ed16e4", "verdict": "land", "check": ["plan_foot_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2271 — A house's stone foundation stretches up into the wall on a slope, or gets a rock lump under it
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 Found by House kit partner (HKP-S1-2, storage/topics/house-kit-proofread-1229/findings.md), confirmed by reading: house_kit_crown.gd plan_foot_depth() skips plinth rows that rise above 0.05, but build_portal() puts all plinth rows in one foot node that sink_plan_foot() stretches. Rooms: house-11360, 13880, 5497, 10960, rundown-entryway, inside-the-mindon; rock lump at house-15120 and the-inner-yard. Not seen in the game yet.
+
+## Independent review 2026-12-29 · f09743ed16e4 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: f09743ed16e4
+- verdict: land
+- check: plan_foot_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-153.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
