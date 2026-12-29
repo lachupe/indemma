@@ -80,3 +80,7 @@ Review 2026-12-25 of ff10363427, left out of the bake: HOLD. It moves floors acr
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing), step 3, the rooms' words read for the 30 places (storage/topics/bugfixing-1224b/1619-words.md): in 16 places the words or an up/down exit WANT the difference, 7 are faults, 7 name nothing. Faults: at-a-huge-dead-tree 8.38 m ('its flat surface'), stone-walled-corridor-2 4.70 m, the lair 3.55 m, a-partly-roofless-room 3.51 m ('a flat landscape'), inside-a-small-barn 3.27 m, inside-the-dam 3.19 m (its way down climbs 3 m), and one more in the table; valley-cave is right in kind but 16 m is far too much. No single rule fits: tying doors where no climb is named misses four of the seven and catches the seven unclear ones. Decision (Bugfixing, not the user): no solver rule; the ticket is parked. If wanted, the seven faults are treated one by one as map edits, dead tree first.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 7 faults left to map edits; census tool unlanded (0cf5e0ce10). A fault seen again becomes a new ticket.
