@@ -87,6 +87,7 @@
   },
   "pieces": {
     "old_stone": {"base": {"material": "ashlar", "colour": "d6cfc2"}},
+    "dwarven_stone": {"base": {"material": "smooth_rock", "colour": "d8d5cc"}, "outer": {"material": "silver_inlay", "colour": "bc833f"}, "frame": {"material": "wrought_iron"}},
     "fornost_ashlar": {"base": {"material": "ashlar", "colour": "dbd8ce"}, "outer": {"material": "wrought_iron"}},
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
     "town_paint": {"base": {"material": "white_plaster", "colour": "ffffff"}, "outer": {"material": "plank"}, "frame": {"material": "timber"}},
