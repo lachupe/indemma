@@ -56,3 +56,7 @@ Request: the user, 2026-12-29: "towers, old layout ... unfinished readings ... O
 ## Note 2026-12-29
 
 I take the duplicate tower boxes reported by Arch alongside 5046 and 17860. Check 17858/17860, 1494/114537, 11454/11466, 117448/117452, 11491/11586. Preserve each floor's exposed architecture and openings while eliminating duplicate geometry.
+
+## Note 2026-12-29
+
+29 Dec, wide1229b source. 5046 has 13 wall pieces and 17860 has 12, both down to -1.5 m. storage/topics/rv-outdoor-28/tower-check.py confirms coincident boxes in all five pairs, plus 5046/5045 and 17859/17860. This proves repeated geometry in source, not simultaneous display. Check both separate and combined views on the installed bake before suppressing any body. Tower tests 49 passed, 5 skipped.
