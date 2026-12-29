@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3e03bd65c926c97e0349224bf5b4aa9c"
 requested_at: "2026-12-29T00:04:20Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported room is drawn as a cave, with no built wall kit"}
+topic_plan: "self"
+fast_check: "masonry_rule_smoke"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1681 — also cave, roughly hewn says the description
@@ -120,7 +123,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The reported room is drawn as a cave, with no built wall kit
 
 ## Processing and acceptance
 
