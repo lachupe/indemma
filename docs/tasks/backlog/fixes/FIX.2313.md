@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Low finds of the third review of feat/missing-house-parts-1229 (old-kits-1229/REVIEW-PARTS-3.md, not stops). (1) Lids hang their leaf without the finish (src/runtime/rooms/way_lid.gd near 404): a trapdoor in an Edhil ruin stays unweathered. (2) Shader kind 10 courses have a 4 m period that meets at full-wall seams; half walls and gates start on another phase. (3) By reading: the modules that fill a narrower concealed doorway are scaled along the wall, so their courses are squeezed. (4) lorien_blades is skipped by the winding test as two-sided; whether the client draws it two-sided is unchecked. All need a look in Godot.
