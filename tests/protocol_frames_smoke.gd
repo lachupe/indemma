@@ -16,6 +16,7 @@ const FRAMES_DIR: String = "res://tests/fixtures/protocol_frames"
 
 ## The hosts a package may have a case of; a package without one is the same from both builds.
 const HOSTS: PackedStringArray = ["gui-host", "core-host"]
+const STATES: PackedStringArray = ["open", "closed"]
 
 var failed: bool = false
 ## Each case's payload, by the file's name without ".json" ("MMapper.Map.Position.gui-host").
@@ -41,8 +42,6 @@ func load_frames() -> void:
 	var known: Dictionary[String, bool] = {}
 	for package: Dictionary in vocab["packages"]:
 		known[str(package["name"])] = true
-	for name: String in JSON.parse_string(FileAccess.get_file_as_string("res://data/protocol/proposed.json")):
-		known[name] = true
 	check_failed(names.size() >= 15, "the fixture folder holds the golden frames (%d files)" % names.size())
 	for file: String in names:
 		if not file.ends_with(".json"):
@@ -55,8 +54,8 @@ func load_frames() -> void:
 		var package: String = str((frame as Dictionary)["package"])
 		var case: String = file.trim_suffix(".json")
 		var named: bool = case == package
-		for host: String in HOSTS:
-			named = named or case == "%s.%s" % [package, host]
+		for ending: String in HOSTS + STATES:
+			named = named or case == "%s.%s" % [package, ending]
 		check_failed(named, "%s is named for its package %s" % [file, package])
 		check_failed(known.has(package), "%s is a package of the vocabulary" % package)
 		frames[case] = (frame as Dictionary)["payload"]

@@ -46,6 +46,7 @@ func run() -> void:
 		end_test(1 if failed else 0)
 		return
 	await with_core()
+	await question_in_game()
 	print("mumecore_godot_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -140,6 +141,71 @@ func with_core() -> void:
 	check(link.state == "disconnected" and not link.is_open(), "closed by the player: disconnected")
 	link.queue_free()
 	await process_frame
+
+func question_in_game() -> void:
+	const ASKED: String = "Are you sure you want to leave retirement? [yes/no]"
+	root.size = Vector2i(1600, 900)
+	var app := (load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	await settle(5)
+	var transport := CoreTransport.new()
+	transport.connect_to_mume = false
+	transport.clock = SessionClock.frozen_at(50.0)
+	app.link.use_transport(transport)
+	app.link.open()
+	await feed(transport, Bytes.will_gmcp())
+	await feed(transport, Bytes.session(12345))
+	var card: QuestionCard = null
+	for feature: Node in app.features:
+		if feature is TextDialogs:
+			card = (feature as TextDialogs).question_card
+	check(card != null and not card.card.visible and app.link.is_driving(), "in the game no question is up")
+	if card == null:
+		return
+	seen.clear()
+	PackageRouter.of(app.link).on(Protocol.MMAPPER_QUESTION_STATE, func(package: String, payload: Variant) -> void: seen.append([package, payload]))
+	transport.written.clear()
+
+	await feed(transport, (ASKED + "\r\n").to_utf8_buffer() + Bytes.prompt())
+	check(seen.size() == 1 and has(Protocol.MMAPPER_QUESTION_STATE, "\"open\":true"), "the core reads the question once: %s" % [seen])
+	check(card.card.visible and card.question_line.text == "Are you sure you want to leave retirement?", "and the card shows it")
+	var labels: Array = card.choice_row.get_children().map(func(button: Node) -> String: return (button as Button).text)
+	check(labels == ["yes", "no"], "with MUME's own answers: %s" % [labels])
+	check("\n".join(app.console.lines_of("main")).contains("leave retirement"), "the line stays in the Transcript")
+	check(transport.written.is_empty(), "nothing goes to MUME while it waits: %s" % transport.written.get_string_from_ascii())
+	if labels.is_empty():
+		app.queue_free()
+		return
+	var yes := card.choice_row.get_child(0) as Button
+	yes.pressed.emit()
+	yes.pressed.emit()
+	await feed(transport, PackedByteArray())
+	check_eq(transport.written.get_string_from_ascii(), "yes\r\n", "a press sends yes to MUME once")
+	check(seen.size() == 2 and has(Protocol.MMAPPER_QUESTION_STATE, "\"open\":false") and not card.card.visible,
+		"the core says the question is over and the card is gone: %s" % [seen])
+
+	seen.clear()
+	await feed(transport, "You leave retirement.\r\n".to_utf8_buffer() + Bytes.prompt())
+	await feed(transport, (ASKED + " ").to_utf8_buffer() + PackedByteArray([Bytes.IAC, Bytes.GA]))
+	check(card.card.visible and seen.size() == 1, "a question that is MUME's prompt itself raises the card too: %s" % [seen])
+	transport.written.clear()
+	check(app.link.send_command("no"), "the player types the answer instead")
+	await feed(transport, PackedByteArray())
+	check_eq(transport.written.get_string_from_ascii(), "no\r\n", "it goes to MUME")
+	check(not card.card.visible, "and the core's word closes the card")
+	app.link.close()
+	app.queue_free()
+	await settle(3)
+
+func feed(transport: CoreTransport, bytes: PackedByteArray) -> void:
+	if not bytes.is_empty():
+		transport.feed_from_mud(bytes)
+	transport.flush()
+	transport.clock.advance(0.4)
+	transport.flush()
+	await settle(2)
 
 func origins_hold(bytes: PackedByteArray) -> void:
 	var end: int = 0

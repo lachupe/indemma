@@ -59,9 +59,9 @@ func differences(built: Variant, want: Variant, path: String) -> Array[String]:
 		found.append_array(differences((built as Array)[0], (want as Array)[0], path + "[0]"))
 	return found
 
-func against_golden(package: String, built: Array) -> void:
+func against_golden(package: String, built: Array, state: String = "") -> void:
 	check_failed(built[0] == package, "%s: the builder names its package" % package)
-	var found: Array[String] = differences(on_wire(built), golden(package), package)
+	var found: Array[String] = differences(on_wire(built), golden(package + state), package)
 	check_failed(found.is_empty(), "%s: key set and types as the golden frame%s" % [package, "" if found.is_empty() else ": " + "; ".join(found)])
 
 func contract() -> void:
@@ -71,7 +71,8 @@ func contract() -> void:
 	against_golden("MMapper.Session.State", ProtocolFrames.session_state({"game": "playing"}))
 	against_golden("MMapper.Char.Level", ProtocolFrames.char_level(56, {"xp": 45370716, "neededXp": 1029284, "tp": 271013,
 		"neededTp": 0}, "MMXP 56 45,370,716 1,029,284 271,013 0"))
-	against_golden("MMapper.Question.State", ProtocolFrames.question_state(3, "Are you sure you want to leave retirement?", ["yes", "no"]))
+	against_golden("MMapper.Question.State", ProtocolFrames.question_state(3, "Are you sure you want to leave retirement?", ["yes", "no"]), ".open")
+	against_golden("MMapper.Question.State", ProtocolFrames.question_state(3), ".closed")
 	against_golden("MMapper.Account.Reply", ProtocolFrames.account_reply("prompt", "Account>"))
 	against_golden("MMapper.Account.Chars", ProtocolFrames.account_chars("dmitry", [ProtocolFrames.account_char("Porien", "")]))
 	against_golden("MMapper.Xml.Element", ProtocolFrames.xml_element("hit", "combat", "A dirty uruk barely slashes your body.",

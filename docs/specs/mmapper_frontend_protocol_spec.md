@@ -382,7 +382,7 @@ reason. indemma-libs' `TestFrontendFrames` (mumeproto) keeps one frame per build
 `mumeproto/tests/golden/frontend/`, named for its package (`MMapper.Combat.Event.json`); where the host fills a
 package differently it keeps two cases of the same shape, `<package>.gui-host.json` (MMapper's map) and
 `<package>.core-host.json` (no map): `MMapper.Map.Position`, `MMapper.Room.Contents`, `MMapper.Session.State` and
-`MMapper.Weather.Ground`. Each build's `TestFrontend::goldenFramesTest` checks that its own host gives its cases.
+`MMapper.Weather.Ground`. A state with two shapes keeps one case each (`MMapper.Question.State.open.json`, `.closed.json`). Each build's `TestFrontend::goldenFramesTest` checks that its own host gives its cases.
 Indemma replays a copy (`tests/fixtures/protocol_frames/`) through the readers in `tests/protocol_frames_smoke.gd`.
 Rewrite the golden frames with `MM_UPDATE_GOLDEN=1 ctest -R TestFrontendFrames` in indemma-libs, then copy both
 folders.
@@ -5201,3 +5201,6 @@ A question of MUME's that lists its choices (`[yes/no]`, `(y/n)`) and now waits 
 {"open": false, "id": 3}
 ```
 `id` counts up. `choices` are as MUME wrote them. The answer is sent as `MMapper.Input.Command`, like any line.
+While the question is open MMapper sends MUME nothing by itself, however long that lasts: automatic reads wait with the reason
+`question open`, and a series (`MMapper.Trade.Request` with several steps) stops with it before its next line. The player's own
+lines, buttons and reads go out.

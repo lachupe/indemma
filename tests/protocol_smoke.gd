@@ -81,7 +81,7 @@ func check_vocabulary() -> void:
 			continue
 		var word: String = value
 		if name.begins_with("SUBSCRIBE_"):
-			if not (modules.has(word.get_slice(" ", 0)) or proposed.has(word.get_slice(" ", 0))) or word.get_slice(" ", 1) != "1":
+			if not modules.has(word.get_slice(" ", 0)) or word.get_slice(" ", 1) != "1":
 				missing.append("%s (module \"%s\")" % [name, word])
 		elif name.begins_with("COMBAT_KIND_"):
 			kind_constants[word] = true
@@ -99,7 +99,7 @@ func check_vocabulary() -> void:
 	for word: String in kinds:
 		check(kind_constants.has(word), "CombatKindEnum \"%s\" has a Protocol.COMBAT_KIND_ constant" % word)
 	for word: String in proposed:
-		check(not packages.has(word) and not modules.has(word), "%s is listed proposed but MMapper has it now: delete the line" % word)
+		check(not packages.has(word), "%s is listed proposed but MMapper has it now: delete the line" % word)
 		check(not str(proposed[word]).is_empty(), "%s is proposed with a reason" % word)
 
 ## The X-macro tables of a sibling MMapper checkout (read only), found by walking up from the project; the vocabulary
