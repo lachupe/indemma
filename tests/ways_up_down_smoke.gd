@@ -20,6 +20,13 @@ class HiddenKnowledge extends RecordingKnowledge:
 		note([RecordingKnowledge.UNKNOWN, true, way, room, ""])
 		return true
 
+	func way_hidden(map: MapCatalogue, room: String, way: String) -> bool:
+		var answer: bool = super.way_hidden(map, room, way)
+		if room != id or way != direction:
+			return answer
+		note([RecordingKnowledge.HIDDEN, true, way, room, ""])
+		return true
+
 var failed: bool = false
 var app: MapExplorer
 var unlearnt: Array[PackedStringArray] = []
@@ -114,6 +121,62 @@ func rows(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check(refuses(other, WayKnowledge.new(), catalogue) and not refuses(other, policy, catalogue),
 			"%s %s: a row baked with the way hidden serves only a player who has not found it" % [id, direction])
 
+func told(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var picked: String = ""
+	var row: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		if BakedRooms.visible(catalogue, id, "down") and policy.way_unknown(catalogue, id, "down") and ways.described(id, "down"):
+			row = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
+			if not row.is_empty():
+				picked = id
+				break
+	check(not picked.is_empty(), "There is a built room with a hidden way down its words describe")
+	if picked.is_empty():
+		return
+	check(not policy.way_hidden(catalogue, picked, "down"), "%s: a way down its words describe is not hidden" % picked)
+	var asks: Array = row.get("asks", []).filter(func(ask: Array) -> bool: return ask[2] == "down" and ask[3] == picked)
+	check(asks.any(func(ask: Array) -> bool: return ask[0] == RecordingKnowledge.HIDDEN), "%s: its row records the question whether the way is hidden" % picked)
+	check(not refuses({"asks": asks}, policy, catalogue), "%s: the game accepts what its row asked of the way down" % picked)
+	var knowledge: ProfileKnowledge = app.discovery.ports.session.knowledge()
+	var undescribed: Array = [RecordingKnowledge.HIDDEN, false, "down", "774", ""]
+	check(refuses({"asks": [undescribed]}, policy, catalogue), "774: a row with the undescribed way shown is refused before it is found")
+	policy.enabled = false
+	check(not refuses({"asks": [undescribed]}, policy, catalogue), "774: with discovery off the row with the way shown is accepted")
+	policy.enabled = true
+	app.discovery.learn_discovery_secret("774", "down", "searched")
+	check(not refuses({"asks": [undescribed]}, policy, catalogue), "774: the same row is accepted once the way is found")
+	knowledge.data["exits"] = {}
+	policy.configure(catalogue, knowledge.data, true)
+	plain_and_both(catalogue, overlay)
+
+func plain_and_both(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var plain: String = ""
+	var both: String = ""
+	for id: String in catalogue.room_table.ids():
+		if plain.is_empty() and BakedRooms.visible(catalogue, id, "down") and not KnownWays.secret_of(catalogue, id, "down"):
+			plain = id
+		if both.is_empty() and ["up", "down"].all(func(way: String) -> bool: return BakedRooms.visible(catalogue, id, way) and policy.way_hidden(catalogue, id, way)) \
+				and not RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {}).is_empty():
+			both = id
+		if not plain.is_empty() and not both.is_empty():
+			break
+	check(not plain.is_empty() and not both.is_empty(), "There are a plain way down and a built room with hidden ways up and down")
+	if plain.is_empty() or both.is_empty():
+		return
+	check(not refuses({"asks": [[RecordingKnowledge.HIDDEN, false, "down", plain, ""]]}, policy, catalogue), "%s: the game accepts a row with its plain way down" % plain)
+	var row: Dictionary = RoomEmit.entry(catalogue, overlay, both, RecordingKnowledge.new(), {}, {})
+	for way: String in ["up", "down"]:
+		check(row["asks"].has([RecordingKnowledge.HIDDEN, false, way, both, ""]), "%s: its row keeps the question of the way %s" % [both, way])
+	check(refuses(row, policy, catalogue), "%s: its row with both ways shown is refused while they are unfound" % both)
+	var recorder := RecordingKnowledge.new()
+	recorder.way_hidden(catalogue, both, "up")
+	recorder.way_hidden(catalogue, both, "down")
+	recorder.sees_room(catalogue, both)
+	check_eq(recorder.take().size(), 3, "%s: both ways and the room itself stay three questions" % both)
+
 func stands(id: String, direction: String, when: String, shown: bool) -> void:
 	var view: MapRoomView = app.window.views.get(id)
 	if view == null:
@@ -202,6 +265,7 @@ func run() -> void:
 	policy.enabled = true
 	count(catalogue, app.overlay)
 	rows(catalogue, app.overlay)
+	told(catalogue, app.overlay)
 	await came_through(catalogue)
 	await walk(catalogue)
 	policy.enabled = fog

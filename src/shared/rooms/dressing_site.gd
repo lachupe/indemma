@@ -171,10 +171,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	return site
 
 static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, vertical: Array[String]) -> Dictionary:
-	# No policy (the bake) means nothing is unknown; the game's policy sits on the catalogue.
-	var knowledge: WayKnowledge = catalogue.discovery as WayKnowledge
 	for direction: String in ["up", "down"]:
-		if BakedRooms.visible(catalogue, room, direction) and (knowledge == null or not KnownWays.hidden_way(catalogue, room, direction, knowledge)):
+		if BakedRooms.visible(catalogue, room, direction) and not catalogue.way_hidden(room, direction):
 			vertical.append(direction)
 	var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, room, vertical)
 	for direction: String in vertical.duplicate():

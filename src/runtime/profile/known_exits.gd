@@ -8,7 +8,7 @@ static func covered(catalogue: MapCatalogue, id: String, direction: String) -> b
 	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction)
 
 static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedRooms.visible(catalogue, id, direction) and not KnownWays.hidden_way(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
+	return BakedRooms.visible(catalogue, id, direction) and not DiscoveryPolicy.of(catalogue).way_hidden(catalogue, id, direction)
 
 static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	if covered(catalogue, id, direction):
