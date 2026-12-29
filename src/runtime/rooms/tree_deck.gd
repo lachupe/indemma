@@ -164,6 +164,7 @@ static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) ->
 	node.name = path.get_file().to_pascal_case()
 	node.material_override = HouseScans.piece_material(mesh)
 	node.set_meta(&"decorative", true)
+	node.set_instance_shader_parameter("house_cutaway", true)
 	parent.add_child(node)
 
 
