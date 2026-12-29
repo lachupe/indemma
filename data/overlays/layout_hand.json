@@ -2379,6 +2379,8 @@
 		},
 		"mume:11512999": {
 			"local": {"at": [398.0, -22.0, -2.0], "evidence": "101335 Steep Path through the Vineyards: 399.5, -25, 1x6 -> 397.5, -25, 1x6 (cells x, y south-west corner, width x depth). The steep path comes down over the fields, two cells west, above the Vineyards 8020. \"a carefully built serpentine route\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -21.0, -2.0]},
+			"note": "MAPEDIT.1588, 29 December 2026. Vineyard path 101335 opposite the west turn to 101334.",
+			"place": {"spot:player": {"at": [0.0, 7.333333333333333]}},
 			"size": {"cells": [1.0, 6.0], "evidence": "101335 Steep Path through the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:1151318": {
@@ -9763,6 +9765,8 @@
 		},
 		"mume:4367437": {
 			"local": {"at": [388.75, -21.75, -2.0], "evidence": "101329 Path Bordered by Pine Trees: 388.5, -26.5, 1x2 -> 388.5, -24.5, 0.5x5.5 (cells x, y south-west corner, width x depth). The west climb, half as wide (\"bends to follow the slope high in the Bruinen valley\"), from the top of 8044 to the lane. \"bends to follow the slope high in the Bruinen valley\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [386.0, -21.0, -2.0]},
+			"note": "MAPEDIT.1588, 29 December 2026. Pine path 101329 at the crossing to 101330 and 101336.",
+			"place": {"spot:player": {"at": [0.0, 7.2727272727272725]}},
 			"size": {"cells": [0.5, 5.5], "evidence": "101329 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:437789": {
@@ -10567,6 +10571,8 @@
 		},
 		"mume:5247016": {
 			"local": {"at": [390.0, -24.0, -1.0], "evidence": "105212 Graceful Archway: 389.5, -26.5, 1x1 -> 389.5, -26.5, 1x5 (cells x, y south-west corner, width x depth). Five cells long, so that its north end touches the White Platform (\"High above the ground, a graceful archway leads to the northern part\"). \"High above the ground, a graceful archway leads to the northern part\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [394.0, -19.0, -1.0]},
+			"note": "MAPEDIT.1588, 29 December 2026. Graceful Archway 105212 level with the eastern opening to 105219.",
+			"place": {"spot:player": {"at": [0.0, 6.4]}},
 			"size": {"cells": [1.0, 5.0], "evidence": "105212 Graceful Archway; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_wall"
 		},
@@ -22684,7 +22690,7 @@
 			"name": "Sarion's Study",
 			"number": 1009,
 			"origin": "hand",
-			"portals": {"mume:5247016 west": {"look": "door"}},
+			"portals": {"mume:5247016 west": {"look": "door", "offset": [-8.0, 26.25]}},
 			"rooms": ["mume:14636265", "mume:4424991"]
 		},
 		"space:savage-garden": {
