@@ -22,6 +22,7 @@ assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633
 
 Request: "Add smoke coming out of the ehhh, this smoke pipes, fireplaces out pipe on the houses. Where weaponsmith and armourer work too." (the user, 2026-12-28)
 Outcome: every chimney the client draws on a lived-in house smokes; weaponsmiths' and armourers' houses smoke thicker and darker, also without a chimney of their own.
+Left out: the small model of a whole village on the map (`TownModel`) does not smoke.
 Constraints: one draw call a plume, no script work per frame; the smoke goes with an opened roof.
 
 Fact and owner: new: house.smoke (`src/runtime/houses/chimney_smoke.gd:hearth_of`)
