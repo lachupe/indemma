@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "a long walk through Bree and a shell cave prints no instance_buffer_pos and no too-many-instances line on either renderer"}
+topic_plan: "self"
+fast_check: "a count of slot holders, red before the cure"
+deep_check: "landing gate and before/after pictures"
 ---
 
 # FIX.2243 — The table for per-object shader values overflows: endless instance_buffer_pos errors in the console, and cuts, lamps and house shades go wrong
