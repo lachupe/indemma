@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A found secret opening is open at once"}
+topic_plan: "self"
+fast_check: "a smoke red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2343 — A found secret opening in a cave can stay covered by rock until you walk on
