@@ -88,6 +88,7 @@ var _trees_seen: String = "-"
 var _looks: Dictionary = {}
 var _material: Material = null
 var _room_now: String = ""
+var _lids: int = 0
 
 func _init() -> void:
 	name = "SideDraw"
@@ -163,7 +164,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.inside_room(), window.current)
+			follow_inside(window.inside_room(), window.current, window.roofing.undrawn, window.roofing.walls_state())
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
 			if _kits.looks_waiting():
@@ -405,16 +406,18 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	remask(affected.keys())
 
-func follow_inside(room: String, standing: String = "") -> void:
+func follow_inside(room: String, standing: String = "", undrawn: Callable = Callable(), lids: int = 0) -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room, _room_now)
-	if room == _kits.here and _room_now == _kits.standing:
+		InsideOnly.follow(get_tree(), room, _room_now, undrawn)
+	_kits.undrawn = undrawn
+	if room == _kits.here and _room_now == _kits.standing and lids == _lids:
 		return
+	_lids = lids
 	_kits.here = room
 	_kits.standing = _room_now
 	_fade_key = []
-	SideKitDraw.follow_inside(built, room, _room_now)
+	SideKitDraw.follow_inside(built, room, _room_now, undrawn)
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)

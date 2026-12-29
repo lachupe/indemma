@@ -1594,6 +1594,9 @@ var stands_walls: bool = false
 func walls_stand() -> bool:
 	return stands_walls
 
+func draws_walls() -> bool:
+	return walls_stand() or visible and not taken_inside
+
 func take_off(inside: bool) -> void:
 	if walls_stand():
 		visible = true

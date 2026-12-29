@@ -673,6 +673,28 @@ func crowned_rooms() -> Dictionary[String, bool]:
 				found[id] = true
 	return found
 
+func undrawn(rooms: PackedStringArray) -> bool:
+	var housed := false
+	for id: String in rooms:
+		var lid: MapRoof = window.lid_of(id)
+		if lid != null and lid.draws_walls():
+			return false
+		if lid == null:
+			var key: String = window.buildings.key_of(id)
+			if key.is_empty() or BridgeModel.roofs_itself(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms")):
+				continue
+		housed = true
+	return housed
+
+func walls_state() -> int:
+	var lids: Array[MapRoof] = space_lids()
+	lids.append_array(roofs.values())
+	var state := 0
+	for lid: MapRoof in lids:
+		if lid.draws_walls():
+			state = state * 31 + lid.get_instance_id()
+	return state
+
 static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
 	return roof.blocks(eye, focus) and (not roof.has_meta("turf_model") or SightCone.Model.covers(roof.pieces, eye, focus))
 

@@ -24,6 +24,7 @@ var _materials: Dictionary[String, ShaderMaterial] = {}
 var _even_paths: Dictionary[String, bool] = {}
 var here: String = ""
 var standing: String = ""
+var undrawn := Callable()
 
 
 static func is_kit(mesh_name: String) -> bool:
@@ -1264,7 +1265,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
-			holder.visible = inside_shows(holder, here)
+			mark_wall(holder, edge_rooms)
+			holder.visible = inside_shows(holder, here, "", undrawn)
 		if lines.has(edge):
 			var line: Array = lines[edge]
 			var middle: Vector3 = (line[0] as Vector3) / maxf(float(line[1]), 1.0)
@@ -1280,7 +1282,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		InsideOnly.blind(holder, reading[1], walled, reading[3])
 		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height, fence_open):
 			if fence_height > 0.0:
-				holder.visible = inside_shows(holder, here, standing)
+				holder.visible = inside_shows(holder, here, standing, undrawn)
 				node.add_child(holder)
 				made += Vector2i(2, 2)
 			else:
@@ -1290,7 +1292,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, upper_rooms)
-			holder.visible = inside_shows(holder, here)
+			mark_wall(holder, edge_rooms)
+			holder.visible = inside_shows(holder, here, "", undrawn)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
 		if finish != null and low_side(catalogue, edge):
 			finish = null
@@ -1437,7 +1440,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
 			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
-		holder.visible = inside_shows(holder, here, standing)
+		holder.visible = inside_shows(holder, here, standing, undrawn)
 		node.add_child(holder)
 	return made
 
@@ -1530,14 +1533,18 @@ static func poses_of(rows: PackedFloat32Array) -> Array:
 		out.append(BatchPoses.from_rows(rows, at))
 	return out
 
-static func inside_shows(holder: Node, room: String, standing_in: String = "") -> bool:
-	return InsideOnly.shows(holder, room, standing_in)
+static func mark_wall(holder: Node, edge_rooms: PackedStringArray) -> void:
+	if not holder.has_meta(SideDraw.FRAME_EDGE_META):
+		holder.set_meta(InsideOnly.WALL, edge_rooms)
 
-static func follow_inside(built: Dictionary, room: String, standing_in: String = "") -> void:
+static func inside_shows(holder: Node, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> bool:
+	return InsideOnly.shows(holder, room, standing_in, undrawn_by)
+
+static func follow_inside(built: Dictionary, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> void:
 	for tile: Variant in built:
 		for holder: Node in (built[tile] as Node).get_children():
 			if holder.has_meta(InsideOnly.META) or holder.has_meta(InsideOnly.BLIND):
-				(holder as Node3D).visible = inside_shows(holder, room, standing_in)
+				(holder as Node3D).visible = inside_shows(holder, room, standing_in, undrawn_by)
 
 const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 
