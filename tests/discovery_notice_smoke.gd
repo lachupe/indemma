@@ -57,6 +57,15 @@ func dismiss() -> void:
 	if up():
 		notice().call("dismiss")
 
+func press_escape() -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.physical_keycode = KEY_ESCAPE
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await settle(2)
+
 func stored_mode(name: String) -> String:
 	var row: Dictionary = app.profiles.find_character(name)
 	return str(app.profiles.load_profile(str(row.get("slug", ""))).get("mode", ""))
@@ -107,7 +116,9 @@ func run() -> void:
 	dismiss()
 	app.discovery.toggle_discovery()
 	await expect(ON, CLICK, "the menu's switch back on")
-	dismiss()
+	await press_escape()
+	await quiet("Escape on the notice")
+	check(app.discovery.discovery_enabled(), "Escape closes the notice and leaves the mode")
 
 	app.profiles_controller.on_profile_edited(app.profiles.update_identity(str(bruin["slug"]), {"mode": "cartographer"}))
 	await expect(OFF, CLICK, "the profile dialog's save")
