@@ -66,8 +66,9 @@ float shaft_joint(vec3 spot) {
 	return max(passage_joint(spot.y, SHAFT_COURSE), upright);
 }
 
-vec4 passage_seen(vec3 eye, vec3 spot, vec3 wall, vec3 floor_in, vec3 dark, out float near_front) {
+vec4 passage_seen(vec3 eye, vec3 spot, vec3 wall, vec3 floor_in, vec3 dark, out float near_front, out vec3 faces) {
 	near_front = 0.0;
+	faces = vec3(0.0, 0.0, -1.0);
 	vec3 across = vec3(-facing.z, 0.0, facing.x);
 	vec3 o = vec3(dot(eye, across), eye.y - gate.z, dot(eye, facing) + gate.w);
 	vec3 d = vec3(dot(spot, across), spot.y - gate.z, dot(spot, facing) + gate.w) - o;
@@ -109,14 +110,17 @@ vec4 passage_seen(vec3 eye, vec3 spot, vec3 wall, vec3 floor_in, vec3 dark, out 
 		if (met == 1) {
 			float joint = max(passage_joint(u, FLAG_LONG), passage_joint(hit.x + 0.4 * step(FLAG_LONG, mod(u, 2.0 * FLAG_LONG)), 0.8));
 			colour = floor_in;
+			faces = vec3(0.0, 1.0, 0.0);
 			level = 0.95;
 			shade = (0.95 + 0.15 * n) * (1.0 - 0.3 * joint);
 		} else if (met == 2) {
 			float course = floor(hit.y / COURSE_HIGH);
 			float joint = max(passage_joint(hit.y, COURSE_HIGH), passage_joint(u + 0.45 * mod(course, 2.0), 0.9));
+			faces = vec3(-sign(run.x), 0.0, 0.0);
 			level = 0.62;
 			shade = (0.62 + 0.16 * n) * (1.0 - 0.35 * joint);
 		} else if (met == 3) {
+			faces = vec3(normalize(vec2(-hit.x, spring_at - hit.y)), 0.0);
 			level = 0.45;
 			shade = (0.45 + 0.1 * n) * (1.0 - 0.35 * passage_joint(u, FLAG_LONG));
 		} else {
@@ -187,7 +191,12 @@ void fragment() {
 		path = opening_path(p.y / max(spring + w, 0.1), p.x / w, 0.4, p);
 	} else if (shape == 5) {
 		vec3 wall = srgb_in(tint);
-		vec4 seen = passage_seen(from, at, wall, srgb_in(floor_tint), opening_deep_colour(1.0, at.xy + vec2(at.z), wall, srgb_in(deep)), front_in);
+		vec3 faces;
+		vec4 seen = passage_seen(from, at, wall, srgb_in(floor_tint), opening_deep_colour(1.0, at.xy + vec2(at.z), wall, srgb_in(deep)), front_in, faces);
+		if (open_front > 0.0) {
+			vec3 across = vec3(-facing.z, 0.0, facing.x);
+			NORMAL = normalize(mat3(VIEW_MATRIX) * (MODEL_NORMAL_MATRIX * (across * faces.x + vec3(0.0, faces.y, 0.0) + facing * faces.z)));
+		}
 		lit_in = seen.a;
 		ALBEDO = to_output(seen.rgb);
 	} else if (shape == 3) {

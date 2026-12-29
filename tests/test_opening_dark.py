@@ -112,6 +112,12 @@ class OpeningDarkRule(unittest.TestCase):
     def test_no_unlit_near_black_fill_outside_opening_dark(self):
         self.assertEqual(offenders(), [], "an opening's dark is OpeningDark's (FIX.715): ask OpeningDark.volume/arch/flat/fan")
 
+    def test_an_open_fronted_passage_has_faces_for_the_light_to_fall_on(self):
+        mouth = (RUNTIME / "rooms" / "cave_mouth.gd").read_text(encoding="utf-8")
+        built = mouth.split("static func build_abutment_opening")[1].split("static func")[0]
+        self.assertRegex(built, r"arch_fan\([^\n]*Vector3\.FORWARD[^\n]*\n[^\n]*, true\)")
+        self.assertRegex(PASSAGE_SHADER.read_text(encoding="utf-8"), r"if \(open_front > 0\.0\) \{[^}]*NORMAL = ")
+
     def test_an_open_fronted_passage_is_lit_by_the_sky_at_its_front_only(self):
         code = PASSAGE_SHADER.read_text(encoding="utf-8")
         ambient, stone, factors = passage_shares(code, 0.0, 1.0)

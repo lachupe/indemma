@@ -224,6 +224,15 @@ func abutment_opening_rule() -> void:
 		check(drawn != null and drawn.get_shader_parameter("shape") == OpeningDark.PASSAGE, "The open way is the short passage fading into shadow (FIX.1985)")
 		check(drawn != null and drawn.get_shader_parameter("open_front") == 1.0,
 			"Under a bridge only the sky lights the passage: its front takes all of it and the stone's own colour (FIX.2346)")
+		var held: Variant = darks[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		var normals: PackedVector3Array = held if held != null else PackedVector3Array()
+		var out_of_face: int = 0
+		for normal: Vector3 in normals:
+			if normal.distance_to(Vector3.FORWARD) < 0.01:
+				out_of_face += 1
+		var corners: int = (darks[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		check(normals.size() == corners and out_of_face == corners,
+			"The passage's fan is lit by the face it stands on: %d of its %d corners have a normal out of it (FIX.2346)" % [out_of_face, corners])
 		if drawn != null and drawn.get_shader_parameter("gate") != null:
 			var gate: Vector4 = drawn.get_shader_parameter("gate")
 			var spring: float = gate.y - gate.x
