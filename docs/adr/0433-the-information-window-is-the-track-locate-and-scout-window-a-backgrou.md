@@ -1,5 +1,5 @@
 # 0433 — The information window is the track, locate and scout window: a background window fed by a table of commands
-Status: accepted
+Status: accepted, revised in part by 0593
 Date: 2026-12-19   Decided by: the user (placement, review.md Q9); the worker on FEAT.526 (the rest)
 Tags: hud, log, transcript, windows   Tickets: FEAT.526, FEAT.491, FEAT.679
 

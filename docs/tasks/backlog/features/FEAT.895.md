@@ -12,23 +12,29 @@ verification: {}
 # FEAT.895 — Open the lookup window beside the right column like Communications, without overlap
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-29, on `storage/topics/ux-ui/corner-1229/1-lookup-window-place.png`:
+> "Open the wndow to the right, where communication window also opens up"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: `SkillIntelWindow` opens in the lower-right corner beside the toolbox column (`Hud.corner_region()`), matching `CommsDrawer`. When `CommsDrawer` is also open and intersects that corner, `SkillIntelWindow` shifts left (or above if narrow) so the two never overlap. `PromptField` (the Whois name box) lifts above `SkillIntelWindow` when open so it does not cover the window's title.
+
+Depends on: FEAT.877.
+Constraints: ADR 0593 (revising ADR 0433 clause 4 in part; clauses 1–3, 5 and background-window / Escape rules stay unchanged).
+
+Fact and owner: `SkillIntelWindow` default placement is owned by `Hud.place_text_overlays()` and `SkillIntelWindow.default_rect()`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Opening `SkillIntelWindow` (`Who`, `Where`, `Quests`, `Achievements`, `Track`, `Locate`, `Scout`, `Whois`) with `CommsDrawer` closed places it in the lower-right corner beside the toolbox column (`Hud.corner_region()`), clear of Log, bars, minimap, and toolbox.
+- With both `CommsDrawer` and `SkillIntelWindow` open, they do not overlap; closing `CommsDrawer` returns `SkillIntelWindow` to `corner_region()`.
+- Opening `Whois` (`PromptField` + `SkillIntelWindow`) does not overlap `SkillIntelWindow`'s title, both with `CommsDrawer` closed and open.
+- Dragging and resetting position on `SkillIntelWindow` still work.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/wave4_dialogs_smoke.gd`
+- `tests/info_window_smoke.gd`
+- `tests/comms_window_move_smoke.gd`
+- `tools/quick_gate.sh --landing`
 
 ## Decisions and evidence
 
