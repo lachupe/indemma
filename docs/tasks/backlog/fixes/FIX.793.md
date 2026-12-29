@@ -566,3 +566,7 @@ the ticket's own covered reports; the intake held each request for this ticket, 
 ## Note 2026-12-29
 
 Measured on the baked world of main (nb12), 2026-12-29: walls laid twice (python3 -m bake.tools.place_walls_census --stretches) 17 positions in 6 places: 14411 north and east (each key with itself), 109553|109559, 103262|8615, 102808|102844, 60224|60230. Dungeon kit pieces 0. Miniatures' overlap_sides 7, 4 of them at space:road-to-the-hill (2427, 2428, 2432, 2463). side_closers_census: 74 closed sides with no closer in 53 rooms, 28 partly closed. The plan's text above describes the state of 2026-12-02. Asked House kit and Bake what is still theirs; pictures ordered.
+
+## House kit's answer 2026-12-29
+
+Arch House kit: nothing open or planned on this ticket, no objection to the session Ten map edits 1227 taking the rest. integration/house-kit-bake-1229a changes wall edges at 109553, 109559, 103262, 8615, 102808, 102844, 60224, 60230, 2427, 2428, 2463; not at 14411, 2432, 118095. So measure again after the bake of 2026-12-29, and branch overlay edits for these rooms from main after it. Before closing: --stretches on the new world, pictures of the rooms in Map-edit package 2026-12-21, and the user's word.
