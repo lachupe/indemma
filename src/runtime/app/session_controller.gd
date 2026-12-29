@@ -246,7 +246,7 @@ func setup_link() -> void:
 		readers.dialog_queries.gate = ports.session.gate
 		readers.dialog_queries.tracking_source = func() -> bool:
 			return (readers.track != null and readers.track.tracking) \
-				or (readers.skill_intel != null and bool(readers.skill_intel.hunting.get("active", false)))
+				or (readers.skill_intel != null and TypedRead.flag(readers.skill_intel.hunting, "active"))
 		readers.dialog_queries.pager_active_source = func() -> bool:
 			return readers.text_reader != null and readers.text_reader.pager_active
 		readers.dialog_queries.terminal_busy_source = func() -> bool:
@@ -484,7 +484,7 @@ func setup_link() -> void:
 				or (readers.text_reader != null and readers.text_reader.hides_transcript()))
 		if hiding:
 			for part: Dictionary in DialogQueries.split_mixed_terminal_chunk(text, go_ahead):
-				console.write(str(part["text"]), bool(part["go_ahead"]), str(part["kind"]))
+				console.write(TypedRead.text(part, "text"), TypedRead.flag(part, "go_ahead"), TypedRead.text(part, "kind"))
 		else:
 			console.write(text, go_ahead)
 		if source in ["mmapper", "simulated-output"]:

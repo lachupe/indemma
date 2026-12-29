@@ -323,7 +323,7 @@ func _is_hunting() -> bool:
 		return false
 	var track: TrackState = ctx.session.readers.track
 	var intel: SkillIntelState = ctx.session.readers.skill_intel
-	return (track != null and track.tracking) or (intel != null and bool(intel.hunting.get("active", false)))
+	return (track != null and track.tracking) or (intel != null and TypedRead.flag(intel.hunting, "active"))
 
 func _ask(tab: String, command: String, automatic: bool = true) -> void:
 	if command == "track" and automatic and _is_hunting():
@@ -356,7 +356,7 @@ func request_whois(named: String) -> bool:
 		return false
 	open_intel("whois")
 	var result: Dictionary = _submit_query_result("whois " + clean, WIN_INTEL, "whois", false, false)
-	var outcome: int = int(result.get("outcome", DialogQueries.Outcome.REFUSED))
+	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
 	return outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED, DialogQueries.Outcome.ATTACHED, DialogQueries.Outcome.FRESH]
 
 func ensure_global_reader() -> GlobalReaderWindow:
@@ -559,7 +559,7 @@ func _tell(named: String) -> void:
 func _send_from_global(cmd: String) -> void:
 	var sec: String = global_reader.active_section if global_reader != null else ""
 	var result: Dictionary = _submit_query_result(cmd, WIN_GLOBAL, sec, false, true)
-	var outcome: int = int(result.get("outcome", DialogQueries.Outcome.REFUSED))
+	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
 	var active_or_waiting: bool = outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED, DialogQueries.Outcome.ATTACHED]
 	if cmd.get_slice(" ", 0) in ["map", "weather", "view"] and active_or_waiting and is_news_open():
 		global_reader.pane.show_empty(PeoplePage.ASKING)
@@ -615,12 +615,12 @@ func _send(cmd: String) -> bool:
 
 func _submit_query(cmd: String, window_id: String, page_id: String, automatic: bool, manual: bool) -> bool:
 	var result: Dictionary = _submit_query_result(cmd, window_id, page_id, automatic, manual)
-	var outcome: int = int(result.get("outcome", DialogQueries.Outcome.REFUSED))
+	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
 	return outcome == DialogQueries.Outcome.DISPATCHED
 
 func _submit_query_result(cmd: String, window_id: String, page_id: String, automatic: bool, manual: bool) -> Dictionary:
 	var result: Dictionary = _try_submit(cmd, window_id, page_id, automatic, manual)
-	var outcome: int = int(result.get("outcome", DialogQueries.Outcome.REFUSED))
+	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
 	if outcome != DialogQueries.Outcome.DISPATCHED and cmd.is_empty():
 		if global_reader != null:
 			global_reader.pane.stop_auto_load()
@@ -684,7 +684,7 @@ func _try_submit(cmd: String, window_id: String, page_id: String, automatic: boo
 		"manual": manual,
 	})
 	var result: Dictionary = queries.request(query)
-	var outcome: int = int(result.get("outcome", DialogQueries.Outcome.REFUSED))
+	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
 	if outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED]:
 		_show_queued()
 		inputs.animate(_wait_step)

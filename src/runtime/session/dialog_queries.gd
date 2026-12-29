@@ -102,7 +102,7 @@ func _init() -> void:
 	name = "DialogQueries"
 
 func now() -> float:
-	var base: float = float(clock.call()) if clock.is_valid() else default_clock.seconds()
+	var base: float = TypedRead.num_of(clock.call(), 0.0) if clock.is_valid() else default_clock.seconds()
 	return base + _now_offset
 
 func session_id() -> int:
@@ -134,7 +134,7 @@ func queued_tab_for(window_id: String) -> String:
 	return query.page_id if query != null else ""
 
 static func freshness_for(kind: String) -> float:
-	return float(FRESHNESS_S.get(kind.strip_edges().to_lower(), 0.0))
+	return TypedRead.num(FRESHNESS_S, kind.strip_edges().to_lower(), 0.0)
 
 static func is_consequential(command: String, tracking_active: bool = false) -> bool:
 	var clean: String = command.strip_edges().to_lower()
@@ -195,8 +195,8 @@ static func split_mixed_terminal_chunk(text: String, go_ahead: bool) -> Array[Di
 		elif is_unrelated_event_line(plain):
 			kind = "mud"
 		var segment_ga: bool = go_ahead and is_last
-		if not out.is_empty() and str(out[-1]["kind"]) == kind and not bool(out[-1]["go_ahead"]):
-			out[-1]["text"] = str(out[-1]["text"]) + segment
+		if not out.is_empty() and TypedRead.text(out[-1], "kind") == kind and not TypedRead.flag(out[-1], "go_ahead"):
+			out[-1]["text"] = TypedRead.text(out[-1], "text") + segment
 			out[-1]["go_ahead"] = segment_ga
 		else:
 			out.append({"text": segment, "kind": kind, "go_ahead": segment_ga})
@@ -321,18 +321,18 @@ func build_query(kind: String, command: String, opts: Dictionary = {}) -> Dialog
 	q.session_id = _session_id
 	q.character = _character
 	q.key = DialogQuery.make_key(_session_id, _character, q.kind, q.args, q.context)
-	q.origin = int(opts.get("origin", DialogQuery.Origin.DIALOG_EXPLICIT)) as DialogQuery.Origin
-	q.transport = int(opts.get("transport", DialogQuery.Transport.TERMINAL)) as DialogQuery.Transport
-	q.priority = int(opts.get("priority", DialogQuery.Priority.SPECULATIVE if q.is_automatic() else DialogQuery.Priority.EXPLICIT)) as DialogQuery.Priority
-	q.reader = str(opts.get("reader", ""))
-	q.scope = str(opts.get("scope", ""))
-	q.subject = str(opts.get("subject", ""))
-	q.window_id = str(opts.get("window_id", ""))
-	q.page_id = str(opts.get("page_id", ""))
-	q.manual = bool(opts.get("manual", false))
-	q.echo_line = bool(opts.get("echo_line", true))
+	q.origin = TypedRead.int_of(opts, "origin", DialogQuery.Origin.DIALOG_EXPLICIT) as DialogQuery.Origin
+	q.transport = TypedRead.int_of(opts, "transport", DialogQuery.Transport.TERMINAL) as DialogQuery.Transport
+	q.priority = TypedRead.int_of(opts, "priority", DialogQuery.Priority.SPECULATIVE if q.is_automatic() else DialogQuery.Priority.EXPLICIT) as DialogQuery.Priority
+	q.reader = TypedRead.text(opts, "reader", "")
+	q.scope = TypedRead.text(opts, "scope", "")
+	q.subject = TypedRead.text(opts, "subject", "")
+	q.window_id = TypedRead.text(opts, "window_id", "")
+	q.page_id = TypedRead.text(opts, "page_id", "")
+	q.manual = TypedRead.flag(opts, "manual", false)
+	q.echo_line = TypedRead.flag(opts, "echo_line", true)
 	q.created_at = now()
-	q.timeout_s = float(opts.get("timeout_s", DEFAULT_TIMEOUT_S))
+	q.timeout_s = TypedRead.num(opts, "timeout_s", DEFAULT_TIMEOUT_S)
 	q.on_complete = opts.get("on_complete", Callable()) as Callable
 	q.on_defer = opts.get("on_defer", Callable()) as Callable
 	q.on_fail = opts.get("on_fail", Callable()) as Callable
@@ -346,7 +346,7 @@ func request(query: DialogQuery) -> Dictionary:
 		query.character = _character
 		query.key = DialogQuery.make_key(_session_id, _character, query.kind, query.args, query.context)
 
-	var tracking_on: bool = tracking_source.is_valid() and bool(tracking_source.call())
+	var tracking_on: bool = tracking_source.is_valid() and TypedRead.flag_of(tracking_source.call(), false)
 	if query.is_automatic() and is_consequential(query.command, tracking_on):
 		return _refuse(query, "Automatic consequential command blocked.")
 
@@ -354,7 +354,7 @@ func request(query: DialogQuery) -> Dictionary:
 	var existing: DialogQuery = _by_key.get(query.key, null)
 	if existing != null and existing.is_active():
 		if existing.state == DialogQuery.State.DISMISSED and existing.is_terminal_captured() \
-				and terminal_busy_source.is_valid() and not bool(terminal_busy_source.call()):
+				and terminal_busy_source.is_valid() and not TypedRead.flag_of(terminal_busy_source.call(), false):
 			_by_key.erase(existing.key)
 			if _active_terminal == existing:
 				_active_terminal = null
@@ -379,10 +379,10 @@ func request(query: DialogQuery) -> Dictionary:
 
 	# Safety / gate check.
 	var safety: Dictionary = check_safety(query)
-	if not bool(safety["ok"]):
-		if bool(safety["deferrable"]):
-			return _enqueue_deferred(query, str(safety["reason"]))
-		return _refuse(query, str(safety["reason"]))
+	if not TypedRead.flag(safety, "ok"):
+		if TypedRead.flag(safety, "deferrable"):
+			return _enqueue_deferred(query, TypedRead.text(safety, "reason"))
+		return _refuse(query, TypedRead.text(safety, "reason"))
 
 	# Serialization for terminal-captured queries across SkillIntelState & TextReaderState.
 	if query.is_terminal_captured() and query.priority != DialogQuery.Priority.PAGER and _terminal_busy():
@@ -404,7 +404,7 @@ func check_safety(query: DialogQuery) -> Dictionary:
 		if not send_why.is_empty():
 			return _classify_gate_reason(send_why, false)
 	if query.is_terminal_captured() and query.priority != DialogQuery.Priority.PAGER \
-			and pager_active_source.is_valid() and bool(pager_active_source.call()):
+			and pager_active_source.is_valid() and TypedRead.flag_of(pager_active_source.call(), false):
 		return {"ok": false, "deferrable": query.is_automatic(), "reason": "Wait for the next page or stop the MUME pager."}
 	return {"ok": true, "deferrable": false, "reason": ""}
 
@@ -420,7 +420,7 @@ static func _classify_gate_reason(why: String, automatic: bool) -> Dictionary:
 func _terminal_busy() -> bool:
 	if _active_terminal != null and _active_terminal.is_in_flight():
 		return true
-	return terminal_busy_source.is_valid() and bool(terminal_busy_source.call())
+	return terminal_busy_source.is_valid() and TypedRead.flag_of(terminal_busy_source.call(), false)
 
 func _enqueue_deferred(query: DialogQuery, reason: String) -> Dictionary:
 	# Replace an older unsent selection for the same window (DESIGN.md §3.1 rule 7).
@@ -447,7 +447,7 @@ func _dispatch(query: DialogQuery) -> Dictionary:
 	if query.is_terminal_captured():
 		if not terminal_dispatcher.is_valid():
 			return _refuse(query, "Dialog query sender is unavailable.")
-		sent = bool(terminal_dispatcher.call(query))
+		sent = TypedRead.flag_of(terminal_dispatcher.call(query), false)
 	if not sent:
 		return _refuse(query, "Not sent.")
 	var t: float = now()
@@ -458,7 +458,7 @@ func _dispatch(query: DialogQuery) -> Dictionary:
 	query.defer_reason = ""
 	_last_dispatch_at[query.key] = t
 	if query.is_terminal_captured() and query.priority != DialogQuery.Priority.PAGER:
-		var reader_armed: bool = not terminal_busy_source.is_valid() or bool(terminal_busy_source.call())
+		var reader_armed: bool = not terminal_busy_source.is_valid() or TypedRead.flag_of(terminal_busy_source.call(), false)
 		if reader_armed:
 			_by_key[query.key] = query
 			_active_terminal = query
@@ -665,8 +665,8 @@ func pump_deferred() -> void:
 		if candidate.is_terminal_captured() and _terminal_busy():
 			continue
 		var safety: Dictionary = check_safety(candidate)
-		if not bool(safety["ok"]):
-			if not bool(safety["deferrable"]):
+		if not TypedRead.flag(safety, "ok"):
+			if not TypedRead.flag(safety, "deferrable"):
 				_deferred.remove_at(i)
 				_by_key.erase(candidate.key)
 				_refuse(candidate, str(safety["reason"]))
