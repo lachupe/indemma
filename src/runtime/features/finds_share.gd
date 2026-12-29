@@ -269,7 +269,7 @@ func set_shares(wanted: Dictionary[String, bool]) -> void:
 		shares[part] = wanted.get(part, false)
 	for kind: String in Collector.KINDS:
 		if collector != null and not shares[kind]:
-			collector.set_kind(kind, false)
+			collector.clear_kind(kind)
 	_choice += 1
 	asked = true
 	wait = SOON

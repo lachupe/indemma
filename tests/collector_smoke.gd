@@ -553,7 +553,7 @@ func toggle_checks() -> void:
 	var another := Collector.new(SessionReaders.new().classifier())
 	check(another.mode == Collector.DISABLED and another.last_mode == Collector.CAREFUL, "A new collector examines nothing")
 	another.toggle()
-	check(another.kind_on("items") and another.kind_on("mobs") and another.kind_on("objects"), "on with nothing chosen before: every kind")
+	check(not another.active() and another.command("collect on").contains("tick what to examine"), "on with nothing ticked: still nothing, and it says where to tick")
 	another.free()
 
 func said(pill: CollectorPill, words: String) -> bool:
@@ -664,7 +664,7 @@ func mode_checks() -> void:
 	var told: String = collector.command("collect on")
 	check(not collector.active() and collector.kinds == ({"items": false, "mobs": true, "objects": false} as Dictionary[String, bool]),
 		"collect on examines nothing the player did not choose: " + told)
-	check(told.contains("not sent now"), "and says why: " + told)
+	check(told.contains("tick what to examine"), "and says why: " + told)
 	collector.set_allowed(share.shares)
 	collector.set_kinds({"items": true, "mobs": true, "objects": true})
 	# Without consent (FEAT.865) nothing goes out, and a click asks for it instead of opening the menu.

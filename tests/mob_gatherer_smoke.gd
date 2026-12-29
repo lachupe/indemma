@@ -61,6 +61,7 @@ func run() -> void:
 	gatherer._process(0.0)
 	check(app.sent.is_empty(), "Nothing is sent while gathering is off")
 
+	gatherer.set_kinds({"mobs": true})
 	gatherer.set_mode(Collector.DEVELOPER)
 	gatherer._process(0.0)
 	check(str(app.sent) == str(["examine 1.rat"]), "The first creature with no description is examined: " + str(app.sent))

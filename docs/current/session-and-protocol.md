@@ -590,7 +590,7 @@ the room is done. It never looks along an exit (ADR 0592); a `look <direction>` 
 - **Mode and switches** (FEAT.462, ADR 0592; owned by `Collector`, saved as `collect` {mode, last, kinds}): one switch each
   for items, creatures (`mobs`) and objects, all off as shipped. While one is on the mode is Careful (from the first sign of
   a fight, `fighting()`, it is Shunned and asks nothing until no fight has been seen for `SHUN_SECONDS` 90 s) or Developer
-  (goes on as soon as the fight is over); with none on it is Disabled. `collect on` brings the kinds chosen last back, or all.
+  (goes on as soon as the fight is over); with none on it is Disabled. `collect on` brings the kinds chosen last back and never adds one.
   A saved choice from before the split (no `objects` in `kinds`) reads as off: its switches were on as shipped, not chosen.
 - **Consent** (FEAT.865, FEAT.880, ADR 0584, ADR 0592): `FindsShare.shares` holds one Send switch per part (`PARTS`), each off
   until ticked: `rooms`, `exits`, `items`, `mobs`, `objects`, `tickets`, `look` (the avatar). `part_of(store, key)` names a

@@ -52,7 +52,7 @@ extends Node
 #   developer  as careful, but it goes on as soon as the fight is over
 #
 # and one switch per kind (KINDS). The mode is disabled exactly while no kind is chosen; `collect on` brings the kinds
-# chosen last back, or every kind sent when none was ever chosen; a chosen kind no longer sent stays off.
+# chosen last back and never adds one; a kind no longer sent is no longer chosen (clear_kind()).
 
 signal status_changed(text: String)
 ## The mode or a switch changed, by any means: the explorer keeps the choice.
@@ -260,8 +260,6 @@ func set_allowed(shares: Dictionary[String, bool]) -> void:
 func set_mode(chosen: String, announce: bool = true) -> void:
 	if not chosen in MODES or (chosen == mode and (chosen == DISABLED or active())) or (chosen != DISABLED and not allowed):
 		return
-	if chosen != DISABLED and not true in kinds.values():
-		kinds = sendable.duplicate()
 	if chosen != DISABLED and not Array(KINDS).any(func(kind: String) -> bool: return kinds[kind] and sendable[kind]):
 		return
 	take_mode(chosen)
@@ -299,6 +297,15 @@ func set_kind(kind: String, on: bool) -> void:
 		wanted[each] = mode != DISABLED and kinds[each]
 	wanted[kind] = on
 	set_kinds(wanted)
+
+func clear_kind(kind: String) -> void:
+	if not kinds.get(kind, false):
+		return
+	kinds[kind] = false
+	if mode != DISABLED:
+		take_mode(mode if true in kinds.values() else DISABLED)
+	else:
+		mode_changed.emit(mode)
 
 func switch_kind(kind: String) -> void:
 	set_kind(kind, not kind_on(kind))
@@ -1090,7 +1097,7 @@ func report() -> String:
 	var state: String = "on (%s), %d waiting" % [pill_text(), queue.size()] if active() else "off"
 	if not allowed:
 		state = "off until you send items, creatures or objects (Settings, Profiles & Data, Data collection program)"
-	elif not active() and true in kinds.values() and not Array(KINDS).any(func(kind: String) -> bool: return kinds[kind] and sendable[kind]):
-		state = "off: what you chose to examine is not sent now"
+	elif not Array(KINDS).any(func(kind: String) -> bool: return kinds[kind] and sendable[kind]):
+		state = "off: tick what to examine under the eye at the top right"
 	return "Collecting is %s: %d looks sent this session; filed %d exits, %d objects, %d items, %d mobs." % [
 		state, sent, filed["exit"], filed["object"], filed["item"], filed["mob"]]

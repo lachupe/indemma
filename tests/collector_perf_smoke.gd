@@ -79,7 +79,7 @@ func make(plain: bool, count: int) -> Array:
 	db.listen(chars)
 	var app := FakeApp.new()
 	var collector: Collector = PlainCollector.new(SessionReaders.new().classifier()) if plain else Collector.new()
-	collector.set_mode(Collector.CAREFUL, false)
+	collector.set_kinds({"items": true, "mobs": true, "objects": true})
 	collector.exits.persist = false
 	collector.items.persist = false
 	collector.exits.path = scratch("exits-%d-%s" % [count, plain])
