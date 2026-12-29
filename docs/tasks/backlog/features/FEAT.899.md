@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 verification: {"scenario": "6 right-column buttons open their windows, dialog queries filter cleanly, News unread updates on read"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke,wave4_text_core_smoke,info_window_smoke"
 deep_check: "landing gate + live check"
 track: "UX & UI track"
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+stage: "in-progress"
+branch: "feat/899-ux-phase2-1229"
+worktree: "mume3d-lookup-right"
+stage_note: "Implementing ADR 0595 in parallel while Arch RAM is busy"
+assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/899-ux-phase2-1229", "started": "2026-12-29T11:37:46Z"}
 ---
 
 # FEAT.899 — Trim right column to 6 window buttons, sync News unread on read, and filter dialog queries
