@@ -406,6 +406,9 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   story's receipt book for 7s, each room's ground and the coarse marks for 7's side plan (`side_ground`, `coarse_mark`).
 - **Hard part**: the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
   byte-reproducible for any worker count (fixed tile order, solved in float64 and rounded to float16 once, `PYTHONHASHSEED=0`).
+- **Peaks**: the land without a room round a room named as a peak is let down below that room, first on the coarse land (5h, about 1 s),
+  then on the mountain's crags (5, about 1 s on every run, over the whole mid grid because a cut crosses the blocks); at most 12 units
+  together (`bake/shared/summit_land.py`, MAPEDIT.1159).
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
   unchanged. The global solves always run.
 - **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).

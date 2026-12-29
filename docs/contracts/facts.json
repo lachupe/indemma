@@ -17373,6 +17373,26 @@
    "state": "open"
   },
   {
+   "id": "land.under_summits",
+   "sees": "the ground without a room round a room named as a peak or summit, and the crags on it, stand below that room's floor near it and blend back over a few cells; no room, water or higher neighbour moves",
+   "stage": "land",
+   "owner": "bake/shared/summit_land.py:lowered",
+   "record": "heights.json `texels_under_summits` (the coarse texels let down)",
+   "readers": [
+    "bake/land/land_stage.py:under_summits",
+    "bake/mountain/field.py:under_summits",
+    "bake/land/fine_stage.py:summit_floors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_summit_land.py"
+   ],
+   "drawn_check": "tests/test_summit_land.py (made-up land); after baking look east at room 112047",
+   "ticket": "MAPEDIT.1159",
+   "state": "open"
+  },
+  {
    "id": "water.direction",
    "sees": "which way the water runs between two rooms of water side by side: MMapper's FLOW and FALL exits, else the rooms' words, else the gap or the single line between them; none where two inferences meet or a loop would close, so nothing is moved there",
    "stage": "planes",
