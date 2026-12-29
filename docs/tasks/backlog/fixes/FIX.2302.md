@@ -12,36 +12,37 @@ verification: {}
 # FIX.2302 — city_ring lay_course_ring: empty wall keys skip gate plan_rows, apart, gate_ways and standalone gate pieces
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Filed from House Kit Proofreader Pass 3B (`HKP-P3B-4`) per House kit worker (`bc410bdf`, msg `d4dd72b9ba0c`): file as a `FIX` ticket; no code edits before this evening's bake.
+Outcome: Ensure `bake/side_pieces/city_ring.py:1080-1093` (`lay_course_ring()`) still emits non-empty `gate["pieces"]` and records `plan_rows[gate["edge"]]`, `apart[gate["edge"]]`, and `gate_ways[key]` when `keys` (surviving wall module keys on the course run) is empty. Exclusions: no code edits before this evening's bake.
+Depends on: none
+Constraints: Preserve existing gate assignment when `keys` is non-empty (nearest wall-piece key to gate midpoint).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `town.ring_course` (owner `bake/side_pieces/city_ring.py:lay_course_ring`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In `city_ring.lay_course_ring()`, when `not keys` on a course run, any gate with non-empty `gate["pieces"]` still emits those pieces under a course ring key, records `gate_ways[key] = gate["edge"]`, records `plan_rows[gate["edge"]] = gate["row"]`, and sets `apart[gate["edge"]] = key`.
+- When `not keys` and `gate["pieces"]` is empty, `plan_rows[gate["edge"]]` is still not silently lost when `row["cut"]`/`row["cover_wall"]`/`row["hung"]` applies (or explicitly guarded if no piece exists to attach to).
+- A unit test in `tests/test_city_ring.py` covers a course run whose wall pieces are all dropped while a gate has standalone `gate["pieces"]`.
+- `tests/test_city_ring.py` and `tests/test_ring_gates_baked.py` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast regression tests: `tests/test_city_ring.py`, `tests/test_ring_gates_baked.py`.
+- Latent edge-case fix for short/cleared course segments; no Godot visual follow-up required unless a real world gate changes.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Proofreader Pass 3B (`HKP-P3B-4`, `LOW`, `NEW`, recorded in `storage/topics/house-kit-proofread-1229/findings.md`): `bake/side_pieces/city_ring.py:1080-1093` executes `if not keys: continue` inside `for gate in run["gates"]:`, skipping `plan_rows[gate["edge"]] = gate["row"]`, `apart[gate["edge"]]`, `gate_ways[key]`, and non-empty `gate["pieces"]` whenever all wall pieces on that segment are dropped (e.g., `water_at`, `clear()`, or a gate spanning a 1-cell segment).
+- `ring_course.read()` contains `L = 1.0` `stone`/`palisade` segments in `space:bree` (`bree-east`/`bree-west`), `space:the-grey-havens` (`forlond`), and `space:trail-in-the-camp`.
+- Present on both `origin/main` (`146bda4fbd`) and `origin/integration/house-kit-bake-1229a` (`7f15ec2fcd`).
+- Deferred until after this evening's bake per `bc410bdf` (`d4dd72b9ba0c`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 +01:00
+Commit: none (filed for post-bake fix)
+Implemented: none
+Validation: unverified (filed only; no code changes)
+Next action: fix and gate after this evening's bake
+Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c

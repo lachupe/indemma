@@ -12,36 +12,35 @@ verification: {}
 # FIX.2299 — city_ring: _KIT_FILES and _ASSEMBLY_FILES globals bypass code_ran.memo
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Filed from House Kit Proofreader Pass 3B (`HKP-P3B-1`) per House kit worker (`bc410bdf`, msg `d4dd72b9ba0c`): file as a `FIX` ticket; no code edits before this evening's bake.
+Outcome: Replace module-level `None` globals `_KIT_FILES` and `_ASSEMBLY_FILES` in `bake/side_pieces/city_ring.py` with `@code_ran.memo()` (or clear via `code_ran`), and extend `tests/test_code_ran.py` `memo_sites()` (or add a dedicated test) so `None`-initialized `global` caches in `bake/` cannot bypass `code_ran`. Exclusions: no code edits before this evening's bake.
+Depends on: none
+Constraints: Preserve `code_ran` dependency tracking across spans/keys (`tests/test_code_ran.py`) and existing `city_ring` / `gate_assembly` behaviour.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `town.gate_assembly` (owner `bake/inputs/gate_assembly.py:read`), `settlement.palisade_run` (owner `bake/side_pieces/city_ring.py:palisade_runs`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `kit_ring_files()` and `assembly_files()` in `bake/side_pieces/city_ring.py:131-132, 146-165` no longer memoize into bare module-level `None` globals (`_KIT_FILES`, `_ASSEMBLY_FILES`); both are tracked by `code_ran` via `@code_ran.memo()` (or equivalent `code_ran` clearing) so cache hits still report `curtain_records()` (`data/props/imported_pieces.json`), `gate_assembly.files()` (`data/props/gate_assembly.json`), and `town_hedge.files()` (`data/overlays/layout_hand.json`).
+- `tests/test_code_ran.py` detects `None`-initialized `global` caches in `bake/` so this pattern cannot silently slip past `memo_sites()`.
+- `tests/test_code_ran.py`, `tests/test_gate_assembly.py`, and `tests/test_city_ring.py` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast regression tests: `tests/test_code_ran.py`, `tests/test_gate_assembly.py`, `tests/test_city_ring.py`.
+- Bake-only `code_ran` dependency tracking fix; no Godot visual follow-up required.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Proofreader Pass 3B (`HKP-P3B-1`, `MEDIUM`, `NEW`, recorded in `storage/topics/house-kit-proofread-1229/findings.md`): `tests/test_code_ran.py:799-832` (`memo_sites()`) only scans for empty `{}`, `[]`, `set()`, `dict()`, `list()` literals, so `_KIT_FILES = None` and `_ASSEMBLY_FILES = None` reassigned via `global` slip past the check. `code_ran._MEMOS` lists `['palisade_runs', '_west_index']` from `city_ring.py`, omitting `kit_ring_files` and `assembly_files`.
+- Present on both `origin/main` (`146bda4fbd`) and `origin/integration/house-kit-bake-1229a` (`7f15ec2fcd`).
+- Deferred until after this evening's bake per `bc410bdf` (`d4dd72b9ba0c`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 +01:00
+Commit: none (filed for post-bake fix)
+Implemented: none
+Validation: unverified (filed only; no code changes)
+Next action: fix and gate after this evening's bake
+Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c

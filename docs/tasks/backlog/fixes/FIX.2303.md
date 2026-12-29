@@ -12,36 +12,37 @@ verification: {}
 # FIX.2303 — building_size and side_kits: module-level dict caches passed to glb.measure bypass memo_sites
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Filed from House Kit Proofreader Pass 3B (`HKP-P3B-5`) per House kit worker (`bc410bdf`, msg `d4dd72b9ba0c`): file as a `FIX` ticket; no code edits before this evening's bake.
+Outcome: Route `BOUNDS` (`bake/planes/building_size.py:106, 118`) and `_BOXES` / `_SHORT` (`bake/side_pieces/side_kits.py:122-123, 169, 196`) through `@code_ran.memo()` (or clear/record them via `code_ran` while preserving `bake/side_pieces/side_frames.py:965-966` worker replay), and update `tests/test_code_ran.py` so module-level cache dicts mutated inside helper calls cannot bypass `memo_sites()`. Exclusions: no code edits before this evening's bake.
+Depends on: none
+Constraints: Preserve `side_frames.py:965-966` replay of worker `models` into `side_kits._BOXES` / `_SHORT` and keep `tests/test_building_size.py` green.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `building.size` (owner `bake/planes/building_size.py:near_size`), `kit.panel_fit` (owner `bake/side_pieces/side_kits.py:laid_width`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `BOUNDS` in `bake/planes/building_size.py` and `_BOXES` / `_SHORT` in `bake/side_pieces/side_kits.py` no longer hide `glb.measure()` / `glb.measure_corners()` cache hits from `code_ran` (cache hits still track `_scene_size()`, `node_matrix()`, and `glb.container_json()` or are cleared/replayed through `code_ran`).
+- `side_frames.py:965-966` worker `models` replay continues to work cleanly with the updated cache design.
+- `tests/test_code_ran.py` catches module-level empty dicts passed into mutating helper functions like `glb.measure()` / `glb.measure_corners()` (or those dicts are removed/registered).
+- `tests/test_code_ran.py`, `tests/test_building_size.py`, and `tests/test_side_kits.py` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast regression tests: `tests/test_code_ran.py`, `tests/test_building_size.py`, `tests/test_side_kits.py`.
+- Bake-only `code_ran` tracking fix; no Godot visual follow-up required.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Proofreader Pass 3B (`HKP-P3B-5`, `LOW`, `NEW`, recorded in `storage/topics/house-kit-proofread-1229/findings.md`): `building_size.py:106, 118` defines `BOUNDS = {}` and passes it to `glb.measure(path, path, BOUNDS, _scene_size)` (`bake/shared/glb.py:54-61`); `side_kits.py:122-123, 169, 196` uses the same `glb.measure` / `glb.measure_corners` pattern with `_BOXES` and `_SHORT` (neither listed in `STATE_NOT_MEMOS`). Because the dict mutation happens inside `glb.py`, `tests/test_code_ran.py:799-832` (`memo_sites()`) returns `[]`. On cache hits in later `code_ran` spans, `glb.measure()` still executes `open(path, "rb")` but skips `_scene_size()`, `node_matrix()`, and `glb.container_json()`, hiding those functions from `code_ran`'s code channel.
+- Verified directly with `test_code_ran.memo_sites()` logic (`named empty: {'BOUNDS': 106} memo_sites found: []`).
+- Present on both `origin/main` (`146bda4fbd`) and `origin/integration/house-kit-bake-1229a` (`7f15ec2fcd`).
+- Deferred until after this evening's bake per `bc410bdf` (`d4dd72b9ba0c`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 +01:00
+Commit: none (filed for post-bake fix)
+Implemented: none
+Validation: unverified (filed only; no code changes)
+Next action: fix and gate after this evening's bake
+Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c

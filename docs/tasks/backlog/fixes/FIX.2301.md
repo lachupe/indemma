@@ -12,36 +12,38 @@ verification: {}
 # FIX.2301 — side_city stacked_town: integer cell check falsely suppresses outer edges on disjoint fractional rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Filed from House Kit Proofreader Pass 3B (`HKP-P3B-3`) per House kit worker (`bc410bdf`, msg `d4dd72b9ba0c`): file as a `FIX` ticket; no code edits before this evening's bake.
+Outcome: Replace the integer cell check in `bake/side_pieces/side_city.py:119-129` (`stacked_town()`) with actual XY rectangle overlap (matching `Settlement.town_stacked()` / `RectIndex.rects_overlap()`). Exclusions: no code edits before this evening's bake; runtime `Settlement.town_stacked()` is already clean (confirmed bake-only in Pass 3C).
+Depends on: none
+Constraints: Preserve existing stacked-town suppression for genuinely overlapping upper-storey rooms and neighbouring-across-side rooms.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `world.rooms_moved` (owner `bake/edges/frames.py:world_moved`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `side_city.stacked_town()` checks actual XY rectangle overlap instead of integer cell membership via `cells_of()`, so disjoint fractional-cell rooms sharing an integer cell (e.g. `3918` vs `17890` and `3932` vs `102589`) do not falsely suppress outer town edges.
+- A half-cell room directly above a lower room in the same integer cell does not falsely report the lower room underneath as standing across `side` on the `probe` (`oz != z`) check.
+- Regression tests added in `tests/test_side_city_stacked.py` cover both cases.
+- `tests/test_side_city_stacked.py` and `tests/test_city_ring.py` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast regression tests: `tests/test_side_city_stacked.py`, `tests/test_city_ring.py`.
+- Bake-only discrepancy; runtime `tools/found_gd/rooms/settlement.gd:29-42` already matches exact XY overlap via `RectIndex.rects_overlap()`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Proofreader Pass 3B (`HKP-P3B-3`, `MEDIUM`, `NEW`, recorded in `storage/topics/house-kit-proofread-1229/findings.md`): `bake/side_pieces/side_city.py:119-129` checks `column.get(cell)` via `cells_of()` instead of XY rectangle overlap.
+- Live pairs across `data/world/edges.json.gz`: `14` `CITY` pairs falsely trigger `oz > z` (`6` in `space:rivendell-2` with `town_edge: "low_wall"`, `6` in `space:fornost-erain`, `2` in `space:the-dwarven-halls-of-the-blue-mountains`), including `3918` (`[220.0, -6.5, 221.0, -5.5]`, `z=0`) vs `17890` (`[219.5, -6.5, 220.0, -5.5]`, `z=1`), and `3932` (`[217.5, -6.5, 218.0, -5.5]`, `z=0`) vs `102589` (`[218.0, -6.5, 218.5, -5.5]`, `z=1`).
+- Confirmed **bake-only** in Proofreader Pass 3C: `tools/found_gd/rooms/settlement.gd:29-42` (`Settlement.town_stacked()`) calls `laid.taken_by()` (`src/shared/map/map_layout.gd:248-260`), which uses exact `RectIndex.rects_overlap()` (`src/shared/map/rect_index.gd:62-64`) with `probe` strictly outside `rect`.
+- Present on both `origin/main` (`146bda4fbd`) and `origin/integration/house-kit-bake-1229a` (`7f15ec2fcd`).
+- Deferred until after this evening's bake per `bc410bdf` (`d4dd72b9ba0c`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 +01:00
+Commit: none (filed for post-bake fix)
+Implemented: none
+Validation: unverified (filed only; no code changes)
+Next action: fix and gate after this evening's bake
+Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c
