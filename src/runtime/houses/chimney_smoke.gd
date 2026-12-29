@@ -20,7 +20,7 @@ const SMITH_WORDS: Array[String] = ["forge", "smithy", "blacksmith", "weaponsmit
 const EMPTY_WORDS: Array[String] = ["ruin", "ruins", "ruined", "abandoned", "deserted", "burned", "burnt", "haunted", "collapsed", "wreck", "wrecked", "desolate", "charred"]
 const UNHEATED_NAMES: Array[String] = ["crypt", "crypts", "tomb", "tombs", "barrow", "catacomb", "catacombs", "mausoleum", "grave", "shed", "outhouse", "barn", "cellar", "dungeon", "prison", "sewer", "sewers"]
 const CLOTH_WORDS: Array[String] = ["tailor", "tailors", "clothes"]
-const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.52, 0.74), Hearth.SMITHY: Vector2(0.92, 0.07)}
+const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.52, 0.74), Hearth.SMITHY: Vector2(0.92, 0.15)}
 
 static var _plume: ArrayMesh = null
 
