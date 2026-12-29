@@ -84,6 +84,7 @@ func run() -> void:
 
 	await check_resize_reuse()
 	await check_cascade()
+	await check_tall_cascade()
 
 	if not failed:
 		print("PASS: WindowPlace.popup() sizes autowrap and fixed dialogs within the available region")
@@ -127,6 +128,71 @@ func check_cascade_order(trophies_first: bool) -> void:
 		check(last.get_rect().is_equal_approx(placed), "%s: placing again does not walk the window on: %s to %s" % [screen, placed, last.get_rect()])
 		hud.queue_free()
 		await settle(1)
+
+func tall_window(wide: float, tall: float, scrolls: bool) -> PanelContainer:
+	var window := PanelContainer.new()
+	HudStyle.window_ground(window, 12.0)
+	var content := Control.new()
+	content.custom_minimum_size = Vector2(0.0, 4000.0 if scrolls else 0.0)
+	if scrolls:
+		window.add_child(HudStyle.scroll_body(content))
+		WindowPlace.fit(window, &"list")
+	else:
+		window.add_child(content)
+		window.custom_minimum_size = Vector2(wide, tall)
+	window.visible = false
+	return window
+
+func check_tall_cascade() -> void:
+	for screen: Vector2i in [Vector2i(950, 1153), Vector2i(1920, 1080)]:
+		root.size = screen
+		var hud := Hud.new()
+		root.add_child(hud)
+		var console := ConsolePanel.new()
+		hud.attach(console, [] as Array[Control])
+		hud.layout(Vector2(screen))
+		await settle(2)
+		for spare: float in [200.0, 100.0, 20.0]:
+			await check_tall_stack(hud, Vector2(300.0, hud.window_area().size.y - spare), false, "%s, %d px spare" % [screen, int(spare)])
+		await check_tall_stack(hud, hud.window_area().size.floor(), false, "%s, no room" % screen)
+		await check_tall_stack(hud, Vector2.ZERO, true, "%s, a long list" % screen)
+		hud.queue_free()
+		await settle(1)
+
+func check_tall_stack(hud: Hud, wanted: Vector2, scrolls: bool, label: String) -> void:
+	var opened: Array[Control] = []
+	for at: int in range(3):
+		var window: PanelContainer = tall_window(wanted.x, wanted.y, scrolls)
+		window.name = "Tall%d" % at
+		hud.add_popup(window)
+		window.visible = true
+		opened.append(window)
+		await settle(3)
+	var area: Rect2 = hud.window_area()
+	var first: Rect2 = opened[0].get_rect()
+	var third_step: float = first.end.y + WindowPlace.CASCADE_STEP.y * 2.0
+	check(third_step > area.end.y or area.size.y - first.size.y > 180.0,
+		"%s: a full step would pass the action bar: %s in %s" % [label, first, area])
+	var sideways: bool = area.end.x - first.end.x >= WindowPlace.CASCADE_STEP.x * 2.0
+	for upper: int in range(opened.size()):
+		var rect: Rect2 = opened[upper].get_rect()
+		check(rect.end.y <= area.end.y + 1.0, "%s: window %d ends above the action bar: %s in %s" % [label, upper, rect, area])
+		check(rect.position.y >= area.position.y - 1.0 and rect.position.x >= area.position.x - 1.0,
+			"%s: window %d has its title in sight: %s in %s" % [label, upper, rect, area])
+		check(rect.size.is_equal_approx(first.size), "%s: window %d keeps its size: %s, the first %s" % [label, upper, rect.size, first.size])
+		for under: int in range(upper):
+			if sideways:
+				check(not rect.has_point(opened[under].position + Vector2(16.0, 20.0)),
+					"%s: window %d leaves the title of window %d in sight: %s over %s" % [label, upper, under, rect, opened[under].get_rect()])
+	if wanted.x >= area.size.x - 1.0:
+		check(opened[2].position.is_equal_approx(first.position), "%s: a window with no room to step opens at its own place: %s, not %s" % [label, opened[2].position, first.position])
+	var placed: Rect2 = opened[2].get_rect()
+	WindowPlace.ask_again(opened[2])
+	await settle(3)
+	check(opened[2].get_rect().is_equal_approx(placed), "%s: placing again does not walk the window on: %s to %s" % [label, placed, opened[2].get_rect()])
+	for window: Control in opened:
+		window.visible = false
+	await settle(1)
 
 func check_resize_reuse() -> void:
 	var small := Vector2i(800, 520)
