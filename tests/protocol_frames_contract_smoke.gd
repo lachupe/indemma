@@ -71,6 +71,7 @@ func contract() -> void:
 	against_golden("MMapper.Session.State", ProtocolFrames.session_state({"game": "playing"}))
 	against_golden("MMapper.Char.Level", ProtocolFrames.char_level(56, {"xp": 45370716, "neededXp": 1029284, "tp": 271013,
 		"neededTp": 0}, "MMXP 56 45,370,716 1,029,284 271,013 0"))
+	against_golden("MMapper.Question.State", ProtocolFrames.question_state(3, "Are you sure you want to leave retirement?", ["yes", "no"]))
 	against_golden("MMapper.Account.Reply", ProtocolFrames.account_reply("prompt", "Account>"))
 	against_golden("MMapper.Account.Chars", ProtocolFrames.account_chars("dmitry", [ProtocolFrames.account_char("Porien", "")]))
 	against_golden("MMapper.Xml.Element", ProtocolFrames.xml_element("hit", "combat", "A dirty uruk barely slashes your body.",

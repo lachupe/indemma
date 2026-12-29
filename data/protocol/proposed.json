@@ -1,3 +1,5 @@
 {
-  "MMapper.Input.Echo": "FEAT.121: published by MMapper feat/121-shared-input; not yet in protocol_vocab.json"
+ "MMapper.Input.Echo": "FEAT.121: published by MMapper feat/121-shared-input; not yet in protocol_vocab.json",
+ "MMapper.Question": "MAPEDIT.1651: indemma-libs adds the package; delete the line when the vocabulary copied from MMapper holds it",
+ "MMapper.Question.State": "MAPEDIT.1651: indemma-libs adds the package; delete the line when the vocabulary copied from MMapper holds it"
 }

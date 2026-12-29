@@ -433,7 +433,8 @@ func setup_link() -> void:
 		var readable: String = AnsiText.folded(text)
 		var hiding: bool = source in ["mud", "simulated-output"] and readers != null \
 			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
-				or (readers.text_reader != null and readers.text_reader.hides_transcript()))
+				or (readers.text_reader != null and readers.text_reader.hides_transcript())) \
+			and not (go_ahead and TextReaderState.is_lone_line(text))
 		if hiding:
 			if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(text)):
 				var cut: int = text.rfind("\n")

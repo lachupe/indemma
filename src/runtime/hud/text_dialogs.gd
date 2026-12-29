@@ -25,6 +25,7 @@ var comms_drawer: CommsDrawer = null
 var skill_intel: SkillIntelWindow = null
 var track_pill := TrackPill.new()
 var unread_banner := UnreadBanner.new()
+var question_card := QuestionCard.new()
 var _hunting_active: bool = false
 var _hunting_info: Dictionary = {}
 var _waiting_ask: String = ""
@@ -156,6 +157,7 @@ func _ready() -> void:
 	hud.unread_banner = unread_banner
 	hud.mount(track_pill, Hud.Mount.OVERLAY)
 	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
+	_stand_question_card(hud)
 
 	for overlay: Control in [track_pill, unread_banner]:
 		overlay.visibility_changed.connect(hud.queue_layout)
@@ -266,6 +268,33 @@ func _ready() -> void:
 		call_deferred("open_comms")
 	if "--skill-intel" in args:
 		call_deferred("open_intel", "track")
+
+func _stand_question_card(hud: Hud) -> void:
+	hud.add_child(question_card)
+	DialogStack.join(question_card.card, question_card.dismiss)
+	question_card.answered.connect(func(choice: String) -> void:
+		if not ctx.commands.send_to_mume(choice):
+			question_card.stay())
+	var router: PackageRouter = ctx.session.router(ctx.session.link_now())
+	if router == null:
+		return
+	router.on(Protocol.MMAPPER_QUESTION_STATE, _on_question)
+	router.on_link_state(func(state: String) -> void:
+		if state == "disconnected":
+			question_card.forget())
+	router.on_session_state(func(payload: Dictionary) -> void:
+		if SessionState.of(payload).upstream == "disconnected":
+			question_card.forget())
+
+func _on_question(_package: String, payload: Variant) -> void:
+	var fields: Dictionary = TypedRead.dict_of(payload)
+	if not TypedRead.flag(fields, "open"):
+		question_card.forget()
+		return
+	question_card.ask(TypedRead.int_of(fields, "id"), TypedRead.text(fields, "text"), TypedRead.strings(fields, "choices"))
+	var reader: TextReaderState = ctx.session.readers.text_reader if ctx.session.readers != null else null
+	if reader != null:
+		reader.end_wait()
 
 func _register_toolbox(registry: MenuRegistry, windows: WindowRegistry) -> void:
 	registry.add_submenu("HUD", "Toolbox", 26)

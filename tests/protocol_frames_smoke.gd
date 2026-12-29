@@ -41,6 +41,8 @@ func load_frames() -> void:
 	var known: Dictionary[String, bool] = {}
 	for package: Dictionary in vocab["packages"]:
 		known[str(package["name"])] = true
+	for name: String in JSON.parse_string(FileAccess.get_file_as_string("res://data/protocol/proposed.json")):
+		known[name] = true
 	check_failed(names.size() >= 15, "the fixture folder holds the golden frames (%d files)" % names.size())
 	for file: String in names:
 		if not file.ends_with(".json"):

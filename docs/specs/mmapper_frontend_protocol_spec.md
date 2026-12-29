@@ -5190,3 +5190,14 @@ the keeper named money. All others are by order.
 < Command.State   {... "state":"done","ground":"words", ...}
 < Input.Reply     {"id":"q-9","status":"done","lines":[the table], ...}
 ```
+
+## 39. MUME's questions (`MMapper.Question`)
+
+A question of MUME's that lists its choices (`[yes/no]`, `(y/n)`) and now waits for an answer. The frontend subscribes with
+`MMapper.Question 1`. It is a state: a frontend that attaches later gets an open question.
+
+```json
+{"open": true, "id": 3, "text": "Are you sure you want to leave retirement?", "choices": ["yes", "no"]}
+{"open": false, "id": 3}
+```
+`id` counts up. `choices` are as MUME wrote them. The answer is sent as `MMapper.Input.Command`, like any line.

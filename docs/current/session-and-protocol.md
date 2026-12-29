@@ -642,6 +642,17 @@ A social line raises a stamp over the actor that flies to the target. `SocialFee
 smaller, faster, never over a figure mid-blow (waits `WAIT_SECONDS` 1), one stamp per actor every 2 s, a queue of 3.
 `socials on|quiet|off`, saved as `socials`. Packages naming a social the table lacks count in `SocialFeed.unknown`.
 
+## MUME's questions
+
+MMapper (the embedded core) reads a question with listed choices and publishes the state `MMapper.Question.State`
+(spec section 39); the client reads no MUME text for it. `TextDialogs` routes it to `QuestionCard`
+(`hud/question_card.gd`), a card over all windows with one button for each choice. A press sends the choice as written,
+once, through the command path; if the line cannot be sent the card stays. `open: false`, another `id` or a lost
+connection (to MMapper or MUME) closes it; leaving or entering the game does not. Escape hides it and sends nothing. An
+open question ends the reader's wait for a sign, document or list. Without the package there is no card. A read asked by a
+window also lets a go-ahead chunk of one line that is no prompt through to the Transcript instead of taking it as the
+reply (`TextReaderState.is_lone_line()`).
+
 ## Shops and guilds
 
 ### The protocol

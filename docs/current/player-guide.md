@@ -190,6 +190,12 @@ wait a moment while the window says "Reading your inventory again…"; a thing w
 `info`; Skills opens your skills and spells in any room. Trading, Inn and Guild open the keepers' windows where a
 keeper stands.
 
+## When MUME asks
+
+A question from MUME with listed answers, such as `[yes/no]`, shows as a card over the other windows, one button for each
+answer. A press sends that answer as written. The card closes when the question is over. **Escape** hides it and sends
+nothing; you can still type the answer. Nothing is answered for you.
+
 ## Typing commands
 
 Enter reaches the command line, Escape leaves it. Up and Down walk back through the lines sent, kept between runs,
