@@ -1,9 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# MUME's question as a card (MAPEDIT.1651, the spec's section 39): MMapper.Question.State raises it over the other
-# windows with a button for each choice; a press sends the choice once; Escape and the closed state send nothing.
-
 var failed: bool = false
 
 func run() -> void:

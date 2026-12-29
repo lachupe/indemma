@@ -209,7 +209,7 @@ func _ready() -> void:
 			if _took_in_sight(scope, lines) and _boards_hidden_in_transcript() and ctx.ui.console != null:
 				ctx.ui.console.take_from_log(lines))
 		text_reader.pager_changed.connect(func(active: bool, _prompt: String, _pct: int, _narrow: bool) -> void:
-			if active and text_reader.silent_sync:
+			if active and text_reader.silent_sync and not ctx.session.gate.question_open():
 				ctx.commands.send_dialog("q", false))
 		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
 			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null and global_reader.active_section == "viewed":
@@ -292,9 +292,19 @@ func _on_question(_package: String, payload: Variant) -> void:
 		question_card.forget()
 		return
 	question_card.ask(TypedRead.int_of(fields, "id"), TypedRead.text(fields, "text"), TypedRead.strings(fields, "choices"))
+	_drop_for_question()
 	var reader: TextReaderState = ctx.session.readers.text_reader if ctx.session.readers != null else null
 	if reader != null:
 		reader.end_wait()
+
+func _drop_for_question() -> void:
+	if not _waiting_ask.is_empty():
+		ctx.ui.flash("Not sent: %s. MUME asks a question." % _waiting_ask)
+		_forget_waiting()
+	if global_reader != null:
+		global_reader.pane.stop_auto_load()
+	if room_reader != null:
+		room_reader.pane.stop_auto_load()
 
 func _register_toolbox(registry: MenuRegistry, windows: WindowRegistry) -> void:
 	registry.add_submenu("HUD", "Toolbox", 26)

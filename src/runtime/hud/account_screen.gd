@@ -57,6 +57,7 @@ var portrait := RosterPreview.new()
 var _race_ids: Array[String] = [RosterView.ALL]
 var _class_ids: Array[String] = [RosterView.ALL]
 var may_send: Callable = func() -> bool: return true
+var asking: Callable = func() -> bool: return false
 var profile_of: Callable
 var before_play: Callable
 var entry_refusal: Callable
@@ -474,7 +475,7 @@ func forget() -> void:
 	update_visible()
 
 func ask_list() -> void:
-	if list_sent or not chars.is_empty() or not send.is_valid() or not bool(may_send.call()):
+	if list_sent or not chars.is_empty() or not send.is_valid() or not bool(may_send.call()) or bool(asking.call()):
 		return
 	list_sent = bool(send.call("list"))
 	if list_sent:
@@ -697,7 +698,7 @@ func answer_page() -> void:
 	var listed: int = (chars.get("chars", []) as Array).size() if chars.get("chars") is Array else 0
 	if at == _answered_percent and listed == _answered_rows:
 		return
-	if not send.is_valid() or not bool(may_send.call()):
+	if not send.is_valid() or not bool(may_send.call()) or bool(asking.call()):
 		return
 	if answer_pager("", true):
 		_answered_percent = at
@@ -959,6 +960,9 @@ func send_waiting() -> void:
 	var line: String = _waiting_line
 	var sender: Callable = _waiting_through if _waiting_through.is_valid() else send
 	clear_waiting()
+	if bool(asking.call()):
+		show_notice("'%s' was not sent: MUME asks a question." % line, &"warning")
+		return
 	send_line(line, sender)
 
 func play_character(character: String) -> void:

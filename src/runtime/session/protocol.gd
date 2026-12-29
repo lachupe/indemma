@@ -125,7 +125,6 @@ const MMAPPER_LOG_EXPLAINED: String = "MMapper.Log.Explained"
 
 const MMAPPER_MAP_POSITION: String = "MMapper.Map.Position"
 
-## MUME's open yes/no or choice question, or that none is open (the spec's section 39).
 const MMAPPER_QUESTION_STATE: String = "MMapper.Question.State"
 
 const MMAPPER_ROOM_CONTAINER: String = "MMapper.Room.Container"

@@ -214,12 +214,19 @@ func use_classifier(shared: ItemClassifier) -> void: # the session's one table i
 	window.classifier = shared
 	window.doll.classifier = shared
 
+func drop_for_question() -> void:
+	_queued_move.clear()
+	_queued_look = ""
+	if operations.has_more():
+		operations.cancel("MUME asks a question: remaining commands cancelled.")
+
 func _ready() -> void:
 	if ctx == null:
 		return
 	if ctx.session.readers != null:
 		window.item_stats = ctx.session.readers.stats()
 		use_classifier(ctx.session.readers.classifier())
+	ctx.session.gate.question_asked.connect(drop_for_question)
 	char_items = ctx.session.readers.char_items
 	# The registry made it; it joins the explorer's features here (a host without add_feature() gets it as a plain child).
 	if char_items.get_parent() == null:

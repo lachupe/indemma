@@ -653,6 +653,12 @@ open question ends the reader's wait for a sign, document or list. Without the p
 window also lets a go-ahead chunk of one line that is no prompt through to the Transcript instead of taking it as the
 reply (`TextReaderState.is_lone_line()`).
 
+While a question is open nothing leaves that the player did not type or press. `SessionGate` holds the state (shut until
+`open: false` or a lost connection, whether or not the card is hidden) and answers `question open` to `auto_wait()` and
+`read_wait()`, so every automatic command and read waits. `CommandSink.send()` refuses a line of the player's rules,
+timers and scripts and says so. `question_asked` drops what an earlier press had still to send: later steps and queued
+moves of the inventory, a waiting window command, Load all, a queued quiet read and a #travel walk.
+
 ## Shops and guilds
 
 ### The protocol

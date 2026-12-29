@@ -82,6 +82,8 @@ func out() -> int:
 
 func ready() -> void:
 	app.readers.text_reader.forget()
+	app.readers.skill_intel.forget()
+	dialogs._waiting_ask = ""
 	dialogs._pending_unread_sync = ""
 	at += 10.0
 

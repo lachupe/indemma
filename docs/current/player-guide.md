@@ -194,7 +194,8 @@ keeper stands.
 
 A question from MUME with listed answers, such as `[yes/no]`, shows as a card over the other windows, one button for each
 answer. A press sends that answer as written. The card closes when the question is over. **Escape** hides it and sends
-nothing; you can still type the answer. Nothing is answered for you.
+nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
+by itself, your actions, timers and scripts do not send, and a #travel walk stops.
 
 ## Typing commands
 

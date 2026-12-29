@@ -232,7 +232,6 @@ static func account_chars(account: String, chars: Array, more: bool = false, per
 			payload["percent"] = percent
 	return frame(Protocol.MMAPPER_ACCOUNT_CHARS, payload)
 
-## MMapper.Question.State: `open` and `id` always; `text` and `choices` only while the question is open.
 static func question_state(id: int, text: String = "", choices: Array = []) -> Array:
 	var payload: Dictionary = {"open": not choices.is_empty(), "id": id}
 	if not choices.is_empty():
