@@ -459,16 +459,9 @@ func test_verbs_info_and_room_menu() -> void:
 
 	var info := InfoBar.new()
 	root.add_child(info)
-	info.set_can_track(true)
 	info.show_present_entries([] as Array[Dictionary], [] as Array[Dictionary], true)
-	check(info.track_button.visible, "InfoBar shows Look for tracks in empty observed room")
-	info.show_present_entries([{"id": 1, "name": "a rat"}] as Array[Dictionary], [] as Array[Dictionary], true)
-	check(not info.track_button.visible, "InfoBar hides Look for tracks when someone is present")
-	info.show_present_entries([] as Array[Dictionary], [] as Array[Dictionary], false)
-	check(not info.track_button.visible, "InfoBar hides Look for tracks when unobserved")
-	info.set_can_track(false)
-	info.show_present_entries([] as Array[Dictionary], [] as Array[Dictionary], true)
-	check(not info.track_button.visible, "InfoBar hides Look for tracks when cannot track")
+	check(info.find_child("LookForTracks", true, false) == null and not info.controls.visible,
+		"InfoBar has no Look for tracks button and keeps empty controls hidden")
 	info.queue_free()
 
 	var catalogue := MapCatalogue.new()
