@@ -73,3 +73,7 @@ One general fault found and fixed on fix/see-through3-1229 @ c7060f58e6 (not run
 ## Main against the fix, same rooms
 
 100 rooms common to both runs. Rooms with a piece solid in the way, or a wall gone in the way without a mark: 21 on main, 21 on the fix (the same ones). Blocked rows by a building 38 to 34. The fix changes reported places (floor overhead at 11599, the back wall at 3864), not the general problem. Next: walls hidden without being in the way (inside only 29 rooms, put away 45, off line about 33) are tested for real holes.
+
+## Possible holes
+
+fix/see-through3-1229 @ a52eca1cb1: Chimney tower fades, a door hung after the fade asks for a new pass, the probe judges the surface hit and names the rule that hid a wall and whether anything stands in its place. By reading, walls hidden as inside only (side_kit_draw.gd upper_inside) or put away (side_draw.gd) can leave real holes; not counted yet. In review, then sight/rest-run.sh.
