@@ -16,7 +16,7 @@ worktree: "mume3d-cam-726"
 stage_note: "Implementing FEAT.726 high-view moving camera setting, two heights, wheel grace window, and tighter near follow"
 assignment: {"session": "Camera 726", "name": "Camera 726", "machine": "archalpha", "worktree": "mume3d-cam-726", "branch": "feat/726-high-view-moving-camera", "started": "2026-12-29T09:50:55Z"}
 implementers: ["Camera 726"]
-review: {"reviewer": "indemma-reviewer-medium (e323b79e-a60d-4f3d-aa4a-e58aec8c5593)", "model": "inherit", "day": "2026-12-29", "sha": "d53518a305", "verdict": "land", "check": ["travel_zoom_smoke", "menu_smoke", "map_smoke", "body_scale_smoke", "view_modes_smoke", "first_person_smoke", "third_person_camera_smoke"], "source": "storage/small-fixes-1225/review-726-pre2.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer-medium (4f27666f-6f3a-47eb-94d0-8696c60e9855) + Fable (claude-fable-5-2)", "model": "inherit", "day": "2026-12-29", "sha": "a7b8d6d8ea", "verdict": "land", "check": ["travel_zoom_smoke", "menu_smoke", "map_smoke", "body_scale_smoke", "view_modes_smoke", "first_person_smoke", "third_person_camera_smoke"], "source": "storage/small-fixes-1225/review-726-final.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.726 — High view: a setting for the camera on the move, with a resting height and a moving height
@@ -100,4 +100,15 @@ The user: 'high view. Actually third person is way better in exactly handling of
 - verdict: land
 - check: travel_zoom_smoke, menu_smoke, map_smoke, body_scale_smoke, view_modes_smoke, first_person_smoke, third_person_camera_smoke
 - source: storage/small-fixes-1225/review-726-pre2.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-29 · a7b8d6d8ea · indemma-reviewer-medium (4f27666f-6f3a-47eb-94d0-8696c60e9855) + Fable (claude-fable-5-2)
+
+- reviewer: indemma-reviewer-medium (4f27666f-6f3a-47eb-94d0-8696c60e9855) + Fable (claude-fable-5-2)
+- model: inherit
+- day: 2026-12-29
+- sha: a7b8d6d8ea
+- verdict: land
+- check: travel_zoom_smoke, menu_smoke, map_smoke, body_scale_smoke, view_modes_smoke, first_person_smoke, third_person_camera_smoke
+- source: storage/small-fixes-1225/review-726-final.md
 - recorded_by: unregistered
