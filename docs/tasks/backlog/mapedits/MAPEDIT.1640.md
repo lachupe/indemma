@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bc433a659566251b3ead05fbbce17ddb"
 requested_at: "2026-12-29T14:09:10Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In 117660 the door reveal shows one surface and does not flicker while the camera turns"}
+topic_plan: "self"
+fast_check: "a test over the door's reveal pieces that finds two faces in one plane, red before the cure"
+deep_check: "landing gate"
 ---
 
 # MAPEDIT.1640 — the door frame also flickers a bit
