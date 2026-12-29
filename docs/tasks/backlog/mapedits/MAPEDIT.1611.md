@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit partner"
+owner: "unassigned"
 request_id: "e212a1ce9adc9695698ec6a17cd10b8c"
 requested_at: "2026-12-29T00:13:50Z"
 reporter: "86c4c606"
@@ -14,10 +14,6 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "fix/hk-caravanserai-1611"
-worktree: "mume3d-hk-partner"
-assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/hk-caravanserai-1611", "started": "2026-12-29T10:04:01Z"}
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
