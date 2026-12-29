@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"measurement": "GroundChoice.records() over the whole map before and after, every key of every room compared"}
 topic_plan: "self"
 fast_check: "found_equivalence_smoke"
 deep_check: "layout_pipeline_smoke"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "perf/303-ground-choice-1229"
+worktree: "mume3d-h303"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h303", "branch": "perf/303-ground-choice-1229", "started": "2026-12-29T03:13:49Z"}
 ---
 
 # PERF.303 — The choice of grounds takes about 60 s on every load that lays the map out anew (bake and layout tests)
