@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+House kit partner, HKP-S3-1 to S3-3 in storage/topics/house-kit-proofread-1229/findings.md. S3-3 confirmed by reading: side_houses.index() marks a side as houses by words alone, though what() may make it a wall or leave it open; rooms 9563 and 14415. S3-1 confirmed by reading: kit_house.roof_state() reads the words although the hand said unknown, against roof_fact() beside it. S3-2 (a legend garden can still get a plot house) follows from the order in plot_house.part(), no room known. The five low ones (S3-4 to S3-8) are latent. All need a bake.
