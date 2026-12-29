@@ -2442,6 +2442,25 @@
 			"suppress": ["column"],
 			"materials": {"culture": "dwarven", "evidence": "by hand, FEAT.844: The hall has flawless walls and is richly ornamented. Its changed purpose is no evidence of damage. Retain the floor and other materials from the hall reading.", "floor_look": "grand", "how": {"culture": "implied", "roof": "stated"}, "roof": "stone"}
 		},
+		"mume:10999318": {
+			"hand": [
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, 5.4], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, 5.4], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, 1.8], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, 1.8], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, -1.8], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, -1.8], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [-3.35, -5.4], "facing": 90.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "sarcophagus:dwarven", "pieces": ["m3_dwarven_sarcophagus"], "anchor": "floor", "at": [3.35, -5.4], "facing": 270.0, "height": 1.25, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). The room says \"Sarcophagi line the floor.\" The headstones face the aisle."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [-1.95, 5.4], "facing": 90.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [1.95, 5.4], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [-1.95, -5.4], "facing": 90.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."},
+				{"prop": "lamp:dwarven", "pieces": ["bmh_pedestal_lamp"], "anchor": "floor", "at": [1.95, -5.4], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand, FIX.2188 (Hall of the Dead study, 2026-12-28). Low stone lanterns mark the two ends of the path between the coffins."}
+			],
+			"suppress": ["sarcophagus"],
+			"accents": [],
+			"note": "FIX.2188 (the user, 2026-12-28). The Hall of the Dead is tended. Eight sealed granite coffins leave a path down the middle for the mourners and clear walks between the rows. The wall torches and bulletin board follow the reading."
+		},
 		"mume:10701253": {
 			"materials": {"evidence": "by hand (MAPEDIT.1557; the user, 2026-12-26, at Felak Mahal 25: \"Where s the giant natural cavern? :-/\"): the words: \"This giant natural cavern spreads out before you\": rock walls and a rock floor, not the halls' laid stone and paving (ADR 0490, 6)", "culture": "dwarven", "family": "natural", "floor": "rock", "walls": "living_rock", "roof": "stone"},
 			"masonry": "natural",
@@ -3678,6 +3697,9 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Nain's Chamber (97060, rivendell), a building: proofreading class A1 (I1), \"A small, warm chamber\"; roofed and indoors."
 		},
 		"mm:1764": {
+			"hand": [
+				{"prop": "table", "pieces": ["havens_redwood_rest"], "anchor": "floor", "at": [2.25, 0], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.851 (1764): “Two small benches and a small table sit on this redwood bridge.”"}
+			],
 			"add": ["bridge@north"],
 			"curated": true,
 			"note": "read from the room's words: a wooden bridge, north-south, over water. Redwood footbridge inside a residence, with benches and a table on it; stream flows east to west beneath and over a cliff. Left open by the town roofs (FIX.50, 2026-10-15; one of the six A1 doubts, decided by its words): a footbridge over a stream \"between the two sections of the building\", \"The view is commanding\", the stream pouring out of a lush forest: under the sky between the foyer's house and the study's, which then has a way out under the open sky and its lid."
@@ -3834,6 +3856,11 @@
 			"lamp": {"kind": "lamp", "tint": "#d6eaff", "origin": "hand", "evidence": "FEAT.633: the contents say the crystal orb shines here providing a bright beacon for approaching ships."}
 		},
 		"mume:11920629": {
+			"hand": [
+				{"prop": "workbench", "pieces": ["havens_armazacs_sorter"], "anchor": "floor", "at": [-5.65, 5.65], "facing": 135.0, "height": 2.78, "tint": "none", "evidence": "FEAT.851 (1762): “In the western corner of the room stand a strange artefact.”"},
+				{"prop": "workbench", "pieces": ["alchemy_workbench_long"], "anchor": "floor", "at": [-1.85, 6.22], "facing": 180.0, "height": 1.18, "tint": "none", "evidence": "FEAT.851 (1762): “Armazac prepares brew for his/her friends.”"},
+				{"prop": "apothecary_shelf", "pieces": ["alchemy_shelf_low_potions"], "anchor": "floor", "at": [1.65, 6.42], "facing": 180.0, "height": 1.7, "tint": "none", "evidence": "FEAT.851 (1762): “With these potions they could get a higher strength, healing and so on.”"}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Laboratory (1762, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
@@ -4071,12 +4098,21 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Dusty Hall (101440, grey-havens), a building: proofreading class A1 (I1), \"dark small hall covered in dust\"; roofed and indoors."
 		},
 		"mm:1649": {
+			"suppress": ["banner"],
+			"hand": [
+				{"prop": "guild_banner", "pieces": ["havens_tower_standard"], "anchor": "wall", "side": "north", "along": 0.225, "off": 0.148, "up": 1.02, "facing": 0.0, "height": 2.538, "tint": "none", "evidence": "FEAT.851 (1649): “A large red banner hangs from the north wall”"}
+			],
 			"environment": "interior",
 			"sky": "roofed",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Large Foyer (1649, grey-havens), a building: proofreading class A1 (I1), \"main floor of a small tower\"; roofed and indoors."
 		},
 		"mume:8155731": {
+			"hand": [
+				{"prop": "wall_painting", "pieces": ["havens_remembrance_drapes"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.363, "up": 0, "facing": 0.0, "height": 3.644, "tint": "none", "evidence": "FEAT.851 (101443): “Each wall, except the one containing the door, holds a large, curtained window.”"},
+				{"prop": "wall_painting", "pieces": ["havens_remembrance_drapes"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.363, "up": 0, "facing": 0.0, "height": 3.644, "tint": "none", "evidence": "FEAT.851 (101443): “Each wall, except the one containing the door, holds a large, curtained window.”"},
+				{"prop": "wall_painting", "pieces": ["havens_remembrance_drapes"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.363, "up": 0, "facing": 0.0, "height": 3.644, "tint": "none", "evidence": "FEAT.851 (101443): “Each wall, except the one containing the door, holds a large, curtained window.”"}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Hall of Remembrance (101443, grey-havens), a building: proofreading class A1 (I1), \"a bedroom and a private study\"; roofed and indoors."
@@ -4212,6 +4248,11 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance (8067, rivendell), a building: the entrance of a house (\"an entrance to a building\"); roofed and indoors."
 		},
 		"mm:1776": {
+			"suppress": ["shelf", "herbs"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["havens_pipe_gallery"], "anchor": "floor", "at": [-6.78, 0], "facing": 90.0, "height": 2.36, "tint": "none", "evidence": "FEAT.851 (1776): “contains a dazzling supply of pipes of all kinds as well as wide variety of pipeweeds and herbs.”"},
+				{"prop": "chair", "pieces": ["havens_velvet_settle"], "anchor": "floor", "at": [-3.45, -4.8], "facing": 0.0, "height": 0.98, "tint": "none", "evidence": "FEAT.851 (1776): “comfortable couches and chairs”"}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Luxurious Pipeweed Lounge (1776, grey-havens), a building: proofreading class A1 (I1), \"This broad hall has been\"; roofed and indoors."
@@ -4402,6 +4443,11 @@
 			"note": "read from the room's words: a stone bridge, north-south, over water."
 		},
 		"mume:11259485": {
+			"suppress": ["counter"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["havens_clothiers_rail"], "anchor": "floor", "at": [-2.8, 6.35], "facing": 180.0, "height": 2.04, "tint": "none", "evidence": "FEAT.851 (1737): “many racks filled with fine clothes”"},
+				{"prop": "counter", "pieces": ["havens_clothiers_counter"], "anchor": "floor", "at": [-3.4, -1.7], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "FEAT.851 (1737): “Resting on the counter is a small wooden sign.”"}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Tailor's Shop (1737, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
@@ -4784,6 +4830,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Vestibule (103417, rivendell), a building: proofreading class A1 (I1), \"nature-like hallway decorated with purple\"; roofed and indoors."
 		},
 		"mume:14544153": {
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "table", "pieces": ["havens_silks_and_pegs"], "anchor": "floor", "at": [0, 6.45], "facing": 180.0, "height": 2.24, "tint": "none", "evidence": "FEAT.851 (1687): “hung on pegs and neatly folded on tables”"}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Tailor's Shop (1687, grey-havens), a building: proofreading class A1 (I1), \"This shop is very finely\"; roofed and indoors."
@@ -5234,7 +5284,7 @@
 		"mume:3102938": {"hand": [{"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [7.8, -7], "facing": 90.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18146. Vines circle the eastern posts and hang over the rim at the southern bend."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [7.8, -5], "facing": 270.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18146. Vines circle the eastern posts and hang over the rim at the southern bend."}, {"prop": "column", "pieces": ["rivendell_river_post"], "anchor": "floor", "at": [7.8, -3], "facing": 90.0, "height": 1.4527, "tint": "none", "evidence": "FEAT.633. 18146. Vines circle the eastern posts and hang over the rim at the southern bend."}]},
 		"mume:2953510": {
 			"suppress": ["vine"],
-			"hand": [{"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "north", "along": 0.153125, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "north", "along": 0.846875, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "east", "along": 0.153125, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "west", "along": 0.153125, "off": 0.32, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_rail_ivy"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.3, "up": 0.17, "facing": 0.0, "height": 0.7536, "tint": "none", "evidence": "FEAT.633 (104156): “white, mostly overgrown pavilion”; a trailing ivy garland along the top of the existing south marble balustrade leaves the way down and river view clear."}],
+			"hand": [{"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "north", "along": 0.153125, "off": 0.22, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "north", "along": 0.846875, "off": 0.22, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "east", "along": 0.153125, "off": 0.22, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_ivy"], "anchor": "wall", "side": "west", "along": 0.153125, "off": 0.22, "up": 0.35, "facing": 0.0, "height": 3.0081, "tint": "none", "evidence": "FEAT.633 (104156): “a white, mostly overgrown pavilion”; dense climbing ivy hugs the stone flanks while retaining the existing white structure and its overhead balcony floor."}, {"prop": "wall_relief", "pieces": ["rivendell_last_pavilion_rail_ivy"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.3, "up": 0.17, "facing": 0.0, "height": 0.7536, "tint": "none", "evidence": "FEAT.633 (104156): “white, mostly overgrown pavilion”; a trailing ivy garland along the top of the existing south marble balustrade leaves the way down and river view clear."}],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): At the Last Pavilion (104156, rivendell), a building: proofreading class A1 (S2), \"Near the end of the path\"; roofed and indoors."
@@ -8985,6 +9035,38 @@
 				{"prop": "boat", "pieces": ["forlond_ship_ribcage_hull"], "anchor": "floor", "at": [0.0, -4.4], "facing": 0.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1729 Shipyard, 2026-12-26): \"There are several half-built ships here as well as some quite close to completion. One in particular is receiving its last touches of paint\""}
 			],
 			"note": "FEAT.633 (Forlond N3, 2026-12-26): place half-built ship ribcage hull with partial planking and painter's bench broadside clear of north, east, and west ways; suppress generic boat. Undo: drop this entry"
+		},
+		"mume:4398192": {
+			"curated": true,
+			"hand": [
+				{"prop": "table", "pieces": ["havens_auction_balance"], "anchor": "floor", "at": [4.3, -4.8], "facing": 0.0, "height": 1.87, "tint": "none", "evidence": "FEAT.851 (1654): “goods arriving by ship are auctioned out”"}
+			]
+		},
+		"mume:12628308": {
+			"curated": true,
+			"hand": [
+				{"prop": "stall", "pieces": ["havens_fishmongers_catch"], "anchor": "floor", "at": [-4.7, -4.8], "facing": 0.0, "height": 1.04, "tint": "none", "evidence": "FEAT.851 (1663): “oysters, crabs, edible seaweed”"}
+			]
+		},
+		"mume:1540732": {
+			"curated": true,
+			"hand": [
+				{"prop": "barricade", "pieces": ["havens_drying_nets"], "anchor": "floor", "at": [-5.35, 2.4], "facing": 90.0, "height": 2.44, "tint": "none", "evidence": "FEAT.851 (1739): “They are hung here so they can be dry by morning.”"}
+			]
+		},
+		"mume:868864": {
+			"curated": true,
+			"suppress": ["sign_trade"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["havens_arcane_inlay"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.116, "up": 1.25, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.851 (1761): “Incrusted in the door are diamonds depicting every arcane word”"}
+			]
+		},
+		"mm:17870": {
+			"curated": true,
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["havens_vaulted_canopy"], "anchor": "floor", "at": [-4.35, 5.58], "facing": 0.0, "height": 2.895, "tint": "none", "evidence": "FEAT.851 (17870): “a large desk, several shelves and a huge canopied bed.”"}
+			]
 		},
 		"mume:4634633": {
 			"curated": true,
