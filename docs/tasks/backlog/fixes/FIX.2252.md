@@ -10,14 +10,15 @@ verification: {"visual": "The discovered climb between pond and tunnel has a dry
 topic_plan: "self"
 fast_check: "Exercise mixed ground and shell landing, both discovery states, and existing cave passage control."
 deep_check: "Compare actual floor triangles with the endpoint and approach and inspect both views."
-stage: "in-progress"
-branch: "fix/fornost-landing-2252"
-worktree: "mume3d-fornost-2252"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252", "started": "2026-12-29T03:03:41Z"}
 requests: ["605de602ba55b452db4ce04b846928ac", "c7ea487e29e71d8e53dc8c690f305476", "5697625e299322936499acf0a492dba7"]
 dropped_requests: ["FIX.1652"]
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 review: {"reviewer": "Fornost landing independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "a97f797379ad", "verdict": "land", "check": ["test_cave_ground_landing.py"], "remaining": "Check recorded pond and tunnel views on the landing bake, including real discovery and descent. Water is separate.", "source": "storage/fornost-city29/landing-review.md", "held_by": ["Fornost landing independent reviewer"], "answers": "Height grid matches the packed discovered patch at all 48 samples, local wall base adjusts to floor while all sealed depths are preserved.", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "handed-over"
+branch: "fix/fornost-landing-2252@4c088f1a60be8f7ebdc779c8b94eec05b0982564"
+worktree: "mume3d-fornost-2252"
+stage_note: "264 tests and 48/48 samples pass after discovery, unchanged depth. Independent LAND a97f797379, only test lint cleanup after that. Final gate 34 modules passed. Inspect landing bake from both rooms and check hidden approach. Water is separate."
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252@4c088f1a60be8f7ebdc779c8b94eec05b0982564", "started": "2026-12-29T03:25:28Z"}
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
