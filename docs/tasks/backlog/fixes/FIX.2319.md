@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2319 — Wrapped quiet info reply leaks I<hex> marker lines to Log when war fame has no number
