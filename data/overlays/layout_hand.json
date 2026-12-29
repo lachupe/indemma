@@ -1666,6 +1666,10 @@
 			"position": {"at": [134.0, -86.25, 0.0], "evidence": "MAPEDIT.288 (\"this may be a half-a-room north of michel delving, also in the world\"): The Mathom-house 17700, half a room (a half-deep strip) north of Michel Delving 1880, in the world, its south way to 1880 meeting at the cell's north side (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-east) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C2)) (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand", "was": [134.0, -86.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.288 (\"this may be a half-a-room north of michel delving, also in the world\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand"}
 		},
+		"mume:10599948": {
+			"building": true,
+			"masonry": "worked"
+		},
 		"mume:10608069": {
 			"local": {"at": [380.0, -136.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1268 (the user, 2026-11-28: \"this 3 rooms, move them next (up of) the actual room 1d\"): Branching Tunnel 119135 from (369,-134) to (380,-136), south of Stone Staircase 119136 and now right under its way up, Sloped Tunnel 119137 (380,-136). Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -134.0, -1.0]},
 			"wall_kit": "dwarven"
@@ -9652,6 +9656,7 @@
 			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Inside the Orc Barracks, 115537); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:3900428": {
+			"sky": "roofed",
 			"wall_kit": "dwarven"
 		},
 		"mume:3900487": {

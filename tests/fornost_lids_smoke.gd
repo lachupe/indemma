@@ -10,6 +10,7 @@ var window: MapWindow
 var failed := false
 var entered: Dictionary[String, bool] = {}
 var restored: Dictionary[String, bool] = {}
+var joined := false
 var visits := 0
 var exits := 0
 var shells := 0
@@ -33,6 +34,13 @@ func run() -> void:
 		end_test(1)
 		return
 	window = app.window
+	joined = app.layout.frame_of("116915") == TOWN
+	if joined:
+		for id: String in ["3773", "3777", "95150", "95151", "110128"]:
+			check(BakedRooms.look_sky(app.catalogue, id) == BakedRooms.ROOFED, "surface building roofed " + id)
+			check(not window.buildings.key_of(id).is_empty(), "surface building has a lid " + id)
+	else:
+		print("fornost_lids previous layout, repeat on the combined bake for the two halls and home fixes")
 	var frames: Dictionary[StringName, Array] = {}
 	for id: String in app.catalogue.room_table.ids():
 		var frame := app.layout.frame_of(id)
@@ -104,6 +112,15 @@ func visit(id: String) -> bool:
 		shells += 1
 		return true
 	var key := window.buildings.key_of(id)
+	# The two excavated apartments have ceilings under the earth, with no freestanding roof.
+	if id in ["113535", "113536"]:
+		check(app.layout.storey_of(id) < 0 and key.is_empty(), "buried apartment " + id)
+		check_ceiling(id)
+		return true
+	# On the previous bake these two houses had no roof record. Exercise the covering that exists there.
+	if not joined and key.is_empty() and id in ["95151", "110128"]:
+		check_ceiling(id)
+		return true
 	check(not key.is_empty(), "roofed room has a building " + app.layout.room_name(id))
 	var roof := window.lid_of(id)
 	check(roof != null, "roof stands over " + app.layout.room_name(id))
@@ -125,6 +142,20 @@ func visit(id: String) -> bool:
 		check_state(closed, false, next)
 		restored[key] = true
 	return true
+
+func check_ceiling(id: String) -> void:
+	var view := window.view_of(id)
+	if view == null:
+		return # arrive already checked this
+	if view.has_meta(CaveRoomField.SHELL):
+		check(CaveRoomField.of_room(app.catalogue, id) != null, "rock shell over " + id)
+		return
+	var was_visible := view.ceiling != null and view.ceiling.visible
+	view.set_ceiling(true)
+	check(view.ceiling != null and view.ceiling.visible and view.ceiling.mesh != null, "ceiling drawn over " + id)
+	view.set_ceiling(false)
+	check(view.ceiling != null and not view.ceiling.visible, "ceiling opens over " + id)
+	view.set_ceiling(was_visible)
 
 func next_door(id: String, roof: MapRoof) -> String:
 	for direction: String in Grid.SIDES:
