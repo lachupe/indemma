@@ -611,7 +611,7 @@ func keep_keyboard() -> void:
 func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "reader_width": reader_width_share, "reader_height": reader_height_share,
-		"log_auto": log_auto, "reader_auto": reader_auto, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
+		"log_autosize": log_auto, "reader_auto": reader_auto, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown, "toolbox": not toolbox_hidden,
 		"hide_console_in_shared": hide_console_in_shared,
 		"shown_view": kept_view, "transcript_full": full_transcript,
@@ -624,7 +624,7 @@ func restore_settings(kept: Dictionary) -> void:
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	reader_width_share = clampf(TypedRead.num(kept, "reader_width", 0.0), 0.0, READER_SHARE)
 	reader_height_share = clampf(TypedRead.num(kept, "reader_height", 0.0), 0.0, 0.95)
-	log_auto = TypedRead.flag(kept, "log_auto", false)
+	log_auto = TypedRead.flag(kept, "log_autosize", false)
 	reader_auto = TypedRead.flag(kept, "reader_auto", reader_width_share <= 0.0 and reader_height_share <= 0.0)
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
 	palette.from_settings(kept.get("palette", {}))

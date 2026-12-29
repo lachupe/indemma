@@ -77,7 +77,7 @@ func gear_and_dialog() -> void:
 	check(not dialog.quick_controls["log_autosize"].button_pressed and dialog.quick_controls["transcript_autosize"].button_pressed,
 		"as shipped the Transcript resizes itself and the Log does not")
 	dialog.quick_controls["log_autosize"].button_pressed = true
-	check(app.hud.log_auto and app.hud.reader_auto and app.hud.settings()["log_auto"] == true, "Auto-resize Log applies at once, to the Log alone")
+	check(app.hud.log_auto and app.hud.reader_auto and app.hud.settings()["log_autosize"] == true, "Auto-resize Log applies at once, to the Log alone")
 	dialog.quick_controls["transcript_autosize"].button_pressed = false
 	check(app.hud.log_auto and not app.hud.reader_auto, "Auto-resize Transcript applies to the Transcript alone")
 	dialog.quick_controls["log_autosize"].button_pressed = false
