@@ -841,16 +841,19 @@
 				},
 				"bm_zirakzigil": {
 					"piece": "bm_mountain_zirakzigil",
+					"tower_passages": true,
 					"height": 24.5,
 					"_comment": "The mountain Zirakzigil carved in the cavern Gabil Felak over its guild's hall (FEAT.285, data/props/meshy_kits/bm-mountains-1129.json): 31 m across, the hall's 2 x 2 cells."
 				},
 				"bm_barazinbar": {
 					"piece": "bm_mountain_barazinbar",
+					"tower_passages": true,
 					"height": 32.0,
 					"_comment": "The red mountain Barazinbar carved in Gabil Felak over its guild's hall (FEAT.285): 24.5 m across, held to 32 m high under the cavern's dark."
 				},
 				"bm_bundushathur": {
 					"piece": "bm_mountain_bundushathur",
+					"tower_passages": true,
 					"height": 28.0,
 					"_comment": "The mountain Bundushathur carved in Gabil Felak over its guild's hall (FEAT.285): 30 m across."
 				},

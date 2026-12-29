@@ -1,6 +1,7 @@
 class_name MapProps
 extends RefCounted
 
+const TowerPassages = preload("res://src/runtime/rooms/tower_passages.gd")
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
@@ -1287,6 +1288,9 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 				node = stand_in
 			if node == null:
 				continue
+		var tower := room != null and node is MeshInstance3D and TypedRead.flag(piece, "tower_passages")
+		if tower:
+			offset.y -= TowerPassages.FOUNDATION
 		node.rotation.y = float(piece.get("yaw", 0.0)) + turn
 		node.rotation.z = float(piece.get("roll", 0.0))
 		node.position = offset + Vector3(0.0, node.position.y + (FloorClear.lift(node, offset.y + node.position.y) if FloorClear.applies(spec) else 0.0), 0.0)
@@ -1298,6 +1302,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var middle: Vector3 = Basis(Vector3.UP, node.rotation.y) * ((node as MeshInstance3D).mesh.get_aabb().get_center() * node.scale)
 			node.position.x = offset.x - middle.x
 			node.position.z = offset.z - middle.z
+		if tower:
+			TowerPassages.fit(room, holder, node as MeshInstance3D)
 		laid.append(laid_name(piece, node, smial != null))
 		if tint == "none" and piece.get("tint") is String:
 			tint = str(piece["tint"])
