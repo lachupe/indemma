@@ -1,7 +1,7 @@
 ---
 id: "FIX.2204"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,6 @@ fast_check: "town_sides_smoke"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "6d7ee85f90f9 2026-12-29"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "e30401a6ed97", "verdict": "land", "check": ["town_sides_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-128.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6d7ee85f90f9 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged e30401a6ed97, the work is 6d7ee85f90f9) \u00b7 planned: scenario \u00b7 On a Graceful Bridge shows one roof, that of the bridge"
 ---
 
 # FIX.2204 — On a Graceful Bridge 111186: a second roof floats 3.6 above the railing
@@ -61,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 - check: town_sides_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-128.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Verification 2026-12-29: failed
+
+The landing 7faf72b0cd28 names it in a `Fixes:` trailer, but its rooms (111186) printed the same before and after the package (tools/room_changes.py show FIX.2204): an unchanged room cannot pass, so it is open again.

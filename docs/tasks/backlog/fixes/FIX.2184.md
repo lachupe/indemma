@@ -1,7 +1,7 @@
 ---
 id: "FIX.2184"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,6 @@ fast_check: "room_skirt_runs_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "32022cbacee0 2026-12-29"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "31cf36a4078b", "verdict": "land", "check": ["room_skirt_runs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-137.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "32022cbacee0 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 31cf36a4078b, the work is 32022cbacee0) \u00b7 planned: scenario \u00b7 no daylight along the wall tops of 2482 east"
 ---
 
 # FIX.2184 — Slivers of daylight show along the top of the wall once the hidden way is found (2482 east)
@@ -62,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 - check: room_skirt_runs_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-137.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Verification 2026-12-29: failed
+
+The landing 7faf72b0cd28 names it in a `Fixes:` trailer, but its rooms (2482) printed the same before and after the package (tools/room_changes.py show FIX.2184): an unchanged room cannot pass, so it is open again.
