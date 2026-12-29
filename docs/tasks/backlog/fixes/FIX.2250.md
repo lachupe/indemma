@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Second round
 
 fix/read-but-not-drawn-1229 @ 8f96d2265d holds the parts branch and integration/house-kit-bake-1229a. All nine review points and five decisions done; table of 60 rooms in the hand-back, before and after of the tie rows in storage/topics/old-kits-1229/TIE-ROWS.tsv. Left: the Rivendell ruin pieces fail their test, a short second review, then the bake branch.
+
+## Merged and run ordered
+
+fix/read-but-not-drawn-1229 @ 98eba3284e: dressed black stone for ten rooms (119775, 119779-81, 119787, 17479-82, 60228), closed and textured Rivendell ruin pieces. Run hk-parts4: imports, stand-ins, 13 pictures.
