@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "whole-room views of the three sample places after a bake show one faceted vault, piers and lamps as the room words say"}
+topic_plan: "self"
+fast_check: "python3 tests/test_dwarven_small_places.py"
+deep_check: "landing bake and whole-room views"
 ---
 
 # FEAT.897 — Small dwarven places outside the Blue Mountains city and Moria: each fitted whole on the new dwarven kit
