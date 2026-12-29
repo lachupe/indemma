@@ -203,7 +203,7 @@ Use the identical normal High game view, the same figure, hour and lamps for eve
 
 - **Colour.** Show each stone once under neutral light and once by torch. Granite that stays warm under neutral light fails.
 - **Polish.** Move the carried light across one face, as a short sequence from a fixed camera. The highlight must travel with it. A still picture does not prove polish.
-- **Pixels.** At the High camera (21 away, field of view 40, 1280 by 800) one unit is about 52 pixels, so a standard flute is about 5 pixels wide. The study shows whether it reads
+- **Pixels.** In the High view (zoom 21, which puts the camera 28.8 away, field of view 40, 1280 by 800) one unit at the figure is about 38 pixels, so a standard flute is about 3.5 pixels wide. The study shows whether it reads
   by its shadow. If it does not, propose wider flutes for the great piers.
 - **Support.** State which finish settings the stage used and whether the game's own shader holds them or only the stage's material.
 
