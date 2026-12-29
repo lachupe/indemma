@@ -25,8 +25,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `place_walls_census --stretches` on the baked world reports no `double` position, or this ticket names each one left with its reason.
+- `place_walls_census --miniatures` reports no `overlap_sides` at `space:road-to-the-hill`.
+- Pictures of 14411, 109553, 103262, 102808, 60224, 2428 and 2463 show one wall on each closed side.
+- No wall that closes a side today is lost: `side_closers_census` reports no more unclosed sides than before.
 
 ## Validation
 
