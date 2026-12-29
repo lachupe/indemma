@@ -76,3 +76,7 @@ nb10 00cbffb4b0 landed street fixes and props. Baked audit found all 36 legacy p
 ## Note 2026-12-29
 
 User: Harlond, well passage. The building does no sit straight on ita base. The wall has great surface, but would an elven wall have it? And yes, it lacks detail, elven detail. Follow-up to landed nb10, check bay footing, stone and Elven window trim at street level.
+
+## Note 2026-12-29
+
+Well Passage runtime correction 081588d8ce passed gate, handover check, two reviews and six eye-level captures. Sent to coordinator separately from the vault. Knowledge main 045fd1d, studies/grey-havens-2026-12-28/well-passage/index.html.
