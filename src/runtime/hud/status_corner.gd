@@ -152,7 +152,11 @@ func process_frame_work(delta: float) -> void:
 		xp_gain.modulate.a = 1.0 - (age - GAIN_HOLD) / GAIN_FADE
 
 func repaint() -> void:
-	tp_bar.set_base_fill(HudStyle.ink(self, &"mana").lerp(HudStyle.ink(self, &"good"), 0.35))
+	var good: Color = HudStyle.ink(self, &"good")
+	xp_bar.set_base_fill(HudStyle.ink(self, &"xp"))
+	xp_bar.set_full_fill(good)
+	tp_bar.set_base_fill(HudStyle.ink(self, &"mana").lerp(good, 0.35))
+	tp_bar.set_full_fill(good)
 	purse_money.tone = HudStyle.ink(self, &"text")
 	refresh_purse()
 
@@ -162,15 +166,19 @@ func _on_sheet_changed(_section: String) -> void:
 func refresh_progress() -> void:
 	if vitals == null:
 		xp_bar.set_progress(-1.0)
+		xp_bar.set_full(false)
 		xp_bar.set_lacking_tp(false)
 		HudStyle.game_info(xp_bar, "Experience not reported yet")
 		tp_bar.set_progress(-1.0)
+		tp_bar.set_full(false)
 		HudStyle.game_info(tp_bar, "Travel points not reported yet")
 		return
 	xp_bar.set_progress(vitals.xp_progress())
-	xp_bar.set_lacking_tp(vitals.lacks_tp())
+	xp_bar.set_full(vitals.xp_to_level() == 0.0)
+	xp_bar.set_lacking_tp(false)
 	HudStyle.game_info(xp_bar, vitals.describe_xp())
 	tp_bar.set_progress(vitals.tp_progress())
+	tp_bar.set_full(vitals.tp_to_level() == 0.0)
 	HudStyle.game_info(tp_bar, vitals.describe_tp())
 
 func refresh_purse() -> void:

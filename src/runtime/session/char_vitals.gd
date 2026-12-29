@@ -42,6 +42,7 @@ var level_reply: Dictionary = {}
 ## The travel points Char.Vitals said when level_reply came, or -1: what has been gained since is
 ## taken off its neededTp (tp_to_level()).
 var _tp_at_reply: float = -1.0
+var _xp_at_reply: float = -1.0
 ## Where each level begins, as this session's MMapper.Char.Level replies gave it: level -> xp. The
 ## profile keeps them between sessions (`floors`).
 var level_starts: Dictionary = {}
@@ -155,7 +156,8 @@ func level_heard(fields: Dictionary) -> void:
 	if at < 0:
 		return
 	level_reply = fields.duplicate()
-	_tp_at_reply = number(vitals.get("tp"), -1.0)
+	_xp_at_reply = number(fields.get("xp"), number(vitals.get("xp"), -1.0))
+	_tp_at_reply = number(fields.get("tp"), number(vitals.get("tp"), -1.0))
 	var xp: float = number(fields.get("xp"), -1.0)
 	var xp_now: float = number(vitals.get("xp"), -1.0)
 	if xp_now < 0.0 or (xp >= 0.0 and is_equal_approx(xp, xp_now)):
@@ -360,6 +362,7 @@ func drop_character() -> void:
 	_level = -1
 	level_reply = {}
 	_tp_at_reply = -1.0
+	_xp_at_reply = -1.0
 	level_starts.clear()
 	level_floor_xp = -1.0
 	floor_exact = false
@@ -382,7 +385,7 @@ func clear() -> void:
 ## said where this level begins (level_start(), from MMapper.Char.Level at the level below), that is
 ## the floor, exact, whatever was seen -- as long as the experience now is not below it.
 func note_floor() -> void:
-	var xp: float = number(vitals.get("xp"), -1.0)
+	var xp: float = experience()
 	var at: int = level()
 	if xp < 0.0 or at < 0:
 		return
@@ -491,14 +494,32 @@ func describe(pool: String) -> String:
 ## The experience still needed for the next level, or -1 when MUME has not said. MUME's
 ## `next-level-xp` is "experience needed for next level", read here as what is still to earn,
 ## the way its `info` command puts it.
+func experience() -> float:
+	var said: float = number(vitals.get("xp"), -1.0)
+	return said if said >= 0.0 else number(current_level_reply().get("xp"), -1.0)
+
 func xp_to_level() -> float:
-	return number(status.get("next-level-xp"), -1.0)
+	var reply: Dictionary = current_level_reply()
+	var needed: float = number(reply.get("neededXp"), -INF)
+	if needed != -INF:
+		var current: float = number(vitals.get("xp"), -1.0)
+		if needed > 0.0 and current >= 0.0 and _xp_at_reply >= 0.0:
+			needed -= maxf(current - _xp_at_reply, 0.0)
+		return maxf(needed, 0.0)
+	var status_needed: float = number(status.get("next-level-xp"), -INF)
+	if status_needed == -INF:
+		return -1.0
+	return maxf(status_needed, 0.0)
 
 ## How far through the level the character is, 0..1, or -1 when it cannot be told.
 func xp_progress() -> float:
-	var xp: float = number(vitals.get("xp"), -1.0)
 	var needed: float = xp_to_level()
-	if xp < 0.0 or needed < 0.0 or level_floor_xp < 0.0:
+	if needed < 0.0:
+		return -1.0
+	if needed <= 0.0:
+		return 1.0
+	var xp: float = experience()
+	if xp < 0.0 or level_floor_xp < 0.0:
 		return -1.0
 	var span: float = xp + needed - level_floor_xp
 	if span <= 0.0:
@@ -506,18 +527,20 @@ func xp_progress() -> float:
 	return clampf((xp - level_floor_xp) / span, 0.0, 1.0)
 
 func describe_xp() -> String:
-	var xp: float = number(vitals.get("xp"), -1.0)
+	var xp: float = experience()
 	var needed: float = xp_to_level()
 	var parts: PackedStringArray = []
 	if level() >= 0:
 		parts.append("Level %d" % level())
 	if xp >= 0.0:
 		parts.append("%s xp" % grouped(xp))
-	if needed >= 0.0:
+	if needed > 0.0:
 		parts.append("%s xp to the next level" % grouped(needed))
+	elif needed == 0.0:
+		parts.append("experience enough for the next level")
 	var progress: float = xp_progress()
 	if progress >= 0.0:
-		parts.append("%d%% since %s" % [roundi(progress * 100.0), floor_origin()])
+		parts.append("%d%% since %s" % [roundi(progress * 100.0), floor_origin()] if level_floor_xp >= 0.0 else "%d%%" % roundi(progress * 100.0))
 	var tp: float = travel_points()
 	var tp_needed: float = tp_to_level()
 	if lacks_tp():
@@ -531,9 +554,13 @@ func describe_xp() -> String:
 	return " · ".join(parts) if not parts.is_empty() else "Experience not reported yet"
 
 func tp_progress() -> float:
-	var tp: float = travel_points()
 	var needed: float = tp_to_level()
-	if tp < 0.0 or needed < 0.0:
+	if needed < 0.0:
+		return -1.0
+	if needed <= 0.0:
+		return 1.0
+	var tp: float = travel_points()
+	if tp < 0.0:
 		return -1.0
 	var total: float = tp + needed
 	if total <= 0.0:
@@ -590,10 +617,9 @@ func tp_to_level() -> float:
 ## Char.StatusVars does not say more is needed now.
 func lacks_tp() -> bool:
 	var reply: Dictionary = current_level_reply()
-	var xp_needed: float = number(reply.get("neededXp"), INF)
-	if xp_needed == INF or not reply.has("neededTp"):
+	if number(reply.get("neededXp"), INF) == INF or not reply.has("neededTp"):
 		return false
-	return xp_needed <= 0.0 and xp_to_level() <= 0.0 and tp_to_level() > 0.0
+	return xp_to_level() <= 0.0 and tp_to_level() > 0.0
 
 ## Where the experience line counts from, as the tooltip words it: the level's own start where it is
 ## exact, a figure an earlier session saw (with its date where known), or this session's first.

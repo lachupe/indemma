@@ -327,6 +327,45 @@ func run() -> void:
 	say("Char.Vitals", {"xp": 1745})
 	check(hud.status_corner.xp_gain.visible and hud.status_corner.xp_gain.text == "+245 xp" and link.sent.size() == before_gain,
 		"the live reader feeds the gain row without sending a command")
+	var good_ink: Color = HudStyle.ink(hud.status_corner, &"good")
+	var xp_ink: Color = HudStyle.ink(hud.status_corner, &"xp")
+	link.feed([["Char.StatusVars", {"level": 10, "next-level-xp": 2000}],
+		["Char.Vitals", {"xp": 2100, "tp": 190}],
+		["MMapper.Char.Level", {"level": 10, "xp": 2100, "neededXp": 0, "tp": 190, "neededTp": 10}]])
+	await settle(2)
+	check(hud.status_corner.xp_bar.visible and hud.status_corner.tp_bar.visible
+		and is_equal_approx(hud.status_corner.xp_bar.progress, 1.0) and hud.status_corner.xp_bar.full
+		and hud.status_corner.xp_bar.fill == good_ink and not hud.status_corner.xp_bar.lacking_tp
+		and is_equal_approx(hud.status_corner.tp_bar.progress, 0.95) and not hud.status_corner.tp_bar.full
+		and hud.status_corner.tp_bar.fill == hud.status_corner.tp_bar.base_fill,
+		"full XP bar stays visible and green beside partial TP bar: xp=%s tp=%s" % [
+			hud.status_corner.xp_bar.progress, hud.status_corner.tp_bar.progress])
+	link.feed([["Char.Vitals", {"xp": 2100, "tp": 200}],
+		["MMapper.Char.Level", {"level": 10, "xp": 2100, "neededXp": 400, "tp": 200, "neededTp": 0}]])
+	await settle(2)
+	check(hud.status_corner.xp_bar.visible and hud.status_corner.tp_bar.visible
+		and hud.status_corner.xp_bar.progress < 1.0 and not hud.status_corner.xp_bar.full
+		and hud.status_corner.xp_bar.fill == xp_ink
+		and is_equal_approx(hud.status_corner.tp_bar.progress, 1.0) and hud.status_corner.tp_bar.full
+		and hud.status_corner.tp_bar.fill == good_ink,
+		"partial XP bar stays visible in XP colour beside full green TP bar: xp=%s tp=%s" % [
+			hud.status_corner.xp_bar.progress, hud.status_corner.tp_bar.progress])
+	link.feed([["MMapper.Char.Level", {"level": 10, "xp": 2500, "neededXp": 0, "tp": 200, "neededTp": 0}]])
+	await settle(2)
+	check(is_equal_approx(hud.status_corner.xp_bar.progress, 1.0) and hud.status_corner.xp_bar.full
+		and hud.status_corner.xp_bar.fill == good_ink
+		and is_equal_approx(hud.status_corner.tp_bar.progress, 1.0) and hud.status_corner.tp_bar.full
+		and hud.status_corner.tp_bar.fill == good_ink,
+		"both full bars show full and green")
+	link.feed([["Char.StatusVars", {"level": 10, "next-level-xp": null}],
+		["Char.Vitals", {"xp": 2500, "tp": 190}],
+		["MMapper.Char.Level", {"level": 10, "xp": 2500, "neededXp": 0, "tp": 190, "neededTp": 10}]])
+	await settle(2)
+	check(is_equal_approx(hud.status_corner.xp_bar.progress, 1.0) and hud.status_corner.xp_bar.full
+		and hud.status_corner.xp_bar.fill == good_ink
+		and is_equal_approx(hud.status_corner.tp_bar.progress, 0.95) and not hud.status_corner.tp_bar.full
+		and hud.status_corner.tp_bar.fill == hud.status_corner.tp_bar.base_fill,
+		"null next-level-xp with neededXp 0 keeps both bars accurate")
 	await drag_wimpy(hud)
 	say("Char.Vitals", {"sneak": "S", "mood": "berserk", "hidden": true})
 	await settle(3)
