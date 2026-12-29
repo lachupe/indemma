@@ -10,7 +10,6 @@ request_id: "861e4320b24607d9e3f9e6119139c3a5"
 requested_at: "2026-12-29T01:14:31Z"
 reporter: "86c4c606"
 track: "Hardening"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-fornost-1229"
 worktree: "mume3d-hs-fornost"
@@ -19,6 +18,8 @@ verification: {"visual": "The east exit of room 17857 is an opening, not a wall"
 topic_plan: "self"
 fast_check: "test_city_crowns.py"
 deep_check: "picture of the reported view on the new bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_city_crowns.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1741 — no exit east as well, a wall
@@ -139,3 +140,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1741.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-29 · e398ef2c61b6 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e398ef2c61b6
+- verdict: land
+- check: test_city_crowns.py
+- remaining: pictures after the next bake
+- source: storage/tmp/hardening/review-fornost.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
