@@ -35,12 +35,16 @@ const PACE_LEAD_SECONDS: float = 0.12
 const PACE_LEAD_RATE: float = 8.0
 const PACE_FOLLOW_RATE: float = 8.0
 const PACE_TETHER_ROOMS: float = 0.45
+const VIEW_SHARE_MOST: float = 0.3
+const VIEW_HOLD_RATE: float = 6.0
 var follow_tighten: bool = true
 var zoom_settled: bool = true
 var _zoom_goal: float = -1.0
 var pace_velocity := Vector3.ZERO
 var pace_smooth_enabled: bool = true
 var _pace_lead := Vector3.ZERO
+var _view_hold: float = 0.0
+var body_step := Vector3.ZERO
 ## The closest the wheel takes the high view, at full size (room_scale); third person's is ThirdPersonCamera.CLOSEST
 ## (closest()).
 const CLOSEST: float = 8.0
@@ -229,6 +233,8 @@ func reset() -> void:
 	follow_enabled = false
 	pace_weight = 0.0
 	pace_velocity = Vector3.ZERO
+	body_step = Vector3.ZERO
+	_view_hold = 0.0
 	_pace_lead = Vector3.ZERO
 	_zoom_goal = -1.0
 	_glide_seconds = 0.0
@@ -248,6 +254,7 @@ func follow(target: Node3D, snap: bool = false) -> void:
 	_glide_seconds = 0.0
 	if snap:
 		focus = target.global_position + follow_offset()
+		_view_hold = 1.0
 		pace_weight = 0.0
 		_pace_lead = Vector3.ZERO
 		_zoom_goal = -1.0
@@ -259,9 +266,10 @@ func follow(target: Node3D, snap: bool = false) -> void:
 ## an arrow, which cut there at once as a relocation does ("Following an arrow-connected exit is instant, no
 ## camera delay", the user, 2026-09-30). A target that moves meanwhile is followed where it goes.
 func glide(target: Node3D, seconds: float) -> void:
+	_glide_from = kept_in_view(focus)
+	_view_hold = 0.0
 	follow(target)
 	_pace_lead = Vector3.ZERO
-	_glide_from = focus
 	_glide_seconds = maxf(seconds, 0.001)
 	_glide_time = 0.0
 
@@ -327,7 +335,8 @@ func process_frame_work(delta: float) -> void:
 			_zoom_goal = -1.0
 		changed = true
 	if follow_enabled and is_instance_valid(follow_target):
-		var desired: Vector3 = follow_target.global_position + follow_offset()
+		var desired: Vector3 = follow_target.global_position + follow_offset() + (body_step if holds_view() else Vector3.ZERO)
+		_view_hold = lerpf(_view_hold, 1.0, 1.0 - exp(-VIEW_HOLD_RATE * delta)) if holds_view() else 0.0
 		if _glide_seconds > 0.0:
 			_glide_time += delta
 			var through: float = clampf(_glide_time / _glide_seconds, 0.0, 1.0)
@@ -357,6 +366,7 @@ func process_frame_work(delta: float) -> void:
 		update_camera()
 	else:
 		_pace_lead = Vector3.ZERO
+		_view_hold = 0.0
 		if changed:
 			update_camera()
 
@@ -427,17 +437,41 @@ func settle_keep() -> void:
 	_keep_for = []
 	update_camera()
 
-## Where the camera looks: the focus, drawn towards where the pace would have it while following.
 func look_point() -> Vector3:
 	if not follow_enabled or pace_weight <= 0.0:
-		return focus
-	return focus.lerp(Vector3(pace_look.x, focus.y, pace_look.z), clampf(pace_weight, 0.0, 1.0))
+		return kept_in_view(focus)
+	return kept_in_view(focus.lerp(Vector3(pace_look.x, focus.y, pace_look.z), clampf(pace_weight, 0.0, 1.0)))
+
+func holds_view() -> bool:
+	return follow_enabled and follow_tighten and not third and _glide_seconds <= 0.0 and is_instance_valid(follow_target)
+
+func kept_in_view(point: Vector3) -> Vector3:
+	if _view_hold <= 0.0 or not holds_view() or not is_inside_tree():
+		return point
+	var body: Vector3 = follow_target.global_position + body_step + follow_offset()
+	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var back := Vector3(sin(yaw), 0.0, cos(yaw))
+	var window: Vector2 = get_viewport().get_visible_rect().size
+	var half_high: float = distance_for(camera.size) * keep_share * tan(deg_to_rad(camera.fov) * 0.5)
+	var half_wide: float = half_high * window.x / maxf(window.y, 1.0)
+	var half_deep: float = half_high / maxf(sin(pitch), 0.1)
+	var off: Vector3 = body - point
+	var across: float = off.dot(right)
+	var deep: float = off.dot(back)
+	var pull: Vector3 = right * (across - eased_within(across, half_wide * VIEW_SHARE_MOST)) \
+		+ back * (deep - eased_within(deep, half_deep * VIEW_SHARE_MOST))
+	return point + pull * _view_hold
+
+static func eased_within(value: float, most: float) -> float:
+	var share: float = value / maxf(most, 0.001)
+	return value / sqrt(sqrt(1.0 + share * share * share * share))
 
 ## Makes where the camera looks now the focus, and gives the pace no more of the view, so that
 ## whatever takes the camera next -- a pan, a fight's middle -- starts from what is on the screen
 ## rather than jumping to the character.
 func fold_look() -> void:
 	focus = look_point()
+	_view_hold = 0.0
 	pace_weight = 0.0
 	_pace_lead = Vector3.ZERO
 
