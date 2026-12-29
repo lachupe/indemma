@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2985f5ee86e0d1398e6f592b5feb1891"
 requested_at: "2026-12-29T00:16:05Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "From 7487 the bridge at Rivendell reaches firm ground on both sides of the valley."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1617 — the bridge still does not touche the other side of the valley
