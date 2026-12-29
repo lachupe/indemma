@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1690"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "a23d6226b679f7494db228f3d0f4e438"
 requested_at: "2026-12-29T00:23:15Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1588"
 ---
 
 # MAPEDIT.1690 — same here, placement point should be north
@@ -126,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1690.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1588
+
+The same report of the user, already built there and handed over for the bake of 29 December
