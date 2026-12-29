@@ -11,12 +11,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2036-seat-rework-1229"
-worktree: "mume3d-h2036"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229", "started": "2026-12-29T03:10:53Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "1a7391689673", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake", "source": "storage/tmp/hardening/review-2036c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/2036-seat-rework-1229@1a739168967338f612410467a6873f01f54fd93d"
+worktree: "mume3d-h2036"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229@1a739168967338f612410467a6873f01f54fd93d", "started": "2026-12-29T16:02:01Z"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
