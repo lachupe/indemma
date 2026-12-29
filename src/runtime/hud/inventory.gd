@@ -1258,9 +1258,45 @@ func equipment_reply(reply: Dictionary, prior: int) -> void:
 		_recovery_commands.pop_front()
 		_recovery_retry_ms = Time.get_ticks_msec()
 
+func read_room(command: String) -> bool:
+	var reader: QuietRead = ctx.session.quiet
+	if operations.active or reader.waiting_for(command) or reader.reading() or not reader.settled():
+		return false
+	var asked: int = Time.get_ticks_msec()
+	if reader.ask(command, room_reply.bind(command, asked), AutoCommands.SOURCE_INVENTORY, "", false, self) != QuietRead.Way.QUIET:
+		return false
+	_asked_ground_ms = asked
+	return true
+
+func room_reply(reply: Dictionary, command: String, asked: int) -> void:
+	var recovery: bool = _recovery_command == command
+	if recovery:
+		_recovery_command = ""
+	if not window.visible:
+		return
+	if _ground_ms < asked and QuietRead.unsent_for(reply) in QuietRead.PASSING_REFUSALS:
+		if recovery:
+			_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
+		else:
+			_ground_dirty = true
+		return
+	if reply.get("status") == "stopped":
+		return
+	if reply.get("status") != "done" and _ground_ms < asked:
+		read_again(command, str(reply.get("reason", "Busy.")))
+		return
+	_read_failures = 0
+	if recovery and not _recovery_commands.is_empty() and _recovery_commands[0] == command:
+		_recovery_commands.pop_front()
+		_recovery_retry_ms = Time.get_ticks_msec()
+		if _recovery_commands.is_empty() and not _unverified_tabs:
+			window.say("State refreshed. " + _recovery_result)
+
 func read(command: String) -> bool:
 	if command == "equipment" and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 4:
 		return read_equipment()
+	if command == room_query() and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= QuietRead.ROOM_QUIET:
+		return read_room(command)
 	if ctx == null:
 		return dispatch(command, false)
 	return ctx.sink().send_auto_by(command, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(command, false))

@@ -202,13 +202,22 @@ func try_coins() -> void:
 		return
 	if not coins.looking:
 		coins.begin_look()
-		if not ctx.commands.send_auto("look", AutoCommands.SOURCE_LOOT):
+		var asked: bool = false
+		if reader.quiet >= QuietRead.ROOM_QUIET:
+			asked = reader.ask("look", coin_look_reply, AutoCommands.SOURCE_LOOT) == QuietRead.Way.QUIET
+		else:
+			asked = ctx.commands.send_auto("look", AutoCommands.SOURCE_LOOT)
+		if not asked:
 			coins.cancel()
 	elif not coins.command.is_empty():
 		var command: String = coins.command
 		coins.cancel()
 		if ctx.commands.press(&"get") and ctx.commands.send_auto(command, AutoCommands.SOURCE_LOOT):
 			_look_in = LOOK_AFTER
+
+func coin_look_reply(reply: Dictionary) -> void:
+	if not QuietRead.unsent_for(reply).is_empty():
+		coins.looking = false
 
 func step(delta: float) -> void:
 	var viewport: Viewport = view.get_viewport() if view != null and view.is_inside_tree() else null
