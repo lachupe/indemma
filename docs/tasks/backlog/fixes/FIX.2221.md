@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"test": "Opening and leaf match current baked ways for every registered outer home."}
+topic_plan: "self"
+fast_check: "tests.test_outer_crowns"
+deep_check: "entrance_models_smoke"
 ---
 
 # FIX.2221 — Outer kit homes lose their model when a bake changes their way: nothing keeps homes.json in step
