@@ -6,6 +6,10 @@ priority: "P1"
 area: "world/camera"
 renamed_from: []
 owner: "unassigned"
+verification: {"scenario": "Wheel zoom eases smoothly, at_rest waits on zoom and lead, pace-smoothed follow cuts 4 Hz ripple, Reduce camera movement disables automatic camera motion"}
+topic_plan: "self"
+fast_check: "travel_zoom_smoke,view_modes_smoke,menu_smoke"
+deep_check: "map_smoke,body_scale_smoke,first_person_smoke,third_person_camera_smoke"
 ---
 
 # FEAT.900 — Camera smoothness: explicit wheel zoom, at_rest coverage, pace-smoothed follow, and Reduce camera movement
