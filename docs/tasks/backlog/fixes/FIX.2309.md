@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "plot_house_smoke green with its check unchanged"}
+topic_plan: "self"
+fast_check: "plot_house_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2309 — Three houses are made a second time after they were built in steps (1704, 8015, 8058): plot_house_smoke is red on main
