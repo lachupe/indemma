@@ -39,6 +39,6 @@ Fact and owner: input.binding (`src/runtime/hud/key_presses.gd:press`)
 Updated: 2026-12-29
 Commit: branch `feat/clean-combos-1229`
 Implemented: `KeyPresses.release()`, `_waited()`
-Validation: pending
-Next action: gate, review, hand over
+Validation: landing gate PASSED and 10 key tests of 10 @ 0ddbc381d6 on the rented machine; review: land
+Next action: land
 Blockers / unverified: none
