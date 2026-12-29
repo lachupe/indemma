@@ -899,6 +899,19 @@ def shell_passages(doc, rooms, hidden):
     return out
 
 
+WALKED_PIECES = ("steps", "path")
+
+
+def flight_run(end):
+    way = ground_way(end) if end.get("branch") != PASSAGE else None
+    if way is None or str(way.get("piece")) not in WALKED_PIECES:
+        return None
+    foot, head = sorted((way["a"], way["b"]), key=lambda p: p[1])
+    if head[1] - foot[1] < 1e-6:
+        return None
+    return (foot[0], -foot[2]), (head[0], -head[2]), head[1] - foot[1]
+
+
 SEATED_BY = "seated_by"
 NO_SUPPORT = {"kind": "none"}
 FREE = "free"
