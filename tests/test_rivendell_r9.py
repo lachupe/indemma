@@ -128,6 +128,16 @@ class RivendellR9Test(unittest.TestCase):
             for dz in (-z, z):
                 self.assertTrue(np.any(np.all(np.isclose(points, (dx, plan["wall_top"], dz)), axis=1)))
 
+    def test_dome_glass_faces_point_away_from_the_interior(self):
+        panes = [row for row in rivendell_r9.observatory_roof()["placements"] if row["material"] == "clear_glass"]
+        self.assertTrue(panes)
+        for pane in panes:
+            points = np.asarray(pane["points"])
+            centre = points.mean(axis=0)
+            for face in pane["faces"]:
+                a, b, c = points[face[:3]]
+                self.assertGreater(np.dot(np.cross(b - a, c - a), a - centre), 0.0, pane["key"])
+
     def test_8058_observatory_glass_dome_and_clear_ceiling(self):
         roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
         self.assertTrue(roofs["1704"]["clear_ceiling"])
