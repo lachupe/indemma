@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "The unchanged-rooms check gives no word where a model or picture changed or an earlier landing brought the cure, and still sends a true failure back"}
+topic_plan: "self"
+fast_check: "test_room_changes"
+deep_check: "landing gate"
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
