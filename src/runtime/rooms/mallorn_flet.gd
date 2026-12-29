@@ -28,6 +28,7 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 	if deck == null:
 		return
 	TreeDeck.mount(view, deck)
+	FletOpenings.keep(view.catalogue_of(), view.id, deck, holes)
 	var corner := TypedRead.arr(row, "trunk")
 	if not corner.is_empty():
 		var toward := MallornFrames.pair(corner)

@@ -166,6 +166,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
+	if not site.keep_outs.flets.is_empty():
+		site.input["flets"] = site.keep_outs.flets
 	if not site.words.is_empty():
 		site.input["brush"] = [TerrainPlacing.brush_look(site.words), TerrainPlacing.brush_amount(site.words)]
 	return site

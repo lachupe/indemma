@@ -4,12 +4,20 @@ extends RefCounted
 const ROOF_SEARCH: int = 2
 const TRUNK_ROOM: float = 1.0
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
+const THROUGH_DECKS: String = "mallorn"
+const DECK_HALF: float = 8.05
+const DECK_MIDDLE: float = 3.0
+const DECK_LANE: float = 1.2
+const LADDER_ROOM: float = 0.6
+const TRUNK_SHARE: float = 0.07
+const BARK_GAP: float = 0.1
 
 var roads: Dictionary = {}
 var kept_clear: Array[Rect2] = []
 var cut: Array[Rect2] = []
 var roofed: Array[Rect2] = []
 var roofed_spans: Array[Vector2] = []
+var flets: Array[Dictionary] = []
 var floor_height: float = 0.0
 var middle := Vector2.ZERO
 var drawn := Vector2.ONE
@@ -28,13 +36,13 @@ static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roa
 		for other: String in roofed_rooms(catalogue, id):
 			out.roofed_spans.append(span_of(catalogue.layout, other))
 		for flet: String in flets_above(catalogue, id):
-			out.roofed.append(catalogue.layout.rect_of(flet))
-			out.roofed_spans.append(span_of(catalogue.layout, flet))
+			out.flets.append({"rect": catalogue.layout.rect_of(flet), "span": span_of(catalogue.layout, flet),
+				"middle": catalogue.layout.centre_of(flet), "dims": catalogue.layout.dims_of(flet), "ladder": ladder_of(catalogue, flet)})
 	else:
 		for upper: String in roads_above(catalogue, id):
 			out.roofed.append(catalogue.layout.rect_of(upper))
 			out.roofed_spans.append(Vector2(height_of(catalogue.layout, id), height_of(catalogue.layout, upper)))
-	if not out.roofed.is_empty():
+	if not out.roofed.is_empty() or not out.flets.is_empty():
 		out.floor_height = height_of(catalogue.layout, id)
 	return out
 
@@ -93,6 +101,31 @@ static func flets_above(catalogue: MapCatalogue, id: String) -> Array[String]:
 						out.append(other)
 	return out
 
+static func ladder_of(catalogue: MapCatalogue, flet: String) -> Rect2:
+	var anchor: Dictionary = RoomAnchors.placed_ways(catalogue, flet, ["down"]).get("down", {})
+	if anchor.is_empty():
+		return Rect2()
+	if WayShape.has_down_opening(anchor):
+		return RoomSpots.hole_rect(anchor)
+	var at: Vector2 = WayShape.point(anchor)
+	return Rect2(at, Vector2.ZERO).grow(DECK_LANE)
+
+static func trunk_radius(height: float) -> float:
+	return height * TRUNK_SHARE + BARK_GAP
+
+static func on_deck(spot: Vector2, radius: float) -> bool:
+	return maxf(absf(spot.x), absf(spot.y)) < DECK_HALF + radius
+
+static func in_the_way(spot: Vector2, radius: float, ladder: Rect2) -> bool:
+	if not on_deck(spot, radius):
+		return false
+	if spot.length() < DECK_MIDDLE + radius or minf(absf(spot.x), absf(spot.y)) < DECK_LANE + radius:
+		return true
+	return ladder.has_area() and ladder.grow(radius + LADDER_ROOM).has_point(spot)
+
+static func deck_spot(point: Vector2, flet_middle: Vector2, flet_dims: Vector2) -> Vector2:
+	return (point - flet_middle) / flet_dims.max(Vector2(0.001, 0.001)) * Grid.SIZE * Vector2(1.0, -1.0)
+
 static func span_of(layout: MapLayout, id: String) -> Vector2:
 	var base: float = height_of(layout, id)
 	return Vector2(base, base + Grid.LEVEL_HEIGHT * layout.scale_of(id))
@@ -137,7 +170,7 @@ func drop_under_roofs(groups: Dictionary[String, Array], light: bool) -> void:
 
 func standing_under_roofs(group: String, poses: Array, light: bool) -> Array[int]:
 	var out: Array[int] = []
-	var judged: bool = not roofed.is_empty() and is_tree(group, light)
+	var judged: bool = not (roofed.is_empty() and flets.is_empty()) and is_tree(group, light)
 	for i: int in range(poses.size()):
 		if not judged or not under_a_roof(group, poses[i], light):
 			out.append(i)
@@ -148,17 +181,27 @@ func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 	var point := Vector2(middle.x + at.origin.x / Grid.SIZE * drawn.x, middle.y - at.origin.z / Grid.SIZE * drawn.y)
 	var rise: float = floor_height + at.origin.y
 	var top: float = rise + NatureKit.height_of(group, light) * at.basis.y.length()
-	var per_metre := Vector2(Grid.SIZE / maxf(drawn.x, 0.001), Grid.SIZE / maxf(drawn.y, 0.001))
 	for i: int in roofed.size():
-		var span: Vector2 = roofed_spans[i]
-		if top <= span.x or rise >= span.y:
-			continue
-		var rect: Rect2 = roofed[i]
-		var gap := Vector2(maxf(maxf(rect.position.x - point.x, point.x - rect.end.x), 0.0),
-			maxf(maxf(rect.position.y - point.y, point.y - rect.end.y), 0.0)) * per_metre
-		if gap.length_squared() < crown * crown:
+		if meets(roofed[i], roofed_spans[i], point, crown, rise, top):
+			return true
+	var through: bool = group.contains(THROUGH_DECKS)
+	for flet: Dictionary in flets:
+		var span: Vector2 = flet["span"]
+		if not through:
+			if meets(flet["rect"], span, point, crown, rise, top):
+				return true
+		elif top > span.x and rise < span.y \
+				and in_the_way(deck_spot(point, flet["middle"], flet["dims"]), trunk_radius(top - rise), flet["ladder"]):
 			return true
 	return false
+
+func meets(rect: Rect2, span: Vector2, point: Vector2, crown: float, rise: float, top: float) -> bool:
+	if top <= span.x or rise >= span.y:
+		return false
+	var per_metre := Vector2(Grid.SIZE / maxf(drawn.x, 0.001), Grid.SIZE / maxf(drawn.y, 0.001))
+	var gap := Vector2(maxf(maxf(rect.position.x - point.x, point.x - rect.end.x), 0.0),
+		maxf(maxf(rect.position.y - point.y, point.y - rect.end.y), 0.0)) * per_metre
+	return gap.length_squared() < crown * crown
 
 func apply_standing(groups: Dictionary[String, Array], light: bool) -> void:
 	if not clearing.is_empty():
