@@ -55,3 +55,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec, pictures judged by Bugfixing (2312-sheet.png): brushwood at 107235 and 107238 is right, shut and open. 7349 south: the opening is free, but its flat one-colour block looks like a board stuck on the cliff: not accepted, second round. The land over 16 other sills is FIX.2331 (bake).
