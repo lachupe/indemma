@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bed1bcdf4955dd55c5167097e6356a41"
 requested_at: "2026-12-29T00:30:28Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Settings rows line up on the right, and a shortcut hint sits beside its tick box"}
+topic_plan: "self"
+fast_check: "settings_window_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1696 — The right side is not aligned, there is also some Ctrl+Shift+B ...
