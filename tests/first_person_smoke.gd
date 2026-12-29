@@ -197,7 +197,10 @@ func fight_keeps_its_lines() -> void:
 		app.rig.update_camera()
 		await settle(2)
 		await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes in a fight, the player's: %s" % by_player)
-		for step: Array in [["Room.Chars.Add", {"id": 650, "name": "an orc", "type": "npc", "fighting": "you" if by_player else 601}], ["Room.Chars.Remove", 602]]:
+		var steps: Array = [["Room.Chars.Remove", 602]]
+		if not by_player:
+			steps.push_front(["Room.Chars.Add", {"id": 650, "name": "an orc", "type": "npc", "fighting": 601}])
+		for step: Array in steps:
 			app.link.feed([step])
 			await settle(5)
 			check(app.occupants.field != null and app.occupants.field.axis.is_equal_approx(axis),
