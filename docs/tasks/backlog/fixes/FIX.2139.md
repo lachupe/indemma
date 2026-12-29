@@ -53,3 +53,7 @@ Checks: tests.test_readings_materials.
 ## Verification 2026-12-29: failed
 
 The landing 00cbffb4b0b4 names it in a `Fixes:` trailer, but its rooms (116627 1958 1962) printed the same before and after the package (tools/room_changes.py show FIX.2139): an unchanged room cannot pass, so it is open again.
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: the rule of ee7c211e0d works. The regenerated layer on main 00cbffb4b0 no longer borrows stone walls or flagstones for 1958 and 1959. The rooms named in the ticket printed the same before and after the package because FEAT.842's hand rows already set their walls and floor, and 116627 and 1962 are not among the ten rooms the rule changes. Evidence: storage/topics/bugfixing-1224b/2151-findings.md.
