@@ -57,3 +57,7 @@ Next action: review 136, then the next no-bake batch.
 - check: hidden_house_side_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-136.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Correction 29 Dec: fix/drawn-face-kept-1228 is not built on fix/2186-open-ways-1228; the two are separate branches from 98a5503365.
