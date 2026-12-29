@@ -10,9 +10,9 @@ verification: {"test": "tests/test_lone_arches_baked.py passes on the world of t
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_lone_arches_baked"
 deep_check: "the landing bake's side pieces hold no lone arch piece"
-implementers: ["02d6b495-11ef-4133-9eae-d807571d85e8", "Claude fixer FIX.1563", "a7a3342b-fe48-4e61-87b0-e8bf1abb5363", "c84f8c91-0ace-450b-80d1-db65db2cc2be", "fixer led by Bake and house workers", "worker-fixer-FIX.1563-18f1c561", "worker-fixer-FIX.1563-df63b5e4", "worker-fixer-FIX.1563-f353a885"]
-review: {"reviewer": "Bake session d869c508, read the diff and ran the tests", "model": "Opus", "day": "2026-12-23", "sha": "973c357656", "verdict": "land", "check": ["test_never_a_lone_arch.py"], "source": "board messages of 2026-12-23", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 track: "House kit track"
+implementers: ["02d6b495-11ef-4133-9eae-d807571d85e8", "Claude fixer FIX.1563", "a7a3342b-fe48-4e61-87b0-e8bf1abb5363", "c84f8c91-0ace-450b-80d1-db65db2cc2be", "fixer led by Bake and house workers", "worker-fixer-FIX.1563-18f1c561", "worker-fixer-FIX.1563-df63b5e4", "worker-fixer-FIX.1563-f353a885"]
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "3d9a30cb18a1", "verdict": "land", "check": ["test_lone_arches_baked.py", "test_never_a_lone_arch.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
 ---
 
 # FIX.1563 — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)
@@ -70,3 +70,13 @@ WIP pushed on fix/1563-lone-arch-1223: the decided rule turns 11543 green but 5 
 ## Audit against git 2026-12-27
 
 Checked against git: 973c357656 (fix/1563-lone-arch-1223) is part of origin/main da3e28cd31, so the stage baking was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Claude fixer FIX.1563, who can pick it up again for what is left. Its last stage note was: package bake1223
+
+## Independent review 2026-12-29 · 3d9a30cb18a1 · closing-reviewer-1229
+
+- reviewer: closing-reviewer-1229
+- day: 2026-12-29
+- sha: 3d9a30cb18a1
+- verdict: land
+- check: test_lone_arches_baked.py, test_never_a_lone_arch.py
+- source: storage/topics/house-kit-tickets-1229/closing-review.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
