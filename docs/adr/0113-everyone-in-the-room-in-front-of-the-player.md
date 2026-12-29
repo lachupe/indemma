@@ -19,6 +19,10 @@ A first-person view was being added and the player's figure ended each step with
 - Events are never phrased relative to the player's facing ("behind you", "to your left"); relative keys in first person are
   only an input convenience, converted to compass words before anything is sent.
 - The one exception worth allowing is a backstab.
+- 2026-12-29 (MAPEDIT.1769): "in front of the player and inside the view" applies from room entry, no longer from a change of
+  view. The user: "We should fix NPCs, they shouldn't all turn around and to you as soon as you turn on FPS mode". Going
+  into or out of first person moves and turns nobody in the room, in view or not; only one standing inside the camera steps
+  aside, without turning. Whoever arrives afterwards takes a place by the rules, and those standing keep theirs.
 
 ## Why
 In MUME everyone in the room is listed and seen, and directions are compass directions.
