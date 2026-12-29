@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1908,
+ "count": 1916,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -36018,6 +36018,28 @@
    "credits": 0
   },
   {
+   "id": "things/prop/havens-deeds-chart",
+   "file": "havens-deeds-chart.png",
+   "sha256": "7393b20b5d891c1d95ca41be7f194fcafe43207cefbab8795614cf76d640eede",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One solid shallow oak wall frame holding an aged hand-painted vellum chart of a harbour city seen from above with winding lanes, dotted property boundaries, cream lots and muted blue inlet. Brass corner clasps. Front view slightly off axis. No lettering. Overall width to height ratio 1.24 to 1, depth 0.13 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "4:3"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-deeds-chart.png"
+   ],
+   "credits": 0
+  },
+  {
    "id": "things/prop/havens-fish-counter",
    "file": "havens-fish-counter.png",
    "sha256": "4eb2f5d1b9ae166fb5921291a89178804206de55188de75139d4e6516ed35a52",
@@ -36050,6 +36072,28 @@
    "kept_at": [
     "keep/tripo/havens-fish-counter/picture.png"
    ]
+  },
+  {
+   "id": "things/prop/havens-golden-grove",
+   "file": "havens-golden-grove.png",
+   "sha256": "949c9ad510fbda8d2cd13855f20a3d7416425e0c325ba4d24e9f10beb782fd7b",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. Vertical ceremonial textile hanging flat from a solid oak crossbar. Deep forest green woven damask bordered in oxblood red, embroidered golden branching tree above tiny silver woodland halls. Thick selvedge and subtle natural folds, straight lower edge. Front nearly square to camera. Overall width to height ratio 0.66 to 1, depth 0.09 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "3:4"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-golden-grove.png"
+   ],
+   "credits": 0
   },
   {
    "id": "things/prop/havens-pipe-cabinet",
@@ -36182,6 +36226,28 @@
    "credits": 0
   },
   {
+   "id": "things/prop/havens-repair-cradle",
+   "file": "havens-repair-cradle.png",
+   "sha256": "4ad0fb14f6522c6fa9d46fb24b8d1c22799f26015df672473bb4618db64484e9",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One partly repaired small white oak ship hull upright above a broad wooden drydock cradle. Three curved transverse supports, overlapping strakes, large dark patched breach on near flank, cut-off mast stump, timber braces and integrated small scaffold. Three quarter broadside, length along image horizontal. No sail or water. Overall width to height ratio 1.28 to 1, depth 0.74 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "4:3"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-repair-cradle.png"
+   ],
+   "credits": 0
+  },
+  {
    "id": "things/prop/havens-silks-and-pegs",
    "file": "havens-silks-and-pegs.png",
    "sha256": "ae69802ef4d594c404219bc5524746a6c9672ad717fbfff9782d3cd492f7fbd6",
@@ -36214,6 +36280,72 @@
    "credits": 0
   },
   {
+   "id": "things/prop/havens-storm-fresco",
+   "file": "havens-storm-fresco.png",
+   "sha256": "5590e9548a706e3c97a29a85d48ea017dca7a34b53eea6b0245338245a858ef9",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One horizontal rectangular framed painted plaster fresco. Quiet turquoise ripples in the foreground with towering dark indigo storm breakers behind them. Natural weathered pigment and white sea spray, thin carved limestone edge. Front nearly square to camera, slab edges just visible. Overall width to height ratio 1.64 to 1, depth 0.23 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "16:9"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-storm-fresco.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-swan-prow",
+   "file": "havens-swan-prow.png",
+   "sha256": "fa0061315ab847efaa93886df8e3d6a5f9c67576361574dd81660dd34246bc38",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. Single white-painted oak ship prow assembly. Substantial pointed deck section with carved strakes flowing into an elegant continuous S-shaped swan neck and lifelike swan head, burnished gold bill, inset golden sapphire eyes with dark pupils. Two low mooring cleats on deck. Clear side three-quarter profile, no full ship. Overall width to height ratio 1.00 to 1, depth 0.96 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "1:1"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-swan-prow.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-tide-sculpture",
+   "file": "havens-tide-sculpture.png",
+   "sha256": "70c3b12f9919d25281972a4cb2f0c254500e395bd23190103e0794364e12d899",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One marble double statue of two adult sea spirits standing back to back, fully draped in deeply carved robes. Stern male holding a bronze trident close against his shoulder, calm woman gathering a veil. Natural carved faces and anatomy, windswept carved hair. Turbulent breakers merge into quiet ripples around a shared oval marble plinth. Faint sea-green mineral staining. Overall width to height ratio 0.54 to 1, depth 0.47 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "3:4"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-tide-sculpture.png"
+   ],
+   "credits": 0
+  },
+  {
    "id": "things/prop/havens-tower-standard",
    "file": "havens-tower-standard.png",
    "sha256": "5a13a75e711ba233f3222fc2a74b68e7ae6e76c93ec068123b86832151375308",
@@ -36242,6 +36374,28 @@
    ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-tower-standard.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-tree-column",
+   "file": "havens-tree-column.png",
+   "sha256": "0e9ca6924f0c8f7df10534a847edbe4813726ab1fc11e7a7d66bbfe09931c72a",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One load bearing white veined marble column carved as a tree with fluted trunk and sculpted intertwined roots over a flat round foot. Branches spread into a continuous pierced leaf capital under a solid flat lintel pad. Single monolithic straight column with horizontal top. Overall width to height ratio 0.34 to 1, depth 0.34 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "9:16"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-tree-column.png"
    ],
    "credits": 0
   },
@@ -36306,6 +36460,28 @@
    ],
    "kept_at": [
     "keep/tripo-studio/havens-furnishings-1228/havens-velvet-settle.png"
+   ],
+   "credits": 0
+  },
+  {
+   "id": "things/prop/havens-young-tree",
+   "file": "havens-young-tree.png",
+   "sha256": "db46dd8196a5c5d2d91ce0db1364d0f00810ff4897a652e477a5576c6dccf47a",
+   "made": "2026-12-29",
+   "provider": "tripo",
+   "model": "GPT Image 2.5 (Tripo Studio page, free)",
+   "how": "text",
+   "prompt": "Single realistic textured 3D game asset for reconstruction. One young silver-barked broadleaf tree growing in earth in a low octagonal carved marble planter. Sturdy branching trunk and airy clusters of broad individual green leaves in natural overlapping sprays, irregular living crown with visible branches and small gaps. Single integral planter with worn scalloped rim. Overall width to height ratio 0.50 to 1, depth 0.50 times height. Grey Havens coastal Elven craftsmanship, restrained pale leaf carving where appropriate, real natural surfaces with subtle use and wear. Thick, continuous, joined forms. Soft neutral daylight, slight three-quarter angle, whole object sharp and entirely inside the frame with margins on plain light grey. No scenery, unrelated props, people, floor, typography, toy styling, cartoon facets, logo or cast shadow.",
+   "settings": {
+    "aspect_ratio": "3:4"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "keep/tripo-studio/havens-replacements-1229/havens-young-tree.png"
    ],
    "credits": 0
   },
