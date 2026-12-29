@@ -214,6 +214,13 @@ static func counted(n: int, noun: String, plural: String = "") -> String:
 	var many: String = plural if not plural.is_empty() else noun + "s"
 	return ("no " if n == 0 else str(n) + " ") + many
 
+func led_up(i: int) -> Array:
+	var found: Array = []
+	for e: int in range(_out_start[i], _out_start[i + 1]):
+		if _out_dir[e] == UP:
+			found.append(_out_to[e])
+	return found
+
 func text_of(i: int) -> String:
 	if _text.has(i):
 		return _text[i]
@@ -382,13 +389,7 @@ class GridSky extends SkyRule:
 		return found
 
 	func above(room: Variant) -> Array:
-		var map: SpaceRules = rules()
-		var i: int = int(room)
-		var found: Array = []
-		for e: int in range(map._out_start[i], map._out_start[i + 1]):
-			if map._out_dir[e] == SpaceRules.UP:
-				found.append(map._out_to[e])
-		return found
+		return rules().led_up(int(room))
 
 	func every_way(room: Variant) -> Array:
 		var map: SpaceRules = rules()

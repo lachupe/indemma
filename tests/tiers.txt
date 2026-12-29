@@ -1005,3 +1005,4 @@ tower_bodies_smoke fast
 see_through_smoke fast
 painted_hall_outside_smoke fast
 dwarven_galleries_smoke fast
+plain_lids_smoke fast

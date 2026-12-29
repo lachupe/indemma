@@ -335,6 +335,9 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	_cache[key] = made
 	return made
 
+static func fresh() -> ShaderMaterial:
+	return ShaderMaterial.new()
+
 static func darkened(plain: StandardMaterial3D, by: Color) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	var id: String = "%d|%.3f|%.3f|%.3f" % [plain.get_instance_id(), by.r, by.g, by.b]

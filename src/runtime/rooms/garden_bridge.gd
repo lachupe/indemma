@@ -19,7 +19,7 @@ static func build(deck: Node3D) -> void:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var points := PackedVector3Array()
 	var faces := PackedInt32Array()
-	BarrierRocks._icosphere(points, faces, 0)
+	BarrierRocks.icosphere(points, faces, 0)
 	var path: Array[Vector3] = []
 	var edges: Array[Vector3] = []
 	for i: int in 4:

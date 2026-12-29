@@ -48,7 +48,7 @@ static func seat_floor_items(props: Node3D, model: Node3D, profile: PackedFloat3
 		var point := deck.affine_inverse() * item.position
 		var width := TypedRead.num_of(model.get_meta(ObjectBridges.WIDTH_META, 0.0))
 		if absf(point.z) <= width * 0.5 and absf(point.x) <= ObjectBridges.DECK_LENGTH * 0.5:
-			item.position.y = deck.origin.y - sink + DrawnGround.road_lift(profile, point.x / ObjectBridges.DECK_LENGTH + 0.5)
+			Placement.hang_at(item, deck.origin.y - sink + DrawnGround.road_lift(profile, point.x / ObjectBridges.DECK_LENGTH + 0.5))
 
 static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or catalogue.layout == null:

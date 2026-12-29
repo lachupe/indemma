@@ -38,6 +38,9 @@ static func bind_reach(node: Node, material: ShaderMaterial) -> ShaderMaterial:
 	node.add_to_group(REACH_GROUP)
 	return material
 
+static func reach_of(node: Node) -> ShaderMaterial:
+	return bind_reach(node, MaterialLibrary.fresh())
+
 static func sync_tree(tree: SceneTree, ssr: bool) -> void:
 	if tree == null:
 		return

@@ -990,6 +990,7 @@
 		},
 		"mannish": {
 			"people": "mannish",
+			"kept": ["mannish/gate-leaf-iron"],
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -1398,7 +1399,7 @@
 			"detail_share": 0.25,
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "../house_parts/lorien/pillar-foot", "shaft": "../house_parts/lorien/pillar-shaft", "head": "../house_parts/lorien/pillar-head"},
-			"own_leaf": {"file": "../house_parts/lorien/door-leaf", "size": [1.4, 3.4, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/lorien/door-leaf", "size": [1.4, 3.41, 0.164], "pair": true}
 },
 		"orc_logs": {
 			"people": "orcish",
