@@ -7,22 +7,22 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2341 — Small stones on cave floors are drawn inside out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by the House kit partner by reading (HKP-P4G-1, storage/topics/house-kit-proofread-1229/findings.md); winding confirmed by calculation by Bugfixing.
+Outcome: the outer side of the small stones is drawn. CaveFormations.lump() and cone() (src/runtime/rooms/cave_formations.gd:228, :243) wind every triangle counter-clockwise seen from outside, and cave_formation.gdshader culls back faces, so only the far inner side shows.
+Counted by the finder: 6,567 stones in 2,179 rooms and 1,642 rim stones in 405 rooms; cone() only stands in for a model that is not installed.
+Depends on: none
+Constraints: client only, no bake expected; the normals already point outwards and stay
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every triangle of lump() and of cone(), rising and hanging, faces outwards in Godot's winding.
+- Stones look solid at eye height, one picture before and after.
 
 ## Validation
 
