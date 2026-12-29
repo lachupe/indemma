@@ -179,10 +179,12 @@ class Rule(unittest.TestCase):
                 if name == "terrain":
                     return "INDOORS"
                 if name == "name":
-                    return "North Tower" if rid == "1" else "Closed Tower"
+                    return {"1": "North Tower", "2": "Closed Tower", "3": "Ruined Watchtower"}[rid]
                 if name == "description":
                     if rid == "1":
                         return "More than ten feet above the battlements, this watchtower has leather strips tied about the posts."
+                    if rid == "3":
+                        return "The level above this watchtower has crumbled away, and the planks are splintered."
                     return "Stone battlements surround this watchtower with timber beams."
                 return default
             def deathtrap(self, rid):
@@ -192,6 +194,7 @@ class Rule(unittest.TestCase):
         w = SimpleNamespace(catalogue=FakeCat(), sky=SimpleNamespace(look_sky=lambda rid: sky_mod.OPEN))
         self.assertTrue(presentation.watch_platform(w, "1"))
         self.assertFalse(presentation.watch_platform(w, "2"))
+        self.assertFalse(presentation.watch_platform(w, "3"))
 
 
 class Laid(unittest.TestCase):

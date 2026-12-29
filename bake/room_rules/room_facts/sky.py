@@ -105,6 +105,12 @@ class Sky:
             found.extend(self.catalogue.targets(rid, direction))
         return found
 
+    def open_top(self, rid):
+        if self.catalogue.targets(rid, "up"):
+            return False
+        said = self.words(rid)
+        return words.rx("sky_rule.OPEN_TOP").search(said) is not None and words.rx("sky_rule.OVERHEAD").search(said) is None
+
     def every_way(self, rid):
         found = []
         for direction in self.catalogue.rooms[rid]["exits"]:
@@ -153,7 +159,7 @@ class Sky:
             return OPEN
         stated = self.sky_said(rid)
         if stated in SKIES:
-            return stated
+            return OPEN if stated == ROOFED and self.environment_said(rid) == "outdoor" and self.open_top(rid) else stated
         if self.sunlit(rid) and self.environment_said(rid) != "interior":
             return OPEN
         ground = self.terrain(rid)
@@ -202,6 +208,8 @@ class Sky:
             return False
         ground = self.terrain(rid)
         inside = ground in INDOOR_TERRAIN or (ground == "CITY" and self.sundeath(rid) == "NO_SUNDEATH")
+        if inside and self.sky_said(rid) != ROOFED and self.open_top(rid):
+            inside = False
         if ground == "INDOORS" and self.deathtrap(rid):
             inside = self.deathtrap_sky(rid) != OPEN
         elif with_rock and not inside and not self.sunlit(rid) and self.rock_over(rid):

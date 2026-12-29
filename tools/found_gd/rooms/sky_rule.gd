@@ -38,6 +38,7 @@ const ROCK: int = 2
 
 var reads_water: bool = true
 var reads_sun: bool = true
+var reads_tops: bool = true
 var settings: RuleSettings = RuleSettings.new()
 var _rock: Dictionary = {}
 var _walled: Array[Dictionary] = [{}, {}, {}]
@@ -80,6 +81,9 @@ func ways(_room: Variant) -> Array:
 func every_way(_room: Variant) -> Array:
 	return []
 
+func above(_room: Variant) -> Array:
+	return []
+
 
 func sunlit(room: Variant) -> bool:
 	return reads_sun and sundeath(room) == "SUNDEATH"
@@ -102,6 +106,12 @@ func sky_said(room: Variant) -> String:
 func environment_said(room: Variant) -> String:
 	return own_stated(room, "environment") if sunlit(room) else environment(room)
 
+func open_top(room: Variant) -> bool:
+	if not reads_tops or not above(room).is_empty():
+		return false
+	var said: String = words(room)
+	return WordLists.rx("sky_rule.OPEN_TOP").search(said) != null and WordLists.rx("sky_rule.OVERHEAD").search(said) == null
+
 func look_sky(room: Variant) -> String:
 	if open_by_hand(room):
 		return OPEN
@@ -118,7 +128,7 @@ func sky(room: Variant) -> String:
 		return OPEN
 	var stated: String = sky_said(room)
 	if stated in SKIES:
-		return stated
+		return OPEN if stated == ROOFED and environment_said(room) == "outdoor" and open_top(room) else stated
 	if sunlit(room) and environment_said(room) != "interior":
 		return OPEN
 	var ground: String = terrain(room)
@@ -166,6 +176,8 @@ func inside_of(room: Variant, with_rock: bool) -> bool:
 		return false
 	var ground: String = terrain(room)
 	var inside: bool = Vocab.has_terrain("indoor", ground) or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
+	if inside and sky_said(room) != ROOFED and open_top(room):
+		inside = false
 	if ground == "INDOORS" and deathtrap(room):
 		inside = deathtrap_sky(room) != OPEN
 	elif with_rock and not inside and not sunlit(room) and rock_over(room):
@@ -427,6 +439,9 @@ class OnLayout extends SkyRule:
 		for direction: String in WAYS:
 			found.append_array(catalogue.room_table.leads(str(room), direction))
 		return found
+
+	func above(room: Variant) -> Array:
+		return catalogue.room_table.leads(str(room), "up")
 
 	func every_way(room: Variant) -> Array:
 		var id: String = str(room)

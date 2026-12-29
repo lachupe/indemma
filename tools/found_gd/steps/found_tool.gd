@@ -448,6 +448,7 @@ func skies() -> Dictionary:
 	var reader := SpaceRules.new(catalogue, overlay)
 	reader.index_map()
 	reader.sky_rule().reads_water = true
+	reader.sky_rule().reads_tops = true
 	var result: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
 		var said: String = reader.sky_name(id)
@@ -460,6 +461,7 @@ func masonries() -> Dictionary:
 	var reader := SpaceRules.new(catalogue, overlay)
 	reader.index_map()
 	reader.sky_rule().reads_water = true
+	reader.sky_rule().reads_tops = true
 	var result: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
 		var resolved: Dictionary = overlay.resolve(catalogue, id)
