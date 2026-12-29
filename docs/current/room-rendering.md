@@ -238,7 +238,8 @@ Where two rooms side by side stand at different heights, the higher room builds 
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
 along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
-(`land_sides`), for every terrain type: dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
+(`land_sides`), for every terrain type (an uncut floor seen through over the character is a copy with `terrain_floor_over.gdshader`,
+`Palette.faded()`, which follows its source's parameters): dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
 by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
 The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
 hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the

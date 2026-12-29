@@ -127,6 +127,9 @@ func release(view: MapRoomView) -> void:
 ## of it stands faded, are put right whether or not they could fade now.
 func look_again(id: String, view: MapRoomView = null) -> void:
 	_fade_fresh.append(id)
+	var woken: MapRoomView = window.views.get(id) as MapRoomView
+	if woken != null and _faded_decks.has(woken.get_instance_id()):
+		woken.set_meta("deck_faded", false)
 	if view != null and view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 

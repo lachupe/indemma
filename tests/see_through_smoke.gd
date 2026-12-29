@@ -24,6 +24,7 @@ func run() -> void:
 	between_samples()
 	floor_over_head()
 	rails()
+	hidden_sides()
 	camera.free()
 	window.free()
 	end_test()
@@ -96,10 +97,10 @@ func side(tile: Node3D, base: float, ids: PackedStringArray) -> MeshInstance3D:
 	return piece
 
 
-func fade_sides(tile: Node3D, focus: Vector3, crowned: Dictionary[String, bool]) -> void:
+func fade_sides(tile: Node3D, focus: Vector3, crowned: Dictionary[String, bool], rooms: Dictionary = {}) -> void:
 	camera.position = focus + Vector3(0, 14, 18)
 	camera.look_at(focus)
-	SideKitDraw.fade({0: tile}, camera, focus, true, {}, null, {}, {}, crowned)
+	SideKitDraw.fade({0: tile}, camera, focus, true, rooms, null, {}, {}, crowned)
 
 
 func middle(of: MapRoof) -> Vector3:
@@ -209,6 +210,43 @@ func crown_owns_side() -> void:
 	window.roofing.roofs.clear()
 	tile.free()
 	castle.free()
+
+
+func hidden_sides() -> void:
+	var tile := Node3D.new()
+	root.add_child(tile)
+	var piece := side(tile, 0.0, ["1"])
+	var holder := piece.get_parent() as Node3D
+	var focus := Vector3(0.0, 0.7, 0.0)
+	var none: Dictionary[String, bool] = {}
+	for way: int in 3:
+		var rooms: Dictionary = {}
+		fade_sides(tile, focus, none, rooms)
+		check(faint(piece) and rooms.size() == 1, "The side fades and counts its room")
+		put_away(tile, holder, way, true)
+		fade_sides(tile, focus, none, rooms)
+		check(piece.material_override == piece.get_meta("opaque_material") and rooms.is_empty() and not bool(holder.get_meta("faded", false)), "A hidden side gives back its mark, material and count (%d)" % way)
+		put_away(tile, holder, way, false)
+		fade_sides(tile, focus + Vector3(200.0, 0.0, 0.0), none, rooms)
+		check(solid(piece) and rooms.is_empty(), "It comes back whole when nothing is in the way (%d)" % way)
+	var crowned: Dictionary[String, bool] = {"1": true}
+	fade_sides(tile, focus, crowned)
+	check(not piece.visible, "The side under a crown is left to the crown")
+	put_away(tile, holder, 2, true)
+	fade_sides(tile, focus, crowned)
+	check(not piece.visible, "A masked side is not shown again by the fade")
+	tile.free()
+
+
+func put_away(tile: Node3D, holder: Node3D, way: int, away: bool) -> void:
+	if way == 0:
+		tile.visible = not away
+	elif way == 1:
+		holder.visible = not away
+	else:
+		holder.set_meta(SideKitDraw.MASKED_META, away)
+		for layer: Node in holder.get_children():
+			(layer as Node3D).visible = not away
 
 
 func below_the_floor() -> void:

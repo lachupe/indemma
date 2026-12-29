@@ -216,6 +216,7 @@ func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) ->
 				_grade_tiles[tile] = true
 				if tile not in affected:
 					affected.append(tile)
+	_fade_key = []
 	for key: Vector4i in built:
 		built[key].visible = shown_tile(key)
 	if not affected.is_empty():
@@ -411,6 +412,7 @@ func follow_inside(room: String, standing: String = "") -> void:
 		return
 	_kits.here = room
 	_kits.standing = _room_now
+	_fade_key = []
 	SideKitDraw.follow_inside(built, room, _room_now)
 
 func shows(edge: int) -> bool:
@@ -475,7 +477,7 @@ func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 			continue
 		holder.set_meta(SideKitDraw.MASKED_META, not shown)
 		for layer: Node in holder.get_children():
-			(layer as Node3D).visible = shown
+			(layer as Node3D).visible = shown and not layer.has_meta("crown_owns")
 		_fade_key = []
 
 func kit_prepared(posed: Dictionary) -> Dictionary:

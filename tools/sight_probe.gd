@@ -12,12 +12,13 @@ const BODY_HEIGHTS: Array[float] = [0.15, 0.6, 1.1, 1.65]
 const BODY_ACROSS: Array[float] = [-0.25, 0.0, 0.25]
 const BUILDING: Array[String] = ["wall", "crown", "roof", "tower", "side", "house"]
 const KINDS: Array[Array] = [
-	["mist", "mist"], ["tree", "nature"], ["canopy", "nature"], ["hedge", "nature"], ["bush", "nature"], ["leaf", "nature"], ["foliage", "nature"], ["tuft", "nature"],
+	["tree", "nature"], ["canopy", "nature"], ["hedge", "nature"], ["bush", "nature"], ["leaf", "nature"], ["foliage", "nature"], ["tuft", "nature"],
 	["grass", "nature"], ["plant", "nature"], ["terrain", "terrain"], ["ground", "terrain"], ["rockmass", "terrain"], ["rock_mass", "terrain"],
 	["caveshell", "terrain"], ["cave_shell", "terrain"], ["cliff", "terrain"], ["tower", "tower"], ["crown", "crown"], ["parapet", "crown"],
 	["merlon", "crown"], ["roof", "roof"], ["wall", "wall"], ["palisade", "wall"], ["rampart", "wall"], ["gate", "wall"], ["arch", "wall"],
 	["barrier", "wall"], ["chamber", "wall"], ["sidekit", "side"], ["house", "house"],
 ]
+const MIST_SHADERS: Array[String] = ["maze_mist.gdshader", "mist_edge_thin.gdshader"]
 const WORDS_LEFT_OUT: Array[String] = ["secret", "hidden", "conceal"]
 const MARKS: Array[String] = ["faded", "over_deck", "over_faded", "side_faded", "storey_faded"]
 const PLACE_KINDS: Array[String] = ["city", "house", "tower", "instance", "miniature", "cave", "moria"]
@@ -43,6 +44,9 @@ class Seen:
 
 var app: MapExplorer
 var lids: Dictionary[Node, String] = {}
+var roofs_named: Dictionary[String, MapRoof] = {}
+var standing: Dictionary[Node, bool] = {}
+var tiles: Dictionary[Node, bool] = {}
 var unread: Dictionary[GeometryInstance3D, bool] = {}
 var shapes: Dictionary[Mesh, TriangleMesh] = {}
 var causes: Dictionary[String, Cause] = {}
@@ -168,13 +172,23 @@ func along_of(hit: Dictionary) -> float:
 
 func name_lids() -> void:
 	lids.clear()
+	roofs_named.clear()
+	standing.clear()
+	tiles.clear()
 	name_roofs(app.window.roofing.roofs)
 	for space: LocalSpaceRoot in app.window.local_spaces.space_roots.values():
+		standing[space] = true
 		name_roofs(space.roofs)
+	for view: MapRoomView in app.window.views.values():
+		standing[view] = true
+	for tile: Node3D in app.window.sides.built.values():
+		tiles[tile] = true
 
 func name_roofs(roofs: Dictionary[String, MapRoof]) -> void:
 	for id: String in roofs:
 		lids[roofs[id]] = id
+		roofs_named[id] = roofs[id]
+		standing[roofs[id]] = true
 		for piece: Variant in roofs[id].pieces:
 			if is_instance_valid(piece):
 				var held: Node = piece
@@ -527,18 +541,28 @@ func place_of(id: String) -> PackedStringArray:
 
 func own_building(room: String) -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {room: true}
-	if not BakedRooms.indoor(app.catalogue, room):
-		return found
-	var open: Array[String] = [room]
-	while not open.is_empty() and found.size() < 200:
-		var here: String = open.pop_back()
-		for way: Variant in BakedRooms.record(app.catalogue, here, "exits").values():
-			for target: Variant in TypedRead.arr_of(TypedRead.dict_of(way).get("targets", [])):
-				var next: String = str(target)
-				if not found.has(next) and app.catalogue.room_table.has(next) and BakedRooms.indoor(app.catalogue, next):
-					found[next] = true
-					open.append(next)
+	var own: Array[String] = [room]
+	for one: String in SidePieces.taken_off_with(app.catalogue, own):
+		found[one] = true
+	for one: Variant in HouseKitRoofs.house_seen(app.catalogue, room):
+		found[str(one)] = true
 	return found
+
+func own_lid(lid: String, home: Dictionary[String, bool]) -> bool:
+	if not roofs_named.has(lid):
+		return false
+	return home.keys().any(func(one: String) -> bool: return roofs_named[lid].holds(one))
+
+func put_away(node: Node) -> String:
+	if node.has_meta(InsideOnly.META) or node.has_meta(InsideOnly.BLIND) or node.has_meta(InsideOnly.FACING) or node.is_in_group(InsideOnly.LEAVES):
+		return "inside only"
+	if TypedRead.flag_of(node.get_meta(SideKitDraw.MASKED_META, false)):
+		return "masked"
+	if node.get_instance_id() == app.window.wall_fade._uncovered:
+		return "cover off"
+	if tiles.has(node) or ((node is MapRoomView or node is MapRoof or node is LocalSpaceRoot) and not standing.has(node)):
+		return "put away"
+	return ""
 
 func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 	var asked: bool = app.navigator.request_room(room, true)
@@ -631,6 +655,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 	var holder_marked: bool = false
 	var replaced: bool = false
 	var hidden_by: String = ""
+	var stowed: String = ""
 	var node: Node = piece
 	while node != null and node != app.window:
 		if lid.is_empty() and lids.has(node):
@@ -649,6 +674,8 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 		if node is Node3D and not (node as Node3D).visible:
 			var over: Script = node.get_script()
 			hidden_by = "%s<%s>" % [node.name, over.get_global_name() if over != null else StringName(node.get_class())]
+			if stowed.is_empty():
+				stowed = put_away(node)
 		node = node.get_parent()
 	var materials: Array[Material] = []
 	for surface: int in mesh.get_surface_count():
@@ -678,9 +705,11 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 		if words.contains(word):
 			kind = pair[1]
 			break
+	if shader in MIST_SHADERS:
+		kind = "mist"
 	if holder_marked and kind == "prop":
 		kind = "wall"
-	if not lid.is_empty() and not kind in ["crown", "tower"]:
+	if not lid.is_empty() and not kind in ["crown", "tower", "mist"]:
 		kind = "roof"
 	if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 		reason = "deck over, shadows only" if piece.has_meta("over_shadow") else ("shadows only" if reason.is_empty() else reason)
@@ -692,7 +721,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 		reason = "replaced"
 	var cull: int = culls.keys()[0] if culls.size() == 1 else 2
 	var detail: String = ("hidden by %s" % plain(hidden_by) if not hidden_by.is_empty() else "") + (" lid of %s" % lid if not lid.is_empty() else "")
-	return {"detail": detail, "owner": plain(chain if lid.is_empty() else "lid<" + chain), "mesh": plain(label), "kind": kind, "lid": lid, "reason": reason,
+	return {"detail": detail, "owner": plain(chain if lid.is_empty() else "lid<" + chain), "mesh": plain(label), "kind": kind, "lid": lid, "reason": reason, "stowed": stowed,
 		"materials": materials, "cull": cull, "path": shader + (" " + "+".join(marks) if not marks.is_empty() else " unfaded")}
 
 func plain(text: String) -> String:
@@ -756,11 +785,16 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 		if not kind in BUILDING or (reason.is_empty() and gone.is_empty()):
 			continue
 		var lost: String = reason if not reason.is_empty() else "cut or clear at the body"
-		if lost in ["shadows only", "hidden, no sight mark"] and gone.is_empty():
+		if lost == "shadows only" and gone.is_empty():
 			continue
 		var grade: String = "building"
-		if home.has(lid) and lost == "lid off":
+		var stowed: String = fact["stowed"]
+		if lost == "lid off" and own_lid(lid, home):
 			grade = "lid-by-decision"
+		elif not stowed.is_empty():
+			grade = stowed
+		elif lost == "hidden, no sight mark" and gone.is_empty():
+			grade = "unmarked off line"
 		elif lost == "hidden, no sight mark" or lost == "shadows only":
 			grade = "unmarked"
 		var path: String = "%s, %s" % [lost, "in the way" if not gone.is_empty() else "not in the way"]

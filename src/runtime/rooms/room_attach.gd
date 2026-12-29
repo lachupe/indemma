@@ -4,6 +4,7 @@ extends RefCounted
 const GROUND_NODE: String = "TerrainSurface"
 const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor.gdshader")
 const LAND_CUT_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_cut.gdshader")
+const LAND_OVER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_over.gdshader")
 const WARM_FLOORS: Array[int] = [0]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
@@ -279,6 +280,9 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 static func floor_shader(cut: bool = false) -> Shader:
 	return LAND_CUT_FLOOR if cut else LAND_FLOOR
 
+static func floor_over_shader() -> Shader:
+	return LAND_OVER_FLOOR
+
 static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: FloorPicture = null) -> ShaderMaterial:
 	var shader := floor_shader(params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
 	if catalogue != null:
@@ -298,6 +302,7 @@ static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: St
 		FloorSlots.set_fact(material, StringName(name), inputs[name])
 	elif StringName(name) in FloorSlots.PASSED:
 		material.set_shader_parameter(name, inputs[name])
+		Palette.follow(material)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var warm: Array[Dictionary] = []
@@ -311,6 +316,11 @@ static func warm_drawn() -> Array[Dictionary]:
 			piece.mesh = mesh
 			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
+	for mesh: ArrayMesh in warm_floor_meshes():
+		var under := MeshInstance3D.new()
+		under.mesh = mesh
+		under.material_override = Palette.faded(ground_material(null, {"terrain_type": WARM_FLOORS[0]}))
+		drawn.append({"piece": under})
 	return drawn
 
 static func warm_floor_meshes() -> Array[ArrayMesh]:
