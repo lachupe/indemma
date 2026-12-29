@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Check which rooms connect. Stagger the eastern platforms uphill, seat exposed ledges on supports and correct the west and vertical approaches without changing the graph."}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-platform-29"
+worktree: "mume3d-rv-platform-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-platform-29", "branch": "fix/rv-platform-29", "started": "2026-12-29T08:34:31Z"}
 ---
 
 # MAPEDIT.1594 — Step the eastern Bruinen platforms uphill and support the ledges
