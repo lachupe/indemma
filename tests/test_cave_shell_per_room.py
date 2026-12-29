@@ -99,6 +99,7 @@ class PerFrame(unittest.TestCase):
                    "doors": dict(real, table=dict(real["table"], doors=dict(real["table"].get("doors") or {}, **{room + ":north": {"leaf": "changed"}}))),
                    "forms": said("forms", "changed"), "chambers": said("chambers", "changed"),
                    "tight ways": dict(real, tight={k: False for k in set(real["tight"]) ^ {room}}),
+                   "spans": dict(real, spans={k: "small" for k in set(real["spans"]) ^ {room}}),
                    "shafts": dict(real, shafts=set(real["shafts"]) | {frame}),
                    "floor rows": dict(real, floor_rows=list(real["floor_rows"]) + [{"rooms": {room: "on"}, "id": "changed"}]),
                    "way ends": ends()}

@@ -523,6 +523,24 @@ def miniature(step, front, rooms, model=SHELL, display="miniature", side="east",
     piece(step, front)["portals"] = [{"by": "front", "dir": side, "space": space, "model": model, "look": "window"}]
 
 
+class ABuiltHouseIsNoHole(Made):
+    def smial(self, model="", said="A table and four chairs.", rooms=1):
+        step = town(rooms, hand={"1": {"house_model": model}} if model else None, said={"1": said})
+        with mock.patch.object(map_buildings.presentation, "region_around", return_value="shire"):
+            return map_buildings.presentation.is_smial(step, [str(n) for n in range(1, rooms + 1)])
+
+    def test_a_shire_home_of_no_telling_word_is_a_hole_until_a_house_plan_is_named_for_it(self):
+        self.assertTrue(self.smial())
+        self.assertTrue(self.smial(model=HALL))
+        for folder in door_models.model_doors.PLANS:
+            with self.subTest(folder=folder):
+                self.assertFalse(self.smial(model=folder + "cottage.json"))
+                self.assertFalse(self.smial(model=folder + "cottage.json", rooms=3))
+
+    def test_words_that_say_a_hole_hold_against_a_named_plan(self):
+        self.assertTrue(self.smial(model=door_models.model_doors.HOBBIT + "cottage.json", said="A hobbit hole dug into the hill."))
+
+
 class ShellOfAMiniature(unittest.TestCase):
     def test_every_room_of_a_miniature_with_a_model_is_under_its_shell(self):
         step = town(4)

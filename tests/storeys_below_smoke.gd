@@ -127,7 +127,7 @@ func check_shaft_rows() -> void:
 func check_joined_bottoms() -> void:
 	var falls: Array = [[Vector3i(0, 0, 0), Vector3i(1, 0, 0)], [Vector3i(1, 1, 0)], [Vector3i(9, 9, 0)], [Vector3i(5, 5, 0)]]
 	var heights: Dictionary[Vector3i, float] = {Vector3i(1, 1, -3): -14.0, Vector3i(1, 1, -4): -20.0, Vector3i(9, 9, -2): -8.0, Vector3i(4, 5, -1): -5.0}
-	var got: Dictionary[Vector2i, float] = StoreyRead.joined_bottoms(falls, heights)
+	var got: Dictionary[Vector2i, float] = ShaftBottom.joined_bottoms(falls, heights)
 	check(got == ({Vector2i(0, 0): -14.0, Vector2i(1, 0): -14.0} as Dictionary[Vector2i, float]),
 		"Falls that touch share the floor one of them falls onto; a fall with its own floor, or joined to none, gets no other: %s" % got)
 
