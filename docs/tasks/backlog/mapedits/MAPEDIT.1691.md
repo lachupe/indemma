@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1691"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "04442a15ee78520a806c1d668dc5be59"
 requested_at: "2026-12-29T00:23:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1596"
 ---
 
 # MAPEDIT.1691 — this wall looks all broken
@@ -129,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1691.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by MAPEDIT.1596
+
+The same report of the user, already built there and handed over for the bake of 29 December
