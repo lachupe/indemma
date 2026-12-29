@@ -33,3 +33,7 @@ Constraints: the trunk model is a hand's pick, do not swap it. Look at the pictu
 
 The reviewer's proposal: stand the existing timber gate doorway (wallkits/timber/gate) on the bark at the deck, by one rule for every front with a way in above its model's own opening.
 Seen in the same review: BuildingFront.sized() shrinks a far building about its base, so a way in at a deck drops below it when zoomed out.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Doorway on the bark at the deck.. A fault seen again becomes a new ticket.
