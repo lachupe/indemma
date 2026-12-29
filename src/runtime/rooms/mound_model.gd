@@ -3,23 +3,39 @@ extends RefCounted
 
 const KIND: String = "laid_mound"
 const DEFAULT_SHAPE: String = "boulders"
-const SECTORS: int = 40
-const RINGS: int = 9
+const SECTORS: int = 48
+const RINGS: int = 14
+const SOFT_FEET: PackedStringArray = ["grave", "great_stone", "relics", "spears"]
+const RAGGED: float = 0.14
+const BUMP: float = 0.13
 const SKIRT_SPREAD: float = 1.15
 const SKIRT_DEPTH: float = 0.9
 const LIP: float = 0.05
 const GOLDEN: float = 2.39996
+const CORE_INSET: float = 0.92
 const ROCK_PIECE: String = "rock_small_a"
 const STONE_PIECE: String = "menhir"
+const SCATTER_PIECE: String = "rock_small"
+const TUFT_PIECE: String = "m1121_tussock"
+const ARMS_PIECE: String = "town_weapon_heap"
+const NOTCH_AT: float = 0.42
+const NOTCH_WIDE: float = 1.45
+const RELIC_HEAPS: Array[Vector3] = [Vector3(0.08, 0.4, 0.95), Vector3(0.52, 1.5, 0.75), Vector3(0.62, 3.0, 0.85),
+	Vector3(0.55, 4.6, 0.7), Vector3(0.82, 5.7, 0.55)]
 const STONE_TONE := Color(0.52, 0.53, 0.49)
 const MOSS_TONE := Color(0.4, 0.47, 0.32)
 const WEATHERED_TONE := Color(0.46, 0.44, 0.4)
 const FLAG_TONE := Color(0.57, 0.55, 0.51)
+const SLAB_TONE := Color(0.68, 0.66, 0.6)
+const CORE_TONE := Color(0.22, 0.18, 0.14)
+const TURF_TINT := Color(1.0, 1.0, 1.0)
+const DRY_TINT := Color(1.0, 0.9, 0.72)
+const SOIL_TINT := Color(0.6, 0.47, 0.43)
+const DUG_TINT := Color(0.68, 0.46, 0.44)
+const DEEP_TINT := Color(0.46, 0.37, 0.34)
 const WOOD_TONE := Color(0.36, 0.24, 0.13)
-const RUST_TONE := Color(0.42, 0.24, 0.14)
 const BRIGHT_IRON := Color(0.68, 0.71, 0.74)
 const SPEARS: int = 12
-const RELICS: int = 21
 const CAIRN_GAP: float = 0.8
 const CAIRN_GAP_HIGH: float = 1.9
 
@@ -50,11 +66,28 @@ static func stand(style: String) -> Node3D:
 	return found
 
 static func surface(shape: Dictionary, t: float, angle: float) -> Vector3:
-	var high: float = float(shape["rise"]) * pow(maxf(1.0 - t * t, 0.0), float(shape["full"])) - LIP
-	return Vector3(float(shape["a"]) * t * sin(angle), high, -float(shape["b"]) * t * cos(angle))
+	var style: String = str(shape.get("style", ""))
+	var out: float = t
+	if not style.is_empty():
+		out = t * (1.0 - RAGGED * (0.3 * (1.0 + sin(3.0 * angle + style.length())) + 0.2 * (1.0 + sin(5.0 * angle + 2.3 * style.length()))))
+	var x: float = float(shape["a"]) * out * sin(angle)
+	var z: float = -float(shape["b"]) * out * cos(angle)
+	var high: float
+	if style in SOFT_FEET:
+		var u: float = minf(t / SKIRT_SPREAD, 1.0)
+		var uneven: float = sin(x * 2.3 + 1.1) * sin(z * 1.9 - 0.4) * 0.6 + sin(x * 4.1 - z * 3.3) * 0.4
+		high = float(shape["rise"]) * pow(1.0 - u * u, 1.2 + float(shape["full"])) + uneven * BUMP * (1.0 - smoothstep(0.7, SKIRT_SPREAD, t))
+	else:
+		high = float(shape["rise"]) * pow(maxf(1.0 - t * t, 0.0), float(shape["full"]))
+	if style == "great_stone" and z > float(shape["b"]) * NOTCH_AT:
+		z = lerpf(z, float(shape["b"]) * NOTCH_AT, 1.0 - smoothstep(NOTCH_WIDE - 0.5, NOTCH_WIDE, absf(x)))
+	var back: float = float(shape.get("back", -INF))
+	if back > -INF and z < 0.0 and absf(x) < 0.95 and high < CAIRN_GAP_HIGH + 0.35:
+		z = maxf(z, back)
+	return Vector3(x, high - LIP, z)
 
 static func normal(shape: Dictionary, t: float, angle: float) -> Vector3:
-	var at: float = clampf(t, 0.04, 0.97)
+	var at: float = clampf(t, 0.04, _edge(shape) - 0.03)
 	var out: Vector3 = surface(shape, at + 0.02, angle) - surface(shape, at - 0.02, angle)
 	var round_it: Vector3 = surface(shape, at, angle + 0.05) - surface(shape, at, angle - 0.05)
 	var found: Vector3 = round_it.cross(out).normalized()
@@ -63,15 +96,22 @@ static func normal(shape: Dictionary, t: float, angle: float) -> Vector3:
 static func dome(shape: Dictionary) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var soft: bool = str(shape.get("style", "")) in SOFT_FEET
 	var points := PackedVector3Array([surface(shape, 0.0, 0.0)])
+	var reaches := PackedFloat32Array([0.0])
 	for ring: int in range(1, RINGS + 1):
+		var t: float = _edge(shape) * ring / RINGS
 		for sector: int in range(SECTORS):
-			points.append(surface(shape, float(ring) / RINGS, TAU * sector / SECTORS))
+			points.append(surface(shape, t, TAU * sector / SECTORS))
+			reaches.append(t)
 	for sector: int in range(SECTORS):
-		var angle: float = TAU * sector / SECTORS
-		points.append(Vector3(float(shape["a"]) * SKIRT_SPREAD * sin(angle), -SKIRT_DEPTH,
-			-float(shape["b"]) * SKIRT_SPREAD * cos(angle)))
-	for point: Vector3 in points:
+		var foot: Vector3 = surface(shape, _edge(shape), TAU * sector / SECTORS)
+		var wide: float = 1.0 if soft else SKIRT_SPREAD
+		points.append(Vector3(foot.x * wide, -SKIRT_DEPTH, foot.z * wide))
+		reaches.append(_edge(shape))
+	for index: int in range(points.size()):
+		var point: Vector3 = points[index]
+		tool.set_color(_tint(shape, point, reaches[index]))
 		tool.set_uv(Vector2(point.x, point.z))
 		tool.add_vertex(point)
 	for sector: int in range(SECTORS):
@@ -86,48 +126,75 @@ static func dome(shape: Dictionary) -> ArrayMesh:
 	tool.generate_normals()
 	return GpuReadback.made(tool)
 
+static func _edge(shape: Dictionary) -> float:
+	return SKIRT_SPREAD if str(shape.get("style", "")) in SOFT_FEET else 1.0
+
+static func _tint(shape: Dictionary, point: Vector3, t: float) -> Color:
+	var patchy: float = sin(point.x * 1.7 + 0.6) * sin(point.z * 2.9 + 1.4)
+	match str(shape.get("style", "")):
+		"boulders", "crude":
+			return DEEP_TINT
+		"spears":
+			return DUG_TINT.lerp(TURF_TINT, smoothstep(0.82, 1.05, t + patchy * 0.08))
+		"great_stone":
+			var cut: bool = absf(point.x) < NOTCH_WIDE - 0.4 and point.z > float(shape["b"]) * NOTCH_AT - 0.15
+			return SOIL_TINT if cut else TURF_TINT
+		"grave":
+			return SOIL_TINT if patchy > 0.6 and t < 0.9 else DRY_TINT.lerp(TURF_TINT, smoothstep(0.9, 1.1, t))
+		"relics":
+			for heap: Vector3 in RELIC_HEAPS:
+				var spot: Vector3 = surface(shape, heap.x, heap.y)
+				if Vector2(point.x - spot.x, point.z - spot.z).length() < heap.z * 0.62:
+					return SOIL_TINT
+	return TURF_TINT
+
+static func _random(index: int, salt: int) -> float:
+	return fposmod(sin(float(index * 127 + salt * 311)) * 43758.5453, 1.0)
+
 static func build(style: String) -> Array[Array]:
 	var shape: Dictionary = shape_of(style)
 	var parts: Array[Array] = []
+	var stony: bool = str(shape["style"]) in ["boulders", "crude"]
+	var core := Transform3D(Basis.from_scale(Vector3.ONE * (CORE_INSET if stony else 1.0)), Vector3.ZERO)
+	_part(parts, dome(shape), core, HouseKitCrown.turf_material(), "Mound")
 	match str(shape["style"]):
 		"boulders":
-			_part(parts, dome(shape), Transform3D.IDENTITY, _stone(WEATHERED_TONE), "Mound")
 			_cover_boulders(parts, shape)
+			_fallen(parts, shape, 9)
 		"crude":
-			_part(parts, dome(shape), Transform3D.IDENTITY, _stone(STONE_TONE), "Mound")
-			_courses(parts, shape, 9, 0.85, Rect2())
+			_courses(parts, shape, 8, 0.95, Rect2())
+			_fallen(parts, shape, 10)
 		"spears":
-			_part(parts, dome(shape), Transform3D.IDENTITY, _turf("HILLS"), "Mound")
 			_cover_flags(parts, shape)
 			_ring_of_spears(parts, shape)
+			_tufts(parts, shape, 12, 0.95, 1.12, 0.95)
 		"great_stone":
-			_part(parts, dome(shape), Transform3D.IDENTITY, _turf("FIELD"), "Mound")
 			_great_stone(parts, shape)
+			_tufts(parts, shape, 14, 0.55, 1.12, 0.6)
 		"relics":
-			_part(parts, dome(shape), Transform3D.IDENTITY, _turf("FIELD"), "Mound")
 			_scatter_relics(parts, shape)
+			_tufts(parts, shape, 13, 0.3, 1.12, 0.55)
 		_:
-			_part(parts, dome(shape), Transform3D.IDENTITY, _turf("FIELD"), "Mound")
+			_tufts(parts, shape, 12, 0.45, 1.12, 0.65)
 	return parts
 
 static func tall_cairn(across: float, deep: float) -> Array[Array]:
 	var radius: float = minf(across, deep) * 0.46
-	var shape: Dictionary = {"a": radius, "b": radius, "rise": radius * 2.0, "full": 1.25}
-	var parts: Array[Array] = []
-	_part(parts, dome(shape), Transform3D.IDENTITY, _stone(STONE_TONE), "Mound")
-	var clear := Rect2(-CAIRN_GAP * 0.5 - 1.1, -radius - 1.0, CAIRN_GAP + 2.2, radius * 0.75 + 1.0)
-	_courses(parts, shape, 13, 0.95, clear)
 	var front: float = -radius - 0.1
-	var hollow := ShapeLibrary.make_box(Vector3(CAIRN_GAP, CAIRN_GAP_HIGH, 1.6))
-	_part(parts, hollow, Transform3D(Basis(), Vector3(0.0, CAIRN_GAP_HIGH * 0.5, front + 0.8)),
+	var shape: Dictionary = {"a": radius, "b": radius, "rise": radius * 2.0, "full": 1.25, "back": front + 1.75}
+	var parts: Array[Array] = []
+	_part(parts, dome(shape), Transform3D(Basis.from_scale(Vector3.ONE * CORE_INSET), Vector3.ZERO), _stone(CORE_TONE), "Mound")
+	var clear := Rect2(-1.15, -radius - 1.0, 2.3, radius * 0.75 + 1.0)
+	_courses(parts, shape, 11, 1.08, clear)
+	_fallen(parts, shape, 13)
+	var hollow := ShapeLibrary.make_box(Vector3(CAIRN_GAP + 0.4, CAIRN_GAP_HIGH + 0.1, 1.7))
+	_part(parts, hollow, Transform3D(Basis(), Vector3(0.0, CAIRN_GAP_HIGH * 0.5, front + 0.95)),
 		OpeningDark.volume(hollow, Vector3.BACK, STONE_TONE), "Doorway")
 	for side: float in [-1.0, 1.0]:
-		var jamb := ShapeLibrary.make_box(Vector3(0.95, CAIRN_GAP_HIGH + 0.4, 1.7))
-		_part(parts, jamb, Transform3D(Basis(Vector3.UP, side * 0.07) * Basis(Vector3.FORWARD, side * 0.03),
-			Vector3(side * (CAIRN_GAP + 0.95) * 0.5, (CAIRN_GAP_HIGH + 0.4) * 0.5 - 0.15, front + 0.65)), _stone(WEATHERED_TONE), "Jamb")
-	var lintel := ShapeLibrary.make_box(Vector3(CAIRN_GAP + 2.0, 0.55, 1.7))
-	_part(parts, lintel, Transform3D(Basis(Vector3.FORWARD, 0.04), Vector3(0.0, CAIRN_GAP_HIGH + 0.45, front + 0.75)),
-		_stone(FLAG_TONE), "Capstone")
+		_rock(parts, Vector3(side * 0.96, CAIRN_GAP_HIGH * 0.52, front + 0.62), Vector3.UP.rotated(Vector3.BACK, side * 0.05),
+			Vector3(1.15, CAIRN_GAP_HIGH + 0.6, 1.5), side * 0.12, WEATHERED_TONE, "Jamb", STONE_PIECE)
+	_rock(parts, Vector3(0.05, CAIRN_GAP_HIGH + 0.3, front + 0.7), Vector3.UP.rotated(Vector3.BACK, 0.05),
+		Vector3(CAIRN_GAP + 2.3, 0.85, 1.7), 0.06, STONE_TONE, "Capstone", STONE_PIECE)
 	return parts
 
 static func _part(parts: Array[Array], mesh: Mesh, placement: Transform3D, material: Material, label: String) -> void:
@@ -136,11 +203,9 @@ static func _part(parts: Array[Array], mesh: Mesh, placement: Transform3D, mater
 static func _stone(tone: Color) -> Material:
 	return Palette.shade(null, tone, Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 
-static func _turf(terrain: String) -> Material:
-	return RoomAttach.ground_material(null, {"ground_color": Color(Vocab.ground_colour(terrain)), "terrain_type": 0})
-
-static func _rock(parts: Array[Array], at: Vector3, up: Vector3, size: Vector3, spin: float, tone: Color, label: String) -> void:
-	var found: Mesh = NatureMeshes.mesh(ROCK_PIECE, true)
+static func _rock(parts: Array[Array], at: Vector3, up: Vector3, size: Vector3, spin: float, tone: Color, label: String,
+		piece: String = ROCK_PIECE) -> void:
+	var found: Mesh = NatureMeshes.mesh(piece, true)
 	var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, spin)
 	if found == null:
 		var block := ShapeLibrary.make_box(size)
@@ -152,19 +217,50 @@ static func _rock(parts: Array[Array], at: Vector3, up: Vector3, size: Vector3, 
 		Palette.DETAIL_ROCK)
 	_part(parts, found, Transform3D(placed, at - placed * bounds.get_center()), material, label)
 
+static func _set_down(parts: Array[Array], piece: String, foot: Vector3, basis: Basis, label: String) -> void:
+	var found: Mesh = NatureMeshes.mesh(piece, true)
+	if found == null or found.surface_get_material(0) == null:
+		return
+	var bounds: AABB = found.get_aabb()
+	var base := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	_part(parts, found, Transform3D(basis, foot - basis * base), found.surface_get_material(0), label)
+
+static func _tufts(parts: Array[Array], shape: Dictionary, count: int, low: float, high: float, size: float) -> void:
+	for i: int in range(count):
+		var t: float = lerpf(low, high, _random(i, 5))
+		var angle: float = i * GOLDEN
+		var at: Vector3 = surface(shape, t, angle)
+		if str(shape["style"]) == "great_stone" and at.z > 0.4 and absf(at.x) < NOTCH_WIDE - 0.2:
+			continue
+		var grown: float = size * (0.7 + _random(i, 6) * 0.65)
+		_set_down(parts, TUFT_PIECE, at - Vector3.UP * 0.05, Basis(Vector3.UP, _random(i, 7) * TAU).scaled(Vector3.ONE * grown), "Tuft")
+
+static func _fallen(parts: Array[Array], shape: Dictionary, count: int) -> void:
+	for i: int in range(count):
+		var angle: float = i * GOLDEN
+		var at: Vector3 = surface(shape, 1.0, angle) * (1.0 + _random(i, 11) * 0.1)
+		if shape.has("back") and at.z < 0.0 and absf(at.x) < 1.8:
+			continue
+		var grown: float = 0.35 + _random(i, 12) * 0.5
+		_rock(parts, Vector3(at.x, grown * 0.14, at.z), Vector3(_random(i, 13) - 0.5, 1.6, _random(i, 14) - 0.5).normalized(),
+			Vector3(grown, grown * 0.55, grown * 0.75), _random(i, 15) * TAU, STONE_TONE if i % 3 != 0 else WEATHERED_TONE, "Stone")
+
 static func _courses(parts: Array[Array], shape: Dictionary, count: int, size: float, clear: Rect2) -> void:
 	for course: int in range(count):
-		var t: float = 1.0 - (course + 0.25) / float(count)
-		var ring: float = float(shape["a"]) * t
-		var stones: int = maxi(4, roundi(TAU * ring / (size * 0.72)))
+		var level: float = 1.0 - (course + 0.25) / float(count)
+		var stones: int = maxi(4, roundi(TAU * float(shape["a"]) * level / (size * 0.72)))
 		for i: int in range(stones):
-			var angle: float = TAU * (i + 0.5 * (course % 2)) / stones
+			var key: int = course * 37 + i
+			var angle: float = TAU * (i + 0.5 * (course % 2) + (_random(key, 1) - 0.5) * 0.7) / stones
+			var t: float = clampf(level + (_random(key, 2) - 0.5) * 1.1 / count, 0.02, 1.0)
 			var at: Vector3 = surface(shape, t, angle)
-			if clear.has_point(Vector2(at.x, at.z)) and at.y < CAIRN_GAP_HIGH + 0.8:
+			if clear.has_point(Vector2(at.x, at.z)) and at.y < CAIRN_GAP_HIGH + 0.5:
 				continue
-			var grown: float = size * (0.85 + float((i * 7 + course * 3) % 5) * 0.08)
-			_rock(parts, at, Vector3.UP.slerp(normal(shape, t, angle), 0.25), Vector3(grown, grown * 0.55, grown * 0.8),
-				-angle, STONE_TONE if (i + course) % 4 != 0 else WEATHERED_TONE, "Stone")
+			var grown: float = size * (0.7 + _random(key, 3) * 0.72)
+			var up: Vector3 = Vector3.UP.slerp(normal(shape, t, angle), 0.25)
+			up = (up + Vector3(_random(key, 4) - 0.5, 0.0, _random(key, 8) - 0.5) * 0.5).normalized()
+			_rock(parts, at, up, Vector3(grown, grown * (0.45 + _random(key, 9) * 0.35), grown * 0.8),
+				-angle + (_random(key, 10) - 0.5) * 1.3, STONE_TONE if key % 4 != 0 else WEATHERED_TONE, "Stone")
 	_rock(parts, surface(shape, 0.0, 0.0), Vector3.UP, Vector3(size, size * 0.7, size * 0.9), 0.4, STONE_TONE, "Stone")
 
 static func _cover_boulders(parts: Array[Array], shape: Dictionary) -> void:
@@ -208,35 +304,19 @@ static func _ring_of_spears(parts: Array[Array], shape: Dictionary) -> void:
 		_part(parts, blade, Transform3D(flat * Basis.from_scale(Vector3(1.0, 1.0, 0.35)), at + along * 0.45), iron, "SpearHead")
 
 static func _great_stone(parts: Array[Array], shape: Dictionary) -> void:
-	var found: Mesh = NatureMeshes.mesh(STONE_PIECE)
-	var size := Vector3(2.1, 2.15, 0.6)
-	var foot := Vector3(0.0, -0.15, float(shape["b"]) * 0.82)
-	var lean := Basis(Vector3.RIGHT, -0.16)
-	if found == null:
-		var slab := ShapeLibrary.make_box(size)
-		_part(parts, slab, Transform3D(lean, foot + lean.y * size.y * 0.5), _stone(STONE_TONE), "GreatStone")
-		return
-	var bounds: AABB = found.get_aabb()
-	var placed: Basis = lean * Basis.from_scale(Vector3(size.x / bounds.size.x, size.y / bounds.size.y, size.z / bounds.size.z))
-	var material: Material = Palette.shade(found.surface_get_material(0) as StandardMaterial3D, STONE_TONE, Palette.SATURATION, 0.0,
-		Palette.DETAIL_ROCK)
-	var base := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
-	_part(parts, found, Transform3D(placed, foot - placed * base), material, "GreatStone")
+	var face: float = float(shape["b"]) * NOTCH_AT
+	_rock(parts, Vector3(0.0, 0.54, face + 0.14), Vector3.UP.rotated(Vector3.RIGHT, -0.07), Vector3(1.75, 1.28, 0.55), 0.0,
+		SLAB_TONE, "GreatStone", STONE_PIECE)
+	for side: float in [-1.0, 1.0]:
+		_rock(parts, Vector3(side * 1.02, 0.3, face + 0.1), Vector3.UP.rotated(Vector3.BACK, side * 0.12),
+			Vector3(0.45, 0.65 + side * 0.08, 0.55), side * 0.5, STONE_TONE, "Stone", STONE_PIECE)
+	for i: int in range(3):
+		_set_down(parts, SCATTER_PIECE, Vector3((i - 1) * 0.85 + 0.15, -0.04, face + 0.6 + _random(i, 16) * 0.35),
+			Basis(Vector3.UP, i * 2.1).scaled(Vector3.ONE * (0.55 + _random(i, 17) * 0.25)), "Stone")
 
 static func _scatter_relics(parts: Array[Array], shape: Dictionary) -> void:
-	var rust: Material = _stone(RUST_TONE)
-	var library: ShapeLibrary = MaterialLibrary.shapes()
-	var helm: Mesh = library.sphere(0.21, 0.34, 12, 6)
-	var blade: Mesh = ShapeLibrary.make_box(Vector3(0.9, 0.05, 0.09))
-	var guard: Mesh = ShapeLibrary.make_box(Vector3(0.06, 0.06, 0.3))
-	for i: int in range(RELICS):
-		var t: float = sqrt((i + 0.7) / RELICS) * 0.9
-		var angle: float = i * GOLDEN
-		var up: Vector3 = normal(shape, t, angle)
-		var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, i * 1.3)
-		var at: Vector3 = surface(shape, t, angle) + up * 0.03
-		if i % 2 == 0:
-			_part(parts, helm, Transform3D(basis, at + up * 0.04), rust, "Helm")
-		else:
-			_part(parts, blade, Transform3D(basis, at), rust, "Blade")
-			_part(parts, guard, Transform3D(basis, at - basis.x * 0.3), rust, "Blade")
+	for i: int in range(RELIC_HEAPS.size()):
+		var heap: Vector3 = RELIC_HEAPS[i]
+		var up: Vector3 = normal(shape, heap.x, heap.y)
+		var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, i * 2.3)
+		_set_down(parts, ARMS_PIECE, surface(shape, heap.x, heap.y) - up * heap.z * 0.3, basis * Basis.from_scale(Vector3.ONE * heap.z), "Relic")

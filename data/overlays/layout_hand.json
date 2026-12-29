@@ -4888,7 +4888,7 @@
 			"wall_kit": "bree_board"
 		},
 		"mume:13987258": {
-			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"a huge stone was set to block the way in\", \"The grass grows green and fresh over the hillock\": a green hillock with one great stone against it, facing the middle of the room. Which way the stone faces is ours.", "facing": 315, "height": 2.4, "pieces": ["rustic_cairn"], "prop": "laid_mound:great_stone", "tint": "none"}],
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"a huge stone was set to block the way in\", \"The grass grows green and fresh over the hillock\": a long low green barrow with one great stone set into its side, facing the middle of the room. Its shape and which way the stone faces are ours.", "facing": 315, "height": 1.7, "pieces": ["rustic_cairn"], "prop": "laid_mound:great_stone", "tint": "none"}],
 			"suppress": ["cairn", "standing_stone"]
 		},
 		"mume:13990576": {
@@ -12912,7 +12912,7 @@
 			"position": {"at": [580.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111773 two cells north (580,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [580.0, -88.0, 0.0]}
 		},
 		"mume:7497834": {
-			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"a mound rises here out of the earth. Covered with grass\", \"rusted relics of a hard-fought battle\" \"scattered here and there\": a grass mound with rusted helms and blades lying over it. The arms are our own shapes.", "facing": 315, "height": 1.55, "pieces": ["rustic_cairn"], "prop": "laid_mound:relics", "tint": "none"}]
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"a mound rises here out of the earth. Covered with grass\", \"rusted relics of a hard-fought battle\" \"scattered here and there\": a grass mound with rusted relics lying on it. The arms are heaps of our rusted weapons, half sunk.", "facing": 315, "height": 1.55, "pieces": ["rustic_cairn"], "prop": "laid_mound:relics", "tint": "none"}]
 		},
 		"mume:7498886": {
 			"position": {"at": [82.25, -70.0, 0.0], "evidence": "MAPEDIT.48 (the user, 2026-10-17): High, Flat ledge (113727) is a ledged room squeezed into Ridge Overlooking the Tower Hills (112996), in the east half of its cell (its west exit leads to 112996), raised as a ledge (heights_hand.json HS.1: above 112996 by at least 2.5); MMapper drew it at 79,-70 storey -1 (the user, 2026-10-17 (MAPEDIT.48) and 2026-10-31 (MAPEDIT.226, 227)) (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand", "was": [79.0, -70.0, -1.0]},
