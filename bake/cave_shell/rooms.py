@@ -170,7 +170,8 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """Set way_spots, passages, hidden_passages, windows, plain and framed from the way records."""
+    """Set way_spots, passages, hidden_passages, hidden_landings, windows, plain and framed from the way records."""
+    place.hidden_landings = []
     if doc is None:
         place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
@@ -198,6 +199,7 @@ def spot_ways(place, doc, hidden, index=None):
         passage = (k, end["far"], (*room.centre, room.floor), (lip[0], -lip[2], room.floor))
         if (k, "down") in hidden:
             place.hidden_passages[k, "down"] = passage
+            place.hidden_landings.append(passage)
         else:
             place.passages.append(passage)
 
@@ -330,6 +332,7 @@ class Place:
     domes: list = field(default_factory=list)
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
+    hidden_landings: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the

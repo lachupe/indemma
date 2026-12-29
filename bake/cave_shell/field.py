@@ -1083,6 +1083,11 @@ class StoreyField:
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
         self.lines += [mouth_line(r, d) for r, d, _w, o in self.stubs if self.end(r, o, d) == R.OPEN_END]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
+        self.hidden_landings = [
+            (place.rooms[k], foot, head, (0.0, 1.0))
+            for k, far, foot, head in getattr(place, "hidden_landings", ())
+            if k in ids and (k, far, foot, head) not in place.passages
+        ]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.necks = necks(place, storey)
         self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
