@@ -10,13 +10,13 @@ verification: {"test": "finds_share_smoke, guide_smoke, look_exchange_smoke: pen
 topic_plan: "self"
 fast_check: "finds_share_smoke"
 deep_check: "guide_smoke, client_effects_smoke and pictures of the page"
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["look_exchange_smoke"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
-implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 stage: "handed-over"
 branch: "feat/share-choices-1228"
 worktree: "mume3d-share-choices"
 stage_note: "At 1a1405338f: gate 15 of 16; the one red, window_place_popup_smoke, is main's own (FIX.2253). Coordinator decides."
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:19Z"}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-29", "sha": "960f40e5c463", "verdict": "land", "check": ["finds_share_smoke"], "source": "review agent, three passes, 2026-12-29", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.880 — Consent split into choices per kind (Send and Examine) on a shorter, clearer page
@@ -54,4 +54,15 @@ Fact and owner: new: shared_kinds
 - verdict: land
 - check: look_exchange_smoke
 - source: review agent, two passes, 2026-12-28
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
+
+## Independent review 2026-12-29 · 960f40e5c463 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-29
+- sha: 960f40e5c463
+- verdict: land
+- check: finds_share_smoke
+- source: review agent, three passes, 2026-12-29
 - recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
