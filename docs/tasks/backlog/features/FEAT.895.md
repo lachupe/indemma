@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke, comms_window_move_smoke"
 deep_check: "landing gate"
 track: "UX & UI track"
-stage: "in-progress"
-branch: "feat/lookup-window-right-1229"
-worktree: "mume3d-lookup-right"
-assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/lookup-window-right-1229", "started": "2026-12-29T09:48:56Z"}
-implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI", "UX & UI (140bbc14)"]
 review: {"reviewer": "indemma-reviewer-d555cba9", "day": "2026-12-29", "sha": "5b74f27e13ab", "verdict": "land", "check": ["wave4_dialogs_smoke", "info_window_smoke"], "source": "storage/topics/ux-ui/review-lookup-right-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148"}
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI", "UX & UI (140bbc14)"]
+stage: "handed-over"
+branch: "feat/lookup-window-right-1229@5b74f27e13ab537752d3bf747b8973fa6bc2bd95"
+worktree: "mume3d-lookup-right"
+stage_note: "ADR 0593; review LAND; quick_gate --landing PASSED on vast-9950x; NO BAKE"
+assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/lookup-window-right-1229@5b74f27e13ab537752d3bf747b8973fa6bc2bd95", "started": "2026-12-29T10:06:12Z"}
 ---
 
 # FEAT.895 — Open the lookup window beside the right column like Communications, without overlap
