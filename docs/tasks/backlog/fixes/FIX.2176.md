@@ -18,23 +18,21 @@ track: "Bugfixing"
 # FIX.2176 — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-28, on a picture of 100528 from above: "Whats up with all the blue around it?", then "yes, improve terrain. Also squares are not so nice".
+Reported room: 100528
+Outcome: seen from the raised camera, a cave with a way out has no sky colour round its rock, and the land outside does not lie there as flat, hard-edged squares.
+Constraints: the look out through the way stays ("Simple view / Keep today's sky and flat plain at the exits, only with the right light and weather").
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 100528 from above shows no sky blue round the rock, by day and at night.
+- No flat hard-edged square of land shows round it from above.
+- In first person the view out of the way is the same as before.
+- A cave without a way out looks the same as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A smoke red before the cure; the landing gate; pictures of 100528 and two other caves, before and after.
 
 ## Decisions and evidence
 
