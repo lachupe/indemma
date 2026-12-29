@@ -37,7 +37,7 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, _booted
 			continue
 		var roles := TypedRead.dict(TypedRead.dict(data, "sets"), TypedRead.text(picture, "set"))
 		var kind := TypedRead.text(picture, "kind")
-		var work := _Corner.build(data, _Corner.looks(stones, roles, carving), figure, not _plain(picture), TypedRead.flag(picture, "slabs"))
+		var work := _Corner.build(data, _Corner.looks(stones, roles, carving), figure, not _plain(picture), TypedRead.flag(picture, "slabs"), kind == "eye")
 		work.root.position = home
 		root.add_child(work.root)
 		await _take(home, picture, kind, out.path_join(label + ".png"))

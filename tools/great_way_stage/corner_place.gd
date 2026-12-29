@@ -9,6 +9,7 @@ const METRES := _Stones.METRES
 class Work extends _Carving.Carver:
 	var data: Dictionary
 	var lit: bool
+	var ribbed := false
 	var figure: _Carving.Figure
 
 	func _init(from: Dictionary, looks: Dictionary[String, Material], statue: _Carving.Figure, torch: bool) -> void:
@@ -114,7 +115,8 @@ class Work extends _Carving.Carver:
 				pier(x, aisle * hand, 0.0, high, data)
 				pier(x, half * hand, 0.0, high, data)
 				beam(x, aisle * hand, half * hand, high, high, 0.6, 1.2)
-				beam(x, aisle * hand, 0.0, high, crown, 0.6, 1.6)
+				if ribbed:
+					beam(x, aisle * hand, 0.0, high, crown, 0.6, 1.6)
 
 	func statues() -> void:
 		var held := TypedRead.dict(data, "statue")
@@ -135,7 +137,7 @@ class Work extends _Carving.Carver:
 			var tilt := TypedRead.arr(held, "tilt")
 			var normal := Vector3(TypedRead.num_of(tilt[0]), 1.0, TypedRead.num_of(tilt[1])).normalized()
 			var plane := Plane(normal, normal.dot(Vector3.UP * TypedRead.num(held, "cut") * TypedRead.num(held, "high")))
-			stand(figure, seat, plane, "stump")
+			stand(figure, seat, plane, "stump", true)
 			var laid := Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.35) * Basis(Vector3.RIGHT, -PI * 0.5 + 0.08), Vector3.ZERO)
 			var parts := half_of(figure, -plane)
 			var box := AABB(laid * parts[0], Vector3.ZERO)
@@ -236,8 +238,9 @@ static func carved(model: String) -> StandardMaterial3D:
 	return made
 
 
-static func build(data: Dictionary, materials: Dictionary[String, Material], statue: _Carving.Figure, torch: bool, slabs: bool) -> Work:
+static func build(data: Dictionary, materials: Dictionary[String, Material], statue: _Carving.Figure, torch: bool, slabs: bool, ribbed: bool) -> Work:
 	var work := Work.new(data, materials, statue, torch)
+	work.ribbed = ribbed
 	work.ground(slabs)
 	work.walls()
 	work.vault()

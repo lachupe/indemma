@@ -689,7 +689,7 @@ class Work extends RefCounted:
 			var tilt := TypedRead.arr(held, "tilt")
 			var normal := Vector3(TypedRead.num_of(tilt[0]), 1.0, TypedRead.num_of(tilt[1])).normalized()
 			var plane := Plane(normal, normal.y * TypedRead.num(held, "knee") * TypedRead.num(held, "high"))
-			carver.stand(_figure, seat, plane, "stump")
+			carver.stand(_figure, seat, plane, "stump", true)
 			var lies := TypedRead.arr(held, "fallen")
 			var down := Transform3D(Basis(Vector3.UP, PI + 0.12) * Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO)
 			var parts := carver.half_of(_figure, -plane)

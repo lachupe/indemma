@@ -111,6 +111,9 @@ class Carver extends RefCounted:
 			y += rise
 			over.append(Vector3(y, reach - 0.04 * grow, rim))
 		turned("body", centre, over, Vector2.ZERO)
+		var lid := ring(centre, Vector2.ONE * (head - 0.04 * grow), rim, y)
+		for i: int in lid.size():
+			tri("body", at(x, n, y), lid[i], lid[(i + 1) % lid.size()], Vector3.UP)
 
 	func _shaft(centre: Vector2, half: float, clip: float, low: float, top: float, grow: float) -> void:
 		var wide := half * 0.085
@@ -144,17 +147,52 @@ class Carver extends RefCounted:
 				found.append(figure.points[index])
 		return found
 
-	func stand(figure: Figure, seat: Transform3D, plane: Plane, name: String) -> void:
+	func standing(figure: Figure, plane: Plane) -> PackedInt32Array:
+		var owner: Dictionary[Vector3i, Vector3i] = {}
+		var floors: Dictionary[Vector3i, float] = {}
+		var held: Array[Vector3i] = []
+		for i: int in range(0, figure.order.size(), 3):
+			var keys: Array[Vector3i] = []
+			for k: int in 3:
+				var point := figure.points[figure.order[i + k]]
+				if plane.distance_to(point) <= 0.0:
+					var key := Vector3i((point * 500.0).round())
+					if not owner.has(key):
+						owner[key] = key
+						floors[key] = point.y
+					keys.append(_first(owner, key))
+			for key: Vector3i in keys:
+				var one := _first(owner, keys[0])
+				var other := _first(owner, key)
+				if one != other:
+					owner[other] = one
+					floors[one] = minf(floors[one], floors[other])
+			held.append(keys[0] if not keys.is_empty() else Vector3i.MAX)
+		var found := PackedInt32Array()
+		for i: int in held.size():
+			if held[i] != Vector3i.MAX and floors[_first(owner, held[i])] < 0.15:
+				found.append_array(figure.order.slice(i * 3, i * 3 + 3))
+		return found
+
+	func _first(owner: Dictionary[Vector3i, Vector3i], key: Vector3i) -> Vector3i:
+		var here := key
+		while owner[here] != here:
+			owner[here] = owner[owner[here]]
+			here = owner[here]
+		return here
+
+	func stand(figure: Figure, seat: Transform3D, plane: Plane, name: String, rooted: bool = false) -> void:
+		var order := standing(figure, plane) if rooted else figure.order
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var rims: Array[PackedVector3Array] = []
-		for i: int in range(0, figure.order.size(), 3):
+		for i: int in range(0, order.size(), 3):
 			var shape: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
 			var spots := PackedVector2Array()
 			var rim := PackedVector3Array()
 			for k: int in 3:
-				var a := figure.order[i + k]
-				var b := figure.order[i + (k + 1) % 3]
+				var a := order[i + k]
+				var b := order[i + (k + 1) % 3]
 				var from := plane.distance_to(figure.points[a])
 				var to := plane.distance_to(figure.points[b])
 				if from <= 0.0:
@@ -242,7 +280,7 @@ class Carver extends RefCounted:
 				for step: Vector2i in [Vector2i(ring_at, i), Vector2i(ring_at + 1, i), Vector2i(ring_at + 1, i + 1), Vector2i(ring_at, i + 1)]:
 					var spot := middle + reach[step.y % sectors] * step.x / rows
 					var key := (right * spot.x + up * spot.y).snappedf(0.02)
-					var rough := 0.0 if step.x == rows else (noise(key.x * 3.1, key.z * 5.7) - 0.5) * 0.34
+					var rough := 0.0 if step.x == rows else (noise(key.x * 3.1, key.z * 5.7) - 0.5) * minf(0.3, reach[step.y % sectors].length() * 0.35)
 					var height := rough * (1.0 if plane.normal.y > 0.0 else -1.0)
 					corners.append(seat * (right * spot.x + up * spot.y + plane.normal * (plane.d + height)))
 				var toward := seat.basis * plane.normal
