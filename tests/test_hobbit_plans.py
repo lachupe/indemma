@@ -92,14 +92,27 @@ class HobbitPlans(unittest.TestCase):
     def test_a_house_at_a_front_stands_at_its_own_size_in_its_cell_with_its_door_on_its_side(self):
         for space, row in outer_rows().items():
             plan = plan_of(row["key"])
-            self.assertEqual(row["size"], plan["size"], space)
+            sideways = row["door_side"] in ("east", "west")
+            self.assertEqual(row["size"], plan["size"][::-1] if sideways else plan["size"], space)
             self.assertLessEqual(max(row["size"][0], row["size"][2]), grid.CELL_UNITS, space)
             self.assertAlmostEqual(building_size.named_fit(row["size"][0], row["size"][2], row["size"]), 1.0, places=6, msg=space)
             leaf = next(each for each in row["placements"] if each["part"] == "door_leaf")
-            sign = {"north": -1.0, "south": 1.0}[row["door_side"]]
-            self.assertGreater(sign * leaf["origin"][2], 0.0, space)
+            axis, sign = {"east": (0, 1.0), "west": (0, -1.0), "south": (2, 1.0), "north": (2, -1.0)}[row["door_side"]]
+            self.assertGreater(sign * leaf["origin"][axis], 0.0, space)
             self.assertEqual(row["door_foot"], [leaf["origin"][0], 0.0, leaf["origin"][2]], space)
-            self.assertEqual(leaf["yaw"], {"north": 180.0, "south": 0.0}[row["door_side"]], space)
+            self.assertEqual(leaf["yaw"], {"south": 0.0, "east": 90.0, "north": 180.0, "west": 270.0}[row["door_side"]], space)
+
+    def test_a_turned_house_keeps_each_part_where_it_stood_to_its_door(self):
+        for house in hobbit_plans.SPANS:
+            plan = plan_of(house)
+            for side, out in (("south", (0.0, 1.0)), ("east", (1.0, 0.0)), ("north", (0.0, -1.0)), ("west", (-1.0, 0.0))):
+                spec = {"door": {"side": side}, "rooms": [], "way": "", "way_opening": [], "leaf_kind": ""}
+                right = (out[1], -out[0])
+                for stood, made in zip(hobbit_plans.outer_row(plan, spec)["placements"], plan["placements"], strict=True):
+                    x, y, z = made["origin"]
+                    np.testing.assert_allclose(stood["origin"], [x * right[0] + z * out[0], y, x * right[1] + z * out[1]], atol=1e-6, err_msg=f"{house} {side} {made['key']}")
+                    heading = np.radians(stood["yaw"] - made["yaw"])
+                    np.testing.assert_allclose([np.sin(heading), np.cos(heading)], out, atol=1e-6, err_msg=f"{house} {side} {made['key']}")
 
     def test_a_house_at_a_front_hangs_on_the_way_the_world_holds(self):
         for space, row in outer_rows().items():

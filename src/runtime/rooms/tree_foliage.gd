@@ -83,3 +83,19 @@ static func build(crown: ArrayMesh, full: Mesh, path: String, shift: Vector3, gr
 	tree.custom_aabb = stood * full.get_aabb()
 	tree.set_meta(Palette.CANOPY_CUTOUT, true)
 	return tree
+
+static func sparing(whole: ArrayMesh) -> ArrayMesh:
+	var spare := ArrayMesh.new()
+	for surface: int in whole.get_surface_count():
+		var arrays := GpuReadback.arrays(whole, surface)
+		var levels: Dictionary = FarLevels.own_levels(whole, surface)
+		var keys: Array = levels.keys()
+		keys.sort()
+		if not keys.is_empty():
+			arrays[Mesh.ARRAY_INDEX] = levels[keys[0]]
+			levels.erase(keys[0])
+		GpuReadback.add_surface(spare, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		spare.surface_set_material(surface, whole.surface_get_material(surface))
+	spare.custom_aabb = whole.custom_aabb
+	spare.set_meta(Palette.CANOPY_CUTOUT, true)
+	return spare

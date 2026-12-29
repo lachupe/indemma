@@ -183,6 +183,47 @@ class HarlondLandmarksTest(unittest.TestCase):
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
 
+    def test_havens_furnishings_fit_their_rooms_and_face_inward(self):
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        expected = {name for name, row in catalogue.items() if row.get("kit") == "havens-furnishings"}
+        placed = set()
+        for key, room in readings.items():
+            for item in room.get("hand", []):
+                if not isinstance(item, dict) or not item.get("pieces"):
+                    continue
+                name = item["pieces"][0]
+                if name not in expected:
+                    continue
+                placed.add(name)
+                with self.subTest(room=key, piece=name):
+                    piece = catalogue[name]
+                    self.assertEqual(overlay_check.exact_hand_error(item), "")
+                    (rule,) = rules[item["prop"]]["pieces"]
+                    self.assertEqual((rule.get("dx", 0), rule.get("dz", 0)), (0, 0))
+                    yaw = math.radians(180 - item["facing"]) + rule.get("yaw", 0)
+                    scale = item["height"] / piece["height"]
+                    c, s = abs(math.cos(yaw)), abs(math.sin(yaw))
+                    width = scale * (piece["width"] * c + piece["depth"] * s)
+                    depth = scale * (piece["depth"] * c + piece["width"] * s)
+                    if item["anchor"] == "wall":
+                        along = (item["along"] - 0.5) * CELL_UNITS
+                        self.assertLessEqual(abs(along) + width / 2, CELL_UNITS / 2)
+                        self.assertGreaterEqual(item["off"], depth / 2)
+                        self.assertEqual(item["facing"], 0)
+                    else:
+                        x, y = item["at"]
+                        if name in {"havens_pipe_gallery", "havens_velvet_settle"}:
+                            y /= 2
+                        self.assertLessEqual(abs(x) + width / 2, 3.5 if name == "havens_redwood_rest" else CELL_UNITS / 2)
+                        self.assertLessEqual(abs(y) + depth / 2, 4 if name in {"havens_pipe_gallery", "havens_velvet_settle"} else CELL_UNITS / 2)
+                        if name == "havens_redwood_rest":
+                            self.assertGreater(x - width / 2, 1.5)
+                        else:
+                            self.assertGreater(y * math.cos(yaw) - x * math.sin(yaw), 0)
+        self.assertEqual(placed, expected)
+
     def test_h1_observatory_1704_and_wall_1710(self):
         keys = _room_keys({"1704", "1710"})
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]

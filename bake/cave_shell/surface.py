@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import aprons, mesh, tone, trunk_hollow
+from bake.cave_shell import aprons, mesh, pits, tone, trunk_hollow
 from bake.cave_shell.field import in_blocks
 from bake.shared.noise import value_noise
 
@@ -90,5 +90,5 @@ def creased(f, px, h, py, out):
 
 
 def at(f, v):
-    """(n, 3) multipliers of shell points: the room's tone times the rock's own shades."""
-    return tone.at(f, v[:, 0], -v[:, 2]) * shades(f, v)
+    """(n, 3) multipliers of shell points: the room's tone times the rock's own shades, lost in the dark down a chasm (pits.lit())."""
+    return tone.at(f, v[:, 0], -v[:, 2]) * shades(f, v) * pits.lit(f, v[:, 0], -v[:, 2], v[:, 1])[:, None]

@@ -382,7 +382,7 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 	flight.transform = flight_frame(side, door, hole)
 	node.add_child(flight)
 	if rising:
-		lay_rising(flight, view, wide)
+		lay_rising(flight, view, side, wide)
 	else:
 		lay_falling(flight, view, wide)
 	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.wall_kit))
@@ -393,7 +393,7 @@ func draw_again() -> void:
 	_version = -1
 	_remake = true
 
-func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
+func lay_rising(flight: Node3D, view: MapRoomView, side: int, wide: float) -> void:
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
 	var foot: float = floor_span(flight.transform, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
 	var sunk: float = foot - floor_span(flight.transform, view, wide, -PASSAGE_FROM, 0.0).x + PASSAGE_SUNK
@@ -407,8 +407,9 @@ func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	add_part(flight, "Body", solid, Vector3(0.0, foot, -PASSAGE_FROM), Palette.as_colour(step, 0, KitStair.stone_of(view)))
 	if not of_kit:
 		return
-	var key: String = "%s|%.3f" % [view.wall_kit, wide]
-	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false))
+	var broken: bool = KitStair.broken_at(view.id, Grid.SIDES[side])
+	var key: String = "%s|%.3f|%s" % [view.wall_kit, wide, broken]
+	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false, false, broken))
 	add_part(flight, "StairParts", laid, Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5), view.kit_material(step))
 
 func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:

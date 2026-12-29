@@ -44,6 +44,25 @@
 			],
 			"leaf_kind": "plank",
 			"evidence": "110144 Pawn Shop, a small shop of its own at the street"
+		},
+		"tipsy-cat": {
+			"plan": "stone-cottage",
+			"rooms": [
+				"2841"
+			],
+			"door": {
+				"room": "2841",
+				"side": "west",
+				"to": "2840"
+			},
+			"space": "space:house-2841",
+			"way": "2840:east|2841:west",
+			"way_opening": [
+				2.95,
+				3.5
+			],
+			"leaf_kind": "plank",
+			"evidence": "2841 the taproom of the Tipsy Cat Tavern: \"Though quite small, this bar seems to be one well patronised by the local folk\""
 		}
 	},
 	"rows": {

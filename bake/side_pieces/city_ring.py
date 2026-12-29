@@ -1272,6 +1272,13 @@ def register():
     sk.PROPS[TOWER[0]] = 0.0
 
 
+def stakes_file():
+    """The common palisade run's model, in the kits table for a wall that no ring registered it for."""
+    file = MODULE[PALISADE][0]
+    sk.PROPS.setdefault(file, 1.0)
+    return file
+
+
 def module_overlap(file, kind=STONE):
     return 1.0 if kind == LOW_WALL or file in IN_TURN else MODULE_OVERLAP
 

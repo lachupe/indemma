@@ -726,6 +726,7 @@ warm_pick_smoke fast
 model_levels_smoke fast
 room_build_readback_smoke fast
 secret_owner_smoke fast
+cave_secret_patches_smoke fast
 way_kind_rules_smoke fast
 shipped_fonts_smoke fast
 main_thread_waits_smoke fast
@@ -949,6 +950,7 @@ hung_ways_smoke map
 way_room_size_smoke fast
 hung_rock_smoke map
 tree_foliage_smoke fast
+hollow_tree_crown_smoke fast
 shared_input_smoke fast
 emote_picker_smoke fast
 teleport_look_smoke fast

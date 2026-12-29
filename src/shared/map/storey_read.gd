@@ -110,22 +110,6 @@ static func falls_and_floors(layout: MapLayout, frame: StringName, falls: Dictio
 			elif BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
 				falls[id] = layout.cells_under(id)
 
-static func shaft_ends(layout: MapLayout, frame: StringName) -> Dictionary[Vector2i, Vector2]:
-	var ends: Dictionary[Vector2i, Vector2] = {}
-	var falls: Dictionary[String, Array] = {}
-	var floors: Dictionary[Vector3i, bool] = {}
-	falls_and_floors(layout, frame, falls, floors)
-	var heights: Dictionary[Vector3i, float] = {}
-	for cell: Vector3i in floors:
-		heights[cell] = floor_height(layout, frame, cell)
-	var bottoms: Dictionary[Vector2i, float] = joined_bottoms(falls.values(), heights)
-	for id: String in falls:
-		for cell: Vector3i in falls[id]:
-			var plan := Vector2i(cell.x, cell.y)
-			if bottoms.has(plan):
-				ends[plan] = Vector2(maxf(ends.get(plan, Vector2(-INF, 0.0)).x, layout.ground.stand_height(id)), bottoms[plan])
-	return ends
-
 static func floor_height(layout: MapLayout, frame: StringName, cell: Vector3i) -> float:
 	var lowest: float = INF
 	for other: Variant in layout.rooms_at(frame, cell):
@@ -143,40 +127,6 @@ static func shaft_side_top(layout: MapLayout, frame: StringName, beside: Vector2
 		if height < end.x:
 			highest = maxf(highest, height)
 	return highest if falling and highest > end.y else end.x
-
-static func joined_bottoms(falls: Array, heights: Dictionary[Vector3i, float]) -> Dictionary[Vector2i, float]:
-	var lowest: Dictionary[Vector2i, int] = {}
-	for cells: Array in falls:
-		for cell: Vector3i in cells:
-			var plan := Vector2i(cell.x, cell.y)
-			lowest[plan] = mini(lowest.get(plan, cell.z), cell.z)
-	var caught: Dictionary[Vector2i, Vector2] = {}
-	for cell: Vector3i in heights:
-		var plan := Vector2i(cell.x, cell.y)
-		if lowest.has(plan) and cell.z < lowest[plan] and heights[cell] < INF and (not caught.has(plan) or cell.z > caught[plan].x):
-			caught[plan] = Vector2(cell.z, heights[cell])
-	var bottoms: Dictionary[Vector2i, float] = {}
-	var seen: Dictionary[Vector2i, bool] = {}
-	for start: Vector2i in lowest:
-		if seen.has(start):
-			continue
-		var group: Array[Vector2i] = [start]
-		seen[start] = true
-		var deepest: float = INF
-		var next: int = 0
-		while next < group.size():
-			var plan: Vector2i = group[next]
-			next += 1
-			if caught.has(plan):
-				deepest = minf(deepest, caught[plan].y)
-			for step: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
-				if lowest.has(plan + step) and not seen.has(plan + step):
-					seen[plan + step] = true
-					group.append(plan + step)
-		for plan: Vector2i in group:
-			if deepest < INF and not caught.has(plan):
-				bottoms[plan] = deepest
-	return bottoms
 
 static func open_columns(falls: Array, floors: Dictionary[Vector3i, bool], storey: int) -> Array[Vector2i]:
 	var open: Dictionary[Vector2i, bool] = {}

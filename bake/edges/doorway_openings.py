@@ -12,6 +12,7 @@ from bake.shared import code_ran
 TABLE = "data/doorway_openings.json"
 SQUARE = "square"
 ARCH = "arch"
+STEPPED = "stepped"
 LOOK_ROOT = "look/"
 
 

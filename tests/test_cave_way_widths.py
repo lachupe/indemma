@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as fields  # noqa: E402
-from bake.cave_shell import mesh, step, tight_ways, ways  # noqa: E402
+from bake.cave_shell import mesh, secrets, step, tight_ways, ways  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
@@ -68,7 +68,53 @@ class Words(unittest.TestCase):
             self.assertEqual(tight_ways.is_small_chamber(name, desc, said), small, (name, desc, said))
 
 
+    def test_a_rooms_own_words_call_it_small_or_wide(self):
+        row = lambda field, value, quote: ["place", field, value, "stated", quote]
+        for name, rows, size in (("Round Chamber", [row("scale", "small", "a small, spherical chamber")], "small"),
+                                 ("Small Cave", [], "small"), ("Wide Tunnel", [], "broad"),
+                                 ("Sloping Passage", [row("width", "wide", "the tunnel is very wide")], "broad"),
+                                 ("Sloping Passage", [row("width", "wide", "a wide view over a tunnel mouth far below")], ""),
+                                 ("Small Cave", [row("scale", "medium", "The cave is quite big")], ""),
+                                 ("Small Cave", [row("scale", "large", "a huge hollow")], ""),
+                                 ("Store", [row("scale", "small", "a small table")], ""),
+                                 ("Top of Stone Stairs", [row("scale", "large", "A very large set of stairs")], ""),
+                                 ("Wide Basalt Stairs", [row("width", "wide", "Wide, flat steps make")], "broad"),
+                                 ("Wide Ledge", [row("kind", "ledge", "a ledge"), row("width", "wide", "a wide passage")], ""),
+                                 ("Cave", [row("scale", "small", "a small cave"), row("scale", "large", "a large cave")], ""),
+                                 ("Tunnel", [], "")):
+            self.assertEqual(tight_ways.span(name, "", {"features": rows}), size, (name, rows))
+        self.assertEqual(tight_ways.span("Tunnel", "", {"features": [["place", "width", "wide", "implied", "a wide tunnel"]]}), "")
+        cut = {"features": [row("shape", "spherical", "small, spherical")]}
+        self.assertEqual(tight_ways.span("Lair", "Something hollowed out a small, spherical chamber.", cut), "small")
+        self.assertEqual(tight_ways.span("Lair", "It is small, spherical. A chamber lies east.", cut), "")
+        self.assertEqual(tight_ways.span("A Small Water Cave", "This cave may not be all that small.", None), "")
+        self.assertEqual(tight_ways.span("Small Cave", "This cave is not very big.", None), "small")
+
+
 class Widths(unittest.TestCase):
+    def test_a_small_chamber_stands_between_a_passage_and_a_hall_and_a_wide_tunnel_between_too(self):
+        for owner in ("natural", "rough", "finished"):
+            across = {}
+            for what, more in (("passage", {}), ("wide", {"broad": True}), ("small", {"chamber": True, "small": True}), ("hall", {"chamber": True})):
+                a = sized(1, 10.0, 1.0, owner, **more)
+                across[what] = width(StoreyField(place([a]), 0), a.centre[0], a.centre[1])
+            self.assertLess(across["passage"], across["wide"], owner)
+            self.assertLess(across["small"], across["hall"], owner)
+            self.assertAlmostEqual(across["wide"], across["small"], delta=0.3, msg=owner)
+
+    def test_a_chamber_whose_plan_is_cut_small_already_is_not_cut_again(self):
+        for size in SIZES:
+            hall, small = (sized(1, 10.0, size, chamber=True, small=small) for small in (False, True))
+            whole, cut = (StoreyField(place([r]), 0).shape(r) for r in (hall, small))
+            (self.assertEqual if size < 1.0 else self.assertNotEqual)(whole, cut, size)
+            self.assertEqual(fields.holds_its_ways(small), size < 1.0, size)
+
+    def test_only_rooms_that_open_wide_share_a_wide_way(self):
+        hall, small, wide, plain = (sized(1, 10.0, 1.0, **more) for more in ({"chamber": True}, {"chamber": True, "small": True}, {"broad": True}, {}))
+        self.assertEqual(fields.link_radius(hall, wide)[0], fields.link_radius(hall, hall)[0])
+        for other in (small, plain):
+            self.assertLess(fields.link_radius(hall, other)[0], fields.link_radius(hall, hall)[0])
+
     def test_a_small_chambers_own_hollow_is_a_rooms_and_its_ways_are_narrow(self):
         for owner in ("natural", "rough", "finished"):
             wide = {}
@@ -124,9 +170,9 @@ class Widths(unittest.TestCase):
 class WaysUpAndDown(unittest.TestCase):
     SPOTS = ((0.0, 6.0), (6.0, 6.0), (-6.0, -5.0), (0.0, 0.0))
 
-    def cave(self, direction, at, dims=(1.0, 1.0), hidden=False, way=True, **more):
+    def cave(self, direction, at, dims=(1.0, 1.0), hidden=False, way=True, chamber=False, **more):
         """A passage of `dims` cells with a level way out east and west and, with `way`, one up or down at `at`."""
-        r = R.Room("1", "Tunnel", "TUNNEL", 10.0 - dims[0] / 2, 10.0 - dims[1] / 2, *dims, 0, 0.0, "", "rough", False, **more)
+        r = R.Room("1", "Tunnel", "TUNNEL", 10.0 - dims[0] / 2, 10.0 - dims[1] / 2, *dims, 0, 0.0, "", "rough", chamber, **more)
         beside = [R.Room(k, "Tunnel", "TUNNEL", west, 9.5, 1.0, 1.0, 0, 0.0, "", "rough", False)
                   for k, west in (("2", 10.0 + dims[0] / 2), ("3", 9.0 - dims[0] / 2))]
         p = place([r, *beside], [("1", "2"), ("1", "3")])
@@ -151,7 +197,7 @@ class WaysUpAndDown(unittest.TestCase):
             for at in self.SPOTS:
                 for direction, hidden in (("up", False), ("down", False), ("up", True), ("down", True)):
                     for tight in (False, True):
-                        p = self.cave(direction, at, dims, hidden, tight=tight)
+                        p = self.cave(direction, at, dims, hidden, tight=tight).found({("1", direction)})
                         f, r, anchor = StoreyField(p, 0), p.rooms["1"], p.way_spots[("1", direction)]
                         what = (dims, at, direction, hidden, tight)
                         x0, y0, x1, y1 = ways.piece_box(direction, anchor, r)
@@ -162,24 +208,14 @@ class WaysUpAndDown(unittest.TestCase):
                             t = np.linspace(0.0, 1.0, 30)
                             self.assertLess(float(f(ax + (bx - ax) * t, ay + (by - ay) * t).max()), -ways.SEAT_CLEAR, what)
 
-    def test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does(self):
+    def test_a_hidden_way_off_a_small_chamber_opens_its_rock_only_once_found(self):
         for direction in ("up", "down"):
-            p, plain = (self.cave(direction, (0.0, 0.0), hidden=True, way=way) for way in (True, False))
-            f, bare, r = StoreyField(p, 0), StoreyField(plain, 0), p.rooms["1"]
-            x, y = np.meshgrid(np.linspace(r.centre[0] - 8.0, r.centre[0] + 8.0, 33), np.linspace(r.centre[1] - 8.0, r.centre[1] + 8.0, 33))
-            self.assertTrue(p.way_spots[("1", direction)]["fits"], direction)
-            np.testing.assert_allclose(f(x.ravel(), y.ravel()), bare(x.ravel(), y.ravel()), err_msg=direction)
-            built, untouched = step.storey_parts(f, p, 0), step.storey_parts(bare, plain, 0)
-            self.assertEqual(sorted(built), sorted(untouched), direction)
-            for name, want in untouched.items():
-                levelled = 0.25 if name in ("floor", "walls") else 1e-6
-                np.testing.assert_allclose(built[name][0], want[0], rtol=0.0, atol=levelled, err_msg=f"{direction} {name}")
-                np.testing.assert_array_equal(built[name][2], want[2], err_msg=f"{direction} {name}")
-            p = self.cave(direction, (6.0, 6.0), hidden=True)
-            self.assertFalse(p.way_spots[("1", direction)]["fits"], direction)
-            self.assertTrue(fields.kept_seats(p, 0) and fields.approaches(p, 0), direction)
-            shown = self.cave(direction, (0.0, 0.0))
-            self.assertNotIn("fits", shown.way_spots[("1", direction)], direction)
+            p = self.cave(direction, (6.0, 6.0), hidden=True, chamber=True, small=True)
+            self.assertEqual((fields.kept_seats(p, 0), fields.approaches(p, 0)), ([], []), direction)
+            self.assertEqual([room.id for room, _walk in fields.approaches(p.found({("1", direction)}), 0)], ["1"], direction)
+            x0, y0, x1, y1 = secrets.way_box(p, ("1", direction))
+            for x, y in fields.walk_to(p.rooms["1"], p.way_spots[("1", direction)]):
+                self.assertTrue(x0 < x < x1 and y0 < y < y1, (direction, x, y))
 
     def test_a_chamber_still_holds_its_way_in_its_whole_room(self):
         r = sized(1, 10.0, 1.0, chamber=True)
@@ -187,6 +223,27 @@ class WaysUpAndDown(unittest.TestCase):
         p.vertical.append(("1", "up", "9", "hole"))
         _round, _x, _y, wide, tall, _corner = StoreyField(p, 0).shape(r)
         self.assertGreater(min(wide, tall), r.half[0] - 1.0)
+
+    def test_a_small_chamber_is_no_wider_for_a_way(self):
+        shapes = []
+        for ways_up in ((), (("1", "up", "9", "hole"),)):
+            r = sized(1, 10.0, 1.0, chamber=True, small=True)
+            p = place([r])
+            p.vertical.extend(ways_up)
+            shapes.append(StoreyField(p, 0).shape(r))
+        self.assertEqual(shapes[0], shapes[1])
+
+    def test_a_loaded_room_is_small_only_as_a_chamber_and_broad_only_as_a_passage(self):
+        both = lambda value: {"1": value, "2": value}
+        row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
+        inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
+                  "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "records": None, "index": {}}
+        for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
+            rooms = R.load_from(dict(inputs, spans=both(said))).rooms
+            self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)
+        rooms = R.load_from(dict(inputs, spans=both("broad"), tight=both(False))).rooms
+        self.assertFalse(rooms["2"].broad)
 
     def test_a_passage_with_a_way_down_is_closed_rock_all_round(self):
         for at in self.SPOTS:

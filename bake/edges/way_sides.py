@@ -279,6 +279,22 @@ def kit_matches_material(kit, material):
     return False
 
 
+def hung_in(step, e, opening):
+    if str(opening.get("shape", "")) != doorway_openings.STEPPED:
+        return opening
+    kept = wall_kits.part("stepped_heads")["arched_in"]
+    for f in FACES:
+        rid = str(e.get(f, ""))
+        if rid and (str(step.catalogue.field(rid, "area", "")) in kept["areas"] or step.layout.space_of(rid) in kept["spaces"]):
+            return dict(opening, shape=doorway_openings.ARCH)
+    return opening
+
+
+def other_stuff(kit, named, gate, material):
+    said = material in STONE_MATERIALS or material == "timber"
+    return said and not kit_matches_material(kit, material) and wall_kits.leaf_of(kit, named, gate) == wall_kits.leaf_of(kit, "", gate)
+
+
 def plain_leaf(step, leaf, opening, door, e):
     if not opening:
         return None
@@ -294,7 +310,7 @@ def plain_leaf(step, leaf, opening, door, e):
         own = wall_kits.leaf_of(kit, named, gate)
         if own is not None and way_opening.model_fits(way_opening.model_name(own), bool(own.get("pair", False)), True, opening):
             return {"kit": kit, "leaf": own, "gate": gate if gate in wall_kits.row(kit).get("gate_leaves", {}) else "",
-                    "by": "WallKits.leaf_of() of the walled face's kit fitted to the arch"}
+                    "by": "WallKits.leaf_of() of the walled face's kit fitted to the opening"}
     cave = in_cave(e)
     peoples = way_people(step, e)
     for entry in wall_kits.plain_leaves():
@@ -327,11 +343,14 @@ def fitted(step, leaf, opening, door, e, by):
     owns = []
     named = named_of(door)
     gate = gate_of(e)
+    stepped = str(opening.get("shape", "")) == doorway_openings.STEPPED
+    material = str(leaf.get("material", ""))
     for f in FACES:
         if not str(e.get(f, "")):
             continue
         kit = door_kit(door, part(e, "kit_" + f))
-        owns.append(wall_kits.leaf_of(kit, named, gate) if kit else None)
+        unfit = not kit or (stepped and other_stuff(kit, named, gate, material))
+        owns.append(None if unfit else wall_kits.leaf_of(kit, named, gate))
     chosen = way_opening.fitted_leaf(str(leaf["kind"]), opening, owns)
     if chosen["kind"] != str(leaf["kind"]) or chosen["why"]:
         by["leaf"] = str(by.get("leaf", "")) + "; %s: a %s (WayOpening.fitted_leaf(), FIX.922)" % (chosen["why"], chosen["kind"])
@@ -339,7 +358,10 @@ def fitted(step, leaf, opening, door, e, by):
     fallback = None
     if leaf["kind"] == way_opening.ARCHED_LEAF and not chosen["own"]:
         fallback = plain_leaf(step, leaf, opening, door, e)
-        if fallback is None:
+        if fallback is None and stepped:
+            leaf["kind"] = "slab" if material in STONE_MATERIALS else way_opening.PLANK
+            by["leaf"] = str(by.get("leaf", "")) + "; no square model leaf of this shape and material: a %s" % leaf["kind"]
+        elif fallback is None:
             leaf["plain"] = True
     if opening:
         leaf["opening"] = dict(opening)
@@ -527,7 +549,7 @@ def row(step, e):
     door, portal = part(e, "door"), part(e, "portal")
     by, disagree = {}, []
     kind = kind_of(e, by)
-    opening = opening_of(e)
+    opening = hung_in(step, e, opening_of(e))
     size = [opening["width"], opening["height"]] if opening else door_window(e, door) if kind == "door" else WINDOWS[kind]
     scale = float(door.get("size", 1.0)) if door and not opening else 1.0
     faces = {}
