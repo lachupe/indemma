@@ -4771,6 +4771,7 @@
 		},
 		"mume:1395213": {
 			"curated": true,
+			"materials": {"evidence": "MAPEDIT.1590 (the user, 2026-12-29): “Its planks on the mud”. Neglected street under rotten boards. Undo: restore planks.", "floor": "earth", "how": {"floor": "stated", "state": "stated"}, "state": "neglected"},
 			"suppress": ["bridge"],
 			"hand": [
 				{"prop": "wall_relief", "pieces": ["town_sewer_landing"], "anchor": "wall", "side": "south", "along": 0.5, "off": 1.05, "up": -0.091, "facing": 1, "height": 0.106, "tint": "none", "state": "worn", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “The planks, half-way sunken in the mud”. Worn boards measured from Black Moon Street. Undo: drop this line."},
@@ -4785,6 +4786,7 @@
 		},
 		"mume:7119690": {
 			"curated": true,
+			"materials": {"evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11573: “Stone stairs, built into the city wall itself” continue onto the open landing. Undo: drop this line.", "floor": "flagstones", "how": {"floor": "implied"}},
 			"side_kinds": {
 				"north": {"kind": "parapet", "height": "low", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11573: “Stone stairs, built into the city wall itself”. Keep the view down to the stair foot. Undo: drop this line."},
 				"east": {"kind": "parapet", "height": "low", "evidence": "MAPEDIT.1590 (the user, 2026-12-29): “THis must be a section ofthe wall?” The block ends here above the gate. Undo: drop this line."}

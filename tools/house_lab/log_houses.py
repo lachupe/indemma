@@ -34,7 +34,7 @@ INSET = 0.015
 SUNK, UPPER_SUNK = 0.6, 0.145
 SHORTEST = 0.2
 CASING = 0.3
-WINDOW_CASING, PROUD, TUCK = 0.15, 0.03, 0.03
+WINDOW_CASING, CASING_PROUD, TUCK = 0.15, 0.03, 0.03
 SLIMMEST = 0.82
 
 
@@ -396,7 +396,7 @@ class Build:
             if face is None:
                 continue
             if y0 > 0.0:
-                gap, depth = CASING - WINDOW_CASING, deep + PROUD
+                gap, depth = CASING - WINDOW_CASING, deep + CASING_PROUD
                 foot, head = y0 + CASING, y1 - CASING
                 parts = [("sill", (a + b) / 2, b - a - 2 * gap, foot - WINDOW_CASING, foot), ("lintel", (a + b) / 2, b - a - 2 * gap, head, head + WINDOW_CASING),
                          ("jamb-left", a + gap + WINDOW_CASING / 2, WINDOW_CASING, foot, head), ("jamb-right", b - gap - WINDOW_CASING / 2, WINDOW_CASING, foot, head)]
