@@ -12,36 +12,30 @@ verification: {}
 # FEAT.903 — The house you stand in opens with low cut walls; everything else in the way gets one lens
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user's words are in ADR 0602 (Evidence), 2026-12-29.
+Outcome: ADR 0602 as drawn. The character's own building: no lid, near walls cut to a low solid edge with a closed top, far walls whole.
+Anything else in the way: one lens, the same on every solid object. No milky or dotted layer.
+Depends on: FEAT.902 (gate), branch fix/see-through4-1229
+Constraints: ADR 0602, 0501 (which rooms are one building), 0092 (a model opens only when it covers the figure)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the lens has one owner, `src/runtime/ground/sight_cone.gd` with `sight_cone.gdshaderinc`; what is claimed on a piece stays with `PieceSurfaces`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a house: lid gone, near walls stand as a low solid edge, far walls whole, no glass and no dots (Tharbad 11593, one more house).
+- In the Tharbad gate 11543: the wall in the way is cut low, as in a house.
+- Behind another house, tower or model: one clean opening round the character, the same size on roof, wall and model.
+- First person and the see-through setting off: nothing is cut or opened.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smokes: see_through_smoke, wall_fade_cone_smoke, fade_callers_smoke, fade_orders_smoke, gate_tower_smoke, structure_dial_smoke, closer_sight_smoke, sight_thinned_smoke; tests/test_sight_parity.py.
+Visual: before and after pictures, then the user's look before landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user decided ADR 0602, 2026-12-29.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: build on feat/one-lens-1229
