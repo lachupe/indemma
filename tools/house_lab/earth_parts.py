@@ -223,6 +223,8 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for name, make in PARTS.items():
         rows, order = make().arrays()
+        if name.startswith("wall"):
+            rows = H.faced_about(rows, THICK)
         with open(os.path.join(args.out, "%s.glb" % name), "wb") as out:
             out.write(R.glb(name, FINISH, rows, order))
         print(name, len(order))

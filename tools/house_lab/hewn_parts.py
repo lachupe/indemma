@@ -309,6 +309,15 @@ def corner(name):
     return made
 
 
+def faced_about(rows, depth):
+    rows = rows.copy()
+    rows[:, 0] = -rows[:, 0]
+    rows[:, 2] = -depth - rows[:, 2]
+    rows[:, 3] = -rows[:, 3]
+    rows[:, 5] = -rows[:, 5]
+    return rows
+
+
 PARTS = {
     "wall": lambda: wall("wall", 2.0),
     "wall-half": lambda: wall("wall-half", 1.0),
@@ -325,6 +334,8 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for name, make in PARTS.items():
         rows, order = make().arrays()
+        if name.startswith("wall"):
+            rows = faced_about(rows, -BACK)
         with open(os.path.join(args.out, "%s.glb" % name), "wb") as out:
             out.write(R.glb(name, FINISH, rows, order))
         print(name, len(order), np.round(rows[:, 0:3].min(0), 3).tolist(), np.round(rows[:, 0:3].max(0), 3).tolist())
