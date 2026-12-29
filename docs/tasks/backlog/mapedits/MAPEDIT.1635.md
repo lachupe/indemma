@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Compare solved layout, water and route geometry"
 deep_check: "Inspect full approaches after package bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-sw-29"
-worktree: "mume3d-tharbad-sw-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-sw-29", "branch": "mapedit/tharbad-sw-29", "started": "2026-12-29T13:53:06Z"}
+stage: "handed-over"
+branch: "mapedit/tharbad-south-29"
+worktree: "mume3d-tharbad-south-29"
+stage_note: "Combined branch for approved Tharbad changes. Verify after bake per storage/topics/tharbad-29/south-postbake.md. Shadows west facades and bent approaches, guard hut, arch and yard, lettering, regenerated miniature."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-south-29", "branch": "mapedit/tharbad-south-29", "started": "2026-12-29T14:15:31Z"}
 ---
 
 # MAPEDIT.1635 — Tharbad mansion southwest and straight south wall
