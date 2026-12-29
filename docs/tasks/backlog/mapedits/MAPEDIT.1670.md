@@ -14,6 +14,8 @@ verification: {"visual": "The frame rate and ping cards now show just the figure
 topic_plan: "self"
 fast_check: "top_strip_smoke"
 deep_check: "none"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["top_strip_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1670 — this ping dialog is WAY too slopy. Just print more data. with minimal text.
@@ -136,3 +138,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Validation
 
 `top_strip_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.
+
+## Independent review 2026-12-29 · 03246b54fe92 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 03246b54fe92
+- verdict: land
+- check: top_strip_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-all.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
