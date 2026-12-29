@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Place the player at the northern branch points. Preserve the long connector footprints and exits. Check the west approach at the arch."}
 topic_plan: "self"
 fast_check: "arrival_spots_smoke"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-junctions-29"
+worktree: "mume3d-rv-junctions-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-junctions-29", "branch": "fix/rv-junctions-29", "started": "2026-12-29T01:31:35Z"}
 ---
 
 # MAPEDIT.1588 — Stand at northern Rivendell junctions in the long rooms
