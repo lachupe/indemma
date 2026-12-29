@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cf24c58fc057af64066ad25244fe0f66"
 requested_at: "2026-12-29T16:13:38Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Picking up several potatoes or other things MUME lists together now works, and growing carrots and potatoes can be picked from the ground list"}
+topic_plan: "self"
+fast_check: "loot_dialog_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1762 — examin room does show proper names single and proper positions. We have to use examine instead of lo
