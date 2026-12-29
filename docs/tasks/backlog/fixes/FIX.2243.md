@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2243 — The table for per-object shader values overflows: endless instance_buffer_pos errors in the console, and cuts, lamps and house shades go wrong
