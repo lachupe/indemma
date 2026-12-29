@@ -12,17 +12,16 @@ verification: {}
 # FIX.2295 — After the world is set up anew the land keeps old floor cuts and holes for a moment
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the House kit partner (HKP-P2E-7, storage/topics/house-kit-proofread-1229/findings.md); by reading.
+Outcome: WorldTerrain.configure() forgets what it knew of the last layout, and floor cuts are not asked of a missing ground.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a second configure() the cuts and holes are those of the new layout (red before); no error without a ground.
 
 ## Validation
 
