@@ -198,7 +198,9 @@ func sheet_detail(path: String, tier: String) -> Stream.Detail:
 	stream = Stream.new()
 	stream.quality = tier
 	stream.attach(self)
+	var started: int = Time.get_ticks_usec()
 	var loaded: Texture2D = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
+	print("Leaf sheet %s %s read in %d us" % [path.get_file(), tier, Time.get_ticks_usec() - started])
 	stream.stop(self)
 	return detail_of(loaded)
 
@@ -216,6 +218,10 @@ func leaf_samples(path: String) -> PackedVector2Array:
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var bounds := Rect2(uvs[0], Vector2.ZERO)
+			for uv: Vector2 in uvs:
+				bounds = bounds.expand(uv)
+			print("Leaf mesh %s: %d triangles, uv %s" % [path.get_file(), floori(indices.size() / 3.0), bounds])
 			var areas := PackedFloat32Array()
 			for at: int in range(0, indices.size(), 3):
 				areas.append((points[indices[at + 1]] - points[indices[at]]).cross(points[indices[at + 2]] - points[indices[at]]).length())
