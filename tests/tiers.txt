@@ -544,6 +544,7 @@ offline_doors_smoke fast
 door_look_smoke fast
 mouth_rule_smoke fast
 frame_land_made_up_smoke fast
+kit_box_piece_smoke fast
 room_notes_smoke fast
 hand_lines_fresh_smoke map
 window_region_smoke fast

@@ -375,13 +375,24 @@ static func _watch(now: int) -> void:
 	_s.watched_msec = now
 	watch_reads(due)
 
+static func _load_here(resolved: String) -> Resource:
+	if Threads.main():
+		return ResourceLoader.load(resolved)
+	var kept: Resource = ResourceLoader.get_cached_ref(resolved)
+	if kept != null:
+		return kept
+	var helper: Thread = Workers.thread(ResourceLoader.load.bind(resolved))
+	if not helper.is_started():
+		return ResourceLoader.load(resolved)
+	return helper.wait_to_finish() as Resource
+
 static func loaded(path: String) -> Resource:
 	if not playing():
 		if not ResourceLoader.exists(path):
 			return null
 		if Threads.main():
 			_s.counts["read"] += 1
-		return ResourceLoader.load(ModelTextures.resolve(path))
+		return _load_here(ModelTextures.resolve(path))
 	var resolved: String = ModelTextures.resolve(path)
 	var found: Resource = _in_memory(resolved)
 	if found == null:
@@ -398,7 +409,7 @@ static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	if not playing():
 		if Threads.main():
 			_s.counts["read"] += 1
-		return ResourceLoader.load(resolved) as PackedScene
+		return _load_here(resolved) as PackedScene
 	_s.history.used(path)
 	var found: Resource = _in_memory(resolved)
 	if found is PackedScene:
@@ -436,7 +447,7 @@ static func late(path: String, call: Callable) -> void:
 	if not playing():
 		if Threads.main():
 			_s.counts["read"] += 1
-		call.call(ResourceLoader.load(resolved))
+		call.call(_load_here(resolved))
 		return
 	var found: Resource = _in_memory(resolved)
 	if found != null and not _s.arrived.has(resolved):
@@ -485,7 +496,7 @@ static func _swap_in(real: Resource, standing: Node, dress: Callable) -> void:
 
 static func into(target: Object, property: StringName, path: String) -> void:
 	if not playing():
-		target.set(property, ResourceLoader.load(ModelTextures.resolve(path)) if ResourceLoader.exists(path) else null)
+		target.set(property, _load_here(ModelTextures.resolve(path)) if ResourceLoader.exists(path) else null)
 		return
 	var resolved: String = ModelTextures.resolve(path)
 	var found: Resource = _in_memory(resolved)
