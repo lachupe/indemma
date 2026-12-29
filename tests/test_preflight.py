@@ -246,7 +246,7 @@ class Owed(unittest.TestCase):
     """preflight.sh --since and --owed in a made-up repository: every part writes its name in `calls`, and is red while its name is in `red`."""
 
     PART = "import sys\nopen('calls', 'a').write('%s\\n')\nsys.exit('%s' in open('red').read().split())\n"
-    TIER = ("import sys\nif sys.argv[1] == 'modules': print('test_a.py\\ntest_b.py')\n"
+    TIER = ("import sys\nif sys.argv[1] == 'modules': print('test_a.py\\ntest_b.py' if '--bake' in sys.argv else 'test_a.py')\n"
             "elif sys.argv[1] == 'concerned': print('\\n'.join(n for n in ('test_a.py', 'test_b.py') if 'tests/' + n in sys.argv))\n"
             "else:\n    open('calls', 'a').write(sys.argv[1] + '\\n')\n    sys.exit(sys.argv[1] in open('red').read().split())\n")
     RUNNER = ('#!/usr/bin/env bash\nout="$1"; shift; mkdir -p "$out"; code=0\n'
@@ -337,7 +337,7 @@ class Owed(unittest.TestCase):
         self.assertEqual(calls, ["map-bound", "one.json", "rehearsal", "test_a.py", "test_b.py", "two.json"], said)
         self.assertEqual(owed, ["python test_b.py", "rehearsal", "spec two.json"], said)
         code, calls, owed, said = self.run_it("--owed=owed")
-        self.assertEqual((code, calls, owed), (0, ["rehearsal", "test_b.py", "two.json"], None), said)
+        self.assertEqual((code, calls, owed), (0, ["rehearsal", "test_b.py", "two.json"], []), said)
 
     def test_a_map_bound_red_stays_owed(self):
         self.put("owed", "map-bound\n")
@@ -350,13 +350,33 @@ class Owed(unittest.TestCase):
         code, _, owed, said = self.run_it(*self.FIX)
         self.assertEqual((code, owed), (0, None), said)
 
-    def test_a_fix_after_the_bake_owes_the_parts_it_concerns_again(self):
+    def test_a_runner_killed_midway_leaves_every_module_owed(self):
+        both = ["python test_a.py", "python test_b.py"]
+        for signal in ("KILL", "TERM"):
+            with self.subTest(signal):
+                self.put("owed", "\n".join(both) + "\n")
+                self.put("tools/py_tests.sh", '#!/usr/bin/env bash\nmkdir -p "$1"; echo "$2" > "$1/failed.txt"; kill -%s $$\n' % signal)
+                code, _, owed, said = self.run_it("--owed=owed")
+                self.assertEqual((code, owed), (1, both), said)
+                self.put("tools/py_tests.sh", self.RUNNER)
+                code, calls, owed, said = self.run_it("--owed=owed")
+                self.assertEqual((code, calls, owed), (0, ["test_a.py", "test_b.py"], []), said)
+
+    def test_a_fix_after_the_bake_owes_the_whole_tier_again(self):
         os.remove(os.path.join(self.root, "stale"))
-        self.put("owed", "rehearsal\n")
         self.fix()
-        code, calls, owed, said = self.run_it("--since=" + self.since, *self.FIX)
-        self.assertEqual((code, owed), (0, ["python test_a.py", "rehearsal"]), said)
-        self.assertNotIn("rehearsal", calls)
+        for before in ("rehearsal\n", ""):
+            for since in (["--since=" + self.since], []):
+                with self.subTest(before=before, since=since):
+                    self.put("owed", before)
+                    code, calls, owed, said = self.run_it(*since, *self.FIX)
+                    self.assertEqual((code, owed), (0, self.ALL), said)
+                    self.assertEqual(calls, ["guards", "map-bound", "one.json", "test_a.py", "two.json"], said)
+
+    def test_a_package_that_never_owed_anything_owes_nothing_without_a_bake(self):
+        os.remove(os.path.join(self.root, "stale"))
+        code, _, owed, said = self.run_it(*self.FIX)
+        self.assertEqual((code, owed), (0, None), said)
 
 
 class DryRun(unittest.TestCase):

@@ -178,8 +178,9 @@ the map-bound check, the applied specs that changed, and the Python modules that
 rehearsal are written to `<storage>/packages/NAME/preflight-owed.txt`. `land.sh --bake-first=SHA` then runs no gate before the bake but, when a
 `.gd` file changed, the compile test and the changed tests that read no baked world; after the bake the whole gate runs once. Last, before the
 lock and the push, `land.sh --owed-preflight=FILE` runs what is owed (`tools/preflight.sh --owed=FILE`). A part that passes is taken off the file; a red
-one, or one without a slot, stays on it and stops the landing. The next resume runs the parts still owed, with the modules its fix concerns
-added. The side probe is not owed: the bake runs the side rules itself. A plain run owes nothing: it runs the whole preflight.
+one, or one without a slot, stays on it and stops the landing. A resume that merges nothing runs only the parts still owed. A fix or a
+drop after that owes the whole list again, also when every part had passed: the emptied file stays and says that this package has owed checks,
+until a whole preflight passes or the package starts anew. The side probe is not owed: the bake runs the side rules itself. A plain run owes nothing: it runs the whole preflight.
 
 <a id="parts-held-bake171"></a>
 **Parts held (BAKE.171).** A phase that runs again asks only the parts that need it. A part is one Python test

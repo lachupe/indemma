@@ -76,11 +76,11 @@ tier_size=${#modules[@]} concerned=()
 if [[ -n "$since" ]] && ! git diff --name-only -z "$since" -- > /dev/null 2>&1; then
   echo "preflight: $since is no commit here: the whole preflight runs"; since=""
 fi
-if [[ -n "$since" ]]; then
+if [[ -n "$since" ]] && (( bake_follows )); then
   mapfile -d '' -t changed < <(git diff --no-renames --name-only -z "$since" --)
   said="$(python3 tools/preflight.py concerned --bake -- "${changed[@]}")" || { echo "preflight: FAILED: tools/preflight.py concerned"; exit 1; }
   mapfile -t concerned < <(grep . <<< "$said")
-  (( bake_follows == 0 )) || narrow=1
+  narrow=1
 fi
 (( ${#modules[@]} )) || [[ -n "$owed" ]] || { echo "preflight: FAILED: the preflight tier is empty (tools/preflight.py modules --why)"; exit 1; }
 if (( dry )); then
@@ -102,9 +102,11 @@ if (( narrow )); then
   modules=("${concerned[@]+"${concerned[@]}"}") rehearse=0
   mapfile -t specs < <(printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep -Fx -f <(printf '%s\n' "${changed[@]}" | grep .))
   echo "preflight: ${#changed[@]} files changed since ${since:0:10}, when it passed: ${#modules[@]} of $tier_size Python modules and ${#specs[@]} specs before the bake; every module and spec, the map-bound check and the rehearsal are owed before the landing ($owe)"
-elif [[ -n "$since" && -s "$owe" ]]; then
-  mapfile -t still < "$owe"
-  owe_these "${still[@]}" "${concerned[@]/#/python }"
+elif [[ -n "$owe" && -e "$owe" ]] && (( bake_follows == 0 )); then
+  wide="$(python3 tools/preflight.py modules --bake)" && [[ -n "$wide" ]] || { echo "preflight: FAILED: cannot list what is owed (tools/preflight.py modules --bake)"; exit 1; }
+  mapfile -t wide <<< "$wide"
+  owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound rehearsal
+  echo "preflight: this package has owed checks since its last whole preflight: all $(wc -l < "$owe") are owed again before the landing ($owe)"
 fi
 rm -rf "$out/parts.txt" "$out/sides"
 part() { python3 tools/part_cache.py run "preflight.$1" "--log=$out/$1.log" "--said=$out/parts.txt" "${@:2}"; }
@@ -231,7 +233,7 @@ python_code=0
 [[ -z "$python_pid" ]] || wait "$python_pid" || python_code=$?
 if (( python_code )); then
   mapfile -t unproved < <(cat "$out/python/failed.txt" "$out/python/noslot.txt" 2>/dev/null)
-  (( ${#unproved[@]} )) || unproved=("${modules[@]}")
+  (( ${#unproved[@]} && (python_code == 1 || python_code == 75) )) || unproved=("${modules[@]}")
   left+=("${unproved[@]/#/python }")
 fi
 if [[ -s "$out/python/noslot.txt" ]]; then
@@ -264,7 +266,7 @@ sed 's/^/part: /' "$out/all-parts.txt"
 echo "preflight: parts: $(grep -c '^[^ ]* asked' "$out/all-parts.txt") asked, $(grep -c '^[^ ]* held from ' "$out/all-parts.txt") held (each by name in this log, 'part: ')"
 if [[ -n "$owed" ]]; then
   if (( ${#left[@]} )); then owe="$owed"; owe_these "${left[@]}"; echo "preflight: still owed: $(wc -l < "$owed") parts ($owed)"
-  else rm -f "$owed"; fi
+  else : > "$owed"; fi
 elif [[ -n "$owe" ]] && (( bake_follows && ! narrow && status == 0 && ! ${#noslot[@]} )); then rm -f "$owe"
 fi
 wall=$(( $(date +%s) - began ))
