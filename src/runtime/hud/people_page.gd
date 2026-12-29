@@ -6,6 +6,8 @@ signal tell_requested(named: String)
 
 const NAME_WIDTH: float = 96.0
 const WHOIS_HEIGHT: float = 84.0
+const WHOIS_WIDTH: float = 180.0
+const SIDE_BY_SIDE: float = 460.0
 const ASKING: String = "Asking MUME…"
 
 var source: String = ""
@@ -15,6 +17,7 @@ var ask_button := Button.new()
 var _told: String = ""
 var note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var rows := VBoxContainer.new()
+var body := BoxContainer.new()
 var whois_view := RichTextLabel.new()
 
 func _init(command: String, words: String, hint: String) -> void:
@@ -37,11 +40,18 @@ func _init(command: String, words: String, hint: String) -> void:
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(note)
+	body.name = "Body"
+	body.vertical = true
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	add_child(body)
+	resized.connect(func() -> void: body.vertical = size.x < SIDE_BY_SIDE)
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size = Vector2(220.0, 96.0)
-	add_child(scroll)
+	body.add_child(scroll)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	scroll.add_child(rows)
@@ -50,10 +60,12 @@ func _init(command: String, words: String, hint: String) -> void:
 	whois_view.bbcode_enabled = true
 	whois_view.selection_enabled = true
 	whois_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	whois_view.custom_minimum_size.y = WHOIS_HEIGHT
+	whois_view.custom_minimum_size = Vector2(WHOIS_WIDTH, WHOIS_HEIGHT)
+	whois_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	whois_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	whois_view.add_theme_font_size_override("normal_font_size", HudStyle.SMALL_SIZE)
 	whois_view.add_theme_font_override("normal_font", ShippedFonts.BOOK)
-	add_child(whois_view)
+	body.add_child(whois_view)
 
 func show_people(list: PlayerList) -> void:
 	for child: Node in rows.get_children():
@@ -73,7 +85,6 @@ func set_asking(on: bool) -> void:
 
 func show_whois(lines: PackedStringArray, card: WhoisCard) -> void:
 	whois_view.visible = card != null or not lines.is_empty()
-	whois_view.size_flags_vertical = Control.SIZE_FILL if card == null else Control.SIZE_EXPAND_FILL
 	whois_view.text = whois_text(lines, card, whois_view)
 
 static func whois_text(lines: PackedStringArray, card: WhoisCard, on: Control) -> String:

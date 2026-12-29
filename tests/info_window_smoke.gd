@@ -141,6 +141,24 @@ func people_listed() -> void:
 	intel.feed_terminal("o HP:Fine>", true)
 	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].whois_view.visible and window.people_pages[PlayerList.WHERE].whois_view.text.contains("is a Dwarf"),
 		"a whois is answered under the list it was asked from")
+	var where_page: PeoplePage = window.people_pages[PlayerList.WHERE]
+	check(not who_page.whois_view.visible, "and under no other list")
+	window.size = Vector2(SkillIntelWindow.PREFERRED_WIDTH, 420.0)
+	await settle(2)
+	check(not where_page.body.vertical and where_page.whois_view.size.y >= where_page.body.size.y - 1.0
+		and where_page.whois_view.size.x >= where_page.body.size.x * 0.4,
+		"in a wide window the whois stands beside the list at full height: %s of %s" % [where_page.whois_view.size, where_page.body.size])
+	window.press_tab("who")
+	check(not where_page.whois_view.visible and not who_page.whois_view.visible, "another tab leaves the whois behind")
+	window.press_tab("where")
+	check(not where_page.whois_view.visible, "and it does not come back with the list")
+	intel.note_command("whois Kwarin")
+	intel.feed_terminal("Kwarin the Broadbeam is a Dwarf.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	window.close()
+	window.open("where")
+	check(not where_page.whois_view.visible and window.text_views["whois"].text.contains("is a Dwarf"),
+		"a reopened window shows the list alone; the Whois tab keeps the answer")
 	intel.note_command("quests")
 	intel.feed_terminal("Quests of Arda:\n  [ ] Find the ring\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
