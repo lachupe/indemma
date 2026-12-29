@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"scenario": "All individual dome faces point out from the vertex mean without changing world points. Apply tallest caps to landmark scale and retain smaller pieces."}
 topic_plan: "self"
 fast_check: "tests.test_rivendell_r9 and tests.test_elven_landmarks"
 deep_check: "Recheck the regenerated dome after roof refresh"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-pane-29"
+worktree: "mume3d-rv-stone-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stone-29", "branch": "fix/rv-pane-29", "started": "2026-12-29T10:59:41Z"}
 ---
 
 # FIX.2296 — Orient Rivendell glass pane faces outward and respect landmark height caps
