@@ -180,6 +180,30 @@ func fight_keeps_still() -> void:
 	app.link.feed([["Room.Chars.Set", []]])
 	await settle(3)
 
+func fight_keeps_its_lines() -> void:
+	for by_player: bool in [true, false]:
+		app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+		app.rig.yaw = 0.0
+		app.body_facing = Vector3(1.0, 0.0, 0.0)
+		var ids: Array = await lay_room(1.0, 600, ["an orc", "a soldier", "a cat"])
+		app.link.feed([["Room.Chars.Update", {"id": 600, "fighting": "you" if by_player else 601}]])
+		await settle(5)
+		var stood: Dictionary = await snapshot(ids)
+		var axis: Vector3 = app.occupants.field.axis
+		check(app.occupants.field.by_player == by_player, "whose fight it is: %s" % by_player)
+		app.camera_controller.set_view_mode(CameraController.THIRD_PERSON)
+		app.rig.yaw += 0.6
+		app.rig.update_camera()
+		await settle(2)
+		await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes in a fight, the player's: %s" % by_player)
+		for step: Array in [["Room.Chars.Add", {"id": 650, "name": "an orc", "type": "npc", "fighting": "you" if by_player else 601}], ["Room.Chars.Remove", 602]]:
+			app.link.feed([step])
+			await settle(5)
+			check(app.occupants.field != null and app.occupants.field.axis.is_equal_approx(axis),
+				"the lines stay as they ran after %s, the player's: %s: %s, %s" % [step[0], by_player, app.occupants.field.axis if app.occupants.field != null else Vector3.ZERO, axis])
+		app.link.feed([["Room.Chars.Set", []]])
+		await settle(3)
+
 func inside_the_camera_steps_aside() -> void:
 	var ids: Array = await lay_room(1.0, 400, ["a cat", "a child", "a dog"])
 	var stood: Dictionary = await snapshot(ids)
@@ -262,6 +286,7 @@ func run() -> void:
 	await nobody_turns_about(3.0, 200)
 	await one_kind_keeps_its_own_places()
 	await fight_keeps_still()
+	await fight_keeps_its_lines()
 	await inside_the_camera_steps_aside()
 
 	app.navigator.confirm_room(SmallWorld.HALL, true)
