@@ -42,9 +42,11 @@ func run() -> void:
 func mallorns(deck: float) -> void:
 	var spread: float = 10.0 / NatureKit.height_of(MALLORN, false)
 	var map := wood("Lorien", deck)
+	check_eq(BakedFixture.ways(map, MapOverlay.new()), "", "the made-up map's ways are baked")
 	var aside := Vector3(5.5, 0.0, 5.5)
 	check(left_of(map, "below", aside, spread, MALLORN) == 1, "A mallorn clear of the walking space stands through the deck")
-	check(left_of(map, "below", aside, spread) == 0, "Another tree on the same spot goes")
+	var birch: float = 10.0 / NatureKit.height_of(TREE, false)
+	check(left_of(map, "below", aside, birch) == 0, "Another tree as tall on the same spot goes")
 	check(left_of(map, "below", Vector3.ZERO, spread, MALLORN) == 0, "A mallorn through the middle of the flet goes")
 	check(left_of(map, "below", Vector3(0.0, 0.0, 6.0), spread, MALLORN) == 0, "So does one in a lane to the flet's side")
 	var radius: float = DressingKeepOuts.trunk_radius(10.0)

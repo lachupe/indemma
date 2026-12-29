@@ -35,7 +35,11 @@ static func note(catalogue: MapCatalogue, room: String, trunks: PackedVector4Arr
 	for flet: String in decks:
 		cut_again(catalogue, flet)
 
-static func keep(catalogue: MapCatalogue, flet: String, deck: MeshInstance3D, holes: Array[PackedVector3Array]) -> void:
+static func keep(catalogue: MapCatalogue, view: MapRoomView, holes: Array[PackedVector3Array]) -> void:
+	var deck := view.get_node_or_null("Deck") as MeshInstance3D
+	if deck == null:
+		return
+	var flet: String = view.id
 	var decks: Dictionary = catalogue.get_meta(DECKS, {})
 	var kept: Array = decks.get(flet, [])
 	kept = kept.filter(func(entry: Array) -> bool: return (entry[0] as WeakRef).get_ref() != null)

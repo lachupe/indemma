@@ -331,6 +331,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var flet := MallornFrames.flet_of(id) if aloft else {}
 	if not flet.is_empty():
 		MallornFlet.build(self, flet, TreeDeck.stair_holes(self))
+		FletOpenings.keep(catalogue, self, TreeDeck.stair_holes(self))
 	if not aloft:
 		MallornFlet.build_ground(self, catalogue)
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)

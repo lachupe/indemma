@@ -42,6 +42,7 @@ static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		if not stands.is_empty():
 			row["stands"] = stands
 		MallornFlet.build(view, row, holes)
+		FletOpenings.keep(catalogue, view, holes)
 	else:
 		WoodsmanDeck.build(view, holes)
 
