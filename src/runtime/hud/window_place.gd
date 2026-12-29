@@ -329,7 +329,7 @@ static func cascaded(placed: Rect2, older: Array[Rect2], limit: Vector2) -> Rect
 			out.position = under.position + CASCADE_STEP
 	if out.position == placed.position:
 		return placed
-	out.position = out.position.min(limit - Vector2(out.size.x, placed.size.y * 0.5)).round()
+	out.position = out.position.min(limit - Vector2(out.size.x, placed.size.y * 0.5)).max(Vector2(placed.position.x, 0.0)).round()
 	out.size.y = minf(out.size.y, limit.y - out.position.y)
 	return out
 

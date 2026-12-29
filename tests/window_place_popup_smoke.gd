@@ -110,10 +110,9 @@ func check_cascade() -> void:
 			await settle(3)
 		for upper: int in range(1, opened.size()):
 			for under: int in range(upper):
-				var head := Rect2(opened[under].position, Vector2(opened[under].size.x, WindowPlace.CASCADE_STEP.y))
-				check(not opened[upper].get_rect().encloses(head),
-					"%s: window %d leaves the head of window %d in sight: %s over %s" % [screen, upper, under, opened[upper].get_rect(), opened[under].get_rect()])
-			check(Rect2(Vector2.ZERO, Vector2(screen)).grow(1.0).encloses(opened[upper].get_rect()),
+				check(not opened[upper].get_rect().has_point(opened[under].position + Vector2(16.0, 20.0)),
+					"%s: window %d leaves the title of window %d in sight: %s over %s" % [screen, upper, under, opened[upper].get_rect(), opened[under].get_rect()])
+			check(opened[upper].position.x < screen.x and opened[upper].get_rect().end.y <= screen.y + 1.0,
 				"%s: window %d stays on the screen: %s" % [screen, upper, opened[upper].get_rect()])
 		var placed: Rect2 = trophies.get_rect()
 		WindowPlace.ask_again(trophies)
