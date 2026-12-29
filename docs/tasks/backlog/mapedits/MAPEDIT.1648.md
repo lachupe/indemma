@@ -11,6 +11,7 @@ requested_at: "2026-12-29T15:29:38Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f81f27f04ea5", "verdict": "land", "check": ["status_line_smoke"], "remaining": "With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright", "source": "<storage>/tmp/hardening/review-1648.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1648 — the wimpy line on the HP bar is not very visible. I also do not like the colour that much.
@@ -132,3 +133,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 The user, 2026-12-29, on this ticket: "Oh, especially the last ticket" and "Without that one fixed we do not deploy release". Release blocker; the coordinator was told on the board.
+
+## Independent review 2026-12-29 · f81f27f04ea5 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: f81f27f04ea5
+- verdict: land
+- check: status_line_smoke
+- remaining: With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright
+- source: <storage>/tmp/hardening/review-1648.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
