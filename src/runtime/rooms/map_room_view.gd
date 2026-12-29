@@ -386,7 +386,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		return
 	FrameBudget.begin(&"room.tail")
 	var in_city: bool = MallornFrames.laid(id)
-	if not in_city:
+	if not in_city and not TypedRead.flag(_patch, "open_over_water"):
 		RoomCliffs.build_corner_masses(self)
 		ChasmWell.build(self, catalogue)
 		RoomPlinths.build_terrace(self, catalogue, overlay)

@@ -123,6 +123,7 @@ const FIELDS: Dictionary = {
 	"waterfall": "waterfall",
 	"mist": "mist",
 	"lamp": "lamp",
+	"open_over_water": "flag",
 	"waterfront": "waterfront",
 	"stands_on": "stands_on",
 	"particles": "reading_kind",
