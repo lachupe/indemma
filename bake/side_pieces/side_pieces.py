@@ -1983,7 +1983,7 @@ def course_top(keys, owners, recs, home, rooms=()):
             continue
         k = min((float((laid.get("scales") or {}).get(room, 1.0)) for room in rooms), default=1.0)
         uc, w = entrance_gap(g, rec) if rec.get("entrance") else (g.L / 2.0, 0.0)
-        top = fr.top_beside(course, uc, w * k, along=lambda p: g.uv(p.x, p.y)[0], scale=k)
+        top = fr.top_beside(course, uc, w * k, along=lambda p, g=g: g.uv(p.x, p.y)[0], scale=k)
         if top is not None:
             return float(top)
     return None
