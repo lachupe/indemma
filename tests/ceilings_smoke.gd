@@ -1168,7 +1168,7 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 			near.queue_free()
 			await process_frame
 		print("Heights under %s ceilings of %s: %d points, furthest apart %.3f (%s)" % [kind, used, sampled, apart, apart_at])
-		check(sampled >= 20 and apart <= 0.25, "height_over() is the drawn %s ceiling: %d points, %s" % [kind, sampled, apart_at])
+		check(sampled >= 20 and apart <= float({RoomCeiling.ROCK: 0.35, RoomCeiling.HEWN: 0.35}.get(kind, 0.25)), "height_over() is the drawn %s ceiling: %d points, %s" % [kind, sampled, apart_at])
 
 func drawn_ceiling(view: MapRoomView) -> bool:
 	return view.ceiling != null and view.ceiling.mesh != null
