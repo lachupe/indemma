@@ -104,3 +104,7 @@ User correction: It is not acceptance criteria. Its just this models are somehow
 ## Note 2026-12-29
 
 User approved the 32 replacements. Repair rig and webs, install in both towns, hand over for bake, verify and show street views. Supersedes review-only hold.
+
+## Note 2026-12-29
+
+2026-12-29 review pass FEAT.851 on 2c30ac428a. Fitted 32 models, 64 instances in 26 rooms. Three nets, shrouds, dew on three webs, measured wall offsets. Tests test_havens_details and Harlond and Forlond suites passed. Static reviews and post-bake capture file street.txt in storage/readings/havens-replace. Import then gate then Bake.
