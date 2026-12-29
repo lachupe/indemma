@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "East from market through the arch and north over bridge, plus view from battlements"}
+topic_plan: "self"
+fast_check: "test_specs_apply.py"
+deep_check: "Compare all rooms and arch, bridge and gate route before and after"
 ---
 
 # MAPEDIT.1600 — Fornost — place Minas Brethil beyond the east arch in the town instance
