@@ -1565,7 +1565,8 @@
 		},
 		"mume:10554640": {
 			"local": {"at": [394.5, -19.0, -2.0], "evidence": "101332 Small Park among the Vineyards: 391.5, -25.5, 1x1 -> 393.5, -19.5, 2x1 (cells x, y south-west corner, width x depth). The small park, over the roofs of the house (\"some view over the roofs of the Last Homely Home\"). \"some view over the roofs of the Last Homely Home\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [389.0, -21.0, -2.0]},
-			"size": {"cells": [2.0, 1.0], "evidence": "101332 Small Park among the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [2.0, 1.0], "evidence": "101332 Small Park among the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"north": "rivendell_wall"}
 		},
 		"mume:1055781": {
 			"position": {"at": [206.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [184.0, -124.0, 0.0]},
@@ -4095,7 +4096,8 @@
 		},
 		"mume:13098106": {
 			"local": {"at": [398.0, -3.25, 1.0], "evidence": "110120 Day's Laboratory: 396.5, -18.5, 1x1 (+4.6 m) -> 393.5, -20.5, 1x0.5 (+4.6 m) (cells x, y south-west corner, width x depth). Half as deep, so that the lane homes stand north of it; follows the anchor 105226. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, -3.0, 1.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "110120 Day's Laboratory; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "110120 Day's Laboratory; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"east": "rivendell_house", "north": "rivendell_house", "west": "rivendell_house"}
 		},
 		"mume:13100919": {
 			"elevation": 0.0,
@@ -6716,7 +6718,8 @@
 		},
 		"mume:15829273": {
 			"local": {"at": [396.0, -19.25, -2.0], "evidence": "101333 Path Bordered by Pine Trees: 395.5, -19.5, 2x0.5 -> 395.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). The lane is two cells shorter at its east end because the town is two cells narrower; half its length. \"a pleasant view down to the river Bruinen flowing far below\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [390.0, -21.0, -2.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "101333 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "101333 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"south": "rivendell_wall"}
 		},
 		"mume:15840772": {
 			"elevation": 2.3,
@@ -8980,7 +8983,8 @@
 		},
 		"mume:3361657": {
 			"local": {"at": [397.0, -19.25, -2.0], "evidence": "101334 Path Bordered by Pine Trees: 397.5, -19.5, 2x0.5 -> 396.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). The lane, shorter at its east end, half its length. \"The path ascends towards the east\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [391.0, -21.0, -2.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "101334 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "101334 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"south": "rivendell_wall"}
 		},
 		"mume:3365738": {
 			"region": "goblin_caves"
@@ -10117,6 +10121,9 @@
 		},
 		"mume:4523615": {
 			"wall_kit": "finish_gapped_board"
+		},
+		"mume:4532989": {
+			"wall_kits_by_side": {"east": "rivendell_house", "north": "rivendell_house", "south": "rivendell_house"}
 		},
 		"mume:4535346": {
 			"position": {"at": [376.75, -214.0, 0.0], "evidence": "arrow census A013 (2026-10-10): 21364 squashed into the west half of 20985's cell [377, -214, 0] (as 7515/7516 share (398,-62)) [arrow:A013, squash; removes 4 arrows (20984 east->21364, 20985 west->21364, 21364 east->20985, 21364 west->20984); undo: take the lines tagged arrow:A013 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [377.0, -216.0, 0.0]},
