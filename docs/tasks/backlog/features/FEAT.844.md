@@ -103,3 +103,7 @@ User, 29 December: “Please, give it abproper another overhaul. Deep one, remov
 - remaining: Release bake and placed mesh census, whole room camera checks. Confirm the ramp shoulders, balconies, mountain interiors and stair sightlines.
 - source: Independent reviews in storage/ered1228/stone-independent.md and vault-independent.md including the ramp returns and gate fixes at 829135d357
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Overhaul builds and views
+
+Pushed feat/dwarf-overhaul-1229 @ 829135d357. Gate passed 9/9 with ceilings and stair included. Both reviews cover the tip. Handover passed, coordinator request bae704055b76. Local evidence storage/ered1228/overhaul-preview/Readme.md and Blue-Mountains-overhaul-preview.zip. Five views taken over nb10 confirm vaulted apartment galleries and filled ramp shoulders. Old lower walls still visible in this bake. After release run PYTHONPATH=. python3 ../storage/ered1228/installed-stone.py data/world and inspect old and OTHER rows, both ramp views, Mahal statue clearance and six tips, the pool, top tower rooms, lower tower shells, Rubies and stair. Compare storage/ered1228/installed-before.txt. Await the coordinator package, no trial bake.
