@@ -5,13 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "29a42101-26b3-5da6-908d-7615aaec9d97"
 verification: {"measurement": "minutes of a resumed package's preflight, before and after"}
 topic_plan: "self"
 fast_check: "tests/test_preflight.py"
 deep_check: "the next resumed package's steps.log"
-implementers: ["fixer agent aa6f1218"]
-review: {"reviewer": "review agent aa3cd63a, second look, did not build it", "model": "Opus", "day": "2026-12-23", "sha": "62ce2798c3", "verdict": "land", "check": ["test_part_cache.py"], "measured": "gate on resume 575 s before; 110-190 s is an estimate for after switching on, nothing measured, lands switched off", "remaining": "recording is off by default (TEST_RECORD); reads by dirfd, chdir and outside links, moved links and the rerun of red Godot tests must be cured and real strace proved before it is switched on", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-171-second.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "fixer agent aa6f1218"]
+stage: "in-progress"
+branch: "perf/bake-171-1229"
+worktree: "mume3d-bake171"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "29a42101-26b3-5da6-908d-7615aaec9d97", "machine": "archalpha", "worktree": "mume3d-bake171", "branch": "perf/bake-171-1229", "started": "2026-12-29T21:19:48Z"}
 ---
 
 # BAKE.171 — A merged repair runs the whole preflight again: parts whose inputs did not change are asked once more, 121 of the 300 minutes of the 13:00 package on 22 December
