@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Each view resizes itself or keeps the dragged size, by its own box"}
+topic_plan: "self"
+fast_check: "hud_resize_smoke"
+deep_check: "log_settings_smoke"
 ---
 
 # FIX.2348 — The Log and the Transcript can be told, each for itself, to size themselves again
