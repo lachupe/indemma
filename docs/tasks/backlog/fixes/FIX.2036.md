@@ -16,7 +16,7 @@ branch: "fix/2036-seat-rework-1229"
 worktree: "mume3d-h2036"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229", "started": "2026-12-29T03:10:53Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "independent reviewer, second round", "day": "2026-12-29", "sha": "71a1f36601b6", "verdict": "hold", "remaining": "gates in rooms drawn at a smaller scale come out too low (units); no test holds course_top()", "source": "<storage>/tmp/hardening/review-2036b.md", "holders": ["indemma-reviewer (fresh agent)", "independent reviewer, second round"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "independent reviewer, third round", "day": "2026-12-29", "sha": "60f36e08d878", "verdict": "land", "check": ["test_side_pieces.py", "test_leaf_seat.py", "door_leaf_fit_smoke", "model_seat_smoke", "test_model_seat.py"], "remaining": "pictures after the bake (104711 e, 104714 w, 117032 w and e, 118228 e, 104517 w, 103030 w, 110497 w, 117674 s, 121458 n, the sheet); 114027:north|114113:south, a hidden gate about 1.41 high on face a", "source": "<storage>/tmp/hardening/review-2036c.md", "held_by": ["indemma-reviewer (fresh agent)", "independent reviewer, second round"], "answers": "units per face's room scale (course_tops), tests from laid pieces to the leaf and to the drawn leaf, the game's flanks cap replaced by course_top", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -136,4 +136,17 @@ The user, 2026-12-29, asked whether "as tall as the fence" holds for all gates i
 - remaining: gates in rooms drawn at a smaller scale come out too low (units); no test holds course_top()
 - source: <storage>/tmp/hardening/review-2036b.md
 - holders: indemma-reviewer (fresh agent), independent reviewer, second round
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-29 · 60f36e08d878 · independent reviewer, third round
+
+- reviewer: independent reviewer, third round
+- day: 2026-12-29
+- sha: 60f36e08d878
+- verdict: land
+- check: test_side_pieces.py, test_leaf_seat.py, door_leaf_fit_smoke, model_seat_smoke, test_model_seat.py
+- remaining: pictures after the bake (104711 e, 104714 w, 117032 w and e, 118228 e, 104517 w, 103030 w, 110497 w, 117674 s, 121458 n, the sheet); 114027:north|114113:south, a hidden gate about 1.41 high on face a
+- source: <storage>/tmp/hardening/review-2036c.md
+- held_by: indemma-reviewer (fresh agent), independent reviewer, second round
+- answers: units per face's room scale (course_tops), tests from laid pieces to the leaf and to the drawn leaf, the game's flanks cap replaced by course_top
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
