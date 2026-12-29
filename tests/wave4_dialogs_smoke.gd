@@ -233,9 +233,13 @@ func check_dialogs_and_layouts() -> void:
 		check(sent[-1] == "help -v track", "Help refresh respects the viewer setting")
 		global_reader.select_section("viewed")
 		await settle(1)
-		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 6,
-			"Viewed & Maps section reveals quick command bar")
-		(global_reader.viewed_row.get_child(0) as Button).pressed.emit()
+		check(global_reader.viewed_buttons.size() == 8 and global_reader.viewed_buttons.all(func(quick: Button) -> bool:
+				return quick.visible and quick.get_parent() == global_reader.tabs_row),
+			"Viewed & Maps section reveals its quick commands among the section tabs")
+		check(global_reader.size.x < 1100.0 or is_equal_approx(global_reader.viewed_buttons[0].global_position.y,
+				(global_reader.tab_buttons["news"] as Button).global_position.y),
+			"a wide reader holds them on the tabs' line: %s" % global_reader.size)
+		global_reader.viewed_buttons[0].pressed.emit()
 		check(sent[-1] == "map", "Viewed quick Map button emits map")
 
 		global_reader.select_section("news")
@@ -599,9 +603,9 @@ func check_window_link() -> void:
 	await settle(3)
 
 func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
-	for child: Node in window.viewed_row.get_children():
-		if child is Button and (child as Button).text == label:
-			return child as Button
+	for quick: Button in window.viewed_buttons:
+		if quick.text == label:
+			return quick
 	return null
 
 func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
@@ -752,18 +756,18 @@ func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: Offli
 	people.pressed.emit()
 	var window: SkillIntelWindow = dialogs.skill_intel
 	var page: PeoplePage = window.people_pages["who"]
-	check(window.title.text == "Players online" and page.note.text == PeoplePage.ASKING and page.ask_button.disabled, "Who names its window and says that it asks: %s, %s" % [window.title.text, page.note.text])
+	check(window.title.text == "Players online" and page.note.text == PeoplePage.ASKING, "Who names its window and says that it asks: %s, %s" % [window.title.text, page.note.text])
 	window.tab_buttons["where"].pressed.emit()
 	await settle(2)
 	check(dialogs.is_intel_on("where") and link.sent == ["who"], "Where waits for the answer to Who: %s" % [link.sent])
 	var where_page: PeoplePage = window.people_pages["where"]
-	check(where_page.note.text == PeoplePage.ASKING and where_page.ask_button.disabled, "and its page says so while it waits: %s" % where_page.note.text)
+	check(where_page.note.text == PeoplePage.ASKING, "and its page says so while it waits: %s" % where_page.note.text)
 	link.terminal_output.emit("o HP:Fine>", "mud", true)
 	await settle(2)
 	check(link.sent == ["who"], "a bare prompt answers nothing: %s" % [link.sent])
 	link.terminal_output.emit(who_reply, "mud", true)
 	await settle(2)
-	check(link.sent == ["who", "where"] and not page.ask_button.disabled, "and is asked once Who is answered: %s" % [link.sent])
+	check(link.sent == ["who", "where"] and page.note.text != PeoplePage.ASKING, "and is asked once Who is answered: %s" % [link.sent])
 	link.terminal_output.emit(where_reply, "mud", true)
 	check(window.people_pages["where"].rows.get_child_count() == 1 and dialogs.is_intel_on("where"), "its answer stands in its own tab")
 	window.tab_buttons["who"].pressed.emit()
@@ -777,6 +781,44 @@ func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: Offli
 	await settle(2)
 	check(not dialogs.is_intel_open() and link.sent == ["who", "where", "quests"], "a question taken back while it waits is never sent: %s" % [link.sent])
 	await check_waiting_edges(app, dialogs, link, who_reply)
+	await check_people_refresh(app, dialogs, link, who_reply)
+
+func check_people_refresh(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink, who_reply: String) -> void:
+	var intel: SkillIntelState = app.readers.skill_intel
+	var gate: SessionGate = app.contexts.session.gate
+	var chars_known: bool = gate.chars_known
+	var quiet_from: float = gate.quiet_from
+	var time: Array[float] = [1000.0]
+	intel.forget()
+	dialogs.forget()
+	intel.wait_clock = func() -> float: return time[0]
+	link.sent.clear()
+	app.hud.toolbox.button_of(&"toolbox.people").pressed.emit()
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	gate.chars_known = true
+	gate.quiet_from = -100.0
+	dialogs.refresh_people()
+	check(link.sent == ["who"], "a fresh list is not asked again: %s" % [link.sent])
+	time[0] += TextDialogs.PEOPLE_SECONDS + 1.0
+	gate.quiet_from = -100.0
+	dialogs.refresh_people()
+	check(link.sent == ["who", "who"], "an open list is asked again after its time: %s (wait=%s)" % [link.sent, gate.auto_wait()])
+	link.terminal_output.emit(who_reply.replace("Alder", "Bryn"), "mud", true)
+	await settle(2)
+	check(dialogs.skill_intel.people_pages["who"].rows.get_child(0).name == &"Bryn", "and shows the new answer")
+	check(not "\n".join(app.console.lines_of("main")).contains("Bryn"), "which stays out of the Transcript")
+	dialogs.skill_intel.close()
+	time[0] += TextDialogs.PEOPLE_SECONDS + 1.0
+	gate.quiet_from = -100.0
+	dialogs.refresh_people()
+	check(link.sent == ["who", "who"], "a closed window asks nothing: %s" % [link.sent])
+	gate.chars_known = chars_known
+	gate.quiet_from = quiet_from
+	intel.wait_clock = intel.default_clock.seconds
+	intel.forget()
+	dialogs.forget()
+	link.sent.clear()
 
 func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink, who_reply: String) -> void:
 	var toolbox: SideColumn = app.hud.toolbox
@@ -879,7 +921,7 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	begin.call()
 	window.tab_buttons["where"].pressed.emit()
 	dialogs.inputs.look(TextDialogs.WAIT_SECONDS + 1.0)
-	check(not window.people_pages["where"].ask_button.disabled, "a question given up says so no longer")
+	check(window.people_pages["where"].note.text != PeoplePage.ASKING, "a question given up says so no longer")
 	link.terminal_output.emit(who_reply, "mud", true)
 	await settle(2)
 	check(link.sent == ["who"], "and is never sent: %s" % [link.sent])
@@ -957,13 +999,14 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	if app.readers.text_reader.awaiting_reply():
 		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
 	window.select_section("viewed")
-	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible, "News window opens Viewed & Maps")
+	check(window.visible and window.active_section == "viewed" and window.viewed_buttons[0].visible, "News window opens Viewed & Maps")
 	var asks: Dictionary[String, String] = {
 		"Map": "map",
 		"World map": "map global",
 		"Darkness": "map global darkness",
 		"Weather": "weather local",
 		"World weather": "weather global",
+		"Fog": "weather fog",
 	}
 	var titles: Dictionary[String, bool] = {}
 	var journal: ImportantLog = app.readers.important_log

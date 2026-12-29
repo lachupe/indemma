@@ -1165,7 +1165,9 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 	if is_instance_valid(skill_intel):
 		skill_intel.set_covered(transcript_covers_screen())
 		if skill_intel.visible:
-			var corner: Rect2 = corner_region(WindowPlace.CORNER_LEAST)
+			var room: float = corner_region(WindowPlace.CORNER_LEAST).end.x - log_right - MARGIN
+			var wide: float = clampf(room, WindowPlace.CORNER_LEAST.x, SkillIntelWindow.PREFERRED_WIDTH)
+			var corner: Rect2 = corner_region(Vector2(wide, WindowPlace.CORNER_LEAST.y))
 			var comms_rect: Rect2 = Rect2(comms_drawer.position, comms_drawer.size) if is_instance_valid(comms_drawer) and comms_drawer.visible else Rect2()
 			skill_intel.place_at_default(SkillIntelWindow.default_rect(corner, log_right + MARGIN, maxf(under_map() + MARGIN, top_bar_end), MARGIN, comms_rect))
 	if is_instance_valid(prompt_field) and prompt_field.visible:
@@ -1231,13 +1233,13 @@ func action_rest_top() -> float:
 	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
 
-func window_floor() -> float:
+func window_floor(from_x: float = -INF, to_x: float = INF) -> float:
 	var bottom: float = screen.y - maxf(MARGIN, WindowPlace.bottom_band())
 	if bars.is_visible_in_tree():
 		bottom = minf(bottom, bars.position.y)
 	if strip.is_visible_in_tree():
 		bottom = minf(bottom, strip.position.y)
-	if status_corner.is_visible_in_tree():
+	if status_corner.is_visible_in_tree() and to_x > status_corner.left() and from_x < window_right():
 		bottom = minf(bottom, status_corner.window_top())
 	return bottom
 

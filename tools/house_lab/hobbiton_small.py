@@ -741,7 +741,10 @@ def far_homes(builder) -> None:
         row, sill = next((row, sill) for row, sill in zip(HOMES, SILLS, strict=True) if row[0] == name)
         front = Front(row[1], row[2], sill)
         wide, high = row[3] * 0.5, row[4]
-        face(builder, [front.at(-wide, -0.05, 0.3), front.at(wide, -0.05, 0.3), front.at(wide * 0.55, high, 0.15), front.at(-wide * 0.55, high, 0.15)], PLASTER * 0.9, front.out)
+        corners = [front.at(-wide, -0.05, 0.3), front.at(wide, -0.05, 0.3), front.at(wide * 0.55, high, 0.15), front.at(-wide * 0.55, high, 0.15)]
+        face(builder, corners, PLASTER * 0.9, front.out)
+        if name == "bag-end":
+            face(builder, corners, TURF_LIGHT, -front.out)
 
 
 def build(patch: np.ndarray, level: int) -> tuple[MeshBuilder, tuple[int, int]]:

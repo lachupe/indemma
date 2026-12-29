@@ -308,7 +308,7 @@ def unframed(path):
 
 
 def skins(root=HERE):
-    made = {name: unframed(os.path.join(root, "assets", name + ".glb")) for name in leaves(root) if name not in LEAF_NODES}
+    made = {name: unframed(os.path.join(root, "assets", name + ".glb")) for name in leaves(root)}
     return {name: record for name, record in made.items() if record}
 
 

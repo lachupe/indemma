@@ -121,17 +121,18 @@ func people_listed() -> void:
 	check(told == ["Kwarin"] and asked == ["whois Kwarin"], "a row tells to and asks about its own player: %s %s" % [told, asked])
 	check(rows.get_child(2).get_node_or_null("Tell") == null, "the player's own row has no Tell")
 	var who_page: PeoplePage = window.people_pages[PlayerList.WHO]
-	var prior_note: String = who_page.note.text
-	who_page.note.text = "2 allies on.\n119 players engaged in the war, with 30 recently\nactive."
-	await settle(1)
+	check(who_page.find_children("Refresh*", "Button", true, false).is_empty()
+		and who_page.find_children("*", "Button", true, false).all(func(found: Node) -> bool: return str(found.name) in ["Tell", "Whois"]),
+		"the list has no Refresh button: it is asked again by itself")
 	var tell_btn := rows.get_child(5).get_node("Tell") as Button
-	var whois_btn := rows.get_child(5).get_node("Whois") as Button
-	check(who_page.ask_button.size_flags_vertical == Control.SIZE_SHRINK_BEGIN
-		and who_page.ask_button.size.y < who_page.note.size.y and who_page.ask_button.size.y <= 34.0,
-		"Refresh stays single-line beside a wrapping note: btn %.1f vs note %.1f" % [who_page.ask_button.size.y, who_page.note.size.y])
-	check(tell_btn.size.y <= 24.0 and whois_btn.size.y <= 24.0,
-		"Tell and Whois row buttons stay compact inline pills: %.1f, %.1f" % [tell_btn.size.y, whois_btn.size.y])
-	who_page.note.text = prior_note
+	check(tell_btn.get_theme_stylebox("normal") is StyleBoxEmpty and tell_btn.size.y <= 24.0,
+		"Tell and Whois are plain words, not boxes: %.1f" % tell_btn.size.y)
+	var first_row: Node = rows.get_child(0)
+	intel.note_command("who")
+	check(who_page.note.text != PeoplePage.ASKING, "asked again, the list stands while the answer comes")
+	intel.feed_terminal(WHO_REPLY, false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(rows.get_child(0) == first_row, "an answer that says the same leaves the rows standing")
 	intel.note_command("where")
 	intel.feed_terminal(WHERE_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)
@@ -141,6 +142,24 @@ func people_listed() -> void:
 	intel.feed_terminal("o HP:Fine>", true)
 	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].whois_view.visible and window.people_pages[PlayerList.WHERE].whois_view.text.contains("is a Dwarf"),
 		"a whois is answered under the list it was asked from")
+	var where_page: PeoplePage = window.people_pages[PlayerList.WHERE]
+	check(not who_page.whois_view.visible, "and under no other list")
+	window.size = Vector2(SkillIntelWindow.PREFERRED_WIDTH, 420.0)
+	await settle(2)
+	check(not where_page.body.vertical and where_page.whois_view.size.y >= where_page.body.size.y - 1.0
+		and where_page.whois_view.size.x >= where_page.body.size.x * 0.4,
+		"in a wide window the whois stands beside the list at full height: %s of %s" % [where_page.whois_view.size, where_page.body.size])
+	window.press_tab("who")
+	check(not where_page.whois_view.visible and not who_page.whois_view.visible, "another tab leaves the whois behind")
+	window.press_tab("where")
+	check(not where_page.whois_view.visible, "and it does not come back with the list")
+	intel.note_command("whois Kwarin")
+	intel.feed_terminal("Kwarin the Broadbeam is a Dwarf.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	window.close()
+	window.open("where")
+	check(not where_page.whois_view.visible and window.text_views["whois"].text.contains("is a Dwarf"),
+		"a reopened window shows the list alone; the Whois tab keeps the answer")
 	intel.note_command("quests")
 	intel.feed_terminal("Quests of Arda:\n  [ ] Find the ring\n", false)
 	intel.feed_terminal("o HP:Fine>", true)

@@ -15,6 +15,8 @@ const INTEL_GROUPS: Array[Array] = [
 ]
 const WAITS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "weather"]
 const WAIT_SECONDS: float = 8.0
+const PEOPLE_SECONDS: float = 30.0
+const PEOPLE_BEAT_SECONDS: float = 1.0
 
 var ctx: Contexts = null
 var global_reader: GlobalReaderWindow = null
@@ -101,6 +103,18 @@ func _unread_sync_step(_delta: float) -> bool:
 		text_reader.silent_sync = false
 	return false
 
+func refresh_people() -> void:
+	if skill_intel == null or not skill_intel.is_visible_in_tree() or not _waiting_ask.is_empty():
+		return
+	var tab: String = skill_intel.active_tab
+	var intel: SkillIntelState = ctx.session.readers.skill_intel
+	if not skill_intel.people_pages.has(tab) or intel.since_asked(tab) < PEOPLE_SECONDS or _reply_awaited(tab):
+		return
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	if not ctx.session.gate.playing() or (reader != null and reader.pager_active):
+		return
+	ctx.commands.send_auto(tab, AutoCommands.SOURCE_PEOPLE)
+
 func _show_queued() -> void:
 	if ctx != null and ctx.session.readers != null and ctx.session.readers.skill_intel != null:
 		ctx.session.readers.skill_intel.queued_tab = _waiting_ask.get_slice(" ", 0)
@@ -109,6 +123,11 @@ func _ready() -> void:
 	if ctx == null:
 		return
 	add_child(inputs, false, Node.INTERNAL_MODE_FRONT)
+	var beat := Timer.new()
+	beat.wait_time = PEOPLE_BEAT_SECONDS
+	beat.autostart = true
+	beat.timeout.connect(refresh_people)
+	add_child(beat)
 	var readers: SessionReaders = ctx.session.readers
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed

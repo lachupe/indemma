@@ -60,7 +60,7 @@ func run() -> void:
 		{"id": 2, "name": "Friend", "type": "ally", "poison": true, "thirsty": true},
 	])
 	check(any(row) and shown(row) == ["Hungry"], "hungry from the player's own member, and nobody else's poison: %s" % [shown(row)])
-	check(tip(row, "hungry") == "Hungry (from group (GMCP))", "its line names the source: %s" % tip(row, "hungry"))
+	check(tip(row, "hungry") == "Hungry", "its line says the trouble and no source: %s" % tip(row, "hungry"))
 	check(row.live("hungry") == [1, "group (GMCP)"] and row.live("blind") == [0, "group (GMCP)"] and row.live("poison") == [-1, ""]
 		and row.word_of("hungry") == "Hungry",
 		"what the live sources say of a flag: yes, no, or nothing said (the strip's rule for an effect CharAffects lists too)")
@@ -75,7 +75,7 @@ func run() -> void:
 
 	vitals.receive("Char.Vitals", {"blind": true, "slept": 1, "snared": false, "poison": 0})
 	check(shown(row) == ["Blind", "Asleep"], "blind and asleep from Char.Vitals, a boolean or a number: %s" % [shown(row)])
-	check(tip(row, "blind") == "Blind (from Char.Vitals)" and tip(row, "slept") == "Asleep (from Char.Vitals)",
+	check(tip(row, "blind") == "Blind" and tip(row, "slept") == "Asleep",
 		"named as the source: %s" % tip(row, "blind"))
 	group.receive("Group.Set", [{"id": 1, "type": "you", "blind": false}])
 	check(shown(row) == ["Asleep"], "the group's no stands against Char.Vitals' yes: the livest source first: %s" % [shown(row)])
@@ -101,7 +101,7 @@ func run() -> void:
 	check(not any(row), "the group's no stands against the stat's word too, and a value that is not yes or no says nothing")
 	group.receive("Group.Set", [{"id": 1, "type": "you", "thirsty": true}])
 	vitals.receive("Char.Vitals", {"thirsty": true})
-	check(shown(row) == ["Thirsty"] and row.current().size() == 1 and tip(row, "thirsty") == "Thirsty (from group (GMCP))",
+	check(shown(row) == ["Thirsty"] and row.current().size() == 1 and tip(row, "thirsty") == "Thirsty",
 		"said by all three, it is one trouble, the group's")
 	sheet.receive("MMapper.Char.Stat", {"condition": "thirsty", "affects": {"blind": true}})
 	group.clear()
@@ -138,7 +138,7 @@ func run() -> void:
 	sheet.clear()
 	check(shown(row).size() == 6, "the sheet forgotten: what the group says stays: %s" % [shown(row)])
 	group.clear()
-	check(shown(row) == ["Hungry", "Asleep"] and tip(row, "slept") == "Asleep (from Char.Vitals)",
+	check(shown(row) == ["Hungry", "Asleep"] and tip(row, "slept") == "Asleep",
 		"the group gone: what Char.Vitals said earlier shows again: %s" % [shown(row)])
 	vitals.vitals.clear()
 	check(not any(row) and shown(row).is_empty(), "and with nothing said anywhere, nothing is on")
@@ -147,8 +147,8 @@ func run() -> void:
 	group.receive("Group.Set", [{"id": 1, "type": "you", "hungry": false, "thirsty": false}])
 	check(not any(row), "Group's login: not hungry, not thirsty")
 	sheet.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": true})
-	check(shown(row) == ["Hungry"] and tip(row, "hungry") == "Hungry (from MUME's lines)",
-		"\"You begin to feel hungry.\": on over the group's login false, named as from MUME's lines: %s" % [shown(row)])
+	check(shown(row) == ["Hungry"] and tip(row, "hungry") == "Hungry",
+		"\"You begin to feel hungry.\": on over the group's login false, with no source named: %s" % [shown(row)])
 	sheet.receive(Protocol.MMAPPER_CHAR_NEEDS, {"thirsty": true})
 	check(shown(row) == ["Hungry", "Thirsty"], "\"You are thirsty.\" without MMapper's rule: on by its words: %s" % [shown(row)])
 	sheet.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": false})
