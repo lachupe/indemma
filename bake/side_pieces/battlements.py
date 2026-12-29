@@ -15,6 +15,8 @@ MOST = 1.8
 STOREY, FLOOR, SKY = 4, 5, 8
 ELEVATED_WALK = grid.LEVEL_HEIGHT - 0.5
 OPEN = "open"
+TOWER = re.compile(r"\b\w*towers?\b(?!-like)", re.I)
+TIMBER_BUILT = re.compile(r"\b(?:wooden|timber)\b", re.I)
 YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
 SPIKE_WORDS = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b", re.I)
 STAKES_UP = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b[^.]{0,80}?\b(five|six|seven|eight|nine|ten)\s+feet\s+into\s+the\s+air\b", re.I)
@@ -204,6 +206,16 @@ def roof_room(world, rid):
     return bool(room.get("stands_on")) or int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
 
 
+def stone_tower(room):
+    name = BESIDE.sub("", room.get("name") or "")
+    return bool(TOWER.search(name)) and room.get("stands_on") not in TIMBER_ON and not TIMBER_BUILT.search(name)
+
+
+def on_tower(world, e):
+    from bake.side_pieces import side_compose as sc
+    return all(stone_tower(room) for _, room, _ in sc.faces_of(world, e))
+
+
 def compass(text):
     return {m.group(1).lower() for m in COMPASS.finditer(text)}
 
@@ -250,12 +262,13 @@ def material(world, rid, kit=PLAIN_FACTS["kit"]):
 def edge_facts(facts, what, sentence, room):
     facts = {k: v for k, v in facts.items() if k not in ("low", "crest", "battlement")}
     kit = str(facts.get("face_kit") or facts.get("kit") or "")
-    if (what in ("run", "low") and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
+    tower = stone_tower(room)
+    if ((what in ("run", "low") or (what is None and tower)) and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
         kit = RUINED_KITS.get(kit, kit)
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
-    if what is None and (room.get("stands_on") in TIMBER_ON or WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or ""))):
+    if what is None and (room.get("stands_on") in TIMBER_ON or (not tower and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or "")))):
         what = "wood_rail"
     if what == "run":
         return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])

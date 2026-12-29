@@ -137,6 +137,11 @@ or `underground`, taking the first that applies:
 8. underground for water whose body (up to `WATER_ROOMS` = 80 rooms) lies under rock;
 9. otherwise open.
 
+A room nobody stated a sky or an environment for loses the roof its terrain gives it where it is an open tower top: no
+way up, its words match `sky_rule.OPEN_TOP` (the top of a tower, a highest point of one, battlements about you) and
+nothing in them matches `sky_rule.OVERHEAD` (a ceiling, chamber, room, window or roof). A statement always wins. The
+space rules' reader does not apply it; `open_words()` answers the same on both sides (tests/fixtures/parity/open_top.json).
+
 The bake asks one reader per map, overlay and layout: `SkyRule.on(catalogue, overlay, layout)`, kept on the
 catalogue (`SkyRule.forget()` drops it). Its `look_sky()` returns the sky a room is *drawn* under: the overlay's
 `look_sky`, else `sky()`. The rooms step writes both (`sky`, `look_sky`); the game reads them from `BakedRooms`. Light, roofs, ceilings and room parts read it. Everything that
