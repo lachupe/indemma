@@ -16,13 +16,17 @@ const ON_WALL := 3.5
 const COPING := 0.16
 const COPING_OUT := 0.07
 const FACING := 0.06
-const ROCK_WIDE := 3.6
-const ROCK_GROWS := 6.0
-const ROCK_TONE := 0.42
+const STONE_ROWS: Array[Vector4] = [Vector4(0.05, 0.0, 1.5, 0.0), Vector4(1.62, 0.3, 1.9, 0.1), Vector4(3.6, 0.65, 2.3, 0.2), Vector4(5.98, 1.05, 2.9, 0.3)]
+const STONE_LONG := 3.2
+const BAY_SIGHT := 4.0
+const BAY_SILL := 0.25
+const BAY_JAMB := 0.45
+const STONE_GAP := 0.07
+const STONE_REACH := 32.0
+const WARM := Color(1.0, 0.86, 0.7)
 const FLAG_LIFT := 0.008
 const MARK_LIFT := 0.014
 const SOCKET := Color(0.1, 0.1, 0.11)
-const SCORCH := Color(0.36, 0.32, 0.29)
 const DAUB := Color(0.34, 0.07, 0.05)
 const PRISED := Color(0.42, 0.4, 0.38)
 
@@ -44,6 +48,7 @@ class Built extends RefCounted:
 
 	func _init() -> void:
 		props.begin(Mesh.PRIMITIVE_TRIANGLES)
+		carved.gain = GreatWay.BRIGHT_GAIN
 
 	func origin() -> Vector3:
 		return point(TypedRead.arr(data, "origin"))
@@ -118,7 +123,7 @@ static func _finish(built: Built) -> void:
 	if built.arches.count() > 0:
 		built.add_instance(built.arches.mesh(look.arch_material()))
 	if built.carved.count() > 0:
-		built.add_instance(built.carved.mesh(look.arch_material()))
+		built.add_instance(built.carved.mesh(look.bright_material()))
 	if built.paving.count() > 0:
 		built.add_instance(built.paving.mesh(dressing.floor_material()))
 	if built.dressed.count() > 0:
@@ -161,7 +166,7 @@ static func cutaway(built: Built, stand_road: String, stand: Vector3, eye: Vecto
 	cut.data = built.data
 	var plane := stand.y + TypedRead.num(built.data, "cut")
 	for entry: Variant in TypedRead.arr(built.data, "roads"):
-		_cut_road(cut, built, TypedRead.dict_of(entry), INF if TypedRead.text(TypedRead.dict_of(entry), "name") == stand_road else plane + 0.3, eye)
+		_cut_road(cut, built, TypedRead.dict_of(entry), INF if TypedRead.text(TypedRead.dict_of(entry), "name") == stand_road else plane + 0.3, eye, stand)
 	if plane > 0.0:
 		var hall_top := minf(plane, HALL_HIGH)
 		for entry: Variant in TypedRead.arr(built.data, "walls"):
@@ -176,7 +181,7 @@ static func cutaway(built: Built, stand_road: String, stand: Vector3, eye: Vecto
 	return cut
 
 
-static func _cut_road(cut: Built, built: Built, road: Dictionary, limit: float, eye: Vector3) -> void:
+static func _cut_road(cut: Built, built: Built, road: Dictionary, limit: float, eye: Vector3, stand: Vector3) -> void:
 	var name := TypedRead.text(road, "name")
 	var whole := built.ways[name]
 	var from := INF
@@ -227,6 +232,13 @@ static func _cut_road(cut: Built, built: Built, road: Dictionary, limit: float, 
 				_cut_jamb(cut, whole, stations[i], hand, eye)
 			else:
 				_cut_side(cut, whole, stations[i], stations[i + 1], hand, eye)
+	if whole.style.floored and limit == INF:
+		_cut_stonework(cut, built, name, Vector2(wall_from, wall_to), eye, stand)
+	if whole.style.bay.y > 0.0:
+		for hand: float in [-1.0, 1.0]:
+			for ends: Vector2 in [Vector2(whole.style.bay.x - BAY_JAMB, whole.style.bay.x), Vector2(whole.style.bay.y, wall_to)]:
+				var inner := whole.at(ends.x).hw
+				_length(cut, whole, ends, hand, Vector2(0.0, whole.style.bay.z + THICK - inner), Vector2(-DEEP, BAY_SILL if _before_bay(whole, ends.y, eye) else ROAD_HIGH), 0.9)
 	for s: float in whole.rib_stations:
 		if s > wall_from + GreatWay.RIB_HALF and s < wall_to - GreatWay.RIB_HALF:
 			_cut_rib(cut, whole, s, eye)
@@ -251,31 +263,88 @@ static func _cut_side(cut: Built, way: GreatWay.Way, a: float, b: float, hand: f
 	for corner: Vector2 in [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, THICK), Vector2(0.0, THICK)]:
 		var s := lerpf(a, b, corner.x)
 		var section := way.at(s, corner.x < 0.5)
-		var spot := section.centre + section.side * hand * (section.hw + corner.y)
+		var spot := section.centre + section.side * hand * ((way.style.bay.z if way.in_bay((a + b) * 0.5) else section.hw) + corner.y)
 		foot.append(Vector3(spot.x, way.floor_at(s) - DEEP, spot.z))
 		top.append(Vector3(spot.x, way.floor_at(s) + high, spot.z))
 	_add_solid(cut, cut.stone, foot, top, 0.9 * way.shade_at((a + b) * 0.5))
-	if way.style.floored:
-		_cut_rock(cut, way, a, b, hand, high)
 
 
 static func _chance(at: Vector3, salt: float) -> float:
 	return fposmod(sin(at.x * 12.9898 + at.z * 78.233 + at.y * 37.719 + salt) * 43758.5453, 1.0)
 
 
-static func _cut_rock(cut: Built, way: GreatWay.Way, a: float, b: float, hand: float, high: float) -> void:
+static func _cut_stonework(cut: Built, built: Built, name: String, span: Vector2, eye: Vector3, stand: Vector3) -> void:
+	var way := built.ways[name]
+	for hand: float in [-1.0, 1.0]:
+		for row: int in STONE_ROWS.size():
+			var look := STONE_ROWS[row]
+			var s := span.x - STONE_LONG * fposmod(row * 0.4, 1.0)
+			while s < span.y:
+				var jamb := way.style.bay.x - BAY_JAMB
+				var next := jamb if s < jamb - 1e-3 and s + STONE_LONG > jamb else s + STONE_LONG
+				var a := maxf(span.x, s)
+				var b := minf(span.y, next) - STONE_GAP
+				s = next
+				if b - a < 0.4:
+					continue
+				var middle := way.at((a + b) * 0.5)
+				var chance := _chance(middle.centre.snappedf(0.01), row * 3.0 + hand)
+				var fallen := chance < look.w
+				if fallen and row == STONE_ROWS.size() - 1 or Vector2(middle.centre.x - stand.x, middle.centre.z - stand.z).length() > STONE_REACH:
+					continue
+				var bays := a > jamb - 1e-3 and a < way.style.bay.y
+				var level := way.floor_at((a + b) * 0.5)
+				var top := level + _side_high(way, (a + b) * 0.5, hand, eye) - 0.1 - look.y - look.y * 0.5 * chance - (0.5 if fallen else 0.0)
+				if _before_bay(way, b, eye) and a < way.style.bay.x:
+					top = minf(top, level + BAY_SILL)
+				var foot := PackedVector3Array()
+				for corner: Vector2 in [Vector2(a, look.x), Vector2(b, look.x), Vector2(b, look.x + look.z), Vector2(a, look.x + look.z)]:
+					var section := way.at(corner.x)
+					foot.append(section.centre + section.side * hand * (maxf(section.hw, way.style.bay.z if bays else 0.0) + THICK + corner.y))
+				if not _clear(built, foot, level - DEEP, top):
+					continue
+				var tone := (0.95 - 0.2 * row) * (0.75 + 0.5 * chance)
+				_level(cut, foot, level - DEEP, top, tone, WARM)
+				if row == 0:
+					_boss(cut, (foot[0] + foot[1] + foot[2] + foot[3]) * 0.25, top)
+
+
+static func _before_bay(way: GreatWay.Way, s: float, eye: Vector3) -> bool:
+	if way.style.bay.y <= 0.0 or s < way.style.bay.x - BAY_SIGHT or s > way.style.bay.x + 1e-3:
+		return false
+	var section := way.at(s)
+	return (eye - section.centre).dot(section.ahead()) < 0.0
+
+
+static func _boss(cut: Built, middle: Vector3, level: float) -> void:
+	for order: Vector3 in [Vector3(0.7, 0.1, 0.55), Vector3(0.42, 0.2, 1.5)]:
+		var foot := PackedVector3Array()
+		for corner: Vector2 in [Vector2(order.x, 0.0), Vector2(0.0, order.x), Vector2(-order.x, 0.0), Vector2(0.0, -order.x)]:
+			foot.append(middle + Vector3(corner.x, 0.0, corner.y))
+		_level(cut, foot, level - 0.05, level + order.y, order.z, WARM)
+
+
+static func _level(built: Built, spots: PackedVector3Array, low: float, high: float, tone: float, colour: Color = Color.WHITE) -> void:
 	var foot := PackedVector3Array()
 	var top := PackedVector3Array()
-	for corner: Vector2 in [Vector2(a, 0.0), Vector2(b, 0.0), Vector2(b, 1.0), Vector2(a, 1.0)]:
-		var section := way.at(corner.x, corner.x < b)
-		var chance := _chance(section.centre.snappedf(0.01), hand)
-		var grown := clampf((corner.x - way.style.apron) / ROCK_GROWS, 0.1, 1.0) if way.style.apron > 0.0 else 1.0
-		var spot := section.centre + section.side * hand * (section.hw + THICK + corner.y * ROCK_WIDE * grown * (0.55 + 0.45 * chance))
-		var level := way.floor_at(corner.x)
-		foot.append(Vector3(spot.x, level - DEEP, spot.z))
-		top.append(Vector3(spot.x, level + high - 0.12 - corner.y * (0.35 + 0.5 * chance), spot.z))
-	var tone := ROCK_TONE * way.shade_at((a + b) * 0.5) * (0.85 + 0.3 * _chance(foot[2].snappedf(0.01), 5.0))
-	_add_solid(cut, cut.carved, foot, top, tone)
+	for spot: Vector3 in spots:
+		foot.append(Vector3(spot.x, low, spot.z))
+		top.append(Vector3(spot.x, high, spot.z))
+	_carve(built, foot, top, tone, colour)
+
+
+static func _clear(built: Built, foot: PackedVector3Array, low: float, high: float) -> bool:
+	for way: GreatWay.Way in built.ways.values():
+		for i: int in range(0, way.line.size(), 5):
+			var here := way.line[i]
+			if high < here.y - 0.1 or low > here.y + 4.0:
+				continue
+			var section := way.at(way.line_along[i])
+			for spot: Vector3 in foot:
+				var off := spot - here
+				if absf(off.dot(section.ahead())) < 0.3 and absf(off.dot(section.side.normalized())) < section.hw + 0.5:
+					return false
+	return true
 
 
 static func _cut_jamb(cut: Built, way: GreatWay.Way, s: float, hand: float, eye: Vector3) -> void:
@@ -535,8 +604,8 @@ static func _flags(built: Built, rect: Array[float], worn: Dictionary, flags: Di
 	var size := TypedRead.num(flags, "size", 2.0)
 	var start := Vector2(TypedRead.num(flags, "x"), TypedRead.num(flags, "n"))
 	var joint := TypedRead.num(flags, "joint", 0.05) * 0.5
-	var xs := _lines(rect[0], rect[1], start.x, size, 2.0)
-	var ns := _lines(rect[2], rect[3], start.y, size, 2.0)
+	var xs := _lines(rect[0], rect[1], start.x, size, 4.0)
+	var ns := _lines(rect[2], rect[3], start.y, size, 4.0)
 	for i: int in xs.size() - 1:
 		for j: int in ns.size() - 1:
 			var cell := Vector2i(floori(((xs[i] + xs[i + 1]) * 0.5 - start.x) / size), floori(((ns[j] + ns[j + 1]) * 0.5 - start.y) / size))
@@ -568,7 +637,7 @@ static func _inlay(built: Built, worn: Dictionary, x: float, n: float, level: fl
 	for entry: Variant in TypedRead.arr(TypedRead.dict(built.data, "flags"), "prised"):
 		var spot := TypedRead.arr_of(entry)
 		prised = prised or Vector2(x, n).distance_to(Vector2(TypedRead.num_of(spot[0]), TypedRead.num_of(spot[1]))) < size * 0.5
-	var orders: Array[Array] = [[0.4, 0.95, GreatWay.GILT], [0.35, 0.5, GreatWay.SLATE], [0.12, 1.1, GreatWay.GILT]]
+	var orders: Array[Array] = [[0.4, 0.95, GreatWay.GILT], [0.37, 0.95, GreatWay.SLATE], [0.24, 0.5, Color.WHITE], [0.1, 1.5, GreatWay.GILT]]
 	if prised:
 		orders = [[0.4, 1.0, PRISED]]
 	var lift := FLAG_LIFT
@@ -591,6 +660,10 @@ static func _floor_strip(built: Built, worn: Dictionary, area: Rect2, level: flo
 static func _dress(built: Built, from: Built, plane: float) -> void:
 	for entry: Variant in TypedRead.arr(from.data, "cheeks"):
 		_cheek(built, from, TypedRead.dict_of(entry), plane)
+	for entry: Variant in TypedRead.arr(from.data, "flights"):
+		_flight(built, from, TypedRead.dict_of(entry), plane)
+	for entry: Variant in TypedRead.arr(from.data, "transoms"):
+		_transom(built, from, TypedRead.dict_of(entry), plane)
 	for entry: Variant in TypedRead.arr(from.data, "monuments"):
 		_monument(built, TypedRead.dict_of(entry), plane)
 	for entry: Variant in TypedRead.arr(from.data, "piers"):
@@ -599,7 +672,7 @@ static func _dress(built: Built, from: Built, plane: float) -> void:
 		var newel := TypedRead.dict_of(entry)
 		var foot := from.point(TypedRead.arr(newel, "at"))
 		if foot.y + 1.5 < plane:
-			_newel(built, foot, 1.0)
+			_newel(built, foot)
 			_lantern(built, foot + Vector3.UP * 1.16, TypedRead.num(newel, "lantern"))
 	for entry: Variant in TypedRead.arr(from.data, "rubble"):
 		_rubble(built, from, TypedRead.dict_of(entry), plane)
@@ -609,8 +682,9 @@ static func _dress(built: Built, from: Built, plane: float) -> void:
 		_mark(built, TypedRead.dict_of(entry), plane)
 
 
-static func _carve(built: Built, foot: PackedVector3Array, top: PackedVector3Array, tone: float, colour: Color = Color.WHITE) -> void:
-	GreatWay.solid(built.carved, foot, top, tone, tone * 1.15, colour)
+static func _carve(built: Built, foot: PackedVector3Array, top: PackedVector3Array, tone: float, colour: Color = Color.WHITE,
+		cap: float = -1.0) -> void:
+	GreatWay.solid(built.carved, foot, top, tone, tone * 1.15 if cap < 0.0 else cap, colour)
 	var held := foot.duplicate()
 	held.append_array(top)
 	built.solids.append(held)
@@ -700,7 +774,7 @@ static func _pier(built: Built, pier: Dictionary, plane: float) -> void:
 		_lantern(built, foot + Vector3.UP * height, TypedRead.num(pier, "lantern"))
 
 
-static func _newel(built: Built, foot: Vector3, share: float) -> void:
+static func _newel(built: Built, foot: Vector3) -> void:
 	var scene := (load(NEWEL) as PackedScene).instantiate()
 	var instance := scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var faces := GpuReadback.arrays(instance.mesh, 0)
@@ -713,14 +787,14 @@ static func _newel(built: Built, foot: Vector3, share: float) -> void:
 		for i: int in points.size():
 			order.append(i)
 	for i: int in range(0, order.size(), 3):
-		built.carved.triangle(foot + points[order[i]] * share, foot + points[order[i + 1]] * share, foot + points[order[i + 2]] * share,
+		built.carved.triangle(foot + points[order[i]], foot + points[order[i + 1]], foot + points[order[i + 2]],
 			normals[order[i]] + normals[order[i + 1]] + normals[order[i + 2]], Vector3.ONE * 1.5)
 	scene.free()
 
 
 static func _lantern(built: Built, foot: Vector3, energy: float) -> void:
 	_block(built, foot + Vector3.UP * 0.05, Vector3(0.4, 0.1, 0.4), 0.6)
-	_block(built, foot + Vector3.UP * 0.47, Vector3(0.44, 0.1, 0.44), 0.62)
+	_block(built, foot + Vector3.UP * 0.47, Vector3(0.4, 0.1, 0.4), 1.0)
 	_glow(built, foot + Vector3.UP * 0.26, 0.3)
 	if energy > 0.0:
 		_light(built, foot + Vector3.UP * 0.75, energy)
@@ -748,17 +822,14 @@ static func _cheek(built: Built, from: Built, cheek: Dictionary, plane: float) -
 		var base := minf(low, way.style.apron_level) - 0.3 if s0 < way.style.apron else low - 0.3
 		var middle := way.at((s0 + s1) * 0.5)
 		var out := middle.side.normalized() * hand
-		_length(built, way, Vector2(s0, s1), hand, reach, Vector2(base, high - COPING), 1.0)
+		_length(built, way, Vector2(s0, s1), hand, reach, Vector2(base, high - COPING), TypedRead.num(cheek, "tone", 1.0))
 		var chipped := false
 		for entry: Variant in broken:
 			chipped = chipped or roundi(TypedRead.num_of(entry)) == i
 		if not chipped:
-			_length(built, way, Vector2(s0, s1), hand, reach + Vector2(-COPING_OUT, COPING_OUT), Vector2(high - COPING, high), 1.6)
+			_length(built, way, Vector2(s0, s1), hand, reach + Vector2(-COPING_OUT, COPING_OUT), Vector2(high - COPING, high), 1.9)
 		var stand := middle.centre + middle.side * hand * middle.hw + out * (reach.x + reach.y) * 0.5
 		stand.y = high
-		if cheek.has("newel"):
-			_newel(built, stand, TypedRead.num(cheek, "newel"))
-			stand.y += 1.16 * TypedRead.num(cheek, "newel")
 		if lanterns.has(str(i)):
 			_lantern(built, stand, TypedRead.num(lanterns, str(i)))
 		if is_zero_approx(relief):
@@ -775,7 +846,48 @@ static func _cheek(built: Built, from: Built, cheek: Dictionary, plane: float) -
 			_relief(built, Vector3(spot.x, high - COPING - 0.3, spot.z), out * relief, 0.42)
 
 
-static func _length(built: Built, way: GreatWay.Way, span: Vector2, hand: float, reach: Vector2, heights: Vector2, tone: float) -> void:
+static func _flight(built: Built, from: Built, flight: Dictionary, plane: float) -> void:
+	var way := from.ways[TypedRead.text(flight, "road")]
+	var start := TypedRead.num(flight, "from")
+	var steps := TypedRead.int_of(flight, "steps")
+	var going := (TypedRead.num(flight, "to") - start) / steps
+	for i: int in steps:
+		var span := Vector2(start + going * i, start + going * (i + 1))
+		var top := way.floor_at(span.y) + 0.03
+		if top > plane:
+			return
+		for hand: float in [-1.0, 1.0]:
+			_length(built, way, span, hand, Vector2(TypedRead.num(flight, "in"), TypedRead.num(flight, "out")),
+				Vector2(way.floor_at(span.x) - 0.2, top), 2.0, 0.55)
+
+
+static func _transom(built: Built, from: Built, transom: Dictionary, plane: float) -> void:
+	var way := from.ways[TypedRead.text(transom, "road")]
+	var s := TypedRead.num(transom, "along")
+	var deep := TypedRead.num(transom, "deep")
+	var bottom := TypedRead.num(transom, "bottom")
+	var top := bottom + TypedRead.num(transom, "tall")
+	if top > plane:
+		return
+	var span := Vector2(s - deep * 0.5, s + deep * 0.5)
+	for hand: float in [-1.0, 1.0]:
+		_length(built, way, span, hand, Vector2(0.0, THICK), Vector2(way.floor_at(span.y) - 0.3, bottom), 0.9)
+		_length(built, way, span, hand, Vector2(-0.5, THICK), Vector2(bottom - 0.3, bottom), 1.4)
+	var section := way.at(s)
+	var side := section.side.normalized()
+	var half := section.hw + THICK
+	for layer: Vector4 in [Vector4(0.0, bottom, top - 0.2, 0.95), Vector4(0.1, top - 0.2, top, 1.9)]:
+		var foot := PackedVector3Array()
+		for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+			foot.append(section.centre + side * corner.x * half + section.ahead() * corner.y * (deep * 0.5 + layer.x))
+		_level(built, foot, layer.y, layer.z, layer.w)
+	for i: int in 5:
+		var spot := section.centre + side * half * (i - 2) * 0.4 - section.ahead() * deep * 0.5
+		_relief(built, Vector3(spot.x, (bottom + top - 0.2) * 0.5, spot.z), -section.ahead(), 0.9)
+
+
+static func _length(built: Built, way: GreatWay.Way, span: Vector2, hand: float, reach: Vector2, heights: Vector2, tone: float,
+		cap: float = -1.0) -> void:
 	var foot := PackedVector3Array()
 	var top := PackedVector3Array()
 	for corner: Vector2 in [Vector2(span.x, reach.x), Vector2(span.y, reach.x), Vector2(span.y, reach.y), Vector2(span.x, reach.y)]:
@@ -783,7 +895,7 @@ static func _length(built: Built, way: GreatWay.Way, span: Vector2, hand: float,
 		var spot := section.centre + section.side * hand * section.hw + section.side.normalized() * hand * corner.y
 		foot.append(Vector3(spot.x, heights.x, spot.z))
 		top.append(Vector3(spot.x, heights.y, spot.z))
-	_carve(built, foot, top, tone)
+	_carve(built, foot, top, tone, Color.WHITE, cap)
 
 
 static func _rubble(built: Built, from: Built, heap: Dictionary, plane: float) -> void:
@@ -849,7 +961,6 @@ static func _mark(built: Built, mark: Dictionary, plane: float) -> void:
 				var edge := across * side * minf(0.045, wide / count * 0.3)
 				built.carved.triangle(middle - run, middle + run, middle + edge, face, Vector3.ONE * (0.18 if side < 0.0 else 1.7))
 		return
-	var colour := SCORCH if TypedRead.text(mark, "kind") == "soot" else DAUB
 	var parts := 14
 	for i: int in parts:
 		var rim: Array[Vector3] = []
@@ -857,7 +968,7 @@ static func _mark(built: Built, mark: Dictionary, plane: float) -> void:
 			var turn := TAU * j / parts
 			var far := 0.32 + 0.18 * _chance(at, j * 1.9)
 			rim.append(seat + across * cos(turn) * wide * far + up * sin(turn) * tall * far)
-		built.carved.triangle(seat, rim[0], rim[1], face, Vector3.ONE, colour)
+		built.carved.triangle(seat, rim[0], rim[1], face, Vector3.ONE, DAUB)
 
 
 static func _block(built: Built, centre: Vector3, size: Vector3, shade: float) -> void:
@@ -985,8 +1096,8 @@ static func _bracket(built: Built, at: Vector3, face: Vector3, lit: bool) -> voi
 	var flat := Vector3(absf(face.x), 0.0, absf(face.z))
 	var thin := Vector3(0.09, 0.0, 0.09) + flat * 0.46
 	_block(built, at + face * 0.27, Vector3(thin.x, 0.09, thin.z), 0.55)
-	_block(built, at + face * 0.55 + Vector3.DOWN * 0.025, Vector3(0.34, 0.55, 0.34), 0.42)
-	_block(built, at + face * 0.55 + Vector3.UP * 0.305, Vector3(0.52, 0.11, 0.52), 0.62)
+	_block(built, at + face * 0.55 + Vector3.DOWN * 0.025, Vector3(0.34, 0.55, 0.34), 0.8)
+	_block(built, at + face * 0.55 + Vector3.UP * 0.305, Vector3(0.42, 0.11, 0.42), 1.0)
 	if not lit:
 		return
 	_glow(built, at + face * 0.55, 0.36)

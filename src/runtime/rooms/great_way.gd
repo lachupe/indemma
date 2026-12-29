@@ -6,6 +6,8 @@ const CRACK := Color(0.07, 0.07, 0.08)
 const SKIRT := 0.4
 const GRIP_HALF := 0.11
 const GRIP_HIGH := 0.04
+const BRIGHT_GAIN := 0.5
+const GLOOM := Vector4(0.0, 7.0, 24.0, 60.0)
 const CHASM_DEEP := 6.0
 const SLAB_OVER := 0.45
 const SLAB_LIFT := 0.018
@@ -82,6 +84,7 @@ class Section extends RefCounted:
 
 
 class Sheet extends RefCounted:
+	var gain := 1.0
 	var tool := SurfaceTool.new()
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -107,7 +110,7 @@ class Sheet extends RefCounted:
 		normal = normal.normalized()
 		var corners: Array[Vector3] = [a, second, third]
 		for i: int in 3:
-			tool.set_color(Color(colour.r * shades[i], colour.g * shades[i], colour.b * shades[i]))
+			tool.set_color(Color(colour.r * shades[i] * gain, colour.g * shades[i] * gain, colour.b * shades[i] * gain))
 			tool.set_normal(normal if leans.is_empty() else normal.lerp(leans[order[i]], 0.65).normalized())
 			tool.set_uv(seat_of(corners[i], normal) if seats.is_empty() else seats[order[i]])
 			tool.add_vertex(corners[i])
@@ -186,6 +189,8 @@ class Style extends RefCounted:
 	var nosing := 1.25
 	var band := 0.0
 	var fissure := Vector2.ZERO
+	var bay := Vector3.ZERO
+	var gloom := 1.0
 
 	static func from_data(data: Dictionary) -> Style:
 		var made := Style.new()
@@ -230,6 +235,10 @@ class Style extends RefCounted:
 		made.grips = TypedRead.num(data, "grips", 0.0)
 		made.nosing = TypedRead.num(data, "nosing", 1.25)
 		made.band = TypedRead.num(data, "band", 0.0)
+		made.gloom = TypedRead.num(data, "gloom", 1.0)
+		var recess := TypedRead.arr(data, "bay")
+		if recess.size() == 3:
+			made.bay = Vector3(TypedRead.num_of(recess[0]), TypedRead.num_of(recess[1]), TypedRead.num_of(recess[2]))
 		var split := TypedRead.arr(data, "fissure")
 		if split.size() == 2:
 			made.fissure = Vector2(TypedRead.num_of(split[0]), TypedRead.num_of(split[1]))
@@ -240,6 +249,9 @@ class Style extends RefCounted:
 
 	func floor_material() -> ShaderMaterial:
 		return Palette.shade(null, colour, 0.0, 0.0, GRAINS[floor_grain])
+
+	func bright_material() -> ShaderMaterial:
+		return Palette.shade(null, Color(colour.r / BRIGHT_GAIN, colour.g / BRIGHT_GAIN, colour.b / BRIGHT_GAIN), 0.0, 0.0, GRAINS["hewn"])
 
 	func arch_material() -> ShaderMaterial:
 		return Palette.shade(null, colour, 0.0, 0.0, GRAINS["hewn"])
@@ -271,6 +283,7 @@ class Way extends RefCounted:
 	func _init(rows: Array[Section], look: Style) -> void:
 		sections = rows
 		style = look
+		trim.gain = BRIGHT_GAIN
 		props.begin(Mesh.PRIMITIVE_TRIANGLES)
 		along.append(0.0)
 		for i: int in range(1, sections.size()):
@@ -299,6 +312,8 @@ class Way extends RefCounted:
 		var shade := style.tone
 		if style.dim_to > style.dim_from:
 			shade *= lerpf(1.0, style.dim, smoothstep(style.dim_from, style.dim_to, s))
+		if style.gloom < 1.0:
+			shade *= lerpf(1.0, style.gloom, smoothstep(GLOOM.x, GLOOM.y, s) * (1.0 - smoothstep(GLOOM.z, GLOOM.w, s)))
 		if style.fade_start > 0.0:
 			shade *= smoothstep(0.0, style.fade_start, s)
 		if style.fade_end > 0.0:
@@ -339,6 +354,8 @@ class Way extends RefCounted:
 			_lay_grips()
 		if style.fissure.y > 0.0:
 			_lay_fissure()
+		if style.bay.y > 0.0:
+			_lay_bay()
 		if style.ribs > 0.0:
 			var station := style.rib_from
 			while station < length - 1.0:
@@ -619,6 +636,8 @@ class Way extends RefCounted:
 				var jump := s - before_s < 1e-4
 				var toward := section.ahead() * signf(section.hw + section.h - before.hw - before.h)
 				for edge: int in _edges():
+					if edge in [0, 4] and not jump and in_bay((before_s + s) * 0.5):
+						continue
 					var sheet := ends if jump else shell
 					var facing := toward if jump else _inward(before, edge)
 					var tone := (0.85 if edge != 2 else 0.75)
@@ -762,6 +781,32 @@ class Way extends RefCounted:
 	func over_fissure(from: float, to: float) -> bool:
 		return style.fissure.y > 0.0 and from >= style.fissure.x - 1e-3 and to <= style.fissure.y + 1e-3
 
+	func in_bay(s: float) -> bool:
+		return s > style.bay.x and s < style.bay.y
+
+	func _lay_bay() -> void:
+		var parts := ceili(style.bay.y - style.bay.x)
+		for hand: float in [-1.0, 1.0]:
+			for j: int in parts:
+				var a := lerpf(style.bay.x, style.bay.y, float(j) / parts)
+				var b := lerpf(style.bay.x, style.bay.y, float(j + 1) / parts)
+				var first := at(a)
+				var second := at(b, false)
+				var inner := first.point(first.hw * hand, 0.0)
+				var outer := first.point(style.bay.z * hand, 0.0)
+				var inner_next := second.point(second.hw * hand, 0.0)
+				var outer_next := second.point(style.bay.z * hand, 0.0)
+				var up := Vector3.UP * first.s
+				ends.quad(inner, outer, outer_next, inner_next, Vector3.UP, 0.7 * shade_at(a))
+				if not style.shelled:
+					continue
+				ends.quad(inner + up, outer + up, outer_next + up, inner_next + up, Vector3.DOWN, 0.4 * shade_at(a))
+				ends.quad(outer, outer_next, outer_next + up, outer + up, -first.side * hand, 0.6 * shade_at(a))
+				if j == 0:
+					ends.quad(inner, outer, outer + up, inner + up, first.ahead(), 0.7 * shade_at(a))
+				if j == parts - 1:
+					ends.quad(inner_next, outer_next, outer_next + up, inner_next + up, -first.ahead(), 0.7 * shade_at(b))
+
 	func wall_crack() -> Vector2:
 		return Vector2.ONE * (style.fissure.x + style.fissure.y) * 0.5 + Vector2(-CRACK_HALF, CRACK_HALF)
 
@@ -889,7 +934,7 @@ class Way extends RefCounted:
 		var found: Array[ArrayMesh] = []
 		for sheet: Sheet in sheets():
 			if sheet.count() > 0:
-				found.append(sheet.mesh(style.floor_material() if sheet == floor_sheet else style.wall_material()))
+				found.append(sheet.mesh(style.floor_material() if sheet == floor_sheet else style.bright_material() if sheet == trim else style.wall_material()))
 		if prop_count > 0:
 			var made := GpuReadback.made(props)
 			made.surface_set_material(0, style.wall_material())
