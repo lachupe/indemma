@@ -12,23 +12,22 @@ verification: {}
 # FIX.2246 — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-29: "Most importantly - old wall kit still being in use"; "make them ALL use new kit ... RETIRE ALL OLD KITS"; "Both cave, city, cavern or house?"
+Outcome: no wall side, door, gate, corner, pillar, rubble, shelf or stair in any room is drawn from assets/wallkits (except low_walls and eaves), assets/cavekit or assets/dungeonkit.
+Depends on: FEAT.888 (new parts)
+Constraints: ADR 0589 (Moria hewn, dressed, polished); no file is written under the old folders; one kit per face, houses never split.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the wall kit of a face, bake/room_rules/wall_kits.py with data/props/wall_kits.json
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Recounted on the baked map with storage/topics/old-kits-1229/census.py: 0 visible wall sides, doors and corners from an old kit, Moria included (6,834 before).
+- The last loose pieces (pillars, rubble, raised shelves, stairs, gate rock and overhang) come from new parts; the dwarven session has them for the bake after.
+- Pictures after the bake of a cave, a town house, a dwarven hall, an elven tree room and a Moria road show the new parts and no missing wall.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_retired_kits.py, tests/test_wall_kits.py, wall_kits_smoke; then the recount and the pictures on the baked map.
 
 ## Decisions and evidence
 
