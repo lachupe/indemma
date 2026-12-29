@@ -28,7 +28,6 @@ DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"
 OLD_KIT_ROWS = DWARVEN_WAITING | {
     "elven", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
-HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:8944781"}
 BORROWED_WHILE_UNMODELLED = {}
 DWARF_BUILT_ROOMS_STILL_OLD = {"5128"}
 
@@ -202,7 +201,7 @@ class RetiredKits(unittest.TestCase):
         wanted = old_kits() - DWARVEN_WAITING
         named = {room for room, fields in rooms.items()
                  if any(names_in(fields.get(key), wanted) for key in ("wall_kit", "wall_kits_by_side", "doorway_kits"))}
-        self.assertEqual(HAND_ROWS_LEFT_TO_THEIR_PLACE, named)
+        self.assertEqual(set(), named)
 
     def test_rooms_resolving_to_an_old_kit_only_fall(self):
         baked = ROOT / "data" / "world" / "rooms.json.gz"
