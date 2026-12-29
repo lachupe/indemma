@@ -375,6 +375,8 @@ static func valid_ways(value: Variant) -> bool:
 		return false
 	var known: Array[String] = kinds()
 	for key: Variant in value:
+		if key in Grid.SIDES and value[key] == "stairs":
+			continue
 		if not key in ["up", "down"] or not value[key] in known:
 			return false
 	return true

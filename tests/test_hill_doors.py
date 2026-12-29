@@ -45,12 +45,14 @@ class HillDoors(unittest.TestCase):
             self.step.layout.of(rid)["frame"] = "space:town" if rid in ("1", "2") else "space:home" + rid
 
     def test_only_meeting_floors_share_the_opening_across_storeys(self):
-        for meet in (True, False):
-            with self.subTest(meet=meet):
+        for meet, stairs in ((True, False), (False, False), (True, True)):
+            with self.subTest(meet=meet, stairs=stairs):
                 step = world_of({"1": {"cell": [0, 0, 0], "exits": {"north": "2"}},
                                  "2": {"cell": [0, 1, 1], "centre": [0.25, 1], "size": [0.5, 1], "exits": {"south": "1"}}})
-                step.layout.of("1").update(frame="space:town", beside=[[], ["2"] if meet else [], [], []])
-                step.layout.of("2").update(frame="space:town", beside=[[], [], [], ["1"] if meet else []])
+                if stairs:
+                    step.overlay.rooms = lambda: {"1": {"ways": {"north": "stairs"}}}
+                step.layout.of("1").update(frame="space:town", beside=[[], ["2"] if meet and not stairs else [], [], []])
+                step.layout.of("2").update(frame="space:town", beside=[[], [], [], ["1"] if meet and not stairs else []])
                 closure = {"kind": "none", "door": False, "opening": True, "mouth": False}
                 edge = {"key": "1:north|2:south", "a": "1", "b": "2", "exit_a": True, "exit_b": True,
                         "dir_a": "north", "dir_b": "south", "kind": "drawn", "way_kind": "portal", "passage": "into-space",
