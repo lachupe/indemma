@@ -70,3 +70,7 @@ From the session Bake, read on a newer world (2026-12-29 15:49, a package on it)
 ## Pictures before the bake 2026-12-29
 
 Main 146bda4fbd, before the bake. 2463: still loose lengths of grey battlemented wall standing alone in the grass on the east and south, the fault that failed twice under FIX.793; House kit's branch changes two edges there, so look again after the bake. 14411: the two walls on one line do not read as doubled in this view from above. 109553: no doubled wall to be seen from above. 118095 good. /home/aza/mume/storage/rented/results/main-1229-154820-2349092 (h2463, h2463e, h2463s, h2428, h2432, d14411, d109553)
+
+## Note 2026-12-30
+
+Pictures of main 39ef2040aa. 14411 north and east: from inside one clean wall is seen, the second copy stands in the same line. 2463: grey battlemented wall lengths still stand loose on the grass east and south, with gaps between them. One wall each: 6169, 13404, 13235, 5047, 5048. 109774, 116335, 13420 and 13143 show no doubled wall in these views.
