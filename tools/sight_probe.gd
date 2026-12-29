@@ -368,12 +368,10 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 	return opacity
 
 func cleared_at(shaded: ShaderMaterial, code: String, at: Vector3, eye: Vector3, feet: Vector3, scale: float) -> float:
-	var camera: Camera3D = app.rig.camera
 	var figure: Vector3 = SightCone.figure(feet, scale)
 	var amount: float = 0.0
-	var tilt: float = asin(clampf(camera.global_basis.z.y, -1.0, 1.0))
 	if code.contains("palette_opaque.gdshaderinc") or code.contains("palette_canopy_body") or code.contains("sight_cleared(") or code.contains("sight_amount("):
-		amount = SightCone.Props.amount(eye, figure, SightCone.Props.radius_for(tilt, scale, false, app.rig.third), at)
+		amount = SightCone.Props.amount(eye, figure, SightCone.Props.radius_for(scale, false), at)
 	if code.contains("palette_canopy_body"):
 		amount = maxf(amount, SightCone.cone_amount(eye, figure, SightCone.radius(scale, false), at, 0.6))
 	if code.contains("rock_cut.gdshaderinc"):
@@ -442,7 +440,7 @@ func shader_says(piece: GeometryInstance3D, material: Material, at: Vector3, eye
 		var code: String = (material as ShaderMaterial).shader.code
 		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("sight_amount("):
 			var tilt: float = asin(clampf(app.rig.camera.global_basis.z.y, -1.0, 1.0))
-			var radius: float = SightCone.Props.radius_for(tilt, scale, false, app.rig.third)
+			var radius: float = SightCone.Props.radius_for(scale, false)
 			said.append("sight amount %.2f radius %.2f tilt %.2f" % [SightCone.Props.amount(eye, SightCone.figure(feet, scale), radius, at), radius, tilt])
 	return "; ".join(said)
 

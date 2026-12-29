@@ -19,13 +19,13 @@ func sight_rule(rng: RandomNumberGenerator) -> void:
 	for case: int in range(400):
 		var scale: float = 1.0 if case % 4 != 0 else rng.randf_range(0.4, 1.0)
 		var turn: float = rng.randf_range(0.0, TAU)
-		var tilt: float = rng.randf_range(OrbitRig.PITCH_LEAST, SightCone.Props.FULL_BELOW)
+		var tilt: float = rng.randf_range(OrbitRig.PITCH_LEAST, OrbitRig.PITCH_MOST)
 		var size: float = rng.randf_range(OrbitRig.CLOSEST, landscape.y * 1.6) * scale
 		var distance: float = size / (2.0 * tan(deg_to_rad(40.0) / 2.0))
 		var figure := Vector3(rng.randf_range(-500.0, 500.0), rng.randf_range(-20.0, 60.0), rng.randf_range(-500.0, 500.0))
 		var eye: Vector3 = OrbitRig.eye_of(figure, turn, tilt, distance, Vector2.ZERO, rng.randf_range(0.3, 1.0))
-		var radius: float = SightCone.Props.radius_for(tilt, scale, false)
-		check(radius >= SightCone.Props.RADIUS * scale - 0.001, "At the landscape view's tilt %.2f the rule is on in full" % tilt)
+		var radius: float = SightCone.Props.radius_for(scale, false)
+		check(radius >= SightCone.Props.RADIUS * scale - 0.001, "At tilt %.2f the rule is on in full" % tilt)
 		var line: Vector3 = figure - eye
 		var spare: float = SightCone.Props.SPARE * radius
 		var share: float = rng.randf_range(0.02, 1.0 - (spare + 0.05) / line.length())
@@ -49,20 +49,7 @@ func sight_rule(rng: RandomNumberGenerator) -> void:
 				wrongly += 1
 	check(missed == 0, "Every point of a tree on the line from the eye to the figure is left out (%d of %d points were not)" % [missed, cases])
 	check(wrongly == 0, "Nothing behind the figure, behind the eye or well off the line is left out (%d were)" % wrongly)
-	var room_tilt: float = CameraController.PRESETS[CameraController.HIGH_VIEW].x
-	check(SightCone.Props.radius_for(room_tilt, 1.0, false) == 0.0, "At the room view's tilt nothing is left out")
-	check(SightCone.Props.radius_for(0.2, 1.0, true) == 0.0, "Out of the figure's eyes nothing is left out")
-	var before: float = SightCone.Props.radius_for(0.0, 1.0, false)
-	var smooth: bool = true
-	for step: int in range(1, 160):
-		var now: float = SightCone.Props.radius_for(step * 0.01, 1.0, false)
-		smooth = smooth and now <= before + 0.0001 and before - now < 0.1
-		before = now
-	check(smooth, "The rule fades out smoothly as the camera tilts down")
-	var whole: bool = true
-	for step: int in range(-90, 136, 5):
-		whole = whole and SightCone.Props.radius_for(step * 0.01, 1.0, false, true) == SightCone.Props.RADIUS
-	check(whole, "In third person the rule is on in full at every tilt")
+	check(SightCone.Props.radius_for(1.0, true) == 0.0, "Out of the figure's eyes nothing is left out")
 
 ## The ground under the line from `target` to the eye `kept` puts at `turn`, `tilt`, `distance`: the least the line stands
 ## over it from ThirdPersonCamera.FROM out, and the eye's height over it (sampled every 0.1).
@@ -128,6 +115,5 @@ func keep_rule(rng: RandomNumberGenerator) -> void:
 	var oblique: Dictionary = CameraController.HIGH_FRAMINGS[&"oblique"]
 	var oblique_pitch: float = TypedRead.num(oblique, "pitch")
 	var oblique_yaw: float = TypedRead.num(oblique, "yaw")
-	var oblique_radius: float = SightCone.Props.radius_for(oblique_pitch, 1.0, false)
-	check(oblique_radius > 0.0 and oblique_radius <= SightCone.Props.RADIUS and oblique_yaw > 0.3,
-		"Oblique 3/4 framing enables smooth sight-line clearing and diagonal yaw: radius=%.2f yaw=%.2f" % [oblique_radius, oblique_yaw])
+	check(oblique_pitch > 0.0 and oblique_yaw > 0.3,
+		"Oblique 3/4 framing has a tilt and a diagonal yaw: pitch=%.2f yaw=%.2f" % [oblique_pitch, oblique_yaw])

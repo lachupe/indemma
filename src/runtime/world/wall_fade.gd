@@ -40,6 +40,7 @@ var _cut_spaces: Dictionary[int, float] = {}
 var _cuts_for: Array = []
 var _decks_for: Array = []
 var _decks: Array[String] = []
+const STAIR_REACH: float = 1.0
 const STOREY_UNCUT: float = PieceSurfaces.STOREY_UNCUT
 const STOREY_CUT_MARGIN: float = 0.05
 
@@ -237,10 +238,41 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	window.budget.open(MapWindow.WALLS_SURROUND)
 	window.surround.update_view(camera, focus, window.transparent_walls)
 	window.chimney_shaft.see_past(camera, focus, window.transparent_walls)
+	see_past_stairs(camera, focus, window.transparent_walls)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_TOOLTIP)
 	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)
 	window.budget.close()
+
+static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
+	var eye: Vector3 = camera.get_camera_transform().origin
+	for node: Node in camera.get_tree().get_nodes_in_group(RoomWaysBuilder.STAIR_MODELS):
+		if not node is MeshInstance3D:
+			continue
+		var stair: MeshInstance3D = node
+		var in_way: bool = see_through and stair.mesh != null and stair.is_visible_in_tree()
+		if in_way:
+			var box: AABB = (stair.global_transform * stair.mesh.get_aabb()).grow(STAIR_REACH)
+			in_way = box.intersects_segment(eye, focus) != null and SightCone.Model.covers_figure([stair], eye, focus)
+		fade_stair(stair, in_way)
+
+static func fade_stair(stair: MeshInstance3D, faded: bool) -> void:
+	var was_faded: bool = stair.get_meta("faded", false)
+	if was_faded == faded:
+		return
+	stair.set_meta("faded", faded)
+	if faded:
+		var worn: Array[Material] = []
+		for surface: int in range(stair.mesh.get_surface_count()):
+			worn.append(stair.get_surface_override_material(surface))
+			var look: Material = stair.get_active_material(surface)
+			if look != null:
+				stair.set_surface_override_material(surface, Chamber.translucent_copy(look))
+		stair.set_meta("worn", worn)
+		return
+	var kept: Array[Material] = stair.get_meta("worn")
+	for surface: int in range(kept.size()):
+		stair.set_surface_override_material(surface, kept[surface])
 
 func fade_reach(camera: Camera3D) -> float:
 	if not window.transparent_walls:

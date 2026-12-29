@@ -16,15 +16,9 @@ class Props:
 	const RADIUS: float = 1.6
 	const CORE: float = 0.75
 	const SPARE: float = 0.35
-	const FULL_BELOW: float = 0.55
-	const OFF_ABOVE: float = 0.8
 
-	static func radius_for(tilt: float, scale: float, first_person: bool, third: bool = false) -> float:
-		if first_person:
-			return 0.0
-		if third:
-			return RADIUS * scale
-		return RADIUS * scale * (1.0 - smoothstep(FULL_BELOW, OFF_ABOVE, tilt))
+	static func radius_for(scale: float, first_person: bool) -> float:
+		return 0.0 if first_person else RADIUS * scale
 
 	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
@@ -231,10 +225,9 @@ var _line := Vector4(INF, INF, INF, INF)
 var _figure := Vector3(INF, INF, INF)
 var _foliage := Vector4(INF, INF, INF, INF)
 
-func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third: bool = false) -> void:
-	var tilt: float = asin(clampf(camera.global_basis.z.y, -1.0, 1.0))
+func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool) -> void:
 	var eye: Vector3 = camera.global_position + camera.global_basis.x * camera.h_offset + camera.global_basis.y * camera.v_offset
-	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(tilt, scale, first_person, third))
+	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(scale, first_person))
 	if not line.is_equal_approx(_line):
 		_line = line
 		RenderingServer.global_shader_parameter_set("sight_line", line)
