@@ -18875,7 +18875,7 @@
    "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their Light placement variants. model_set.light_pairs substitutes only the drawn model for a species or a shared Light variant. A pair marked light_levels draws its own near and distant meshes. Otherwise a full piece with installed levels starts at its middle level at the Light height and its own scaled width (NatureMeshes.drawn_width_of(), drawn_depth_of(), drawn_radius_of())",
    "readers": [
     "src/shared/rooms/model_set.gd:entry_in",
-    "src/shared/rooms/model_set.gd:drawn_piece",
+    "src/runtime/rooms/nature_meshes.gd:drawn_piece",
     "src/shared/rooms/nature_kit.gd:entry_of",
     "src/runtime/rooms/nature_meshes.gd:light_from_own_levels",
     "tools/asset_census.py:add_piece_aliases"

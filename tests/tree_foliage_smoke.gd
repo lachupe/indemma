@@ -160,7 +160,7 @@ func check_light_models() -> void:
 	var mapped := TypedRead.dict(PropNames.model_set(), "light_of")
 	var checked: Dictionary[String, bool] = {}
 	for piece: String in mapped:
-		var drawn := ModelSet.drawn_piece(piece, true)
+		var drawn := NatureMeshes.drawn_piece(piece, true)
 		if drawn == piece:
 			continue
 		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "full")

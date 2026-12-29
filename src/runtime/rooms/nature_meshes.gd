@@ -265,7 +265,13 @@ static func starts_reduced(entry: Dictionary) -> bool:
 	return not light_levels(entry) and (TypedRead.flag(entry, "reduced") or TypedRead.flag(entry, "light"))
 
 static func drawn_piece(piece: String, light: bool = GraphicsSettings.room_build()["trees"] == "light") -> String:
-	return ModelSet.drawn_piece(piece, light)
+	if not light:
+		return piece
+	var models := PropNames.model_set()
+	var full := TypedRead.text(TypedRead.dict(models, "replaced"), piece, piece)
+	var placed := TypedRead.text(TypedRead.dict(models, "light_of"), full, full)
+	var pairs := TypedRead.dict(models, "light_pairs")
+	return TypedRead.text(pairs, full, TypedRead.text(pairs, placed, piece))
 
 static func light_from_own_levels(piece: String) -> bool:
 	var entry := entry_of(piece, false)
