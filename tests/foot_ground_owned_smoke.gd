@@ -89,7 +89,78 @@ func run() -> void:
 	var unowned_ground_count: int = unowned_root.ground.get_child_count() if unowned_root.ground != null else 0
 	check(unowned_ground_count > 0, "portal whose footprint the land does not own still draws FootprintGround: %d" % unowned_ground_count)
 	unowned_root.free()
+	check_miniature_foot_left_to_land(map, layout)
+	check_turf_walled_props_and_serial(map, overlay)
 	for path: String in scratch:
 		DirAccess.remove_absolute(path)
 	print("Foot ground owned smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_miniature_foot_left_to_land(map: MapCatalogue, layout: MapLayout) -> void:
+	var mini_id := &"space:test-mini-cellar"
+	layout.frames.spaces[mini_id] = {"display": "miniature", "members": ["10", "11"], "front": {"room": "1", "dir": "east", "to": "10"}}
+	map.index_room({"room_id": "10", "server_id": "9010", "name": "Front Room",
+		"map_position_enu": [1, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	map.index_room({"room_id": "11", "server_id": "9011", "name": "Cellar",
+		"map_position_enu": [1, 0, -1], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	layout.rects.realised["10"] = MapLayout.WORLD
+	layout.rects.realised["11"] = MapLayout.WORLD
+	layout.rects.centres["10"] = Vector2(1.0, 0.0)
+	layout.rects.centres["11"] = Vector2(1.0, 0.0)
+	layout.rects.sizes["10"] = Vector2.ONE
+	layout.rects.sizes["11"] = Vector2.ONE
+	layout.storeys["10"] = 0
+	layout.storeys["11"] = -1
+	var held: Dictionary[String, bool] = {"10": true}
+	var hidden_floor := func(_id: String) -> bool: return false
+	var shown_floor := func(_id: String) -> bool: return true
+	check(GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(1, 0, 0), held, hidden_floor, false),
+		"miniature cell with held room and hidden floor stays on the land")
+	check(not GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(1, 0, 0), held, shown_floor, false),
+		"miniature cell with drawn floor cuts the land")
+	check(not GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(1, 0, 0), held, hidden_floor, true),
+		"miniature cell under a shell keeps its cutout")
+	check(not GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(2, 0, 0), held, hidden_floor, false),
+		"empty cell outside miniature rooms is not left to the land by this rule")
+
+func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.overlay = overlay
+	window.current = "1"
+	var view := MapRoomView.new()
+	view.id = "2"
+	var ground_node := Node3D.new()
+	ground_node.name = "Ground"
+	view.add_child(ground_node)
+	for i: int in range(4):
+		view.long_sides.append([])
+		var wall := Node3D.new()
+		view.wall_shells.append(wall)
+		view.add_child(wall)
+	window.views["2"] = view
+	var root_space := LocalSpaceRoot.new()
+	root_space.space = &"space:test-apart-hut"
+	var roof := MapRoof.new()
+	roof.rooms = ["2"]
+	roof.keeps_inside = true
+	roof.set_meta("turf_model", true)
+	root_space.roofs["2"] = roof
+	window.local_spaces.space_roots[&"space:test-apart-hut"] = root_space
+	var serial_before: int = window.views_serial
+	window.update_owners("2")
+	check(not ground_node.visible, "turf_walled room hides Ground")
+	check(window.views_serial > serial_before, "hiding Ground bumps views_serial")
+	var serial_after_first: int = window.views_serial
+	window.update_owners("2")
+	check_eq(window.views_serial, serial_after_first, "unchanged Ground visibility does not bump views_serial")
+	var late_props := Node3D.new()
+	late_props.name = "Props"
+	view.add_child(late_props)
+	window.props_piece(view, &"room.props")
+	var props_node: Node3D = view.get_node_or_null("Props") as Node3D
+	check(props_node != null and not props_node.visible, "Props built after turf_walled lid hides Ground starts hidden")
+	roof.free()
+	root_space.free()
+	view.free()
+	window.free()
