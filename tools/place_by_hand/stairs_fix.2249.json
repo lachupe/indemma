@@ -1,0 +1,43 @@
+{
+ "name": "stairs-fix.2249",
+ "who": "FIX.2249, the user's rule on up and down rooms, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:4819",
+   "frame": "space:hidden-valley",
+   "at": [241, -60, 1],
+   "evidence": "FIX.2249: the upper hall stands over 4811, whose words say \"a large stairway leads up to the second floor\"; its own words say \"Above the stairs leading down south\". Undo: drop this line"
+  },
+  {
+   "room": "map:4820",
+   "frame": "space:hidden-valley",
+   "at": [241, -59, 1],
+   "evidence": "FIX.2249: the balcony is on the dome's south side, one storey up; its words: \"A large wooden dome lies northwards and beneath you\", and 4815's: \"A small balcony hangs out from the southern wall about ten yards up\". Undo: drop this line"
+  },
+  {
+   "room": "map:4818",
+   "frame": "space:hidden-valley",
+   "at": [241, -58, 1],
+   "evidence": "FIX.2249: the basket hangs over the dome from the balcony's rope; 4815's words: \"a basket of sorts hangs down from the rope above the platform\". Undo: drop this line"
+  },
+  {
+   "room": "map:113304",
+   "frame": "space:antti-s-summer-cottage-near-warrens",
+   "at": [-10, -111, -1],
+   "evidence": "FIX.2249: the chamber stands under 113305; its words: \"the stairs disappear beyond sight above\" and \"this chamber is only a small space within the Halls of Doom\". Undo: drop this line"
+  },
+  {
+   "room": "map:98606",
+   "frame": "space:steep-gravel-passageway",
+   "at": [466, -175, -1],
+   "evidence": "FIX.2249: the flooded chamber stands under the round hall its stair climbs to (101339), not two cells north of it. Undo: drop this line"
+  },
+  {
+   "room": "map:98607",
+   "frame": "space:steep-gravel-passageway",
+   "at": [465, -175, -1],
+   "evidence": "FIX.2249: keeps its place west of 98606, whose water it drains into; its words: \"flows down towards the eastern end of the corridor\". Undo: drop this line"
+  }
+ ],
+ "watch": [4811, 4815, 4816, 101339, 119770, 113305]
+}
