@@ -15,7 +15,7 @@ if not __package__:
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.ways import way_records
 from tools.house_lab import home_site, homes, ruins
-from tools.house_lab.rough_houses import DEEP, SEAM, SIDES, Body, Build, Hole
+from tools.house_lab.rough_houses import DEEP, SEAM, SIDES, Body, Hole
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "ruins.json"
 FAMILY = "ruin"
@@ -25,10 +25,6 @@ DARK_WOOD = "443a31"
 WIDE, SILL, HEAD = ruins.WINDOW
 UPPER = (5.5, 6.8)
 STEPS, FIRST_STEPS = 17, 10
-TOWER_OUT, TOWER_IN = 3.4, 2.8
-TOP, DOOR_TURN, DOOR_HIGH = 6.6, 16.0, 2.7
-SLIT = (3.6, 4.8)
-MERLONS = (0.8, 0.8, 0.45, 0.0, 0.0, 0.7, 0.8, 0.8, 0.0, 0.8, 0.3, 0.0, 0.8, 0.8, 0.6, 0.0)
 ARCH_HALF, ARCH_SPRING, ARCH_CROWN = 1.4, 2.0, 3.4
 
 
@@ -219,106 +215,6 @@ class ArchedRuin(TallRuin):
         return super().rows()
 
 
-def turned_to(angle: float, radius: float, y: float) -> tuple[float, float, float]:
-    way = math.radians(angle)
-    return radius * math.sin(way), y, -radius * math.cos(way)
-
-
-class RoundTower:
-    def __init__(self, name: str) -> None:
-        self.build = Build(name, body_with(TOWER_OUT, TOWER_OUT, {}), high=3.5)
-        self.site, self.noise, self.rng = self.build.site, self.build.noise, self.build.site.rng
-
-    def wedge(self, name: str, part: str, turn: tuple, radii: tuple, ys: tuple, material: str, colour: str, **more) -> None:
-        ends = [[turned_to(a, radii[1], ys[0]), turned_to(a, radii[1], ys[1]), turned_to(a, radii[0], ys[1]), turned_to(a, radii[0], ys[0])] for a in turn]
-        self.site.prism(name, part, *ends, material, colour, leans=False, **more)
-
-    def wall(self) -> None:
-        rng = self.rng
-        start = 180.0 + DOOR_TURN
-        while start < 540.0 - DOOR_TURN - 0.1:
-            end = min(start + 9.0, 540.0 - DOOR_TURN)
-            middle = (start + end) / 2 % 360.0
-            self.wedge("plinth", "plinth", (start, end), (TOWER_IN - 0.07, TOWER_OUT + 0.1), (-DEEP, 0.3), "rubble", "")
-            slit = min(abs(middle - 70.0), abs(middle - 290.0)) < 4.0
-            for low, high in ((0.3, SLIT[0]), (SLIT[1], TOP)) if slit else ((0.3, TOP),):
-                count = max(1, round((high - low) / 0.85))
-                for k in range(count):
-                    y0, y1 = (low + (high - low) * j / count for j in (k, k + 1))
-                    self.wedge("wall", "wall", (start, end), (TOWER_IN, TOWER_OUT + rng.uniform(0.0, 0.07)), (y0, y1), "stone", GREY)
-            start = end
-        for side in (-1, 1):
-            a = 180.0 + side * DOOR_TURN
-            self.wedge("jamb", "wall", (a, a + side * 4.0), (TOWER_IN - 0.06, TOWER_OUT + 0.11), (0.0, DOOR_HIGH), "stone", STONE)
-        self.wedge("head", "wall", (180.0 - DOOR_TURN, 180.0 + DOOR_TURN), (TOWER_IN - 0.02, TOWER_OUT + 0.09), (DOOR_HIGH, DOOR_HIGH + 0.45), "stone", STONE)
-        for k in range(4):
-            a = 180.0 - DOOR_TURN + k * DOOR_TURN / 2
-            self.wedge("wall", "wall", (a, a + DOOR_TURN / 2), (TOWER_IN, TOWER_OUT), (DOOR_HIGH + 0.45, TOP), "stone", GREY)
-
-    def stair(self) -> None:
-        count = 26
-        for k in range(count):
-            a, high = 220.0 + 230.0 * k / count, (TOP - 0.2) * (k + 1) / count
-            self.wedge("stair", "floor", (a, a + 230.0 / count + 0.4), (TOWER_IN - 0.95, TOWER_IN + 0.02), (high - 0.14, high), "plank", DARK_WOOD)
-
-    def top_floor(self) -> None:
-        for k in range(16):
-            turn = (22.5 * k, 22.5 * (k + 1))
-            if k in (3, 9):
-                spans = ((0.05, 0.9), (2.0, TOWER_IN + 0.05))
-            elif k == 4:
-                spans = ((0.05, 1.4),)
-            elif k == 2:
-                spans = ((0.05, 1.3),)
-            else:
-                spans = ((0.05, TOWER_IN + 0.05),)
-            for radii in spans:
-                self.wedge("top", "floor", turn, radii, (TOP - 0.22, TOP), "stone", GREY, layer="roof")
-
-    def battlements(self) -> None:
-        rng = self.rng
-        for k in range(32):
-            a = 11.25 * k
-            self.wedge("parapet", "wall", (a, a + 11.25), (TOWER_IN, TOWER_OUT + 0.06), (TOP, TOP + 0.45 + rng.choice((0.0, 0.0, -0.18))), "stone", GREY, layer="roof")
-        for number, high in enumerate(MERLONS):
-            if high <= 0.0:
-                continue
-            a = 22.5 * number
-            self.wedge("merlon", "wall", (a, a + 12.0), (TOWER_IN, TOWER_OUT + 0.08), (TOP + 0.27, TOP + 0.45 + high), "stone", STONE, layer="roof")
-
-    def litter(self) -> None:
-        rng, site = self.rng, self.site
-        for _ in range(30):
-            angle, radius = rng.uniform(0.0, 360.0), rng.uniform(TOWER_OUT + 0.2, TOWER_OUT + 1.6)
-            if abs(angle - 180.0) < 40.0:
-                continue
-            size = rng.uniform(0.2, 0.65)
-            site.stone("heap", turned_to(angle, radius, size * 0.18), (size, size * rng.uniform(0.5, 0.8), size * rng.uniform(0.7, 1.1)))
-        for _ in range(8):
-            site.tuft(turned_to(rng.uniform(0.0, 140.0), rng.uniform(0.3, TOWER_IN - 1.2), 0.0), rng.uniform(0.18, 0.3))
-
-    def bank(self) -> None:
-        line = []
-        for k in range(41):
-            angle = math.radians(k * 9.0)
-            out, along = math.sin(angle), -math.cos(angle)
-            line.append(((TOWER_OUT + 0.08) * out, (TOWER_OUT + 0.08) * along, out, along))
-        self.site.bank(line, [(0.0, TOWER_OUT, 1.5)], 0.9)
-
-    def rows(self) -> list[dict]:
-        self.wall()
-        self.stair()
-        self.top_floor()
-        self.battlements()
-        self.litter()
-        self.bank()
-        return ruins.Ruin.levelled(None, self.site.rows)
-
-
-def round_tower(door: float) -> list[dict]:
-    return RoundTower("ruin-tower").rows()
-
-
 def south_road_inn(door: float) -> list[dict]:
     body = body_with(3.5, 1.8, {"south": [window(-2.3), archway(door, 2.0, 2.7), window(2.3)], "north": [window(1.0), window(2.4)], "east": [window(0.0)]})
     crests = {"south": [(-3.5, 7.2), (-2.3, 7.0), (-1.2, 5.6), (0.0, 5.2), (1.4, 6.9), (3.5, 7.1)],
@@ -345,7 +241,6 @@ def fireplace_inn(door: float) -> list[dict]:
 RUINS: dict[str, tuple] = {
     "space:house-11099": ("ruin-inn", fireplace_inn, (4.2, 4.6), 0.0),
     "space:the-remains-of-an-inn": ("ruin-inn-tall", south_road_inn, (3.5, 1.8), 0.0),
-    "space:ruined-tower-2": ("ruin-tower", round_tower, (3.5, 3.5), 0.0),
     "space:decaying-building": ("ruin-arch", tower_house, (2.8, 3.1), 1.2),
 }
 
