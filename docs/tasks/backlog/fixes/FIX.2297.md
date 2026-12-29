@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit partner"
 verification: {"test": "Hermit's Shack shutter protrudes past frame, shack roof hulls wind outward, pier_barrier PALE rails stop inside end posts"}
 topic_plan: "self"
 fast_check: "test_havens_shacks.py, test_havens_quays.py"
 deep_check: "quick_gate.sh --landing"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
+stage: "in-progress"
+branch: "fix/havens-shacks-quays-1229"
+worktree: "mume3d-hk-partner"
+stage_note: "HKP-S10-3/4/6"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/havens-shacks-quays-1229", "started": "2026-12-29T11:04:26Z"}
 ---
 
 # FIX.2297 — Grey Havens: Hermit's Shack shutter and pier barrier Z-fighting, shack roof hull winding
