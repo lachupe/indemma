@@ -23,6 +23,8 @@ const SET_REQUESTS: Dictionary = {
 	"unaffected": "info MMAB unaffected %G",
 	"reference": "info MMAB reference %B",
 }
+const DETAIL_REQUESTS: PackedStringArray = ["train status", "info MMAB unmodified %b", "info MMAB unaffected %G",
+	"info MMAB reference %B"]
 const COLUMN_LEAST: float = 240.0
 const WEIGHT_WIDTH: float = 96.0
 const PORTRAIT_SIDE: float = 52.0
@@ -292,7 +294,11 @@ func build_abilities_section(side: VBoxContainer) -> void:
 	compare_button.toggle_mode = true
 	HudStyle.icon_button(compare_button, DETAILS_ICON, "Show stat details")
 	compare_button.name = "CompareStats"
-	compare_button.pressed.connect(func() -> void: set_compare_open(compare_button.button_pressed))
+	compare_button.pressed.connect(func() -> void:
+		set_compare_open(compare_button.button_pressed)
+		if compare_button.button_pressed:
+			for command: String in DETAIL_REQUESTS:
+				command_requested.emit(command))
 	actions.add_child(compare_button)
 	strip.add_child(actions)
 	side.add_child(strip)

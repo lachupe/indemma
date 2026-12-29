@@ -364,9 +364,23 @@ func run() -> void:
 	check(not window.compare_button.button_pressed and not window.abilities_details.visible
 		and not (window.cells["dex:unaffected"] as Control).visible,
 		"comparison ability rows start collapsed behind details toggle")
+	answer_quiet()
+	var quiet_before: int = link.packages.size()
+	var typed_before: int = link.sent.size()
+	var counted: int = feature.sent.size()
 	window.compare_button.button_pressed = true
 	window.compare_button.pressed.emit()
 	await settle()
+	for _turn: int in 5:
+		answer_quiet()
+		await settle()
+	check(quiet_asked(quiet_before) == ["info MMAB unmodified %b", "info MMAB unaffected %G", "info MMAB reference %B"],
+		"opening the details asks for the three other ability sets: %s" % str(quiet_asked(quiet_before)))
+	check(link.sent.slice(typed_before) == ["train status"],
+		"and for the training choices, as a command MUME answers in the game text: %s" % str(link.sent.slice(typed_before)))
+	feature.sent.resize(counted)
+	typed_before = link.sent.size()
+	quiet_before = link.packages.size()
 	check(window.abilities_details.visible and (window.cells["dex:unaffected"] as Control).visible
 		and window.copy_all_button.is_visible_in_tree(),
 		"toggling details reveals comparison ability rows and Copy all button")
@@ -375,6 +389,7 @@ func run() -> void:
 	await settle()
 	check(not window.abilities_details.visible and not (window.cells["dex:unaffected"] as Control).visible,
 		"toggling details again collapses comparison rows")
+	check(link.sent.size() == typed_before and quiet_asked(quiet_before).is_empty(), "and closing them asks nothing")
 	check(window.part_text("burden") == "—", "the burden is a dash before info")
 	for part: String in ["fight", "abilities", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
 		check(window.dot_state(part) == "never", "%s's dot is hollow before anything came" % part)
