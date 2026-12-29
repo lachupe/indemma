@@ -41,3 +41,7 @@ Include a view along the wall showing both levels together. Add full views of ea
 ## Decisions and evidence
 
 Deferred by request. No specific crowded interiors were named. Track the room 5615 down exit separately under MAPEDIT.1607.
+
+## Note 2026-12-29
+
+Taken over after the user pointed out that it was the one map edit still open. The order was a review for a new layout, to be fixed later. Start after the bake wide1229b, which changes the gate wall at 5630 (MAPEDIT.1609), the stairs of 5615 and 5619 (1607, 1608). First a plan of both levels laid over each other and a list of the crowded rooms; the placement table goes to the user before anything moves. No branch or worktree exists yet.
