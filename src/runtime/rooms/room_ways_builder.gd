@@ -67,11 +67,11 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var stair_kit := view.stair_kit() if ledge.is_empty() else ledge
 	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view))) \
 		and KitStair.draws(stair_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
-	var timber_rail := not arrow_only and kind == "stairs" and material == "wood" and WayMouth.finish_of(anchor) == WayShape.FINISHED \
-		and KitStair.has_tracery(stair_kit, size, direction == "up") and hand_model(view, direction).is_empty() \
-		and room_words(view).contains("ornate stair") and not asked_for(model, room_words(view)) \
+	var carved_rail := not arrow_only and (kind == "winding" or (kind == "stairs" and material == "wood")) \
+		and WayMouth.finish_of(anchor) == WayShape.FINISHED and hand_model(view, direction).is_empty() and str(anchor.get("way_model", "")).is_empty() \
+		and KitStair.carved_rail(stair_kit, kind, material, size, direction == "up", room_words(view), reach, door) and not asked_for(model, room_words(view)) \
 		and KitStair.files(stair_kit).all(func(path: String) -> bool: return ResourceLoader.exists(path))
-	if timber_rail:
+	if carved_rail:
 		model = ""
 	if of_kit:
 		anchor = anchor.duplicate()
@@ -90,7 +90,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] \
-		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, timber_rail, returning, anchor.get(KitStair.BROKEN, false)]
+		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -100,8 +100,8 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 			if returning:
 				KitStair.return_landing(mesher, size)
 			parts = KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty(), bool(anchor[KitStair.BROKEN]))
-		elif timber_rail:
-			parts = KitStair.balustrade(direction == "up", reach, size)
+		elif carved_rail:
+			parts = KitStair.spiral_balustrade(direction == "up", reach) if kind == "winding" else KitStair.balustrade(direction == "up", reach, size, door)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
 			mesher.colour_of(mesher.shaft_stuff), parts])
 	if meshes[2] != null:
