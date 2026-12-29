@@ -10,11 +10,12 @@ verification: {"visual": "Inspect the gate through courtyard and 10 by 30 m hall
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare solved footprints and doorway runs"
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
 branch: "mapedit/fornost-castle-29"
 worktree: "mume3d-fornost-minas"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-castle-29", "started": "2026-12-29T13:57:38Z"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "reviewminas29", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "d8d248d19deb", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "21 rooms reshaped, square court and full-height stacks, all 117 river points connected with dry abutments and the passage clear of water.", "remaining": "Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke", "source": "storage/fornost-castle29/review-minas1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # MAPEDIT.1637 — Fornost — reshape Minas Brethil inside its walls
@@ -66,3 +67,16 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Independent review 2026-12-29 · d8d248d19deb · reviewminas29
+
+- reviewer: reviewminas29
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: d8d248d19deb
+- verdict: land
+- check: test_specs_apply.py
+- measured: 21 rooms reshaped, square court and full-height stacks, all 117 river points connected with dry abutments and the passage clear of water.
+- remaining: Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke
+- source: storage/fornost-castle29/review-minas1.md
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
