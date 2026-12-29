@@ -52,12 +52,33 @@ func look(room: String, direction: String) -> void:
 	var rays: int = 0
 	var covered: int = 0
 	var meshes: Array[Node] = app.find_children("*", "MeshInstance3D", true, false)
+	var land: LandHeight = app.walker.land_height()
+	var multi: Array[Node] = app.find_children("*", "MultiMeshInstance3D", true, false)
+	for ahead: int in range(-8, 17):
+		var row: Array[float] = []
+		for across: float in [-0.6, 0.0, 0.6]:
+			var spot: Vector3 = stood * Vector3(across * opening.x, sill, front - ahead * 0.5)
+			row.append(snappedf(land.drawn_at(Vector2(spot.x, spot.z)) - spot.y, 0.01))
+		print("rock_door_clear: %s %s: land over sill %.1f before the dark: %s" % [room, direction, ahead * 0.5, row])
+	for node: Node in multi:
+		var many := node as MultiMeshInstance3D
+		if many.multimesh == null or many.multimesh.mesh == null or not many.is_visible_in_tree():
+			continue
+		for index: int in range(many.multimesh.instance_count if many.multimesh.visible_instance_count < 0 else many.multimesh.visible_instance_count):
+			var placed: Transform3D = many.global_transform * many.multimesh.get_instance_transform(index)
+			var span: AABB = placed * many.multimesh.mesh.get_aabb()
+			if span.intersects(AABB(stood * Vector3(-0.5, sill + 0.3, front - 2.0), Vector3.ONE)):
+				print("rock_door_clear: %s %s: scattered %s before the mouth, box %s" % [room, direction, app.get_path_to(many), span])
 	for across: float in ACROSS:
 		for up: float in UP:
 			var from: Vector3 = stood * Vector3(across * opening.x, sill + up * opening.y, front - AHEAD)
 			var to: Vector3 = stood * Vector3(across * opening.x, sill + up * opening.y, front - 0.01)
 			rays += 1
 			var first: Dictionary = first_hit(meshes, icon, from, to)
+			for step: int in range(int(AHEAD * 10.0)):
+				var point: Vector3 = to.lerp(from, step / (AHEAD * 10.0))
+				if land.drawn_at(Vector2(point.x, point.z)) > point.y and (first.is_empty() or from.distance_to(point) < from.distance_to(first["at"])):
+					first = {"path": "the land", "at": point}
 			if not first.is_empty():
 				covered += 1
 				var named: String = first["path"]
@@ -85,7 +106,7 @@ func first_hit(meshes: Array[Node], icon: PortalIcon, from: Vector3, to: Vector3
 		if not is_instance_valid(node):
 			continue
 		var piece := node as MeshInstance3D
-		if piece.mesh == null or not piece.is_visible_in_tree() or icon.is_ancestor_of(piece) or in_way(piece):
+		if piece.mesh == null or not piece.is_visible_in_tree() or str(piece.name) == "PlaceMist" or icon.is_ancestor_of(piece) or in_way(piece):
 			continue
 		var box: AABB = piece.global_transform * piece.mesh.get_aabb()
 		if not box.intersects_segment(from, to) and not box.has_point(from):
