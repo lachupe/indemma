@@ -16,6 +16,12 @@ const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
 const KINDS: Array[String] = ["torch", "lamp", "wall_lantern", "shackles", "vine", "cage", "hanging_roots", "cobweb", "cocoon"]
 const STANDING: Dictionary = {"place": "edge", "pieces": [{"procedural": "lamp"}]}
 
+var POSES: Dictionary[String, Basis] = {
+	"turned": Basis(Vector3.UP, 2.1),
+	"stretched": Basis(Vector3.UP, 0.7) * Basis.from_scale(Vector3(1.6, 0.8, 1.2)),
+	"mirrored": Basis(Vector3.UP, -1.2) * Basis.from_scale(Vector3(-1.0, 1.0, 1.0)),
+}
+
 var failed: bool = false
 
 func run() -> void:
@@ -74,14 +80,18 @@ func run() -> void:
 		await arrived(kind)
 	for kind: String in KINDS:
 		await goes_whole(room, shell, viewport, camera, kind, "with its model in")
+		for pose: String in POSES:
+			await goes_whole(room, shell, viewport, camera, kind, pose, POSES[pose])
 	var once: WeakRef = twin_of_a_freed_prop(room)
 	check(once.get_ref() == null, "a freed prop's own material leaves no twin behind")
 	viewport.queue_free()
 	end_test(1 if failed else 0)
 
-func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D, kind: String, when: String) -> void:
+func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D, kind: String, when: String,
+		pose: Basis = Basis.IDENTITY) -> void:
 	var holder := Node3D.new()
 	holder.set_meta("hung", true)
+	holder.basis = pose
 	room.add_child(holder)
 	MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
 	var extent: AABB = holder.get_meta("extent")

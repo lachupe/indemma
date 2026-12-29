@@ -15,10 +15,12 @@ var _formations := CaveFormationDraw.new()
 var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
 var _cells_for: int = -1
+var _zero_for: float = NAN
 
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 const ASKED_MOST: int = 4
+const UNCUT: String = " uncut"
 const MOST_HOLES: int = 16
 const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
@@ -154,7 +156,6 @@ func attach(meshes: Array, key: String) -> void:
 		part.layers |= RenderLayers.PAINTED_ROCK_LAYER
 		DrawReach.none(part)
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
 		node.add_child(part)
 	_built[key] = node
 	show_inside(node)
@@ -164,11 +165,17 @@ func attach(meshes: Array, key: String) -> void:
 
 func follow_cells(catalogue: MapCatalogue) -> void:
 	var materials: Array = _materials.values() + _tops.values() + [_formations.material()]
-	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside) and materials.size() == _cells_for:
+	var origin: Vector3i = _shown[2] if not _shown.is_empty() else Vector3i.ZERO
+	var zero: float = to_global(Vector3(0.0, -origin.z * Grid.LEVEL_HEIGHT, 0.0)).y if is_inside_tree() else -origin.z * Grid.LEVEL_HEIGHT
+	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside) and materials.size() == _cells_for and zero == _zero_for:
 		return
 	_cells_for = materials.size()
+	_zero_for = zero
 	for material: Material in materials:
 		_cells.apply(material)
+		var shader := material as ShaderMaterial
+		if shader != null:
+			shader.set_shader_parameter(&"shell_levels", Vector2(zero, Grid.LEVEL_HEIGHT))
 
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
@@ -272,7 +279,12 @@ func set_secret_cuts(cuts: PackedVector4Array, storeys: PackedFloat32Array) -> v
 	held.resize(CaveSecretDraw.MOST)
 	var on := PackedFloat32Array(storeys)
 	on.resize(CaveSecretDraw.MOST)
-	for material: Material in _materials.values() + _tops.values():
+	var cut_materials: Array = []
+	for held_by: Dictionary in [_materials, _tops]:
+		for key: String in held_by:
+			if not UNCUT in key:
+				cut_materials.append(held_by[key])
+	for material: Material in cut_materials:
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == RockMass.SHELL_SHADER:
 			(material as ShaderMaterial).set_shader_parameter("secret_cuts", held)
 			(material as ShaderMaterial).set_shader_parameter("secret_cut_storeys", on)
@@ -316,4 +328,4 @@ func material_of(colour: String) -> Material:
 	return _materials[colour]
 
 static func colour_of(look: String) -> Color:
-	return Color.html(look)
+	return Color.html(look.get_slice(" ", 0))

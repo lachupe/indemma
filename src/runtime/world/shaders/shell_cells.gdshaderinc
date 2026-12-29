@@ -8,15 +8,18 @@ uniform bool shell_cells_on = false;
 uniform vec4 shell_cells_grid = vec4(0.0, 0.0, 1.0, 1.0);
 // The lowest storey the picture holds and how many it holds.
 uniform vec2 shell_cells_storeys = vec2(0.0, 1.0);
-// The storey a tile of the shell stands on (CaveShellDraw sets it a piece).
-instance uniform float shell_storey = 0.0;
+uniform vec2 shell_levels = vec2(0.0, 1.0);
+
+float shell_storey_at(float stands) {
+	return floor((stands - shell_levels.x) / shell_levels.y + 0.5);
+}
 
 // `local`: the point in its frame's own space, a room 16 units, north toward -z.
-bool shell_cell_hidden(vec3 local) {
+bool shell_cell_hidden(vec3 local, float storey) {
 	if (!shell_cells_on) {
 		return false;
 	}
-	float row = shell_storey - shell_cells_storeys.x;
+	float row = storey - shell_cells_storeys.x;
 	if (row < -0.5 || row > shell_cells_storeys.y - 0.5) {
 		return true;
 	}
