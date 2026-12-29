@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "The three doors in pictures shut and open"}
+topic_plan: "self"
+fast_check: "a check red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2312 — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open
