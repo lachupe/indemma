@@ -58,7 +58,7 @@ const BEHIND: int = 16
 const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
 ## The shaft's shade at the cut (OpeningDark.shaft()'s UV.y): the lip darkens from the floor's stone to this, the walls on to the dark.
-const LIP_DEPTH: float = 0.4
+const LIP_DEPTH: float = 0.08
 
 static func reach() -> float:
 	return CLEAR + BAND - WayShape.opening_margin() + 0.35

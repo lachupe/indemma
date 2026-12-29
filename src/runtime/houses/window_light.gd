@@ -23,6 +23,7 @@ const WORDS: Dictionary[Use, Array] = {
 }
 const TOGETHER: float = 0.75
 const INWARD: float = 2.0
+const PLACES: float = 10.0
 const MODEL_UPPER: float = 2.0
 const MODEL_GABLE: float = 5.0
 const AWAKE: Array[Use] = [Use.INN, Use.WATCH]
@@ -94,13 +95,31 @@ static func house_name(crown: Dictionary, fallback: String) -> String:
 	return fallback if rooms.is_empty() else str(rooms[0])
 
 
-static func kit_pane(house: String, use: Use, row: Dictionary) -> Color:
-	var key := TypedRead.text(row, "key")
+static func kit_pane(house: String, use: Use, row: Dictionary, glass_rooms: Dictionary[String, String]) -> Color:
+	var window := window_of(row)
+	var room: String = glass_rooms.get(window, room_behind(row))
+	return pane(house, use, floor_of(TypedRead.text(row, "key")), room, window)
+
+
+static func rooms_of(crown: Dictionary) -> Dictionary[String, String]:
+	var rooms: Dictionary[String, String] = {}
+	for row: Dictionary in TypedRead.arr(crown, "placements"):
+		if HouseKitParts.is_pane(row):
+			rooms.get_or_add(window_of(row), room_behind(row))
+	return rooms
+
+
+static func window_of(row: Dictionary) -> String:
+	var at := HouseKitParts.point(row, "origin")
+	var yaw := TypedRead.num(row, "yaw")
+	var along := at.dot(Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(yaw)))
+	return "%s|%d|%d|%d" % [TypedRead.text(row, "key").get_base_dir(), posmod(roundi(yaw), 360), roundi(along * PLACES), roundi(at.y * PLACES)]
+
+
+static func room_behind(row: Dictionary) -> String:
 	var at := HouseKitParts.point(row, "origin")
 	var within := (at - Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(row, "yaw"))) * INWARD) / Grid.SIZE
-	var room := "%s|%d|%d" % [key.get_slice("/", 0), roundi(within.x), roundi(within.z)]
-	var window := "%d|%d" % [roundi(at.x), roundi(at.z)] if key.is_empty() else key.get_base_dir()
-	return pane(house, use, floor_of(key), room, window)
+	return "%s|%d|%d" % [TypedRead.text(row, "key").get_slice("/", 0), roundi(within.x), roundi(within.z)]
 
 
 static func pane(house: String, use: Use, storey: Floor, room: String, window: String) -> Color:

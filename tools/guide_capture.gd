@@ -58,7 +58,10 @@ func run() -> void:
 	var room: String = HeadlessWorld.argument("room", "117089")
 	var which_set: String = HeadlessWorld.argument("set", "all")
 	await stand_in(room)
-	app.hud.frame.set_profile("man", "Tester")
+	app.contexts.session.set_profile({"name": "Tester", "race": "man", "sex": "male", "class": "ranger"})
+	app.actor.marks.set_spirit(false)
+	app.profiles_controller.apply_appearance(true)
+	app.actor.marks.set_spirit(false)
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10, "next-level-xp": 250})])
 	link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44,
@@ -70,11 +73,24 @@ func run() -> void:
 	for line: String in LINES:
 		link.feed([ProtocolFrames.terminal_output(line + "\r\n", "mud", false)])
 	await loading_gone()
-	if which_set != "world":
-		await capture_ui()
-	if which_set != "ui":
-		await capture_world(room)
+	if which_set == "fight":
+		await capture_fight()
+	else:
+		if which_set != "world":
+			await capture_ui()
+		if which_set != "ui":
+			await capture_world(room)
 	quit(0)
+
+
+func capture_fight() -> void:
+	link.feed([ProtocolFrames.room_chars_set([
+		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},
+		{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"},
+	])])
+	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
+	app.commands.run("#target orc")
+	await take("bar-fight")
 
 
 func capture_ui() -> void:
@@ -83,6 +99,7 @@ func capture_ui() -> void:
 	app.commands.run("#select Gandalf")
 	await take("target-card")
 	app.commands.run("#select")
+	app.commands.run("#dismiss")
 
 	app.commands.run("#mode transcript")
 	await take("transcript")
@@ -107,13 +124,7 @@ func capture_ui() -> void:
 	await take("prompt-tell")
 	leave_prompt()
 
-	link.feed([ProtocolFrames.room_chars_set([
-		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},
-		{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"},
-	])])
-	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
-	app.commands.run("#target orc")
-	await take("bar-fight")
+	await capture_fight()
 
 	link.feed([ProtocolFrames.char_vitals({"opponent": "", "position": "standing"})])
 	var door_room: String = HeadlessWorld.argument("door-room", "105224")
