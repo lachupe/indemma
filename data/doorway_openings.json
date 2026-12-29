@@ -399,6 +399,12 @@
    "shape": "arch",
    "width": 1.8
   },
+  "house_parts/hewn/gate": {
+   "depth": 0.97,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.75
+  },
   "house_parts/lorien/guard-gate": {
    "depth": 0.76,
    "height": 3.4,

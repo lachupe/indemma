@@ -802,3 +802,6 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 | `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
 | `rail` 2.0 of a stair | the flight's line | the way's record, one per way |
 | `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
+
+Hewn rock that is not dwarven work (`cut_rock`) takes `house_parts/hewn/` (`tools/house_lab/hewn_parts.py`): wall, half wall, a seamed bay, gate
+and one corner pier that reads the same from inside and outside, since the game turns no corner.

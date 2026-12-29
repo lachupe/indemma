@@ -1142,7 +1142,7 @@
 			"dir": "hewn",
 			"base": "natural",
 			"leaf": "base",
-			"files": {"wall": "hewn/wall", "wall_half": "hewn/wall-half", "wall_detail": "hewn/wall"}
+			"files": {"wall": "../house_parts/hewn/wall", "wall_half": "../house_parts/hewn/wall-half", "wall_detail": "../house_parts/hewn/wall-seam", "gate": "../house_parts/hewn/gate", "corner": "../house_parts/hewn/corner"}
 		},
 		"dwarven_cut": {
 			"stone": "hewn",

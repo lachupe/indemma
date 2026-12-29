@@ -14,8 +14,7 @@ from bake.room_rules import wall_kits  # noqa: E402
 OLD_FOLDERS = ("wallkits/", "cavekit/", "dungeonkit/")
 KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
 DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"}
-CAVE_ROCK = {"cut_rock"}
-OLD_KIT_ROWS = DWARVEN_WAITING | CAVE_ROCK | {
+OLD_KIT_ROWS = DWARVEN_WAITING | {
     "elven", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
 HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:3814097", "mume:8944781"}
@@ -69,9 +68,9 @@ class RetiredKits(unittest.TestCase):
         for part in ("places", "streets", "stand_ins"):
             self.assertEqual(set(), names_in(wall_kits.table()[part], old_kits()), part)
 
-    def test_the_choosing_rule_never_gives_an_old_wall_but_dwarven_work_and_cave_rock(self):
+    def test_the_choosing_rule_never_gives_an_old_wall_but_dwarven_work(self):
         old = old_kits()
-        for kit in sorted(old - DWARVEN_WAITING - CAVE_ROCK):
+        for kit in sorted(old - DWARVEN_WAITING):
             for state in ("", "worn", "ruined"):
                 for walls in ("", "timber", "dressed_stone", "brick", "logs", "hide"):
                     for people in ("", "mannish", "elven", "orcish", "dunedain"):
@@ -96,7 +95,7 @@ class RetiredKits(unittest.TestCase):
 
     def test_no_hand_row_names_an_old_kit(self):
         rooms = json.loads((ROOT / "data" / "overlays" / "layout_hand.json").read_text(encoding="utf-8"))["rooms"]
-        wanted = old_kits() - DWARVEN_WAITING - CAVE_ROCK
+        wanted = old_kits() - DWARVEN_WAITING
         named = {room for room, fields in rooms.items()
                  if any(names_in(fields.get(key), wanted) for key in ("wall_kit", "wall_kits_by_side", "doorway_kits"))}
         self.assertEqual(HAND_ROWS_LEFT_TO_THEIR_PLACE, named)
@@ -107,7 +106,7 @@ class RetiredKits(unittest.TestCase):
             self.skipTest("no baked world")
         with gzip.open(baked) as stream:
             rooms = json.load(stream)["rooms"]
-        old = old_kits() - DWARVEN_WAITING - CAVE_ROCK
+        old = old_kits() - DWARVEN_WAITING
         still = []
         for rid, room in rooms.items():
             materials = room.get("look", {}).get("materials") or {}
