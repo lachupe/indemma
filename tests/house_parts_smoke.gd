@@ -18,6 +18,7 @@ class Held:
 
 
 func run() -> void:
+	late_kit_house()
 	late_parts()
 	late_house()
 	check_wall_faces()
@@ -138,6 +139,45 @@ func named_roof(catalogue: MapCatalogue, model: String) -> MapRoof:
 
 func smial_pieces(roof: MapRoof) -> Array:
 	return roof.labels.filter(func(label: String) -> bool: return label == "Turf" or label in MapRoof.FRONT_PARTS)
+
+
+func late_kit_house() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.layout = MapLayout.new(catalogue)
+	catalogue.layout.take_grounds({"7": {}})
+	var plan := "res://data/house_kit/hobbit/stone-cottage.json"
+	var spaces: Array[String] = ["space:house-110144", "space:old-watchtower"]
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := Held.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var early: Array[Node3D] = []
+	for space: String in spaces:
+		var icon := PortalIcon.new()
+		check(HouseKitCrown.build_portal(icon, space), "A kit house whose parts are still being read is not one without a kit house: " + space)
+		check(not ModelMeshes.under(icon).is_empty(), "It says which files it waits for: " + space)
+		early.append(icon)
+	var bare := named_roof(catalogue, plan)
+	check(ModelMeshes.under(bare).size() > 1, "A house drawn from a plan waits for its walls and roof, not for its door alone")
+	early.append(bare)
+	reader.done = true
+	for i: int in 10000:
+		if KitLoad.in_flight() == 0:
+			break
+		KitLoad.poll()
+	for space: String in spaces:
+		var icon := PortalIcon.new()
+		check(HouseKitCrown.build_portal(icon, space) and ModelMeshes.under(icon).is_empty() and not icon.pieces.is_empty(),
+			"Once the parts are in the kit house stands whole: " + space)
+		icon.free()
+	var whole := named_roof(catalogue, plan)
+	check(ModelMeshes.under(whole).is_empty() and whole.pieces.size() > bare.pieces.size(), "So does the house drawn from a plan")
+	whole.free()
+	for node: Node3D in early:
+		node.free()
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
 
 
 func late_house() -> void:
