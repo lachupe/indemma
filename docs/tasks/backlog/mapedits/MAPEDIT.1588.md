@@ -10,11 +10,12 @@ verification: {"visual": "Place the player at the northern branch points. Preser
 topic_plan: "self"
 fast_check: "arrival_spots_smoke"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-junctions-29"
 worktree: "mume3d-rv-junctions-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-junctions-29", "branch": "fix/rv-junctions-29", "started": "2026-12-29T01:31:35Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "junctionreview and junctionhigh", "model": "Codex", "day": "2026-12-29", "sha": "b53871294d56", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Inspect 101329,101335,105212 from both ends and west study door from the arch.", "source": "storage/topics/rv-outdoor-28/junction-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1588 — Stand at northern Rivendell junctions in the long rooms
@@ -55,3 +56,15 @@ Initial implementation on fix/rv-junctions-29.
 ## Edit and acceptance
 
 Keep the existing layout. Update the player anchors in the hand layer with place_by_hand. Undo by restoring the three previous place and note fields. Room layout stays in space:rivendell-2.
+
+## Independent review 2026-12-29 · b53871294d56 · junctionreview and junctionhigh
+
+- reviewer: junctionreview and junctionhigh
+- model: Codex
+- day: 2026-12-29
+- sha: b53871294d56
+- verdict: land
+- check: arrival_spots_smoke
+- remaining: Inspect 101329,101335,105212 from both ends and west study door from the arch.
+- source: storage/topics/rv-outdoor-28/junction-high.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
