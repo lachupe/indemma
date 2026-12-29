@@ -77,3 +77,7 @@ Blockers / unverified: <explicit, or none>
 > Looks good to me
 
 Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
+
+## Decisions and evidence
+
+29 Dec 21:25, correction: the user answered "Try" to the question of one more try with both changes together. The closing a few minutes earlier was a wrong reading of "Looks good to me" by the Bugfixing session. The fifth try runs on fix/2346-passage-both-1229.
