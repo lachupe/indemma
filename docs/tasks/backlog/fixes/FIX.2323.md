@@ -11,11 +11,12 @@ verification: {"scenario": "transcript_key_smoke with the driver's key"}
 topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2323-ctrl-l-1229"
 worktree: "mume3d-bf-2323"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2323", "branch": "fix/2323-ctrl-l-1229", "started": "2026-12-29T22:59:58Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6c779f766a", "verdict": "land", "check": ["transcript_key_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2323 — Ctrl+L focused the command line instead of opening Transcript in laptop live run
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Live test 2026-12-29
 
 Observed in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153, feat/899-ux-phase2-1229 @ 8de3a7263d): Ctrl+L focused the command line instead of toggling Transcript (tests/transcript_key_smoke.gd and tests/input_routing_smoke.gd expect Ctrl+L to run #cycle view). Needs repro check for keybind/focus/input-context conflict or WM shortcut on the laptop.
+
+## Independent review 2026-12-30 · df6c779f766a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: df6c779f766a
+- verdict: land
+- check: transcript_key_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-173.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
