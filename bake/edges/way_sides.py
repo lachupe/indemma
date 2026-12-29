@@ -250,7 +250,7 @@ def in_cave(e):
         wear = part(e, "kit_" + f)
         if wear.get("cause") == "cave" or wear.get("family") == "natural":
             return True
-    return str(part(e, "doorway").get("file", "")).startswith("cavekit/")
+    return str(part(e, "doorway").get("file", "")) in wall_kits.natural_gates()
 
 
 def way_people(step, e):

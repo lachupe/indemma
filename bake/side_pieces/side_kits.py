@@ -88,7 +88,7 @@ MODULES = {
     "cavekit/template-wall": (4.0, 4.05), "cavekit/template-wall-detail-a": (4.0, 4.4), "cavekit/template-detail": (2.64, 4.35),
     "dungeonkit/template-wall": (4.0, grid.WALL_HEIGHT), "dungeonkit/template-wall-detail-a": (4.0, 4.23), "dungeonkit/template-detail": (1.79, 4.23),
 }
-WALL, DETAIL, SPUR, HALF = "template-wall", "template-wall-detail-a", "template-detail", "template-wall-half"
+WALL, DETAIL, HALF = "template-wall", "template-wall-detail-a", "template-wall-half"
 WAY_GAP = 4.0
 GAP_STEP = 2.0
 TILE_LEAST = 0.05
@@ -488,6 +488,8 @@ def record(world, e):
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
                     "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
                     "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
+        if f.get("rock_kit"):
+            faces[k]["rock_kit"] = str(f["rock_kit"])
         if f.get("roofed"):
             faces[k]["roofed"] = True
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
@@ -886,6 +888,17 @@ def of_a_pair(face):
     return bool(wall_kits.inside_kit(kit)) or wall_kits.is_inside(kit)
 
 
+def wears(row, family):
+    return row.get("base") in (family, "natural")
+
+
+def wall_kit(face, key, side):
+    """The kit a face's plain wall is cut from, by file_of()'s own choice: the face's kit or rock kit, else own_kit()."""
+    kit = str(face.get("kit") or face.get("rock_kit") or "")
+    row = TABLE.get(kit) or {}
+    return kit if wears(row, face.get("family")) and "wall" in (row.get("files") or {}) else own_kit(face, key, side)
+
+
 def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False):
     """The file a face's module is built of (RoomMaterials.dress_walls()): its walls' look's piece where it has one (dress_piece(): WallPieces), else
     its wall kit's piece where the kit stands in for the face's family (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
@@ -893,8 +906,8 @@ def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False)
     piece = {DETAIL: "wall_detail", HALF: "wall_half"}.get(module, "wall")
     if face["look"][2]:
         return LOOK + face["look"][2] + "/" + piece
-    row = TABLE.get(face["kit"]) or {}
-    if row.get("base") == face.get("family"):
+    row = TABLE.get(face["kit"] or face.get("rock_kit", "")) or {}
+    if wears(row, face.get("family")):
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
         source = drawn_by or face
         if source.get("bare") and "wall" in files:
@@ -921,20 +934,22 @@ def module_depth(file):
     return 1.0 if whole_file(file) else FACE_DEPTH
 
 
+def own_kit(face, key, side):
+    """The kit of a face its kit has no file for: the cave wall where the face is rock (the natural family or the cave pack), else the hewn
+    wall; the kits of wall_kits.json's retired.natural_face. A worked face with no kit, no look and no stated dungeon stops the bake."""
+    row = TABLE.get(face.get("kit")) or {}
+    rock = face.get("pack") == wall_kits.packs()["natural"] or (not face.get("pack") and row.get("base") == "natural")
+    natural = face.get("family") == "natural" or rock and row.get("stone") != "hewn"
+    if not (natural or face.get("pack") or face.get("kit")):
+        raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
+    return wall_kits.natural_face("", "cave" if natural else "hewn")
+
+
 def own_module(module, face, key, side):
-    """FIX.793 S2b: a pack's module, only where it is the face's answer: the cave kit's where the face is natural; the face's own pack where it
-    has one (r8a: KitFace.face_pack(), which the edge bake writes as the face's `pack`, the one rule a way's piece falls to as well: the cave kit for
-    natural rock or a rock kit -- a house cut into a cave, 15000|15001; Moria's 38085|42185 --, the dungeon kit where the place states `walls`
-    "dungeon"); else, for a kit's slot it has no piece of, the kit's own stand-in (WallKitRule.KITS, "every other slot falls back to the base
-    piece": its base family's pack). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]` default for
-    it is gone."""
-    if face.get("family") == "natural":
-        return "%s/%s" % (wall_kits.packs()["natural"], module)
-    if face.get("pack"):
-        return "%s/%s" % (face["pack"], module)
-    if face.get("kit"):
-        return "%s/%s" % (wall_kits.packs().get((TABLE.get(face["kit"]) or {}).get("base"), wall_kits.packs()["worked"]), module)
-    raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
+    """The piece of a face its kit has no file for, from own_kit()."""
+    piece = {DETAIL: "wall_detail", HALF: "wall_half"}.get(module, "wall")
+    files = wall_kits.row(own_kit(face, key, side))["files"]
+    return wall_kits.kit_file(files.get(piece) or files["wall"])
 
 
 def draws_details(face):
@@ -1095,7 +1110,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     for p in above:
         p.held_up, p.lift = STACKED, 0.01
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
-        out += seams(P, g, ground, looks, face_yaw, {k: faces[k]["kit"] for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")})
+        out += seams(P, g, ground, looks, face_yaw, {k: faces[k]["kit"] or faces[k].get("rock_kit", "") for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")})
     return out
 
 
@@ -1380,8 +1395,9 @@ def seams(P, g, ground, looks, face_yaw, laid):
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:
             continue
-        spur = TABLE.get(laid[face], {}).get("files", {}).get("spur")
-        file = wall_kits.kit_file(spur) if spur else wall_kits.packs()["natural"] + "/" + SPUR
+        files = TABLE.get(laid[face], {}).get("files", {})
+        stand_in = wall_kits.row(wall_kits.natural_face("", "cave"))["files"]["corner"]
+        file = wall_kits.kit_file(files.get("spur") or files.get("corner") or stand_in)
         width, height = bounds(file)[:2]
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
@@ -1439,7 +1455,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
     for key, ps in pieces.items():
         rec = sides.get(key) or {}
         row = TABLE.get(rec.get("post") or "") or {}
-        if rec.get("blocker") != KIT or rec.get("low") or rec.get("row") or not ps or "corner" not in (row.get("files") or {}) or row.get("base") != rec["family"]:
+        if rec.get("blocker") != KIT or rec.get("low") or rec.get("row") or not ps or "corner" not in (row.get("files") or {}) or row.get("base") not in (rec["family"], "natural"):
             continue
         from bake.side_pieces import city_ring
         if all(city_ring.is_ring_piece(p) for p in ps):

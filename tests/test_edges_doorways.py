@@ -15,8 +15,10 @@ KITS = {
     "packs": {"natural": "rockpack", "worked": "hallpack"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {"planked": "wallkits/planked/gate"}},
-    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": []},
+    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": [],
+                "natural_face": {"worked": "cut", "rough": "rock", "people": {}, "rough_words": "cave"}},
     "kits": {
+        "cut": {"base": "natural", "files": {"wall": "../hallpack/wall", "gate": "../hallpack/arch", "gate_open": "../hallpack/arch-open"}}, "rock": {"base": "natural", "files": {"wall": "../rockpack/wall", "gate": "../rockpack/arch", "gate_open": "../rockpack/arch-open", "gate_rock": "../rockpack/arch-rock"}},
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"}},
         "bare": {"base": "worked", "files": {"wall": "bare/wall"}},
         "bower": {"base": "worked", "leaf": "none", "files": {"wall": "bower/wall", "gate": "bower/gate", "gate_open": "bower/gate-open"}},

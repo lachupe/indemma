@@ -191,12 +191,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 	var scanned := HouseScans.piece_material(mesh)
 	if scanned != null:
 		return scanned
-	var patch: Dictionary = {}
-	if look.size() > 0 and not str(look[0]).is_empty():
-		patch["palette"] = str(look[0])
-	if look.size() > 1 and float(look[1]) >= 0.0:
-		patch["saturation"] = float(look[1])
-	var colours: Array = Palette.for_room(patch)
+	var colours: Array = look_colour(look)
 	var path: String = TypedRead.text(facts, "path")
 	if not _even_paths.has(path):
 		_even_paths[path] = WallKits.even_file(path)
@@ -217,10 +212,21 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
 		if look.size() > 4:
 			stone = str(look[4])
-		if not stone.is_empty():
-			return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
-		made = finish_of(mesh, path, tint * step * tone, saturation)
+		made = face_material(mesh, path, stone, tint * step * tone, saturation)
 	return made
+
+static func face_material(mesh: Mesh, path: String, stone: String, tint: Color, saturation: float) -> ShaderMaterial:
+	if not stone.is_empty():
+		return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint, saturation), stone)
+	return finish_of(mesh, path, tint, saturation)
+
+static func look_colour(look: Array) -> Array:
+	var patch: Dictionary = {}
+	if look.size() > 0 and not str(look[0]).is_empty():
+		patch["palette"] = str(look[0])
+	if look.size() > 1 and float(look[1]) >= 0.0:
+		patch["saturation"] = float(look[1])
+	return Palette.for_room(patch)
 
 static func tone_of(look: Array) -> Color:
 	if look.size() > 3 and look[3] is Array and (look[3] as Array).size() >= 3:
@@ -270,21 +276,20 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			outward = RectIndex.side_normal(int(face[1]))
 	if rock.is_empty() or outward == Vector3.ZERO:
 		return groups
-	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
 	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
-	var ways: Array = WallKits.way_files().values()
 	var out: Dictionary = {}
 	for group: String in groups:
 		var row: Array = groups[group]
 		var path: String = TypedRead.text(row_facts(row, meshes), "path")
-		if path.get_base_dir() != cave_folder:
+		var file: String = path.trim_prefix("res://assets/").get_basename()
+		if not WallKits.bare_rock(file):
 			out[group] = row
 			continue
-		var way: bool = ways.has(path.get_file().get_basename())
+		var way: bool = path.get_file().begins_with("gate")
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur else pose.basis.z.dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else pose.basis.z.dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)

@@ -2011,10 +2011,14 @@ def face_leaf(row, f, hinge):
 
 
 def kit_cover(f, family, rec, reach):
-    faces = rec.get("faces") or {}
-    kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
-    look = (faces.get(f) or {}).get("look")
-    return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach), **({"look": list(look)} if look else {})}
+    faces = {k: x for k, x in (rec.get("faces") or {}).items() if isinstance(x, dict)}
+    own = faces.get(f) or {}
+    near = own if own.get("kit") or own.get("rock_kit") else next((x for x in faces.values() if x.get("kit")), own)
+    family = own.get("family") or family or "worked"
+    look = own.get("look")
+    drawn = look and len(look) > 2 and look[2]
+    kit = str(near.get("kit") or "") if drawn or not near else sk.wall_kit(dict(near, family=family), rec.get("key", ""), f)
+    return {"of": "kit", "family": family, "kit": kit, "reach": list(reach), **({"look": list(look)} if look else {})}
 
 
 def own_bays(key, faces, pieces, recs, home, entrances):

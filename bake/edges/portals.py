@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from bake.room_rules import model_pool
+from bake.room_rules import model_pool, wall_kits
 from bake.shared import vocab
 from bake.edges import accents, doors, portal_look
 from bake.room_rules.room_facts import presentation as p, sky, words
@@ -48,7 +48,8 @@ def unmodelled(edge):
 
 def in_wall_course(doorway):
     """Whether the way's own doorway is a piece of a built wall course (a wall kit's gate), so a wall stands beside its gate. Pure."""
-    return str((doorway or {}).get("file", "")).startswith(WALL_COURSE)
+    own = doorway or {}
+    return str(own.get("file", "")).startswith(WALL_COURSE) or own.get("kit", "") in wall_kits.course_kits()
 
 
 def no_lone_arch(portal, told, doorway=None):

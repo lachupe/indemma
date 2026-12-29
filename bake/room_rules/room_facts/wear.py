@@ -267,6 +267,14 @@ def lender(w, rid):
     return ""
 
 
+def fitted_hall(w, rid):
+    """True where the client hangs its fitted dwarven hall on room `rid` (dwarven_hall.gd selected())."""
+    held, space = wall_kits.row("dwarven"), w.layout.space_of(rid)
+    if space in held.get("fitted_halls", ()):
+        return True
+    return any(w.catalogue.room_of_key(key) == rid for key in held.get("fitted_rooms", {}).get(space, ()))
+
+
 def renewal(w, rid, source, family, kit, wall_look, people):
     """wall_kits.renewed() for a wall of room `rid` that wears what room `source` states: the source's materials and words, so that a house is
     renewed once (rooms of a house that each wear their own, alike, by the lowest of them). The state is never another room's: a room of a house
@@ -296,10 +304,18 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     near = [source, *sorted(house, key=by_id), rid]
     area = next((str(found) for found in (w.catalogue.field(room, "area", "") for room in near) if found), "")
     town = "" if rid in street_keeps(w, rid) else w.layout.frame_of(rid)
+    if wall_kits.kept_as_main(area):
+        return kit, wall_look, ""
     said = {"area": area, "town": town, "name": " ".join(str(w.catalogue.name(room)) for room in told),
             "description": " ".join(str(w.catalogue.field(room, "description", "")) for room in told)}
+    speaker = source if source in house else rid
+    said["own"] = {"area": area, "name": str(w.catalogue.name(speaker)), "description": str(w.catalogue.field(speaker, "description", ""))}
+    said["fitted"] = fitted_hall(w, rid)
     new, wall, desolated = wall_kits.renewed(family, kit, wall_look, materials, people, said)
     if not (any(look.hand_kit(w.overlay.data["rooms"].get(room)) for room in (rid, source)) or kit in (mine.get("wall_kits_by_side") or {}).values()):
+        if family == "worked" and not said["fitted"]:
+            own_words = str(w.catalogue.name(rid)), str(w.catalogue.field(rid, "description", ""))
+            new = wall_kits.dwarven_room_rock(new, *own_words) or new
         new = wall_kits.state_form(new, state)
     return new, wall, desolated
 
@@ -314,6 +330,8 @@ def local_face(frame, family, kit):
 def of(w, rid, patch, family, street="", side=""):
     named = (patch.get("wall_kits_by_side") or {}).get(side)
     wears = own(w, rid, patch, family, side) if named else in_group(w, rid, patch, family)
+    if wall_kits.kept_as_main(w.catalogue.field(rid, "area", "")):
+        named = named or wears
     if not wears["look"]:
         local = local_face(w.layout.frame_of(rid), family, wears["kit"])
         if local:

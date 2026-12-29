@@ -13,6 +13,7 @@ from types import MappingProxyType
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.edges import step  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_kits, side_pieces, side_variants  # noqa: E402
 from bake.ways import way_records  # noqa: E402
@@ -28,6 +29,10 @@ def face(room="1", covered=True):
 
 
 class TheCoverIsTheFacesOwnWall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        side_kits.use({"edges": [], "kit_table": step.kit_table()})
+
     def test_a_drystone_course_is_continued_by_its_own_stones_to_its_height(self):
         got = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {"blocker": "drystone_wall"}, set(), "1:north|2:south", 1.79)
         spec = side_pieces.SPEC["drystone_wall"]
@@ -66,6 +71,23 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         rec = {"faces": {k: dict(v, look=look) for k, v in KIT_REC["faces"].items()}}
         got = side_pieces.cover_of(face(), "b", "kit", "worked", rec, set(), reach=[0.15, 0.5])
         self.assertEqual(got["look"], look)
+
+    def test_no_cover_differs_from_the_wall_it_stands_in(self):
+        look = ["khazad", 0.8, "", [0.5, 0.5, 0.5]]
+        differs = []
+        for kit, row in wall_kits.table()["kits"].items():
+            for family in ("worked", "natural"):
+                for field in ("kit", "rock_kit"):
+                    if field == "kit" and not (row.get("files") or {}).get("wall"):
+                        continue
+                    own = {"kit": "", field: kit, "family": family, "look": look, "pack": wall_kits.packs()[family]}
+                    cover = side_pieces.cover_of(face(), "b", "kit", family, {"blocker": "kit", "faces": {"b": own}}, set())
+                    cut = wall_kits.row(cover["kit"])
+                    wall = side_kits.file_of(side_kits.WALL, own, "1:east|2:west", "b", 0, blind=False)
+                    drawn = wall_kits.kit_file(cut["files"]["wall"]) if side_kits.wears(cut, cover["family"]) else None
+                    if drawn != wall or cover["look"] != look:
+                        differs.append((kit, family, field, drawn, wall))
+        self.assertEqual(differs, [])
 
     def test_a_face_with_no_wall_of_its_own_is_covered_by_the_leaf(self):
         for wall in ("land", "none", "model:space:inn", "course:canopy"):

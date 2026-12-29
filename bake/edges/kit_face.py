@@ -538,6 +538,18 @@ def one_wall(record, a, b):
 def renew(step, face, rid):
     if not face:
         return
+    rewear(step, face, rid)
+    if face.get("family", "") == "natural" and not face.get("kit") and not face.get("look") and not wall_kits.kept_as_main(
+            step.catalogue.field(str(face.get("of") or rid), "area", "")):
+        face["rock_kit"] = natural_kit(step, str(face.get("of") or rid))
+
+
+def natural_kit(step, rid):
+    words = "%s %s" % (step.catalogue.name(rid), step.catalogue.field(rid, "description", ""))
+    return wall_kits.natural_face(look.kit_culture(step.catalogue, step.overlay, step.people, step.sky, rid), words)
+
+
+def rewear(step, face, rid):
     owner = str(face.get("of") or rid)
     source = str(face.pop(WORN_FROM, "") or owner)
     kit, wall, razed = room_wear.renewal(step, owner, source, str(face.get("family", "")), str(face.get("kit", "")), str(face.get("look", "")),
@@ -633,12 +645,9 @@ def way_piece(record, family, piece):
         for face in by_cause(both if looked else faces):
             if str(face.get("look", "")) and family != face.get("across"):
                 return {"file": "look/%s/%s" % (face["look"], piece), "kit": "", "own": False, "piece": piece}
-    packs = wall_kits.packs()
-    worn = [packs["natural"] if family == "natural" else ""] + [face_pack(face) for face in faces]
-    pack = packs["natural"] if packs["natural"] in worn else packs["worked"] if packs["worked"] in worn else ""
-    if not pack or not pack_has(pack, piece):
+    if family != "natural" and not any(face_pack(face) for face in faces):
         return no_piece(piece)
-    return {"file": "%s/%s" % (pack, wall_kits.way_files()[piece]), "kit": "", "own": False, "piece": piece}
+    return {"file": wall_kits.natural_way(piece, "cave" if family == "natural" else "hewn"), "kit": "", "own": False, "piece": piece}
 
 
 CLIENT_ARCHES = ("ruin", "timber", "growth")
@@ -719,11 +728,11 @@ def tower_leaf():
 
 
 def of_rock(file):
-    return file.startswith(str(wall_kits.packs()["natural"]) + "/")
+    return file in wall_kits.natural_gates()
 
 
 def built_face(face):
-    return bool(face) and face.get("family", "") != "natural" and wall_kits.base(str(face.get("kit", ""))) != "natural"
+    return bool(face) and face.get("family", "") != "natural" and wall_kits.built(str(face.get("kit", "")))
 
 
 def wall_gates(record, wall):

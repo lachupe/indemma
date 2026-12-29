@@ -52,6 +52,10 @@ static func look_row(look: String) -> Dictionary:
 static func packs() -> Dictionary:
 	return table()["packs"]
 
+static func stand_in(family: String) -> String:
+	var held: Dictionary = table()["pack_stand_ins"]
+	return str(held.get(family, held[DEFAULT_FAMILY]))
+
 static func way_files() -> Dictionary:
 	return table()["way_files"]
 
@@ -60,6 +64,9 @@ static func has(kit: String) -> bool:
 
 static func base(kit: String) -> String:
 	return str(row(kit).get("base", ""))
+
+static func stands_on(kit: String, family: String) -> bool:
+	return base(kit) == family or base(kit) == "natural"
 
 static func has_piece(kit: String, piece: String) -> bool:
 	return (row(kit).get("files", {}) as Dictionary).has(piece)
@@ -95,6 +102,17 @@ static func stone_of_file(path: String) -> String:
 		if files.any(func(file: Variant) -> bool: return kit_path(str(file)) == path):
 			return stone
 	return ""
+
+static func bare_rock(file: String) -> bool:
+	if file.begins_with("cavekit/"):
+		return true
+	for kit: String in kits():
+		if base(kit) != DEFAULT_FAMILY or stone_of(kit) == "hewn":
+			continue
+		for own: Variant in TypedRead.dict(row(kit), "files").values():
+			if kit_file(str(own)) == file:
+				return true
+	return false
 
 static func even(kit: String) -> bool:
 	return bool(row(kit).get("even", false))

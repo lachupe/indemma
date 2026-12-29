@@ -1,9 +1,9 @@
 {
 	"schema": 1,
-	"dwarven_default": {"dwarven": "dwarven", "dwarven_ruined": "dwarven_ruined", "dwarven_defiled": "dwarven_defiled", "dwarven_cut": "dwarven_cut"},
+	"dwarven_default": {"dwarven": "dwarven_hall", "dwarven_ruined": "dwarven_hall_ruined", "dwarven_defiled": "dwarven_hall_ruined", "dwarven_cut": "dwarven_hewn"},
 	"retired": {
 		"families": ["worked"],
-		"kept_people": ["dwarven"],
+		"kept_people": [],
 		"aged": ["worn", "neglected", "abandoned", "forgotten", "defiled"],
 		"kits": {
 			"mannish": {"": "bree_stone_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind", "rough_stone": "old_stone_blind", "hewn_rock": "old_stone_blind"},
@@ -23,6 +23,12 @@
 			"rough": {"": "old_stone_blind", "orcish": "orc_stone"}
 		},
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
+		"natural_face": {"worked": "cut_rock", "rough": "dwarven_cavern", "people": {"orcish": {"worked": "orc_rock", "rough": "orc_rock"}, "dwarven": {"worked": "dwarven_hewn", "rough": "dwarven_cavern", "unsaid": "worked"}}, "worked_words": "\\b(hewn|hew(?:ed|ing)|cut(?!\\s+off\\b)|carv(?:ed|ing|ings)|chisel(?:l?ed|s)?|delved|smooth(?:ed|ly)?|halls?|chambers?|mines?|mining|dug|picks?|pickaxes?)\\b", "rough_words": "\\b(natural(ly)?|caves?|caverns?|grotto|crevice|fissure|chasm|boulders?|stalactites?|stalagmites?|rocky|water[- ]worn|walls? of (packed )?earth|earthen walls?|earthchamber|smells? of earth|muddy)\\b"},
+		"dwarven_held_areas": [],
+		"kept_as_main": {"on": false, "areas": ["Moria"]},
+		"dwarven_hewn_areas": ["Moria"],
+		"dwarven_room_rough_words": "\\b(tiny cave|natural (portions?|parts?|sections?) of the (cave|cavern)|natural (cave|cavern|excavation)|rough and natural walls)\\b", "dwarven_room_hewn_words": "\\b(cut|carved|hewn|hewed)\\b[^.]{0,30}\\b(solid rock|rock ?face|living rock)\\b|\\brough[- ](cut|hewn) (granite|rock|stone)\\b", "dwarven_masonry_words": "\\b(masonry|bricks?|tiles?|tiled|stonework|(cut|dressed|square|squared|stone) blocks|blocks of (stone|marble|granite))\\b",
+		"dwarven_hewn_words": "^[^|]*\\b(mines?|tunnels?)\\b|\\b(picks?|pickaxes?)\\b",
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
 			{"kit": "finish_black_stone_white_mortar", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "^(?=.*\\bwhite mortar\\b)(?=.*?(?:\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|\\A(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b))"},
@@ -44,7 +50,7 @@
 			{"kit": "old_stone_blind", "from": ["numenorean"], "walls": ["wattle"], "state": ["abandoned", "forgotten"]}
 		]
 	},
-	"forms": {
+	"forms": {"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall_ruined"}, "dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"}, "dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"}, "dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"},
 		"dwarven": {"worn": "dwarven", "ruined": "dwarven"},
 		"numenorean-ashlar": {"worn": "old_stone_blind", "ruined": "old_stone_ruined"},
 		"bree_house": {"worn": "bree_house", "ruined": "finish_gapped_board"},
@@ -121,11 +127,7 @@
 		"elven_edhil_ruined": {"worn": "elven_edhil_ruined", "ruined": "elven_edhil_ruined"},
 		"elven_edhil_hall_ruined": {"worn": "elven_edhil_hall_ruined", "ruined": "elven_edhil_hall_ruined"},
 		"elven_edhil_blind_ruined": {"worn": "elven_edhil_blind_ruined", "ruined": "elven_edhil_blind_ruined"},
-		"dwarven_cut": {"worn": "dwarven_cut", "ruined": "dwarven_cut"},
-		"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall"},
-		"dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"},
-		"dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"},
-		"dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"}
+		"dwarven_cut": {"worn": "dwarven_cut", "ruined": "dwarven_cut"}
 	},
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
@@ -229,6 +231,7 @@
 		"../house_parts/town_finish/pale-wood-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
+	"pack_stand_ins": {"natural": "dwarven_cavern", "worked": "old_stone"},
 	"wide_open_ways": false,
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock", "gate_small": "gate-small", "gate_carved": "gate-carved"},
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
@@ -270,7 +273,7 @@
 			"base": "natural",
 			"stone": "rock",
 			"leaf": "base",
-			"files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
+			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"}, "files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
 			"detail_share": 0.3
 		},
 		"dwarven_hewn": {
@@ -279,7 +282,7 @@
 			"base": "natural",
 			"stone": "hewn",
 			"leaf": "base",
-			"files": {"wall": "../house_parts/dwarven/hewn-wall", "wall_half": "../house_parts/dwarven/hewn-wall-half", "wall_detail": "../house_parts/dwarven/hewn-wall-band", "gate": "../house_parts/dwarven/gate-hewn", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
+			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"}, "files": {"wall": "../house_parts/dwarven/hewn-wall", "wall_half": "../house_parts/dwarven/hewn-wall-half", "wall_detail": "../house_parts/dwarven/hewn-wall-band", "gate": "../house_parts/dwarven/gate-hewn", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
 			"detail_share": 0.3
 		},
 		"dwarven": {

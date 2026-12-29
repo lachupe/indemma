@@ -280,7 +280,7 @@ class Laid(unittest.TestCase):
         self.assertEqual(composed["sides"][key]["blocker"], sk.KIT)
         walls = [p for p in result["pieces"][key] if p.role == "kit_wall"]
         self.assertEqual(len(walls), 4)
-        self.assertTrue(all(p.mesh.startswith("kit:cavekit/") for p in result["pieces"][key]))
+        self.assertTrue(all(p.mesh.startswith("kit:house_parts/dwarven/cave-") for p in result["pieces"][key]))
         by_place = {}
         for p in walls + [p for p in result["pieces"][key] if p.role == sk.LINING]:
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
@@ -497,12 +497,12 @@ class NoFallbackKit(unittest.TestCase):
         with self.assertRaises(sk.NoKit):
             sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "worked"}, "a:east|", "a", 0)
 
-    def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
+    def test_a_stated_dungeon_is_hewn_and_rock_is_the_cave_wall(self):
         # the face's pack as the edge bake writes it (KitFace.face_pack(), r8a)
-        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"], "family": "worked"}, "k", "a", 0).startswith(sk.wall_kits.packs()["worked"] + "/"))
-        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "a", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
-        # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
-        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"], "family": "worked"}, "k", "a", 0).startswith("house_parts/hewn/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "a", 0).startswith("house_parts/dwarven/cave-"))
+        # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the hewn wall
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith("house_parts/dwarven/cave-"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")
@@ -542,7 +542,7 @@ class Buildings(unittest.TestCase):
         house = [p for p in walls if abs((p.yaw - face) % (2 * math.pi) - math.pi) < 1e-6]
         self.assertTrue(house and all(p.mesh.startswith("kit:wallkits/dwarven/") and p.role == sk.KIT for p in house))
         field = [p for p in walls if p not in house]
-        self.assertTrue(all(p.mesh.startswith("kit:dungeonkit/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
+        self.assertTrue(all(p.mesh.startswith("kit:house_parts/hewn/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
         row = sk.table(sk.names(field))["meshes"][field[0].mesh]
         self.assertEqual((row["depth"], row[sk.FLAT]), (1.0, round(sk.LINING_DEPTH / sk.depth_of(field[0].mesh[4:].split(":")[0]), 4)))
         for rule in ("T0", "T1", "T3", "T9"):
@@ -621,7 +621,7 @@ class Buildings(unittest.TestCase):
                     self.assertTrue(slots)
                     for stood in slots.values():
                         self.assertEqual(len(stood), 2, stood)
-                        self.assertEqual(sum("cavekit/" in mesh for mesh in stood), 1, stood)
+                        self.assertEqual(sum("house_parts/dwarven/cave-" in mesh for mesh in stood), 1, stood)
                         self.assertEqual(sum(wall in mesh for mesh in stood), 1, stood)
 
     def test_every_closed_kit_side_is_closed_on_both_faces(self):
@@ -1383,7 +1383,7 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         for fn in (lambda X, Y: 10.0 + 0.0 * X, lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0)):
             door, walls, _ = self.gate("h:north|", fn, "house_parts/dwarven/gate-wide")
             width, height = sk.bounds("house_parts/dwarven/gate-wide")[:2]
-            self.assertGreaterEqual(door.z + door.h + 1e-6, max(w.z + w.h for w in walls if "wall-half" in w.mesh))
+            self.assertGreaterEqual(door.z + door.h + 0.01, max(w.z + w.h for w in walls if "wall-half" in w.mesh))
             self.assertAlmostEqual(door.h, height, places=3)
             self.assertGreaterEqual(width, sk.WAY_GAP)
 

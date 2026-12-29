@@ -363,14 +363,15 @@ class TheKindOfAnArch(unittest.TestCase):
         for kit in stands | {wall_kits.inside_kit(placed) for placed in stands} - {""}:
             self.assertEqual(door_look.arch_of(ARCH, "", kit, False)["kind"], "elven_open", kit)
 
-    def test_an_arch_takes_the_walls_kit_only_where_that_kit_is_worked_and_has_a_gate(self):
+    def test_an_arch_takes_the_walls_kit_only_where_that_kit_is_worked_or_hewn_and_has_a_gate(self):
         lent = 0
         for kit in list(wall_kits.kits()) + ["", "no_such"]:
             found = door_look.arch_of(ARCH, "", kit, False)
             self.assertIn(found["kit"], ("", kit, "elven"), kit)
             if found["kind"] == "kit" and found["kit"]:
                 lent += 1
-                self.assertTrue(wall_kits.has_piece(kit, "gate") and wall_kits.base(kit) == "worked", kit)
+                self.assertTrue(wall_kits.has_piece(kit, "gate"), kit)
+                self.assertTrue(wall_kits.base(kit) == "worked" or wall_kits.row(kit)["stone"] == "hewn", kit)
         self.assertTrue(lent)
 
 

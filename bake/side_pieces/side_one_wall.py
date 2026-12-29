@@ -88,12 +88,15 @@ def wear_of(file, files=None):
 def worn(meshes):
     files = by_file()
     out = {"kit": [], "look": set(), "pack": set()}
-    gates = []
+    gates, stood_in = [], []
+    stand_ins = wall_kits.stand_in_walls()
     for mesh in meshes:
         wear = wear_of(file_of(mesh), files) if file_of(mesh) else None
         if wear is None:
             continue
-        if wear[0] == "gate":
+        if wear[0] == "kit" and file_of(mesh) in stand_ins:
+            stood_in.append((wear[1], stand_ins[file_of(mesh)]))
+        elif wear[0] == "gate":
             gates.append(wear[1:])
         elif wear[0] == "kit":
             out["kit"].append(wear[1])
@@ -104,6 +107,12 @@ def worn(meshes):
             out["look"].add(look)
         else:
             out["kit"].append(held)
+    shared = frozenset.intersection(*(out["kit"] or [kits for kits, _family in stood_in])) if out["kit"] or stood_in else frozenset()
+    for kits, family in stood_in:
+        if shared & kits:
+            out["kit"].append(kits)
+        else:
+            out["pack"].add(family)
     return out
 
 
@@ -135,7 +144,8 @@ def two_insides(faces):
 
 def arches_across(faces):
     packs, files = wall_kits.packs(), wall_kits.way_files().values()
-    return {"%s/%s" % (packs[face["across"]], file) for face in faces if isinstance(face, dict) and face.get("across") for file in files}
+    across = {"%s/%s" % (packs[face["across"]], file) for face in faces if isinstance(face, dict) and face.get("across") for file in files}
+    return across | wall_kits.natural_gates()
 
 
 def paired(faces, meshes):

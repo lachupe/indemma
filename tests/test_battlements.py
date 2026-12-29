@@ -78,7 +78,7 @@ class Rule(unittest.TestCase):
     def test_a_walk_without_facts_takes_the_kit_of_its_place(self):
         world, edges = fort(facts=False)
         self.assertEqual({bl.with_facts(world, e)["kit_a"]["face_kit"] for e in edges}, {"fornost_blind"})
-        frames = {place: {"rooms": {"w": []}} for place, row in wall_kits.part("places").items() if isinstance(row, str)}
+        frames = {place: {"rooms": {"w": []}} for place, row in wall_kits.part("places").items() if isinstance(row, str) and wall_kits.stands_for(row)}
         self.assertTrue(frames)
         for place, frame in frames.items():
             world["placed"] = bl.placed_kits({place: frame})
