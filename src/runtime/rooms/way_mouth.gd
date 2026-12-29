@@ -93,14 +93,16 @@ static func stand_in_lid(anchor: Dictionary) -> bool:
 
 static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
 	var out: Dictionary = anchor.duplicate()
-	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
-	if out[FINISH] == NATURAL and direction == "down" and planked(view, anchor):
-		out[FINISH] = FINISHED
+	out[FINISH] = opening_finish(WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()), direction, anchor, planked(view, anchor))
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = (view.sky == BakedRooms.OPEN and free_standing(anchor)) or view.built_facts.open_air.get(direction, false)
 	out.merge(view.built_facts.way_trees.get(direction, {INTO_TREE: false, TREE_MODEL: "", TREE_PLATFORM: 0.0}), true)
 	out[DECK] = view.aloft
 	return out
+
+static func opening_finish(finish: String, direction: String, anchor: Dictionary, planks: bool) -> String:
+	var winds: bool = WayShape.round_hole(anchor) and not WayShape.shell_cut(anchor)
+	return FINISHED if finish == NATURAL and direction == "down" and (planks or winds) else finish
 
 static func planked(view: MapRoomView, anchor: Dictionary) -> bool:
 	if not bool(anchor.get("way_door", false)) or WayShape.shell_cut(anchor):
