@@ -10,11 +10,12 @@ verification: {"scenario": "A long Route run and its stop, then a third-person r
 topic_plan: "self"
 fast_check: "travel_zoom_smoke"
 deep_check: "third_person_camera_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/walk-zoom-2355-1229"
 worktree: "mume3d-hs-fight2"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fight2", "branch": "fix/walk-zoom-2355-1229", "started": "2026-12-29T20:31:47Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3b51652d2659", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-zoom.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2355 — The camera zooms out too far and too fast while walking (Route up to 69, Two heights at 59 a second)
@@ -61,3 +62,14 @@ Split from MAPEDIT.1686 (its second half); the running ahead is cured there. Wai
 ## Note 2026-12-29
 
 Review of cc957c3540: HOLD, third person was capped at 45 too; corrected in 3b51652d26 (45 is the route's alone). The user reported too far and too fast (MAPEDIT.1686) and has not confirmed 45 and 30 a second: they are Hardening's numbers.
+
+## Independent review 2026-12-29 · 3b51652d2659 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 3b51652d2659
+- verdict: land
+- check: travel_zoom_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-zoom.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
