@@ -1,21 +1,19 @@
 ---
 id: "FIX.2346"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "Both openings show a lit passage edge fading into shadow"}
 topic_plan: "self"
 fast_check: "a smoke or picture red before"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2346-black-openings-1229"
-worktree: "mume3d-bf-2346"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2346", "branch": "fix/2346-black-openings-1229", "started": "2026-12-29T18:05:51Z"}
+user_word: {"quote": "Looks good to me", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2346 — Two open ways into the rock under bridges are flat black (11595 north, 1384 north)
@@ -71,3 +69,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, the user on 2346-passage-shade.png (7349 with its lit passage, 11595 and 1384 black in the bridge's shade): "Looks good to me". Read as: the look is accepted, no further try. The game keeps the drawing it has, which differs from the picture only in the slightly paler front ring at 7349; neither fix/2346 branch is landed.
+
+## Closed by the user, 2026-12-29
+
+> Looks good to me
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
