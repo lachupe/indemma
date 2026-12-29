@@ -43,3 +43,7 @@ Inspect the whole rooms and approaches after bake.
 
 11537 half-depth to deeper shop, preserving the 11581 drop to 11541. Check 11532 to 116474 to 116475 against the dungeon boundary before editing. The older MAPEDIT.426 placed the staircase in the sewer instance.
 Undo by reverting the ticket change.
+
+## Note 2026-12-29
+
+Full-depth Grocery and integrated lane in b8c610ba1c. Roof/door checks passed. The prior 61 unused stored plots fail identically before and after the shop. Do not close the inn staircase part until the user resolves MAPEDIT.426 versus the December report. Staircase 116474 remains in the dungeon.
