@@ -278,9 +278,9 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
             target, width, depth = (5.2, 14.95), 1.9, 1.9
         if mansion:
             width, depth = 2.6, 1.8
-        candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .5)
+        candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .25)
                              for cy in np.arange(7.5, 17.0, .25))
-                            if north else ((cx, cy) for cx in np.arange(-12, 14.1, .5)
+                            if north else ((cx, cy) for cx in np.arange(-12, 14.1, .25)
                                           for cy in np.arange(2.4, 8.6, .25)),
                             key=lambda p: (p[0] - target[0]) ** 2 + 2.0 * (p[1] - target[1]) ** 2)
         for cx, cy in [target, *candidates]:
