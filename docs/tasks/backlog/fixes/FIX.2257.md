@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: seen in a real gate, storage/rented/results/fix-bugfixing-nobake-1229f-1229-071904-1778978/gate/tests/side_draw_smoke.log: "Attempting to initialize the wrong RID", then mem and m is null in the dummy renderer, with the main thread in house_scans.gd:84 (material_for). The test passed; six extra error lines, absent in the runs of the same smoke at 72fa9de07a and 3804f2a680. Probable reading, not proven: the dummy renderer's RID owners are not safe for two threads creating at once.
+
+## Decisions and evidence
+
+29 Dec: the headless abort (exit 134) is an engine fault: the dummy renderer's RID owners are not thread safe (material_storage.h:53, mesh_storage.h:50, texture_storage.h:45; rid_owner.h:91), so any pool thread that makes resources beside the main thread can hit it; it cannot be cured in the client. Windowed there is no abort, but the same load hangs in KitLoad._load_here (6 of 6 with 320 models in one group task); cured on fix/2257-2189-pool-reads-1229 @ acc6b0df82 (6 of 6 pass). In review 163.
