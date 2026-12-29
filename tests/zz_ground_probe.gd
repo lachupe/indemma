@@ -1,6 +1,7 @@
 # tier: map own
 extends SceneTree
 
+const ReliefMaths = preload("res://src/shared/map/height/relief_maths.gd")
 const BakedLayout = preload("res://src/shared/map/baked_layout.gd")
 
 func _initialize() -> void:
@@ -21,6 +22,12 @@ func _initialize() -> void:
 			if before[13 + side] > 0.1 and after[13 + side] == 0.0:
 				totals["sides"] += 1
 				var near: Dictionary = (now.get("ac", [{}, {}, {}, {}]) as Array)[side]
+				var ramps: int = 0
+				for k: int in range(ReliefMaths.LIFT_AT + 10, before.size() - 5, 6):
+					if int(before[k]) >= ReliefMaths.RAMP_CODE and int(before[k]) % ReliefMaths.ABUTMENT_CODE == side:
+						ramps += 1
+				print("SIDE %s:%d lift %.1f joined %s rise %.1f climb %s ramps %d to %s" % [id, side, before[13 + side],
+					near.get("joined", "-"), near.get("rise", 0.0), near.get("climb", "-"), ramps, near.get("room", "-")])
 				if near.get("joined", false) and near.get("rise", 0.0) > 1.5:
 					totals["joined"] += 1
 					joined_rooms.append("%s:%d->%s %.1f" % [id, side, near.get("room", ""), near.get("rise", 0.0)])
