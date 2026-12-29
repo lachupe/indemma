@@ -43,8 +43,10 @@ func worn_values(surface: ShaderMaterial) -> void:
 		"A further value makes its own material and keeps the first")
 	check(Palette.with_values(both, {&"house_cutaway": null}) == aged, "Taking a value off returns the material worn before")
 	check(Palette.with_values(aged, {&"house_age": null}) == surface, "Taking the last value off returns the plain material")
-	var see_through := MaterialLibrary.faded_model(aged, 0.5) as ShaderMaterial
-	check(see_through.get_shader_parameter(&"house_age") == 0.5, "A see-through look keeps the piece's values")
+	var wall := HouseScans.material_for("stone", "", Palette.HOUSE_WALL) as ShaderMaterial
+	var aged_wall: ShaderMaterial = Palette.with_values(wall, {&"house_age": 0.5})
+	var see_through := MaterialLibrary.faded_model(aged_wall, 0.5) as ShaderMaterial
+	check(see_through.get_shader_parameter(&"house_age") == 0.5, "A see-through wall keeps the piece's values")
 	check(Palette.with_values(see_through, {&"house_age": 0.5}) == see_through, "A see-through look stays see-through when dressed again")
 
 
