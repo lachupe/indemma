@@ -7,18 +7,37 @@
 		"small": "small|tiny|little|cramped|narrow"
 	},
 	"nouns": {
-		"room": "hall|room|chamber|foyer|kitchen|library|armoury|armory|lounge|parlour|parlor|dormitory|barracks|study|shop|cellar|vault|tavern|office",
-		"way": "hall|corridor|hallway|passage|passageway|gallery"
+		"room": "hall|room|chamber|foyer|kitchen|library|armoury|armory|lounge|parlour|parlor|dormitory|barracks|study|shop|cellar|vault|tavern|office|bedroom|bedchamber|hallway|hallroom|barn|tent|hut|cabin|shed|stable|smokehouse|store|storeroom",
+		"way": "hall|corridor|hallway|passage|passageway|gallery|room|chamber|tent"
 	},
 	"modifier": "(?:(?!(?:of|to|with|and a|a|an|the)\\b)[a-z'-]+,? (?:and |but |yet )?)",
 	"own": [
-		"\\bthis (?:is (?:a|an|the) )?{mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
-		"\\bthis (?:{noun}) (?:is|seems|appears|looks)(?: to be)?(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really))* (?:{size})\\b(?![ -](?!(?:enough|and|but|with|indeed)\\b)[a-z])",
-		"(?:^|[.!?] )the (?:{noun}) (?:is|seems|appears|looks)(?: to be)?(?: (?:rather|very|quite|fairly|surprisingly|extremely|really))* (?:{size})\\b(?![ -](?!(?:enough|and|but|with|indeed)\\b)[a-z])",
-		"\\b(?:you (?:are(?: now)?(?: standing)?|stand|find yourself(?: standing)?|have (?:entered|come|arrived|stepped)|enter|step|walk|are inside)) (?:in |into |inside |within )?(?:a|an) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"\\bwalls of this (?:{size}) structure\\b",
+		"\\bthis (?:is (?:(?:quite|rather|very|really) )?(?:(?:a|an|the) )?)?{mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"\\bthis {mod}{0,2}(?:{noun}) (?:is|seems|appears|looks)(?: to be)?(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really|actually))* (?:[a-z-]+ (?:and|but) )?(?:{size})\\b(?![ -](?!(?:enough|and|but|with|indeed)\\b)[a-z])",
+		"(?:^|[.!?] |\\bthat )the (?:{noun}) (?:is|seems|appears|looks)(?: to be)?(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really|actually))* (?:{size})\\b(?![ -](?!(?:enough|and|but|with|indeed)\\b)[a-z])",
+		"\\b(?:you (?:are(?: now)?(?: standing)?|stand|find yourself(?: standing)?|have(?: now| just)? (?:entered|come|arrived|stepped)|enter|step|walk|are inside)|and find yourself) (?:in |into |inside |within )?(?:a|an|[a-z]+ [a-z]+'s) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
 		"\\b(?:it (?:is|has)|around you is|walls here form|(?:consists|consisting) of)(?: (?:quite|rather|very|fairly|just|only|actually))* (?:a|an|one) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
-		"^(?:{size}) and [a-z]+, this (?:{noun})\\b",
-		"^(?:a|an) {mod}{0,2}{size},? {mod}{0,2}(?:{noun})\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)"
+		"^(?:[a-z]+(?: [a-z]+)? and )?(?:{size})(?:, yet [a-z ]+?)?(?: and [a-z]+)?,? this (?:{noun})\\b",
+		"^(?:a|an) {mod}{0,2}{size},? {mod}{0,2}(?:{noun})\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)",
+		"(?:^|[.!?] )it is(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really|actually))* (?:{size})(?= and seems\\b| *[.!?,]|$)",
+		"(?:^|[.!?] )you see (?:a|an) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)",
+		"\\bthis place is(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really|actually))* (?=spacious|roomy)(?:{size})",
+		"\\binside the (?:{noun}), it is(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really|actually))* (?:{size})",
+		"\\b(?:interior|inside) of the (?:{noun}) is(?: (?:a|rather|very|quite|fairly|surprisingly|extremely|really|actually))* (?:{size})",
+		"\\b(?:this [a-z]+(?: [a-z]+)?|the building) (?:has (?:only )?|is (?:just|only) )one {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)",
+		"\\bis the {mod}{0,2}{size},? {mod}{0,2}building that (?:[a-z]+ )?consists of a single room\\b",
+		"\\bthis {mod}{0,2}{size},? (?:wooden|timber) building\\b",
+		"\\b(?:contained in|widen out and reveal) (?:a|an) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)",
+		"\\b(?:throughout|echoes in|bathing|illuminates) the {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)",
+		"(?:^|[.!?] )the {size},? {mod}{0,2}(?:{noun}) (?:looks|had (?:[a-z]+ )?(?:once )?been)\\b(?![^.!?]*\\b(?:north|south|east|west|beyond|leads?|lies|through|above|below)(?:wards?|ern)?\\b)",
+		"\\bin the (?:centre|center|middle) of (?:a|an) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b that\\b",
+		"\\btent creates (?:a|an) {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"\\btorn down to create one {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"^once a {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b, this place\\b",
+		"\\bwhat is now a {mod}{0,3}{size},? {mod}{0,3}(?:{noun})\\b",
+		"\\b[a-z]+ by [a-z]+ (?:yards|feet|paces) (?:{size}) (?:{noun})\\b",
+		"\\b(?:{size}) rooms, with this one being the largest\\b"
 	],
 	"name": "^(?:(?:a|an|the) )?(?:[a-z'-]+,? ){0,2}{size},? (?:[a-z'-]+ )?(?:{noun})$",
 	"elsewhere": "\\b(?:part|end|corner|section|half|side|portion) of (?:a|an|the|this) (?:[a-z'-]+,? ){0,2}(?:{size}),? (?:[a-z'-]+,? ){0,2}(?:{noun})\\b|\\bonly perceive a small part\\b|\\b(?:not|hardly|no) (?:a )?(?:very |particularly |especially )?(?:{size})\\b",
@@ -32,6 +51,7 @@
 		"long": {"length": 1.5, "want": [[2.0, 1.0], [1.0, 2.0], [1.5, 1.0], [1.0, 1.5]]},
 		"small": {"area": 1.0, "want": [[1.0, 1.0]]}
 	},
-	"hand_kits": {"data/house_kit/elven_roofs.json": "roofs", "data/house_kit/mallorn_frames.json": "flets", "data/house_kit/beorn_crowns.json": "crowns", "data/house_kit/roof_crowns.json": "crowns", "data/house_kit/bree_crowns.json": "crowns", "data/house_kit/fornost_crowns.json": "crowns"},
+	"hand_kits": {"data/house_kit/elven_roofs.json": "roofs", "data/house_kit/mallorn_frames.json": "flets", "data/house_kit/beorn_crowns.json": "crowns", "data/house_kit/roof_crowns.json": "crowns", "data/house_kit/bree_crowns.json": "crowns", "data/house_kit/fornost_crowns.json": "crowns",
+ "data/house_kit/outer_crowns.json": "spaces"},
 	"left_out": {"areas": ["Moria", "Rivendell", "Tharbad", "Fornost", "Bree"], "terrain": ["CAVERN", "TUNNEL"]}
 }

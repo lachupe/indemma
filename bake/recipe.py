@@ -220,7 +220,7 @@ RELEASE_STEPS = {
     "3l": Code(sources=True, data=("data/world/rule_settings.json", way_shape.TABLE, "data/props/ways.json",
                                     "data/vocab/ground_colours.json", "data/vocab/space_kinds.json", "data/house_kit/plot_houses.json",
                                     "data/vocab/room_sizes.json", "data/house_kit/elven_roofs.json", "data/house_kit/mallorn_frames.json", "data/house_kit/beorn_crowns.json",
-                                    "data/house_kit/roof_crowns.json", "data/house_kit/bree_crowns.json", "data/house_kit/fornost_crowns.json"), entry="bake.layout_rooms.transform_layout_rooms",
+                                    "data/house_kit/roof_crowns.json", "data/house_kit/bree_crowns.json", "data/house_kit/fornost_crowns.json", "data/house_kit/outer_crowns.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"),
                        ("store", transform_layout_rooms.STAIR_FILE), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),

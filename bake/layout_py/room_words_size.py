@@ -7,7 +7,7 @@ import re
 
 from bake.layout_py import map_layout as ml, rect_index, room_positions
 from bake.layout_py import godot_math as gm
-from bake.layout_py.godot_values import Vector2
+from bake.layout_py.godot_values import Vector2, Vector3i
 from bake.shared import code_ran, vocab
 from bake.shared.common import PROJECT
 
@@ -170,6 +170,28 @@ def ways(layout):
     return found
 
 
+def house_ground(layout, frame):
+    """The cells before the door of each house inside a miniature space that the house may still come to stand on: spaces are placed
+    after their rooms, and a room grown onto that ground would shrink the house."""
+    found = set()
+    if frame == ml.WORLD:
+        return found
+    for sid, record in layout.frames.spaces.items():
+        if record.get("parent") != frame or "box" not in record:
+            continue
+        front = ml.front_way(layout, sid)
+        side = ml.HORIZONTAL.index(front["dir"]) if front and front["dir"] in ml.HORIZONTAL else -1
+        if side < 0 or str(front["room"]) not in layout.rooms:
+            continue
+        box = record["box"]
+        span = max(box["high"][0] - box["low"][0], box["high"][1] - box["low"][1]) + 1
+        at, out = ml.cell_of(layout, str(front["room"])), ml.OFFSETS[side]
+        for deep in range(1, span + 1):
+            for over in range(1 - span, span):
+                found.add(Vector3i(at[0] + out[0] * deep + abs(out[1]) * over, at[1] + out[1] * deep + abs(out[0]) * over, at[2]))
+    return found
+
+
 def why_not(layout, rid, rect, mine, lines):
     """What a rectangle would break, or "" when it breaks nothing."""
     frame, storey = ml.frame_of(layout, rid), ml.storey_of(layout, rid)
@@ -183,6 +205,8 @@ def why_not(layout, rid, rect, mine, lines):
         if not ml.in_miniature(layout, frame, cell):
             return "it would pass the outside of its house"
         if cell in layout.claimed.cells.get(frame, {}) or cell in layout.doors.side_cells.get(frame, {}):
+            return "a house or a way in stands there"
+        if cell in house_ground(layout, frame):
             return "a house or a way in stands there"
     for one, two in lines.get((frame, storey), ()):
         if rid not in (one, two):

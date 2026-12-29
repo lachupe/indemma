@@ -38,10 +38,18 @@ class Words(unittest.TestCase):
         self.assertEqual(self.claim("This long, dusty hall is silent."), "long")
         self.assertEqual(self.claim("This room is very small."), "small")
         self.assertEqual(self.claim("", "The Great Hall"), "huge")
+        for words in ("It is fairly large, with a hearth.", "This house is just one large square room.",
+                      "You see a large room, with an ancient table.", "This place is spacious."):
+            self.assertEqual(self.claim(words), "large", words)
 
     def test_words_about_something_else_do_not_count(self):
         for words in ("A large table stands here.", "To the north you see a huge hall.", "This is a large rocking chair.",
-                      "You are in one corner of a huge hall.", "This room is not very large.", "This is a small part of a great hall."):
+                      "You are in one corner of a huge hall.", "This room is not very large.", "This is a small part of a great hall.",
+                      "This is the northwestern part of a large hall.", "You have reached the westernmost part of a large room.",
+                      "Though not large, this room holds five cells.", "This house is not very large, but it is by no means cramped.",
+                      "You are standing on the ruins of a once great wooden building.",
+                      "The enormous pillars in this room hint at the grandeur of the main hall.",
+                      "The walls of this small structure are thick. The building has only one large room."):
             self.assertIsNone(self.claim(words), words)
 
     def test_words_that_disagree_state_nothing(self):
@@ -90,6 +98,15 @@ class Sizes(unittest.TestCase):
         layout = built({rid: (0, 0, 0)}, words={rid: HALL})
         self.assertTrue(room_words_size.apply(layout, world=True)[rid][2])
         self.assertEqual(dims(layout, rid), (1.0, 1.0))
+
+    def test_the_ground_before_a_house_inside_a_house_is_left_to_it(self):
+        layout = built({"901": (0, 0, 0)})
+        box = {"low": (0, 0, 0), "high": (1, 1, 0)}
+        layout.frames.spaces["space:inner"] = {"id": "space:inner", "parent": "space:outer", "box": box}
+        layout.doors.front_ways["space:inner"] = {"room": "901", "dir": "east"}
+        ground = room_words_size.house_ground(layout, "space:outer")
+        self.assertIn((1, 0, 0), {tuple(cell) for cell in ground})
+        self.assertNotIn((-1, 0, 0), {tuple(cell) for cell in ground})
 
     def test_every_table_it_reads_is_a_bake_input(self):
         read = ["data/vocab/room_sizes.json"] + list(room_words_size.table()["hand_kits"])
