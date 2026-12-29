@@ -15,36 +15,15 @@ deep_check: "Inspect both approaches after bake"
 # FEAT.891 — Give Rivendell bays distinct Elven relief and variation
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+House kit user 29 December 2026. “Great, keep going. What about the walls, columns and arches? Can we give them the same level of elven detail and variation? Show me the walk once the bake lands.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Extend the valley leaf, star and lancet motifs to bays while preserving the original kit dimensions, entrances, wall fit, cutaways and performance.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Extend the valley leaf, star and lancet motifs to bays while preserving the original kit dimensions, entrances, wall fit, cutaways and performance.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Capture rooms: 8036, 8037, 8050, 101335, 101336
+Check tests.test_rivendell_parts and the walk after bake.
