@@ -230,6 +230,17 @@ class HomesTest(unittest.TestCase):
         byre = homes.laid(homes.Look("byre", 9.4, 4.4, 3.0, "long", "barn", 0.0, "log", "", "6e5644", "5f7358", "", ("half", "half"), False, False, "", "", ("back", "right")), "space:test-1390", "north")
         self.assertFalse([r for r in byre["placements"] if "brace" in r["key"]])
 
+    def test_ramshackle_barn_door_aligns_with_front_and_door_foot(self):
+        barn = homes.laid(homes.look_of("barn", "space:test-barn", "A barn with holes in the roof."), "space:test-barn", "south")
+        leaf = next(r for r in barn["placements"] if r["key"].endswith("/door/leaf"))
+        step = next(r for r in barn["placements"] if r["part"] == "rubble" and "/door/east/step/" in r["key"])
+        foot = barn["door_foot"]
+        self.assertEqual(leaf["yaw"], 0.0)
+        self.assertAlmostEqual(leaf["origin"][0], foot[0], delta=0.15)
+        self.assertAlmostEqual(leaf["origin"][2], foot[2], delta=0.15)
+        self.assertAlmostEqual(step["origin"][0], foot[0], delta=0.15)
+        self.assertAlmostEqual(step["origin"][2], foot[2] + 0.12, delta=0.15)
+
 
 if __name__ == "__main__":
     unittest.main()
