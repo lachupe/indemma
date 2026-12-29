@@ -1,0 +1,47 @@
+{
+	"name": "fix-2217-blue-marble",
+	"who": "the user, 2026-12-28, FIX.2217: \"Have a worker do the same for the Blue Mountains marble staircase.\"",
+	"note": "The marble flight climbs south, then turns east behind the stonework of Fortune's Delving. No room moves.",
+	"rooms": [
+		{
+			"room": "map:18058",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {
+				"place": {
+					"exit:up": {
+						"at": [
+							4.2,
+							0.0
+						],
+						"facing": 0.0,
+						"size": [
+							3.6,
+							6.9
+						]
+					}
+				}
+			},
+			"evidence": "FIX.2217, the user, 2026-12-28. Turn south along the east bay from the Broad Tunnel. Leave two passing lanes between the engraved edges. Undo: drop this line"
+		},
+		{
+			"room": "map:44",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {
+				"place": {
+					"exit:down": {
+						"at": [
+							0.0,
+							4.2
+						],
+						"facing": 270.0,
+						"size": [
+							3.6,
+							7.2
+						]
+					}
+				}
+			},
+			"evidence": "FIX.2217, the user, 2026-12-28. Turn east out of the north well to the guarded landing. Keep the east approach and the west metalgate clear. Allow the extra 0.3 m for the threshold. Undo: drop this line"
+		}
+	]
+}

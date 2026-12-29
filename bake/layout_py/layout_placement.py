@@ -183,11 +183,12 @@ def place_spaces(layout, space_types, sky):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
     layout.fit_answers.clear()
+    hillside_homes = []
     for id in frames.order:
         record = frames.spaces[id]
         site_type = (space_types or {}).get(id, "")
         describe(layout, record, site_type)
-        place(layout, record, sky)
+        place(layout, record, sky, hillside_homes)
         tree_trunk.stand(layout, record)
         legend_placed(record)
         legend_garden(layout, record)
@@ -204,6 +205,14 @@ def place_spaces(layout, space_types, sky):
     space_doors.place_side_doors(layout)
     from bake.layout_py import layout_seat
     layout_seat.realise(layout)
+    for record in hillside_homes:
+        place(layout, record, sky)
+        legend_placed(record)
+        legend_garden(layout, record)
+    if hillside_homes:
+        homes = {record["id"] for record in hillside_homes}
+        stand_spaces(layout, changed=homes.copy())
+        space_doors.list_portals(layout, only=homes)
     space_doors.write_way_fronts(layout)
 
 
@@ -291,8 +300,29 @@ def hand_footprint(stated, found):
 
 
 def over_open_ground(layout, frame, cell, sky):
-    below = ml.taken_by(layout, rect_index.cell_rect(cell), frame, cell[2] - 1)
-    return any(sky.look_sky(room) == OPEN for room in below)
+    plot = rect_index.cell_rect(cell)
+    below = ml.taken_by(layout, plot, frame, cell[2] - 1)
+    if any(sky.look_sky(room) == OPEN for room in below):
+        return True
+    hillside = town_hill.stated_in(layout, frame)
+    if not hillside or not hillside.get("ramps"):
+        return False
+    for level in sorted({at[2] for at in ml.index_of(layout, frame)}):
+        for room in ml.taken_by(layout, plot, frame, level):
+            held = town_hill.standing(layout, room)
+            if not held or sky.look_sky(room) != OPEN:
+                continue
+            hill, key = held
+            if key not in hill.ramps:
+                continue
+            overlap = gm.rect_intersection(plot, ml.rect_of(layout, room))
+            south, north = overlap.y, gm.rect_end(overlap).y
+            samples = [south, north, *(y for y, _ in hill.ramps[key] if south < y < north)]
+            heights = hill.floor(key, overlap.x, samples)
+            base = (cell[2] - hill.storey) * grid.LEVEL_HEIGHT
+            if min(heights) < base + grid.LEVEL_HEIGHT and max(heights) >= base - grid.LEVEL_HEIGHT:
+                return True
+    return False
 
 
 def far_cells(layout, room, normal):
@@ -346,12 +376,17 @@ def put_fit(record, origin, at, size, facing):
     record["front_fit"] = {"at": gm.add2(origin, gm.div2(at, grid.CELL_UNITS)), "size": gm.div2(size, grid.CELL_UNITS), "facing": facing, "toward": gm.neg2(at)}
 
 
-def stand_spaces(layout, ground=None):
+def stand_spaces(layout, ground=None, changed=None):
     chain = layout.frames.chain
-    chain.clear()
-    chain[ml.WORLD] = gm.IDENTITY
+    if changed is None:
+        chain.clear()
+        chain[ml.WORLD] = gm.IDENTITY
     for id in layout.frames.order:
         record = layout.frames.spaces[id]
+        if changed is not None:
+            if id not in changed and record["parent"] not in changed:
+                continue
+            changed.add(id)
         stand(layout, record, ground)
         chain[id] = gm.transform_mul(ml.chain_of(layout, record["parent"]), record["transform"])
 
@@ -909,7 +944,7 @@ def place_in_own_cells(layout, record, front):
     return True
 
 
-def place(layout, record, sky):
+def place(layout, record, sky, hillside_homes=None):
     from bake.layout_py import rule_settings, space_doors
     settings = rule_settings.of(layout)
     entry = record["entry"]
@@ -1029,9 +1064,12 @@ def place(layout, record, sky):
         house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5 + beyond))
         house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
-        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
-                and not face_taken(layout, front_room, side, house, house_size, False, beyond) \
-                and not over_open_ground(layout, parent, gm.add3i(edge_cell, normal), sky):
+        candidate = reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
+            and not face_taken(layout, front_room, side, house, house_size, False, beyond)
+        if candidate and hillside_homes is not None and (town_hill.stated_in(layout, parent) or {}).get("ramps"):
+            hillside_homes.append(record)
+            candidate = False
+        if candidate and not over_open_ground(layout, parent, gm.add3i(edge_cell, normal), sky):
             at = house
             size = house_size
             by = "house"
