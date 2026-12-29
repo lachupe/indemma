@@ -81,7 +81,7 @@ var material: ShaderMaterial
 
 func _init() -> void:
 	name = "Waterfalls"
-	material = WaterShaders.bind_reach(self, ShaderMaterial.new())
+	material = WaterShaders.reach_of(self)
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"waterfalls")

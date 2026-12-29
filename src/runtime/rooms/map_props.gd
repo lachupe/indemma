@@ -12,6 +12,7 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
 	FrameBudget.begin(&"props.items", room.id)
+	room.set_meta(CATALOGUE_META, weakref(catalogue))
 	var records: Array[Dictionary] = []
 	var had_columns := not room.loose_hall_columns.is_empty()
 	room.loose_hall_columns.clear()
@@ -582,6 +583,7 @@ static func fit_exact(holder: Node3D, extent: AABB) -> void:
 	holder.set_meta("extent", extent_of(holder))
 
 const ANCHOR_META: String = "anchor"
+const CATALOGUE_META: StringName = &"props_catalogue"
 const STRUNG: StringName = &"strung"
 const EXACT_PIECE_KEYS: Array[String] = ["dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred", "mound"]
 
@@ -1372,7 +1374,10 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 		if extent.size.y > 0.0:
 			fit_exact(holder, extent)
 			holder.scale *= height / extent.size.y
-	HungOnRock.hang(holder, room, room.room_build.catalogue if room.room_build != null else null)
+			if holder.has_meta(STRUNG):
+				string_up(holder, slot, holder.scale.y * extent.size.y)
+	var known: WeakRef = room.get_meta(CATALOGUE_META) if room.has_meta(CATALOGUE_META) else weakref(null)
+	HungOnRock.hang(holder, room, known.get_ref() as MapCatalogue)
 	RockHeld.hold(holder, room)
 	var landmark: Array = room.get_meta(DialRanks.LANDMARK, [])
 	if not landmark.is_empty() and (landmark[0] as WeakRef).get_ref() == holder:

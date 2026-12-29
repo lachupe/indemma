@@ -11,7 +11,7 @@ CONE = "src/runtime/world/shaders/sight_cone.gdshaderinc"
 LAND = "src/runtime/world/shaders/land_vertex.gdshaderinc"
 PAINTER = "bake/land_painter/land_vertex.gdshaderinc"
 LEAVES = {"SIGHT_AT_EYE": "AT_EYE", "FOLIAGE_CORE": "CORE", "HOUSE_KNEE": "KNEE"}
-SHELL = {"HOUSE_%s" % name: "House.%s" % name for name in ("WIDE", "TALL", "CLEAR", "SOLID", "SOLID_SQUARED", "FAINT")}
+SHELL = {"HOUSE_%s" % name: "House.%s" % name for name in ("WIDE", "TALL", "CLEAR", "SOLID", "SOLID_SQUARED", "FAINT", "SILL")}
 OPAQUE = {"PROP_CORE": "Props.CORE", "PROP_SPARE": "Props.SPARE", "PROP_KNEE": "Props.KNEE"}
 CUT = {"cut_width": ("Land.RADIUS", "Land.WIDENS", "Land.PARALLEL_TIMES"), "cut_under": ("Land.DEPTH_HIGH",),
        "cut_away": ("Land.FROM_HIGH", "Land.FULL_HIGH")}

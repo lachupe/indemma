@@ -441,7 +441,7 @@ static func distant_gallery(catalogue: MapCatalogue, upper: String, lower: Strin
 	surface.set_uv(Vector2.ZERO)
 	var shift := (above.get_center() - below.get_center()) * Grid.SIZE
 	var deck := Vector3(shift.x, rise - gap * 0.5, -shift.y)
-	HouseKitCrown._append_box(surface, Vector3(above.size.x * Grid.SIZE, gap, above.size.y * Grid.SIZE), Transform3D(Basis.IDENTITY, deck))
+	HouseKitCrown.append_box(surface, Vector3(above.size.x * Grid.SIZE, gap, above.size.y * Grid.SIZE), Transform3D(Basis.IDENTITY, deck))
 	var span := below.size * Grid.SIZE
 	var inset := span * 0.5 - Vector2.ONE * GALLERY_SETBACK if stair else span * 0.40
 	var heads: Array[Vector3] = []
@@ -456,8 +456,8 @@ static func distant_gallery(catalogue: MapCatalogue, upper: String, lower: Strin
 				heads.append(head)
 	for head: Vector3 in heads:
 		var centre := head - Vector3.UP * head.y * 0.5
-		HouseKitCrown._append_box(surface, Vector3(0.64, head.y, 0.64), Transform3D(Basis.IDENTITY, centre))
-		HouseKitCrown._append_box(surface, Vector3(1.13, 0.48, 1.13), Transform3D(Basis.IDENTITY, head - Vector3.UP * 0.24))
+		HouseKitCrown.append_box(surface, Vector3(0.64, head.y, 0.64), Transform3D(Basis.IDENTITY, centre))
+		HouseKitCrown.append_box(surface, Vector3(1.13, 0.48, 1.13), Transform3D(Basis.IDENTITY, head - Vector3.UP * 0.24))
 	if stair:
 		var daylight := Grid.SIDES.find(TypedRead.text(frame_gallery(frame), "stair_daylight"))
 		landing_arcade(surface, heads, span, rise - gap, Rect2(), daylight, true)
@@ -778,12 +778,12 @@ static func river_piers(drop: float) -> MeshInstance3D:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var size := Grid.SIZE
 	var height := drop + BridgeAbutment.FOOT
-	HouseKitCrown._append_box(tool, Vector3(size, 0.42, size), Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.22))
+	HouseKitCrown.append_box(tool, Vector3(size, 0.42, size), Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.22))
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
 			var centre := Vector3(x, 0, z) * (size * 0.5 - 1.15)
-			HouseKitCrown._append_box(tool, Vector3(1.7, height, 1.7), Transform3D(Basis.IDENTITY, centre + Vector3.DOWN * (height * 0.5 + 0.02)))
-			HouseKitCrown._append_box(tool, Vector3(2.2, 0.56, 2.2), Transform3D(Basis.IDENTITY, centre + Vector3.DOWN * 0.65))
+			HouseKitCrown.append_box(tool, Vector3(1.7, height, 1.7), Transform3D(Basis.IDENTITY, centre + Vector3.DOWN * (height * 0.5 + 0.02)))
+			HouseKitCrown.append_box(tool, Vector3(2.2, 0.56, 2.2), Transform3D(Basis.IDENTITY, centre + Vector3.DOWN * 0.65))
 	var piers := MeshInstance3D.new()
 	piers.name = "RiverPiers"
 	piers.mesh = GpuReadback.made(tool)

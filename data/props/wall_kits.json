@@ -32,6 +32,10 @@
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
 			{"kit": "elven_living_wood", "from": ["elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\btree\\b.{0,80}\\bcent(?:re|er) was hollowed\\b|\\btree's bark runs\\b|\\bsolid branches which form the floor\\b|\\bholes in the sturdy tree\\b"},
+			{"kit": "elven_living_wood", "people": ["elven", "silvan"], "from": ["", "elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\b(walls, roof and door are all made of living branches|walls and the roof here seem to be one single, thick bush|vegetation that makes up most of the walls|walls are made of thick vines)\\b"},
+			{"kit": "elven_living_wood", "people": ["elven", "silvan"], "from": ["", "elven", "elven_house", "rivendell_wall", "rivendell_house"], "words": "\\b(hollowed branch has been turned into a shrine|home has been built between the trunks|base of this ancient oak has been hollowed|hollow of the tree has been used as a secure hive)\\b"},
+			{"kit": "elven_living_wood", "area": ["the Old Forest Road"], "words": "\\bsurfaces are of living wood, not stone\\b"},
+			{"kit": "elven_living_wood", "town": ["space:valacel-s-room-of-respite"], "words": "\\boaken branches twist and turn\\b"},
 			{"kit": "finish_black_stone_white_mortar", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "^(?=.*\\bwhite mortar\\b)(?=.*?(?:\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|\\A(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b))"},
 			{"kit": "finish_black_stone", "place": true, "from": ["mannish", "numenorean", "elven", "elven_house", ""], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks(?! (further|the|your|any|all)\\b)|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|^(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b|\\bwalls (are|is) painted black\\b"},
 			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
@@ -991,6 +995,7 @@
 		},
 		"mannish": {
 			"people": "mannish",
+			"kept": ["mannish/gate-leaf-iron"],
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -1400,7 +1405,7 @@
 			"detail_share": 0.25,
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "../house_parts/lorien/pillar-foot", "shaft": "../house_parts/lorien/pillar-shaft", "head": "../house_parts/lorien/pillar-head"},
-			"own_leaf": {"file": "../house_parts/lorien/door-leaf", "size": [1.4, 3.4, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/lorien/door-leaf", "size": [1.4, 3.41, 0.164], "pair": true}
 },
 		"orc_logs": {
 			"people": "orcish",

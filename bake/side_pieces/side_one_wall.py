@@ -107,7 +107,8 @@ def worn(meshes):
             out["look"].add(look)
         else:
             out["kit"].append(held)
-    shared = frozenset.intersection(*(out["kit"] or [kits for kits, _family in stood_in])) if out["kit"] or stood_in else frozenset()
+    owned = out["kit"] or ([] if out["look"] else [kits for kits, _family in stood_in])
+    shared = frozenset.intersection(*owned) if owned else frozenset()
     for kits, family in stood_in:
         if shared & kits:
             out["kit"].append(kits)

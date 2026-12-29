@@ -33,6 +33,9 @@ from bake.shared import code_ran
 
 WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
+BUILDING_FIRST = "building_first"
+BUILDING_WEAR = "building_wear"
+PLACE_SAID = "place_said"
 PLACE_STONES = ("dressed_stone", "marble")
 ROCK_WALLS = ("hewn_rock", "living_rock")
 BORROWED_WALLS = re.compile(r'walls \w+ \(building\) as (.+?), (\d+) steps? away, (.+?: "[^"]*")')
@@ -261,6 +264,10 @@ def fitted_hall(w, rid):
 
 
 def place_words(w, rid):
+    return w.facts.of(PLACE_SAID, rid, lambda: place_said(w, rid))
+
+
+def place_said(w, rid):
     if own_walls(w.resolve(rid)) not in ("", *PLACE_STONES):
         return []
     group = group_of(w, lender(w, rid, ROCK_WALLS + PLACE_STONES) or rid)
@@ -326,28 +333,31 @@ def roofed_room(w, rid):
     return w.sky.indoor(rid) and not look.hollow_room(w, rid)
 
 
-def building_links(w):
-    links = {}
-    for room in w.catalogue.rooms:
-        if not roofed_room(w, room):
-            continue
-        for direction in w.catalogue.exits_of(room):
-            for target in w.catalogue.targets(room, direction):
-                if target != room and roofed_room(w, target) and w.layout.space_of(target) == w.layout.space_of(room):
-                    links.setdefault(room, set()).add(target)
-                    links.setdefault(target, set()).add(room)
-    return links
+def building_links(w, rid):
+    if not roofed_room(w, rid):
+        return []
+    space = w.layout.space_of(rid)
+    met = [target for direction in w.catalogue.exits_of(rid) for target in w.catalogue.targets(rid, direction)]
+    met.extend(w.layout.incoming(rid))
+    return [target for target in dict.fromkeys(met) if target != rid and roofed_room(w, target) and w.layout.space_of(target) == space]
 
 
 def building_rooms(w, rid):
-    links = w.facts.of("building_links", "", lambda: building_links(w))
     seen, queue = {rid}, [rid]
     while queue:
-        for target in links.get(queue.pop(), ()):
+        for target in building_links(w, queue.pop()):
             if target not in seen:
                 seen.add(target)
                 queue.append(target)
     return sorted(seen, key=by_id)
+
+
+def building_first(w, rid):
+    return w.facts.of(BUILDING_FIRST, rid, lambda: building_rooms(w, rid)[0])
+
+
+def building_voted(w, first):
+    return w.facts.of(BUILDING_WEAR, first, lambda: building_vote(w, building_rooms(w, first)))
 
 
 def fronts(w, rid):
@@ -357,8 +367,7 @@ def fronts(w, rid):
 def building_wear(w, rid):
     if not roofed_room(w, rid):
         return "", ""
-    first = w.facts.of("building_first", rid, lambda: building_rooms(w, rid)[0])
-    return w.facts.of("building_wear", first, lambda: building_vote(w, building_rooms(w, first)))
+    return building_voted(w, building_first(w, rid))
 
 
 def building_vote(w, rooms):

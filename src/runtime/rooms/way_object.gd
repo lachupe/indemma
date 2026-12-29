@@ -451,6 +451,14 @@ static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	return not str(leaf.get("kind", "none")) in ["none", ""] and WayRecords.shuts(row_in) and seats(row_in).has(f)
 
+static func mouth_hangs(row_in: Dictionary, f: String) -> bool:
+	var leaf := TypedRead.dict(row_in, "leaf")
+	if TypedRead.text(leaf, "kind", "none") in ["none", ""] or not WayRecords.shuts(row_in) or leafless(row_in, f):
+		return false
+	var faces := TypedRead.dict(row_in, "faces")
+	var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
+	return not seats(row_in).any(func(seat: String) -> bool: return TypedRead.text(TypedRead.dict(faces, seat), "frame") == frame)
+
 static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -514,9 +522,11 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 func draw_state(open: bool, found: bool) -> void:
 	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	var knob := CaveMouth.knob_of(self, own_face())
+	if knob != null and now == NOTHING and mouth_hangs(row, face):
+		now = LEAF
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)
-	var knob := CaveMouth.knob_of(self, own_face())
 	if knob != null:
 		knob.visible = now != COVER
 	if now == shown:
@@ -1294,12 +1304,12 @@ static func coursed_material(cover: Dictionary, mesh: Mesh, width: float, span: 
 	var path: String = WallKits.path_of(kit, "wall")
 	if HouseScans.piece_material(mesh) != null:
 		return null
-	if not SideKitDraw.coursed(path):
+	if not SideFinish.coursed(path):
 		return faced_material(TypedRead.arr(cover, "look"), mesh, path, shade)
-	var tint: Color = WallKits.tint_of(kit) * SideKitDraw.tone_of(TypedRead.arr(cover, "look"))
+	var tint: Color = WallKits.tint_of(kit) * SideFinish.tone_of(TypedRead.arr(cover, "look"))
 	var box: AABB = mesh.get_aabb()
 	var press: float = cut_press(box, span)
-	return Palette.coursed_over(SideKitDraw.finish_of(mesh, path, tint, 1.0),
+	return Palette.coursed_over(SideFinish.finish_of(mesh, path, tint, 1.0),
 			Vector4(cut_start(box, width), box.size.x, box.position.x, box.size.y), Vector3(span.x - press * box.position.z, press, box.position.y))
 
 static func faced_material(look: Array, mesh: Mesh, path: String, shade: int) -> ShaderMaterial:
@@ -1307,10 +1317,10 @@ static func faced_material(look: Array, mesh: Mesh, path: String, shade: int) ->
 	if look.is_empty() or path.is_empty():
 		return null
 	var own: bool = WallKits.own_colour(kit)
-	var colours: Array = SideKitDraw.look_colour(look)
+	var colours: Array = SideFinish.look_colour(look)
 	var tint: Color = WallKits.tint_of(kit) if own else colours[0] as Color
 	var step: Color = Color.WHITE if WallKits.even(kit) else Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
-	return SideKitDraw.face_material(mesh, path, WallKits.stone_of(kit), tint * step * SideKitDraw.tone_of(look), 1.0 if own else float(colours[1]))
+	return SideFinish.face_material(mesh, path, WallKits.stone_of(kit), tint * step * SideFinish.tone_of(look), 1.0 if own else float(colours[1]))
 
 static func cut_press(box: AABB, span: Vector2) -> float:
 	return minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
@@ -1674,7 +1684,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:
-		CaveMouth.knob_seat_leaves(node, Vector2(board.x, board.y))
+		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y))
 	return node
 
 func hang_own_gate(node: Node3D, hung: Dictionary) -> void:

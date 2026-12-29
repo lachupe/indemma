@@ -2018,7 +2018,8 @@ def kit_cover(f, family, rec, reach):
     look = own.get("look")
     drawn = look and len(look) > 2 and look[2]
     kit = str(near.get("kit") or "") if drawn or not near else sk.wall_kit(dict(near, family=family), rec.get("key", ""), f)
-    return {"of": "kit", "family": family, "kit": kit, "reach": list(reach), **({"look": list(look)} if look else {})}
+    base = (sk.TABLE.get(kit) or {}).get("base", family)
+    return {"of": "kit", "family": family if base == "natural" else base, "kit": kit, "reach": list(reach), **({"look": list(look)} if look else {})}
 
 
 def own_bays(key, faces, pieces, recs, home, entrances):

@@ -66,6 +66,8 @@ func run() -> void:
 	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
 	catalogue.room_table.set_exit("20", "west", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["19"]})
 	catalogue.index_room(room("21", "TUNNEL", [-100, 0, 0], {}))
+	catalogue.index_room(room("51", "CAVERN", [-260, 0, 0], {"east": "52"}))
+	catalogue.index_room(room("52", "FIELD", [-259, 0, 0], {"west": "51"}))
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
@@ -74,6 +76,7 @@ func run() -> void:
 	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
 	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
 	spaces["space:44"] = {"rooms": ["44", "45", "47"], "front": "46 west", "origin": "hand", "display": "instance"}
+	spaces["space:51"] = {"rooms": ["51"], "front": "52 west", "origin": "hand", "display": "instance"}
 	spaces["space:33"] = {"rooms": ["33"], "front": "34 west", "origin": "hand", "display": "instance", "below": "shown"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
@@ -82,6 +85,7 @@ func run() -> void:
 	lighting.closed_behind = MapRoomView.closed_behind
 	root.add_child(lighting)
 	await process_frame
+	lighting.frame(40.0, -1.0, true)
 	check(BakedRooms.deathtrap(catalogue, "8"), "room 8 is a deathtrap")
 	check(OutdoorWays.leads_outdoors(catalogue, "2", "east"), "a way into a room under the sky leads outdoors")
 	check(not OutdoorWays.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
@@ -188,6 +192,8 @@ func run() -> void:
 		"and open, the sky and the sun outside, though the room has no mouth")
 	doors["open"] = false
 
+	check_from_above(lighting, catalogue, overlay)
+
 	var weather := WeatherState.new()
 	weather.known = true
 	weather.sky = "rain"
@@ -241,6 +247,25 @@ func run() -> void:
 	view.free()
 	weather.free()
 	end_test(1 if failed else 0)
+
+func check_from_above(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	lighting.frame(40.0, -1.0, false)
+	lighting.enter(catalogue, overlay, "3", true)
+	lighting.apply()
+	var walled: Dictionary = lighting.current.duplicate()
+	var walled_fog: float = lighting.environment.fog_sky_affect
+	for id: String in ["2", "51"]:
+		lighting.enter(catalogue, overlay, id, true)
+		lighting.apply()
+		for key: String in ["background", "zenith", "horizon", "fog_color", "mist"]:
+			check(lighting.current[key] == walled[key], "from above, room %s with a way out has round its rock what a cave without one has: %s" % [id, key])
+		check(is_equal_approx(lighting.environment.fog_sky_affect, walled_fog), "from above, room %s's haze lies over its sky as in a cave without a way out" % id)
+	lighting.enter(catalogue, overlay, "2", true)
+	lighting.frame(40.0, -1.0, true)
+	lighting.advance(0.05)
+	check(lighting.current["horizon"] != walled["horizon"] and not shows_sky(lighting), "stepping into first person the sky comes in, not at once")
+	settle_light(lighting)
+	check(shows_sky(lighting), "and in first person the way out shows the sky")
 
 func stands_recess(catalogue: MapCatalogue, id: String, word: String) -> bool:
 	var view := MapRoomView.new()

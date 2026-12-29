@@ -13,6 +13,7 @@ const float HOUSE_CLEAR = 0.90;
 const float HOUSE_SOLID = 1.20;
 const float HOUSE_SOLID_SQUARED = 1.44;
 const float HOUSE_FAINT = 0.24;
+const float HOUSE_SILL = 0.15;
 
 float sight_dither(vec2 pixel) {
 	return fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
@@ -58,6 +59,10 @@ float house_amount(vec3 world) {
 
 bool house_shell_blocking(vec3 point, vec3 right, vec2 pixel) {
 	if (foliage_line.w <= 0.0) {
+		return false;
+	}
+	float sill = sight_figure.y - HOUSE_SILL * foliage_line.w;
+	if (point.y < sill && foliage_line.y > sill) {
 		return false;
 	}
 	vec3 ray = sight_figure - foliage_line.xyz;

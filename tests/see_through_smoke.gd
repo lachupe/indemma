@@ -468,6 +468,12 @@ func cutaway_at_the_hit() -> void:
 	var width: float = SightCone.radius(1.0, false)
 	var inside: float = SightSurface.kept_share(eye.lerp(figure, 0.5), eye, figure, width, Vector3.RIGHT)
 	var outside: float = SightSurface.kept_share(eye.lerp(figure, 0.5) + Vector3.RIGHT * 30.0, eye, figure, width, Vector3.RIGHT)
+	var feet := figure + Vector3.DOWN * SightCone.MIDDLE * width / SightCone.RADIUS
+	var low := feet + (eye - figure).slide(Vector3.UP).normalized() * width * 0.3
+	check(SightSurface.kept_share(low + Vector3.UP * width * 0.02, eye, figure, width, Vector3.RIGHT) < 1.0, "A wall opens down to the figure's feet")
+	check(is_equal_approx(SightSurface.kept_share(low + Vector3.DOWN * width * 0.05, eye, figure, width, Vector3.RIGHT), 1.0), "The wall under the figure's floor stays whole")
+	check(SightSurface.kept_share(low.lerp(low + Vector3.DOWN * width, 0.5), low + Vector3.DOWN * width * 2.0, figure, width, Vector3.RIGHT) < 1.0,
+		"Seen from below the wall under the floor opens")
 	check(is_equal_approx(inside, Palette.FADE_OPACITY), "A point on the line to the figure is inside the cutaway: %.2f" % inside)
 	check(is_equal_approx(outside, 1.0), "A point far aside is outside the cutaway: %.2f" % outside)
 

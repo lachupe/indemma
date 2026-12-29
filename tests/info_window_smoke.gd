@@ -100,11 +100,16 @@ func people_listed() -> void:
 	window.command_requested.connect(func(command: String) -> void: asked.append(command))
 	window.tell_requested.connect(func(named: String) -> void: told.append(named))
 	DialogStack.join(window, window.close)
+	var fake_time: Array[float] = [100.0]
+	intel.wait_clock = func() -> float: return fake_time[0]
 	intel.note_command("who")
 	intel.feed_terminal("", true)
 	check(intel.awaiting_reply(), "an empty go-ahead before Who leaves the request open")
 	intel.dismissed = true
-	check(not intel.awaiting_reply(), "dismissing a still-empty request after a prompt releases the next command")
+	check(intel.awaiting_reply(), "closing the window after a bare prompt keeps waiting for Who")
+	fake_time[0] += SkillIntelState.REPLY_WAIT + 0.1
+	check(not intel.awaiting_reply(), "an unanswered dismissed request releases after REPLY_WAIT")
+	intel.wait_clock = intel.default_clock.seconds
 	intel.note_command("who")
 	intel.feed_terminal(WHO_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)
@@ -224,10 +229,22 @@ func whois_as_a_card() -> void:
 	await settle(1)
 
 func window_place() -> void:
-	var log_rect := Rect2(Vector2(10.0, 400.0), Vector2(400.0, 300.0))
-	var placed: Rect2 = SkillIntelWindow.default_rect(log_rect, log_rect.end.x, 1000.0, 700.0, 8.0)
-	check(placed.position.x >= log_rect.end.x and not placed.intersects(log_rect), "beside the Log, never over it: %s" % placed)
-	check(is_equal_approx(placed.size.x, 300.0) and is_equal_approx(placed.size.y, 225.0), "3/4 of the Log's size: %s" % placed)
-	check(is_equal_approx(placed.end.y, 700.0), "its foot on the Log's line")
-	var narrow: Rect2 = SkillIntelWindow.default_rect(log_rect, log_rect.end.x, 600.0, 650.0, 8.0)
-	check(narrow.end.x <= 600.0 - 8.0 + 0.5 and narrow.end.y <= 650.0 + 0.5, "kept clear of the stat corner and the bars: %s" % narrow)
+	var corner := Rect2(Vector2(880.0, 420.0), Vector2(320.0, 220.0))
+	var placed: Rect2 = SkillIntelWindow.default_rect(corner, 380.0, 40.0, 8.0)
+	check(placed.is_equal_approx(corner), "without Communications it uses the lower-right corner: %s" % placed)
+	var beside: Rect2 = SkillIntelWindow.default_rect(corner, 380.0, 40.0, 8.0, corner)
+	check(not beside.intersects(corner) and is_equal_approx(beside.end.x, corner.position.x - 8.0)
+		and is_equal_approx(beside.end.y, corner.end.y), "with Communications open it sits to its left: %s" % beside)
+	var moved := Rect2(Vector2(400.0, 80.0), Vector2(320.0, 220.0))
+	var unmoved: Rect2 = SkillIntelWindow.default_rect(corner, 380.0, 40.0, 8.0, moved)
+	check(unmoved.is_equal_approx(corner), "when Communications moved away it stays in the corner: %s" % unmoved)
+	var above: Rect2 = SkillIntelWindow.default_rect(corner, 620.0, 40.0, 8.0, corner)
+	check(not above.intersects(corner) and is_equal_approx(above.end.y, corner.position.y - 8.0)
+		and is_equal_approx(above.position.x, corner.position.x), "when narrow it sits above Communications: %s" % above)
+	var cramped: Rect2 = SkillIntelWindow.default_rect(corner, 620.0, 300.0, 8.0, corner)
+	check(cramped.position.x >= 620.0 and cramped.position.x >= 0.0,
+		"when neither left nor above fits it stays right of the Log: %s" % cramped)
+	var dragged_left := Rect2(Vector2(0.0, 420.0), Vector2(900.0, 220.0))
+	var stayed_on: Rect2 = SkillIntelWindow.default_rect(corner, 12.0, 300.0, 8.0, dragged_left)
+	check(stayed_on.position.x >= 12.0,
+		"when Communications is dragged far left it stays on screen right of min_left: %s" % stayed_on)

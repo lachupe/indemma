@@ -116,12 +116,51 @@ func distant_stair_gallery(map_data: MapCatalogue, index: BuildingIndex) -> void
 	window.free()
 
 func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
-	var view := MapRoomView.new()
-	view.begin_build(laid.catalogue, laid.overlay, "8060", index)
-	view.build_vertical_exit("up")
-	var way := view.stair_frames["up"].get_node_or_null("Way") as Node3D
-	check(way != null and way.has_node("Timber") and way.has_node("StairParts"), "The Royal Suites stair keeps its timber treads under openwork rails")
-	view.free()
+	for room: String in ["8060", "105225", "123230", "17892", "8015"]:
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		var direction := "down" if room == "8015" else "up"
+		var anchor := TypedRead.dict(view.anchors, "exit:" + direction)
+		if not anchor.is_empty():
+			view.build_vertical_exit(direction)
+		var frame := view.stair_frames.get(direction) as Node3D
+		var way: Node3D = frame.get_node_or_null("Way") as Node3D if frame != null else null
+		var parts: MeshInstance3D = way.get_node_or_null("StairParts") as MeshInstance3D if way != null else null
+		if room == "8015":
+			check(way != null and way.has_node("Timber") and way.has_node("Well") and parts == null,
+				"The temple keeps its timber kerb and lined opening without a flight rail piercing the shaft")
+			view.free()
+			continue
+		var stone := room == "105225"
+		check(parts != null and ((way.has_node("Stone") or way.has_node("Plain")) if stone else way.has_node("Timber")),
+			"Openwork rails keep the original stair material at " + room)
+		if parts != null and anchor.get("way") == "winding":
+			check(parts.get_aabb().size.x > 2.6 and parts.get_aabb().size.z > 2.5, "Tracery turns around the tower or house at " + room)
+		if parts != null and bool(anchor.get("way_door", false)):
+			var lid := WayShape.hatch(anchor, direction)
+			check(parts.get_aabb().end.y < (lid["center"] as Vector3).y - 0.1, "The closed temple hatch clears the rail at " + room)
+		view.free()
+
+func garden_bridge_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var knowledge := DiscoveryPolicy.of(laid.catalogue)
+	for span: String in ["105228", "105229"]:
+		var lower := KnownWays.far_end(laid.catalogue, span, "down", knowledge)
+		check(not lower.is_empty(), "A stair descends from the high garden bridge at " + span)
+		if lower.is_empty():
+			continue
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, lower, index)
+		var linked := KnownWays.far_end(laid.catalogue, lower, "up", knowledge) == span
+		check(linked and view.anchors.has("exit:up"), "The garden stair returns to " + span)
+		if linked and view.anchors.has("exit:up"):
+			view.build_vertical_exit("up")
+			var frame := view.stair_frames.get("up") as Node3D
+			var parts: MeshInstance3D = frame.get_node_or_null("Way/StairParts") as MeshInstance3D if frame != null else null
+			var anchor := TypedRead.dict(view.anchors, "exit:up")
+			check(parts != null and KitStair.people_of(view.stair_kit()) == "elven"
+				and parts.get_aabb().end.y > WayShape.reach_of(anchor, "up") + 0.6,
+				"Carved Elven stair rails rise above the landing at " + span)
+		view.free()
 
 func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var window := MapWindow.new()
@@ -458,6 +497,7 @@ func run() -> void:
 	distant_stair_gallery(laid.catalogue, index)
 	var railings := 0
 	private_stair(laid, index)
+	garden_bridge_stairs(laid, index)
 	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()

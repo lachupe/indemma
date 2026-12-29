@@ -616,14 +616,18 @@ class MallornCanopy(unittest.TestCase):
 
 class UnderDecks(unittest.TestCase):
     def test_no_side_tree_reaches_through_a_deck(self):
-        deck, ground = 12.0, types.SimpleNamespace(at=lambda x, y: 0.0)
+        deck, ground, stood = 12.0, types.SimpleNamespace(at=lambda x, y: 0.0), []
+        ground.of = lambda key: ground
+        side = types.SimpleNamespace(CELL=sp.CELL, pw=sp.pw, sm=sp.sm, plan_to_world=sp.plan_to_world,
+                                     stand=lambda ground, ps: (stood.extend(ps) or ps, 0))
         world = {"rooms": {"up": {"x": 0, "y": 0, "floor": deck}}, "aloft": {"up"}}
 
         def tree(x, h):
             return types.SimpleNamespace(mesh="tree", x=x, y=0.0, wr=0.5, h=h, lift=0.0)
 
         inside, leaning, apart, short = tree(0.0, 16.0), tree(sp.CELL / 2.0 + 2.0, 16.0), tree(3.0 * sp.CELL, 16.0), tree(0.0, 6.0)
-        cn.under_decks(sp, world, {"k": [inside, leaning, apart, short]}, ground)
+        cn.under_decks(side, world, {"k": [inside, leaning, apart, short]}, ground)
+        self.assertEqual(stood, [inside, leaning])
         self.assertLess(inside.h, deck)
         self.assertLess(leaning.h, deck)
         self.assertEqual((apart.h, short.h), (16.0, 6.0))

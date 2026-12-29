@@ -35,6 +35,14 @@ class WayKinds(unittest.TestCase):
         got = kinds.way_of(w, "1", "up")
         self.assertEqual((got["kind"], got["origin"], got["material"], got["side"], got["side_room"]), ("ladder", "words", "wood", "north", "1"))
 
+    def test_rich_carved_timber_spiral(self):
+        for prefix, expected in (("Spiral rich-carved", "winding"), ("Rich-carved", "stairs")):
+            text = f"{prefix} wooden stairs lead above."
+            w = world(pair("A Small House", "A Bedroom", "INDOORS", "CITY", low_text=text))
+            for room_id, direction in (("1", "up"), ("2", "down")):
+                got = kinds.way_of(w, room_id, direction)
+                self.assertEqual((got["kind"], got["material"]), (expected, "wood"))
+
     def test_the_far_room_speaks_for_the_way(self):
         w = world(pair("A Yard", "A Loft", "CITY", "INDOORS", high_text="Narrow stone stairs lead down to the yard."))
         got = kinds.way_of(w, "1", "up")

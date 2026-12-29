@@ -82,7 +82,7 @@ func check_registry() -> void:
 			"A dwarven door called \"%s\" is the iron-bound oak leaf" % name)
 	check(WallKits.leaf_of("elven", "door") == null or WallKits.leaf_of("elven", "door").path == WallKits.leaf_of("elven").path, "A kit with one leaf hangs it whatever the door is called")
 	check(WallKits.hangs_leaf(""), "The family's own doorway hangs the shared leaf, as before")
-	for row: Array in [[WallKits.timber_gate_leaf(), 2.92, 3.52], [WallKits.iron_gate_leaf(), 2.70, 2.85]]:
+	for row: Array in [[WallKits.timber_gate_leaf(), 2.92, 3.52], [WallKits.iron_gate_leaf(), 2.70, 3.42]]:
 		var gate_leaf: WallKits.Leaf = row[0]
 		check(gate_leaf != null and gate_leaf.pair and ResourceLoader.exists(gate_leaf.path), "%s is a pair's leaf, installed" % ("no leaf" if gate_leaf == null else gate_leaf.path))
 		if gate_leaf != null and ResourceLoader.exists(gate_leaf.path):
@@ -186,7 +186,7 @@ func check_leaves() -> void:
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	var hall: MapRoomView = build_view(map, overlay, "1")
 	var street: MapRoomView = build_view(map, overlay, "20")
-	check(hall.wall_kit == "dwarven", "The hall wears the dwarven kit: %s" % hall.wall_kit)
+	check(hall.wall_kit == "dwarven_hall", "The hall wears the dwarven kit: %s" % hall.wall_kit)
 
 	var clear: Vector3 = DoorwayOpenings.clear("wallkits/dwarven/gate")
 	check(near(clear, Vector3(0.75, 3.05, 0.45), 0.06), "The dwarven opening, measured on its doorway's throat, is 1.5 x 3.05 x 0.9: %s" % clear)
@@ -324,6 +324,7 @@ func check_ruin_doors(view: MapRoomView, way: Node, surface: Node3D, turn: Trans
 ## and shallower than the wall.
 func check_covered_courses() -> void:
 	var map: MapCatalogue = build_map()
+	DiscoveryPolicy.of(map).enabled = true
 	var overlay: MapOverlay = build_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")

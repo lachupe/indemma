@@ -84,7 +84,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
                     cover = side_pieces.cover_of(face(), "b", "kit", family, {"blocker": "kit", "faces": {"b": own}}, set())
                     cut = wall_kits.row(cover["kit"])
                     wall = side_kits.file_of(side_kits.WALL, own, "1:east|2:west", "b", 0, blind=False)
-                    drawn = wall_kits.kit_file(cut["files"]["wall"]) if side_kits.wears(cut, cover["family"]) else None
+                    drawn = wall_kits.kit_file(cut["files"]["wall"]) if cut["base"] in (cover["family"], "natural") else None
                     if drawn != wall or cover["look"] != look:
                         differs.append((kit, family, field, drawn, wall))
         self.assertEqual(differs, [])

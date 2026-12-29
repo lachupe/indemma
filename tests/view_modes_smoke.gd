@@ -193,5 +193,59 @@ func run() -> void:
 	var sane: Array = app.camera_controller.saved_view()[String(CameraController.HIGH_VIEW)]
 	check(is_equal_approx(float(sane[1]), CameraController.PRESETS[CameraController.HIGH_VIEW].y),
 		"a kept zoom that is no number leaves the view as made: %s" % [sane])
+	check(CameraController.high_moving_camera_in("heights") == TravelZoom.HIGH_HEIGHTS
+		and CameraController.high_moving_camera_in("one") == TravelZoom.HIGH_ONE
+		and CameraController.high_moving_camera_in("little") == TravelZoom.HIGH_LITTLE
+		and CameraController.high_moving_camera_in("route") == TravelZoom.HIGH_ROUTE
+		and CameraController.high_moving_camera_in("") == CameraController.HIGH_MOVING_DEFAULT
+		and CameraController.high_moving_camera_in(42) == CameraController.HIGH_MOVING_DEFAULT,
+		"high_moving_camera_in resolves valid modes and falls back to default")
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_HEIGHTS)
+	app.travel_zoom.choose(31.5, INF)
+	var saved_heights: Dictionary = app.camera_controller.saved_view()
+	check(str(saved_heights.get("high_moving_camera", "")) == "heights"
+		and is_equal_approx(TypedRead.num(saved_heights, "high_moving"), 31.5),
+		"saved_view keeps high_moving_camera and high_moving in Two heights: %s" % [saved_heights])
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ROUTE)
+	check(is_inf(app.travel_zoom.chosen) and not app.camera_controller.saved_view().has("high_moving"),
+		"switching from Two heights to Frame the route forgets chosen and omits high_moving from saved_view")
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ONE)
+	app.travel_zoom.forget_choice()
+	app.camera_controller.restore_view(saved_heights)
+	check(app.camera_controller.high_moving_camera == TravelZoom.HIGH_HEIGHTS
+		and app.travel_zoom.high_mode == TravelZoom.HIGH_HEIGHTS
+		and is_equal_approx(app.travel_zoom.chosen, 31.5),
+		"restore_view round-trips high_moving_camera and moving height: %s %f" % [app.camera_controller.high_moving_camera, app.travel_zoom.chosen])
+	app.camera_controller.restore_view({String(CameraController.HIGH_VIEW): [0.8, 25.0], "high_moving_camera": "heights", "high_moving": INF})
+	check(app.camera_controller.high_moving_camera == TravelZoom.HIGH_HEIGHTS and is_inf(app.travel_zoom.chosen),
+		"non-finite high_moving clears chosen on restore")
+	app.camera_controller.load_settings({"high_moving_camera": "one"})
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_LITTLE)
+	app.camera_controller.restore_view({String(CameraController.HIGH_VIEW): [0.8, 21.0]})
+	check(app.camera_controller.high_moving_camera == TravelZoom.HIGH_ONE
+		and app.travel_zoom.high_mode == TravelZoom.HIGH_ONE,
+		"legacy profile without high_moving_camera falls back to global setting instead of leaking prior profile")
+	app.camera_controller.load_settings({})
+	check(app.input_controller.view("moving one") == "" and app.camera_controller.high_moving_camera == TravelZoom.HIGH_ONE,
+		"#view moving one selects One height")
+	check(app.input_controller.view("moving little") == "" and app.camera_controller.high_moving_camera == TravelZoom.HIGH_LITTLE,
+		"#view moving little selects Out a little")
+	check(app.input_controller.view("moving route") == "" and app.camera_controller.high_moving_camera == TravelZoom.HIGH_ROUTE,
+		"#view moving route selects Frame the route")
+	check(app.input_controller.view("moving heights") == "" and app.camera_controller.high_moving_camera == TravelZoom.HIGH_HEIGHTS,
+		"#view moving heights selects Two heights")
+	check(app.input_controller.view("moving nope") == "heights, one, little, route, or reset"
+		and app.camera_controller.high_moving_camera == TravelZoom.HIGH_HEIGHTS,
+		"#view moving rejects invalid choice with usage hint")
+	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW, true)
+	app.zoom_base = 28.0
+	app.travel_zoom.choose(38.0, INF)
+	app.camera_controller.reset_view()
+	check(is_equal_approx(app.zoom_base, 28.0) and is_equal_approx(app.travel_zoom.chosen, 38.0),
+		"reset_view keeps high view resting and moving heights: %f %f" % [app.zoom_base, app.travel_zoom.chosen])
+	check(app.input_controller.view("moving reset") == ""
+		and is_equal_approx(app.zoom_base, app.camera_controller.high_preset().y)
+		and is_inf(app.travel_zoom.chosen),
+		"#view moving reset restores preset resting height and clears moving height")
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
