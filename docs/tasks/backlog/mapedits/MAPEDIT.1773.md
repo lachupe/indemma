@@ -10,6 +10,7 @@ request_id: "b3ca7d9c7cf7f85a971c54ffa5ab19b9"
 requested_at: "2026-12-29T19:59:49Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1773 — The inn dialog is missing the QUIT NOW option
