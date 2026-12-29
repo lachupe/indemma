@@ -56,6 +56,16 @@ class Rule(unittest.TestCase):
         self.assertEqual(door_fit.misfit(*made("plank", shape="square")), "")
 
 
+    def test_a_low_courses_field_gate_leaves_the_opening_to_the_other_face(self):
+        row, edge = made("kit", shape="arch")
+        row["leaf"]["per_face"] = {"a": {"kind": "field_gate"}, "b": {}}
+        self.assertEqual(door_fit.misfit(row, edge), "")
+        edge["doorway"]["opening"]["shape"] = "square"
+        self.assertIn("arched", door_fit.misfit(row, edge))
+        row["leaf"]["per_face"]["b"] = {"kind": "field_gate"}
+        self.assertEqual(door_fit.misfit(row, edge), "")
+
+
 class Form(unittest.TestCase):
     """The user, 2026-12-05: "About doors - but the door form has to pass." The leaf's outline is the opening's, both ways, and a model leaf
     keeps its own shape (door_fit.ASPECT_TOLERANCE, 15%), its native bounds and outline measured on its mesh (the table's `leaves`)."""
@@ -390,6 +400,15 @@ class Opening(unittest.TestCase):
             rows, head, rec, w = self.made(x, y, role)
             self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset())]}, head, rec), {}, (x, y, role))
 
+    def test_a_piece_of_rooms_stacked_on_another_deck_is_not(self):
+        from bake.tools import place_walls_census
+        rows, head, rec, w = self.made(10.2, 10.1, edge=1)
+        for deck, found in ((2, {}), (0, {"k": 1})):
+            ways = place_walls_census.WayIndex(list)
+            ways.decks = {"other": deck}
+            ways["k"].append((0, (0, 0), w, frozenset()))
+            self.assertEqual(door_fit.crossed(rows, ways, head, rec), found, deck)
+
     def test_a_piece_t3_lets_stand_is_not(self):
         rows, head, rec, w = self.made(10.2, 10.1, edge=1)
         self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset({"other"}))]}, head, rec), {})
@@ -567,6 +586,14 @@ class LeafInOpening(unittest.TestCase):
         row, edge = self.sample(leaf_size=(1.58, 2.7), op_depth=0.9, leaf_depth=1.08)
         self.assertEqual(door_fit.leaf_offsets({"k": row}, {"k": edge}), {})
 
+    def test_a_town_rings_gate_is_held_to_its_cut_not_the_doorway_no_arch_stands(self):
+        row, edge = self.sample(op_depth=0.9, leaf_depth=2.4)
+        row["opening"]["depth"] = 2.4
+        row["by"] = {"ring_gate": "the course's gate"}
+        self.assertEqual(door_fit.leaf_offsets({"k": row}, {"k": edge}), {})
+        row["leaf"]["opening"]["depth"] = 0.9
+        self.assertAlmostEqual(door_fit.leaf_offsets({"k": row}, {"k": edge})["k"]["depth"], 0.75)
+
     def test_every_shipped_leaf_way_is_in_its_opening(self):
         ways, edges = (os.path.join(ROOT, "data", "world", name) for name in ("ways.json.gz", "edges.json.gz"))
         if not (os.path.exists(ways) and os.path.exists(edges)):
@@ -601,6 +628,19 @@ class RingGateLeaf(unittest.TestCase):
 
     def test_the_hung_model_is_the_leaf_drawn(self):
         self.assertEqual(door_fit.drawn(self.row("arch"))[1:], (self.LEAF, True))
+
+    def test_a_hung_leaf_keeps_its_modelled_size_its_crest_over_the_cuts_head(self):
+        model = door_fit.leaf_models()[self.LEAF]
+        row = self.row("arch")
+        row["leaf"]["size"] = row["opening"]["size"] = [2.0 * model["width"], 0.75 * model["height"]]
+        self.assertEqual(door_fit.distortion(row), "")
+        row["leaf"]["size"] = [2.0 * model["width"], 1.3 * model["height"]]
+        self.assertIn("reaches", door_fit.distortion(row))
+        row["leaf"]["size"] = [3.0 * model["width"], model["height"]]
+        self.assertIn("spans", door_fit.distortion(row))
+        row["leaf"]["size"] = [2.0 * model["width"], model["height"]]
+        row["leaf"]["hung"]["leaves"][1]["stretch"] = [-1.0, 0.8, 1.0]
+        self.assertIn("aspect", door_fit.distortion(row))
 
     def test_an_arched_leaf_model_hangs_in_an_arched_cut_only(self):
         self.assertEqual(door_fit.misfit(self.row("arch"), self.edge()), "")

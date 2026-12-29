@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
@@ -10,6 +11,7 @@ from bake.room_rules.room_facts import overlay as overlay_mod, presentation as p
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.side_records import boundary  # noqa: E402
 
 
 def wall_room(floor, region="lorien", words="Upon the wall above the gates"):
@@ -35,6 +37,16 @@ class TheCrestOfAnEarthWall(unittest.TestCase):
 
     def test_outside_the_earth_wall_regions_it_is_none(self):
         self.assertFalse(p.earth_wall_top(wall_room(LEVEL_HEIGHT, region="shire"), "1"))
+
+
+    def lawn_side(self, floor):
+        step = wall_room(floor)
+        with mock.patch.object(step.floors, "city_lawn", return_value=True):
+            return boundary.own_side(step, "1", "CITY", "none")
+
+    def test_the_towns_lawn_leaves_no_side_of_an_earth_walls_top_open(self):
+        self.assertEqual(self.lawn_side(LEVEL_HEIGHT)["kind"], "stone")
+        self.assertEqual(self.lawn_side(0.0), {"kind": "none", "open_by": "lawn"})
 
 
 class ARailedPlace(unittest.TestCase):
