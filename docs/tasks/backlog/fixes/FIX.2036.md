@@ -11,11 +11,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2036-seat-rework-1229"
 worktree: "mume3d-h2036"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229", "started": "2026-12-29T03:10:53Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "b55415eec7be", "verdict": "hold", "check": ["model_seat_smoke", "test_way_sides_carried.py", "test_model_seat.py"], "remaining": "104711 e and 117032 w: the other way's 3.5 high gate stands before the building's own door (user's ruling); a picture of 121458 n with the whole leaf; the sheet", "source": "storage/tmp/hardening/review-2036.md", "holders": ["indemma-reviewer (fresh agent)"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -101,3 +102,15 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 ## Decisions and evidence
 
 28 Dec: second half stands on fix/2036-seat-rework-1227w @ 05b5675f3f, tests green, no gate, no sheet yet; it needs a bake and waits for the next planned one. Left, in order: storage/topics/bugfixing-1224b/2036-findings.md, State at the stop (pictures of 121458 with solid walls, the sheet, gate, review).
+
+## Independent review 2026-12-29 · b55415eec7be · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-29
+- sha: b55415eec7be
+- verdict: hold
+- check: model_seat_smoke, test_way_sides_carried.py, test_model_seat.py
+- remaining: 104711 e and 117032 w: the other way's 3.5 high gate stands before the building's own door (user's ruling); a picture of 121458 n with the whole leaf; the sheet
+- source: storage/tmp/hardening/review-2036.md
+- holders: indemma-reviewer (fresh agent)
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
