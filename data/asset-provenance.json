@@ -37735,9 +37735,19 @@
 					"sha256": "78171d32fd3849636ed790b92373e4dfa0c1233359783c60735fe94230e5db38"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/forlond-arcane-table_Image_0.png",
+					"bytes": 6352287,
+					"sha256": "407b678db388e4b4bd139734e742d9ec953d5c5c68872e797fbada507350377a"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/forlond-court-fountain.glb",
 					"bytes": 2903064,
 					"sha256": "6188465ae82a9b79d4583ffdaa2cc139d039a8e9ac847077a38ba4ec67a53e65"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-court-fountain_Image_0.jpg",
+					"bytes": 2791092,
+					"sha256": "50596ebf603a2ce1017d8c83b59e367e9a66c126b6819dbb96f0a965cc7753f0"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/forlond-crystal-tree-column.glb",
@@ -37745,9 +37755,29 @@
 					"sha256": "5bf259f97b2944b645d126aee3418840a50ca32339c6f364d082c712e4499d02"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/forlond-crystal-tree-column_Image_0.png",
+					"bytes": 4618645,
+					"sha256": "9b18c92f6b70080042253bb85555662cf571fa7e264f13d9e5607004ececdf2a"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/forlond-foyer-tree.glb",
 					"bytes": 7455136,
 					"sha256": "534de6025bf8af7c835b24543466532f1c0baf2bb1a9b7952ec99f0b7ed447b5"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-foyer-tree_0.png",
+					"bytes": 5716588,
+					"sha256": "888ec98b792768d18b0a873313703a23dc357c3e71801b33b34bcbd53d7140b2"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-foyer-tree_1.jpg",
+					"bytes": 143470,
+					"sha256": "df1ef6bd100f4d6d6e2487dbc4f1634be7cf1c4c420a901c269fb82342ebaaec"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-foyer-tree_2.png",
+					"bytes": 1006482,
+					"sha256": "918a8f66534724802590a1ca56b52482086894daf45b1537d8f74cc2a3ae0caa"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/forlond-lore-bookcase.glb",
@@ -37755,9 +37785,19 @@
 					"sha256": "d632d4eaf3d023100791c1f45e3ddd97f6fa534e555e0c8e775a461ed1512d0d"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/forlond-lore-bookcase_Image_0.png",
+					"bytes": 5933021,
+					"sha256": "63c30ba19952a1f68fb04b469205c65c6d5c1a200ef94935120b196759051409"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/forlond-lorien-standard.glb",
 					"bytes": 7054544,
 					"sha256": "723cd83b3306895415e7b1b0d5e23efc568bc086477e30f732b818c5f319d2bc"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-lorien-standard_Image_0.png",
+					"bytes": 6906662,
+					"sha256": "baa1742951454955e593e4b6c2de5fb851013f5403947ccd934bf2d49d1bef07"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/forlond-osse-uinen-sculpture.glb",
@@ -37765,9 +37805,19 @@
 					"sha256": "75655c1bf315fa06ffc4703e51ef612a111deeaee8e47b2293b45aa526f45582"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/forlond-osse-uinen-sculpture_Image_0.png",
+					"bytes": 5077642,
+					"sha256": "18672547c03f4a6a089cc9cf093f2f8e946a32cce87665c6ddb5bf6653c92c41"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/forlond-potion-shelf.glb",
 					"bytes": 6128868,
 					"sha256": "fbc52cf7fa454e755a861cada0f5228850975b7153189e703c9edde3994a6906"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-potion-shelf_Image_0.png",
+					"bytes": 5963637,
+					"sha256": "b42fcac1a6b73cde5cf8219d793ddfe24913acf77e34db46c577da187aee1ebf"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/forlond-sea-wave-fresco.glb",
@@ -37775,9 +37825,19 @@
 					"sha256": "4d8cbc75762d09503382f4a0895aaa60d5f06dd71cd4aa2b89af252d10142e07"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/forlond-sea-wave-fresco_Image_0.png",
+					"bytes": 3410939,
+					"sha256": "a3bc7a6718dbdff15649237398d8e5061c8c62c4adc8b6dea633d29a8f49b68d"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/forlond-ship-repair-hull.glb",
 					"bytes": 6497604,
 					"sha256": "232c8083c87d4e67ae2c2e9feee666dfd9172898333d3037dced74d303737f64"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/forlond-ship-repair-hull_Image_0.png",
+					"bytes": 6332496,
+					"sha256": "e366c7f342146f487db0c25e29326776222ed854cd735d6de6b55af9e7e8f338"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/forlond-white-ship-prow.glb",
@@ -37785,9 +37845,19 @@
 					"sha256": "058d1d4ad346b7395308387fd3541c7cd2b20d501a6b8787dc45099e6d497a79"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/forlond-white-ship-prow_Image_0.png",
+					"bytes": 3896717,
+					"sha256": "62ae37e4c6b25528e0b6cac99ac66d1726351e78edffb7aa9d3d7bc93d39a612"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-armour-display.glb",
 					"bytes": 6073624,
 					"sha256": "1050f25069835d2afe86b82825637a248d5de87c916302354a64ea95a154374d"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-armour-display_Image_0.png",
+					"bytes": 5907883,
+					"sha256": "536332d1143428a787ce57e8207672529126699a7726d0d13bdc34b10073a65b"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-cirdan-flower-bush.glb",
@@ -37795,9 +37865,19 @@
 					"sha256": "05c0738b69088386b874e982437c03937585ed0b4a244034faf37f48d53a2fbe"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-cirdan-flower-bush_Image_0.png",
+					"bytes": 7252430,
+					"sha256": "2e6c459b848a9ae12f9aab3c1a68c32765cddebc4f4cbc3622bf215daca1ad7d"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-cirdan-spring-bath.glb",
 					"bytes": 6109680,
 					"sha256": "73d58ad900b52c361a355cc807ca42f6f0029ffafc8a7320532e0e38f80f030e"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-cirdan-spring-bath_Image_0.png",
+					"bytes": 5991398,
+					"sha256": "a9be27edaf6bfa6e730f8be53959e355fcb246a41316afa0698982f16171786a"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-cirdan-tapestry.glb",
@@ -37805,9 +37885,19 @@
 					"sha256": "91d7a562eddd9b914da9c269014c700f624f2491a7492ad4a39ad839018305a4"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-cirdan-tapestry_Image_0.png",
+					"bytes": 6170019,
+					"sha256": "46406eeec61fc04c41195393be86d1ae00251bdbad2d495b04038e71f1ac8f6f"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-cobweb-trellis.glb",
 					"bytes": 3289192,
 					"sha256": "9009ca0454455e6876a4b98b47fc16bd97ceb58498f42da0d0828baa80dafa71"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-cobweb-trellis_Image_0.png",
+					"bytes": 3060625,
+					"sha256": "8b602f9cf30253d016d4f58256ace0469eb337b08ab290f490257861ab36c360"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-deeds-map-board.glb",
@@ -37815,9 +37905,19 @@
 					"sha256": "a17e090aae2206c05bbfd0745bed105ba49fd7d5c2c675faa864fc3e6bad0ad5"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-deeds-map-board_Image_0.png",
+					"bytes": 6167658,
+					"sha256": "54db42488b0f1d634b8f56f8be88d7aa79d4b12e1bf9b1ec440500527dac0752"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-rope-coils.glb",
 					"bytes": 3376956,
 					"sha256": "b74a219d0c4ba576a1c6a3656ecb47ec299f6bb75bdffb80182375cebedcd2b1"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-rope-coils_Image_0.png",
+					"bytes": 3220190,
+					"sha256": "1d082267de3cbbec5eba5d8615283e82412a29b69a132aa96a3107f1f4bd88ec"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-sanctuary-calm-sea-panel.glb",
@@ -37825,9 +37925,19 @@
 					"sha256": "355654311d1495e1088dc26d362c1c6b9d8a9c76ff04d4691609cda99004402b"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-sanctuary-calm-sea-panel_Image_0.png",
+					"bytes": 4961563,
+					"sha256": "6fcec92bfa7755836c84ed35d53b9aa8ca25a91e67a2d237a2f5c219fe6b2efc"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-sanctuary-maelstrom-panel.glb",
 					"bytes": 5712148,
 					"sha256": "23d4e84ffc0adcaa4d90a30657c99e49e517d5404cb73a49a2befe1731150c50"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-sanctuary-maelstrom-panel_Image_0.png",
+					"bytes": 5579785,
+					"sha256": "e54773c11a806f9e11f2c728d61112db729cb247629682731966738b1b8ee7c3"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-sanctuary-radiance-font.glb",
@@ -37835,9 +37945,19 @@
 					"sha256": "55d20d2f43a3f557b02da0d18955cc43162d57d46beebb6fb5ec3b883f8c8faa"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-sanctuary-radiance-font_Image_0.png",
+					"bytes": 4875193,
+					"sha256": "ec67e8c59d845c71317f5ab6a94122e9d2fbfb1ae30694366c32c5e1374e27e5"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-sea-artefact-shelf.glb",
 					"bytes": 6157116,
 					"sha256": "0c3a357afa24527a8866cd8ce428eb0cfccd058924628158e6262b0c0aea6340"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-sea-artefact-shelf_Image_0.png",
+					"bytes": 6007825,
+					"sha256": "44d8ed24a625cde3b2d896e84e623bd6168e006f01485341e8c2ed2039fc463b"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-seagull-luggage-rack.glb",
@@ -37845,9 +37965,19 @@
 					"sha256": "c354f45f9ffff19a4bb22f75481a153a1d376eb42e3724d21c4b0a56006bbbee"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-seagull-luggage-rack_Image_0.png",
+					"bytes": 5974160,
+					"sha256": "40cebb2849dceb595e3bcf4f9ee5a84d3fefd998f717d7187888de75541db960"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/harlond-seagull-tall-clock.glb",
 					"bytes": 4314988,
 					"sha256": "9274a6e019beb7c46afda69535370f0f5318a4c5dd3c62be2ae9f838b1218d69"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/harlond-seagull-tall-clock_Image_0.png",
+					"bytes": 4168592,
+					"sha256": "2981cc3bc4d7d4e056b69fc48b1f5192a7f863a0a2350db50e249ca875232ef2"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/harlond-spice-dunnage.glb",
@@ -37855,9 +37985,19 @@
 					"sha256": "0a29cf8bf078b52d0a1c9626f9f7299fc1f958ad6734a14d2366fb2bd0053fd1"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/harlond-spice-dunnage_Image_0.png",
+					"bytes": 5865022,
+					"sha256": "61a536eea22d8aee801670306de0f5376735a31887020d363138975f71688b43"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/havens-fishing-boat-masts.glb",
 					"bytes": 5312728,
 					"sha256": "ea36f16086617b803cd278c586808e1b7012109da2584ca2cdeaea5752515fb4"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-fishing-boat-masts_Image_0.png",
+					"bytes": 4913046,
+					"sha256": "f4ea689830b1858042181bcd9106145f61270a9906277ee90c332b8e0313a669"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/havens-light-court-tree.glb",
@@ -37865,9 +38005,29 @@
 					"sha256": "bc4d01d0fefa604b4994798ff30401eb456b22422caca5d27aa7779ab3d69465"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/havens-light-court-tree_0.jpg",
+					"bytes": 108592,
+					"sha256": "8b98fa1bca373fab8d8a05acc94d87bc48c699659bb3150d33716621f8021380"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-light-court-tree_1.png",
+					"bytes": 1006482,
+					"sha256": "918a8f66534724802590a1ca56b52482086894daf45b1537d8f74cc2a3ae0caa"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-light-court-tree_2.jpg",
+					"bytes": 112370,
+					"sha256": "683f6e7369b574f48580afc372e0056753ace5de80c79a54caafc9152def0045"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/havens-observatory-lab-drape.glb",
 					"bytes": 6093836,
 					"sha256": "00dad20f6771e5f38381f2f8ee9450a437cb23842e9b2e6aa3cc1e87a802fa6e"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-observatory-lab-drape_Image_0.png",
+					"bytes": 5939102,
+					"sha256": "5c80a72974c07435254c99b25ce2330dce03a402b8adc38469b9103418809f09"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/havens-observatory-planter-tree.glb",
@@ -37875,9 +38035,29 @@
 					"sha256": "e8957f44bc3f62d8c755d10ea98df09364a4c7caa34e2b18565e27ca9e8cd53b"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/havens-observatory-planter-tree_0.png",
+					"bytes": 5716588,
+					"sha256": "888ec98b792768d18b0a873313703a23dc357c3e71801b33b34bcbd53d7140b2"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-observatory-planter-tree_1.jpg",
+					"bytes": 79576,
+					"sha256": "271cba9e93000e230cae8345ddfe4abe070f2b87ad2c97b4e2dc5e5fd18fc742"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-observatory-planter-tree_2.png",
+					"bytes": 848900,
+					"sha256": "6bbcafdae8ca177a19f9d68d19d3a87ed91e0f9e021ac6f7ed49e81a649a0fdb"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/havens-old-statue-plaque.glb",
 					"bytes": 261108,
 					"sha256": "0cb4c1fda79c1740126e9aa2ddcc8f1ee375164de103450e767914d15a06af82"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-old-statue-plaque_Image_0.jpg",
+					"bytes": 83693,
+					"sha256": "a48221176d2421ee86544ded7410d967bbcbd779c9cc2da21f49799e4c60bdd8"
 				},
 				{
 					"path": "assets/props/meshy-havens-details/havens-osse-well.glb",
@@ -37885,9 +38065,19 @@
 					"sha256": "d7eba998e813dd168d43cb3c18db0a1c0eef0118fcccf54338e1af620d2e15fd"
 				},
 				{
+					"path": "assets/props/meshy-havens-details/havens-osse-well_Image_0.png",
+					"bytes": 5819130,
+					"sha256": "c1bdf69cb58f35cb67d140374864c0e034e2b988373cc9961ee3a03db9ed47ce"
+				},
+				{
 					"path": "assets/props/meshy-havens-details/havens-swordfish-trophies.glb",
 					"bytes": 4893144,
 					"sha256": "9157511cf4f9897cbd0db54291baa04065eb493d29885bf3ce76c0dc6e8fc113"
+				},
+				{
+					"path": "assets/props/meshy-havens-details/havens-swordfish-trophies_Image_0.png",
+					"bytes": 4739326,
+					"sha256": "27d743972927f1d1b2ec50aef9268c7595a15b75cb22b08c45d60a96632838e6"
 				}
 			]
 		}
