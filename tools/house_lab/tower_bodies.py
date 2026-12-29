@@ -274,13 +274,14 @@ def towers(at: dict) -> tuple[dict[tuple, list[Room]], dict[tuple, str]]:
 class Rows:
     def __init__(self) -> None:
         self.rows: list[dict] = []
+        self.of = ""
 
     def box(self, part: str, origin: tuple[float, float, float], size: tuple[float, float, float], material: str, colour: str, layer: str = "wall") -> None:
         if min(size) <= 0.001:
             return
         self.rows.append({"key": f"tower/{len(self.rows)}", "part": part, "shape": "box", "role": "exterior", "layer": "roof" if part in CAPS else layer,
                           "origin": [round(v, 3) for v in origin], "size": [round(v, 3) for v in size], "yaw": 0.0, "pitch": 0.0,
-                          "material": material, "colour": colour})
+                          "material": material, "colour": colour} | ({"of": self.of} if self.of else {}))
 
 
 def ground_plan(room: Room) -> tuple[float, float, float, float]:
@@ -615,6 +616,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
             for storey in range(base, high + 1 if walled else high):
                 teller, plan, at_side, runs, gaps = laid[storey]
                 floor = (storey - level) * LEVEL_HEIGHT
+                rows.of = f"{spot[0]},{spot[1]},{storey}"
                 for run in runs:
                     low = footing(side, plan, run, floors.get((room.frame, -1), []), foot, floor) if storey == 0 else floor
                     if side in missing_sides(teller):
@@ -630,6 +632,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
             if not at_top or (walled and side in missing_sides(rooms[high])):
                 continue
             _, plan, at_side, runs, _ = laid[high]
+            rows.of = f"{spot[0]},{spot[1]},top"
             over = high + 1 if walled else high
             head = (over - level) * LEVEL_HEIGHT
             runs = crosses(side, plan, runs, floors.get((room.frame, over), []))
@@ -655,6 +658,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                         if merloned:
                             merlons(rows, side, at_side, piece, head + 0.9, stuff)
         if at_top and closed and not hide:
+            rows.of = f"{spot[0]},{spot[1]},top"
             plan = ground_plan(told[here][high])
             shift = shift_to(plan, anchor)
             head = (high - level + 1) * LEVEL_HEIGHT

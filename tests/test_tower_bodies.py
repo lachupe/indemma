@@ -1,5 +1,6 @@
 # tier: fast
 # guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json
+import itertools
 import json
 import unittest
 
@@ -328,9 +329,42 @@ class TowerRule(unittest.TestCase):
             made = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, text=text)))[0]["2"]
             self.assertNotIn("tower_slit", parts(made), text)
 
+    def test_a_storey_shared_by_two_entries_of_one_house_is_drawn_once(self):
+        at = laid(room(1, "A Watchtower", 0, roofed=True, key="1"), room(2, "A Tower Room", 1, roofed=True, key="1"),
+                  room(3, "A Tower Room", 2, roofed=True, key="1"))
+        table = towers.plans(at)[0]
+        self.assertEqual(sorted(table), ["1", "2", "3"])
+        for order in (["1", "2", "3"], ["3", "2", "1"]):
+            self.assertEqual(coinciding(as_drawn(order, table, at)), [], order)
+        self.assertAlmostEqual(foot(table["3"]), -2 * LEVEL - towers.DEEP)
+
     def test_a_room_under_a_drawn_roof_plan_gets_no_body_of_its_own(self):
         made = towers.plans(laid(room(1, "A Watchtower", 0, roofed=True), room(2, "A Tower Room", 1, roofed=True, crowned=True)))[0]
         self.assertEqual(sorted(made), ["1"])
+
+
+def as_drawn(anchors, table, at):
+    shown, drawn = set(), []
+    by_id = {r.id: r for r in at.values()}
+    for anchor in anchors:
+        host, entry = by_id[anchor], table[anchor]
+        ax, ay = towers.middle_of(host)
+        move = (ax * towers.CELL_UNITS, host.cell[2] * LEVEL, -ay * towers.CELL_UNITS)
+        rows = [row for row in entry.get("placements", []) if row.get("of") not in shown]
+        shown |= {row["of"] for row in entry.get("placements", []) if "of" in row}
+        for row in rows + entry.get("annex", []):
+            drawn.append((anchor, row["part"], tuple((c + m - s / 2, c + m + s / 2) for c, m, s in zip(row["origin"], move, row["size"], strict=True))))
+    return drawn
+
+
+def coinciding(drawn):
+    found = []
+    for (a, part, box), (b, other, over) in itertools.combinations(drawn, 2):
+        shared = [min(p[1], q[1]) - max(p[0], q[0]) for p, q in zip(box, over, strict=True)]
+        long = 0 if box[0][1] - box[0][0] > box[2][1] - box[2][0] else 2
+        if part == other and min(shared) > 0.01 and shared[long] > towers.THICK + 0.05:
+            found.append((a, b, part))
+    return found
 
 
 UNIT_CELL = towers.CELL_UNITS
@@ -447,8 +481,9 @@ class TowerTable(unittest.TestCase):
             self.assertLessEqual(set(entry), {"rooms", "storey", "family", "placements", "annex"}, anchor)
             self.assertTrue(all(rid.isdigit() for rid in [anchor, *entry["rooms"]]), anchor)
             for row in entry.get("placements", []) + entry.get("annex", []):
-                self.assertEqual(set(row), boxes, anchor)
+                self.assertEqual(set(row) - {"of"}, boxes, anchor)
                 self.assertRegex(row["key"], r"^tower/\d+$")
+                self.assertRegex(row.get("of", "0,0,0"), r"^-?\d+,-?\d+,(\d+|top)$")
 
     def test_only_the_cap_comes_off_with_the_roof(self):
         for anchor, entry in self.table.items():
@@ -470,6 +505,15 @@ class TowerTown(unittest.TestCase):
 
     def test_no_body_wall_crosses_a_floor(self):
         self.assertEqual(through_floors(self.table, self.at), [])
+
+    def test_no_house_draws_two_boxes_in_one_place(self):
+        by_id = {r.id: r for r in self.at.values()}
+        houses = {}
+        for anchor in sorted(self.table, key=int):
+            houses.setdefault((by_id[anchor].frame, by_id[anchor].key or anchor), []).append(anchor)
+        for house, anchors in houses.items():
+            for order in (anchors, anchors[::-1]):
+                self.assertEqual(coinciding(as_drawn(order, self.table, self.at)), [], (house, order))
 
     def test_no_way_out_is_behind_a_body_wall(self):
         self.assertEqual(shut_exits(self.table, self.at), [])
