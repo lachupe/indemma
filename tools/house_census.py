@@ -44,6 +44,7 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import numpy as np  # noqa: E402
 
+from bake.side_pieces import side_kits
 from bake.tools import place_walls_census as walls  # noqa: E402
 from bake.shared import found_layer, land_samples, mapxml, side_key  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -129,6 +130,12 @@ def kind_of(names, descs):
     return "other"
 
 
+def wall_meshes(meshes):
+    rails = {side_kits.mesh_name(side_kits.wall_kits.kit_file(file)) for name, (file, _, _) in side_kits.CRESTS.items() if name.endswith("_rail")}
+    ring = walls.ring_meshes()
+    return np.array([m.startswith("kit:") and m.removesuffix(":m") not in rails and not any(r in m for r in ring) for m in meshes], dtype=bool)
+
+
 def piece_table(world):
     head, rec = walls.read_pieces(os.path.join(world, "side_pieces.bin"))
     n = len(rec)
@@ -138,7 +145,7 @@ def piece_table(world):
         frame[first:first + count], storey[first:first + count] = f, s
     x += rec["x"] / 65535.0 * head["tile"]
     y += rec["y"] / 65535.0 * head["tile"]
-    kit = np.array([str(m).startswith("kit:") and not any(r in str(m) for r in walls.ring_meshes()) for m in head["meshes"]])[rec["mesh"]]
+    kit = wall_meshes(head["meshes"])[rec["mesh"]]
     return head, rec, x / CELL, y / CELL, frame, storey, kit
 
 
