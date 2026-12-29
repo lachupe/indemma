@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Build the wall props in 118890 and 784 and check their attachment to the cave with props_smoke"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "props_smoke"
 ---
 
 # FIX.2232 — The chains in the troll cave 118890 hang half a metre inside the rock
