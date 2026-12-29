@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "A test helper run with GIT_DIR and GIT_WORK_TREE set leaves that repository's config unchanged"}
+topic_plan: "self"
+fast_check: "test_git_env"
+deep_check: "landing gate"
 ---
 
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
