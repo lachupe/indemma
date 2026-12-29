@@ -835,7 +835,8 @@ func seat_on(height: float, lowest: float) -> void:
 		finials[i].y += amount
 	var moving: Array[Node3D] = []
 	for piece: MeshInstance3D in pieces:
-		if piece != fascia and piece != bearing and label_of(piece) != HouseKitCrown.ANNEX and (bodied.is_empty() or piece.get_parent().name != &"HouseKitCrown"):
+		var kept: bool = not bodied.is_empty() and piece.get_parent().name == &"HouseKitCrown" and (not fits_wall_top or piece.has_meta(HouseKitCrown.BESIDE))
+		if piece != fascia and piece != bearing and label_of(piece) != HouseKitCrown.ANNEX and not kept:
 			moving.append(piece)
 	if fits_wall_top and window_panes != null:
 		moving.append(window_panes)

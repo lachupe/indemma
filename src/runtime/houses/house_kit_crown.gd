@@ -628,14 +628,20 @@ class Pour:
 	var lanterns := PackedVector3Array()
 	var only_shown: bool = false
 	var lod_scale: float = 1.0
+	var beside: bool = false
 
 	func _init(shown: bool = false) -> void:
 		only_shown = shown
 
 	func key_of(kind: String, colour: String, stands: bool = false) -> String:
-		var key := kind + "|" + colour + ("|stands" if stands else "")
+		var marks := PackedStringArray([kind, colour])
+		if stands:
+			marks.append("stands")
+		if beside:
+			marks.append(HouseKitCrown.BESIDE)
+		var key := "|".join(marks)
 		if not kinds.has(key):
-			kinds[key] = PackedStringArray([kind, colour, "stands"] if stands else [kind, colour])
+			kinds[key] = marks
 		return key
 
 	func material_of(key: String) -> Material:
@@ -682,8 +688,10 @@ class Pour:
 			node.mesh = mesh
 			node.material_override = material_of(key)
 			node.set_meta("opaque_material", material_of(key))
-			if kinds[key].size() > 2:
+			if kinds[key].has("stands"):
 				node.set_meta(MapRoof.STANDS_WALL, true)
+			if kinds[key].has(HouseKitCrown.BESIDE):
+				node.set_meta(HouseKitCrown.BESIDE, true)
 			DrawReach.cast(node)
 			made.append(node)
 		return made

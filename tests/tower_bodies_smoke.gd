@@ -110,6 +110,22 @@ func a_tower_room_above_the_ground_brings_its_own_walls_down() -> void:
 	check(lowest < -Grid.LEVEL_HEIGHT, "and it reaches the ground from the storey above: %s" % lowest)
 	roof.get_parent().free()
 
+func a_lid_beside_a_body_sits_down_alone() -> void:
+	var roof := roof_over(alone(HOST, 0), HOST, 0)
+	var slab := {"part": "roof", "shape": "box", "size": [4.0, 0.3, 4.0], "origin": [0.0, 4.3, 0.0], "material": "timber", "colour": "#806040"}
+	var post := {"part": "roof", "shape": "box", "size": [1.0, 0.3, 1.0], "origin": [0.0, 6.0, 0.0], "material": "timber", "colour": "#806040"}
+	var plans: Array[Dictionary] = [
+		{"crown": {"rooms": [HOST], "wall_top": 4.15, "placements": [slab]}, "shift": Vector3.ZERO},
+		{"crown": {"rooms": [ABOVE], "placements": [post]}, "shift": Vector3(Grid.SIZE, 0.0, 0.0), HouseKitCrown.BESIDE: true, "body_of": ABOVE}]
+	check(HouseKitCrown.draw_plans(roof, HOST, plans), "a lid and a body beside it are drawn")
+	var body := roof.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.has_meta(HouseKitCrown.BESIDE))
+	var lid := roof.pieces.filter(func(piece: MeshInstance3D) -> bool: return not piece.has_meta(HouseKitCrown.BESIDE))
+	check(not body.is_empty() and not lid.is_empty(), "in pieces of their own, though of one material")
+	roof.seat_on(3.65, 3.65)
+	check(lid.all(func(piece: MeshInstance3D) -> bool: return is_equal_approx(piece.position.y, -0.5)), "the lid comes down on the walls")
+	check(body.all(func(piece: MeshInstance3D) -> bool: return is_zero_approx(piece.position.y)), "the body keeps its height")
+	roof.get_parent().free()
+
 func a_hidden_body_gives_back_its_fade() -> void:
 	var roof := roof_over(alone(CHAPEL, 1), CHAPEL, 1)
 	check(HouseKitCrown.build(roof, CHAPEL), "a body to fade")
@@ -178,6 +194,7 @@ func run() -> void:
 	a_tower_room_has_a_building_and_walls_to_the_ground()
 	a_tower_without_a_foot_stands_beside_its_neighbour()
 	a_tower_room_above_the_ground_brings_its_own_walls_down()
+	a_lid_beside_a_body_sits_down_alone()
 	a_hidden_body_gives_back_its_fade()
 	a_room_keeps_its_walls_unless_the_body_walls_it()
 	print("tower_bodies_smoke: %s" % ("FAILED" if failed else "ok"))

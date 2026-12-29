@@ -101,7 +101,7 @@ static func dress(icon: PortalIcon, record: Dictionary, piece_name: String = "")
 		icon.add_piece(mesh, Transform3D(Basis(Vector3.UP, turn) * Basis.from_scale(scale), at) * Transform3D(Basis(), -foot), material, "Rock")
 	var leaf: String = leaf_of(icon.catalogue_of(), record, icon.way_in())
 	if not leaf.is_empty():
-		shut(icon, leaf, Vector3(middle, -BASE_SINK, front + LEAF_IN), opening, rock)
+		shut(icon, leaf, Vector3(middle, -BASE_SINK, front + LEAF_IN), opening)
 	return false
 
 ## The leaf that shuts the mouth of the cave `record`: the bake's, on the way's portal (the bake's door look: "" where the way has no
@@ -112,7 +112,7 @@ static func leaf_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	way = EntranceModels.way_of(catalogue, record, way)
 	return str(BakedEdges.portal_on(catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(record.get("id", ""))).get("leaf", ""))
 
-static func shut(icon: PortalIcon, leaf: String, foot: Vector3, size: Vector2, rock: Color) -> void:
+static func shut(icon: PortalIcon, leaf: String, foot: Vector3, size: Vector2) -> void:
 	var before: int = icon.pieces.size()
 	var made: Mesh = NatureMeshes.mesh(str(LEAF_PIECES.get(leaf, "")))
 	if made != null:
@@ -132,7 +132,7 @@ static func shut(icon: PortalIcon, leaf: String, foot: Vector3, size: Vector2, r
 	elif leaf == "roots":
 		roots(icon, size)
 	else:
-		inset_leaf(icon, leaf, size.x, maxf(size.y - size.x * 0.5, 0.5), rock)
+		inset_leaf(icon, leaf, size.x, maxf(size.y - size.x * 0.5, 0.5))
 		for i: int in range(before, icon.pieces.size()):
 			icon.pieces[i].position.z -= PortalIcon.INSET_DARK
 	for i: int in range(before, icon.pieces.size()):
@@ -160,7 +160,7 @@ static func roots(icon: PortalIcon, size: Vector2) -> void:
 		icon.add_piece(ShapeLibrary.make_cylinder(thick * 0.3, thick, hang, 4), Transform3D(lean,
 			Vector3(x, top - hang * 0.5, 0.1 * PortalIcon.face_hash01(i * 3))), bark, "DoorLeaf")
 
-static func inset_leaf(icon: PortalIcon, leaf: String, wide: float, spring: float, rock: Color) -> void:
+static func inset_leaf(icon: PortalIcon, leaf: String, wide: float, spring: float) -> void:
 	match leaf:
 		"roots":
 			var bark: Material = PortalIcon.plain_material(PortalIcon.ROOT_BARK)

@@ -92,7 +92,7 @@ def model(name):
         right = np.cross((0, 1, 0), out)
         turn = np.stack((right, (0, 1, 0), out))
 
-        def put(x, y, d):
+        def put(x, y, d, turn=turn):
             return centre + (x, y, d) @ turn
 
         if corner or side % 2 == 0:
