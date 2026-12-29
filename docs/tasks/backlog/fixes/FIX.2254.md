@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A water room's answer is the same whatever room is asked first; 112397 and 112394, one open swamp, are both open"}
+topic_plan: "self"
+fast_check: "test_room_facts"
+deep_check: "room_sky_smoke"
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
