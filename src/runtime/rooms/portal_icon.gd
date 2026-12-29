@@ -328,7 +328,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var material: Material = part[2]
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
-		Palette.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
+		PieceSurfaces.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
 	if not house.panes.poses.is_empty():
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn

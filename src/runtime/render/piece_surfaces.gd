@@ -6,6 +6,9 @@ const DECK: StringName = &"deck_opacity"
 const SIDE: StringName = &"side_faded"
 const IN_WAY: StringName = &"faded"
 const SHELL: StringName = &"shell_open"
+const STAIR_MODELS: StringName = &"way_stair_models"
+const PLAIN_FADE_OPACITY: float = 0.24
+const SHELL_ALPHA: float = 0.6
 const REQUESTS: Array[StringName] = [CUT_AT, DECK, SIDE, IN_WAY, SHELL]
 const FAINT_LOOK: StringName = &"faint_look"
 const FADE_HIDES: StringName = &"fade_hides"
@@ -19,9 +22,6 @@ class Held:
 	var shadow: int = -1
 	var hides: bool = false
 	var shown: bool = true
-
-static func is_stair(piece: Node) -> bool:
-	return piece.is_in_group(RoomWaysBuilder.STAIR_MODELS)
 
 static func claim(piece: GeometryInstance3D, name: StringName, value: Variant) -> void:
 	if value == null:
@@ -58,6 +58,14 @@ static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) 
 		return false
 	var before: Variant = piece.get_meta(name)
 	return typeof(before) == typeof(value) and before == value and _stands(piece, held_of(piece))
+
+static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
+	for held: StringName in [&"opaque_material", &"faded_material"]:
+		if piece.has_meta(held) and piece.get_meta(held) is ShaderMaterial:
+			var worn: ShaderMaterial = piece.get_meta(held)
+			piece.set_meta(held, Palette.with_values(worn, values))
+	redress(piece, func(own: Material) -> Material:
+		return Palette.with_values(own as ShaderMaterial, values) if own is ShaderMaterial else own)
 
 static func redress(piece: GeometryInstance3D, change: Callable) -> void:
 	var held: Held = held_of(piece)
@@ -228,23 +236,23 @@ static func _hides(piece: GeometryInstance3D, held: Held) -> bool:
 static func _look(piece: GeometryInstance3D, look: Material) -> Material:
 	if piece.has_meta(SHELL):
 		var values: Dictionary[StringName, Variant] = piece.get_meta(SHELL)
-		return WindowRoofs.shell_look(look, values)
+		return shell_look(look, values)
 	var shown: Material = look
-	var faint: bool = false
+	var thinned: bool = false
 	if piece.has_meta(DECK) and _thins(look):
 		var opacity: float = piece.get_meta(DECK)
-		shown = WallFade.over_head(look, opacity)
-		faint = true
+		shown = over_head(look, opacity)
+		thinned = true
 	elif piece.has_meta(SIDE) or piece.has_meta(IN_WAY):
 		shown = _faint(piece, look)
-		faint = true
+		thinned = true
 	if not piece.has_meta(CUT_AT):
 		return shown
 	var cut_y: float = piece.get_meta(CUT_AT)
-	if faint or WallFade.is_fade_material(shown):
+	if thinned or is_fade_material(shown):
 		return Palette.cut_fade(shown, cut_y)
 	var shaded := shown as ShaderMaterial
-	return Palette.cut(shaded, cut_y) if Palette.cuts(shaded) else Chamber.faint(shown)
+	return Palette.cut(shaded, cut_y) if Palette.cuts(shaded) else faint(shown)
 
 static func _faint(piece: GeometryInstance3D, look: Material) -> Material:
 	if piece.has_meta(FAINT_LOOK):
@@ -252,4 +260,34 @@ static func _faint(piece: GeometryInstance3D, look: Material) -> Material:
 		if faint_look.is_valid():
 			var shown: Material = faint_look.call(look, piece)
 			return shown
-	return Chamber.faint(look) if piece.has_meta(FADE_HIDES) else Chamber.translucent_copy(look)
+	return faint(look) if piece.has_meta(FADE_HIDES) else translucent_copy(look)
+
+static func over_head(material: Material, opacity: float) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null and Palette.lies_over(shaded):
+		return Palette.faded(shaded, opacity)
+	return see_through(material, opacity)
+
+static func see_through(material: Material, opacity: float) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null:
+		return Palette.faded(shaded, opacity) if Palette.fades(shaded) else material
+	return MaterialLibrary.see_through(material, opacity)
+
+static func is_fade_material(mat: Material) -> bool:
+	var shaded := mat as ShaderMaterial
+	return shaded != null and (shaded.shader == Palette.FADE_SHADER or shaded.shader == Palette.HOUSE_WALL_FADE)
+
+static func translucent_copy(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	return Palette.faded(shaded) if shaded != null else MaterialLibrary.see_through(material, PLAIN_FADE_OPACITY)
+
+static func faint(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
+		return Palette.with_values(shaded, {&"house_cutaway": true})
+	return translucent_copy(material)
+
+static func shell_look(look: Material, values: Dictionary[StringName, Variant]) -> Material:
+	var shaded := look as ShaderMaterial
+	return Palette.with_values(Palette.shelled(shaded, SHELL_ALPHA), values) if shaded != null else MaterialLibrary.see_through(look, SHELL_ALPHA)

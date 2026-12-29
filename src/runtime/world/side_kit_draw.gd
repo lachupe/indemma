@@ -511,7 +511,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		for layer: Node in holder.get_children():
 			var opaque: Material = Chamber.opaque_of(layer)
 			if faded and opaque != null:
-				(layer as GeometryInstance3D).material_override = Chamber.translucent_copy(opaque)
+				(layer as GeometryInstance3D).material_override = PieceSurfaces.translucent_copy(opaque)
 		drawn.append({"piece": holder, "bare": true})
 	return drawn
 
@@ -1392,7 +1392,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
 				for piece: Node in holder.get_children():
 					if piece is GeometryInstance3D and TypedRead.arr(plan, "rooms").size() > 0:
-						Palette.dress(piece as GeometryInstance3D, {&"house_shade": HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0]))})
+						PieceSurfaces.dress(piece as GeometryInstance3D, {&"house_shade": HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0]))})
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)

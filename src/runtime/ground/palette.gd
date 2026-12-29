@@ -115,7 +115,6 @@ const OVER_SHADER: StringName = &"over_shader"
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 const LOOSE: StringName = &"loose"
 
-static var _loose: Dictionary[int, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
@@ -239,7 +238,7 @@ static func lift_scan(material: ShaderMaterial, pictures: Array) -> void:
 
 static func _with_loose(material: ShaderMaterial) -> Array[ShaderMaterial]:
 	var found: Array[ShaderMaterial] = [material]
-	var copy: ShaderMaterial = _loose.get(material.get_instance_id())
+	var copy: ShaderMaterial = _faded.get(loose_key(material))
 	if copy != null:
 		found.append(copy)
 	return found
@@ -443,14 +442,6 @@ static func cut_fade(mat: Material, cut_y: float) -> Material:
 		return mat
 	return with_values(shaded, {&"cut_y": cut_y if cut_y < STOREY_UNCUT * 0.5 else null})
 
-static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
-	for held: StringName in [&"opaque_material", &"faded_material"]:
-		if piece.has_meta(held) and piece.get_meta(held) is ShaderMaterial:
-			var worn: ShaderMaterial = piece.get_meta(held)
-			piece.set_meta(held, with_values(worn, values))
-	PieceSurfaces.redress(piece, func(own: Material) -> Material:
-		return with_values(own as ShaderMaterial, values) if own is ShaderMaterial else own)
-
 static func values_of(twinned: ShaderMaterial) -> Dictionary[StringName, Variant]:
 	var values: Dictionary[StringName, Variant] = {}
 	var held: Dictionary = twinned.get_meta(TWIN_VALUES)
@@ -471,15 +462,18 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 static func loose(material: ShaderMaterial) -> ShaderMaterial:
 	if material == null or not is_palette(material.shader) or is_canopy(material.shader) or material.has_meta(LOOSE):
 		return material
-	var key: int = material.get_instance_id()
-	if not _loose.has(key):
+	var key: String = loose_key(material)
+	if not _faded.has(key):
 		var copy: ShaderMaterial = material.duplicate() as ShaderMaterial
 		if copy.has_meta(OVER_COPIES):
 			copy.remove_meta(OVER_COPIES)
 		copy.set_shader_parameter("stands_free", true)
 		copy.set_meta(LOOSE, true)
-		_loose[key] = copy
-	return _loose[key]
+		_faded[key] = copy
+	return _faded[key]
+
+static func loose_key(material: ShaderMaterial) -> String:
+	return "loose|%d" % material.get_instance_id()
 
 static func loosen(mesh: Mesh) -> void:
 	for surface: int in range(mesh.get_surface_count()):

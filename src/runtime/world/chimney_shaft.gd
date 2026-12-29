@@ -127,11 +127,11 @@ static func fade_tower(node: Node3D, faded: bool) -> void:
 		var part: MeshInstance3D = child as MeshInstance3D
 		if part.has_meta("dim"):
 			var dim: Material = part.get_meta("dim")
-			part.material_override = Chamber.translucent_copy(dim) if faded else dim
+			part.material_override = PieceSurfaces.translucent_copy(dim) if faded else dim
 			continue
 		var looks: Array[Material] = node.get_meta("looks")
 		for s: int in range(looks.size()):
-			part.set_surface_override_material(s, Chamber.translucent_copy(looks[s]) if faded else looks[s])
+			part.set_surface_override_material(s, PieceSurfaces.translucent_copy(looks[s]) if faded else looks[s])
 
 ## The storey's shaft: the tower once, at the level that stands it, and the walls of each level's pocket.
 func build(catalogue: MapCatalogue, found: Array[Dictionary], origin: Vector3i) -> void:

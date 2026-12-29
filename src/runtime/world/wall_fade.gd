@@ -74,6 +74,7 @@ var _stairs_for: Array[int] = []
 ## Counts the changes of `_fade_key`: a room whose Chamber.fade_pass matches has been looked at.
 var _fade_pass: int = 0
 var _late_seen: int = 0
+var _late_pieces: int = 0
 ## The rooms built since the walls were last faded, to be looked at for the pass as it stands.
 var _fade_fresh: Array[String] = []
 ## The rooms with a wall faded, by id, as the instance id of the view: these are put right even
@@ -159,6 +160,9 @@ func props_replaced(view: MapRoomView) -> void:
 	_fade_fresh.append(view.id)
 	ask_again(view)
 
+func _on_piece_came_late() -> void:
+	_late_pieces += 1
+
 func ask_again(view: MapRoomView) -> void:
 	var vid: int = view.get_instance_id()
 	if _faded_decks.has(vid):
@@ -218,8 +222,8 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_forward = -eye.basis.z.normalized()
 		_fade_reach = fade_reach(camera)
 	var drawn: Dictionary[String, MapRoomView] = window.views
-	if _late_seen != Chamber.late_pieces:
-		_late_seen = Chamber.late_pieces
+	if _late_seen != _late_pieces:
+		_late_seen = _late_pieces
 		for id: String in drawn:
 			if drawn[id].fade_pass < 0:
 				_fade_fresh.append(id)
@@ -266,7 +270,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	window.budget.open(MapWindow.WALLS_SURROUND)
 	window.surround.update_view(camera, focus, window.transparent_walls)
 	window.chimney_shaft.see_past(camera, focus, window.transparent_walls)
-	var stairs_for: Array[int] = [_fade_pass, window.current.hash(), window.views_serial, Chamber.late_pieces]
+	var stairs_for: Array[int] = [_fade_pass, window.current.hash(), window.views_serial, _late_pieces]
 	if stairs_for != _stairs_for:
 		_stairs_for = stairs_for
 		see_past_stairs(camera, focus, window.transparent_walls)
@@ -279,7 +283,7 @@ static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool)
 	var view: Transform3D = camera.get_camera_transform()
 	var aside: Vector3 = view.basis.x.normalized() * STAIR_KEEP
 	var slack: Array[Vector3] = [aside, -aside, Vector3.UP * STAIR_KEEP, Vector3.DOWN * STAIR_KEEP]
-	for node: Node in camera.get_tree().get_nodes_in_group(RoomWaysBuilder.STAIR_MODELS):
+	for node: Node in camera.get_tree().get_nodes_in_group(PieceSurfaces.STAIR_MODELS):
 		if not node is MeshInstance3D:
 			continue
 		var stair: MeshInstance3D = node
@@ -301,6 +305,10 @@ static func stair_covers(stair: MeshInstance3D, eye: Vector3, points: Array[Vect
 
 static func fade_stair(stair: MeshInstance3D, faded: bool) -> void:
 	PieceSurfaces.fade(stair, PieceSurfaces.IN_WAY, faded)
+
+func look_from(planes: Array[Plane], reach: float) -> void:
+	_fade_planes = planes
+	_fade_reach = reach
 
 func fade_reach(camera: Camera3D) -> float:
 	if not window.transparent_walls:
@@ -329,6 +337,8 @@ func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) 
 		return
 	if view.fade_pass < 0:
 		ask_again(view)
+		if not view.piece_came_late.is_connected(_on_piece_came_late):
+			view.piece_came_late.connect(_on_piece_came_late)
 	view.fade_pass = _fade_pass
 	var was_faded: bool = faded_rooms.get(id, 0) == view.get_instance_id()
 	if not was_faded and not may_fade(view):
@@ -529,10 +539,6 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 			cuts[id] = lowest
 	return cuts
 
-static func is_fade_material(mat: Material) -> bool:
-	var shaded := mat as ShaderMaterial
-	return shaded != null and (shaded.shader == Palette.FADE_SHADER or shaded.shader == Palette.HOUSE_WALL_FADE)
-
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	return PieceSurfaces.claims(piece, PieceSurfaces.CUT_AT, cut_y)
 
@@ -652,22 +658,6 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 			PieceSurfaces.claim(piece, PieceSurfaces.DECK, null)
 		elif piece.name != BridgeAbutment.NODE_NAME and PieceSurfaces.opens_over_head(piece):
 			PieceSurfaces.claim(piece, PieceSurfaces.DECK, opacity)
-
-static func over_head(material: Material, opacity: float) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null and Palette.lies_over(shaded):
-		return Palette.faded(shaded, opacity)
-	return see_through(material, opacity)
-
-## A see-through copy of a material at `opacity`, as Chamber.translucent_copy() makes one at a faded wall's:
-## a palette material's faded twin (Palette.faded()), or a plain material with its alpha at `opacity`. Any
-## other is left as it is.
-static func see_through(material: Material, opacity: float) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null:
-		return Palette.faded(shaded, opacity) if Palette.fades(shaded) else material
-	# The library's twin, kept: see Chamber.translucent_copy().
-	return MaterialLibrary.see_through(material, opacity)
 
 ## The frame is being put away (MapWindow.hide_frame()): the rooms with a wall faded go into `state`.
 func stash(state: FrameState) -> void:

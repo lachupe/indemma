@@ -29,7 +29,6 @@ const CLIMB_DOWN_CLIP: String = "Climb_Down"
 const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
-const STAIR_MODELS: StringName = &"way_stair_models"
 
 const THIN_WINDING: Array[String] = ["wood", "iron"]
 
@@ -318,7 +317,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
 	var node := MeshInstance3D.new()
 	node.name = "StairModel"
-	node.add_to_group(STAIR_MODELS)
+	node.add_to_group(PieceSurfaces.STAIR_MODELS)
 	node.position = Vector3(0.0, 0.0 if up else -h, 0.0)
 	var tall: float = h / NatureKit.height_of(piece)
 	if str(way.get("kind", "")) in ["stairs", "slope"]:

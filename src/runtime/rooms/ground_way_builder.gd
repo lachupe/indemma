@@ -909,7 +909,7 @@ static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3A
 	var middle := Vector3(along.x * 0.5, 0.0, along.z * 0.5)
 	var stair := MeshInstance3D.new()
 	stair.name = "StairModel"
-	stair.add_to_group(RoomWaysBuilder.STAIR_MODELS)
+	stair.add_to_group(PieceSurfaces.STAIR_MODELS)
 	stair.mesh = mesh
 	stair.transform = Transform3D(basis, Vector3(middle.x - box.get_center().x, -box.position.y, middle.z - box.get_center().z))
 	holder.add_child(stair)

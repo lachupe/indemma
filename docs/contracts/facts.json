@@ -20387,7 +20387,7 @@
    "id": "material.piece_requests",
    "sees": "what a drawn piece wears while it is cut at a storey, seen through as a deck, a side, a thing in the way, or opened as a shell: worked out from its own materials, shadow and all requests at once, so any order gives the same picture and the last request leaving gives the piece back as built",
    "stage": "runtime",
-   "owner": "src/runtime/ground/piece_surfaces.gd:claim",
+   "owner": "src/runtime/render/piece_surfaces.gd:claim",
    "record": "",
    "readers": [
     "src/runtime/ground/palette.gd",

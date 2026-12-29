@@ -529,9 +529,9 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 				view.set_meta(HouseDoor.OUT, (seat.basis * out).normalized())
 			if not plan.is_empty():
 				DrawReach.cast(view)
-				Palette.dress(view, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
+				PieceSurfaces.dress(view, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 				if TypedRead.flag(plan, "old"):
-					Palette.dress(view, {&"house_age": HouseKitCrown.OLD})
+					PieceSurfaces.dress(view, {&"house_age": HouseKitCrown.OLD})
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
@@ -565,7 +565,7 @@ func show_windows() -> void:
 		var panes := PieceSurfaces.own_override(window_panes) as ShaderMaterial
 		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
 			window_panes.visible = not taken_inside
-			Palette.dress(window_panes, {&"house_cutaway": true if faded else null})
+			PieceSurfaces.dress(window_panes, {&"house_cutaway": true if faded else null})
 		else:
 			window_panes.visible = not taken_inside and not faded
 
@@ -776,7 +776,7 @@ func fit_bearings() -> void:
 		var finish := HouseScans.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
 		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
-		Palette.dress(bearing, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
+		PieceSurfaces.dress(bearing, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 	else:
 		bearing.mesh = mesh
 	if bearing != null:
@@ -1549,7 +1549,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var board: ArrayMesh = GpuReadback.made(surface)
 	var drawn: Array[Dictionary] = []
 	var solid: Material = fascia_material({})
-	for look: Material in [solid, Chamber.translucent_copy(solid)]:
+	for look: Material in [solid, PieceSurfaces.translucent_copy(solid)]:
 		var view := MeshInstance3D.new()
 		view.mesh = board
 		view.material_override = look
@@ -1627,10 +1627,10 @@ func both_faces(material: Material) -> Material:
 
 func seen_through(material: Material, plate_top: float) -> Material:
 	var plain := material as BaseMaterial3D
-	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.albedo_color.a <= Chamber.PLAIN_FADE_OPACITY:
+	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.albedo_color.a <= PieceSurfaces.PLAIN_FADE_OPACITY:
 		return material
 	var shaded := material as ShaderMaterial
-	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else PieceSurfaces.translucent_copy(material)
 
 var _worn_top: float = SightCone.NO_PLATE
 

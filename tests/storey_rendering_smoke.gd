@@ -137,7 +137,7 @@ func run() -> void:
 		"lower storey tall palette model uses dedicated opaque Palette.CUT_SHADER")
 	check(short_palette.material_override == short_palette_mat,
 		"lower storey short palette model below cut_y keeps its original material")
-	check(tall_plain.visible and (tall_plain.material_override as BaseMaterial3D).albedo_color.a <= Chamber.PLAIN_FADE_OPACITY,
+	check(tall_plain.visible and (tall_plain.material_override as BaseMaterial3D).albedo_color.a <= PieceSurfaces.PLAIN_FADE_OPACITY,
 		"lower storey non-palette mesh protruding into upper room is see-through, not hidden")
 	var volume: AABB = window.wall_fade.clear_volume
 	var floor_middle: Vector3 = upper.global_position

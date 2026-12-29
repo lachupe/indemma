@@ -14,7 +14,7 @@ var trim: StandardMaterial3D
 var transparent_walls: bool = true
 var wall_scale: float = 1.0
 var fade_pass: int = -1
-static var late_pieces: int = 0
+signal piece_came_late
 ## What stands outside a side's wall group but fades with that side's wall (fade_with_side()), side -> pieces: what backs
 ## onto the side between the camera and the character as the wall faded (FIX.110; EdgeLayer's batches).
 var side_followers: Dictionary[int, Array] = {}
@@ -92,12 +92,6 @@ func _ask(pieces: Array, side: int, on: bool) -> void:
 		if is_instance_valid(piece) and piece is GeometryInstance3D:
 			PieceSurfaces.ask_side(piece as GeometryInstance3D, get_instance_id(), side, on)
 
-static func faint(material: Material) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
-		return Palette.with_values(shaded, {&"house_cutaway": true})
-	return translucent_copy(material)
-
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []
 	for child: Node in group.get_children():
@@ -127,23 +121,7 @@ func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
 		wall_groups[side].remove_meta("faded")
 		if fade_pass >= 0:
 			fade_pass = -1
-			late_pieces += 1
-
-## How much of a faded plain piece shows.
-const PLAIN_FADE_OPACITY: float = 0.24
-
-## A see-through copy of a wall material.
-##
-## Asset-pack pieces are drawn through the palette shader and the built-in boxes through a
-## plain material, and the two go transparent in quite different ways.
-static func translucent_copy(material: Material) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null:
-		return Palette.faded(shaded)
-	# The library's twin, one per material and kept: a copy made here for each piece and dropped as it turned solid
-	# again made and destroyed the see-through shader as the camera moved, and the game waited on its compiling
-	# (MaterialLibrary's header).
-	return MaterialLibrary.see_through(material, PLAIN_FADE_OPACITY)
+			piece_came_late.emit()
 
 func is_wall_faded(side: int) -> bool:
 	return bool(wall_groups[side].get_meta("faded", false))

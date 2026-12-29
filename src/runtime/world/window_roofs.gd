@@ -592,7 +592,6 @@ func update_shells(eye: Vector3) -> void:
 	hidden_shells = hidden
 
 const LID_OVER: float = 3.4
-const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
 const SHELL_FLOOR_STEP: float = 0.05
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
@@ -602,10 +601,6 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 		&"shell_middle": Vector2(middle.x, middle.z)}
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		PieceSurfaces.claim(node as MeshInstance3D, PieceSurfaces.SHELL, values if open else null)
-
-static func shell_look(look: Material, values: Dictionary[StringName, Variant]) -> Material:
-	var shaded := look as ShaderMaterial
-	return Palette.with_values(Palette.shelled(shaded, SHELL_ALPHA), values) if shaded != null else MaterialLibrary.see_through(look, SHELL_ALPHA)
 
 const SHELLS: StringName = &"shells"
 static func shells_of(view: MapRoomView) -> Array[Node3D]:

@@ -307,7 +307,7 @@ func faded_twice() -> void:
 	var wall: ShaderMaterial = MaterialLibrary.shaded(Palette.HOUSE_WALL)
 	var ghost: ShaderMaterial = Palette.faded(wall)
 	check(ghost.shader == Palette.HOUSE_WALL_FADE and Palette.faded(ghost) == ghost, "A faded house wall faded again keeps its look")
-	check(WallFade.is_fade_material(ghost), "A faded house wall is known as see-through")
+	check(PieceSurfaces.is_fade_material(ghost), "A faded house wall is known as see-through")
 	var turf: ShaderMaterial = Palette.faded(MaterialLibrary.shaded(Palette.TURF_SHADER))
 	var left: float = turf.get_shader_parameter("over_head")
 	check(turf.shader == Palette.TURF_SHADER and is_equal_approx(left, Palette.FADE_OPACITY), "A faded turf roof keeps the turf")
@@ -320,8 +320,7 @@ func stretched_room() -> void:
 	view.position = Vector3(30.0, 0.0, 0.0)
 	var fade := WallFade.new(window)
 	var planes: Array[Plane] = [Plane(Vector3.RIGHT, 0.0)]
-	fade._fade_planes = planes
-	fade._fade_reach = INF
+	fade.look_from(planes, INF)
 	check(fade.may_fade(view), "A stretched room whose near wall is on screen can fade")
 	view.scale = Vector3.ONE
 	check(not fade.may_fade(view), "A room of one cell that far off screen cannot")

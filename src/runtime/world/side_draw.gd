@@ -82,6 +82,7 @@ var _fill := SideFill.new()
 var masks: Dictionary[Vector4i, PackedByteArray] = {}
 var _wanted: Array[Vector4i] = []
 var _ring_dirty: bool = true
+var roofing: WindowRoofs
 var _kits := SideKitDraw.new()
 var _shell := CaveShellDraw.new()
 var _trees_seen: String = "-"
@@ -164,7 +165,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.inside_room(), window.current, window.roofing.undrawn, window.roofing.walls_state())
+			follow_inside(window.inside_room(), window.current, roofing.undrawn if roofing != null else Callable(), roofing.walls_state() if roofing != null else 0)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
 			if _kits.looks_waiting():

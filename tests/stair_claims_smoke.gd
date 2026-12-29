@@ -23,7 +23,7 @@ func stair_of(parent: Node, material: Material) -> MeshInstance3D:
 	mesh.material = material
 	var stair := MeshInstance3D.new()
 	stair.mesh = mesh
-	stair.add_to_group(RoomWaysBuilder.STAIR_MODELS)
+	stair.add_to_group(PieceSurfaces.STAIR_MODELS)
 	parent.add_child(stair)
 	return stair
 
@@ -35,7 +35,7 @@ func way_then_cut(plain: ShaderMaterial) -> void:
 	var stair: MeshInstance3D = stair_of(holder, plain)
 	WallFade.fade_stair(stair, true)
 	PieceSurfaces.claim(stair, PieceSurfaces.CUT_AT, CUT)
-	wears(stair, Palette.cut_fade(Chamber.translucent_copy(plain), CUT), "In the way and then cut, the stair is see-through and cut")
+	wears(stair, Palette.cut_fade(PieceSurfaces.translucent_copy(plain), CUT), "In the way and then cut, the stair is see-through and cut")
 	WallFade.fade_stair(stair, false)
 	wears(stair, Palette.cut(plain, CUT), "Out of the way first, the cut stays")
 	PieceSurfaces.clear_storey_cut(stair)
@@ -47,9 +47,9 @@ func cut_then_way(plain: ShaderMaterial) -> void:
 	var stair: MeshInstance3D = stair_of(holder, plain)
 	PieceSurfaces.claim(stair, PieceSurfaces.CUT_AT, CUT)
 	WallFade.fade_stair(stair, true)
-	wears(stair, Palette.cut_fade(Chamber.translucent_copy(plain), CUT), "Cut and then in the way, the stair is see-through and cut")
+	wears(stair, Palette.cut_fade(PieceSurfaces.translucent_copy(plain), CUT), "Cut and then in the way, the stair is see-through and cut")
 	PieceSurfaces.clear_storey_cut(stair)
-	wears(stair, Chamber.translucent_copy(plain), "The cut leaves first, the stair stays see-through")
+	wears(stair, PieceSurfaces.translucent_copy(plain), "The cut leaves first, the stair stays see-through")
 	WallFade.fade_stair(stair, false)
 	wears(stair, null, "Then out of the way, it is as built")
 	holder.free()
@@ -72,7 +72,7 @@ func deck_and_way(plain: ShaderMaterial) -> void:
 			WallFade.fade_all(holder, false)
 		else:
 			WallFade.fade_all(holder, false)
-			wears(stair, Chamber.translucent_copy(plain), "The deck's fade leaves first, the way's stays")
+			wears(stair, PieceSurfaces.translucent_copy(plain), "The deck's fade leaves first, the way's stays")
 			WallFade.fade_stair(stair, false)
 		wears(stair, null, "Both gone, the stair is as built (way first %s)" % way_first)
 		holder.free()
@@ -86,7 +86,7 @@ func remeshed(plain: ShaderMaterial) -> void:
 	mesh.material = other
 	stair.mesh = mesh
 	WallFade.fade_stair(stair, true)
-	wears(stair, Chamber.translucent_copy(other), "Re-meshed while faded, the new mesh fades")
+	wears(stair, PieceSurfaces.translucent_copy(other), "Re-meshed while faded, the new mesh fades")
 	WallFade.fade_stair(stair, false)
 	wears(stair, null, "And comes back as built, nothing of the old mesh kept")
 	holder.free()

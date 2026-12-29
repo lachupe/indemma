@@ -217,6 +217,7 @@ func link_subsystems() -> void:
 	wall_fade.roofing = roofing
 	wall_fade.local_spaces = local_spaces
 	roofing.local_spaces = local_spaces
+	sides.roofing = roofing
 	local_spaces.roofing = roofing
 
 func _notification(what: int) -> void:
