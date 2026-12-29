@@ -920,6 +920,16 @@ static func slimmed(box: AABB, normal: Vector3) -> AABB:
 	var size := box.size + normal.abs() * (FIELD - behind - box.size.dot(normal.abs()))
 	return AABB(box.get_center() - normal * behind * 0.5 - size * 0.5, size)
 
+static func behind_frame(box: AABB, line: Vector3, normal: Vector3) -> AABB:
+	var slim := slimmed(box, normal)
+	var lap := set_back(true)
+	var tangent := Vector3.UP.cross(normal).abs()
+	var beside := (slim.get_center() - line).dot(tangent)
+	if absf(beside) < 0.001:
+		return AABB(slim.position + Vector3.UP * lap, slim.size - Vector3.UP * lap)
+	var cut := minf(lap, slim.size.dot(tangent) * 0.5)
+	return AABB(slim.position + tangent * (cut if beside > 0.0 else 0.0), slim.size - tangent * cut + Vector3.UP * lap)
+
 static func along_tile(line: Vector3, normal: Vector3) -> bool:
 	var along := line.x if absf(normal.z) > 0.5 else -line.z
 	return along >= 0.0 and along < SidePieces.TILE
@@ -1390,7 +1400,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if not timbers.is_empty():
 					framing = HouseWays.planned_framing(framing, plan_finish)
 					var set_back_by := float(plan_finish.get("recess", false))
-					headers.assign(headers.map(func(box: AABB) -> AABB: return LogWalls.set_in(slimmed(box, normal), normal, set_back_by, 0.0)))
+					headers.assign(headers.map(func(box: AABB) -> AABB: return LogWalls.set_in(behind_frame(box, boundary, normal), normal, set_back_by, 0.0)))
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
 						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
