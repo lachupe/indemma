@@ -15,7 +15,7 @@ gentle 1.0 grade only toward the side its `rises_toward` / `falls_toward` row na
 """
 import re
 
-from bake.shared import vocab
+from bake.shared import vocab, words
 from bake.shared.grid import STEP_MAX
 
 COMPASS = re.compile(r'\b(north|south|east|west)(?:ern)?\b', re.I)
@@ -62,7 +62,8 @@ def sides_of(text):
     South Downs': a capitalised compass word before a capitalised word)."""
     text = text or ''
     return sorted({m.group(1)[0].lower() for m in COMPASS.finditer(text)
-                   if not (m.group(0)[0].isupper() and NAMED.match(text, m.end()))})
+                   if not (m.group(0)[0].isupper() and NAMED.match(text, m.end()))
+                   and not words.excepts(text, m.group(1))})
 
 
 def verdict(reading, name):
