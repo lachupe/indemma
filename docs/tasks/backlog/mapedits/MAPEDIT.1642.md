@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Compare the wall faces below the battlements with the walk above and check each crowded room from its entrances"}
+topic_plan: "self"
+fast_check: "test_specs_apply.py and test_hand_exits_meet.py"
+deep_check: "Verify wall alignment in plan and full-room views, walk gates and stairs after bake"
 ---
 
 # MAPEDIT.1642 — Last Bridge Fortress — realign walls with battlements and give crowded rooms space
