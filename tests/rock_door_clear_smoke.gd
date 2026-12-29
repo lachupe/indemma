@@ -32,9 +32,8 @@ func run() -> void:
 	end_test(0)
 
 func count_over_the_map() -> void:
-	var view: MapRoomView = app.window.views.values()[0]
-	var map: MapCatalogue = view.room_build.catalogue
-	var overlay: MapOverlay = view.room_build.overlay
+	var map: MapCatalogue = app.catalogue
+	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = map.layout
 	var holder := Node3D.new()
 	root.add_child(holder)
