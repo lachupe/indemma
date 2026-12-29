@@ -14,12 +14,13 @@ verification: {"visual": "The reported view shows the acceptance line met"}
 topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
-stage: "in-progress"
-branch: "fix/fornost-harmony-1726-1229"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/fornost-harmony-1726-1229", "started": "2026-12-29T20:06:20Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "4a7947bc3097", "verdict": "land", "check": ["test_fornost_small.py"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1726b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+stage: "handed-over"
+branch: "integration/reports-nextbake-1230@d1337dec41"
+worktree: "mume3d-hs-fornost"
+stage_note: "picture check on the new bake open; road may need a rebuild on the lowered hill"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "integration/reports-nextbake-1230@d1337dec41", "started": "2026-12-29T23:45:40Z"}
 ---
 
 # MAPEDIT.1726 — anyways the city must be closer to the west. the tower on the hill to the west got to be smaller. th
