@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - check: room_windows_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-153.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: picture of 113478 north: bare wall before, two windows after. The cameras for 110147 and 115537 were blocked and show nothing; those two rest on room_windows_smoke. 58 rooms are covered by an outer model or have no wall there; whether each outer model shows windows is not checked.
