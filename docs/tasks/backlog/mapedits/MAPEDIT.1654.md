@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e9c52f936609c8cbf867e2f6f5c1938f"
 requested_at: "2026-12-29T15:36:34Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Searching in a room with a sign no longer opens the Room Reader"}
+topic_plan: "self"
+fast_check: "wave4_text_core_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1654 — Alt+1 opened room reader?
