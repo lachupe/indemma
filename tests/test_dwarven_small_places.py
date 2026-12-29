@@ -30,7 +30,7 @@ RISE = {"119483": 4.0, "119484": 8.0, "14697": 3.0, "14700": 1.5, "14701": 2.0, 
         "103345": 1.5, "12918": 4.0, "12919": 2.0, "12920": 2.5}
 ABOVE = (("119483", "14550"), ("103343", "1514"), ("12918", "12899"))
 RUINED = ("12918", "12919", "12920")
-OLD = re.compile(r"^(wallkits/(?!low_walls/|eaves/)|cavekit/|dungeonkit/)")
+OLD = re.compile(r"^(wallkits/(?!eaves/)|cavekit/|dungeonkit/)")
 
 
 def pieces(tree):

@@ -836,5 +836,10 @@ and one corner pier that reads the same from inside and outside, since the game 
 The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
 the two upper courses a raised wall is carried up in, and a gate with a timber lintel over an arch (`look_gates.models`).
 
+Low walls an elven town or an earth wall top takes instead of a room-high wall (`side_kits.CRESTS`, `battlements.PIECES`), 4 m runs in scanned
+materials: `house_parts/rivendell/garden-wall` (`tools/house_lab/elven_garden_wall.py`), a solid wall 1.0 m high of the people's pale cut stone,
+foot, three courses and a wider coping, and `house_parts/earth_walls/bank-crest` (`tools/house_lab/turf_bank.py`, finish `turf_bank`), an earth
+wall's crest 1.2 m high, stone faces under a turfed top. Neither comes from `assets/wallkits`.
+
 Every house part's triangles agree with their own normals (`tests/test_house_parts_winding.py` lists what remains), and the way through every gate
 `wall_kits.json` names is closed to both sides and above (`tests/test_gate_reveals.py`).
