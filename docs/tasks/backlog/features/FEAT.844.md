@@ -16,7 +16,7 @@ branch: "feat/dwarf-overhaul-1229"
 worktree: "mume3d-dwarf-sites-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-overhaul-1229", "started": "2026-12-29T02:28:34Z"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-review: {"reviewer": "stone_review", "model": "Codex", "day": "2026-12-29", "sha": "829135d35701", "verdict": "land", "check": ["test_dwarven_halls.py", "dwarven_hall_smoke", "dwarven_galleries_smoke", "ceiling_halls_smoke"], "remaining": "Release bake and placed mesh census, whole room camera checks. Confirm the ramp shoulders, balconies, mountain interiors and stair sightlines.", "source": "Independent reviews in storage/ered1228/stone-independent.md and vault-independent.md including the ramp returns and gate fixes at 829135d357", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
+review: {"reviewer": "city_review_high", "model": "Codex", "day": "2026-12-29", "sha": "a759e3af39bc", "verdict": "land", "check": ["test_way_placement.py", "tower_passages_smoke", "way_mouth_smoke", "dwarven_hall_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Release bake, placed wall census, route and stair clearance and views including crown and column bearings", "source": "Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
@@ -119,3 +119,15 @@ Continue on feat/dwarf-city-1229 off 829135d357. Grand staircase, paired tower s
 ## City clearance and release checks
 
 Reviewed through 3f82c27f0d. At the 2 by 1 stair site the west half fits a 12 m diameter, turning counter-clockwise over 32 marble steps. Shared level spacing remains 4.6 m. Retain the old offsets between 44 and 18058 per MAPEDIT.181 and .798. North-side flights 3.24 by 9 m. Guild openings follow the three models' real bearings. Stone tree pendants, royal aisle and armour clearances measured in storage/ered1228/landmark-work.md. Verify after bake with storage/ered1228/city-baked.views and installed-stone.py.
+
+## Independent review 2026-12-29 · a759e3af39bc · city_review_high
+
+- reviewer: city_review_high
+- model: Codex
+- day: 2026-12-29
+- sha: a759e3af39bc
+- verdict: land
+- check: test_way_placement.py, tower_passages_smoke, way_mouth_smoke, dwarven_hall_smoke, ceilings_smoke, ceiling_halls_smoke
+- remaining: Release bake, placed wall census, route and stair clearance and views including crown and column bearings
+- source: Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
