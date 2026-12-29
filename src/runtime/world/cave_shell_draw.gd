@@ -283,6 +283,9 @@ func dark_material() -> Material:
 		_materials["#dark"] = CaveLight.lost_ceiling()
 	return _materials["#dark"]
 
+static func low_for(seen_from: StringName) -> float:
+	return 1.0 if seen_from == ViewRegime.MAP else 0.0
+
 func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
@@ -297,7 +300,7 @@ func clear_to(focus: Vector3) -> void:
 			wall.set_shader_parameter("cut_focus", focus)
 			wall.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS if on_map else radius)
 			wall.set_shader_parameter("cut_near_only", on_map)
-	RenderingServer.global_shader_parameter_set("shell_low", 1.0 if on_map else 0.0)
+	RenderingServer.global_shader_parameter_set("shell_low", low_for(regime))
 	RenderingServer.global_shader_parameter_set("held_cut_focus", focus)
 	RenderingServer.global_shader_parameter_set("held_cut_radius", radius if regime == ViewRegime.THIRD else SightCone.Cave.RADIUS)
 

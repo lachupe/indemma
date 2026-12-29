@@ -56,6 +56,7 @@ func run() -> void:
 		ways_apart(result.catalogue)
 		pulled_panels(result.catalogue)
 		shell_panels(result.catalogue)
+		low_by_regime()
 		nobody_across(result.catalogue)
 		shells_keep(result.catalogue, result.overlay)
 		drawn_dark(result.catalogue, result.overlay, dark_beside_sky(result.catalogue))
@@ -375,6 +376,11 @@ func shell_panels(catalogue: MapCatalogue) -> void:
 	print("shell panels: %d" % stood)
 	check(stood > 0 and past.is_empty(), "from the map no cave's panel shows above the rock beside its opening (%d of %d do): %s" % [past.size(), stood, ", ".join(past.slice(0, 30))])
 	check(stood > 0 and holed.is_empty(), "from inside the panel fills the whole mouth (%d of %d do not): %s" % [holed.size(), stood, ", ".join(holed.slice(0, 30))])
+
+func low_by_regime() -> void:
+	for row: Array in [[ViewRegime.MAP, 1.0], [ViewRegime.THIRD, 0.0], [ViewRegime.EYES, 0.0]]:
+		var low: float = CaveShellDraw.low_for(row[0])
+		check(low == float(row[1]), "a cave's panel is kept under the low rock on the map alone (%s: %.1f)" % [row[0], low])
 
 func shown_past(normal: Vector3, dark: MeshInstance3D, opening: Vector3, wall: float) -> Vector2:
 	var arrays: Array = (dark.mesh as PrimitiveMesh).get_mesh_arrays()
