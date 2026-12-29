@@ -77,6 +77,14 @@ Use [stairs, lanes and intersections](moria-art.md#stairs-lanes-and-intersection
 4. Test the complete troll wing 38181–38198 two cells east and 6.9 lower. Reject the old nine-room move because passage 38184–38185 crosses the well. Check the hidden door 38186–38193 from above and below. Investigate hatch 111037–38190 independently.
 5. Design and traverse the new long approaches 37443–38025, 38180–38181 and 38166–38194 before accepting the move. Repeat neighbouring route counts. If one fails, hold the wing and recompute the well. A view through the well never creates a fourth exit.
 
+### The Crossroads as a meeting place · 29 December 2026
+
+The user describes 34322 as a central safe room where players rest, chat and prepare for battle. Preserve the spiral and try more playable floor beside its head. Judge the design with people present. Keep the company together in the same room and leave the safety rules alone.
+
+Test the north gallery first. Within the proposed 16 by 48 m hall reserve a level 12 by 10 m gathering floor, centred on the stair axis from 11.5 to 21.5 m north of the well centre. A clear 3 m approach divides two broad areas for groups. Let the road pass between them and the rim with a flat pause before the first step. Place the common stop where travellers can see their companions and the way down. Keep the lower landing, the south gallery and the small stair up distinct. Use the existing structure for shelter and orientation. Keep the usable floor clear of pier feet, lamps, rubble and furniture.
+
+Prove the measured playing area independently of the visible floor. In the normal High view, compare empty, a mixed resting and standing company, and a crowded gathering with names visible. Check arrivals from both ends of Durin’s Way and both stairs, return paths, and someone walking through while others stay. A figure on the stair or over the rim, hidden companions or a forced detour through a resting group is a failure. Compare a wider bay only if this arrangement fails.
+
 ### Section review · 29 December 2026
 
 Carry the north gallery start forward as a candidate. The opening is 14 m across. A 3 m flight leaves an 8 m open centre. From the upper landing to the Copper Road landing, use 69 rises over one and a quarter turns measured between landing centres. Set the lower landing on the northeast side so the final flight clears the north mouth. Keep both landings as ledges. The vault crown at +17.2 leaves 1.2 m below the Ceremonial Hall. See `storage/moria-long-stair-1229/section.png` and `section.md` for the geometry and limits.
