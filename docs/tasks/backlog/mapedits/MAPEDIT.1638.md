@@ -10,15 +10,15 @@ request_id: "dfa533f80b1877afdda694435c98a851"
 requested_at: "2026-12-29T14:06:17Z"
 reporter: "86c4c606"
 track: "Hardening"
-verification: {"visual": "The reported view shows the acceptance line met"}
-topic_plan: "self"
-fast_check: "the module of the changed bake step or data file"
-deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/reports-houses-1229"
 worktree: "mume3d-hs-walls"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/reports-houses-1229", "started": "2026-12-29T18:49:30Z"}
+verification: {"visual": "In room 117076 every wall face the camera can see has its plaster; no face is missing"}
+topic_plan: "self"
+fast_check: "test_side_kits.py"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1638 — Am i stil loading or is the house broken?
