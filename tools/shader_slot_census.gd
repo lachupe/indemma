@@ -2,6 +2,9 @@ extends "res://tools/lib/tool_base.gd"
 
 const WALK: PackedStringArray = [
 	"117089", "117079", "117078", "117613", "115013", "117089", "554", "9232", "9366", "37246", "8544", "2463",
+	"117089", "117690", "1482", "1881", "2840", "10995", "12896", "98918", "98914", "117421", "102539", "117725",
+	"117714", "117699", "117669", "118068", "22026", "22027", "4033", "115519", "105228", "105229", "117068", "101438",
+	"37854", "120176", "17292", "117346", "116897", "9757", "13343", "109137", "112322", "21229", "5862", "98802",
 	"117089",
 ]
 
@@ -28,13 +31,25 @@ func run() -> void:
 		await settle(4)
 		var arrived: bool = await await_frames_until(func() -> bool: return app.window.current == room and not app.window.building(), 180.0)
 		await settle(30)
-		count_slots("%d %s%s" % [stop, room, "" if arrived else " (still building)"])
+		var median_usec: int = await frame_usec()
+		count_slots("%d %s%s" % [stop, room, "" if arrived else " (still building)"], median_usec)
 		stop += 1
 	app.queue_free()
 	await process_frame
 	end_test()
 
-func count_slots(title: String) -> void:
+func frame_usec() -> int:
+	var taken: Array[int] = []
+	var last: int = Time.get_ticks_usec()
+	for _frame: int in 45:
+		await process_frame
+		var now: int = Time.get_ticks_usec()
+		taken.append(now - last)
+		last = now
+	taken.sort()
+	return taken[taken.size() / 2]
+
+func count_slots(title: String, median_usec: int) -> void:
 	var nodes: Array[GeometryInstance3D] = []
 	for found: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		nodes.append(found as GeometryInstance3D)
@@ -78,9 +93,11 @@ func count_slots(title: String) -> void:
 		families[family] = int(families.get(family, 0)) + 1
 		var row: String = "%s | %s | %s | %s" % [family, ",".join(shaders), owner_of(node), state]
 		rows[row] = int(rows.get(row, 0)) + 1
-	print("CENSUS stop %s: holders %d (shown %d hidden %d detached %d) geometry %d in tree %d out, draw calls %d, materials shown %d" % [
+	print("CENSUS stop %s: holders %d (shown %d hidden %d detached %d) geometry %d in tree %d out, draw calls %d, materials shown %d, frame median %d us, pipelines surface %d draw %d" % [
 		title, total, states["shown"], states["hidden"], states["detached"], in_tree, nodes.size() - in_tree,
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), materials.size()])
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), materials.size(), median_usec,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)])
 	for family: String in families:
 		print("CENSUS family %d | %s" % [families[family], family])
 	for row: String in rows:
