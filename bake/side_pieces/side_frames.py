@@ -462,6 +462,26 @@ def rest_edge(key, line, low, high, faces_left):
     return rest
 
 
+def return_face(mine, rid, side, edge):
+    """Where the opening has no face, dress only its closed remainder in the room's own solid kit.
+    Keep a named face and never carry a neighbouring room's kit, crest or artwork around the corner."""
+    face = "kit_a" if edge.get("a") == rid and edge.get("dir_a") == side else "kit_b"
+    if edge.get(face) or edge.get("kind") != "open":
+        return edge
+    for direction in SIDES:
+        for _, _, other in mine.get((rid, direction), ()):
+            if other.get("kind") not in COURSE_KINDS:
+                continue
+            source = other.get("kit_a" if other.get("a") == rid else "kit_b") or {}
+            name = source.get("face_kit", "")
+            if not name or not wall_kits.row(name).get("return_walls") or source.get("look"):
+                continue
+            fields = ("kit", "face_kit", "family", "built", "cause", "roofed", "tint", "palette", "saturation", "culture")
+            plain = {k: source[k] for k in fields if k in source}
+            return {**edge, face: plain}
+    return edge
+
+
 def rests(here, rects, edges, deck=0, city=frozenset()):
     """The closed edges of a storey's rooms' own walls past their ways (FIX.417): a room wider than a cell met by fewer rooms across than its side is
     long has an edge per room across, each on the stretch the two share (coarse_bodies.stretch_of()), and the rest of the side, where no edge stands,
@@ -497,7 +517,8 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
             if any(o not in here for x in own for o in (x[2].get("a"), x[2].get("b")) if o in rects):
                 continue
             spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, line[k][p[k]]), ()) if d == deck and not under(here, rid, o)]
-            bare[(k, line[k][p[k]])] += [(lo, hi, (rid, side, own[0][2]), p[k]) for lo, hi in uncovered(p[1 - k], q[1 - k], spans)]
+            for lo, hi in uncovered(p[1 - k], q[1 - k], spans):
+                bare[(k, line[k][p[k]])].append((lo, hi, (rid, side, return_face(mine, rid, side, own[0][2])), p[k]))
     out = []
     for (k, _), left in bare.items():
         cover, count = defaultdict(list), defaultdict(int)
