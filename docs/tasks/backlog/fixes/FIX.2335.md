@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec: the blind and asleep case is cured (indemma-libs fix/quiet-rest-1229 @ 504f78f5d1, in review 164). The case of an examine that is never answered is left: the bytes are the same as in a normal answer. Bugfixing decided against a marker command behind every automatic read (more traffic to the server for one rare lost look; typing look again shows it).
