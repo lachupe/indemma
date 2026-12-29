@@ -728,7 +728,7 @@ func in_the_game() -> void:
 	await settle(2)
 	check(console.input.text == "say " and console.is_typing() and link.sent.is_empty(), "Say puts `say ` there: \"%s\"" % console.input.text)
 	await card_on(KEEPER)
-	check(card.up() and card.key == KEEPER and read(card.verbs).slice(0, 5) == PackedStringArray(["(Rent)", "Examine", "Ask", "Say", "Nod"]) and read(card.verbs)[5].begins_with("Follow Barliman") and read(card.verbs)[6] == "Group" and read(card.verbs)[7] == "Track" and card.verbs.size() == 11
+	check(card.up() and card.key == KEEPER and read(card.verbs).slice(0, 5) == PackedStringArray(["(Rent)", "Examine", "Ask", "Say", "Nod"]) and read(card.verbs)[5].begins_with("Follow Barliman") and read(card.verbs)[6] == "Group" and read(card.verbs)[7] == "Track" and card.verbs.size() == 8
 		and "Barliman Butterbur" in card.text() and link.sent.is_empty(),
 		"a keeper has a creature's card with his role's verb first (off: this MMapper never said it trades; tests/keeper_card_smoke.gd has the rest): %s" % [read(card.verbs)])
 	check(menu_at(figure_point(KEEPER), "Barliman Butterbur") == read(card.verbs), "and the menu on him the same: %s" % [menu_words("Barliman Butterbur")])
