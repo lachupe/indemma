@@ -244,6 +244,9 @@ and **Reset to built-in** restores the default. The command line has its own con
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
 
+Two keys can make a combo: `#bind W+E=we` runs `we` when you hold W and tap E, once for each tap. W and E alone then act
+when you let them go, and only if you pressed no other key meanwhile.
+
 **From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
 **Show overridden** to see the lines another file replaces. **Copy file path** shows its path and copies it, and **Setup…** shows the
 proposed setup again.

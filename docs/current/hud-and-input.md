@@ -483,8 +483,9 @@ and **Show overridden** adds the lines a later file replaces, struck through. A 
 to the section picked; a shipped line is saved over in the character's file unless Core is picked. **Copy file path** shows the file's path and copies it.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
-key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
-pressed). `press:KEY`, `release:KEY` and `hold:KEY` override it; a `hold:` command is told the release through its
+key. Such a key runs on release, and only if no other key was pressed while it was down. The combo runs when the first
+of its two keys is let go, and the other then gives nothing of its own: hold W and tap E, and each tap runs `W+E`
+(FEAT.901). `press:KEY`, `release:KEY` and `hold:KEY` override it; a `hold:` command is told the release through its
 `HeldKeys.Hold` (`#aim`, `#peek`, `#pointer`). Every press gets one release: its key up, a modifier of its chord up,
 or cut off when the window loses the keyboard, a dialog or text field takes it, or the link goes down.
 `#cycle NAME` on a key steps through a `#list NAME = a, b, c` (`KeyCycles`, ADR 0238): a tap toggles the current option
