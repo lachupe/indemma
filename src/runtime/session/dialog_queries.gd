@@ -399,7 +399,7 @@ func check_safety(query: DialogQuery) -> Dictionary:
 	if not gate.playing():
 		return {"ok": false, "deferrable": false, "reason": "Not sent. Enter the game first."}
 	if query.is_automatic():
-		var auto_why: String = gate.auto_wait()
+		var auto_why: String = gate.why_not(SessionGate.ASK)
 		if not auto_why.is_empty():
 			return _classify_gate_reason(auto_why, true)
 	else:
