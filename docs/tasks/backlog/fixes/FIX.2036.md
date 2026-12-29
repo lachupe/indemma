@@ -16,7 +16,7 @@ branch: "fix/2036-seat-rework-1229"
 worktree: "mume3d-h2036"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229", "started": "2026-12-29T03:10:53Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "c3e5e5bd9eb8", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "the gap's width scaling and the hinge height are unguarded by tests; no bake or picture yet; the smoke run was the author's", "source": "storage/tmp/hardening/review-2036c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "1a7391689673", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake", "source": "storage/tmp/hardening/review-2036c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -170,5 +170,16 @@ The user, 2026-12-29, asked whether "as tall as the fence" holds for all gates i
 - verdict: land
 - check: test_side_pieces.py
 - remaining: the gap's width scaling and the hinge height are unguarded by tests; no bake or picture yet; the smoke run was the author's
+- source: storage/tmp/hardening/review-2036c.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-29 · 1a7391689673 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 1a7391689673
+- verdict: land
+- check: test_side_pieces.py
+- remaining: gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake
 - source: storage/tmp/hardening/review-2036c.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
