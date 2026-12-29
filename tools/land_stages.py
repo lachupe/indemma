@@ -229,6 +229,8 @@ def work_files(root: Path, base: str, head: str, shas: list[str]) -> set[str]:
 
 
 BAKED_WORLD = "data/world/manifest.json"
+LOOKS = ("assets/", "data/render/floor_tiles.json")
+FAILED_LOOK = re.compile(r"^## Verification (\d{4}-\d\d-\d\d): failed", re.M)
 
 
 def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
@@ -241,6 +243,28 @@ def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
     if landing_kind.decide(rows, bake_kind=landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
         return ""
     return "its work changes nothing the bake reads"
+
+
+def landed_before(root: Path, base: str, ident: str) -> bool:
+    """Whether `base` already holds a commit whose `Fixes:` trailer names the ticket and no look has failed since that day."""
+    held = [sha for sha, values in trailers.log(root, base, "Fixes", "--fixed-strings", f"--grep={ident}")
+            if ident in IDS.findall(" ".join(values))]
+    if not held:
+        return False
+    row = task_index.by_id(task_index.load(root)).get(ident)
+    failed = FAILED_LOOK.findall((root / row["path"]).read_text()) if row else []
+    return max(failed, default="") < git(root, "show", "-s", "--format=%cs", held[0]).strip()
+
+
+def unjudged(root: Path, base: str, head: str, ident: str, files: set[str]) -> str:
+    """Why unchanged room prints say nothing against the ticket, "" when they do: not_baked()'s reasons, and what a print
+    cannot show (FIX.2214): it names a model or a picture without reading it, and the base may hold the cure already."""
+    reason = not_baked(root, base, head, files)
+    if reason:
+        return reason
+    if any(path.startswith(LOOKS) for path in files):
+        return "its work changes a model or a picture, which a room's print names without reading"
+    return "an earlier landing already brought its work into the base" if landed_before(root, base, ident) else ""
 
 
 def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:

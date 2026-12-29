@@ -10,11 +10,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import accept  # noqa: E402
+import land_stages  # noqa: E402
 import room_changes  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
@@ -52,6 +54,45 @@ class RoomChangesTest(unittest.TestCase):
         git(work, "fetch", "-q", "origin")
         planned = room_changes.plan(work, base, ["fix/spring"])
         self.assertEqual(planned, {"MAPEDIT.1119": ["8469", "8467"]}, "a ticket without a room is left out")
+
+    def landings(self, body: str = "Room 8467.\n") -> tuple[Path, str]:
+        work = self.root / "landings"
+        work.mkdir()
+        git(work, "init", "-q", "-b", "main")
+        for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            git(work, "config", key, value)
+        write_record(work, "FIX.7", "fix", body=body)
+        git(work, "add", "-A")
+        git(work, "commit", "-qm", "records")
+        return work, git(work, "rev-parse", "HEAD")
+
+    def reason(self, work: Path, base: str, *files: str) -> str:
+        with mock.patch.object(land_stages, "not_baked", return_value=""):
+            return land_stages.unjudged(work, base, "HEAD", "FIX.7", set(files))
+
+    def test_a_changed_model_or_picture_gives_no_word(self):
+        work, base = self.landings()
+        self.assertIn("model or a picture", self.reason(work, base, "assets/house_parts/log-a.glb", "tools/log_houses.py"))
+        self.assertIn("model or a picture", self.reason(work, base, "data/render/floor_tiles.json"))
+
+    def test_a_cure_the_base_already_holds_gives_no_word(self):
+        work, _ = self.landings()
+        git(work, "commit", "-q", "--allow-empty", "-m", "cure\n\nFixes: FIX.7")
+        self.assertIn("earlier landing", self.reason(work, git(work, "rev-parse", "HEAD"), "bake/edges/rule.py"))
+
+    def test_a_second_try_after_a_failed_look_is_judged(self):
+        work, _ = self.landings("Room 8467.\n\n## Verification 2999-01-01: failed\n\nNothing changed.\n")
+        git(work, "commit", "-q", "--allow-empty", "-m", "cure\n\nFixes: FIX.7")
+        self.assertEqual(self.reason(work, git(work, "rev-parse", "HEAD"), "bake/edges/rule.py"), "")
+
+    def test_a_first_cure_that_changed_nothing_is_judged(self):
+        work, _ = self.landings()
+        git(work, "commit", "-q", "--allow-empty", "-m", "names FIX.7 in its text\n\nFixes: FIX.77")
+        base = git(work, "rev-parse", "HEAD")
+        self.assertEqual(self.reason(work, base, "bake/edges/rule.py"), "")
+        rooms = room_changes.judge({"FIX.7": ["8467"]}, {"8467": ["same"]}, {"8467": ["same"]}, "abc", self.out,
+                                   unjudged=lambda ident: self.reason(work, base, "bake/edges/rule.py"))
+        self.assertEqual(rooms, {"FIX.7": False})
 
     def test_judge_per_room_and_only_what_landed(self):
         planned = {"MAPEDIT.1119": ["8469", "8467"], "MAPEDIT.1": ["11"], "MAPEDIT.9": ["99"], "MAPEDIT.3": ["3"]}
