@@ -18453,9 +18453,9 @@
   },
   {
    "id": "camera.moving_size",
-   "sees": "how far out the high view's camera goes while the character is on the move: the ground the last steps covered up to the place's cap, or the one height the player's wheel gave it on the move (nearer than the resting zoom too), kept for the session until the high view is reset; the resting zoom is the base and never changes by it",
+   "sees": "how far out the high view's camera goes while the character is on the move, chosen by Settings > Camera & View > Moving camera in the high view: heights (Two heights, default: stays at the resting height until the wheel is turned while moving, remembers both heights across restarts, eases between them at HEIGHT_RATE with view on the character), one (One height: never changes height, wheel sets resting), little (Out a little: eases to 1.25x resting height up to the place cap, view on the character, wheel sets resting), or route (Frame the route: frames covered ground up to the place/rock cap, or the wheel's moving height); wheel turns begun on the move stay attributed to the moving height across WHEEL_GRACE_MS (500 ms) without drifting back; Escape/Reset view returns to the player's resting height without erasing heights, and Reset heights restores defaults",
    "stage": "runtime: camera",
-   "owner": "src/runtime/world/travel_zoom.gd:paced_size",
+   "owner": "src/runtime/world/travel_zoom.gd:wanted",
    "record": "",
    "readers": [
     "src/runtime/app/camera_controller.gd"
@@ -18467,7 +18467,7 @@
     "tests/map_smoke.gd"
    ],
    "drawn_check": "tests/map_smoke.gd (moving_wheel_checks turns the wheel on the move and reads the camera's size)",
-   "ticket": "FIX.1422",
+   "ticket": "FEAT.726",
    "state": "settled"
   },
   {
