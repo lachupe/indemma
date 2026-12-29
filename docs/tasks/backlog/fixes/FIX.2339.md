@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2339 — Many single background jobs that each wait for a model read could stop the game
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by the worker and the review (163) of FIX.2257, by reading; never seen in play.
+Outcome: single add_task jobs that each need an uncached model cannot fill the pool while all of them wait for a read thread (KitLoad._load_here, src/runtime/render/kit_load.gd).
+Depends on: FIX.2257 (cures the same hang for group tasks)
+Constraints: reading in place in a single job brings the leftover object of FIX.2175 and FIX.2203 back, so that is not the cure. Client only, no bake.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- As many single jobs as the pool has threads, each reading an uncached model, all end.
+- No "Leaked instance" line at exit.
 
 ## Validation
 
