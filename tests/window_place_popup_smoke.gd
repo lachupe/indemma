@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900)]
 
 const SkillsScript = preload("res://src/runtime/hud/skills_window.gd")
+const BagScript = preload("res://src/runtime/hud/inventory_window.gd")
 const TrophiesScript = preload("res://src/runtime/hud/trophies_window.gd")
 
 var failed: bool = false
@@ -97,7 +98,7 @@ func check_cascade() -> void:
 		hud.attach(console, [] as Array[Control])
 		hud.layout(Vector2(screen))
 		await settle(2)
-		var bag := InventoryWindow.new()
+		var bag: Control = BagScript.new()
 		var skills: Control = SkillsScript.new()
 		var trophies: Control = TrophiesScript.new()
 		var opened: Array[Control] = [bag, skills, trophies]
