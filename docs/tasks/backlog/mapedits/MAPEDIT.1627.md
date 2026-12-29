@@ -123,3 +123,7 @@ Pre-bake report of 29 December 2026. Compare the recorded camera and the whole r
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1627.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Checked by Hardening 2026-12-29 21:25: every commit of feat/dwarf-bm-reports-1229@b20e3ad932 is contained in integration/bake-1229-1300; waits for that bake's landing and a look.
