@@ -44,6 +44,7 @@ import os
 
 import numpy as np
 
+from bake.planes import probe2151
 from bake.planes.walked_surface import surface_of, water_levels, water_surface
 from bake.shared.land_samples import load_fine
 from bake.planes import abrupt_face, building_fronts, mouth_frames, mouth_relief
@@ -1033,6 +1034,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
                                         None if roof is None else np.isfinite(roof))
     moved = near = None
     cleared = False
+    seen = {}
     for seat, whole in [(s, w) for s in seats + lasts for w in (True, False)]:
         last = any(seat is h for h in lasts)
         if last and (not tore or near is not None):
@@ -1084,6 +1086,9 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
             pocket_fault(out, along, kept - base, seat, step, water, crawl, None if roof is None else roofed(kept, roof, base),
                          own_deck(plate, roof, door_floor(plate)), framed)
         tried = (seat, step, p_new, psi, wall, area, fault, rim_margin(up, down, up_most, down_most))
+        if probe2151.ours(m):
+            seen[id(p_new)] = (mine.copy(), up, down, up_most, down_most, seat)
+            probe2151.say("lay-time: seat", seat, "step", step, "whole", whole, "up %.3f down %.3f" % (up, down), "fault", fault)
         if fault is not None and fault.startswith(DIPS):
             dip = dip or fault
             continue
@@ -1126,6 +1131,9 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         row["unseated"] = fault
     footprint = ((psi > -FACE_DEPTH) | area) & ~held
     result = _laid(row, new_p, hd, (wall,) + ((psi, phi) if value in ROCK else ()), held, footprint, band, lift, along, run)
+    if probe2151.ours(m) and id(new_p) in seen:
+        mine, *rest = seen[id(new_p)]
+        probe2151.lay_time(win, result[3], mine, *rest)
     if band and value in ROCK and fault is None:
         bits = result[1]
         path = walked & ~other_any & ~floor_points(plate, box, win)
@@ -1438,6 +1446,9 @@ class _Laying:
         if new is None or "skipped" in row or "unlaid" in row:
             return
         row["moved_others"] = int((others & (np.abs(new.astype(np.float64) - before) > 0.05)).sum())
+        if probe2151.ours(m):
+            probe2151.say("STAGE mouth_land: before this mouth's land is written")
+            probe2151.window(fine)
         fine[j0:j1, i0:i1] = new
         if footprint is not None:
             self.held[j0:j1, i0:i1] |= ring(footprint)
@@ -1450,6 +1461,8 @@ class _Laying:
                 row["stood"] = runs_of(stood, j0, i0)
             beside = ring(footprint) & ~footprint & (part_ > 0 if part_ is not None else False)
             row["canyon"] = {str(k): runs_of(beside & (part_ == k), j0, i0) for k in (abrupt_face.BED, abrupt_face.WALL, abrupt_face.LIP) if (beside & (part_ == k)).any()}
+            if probe2151.ours(m):
+                probe2151.committed(win, row, footprint, part_, floor, fine)
         if bits is not None and self.cuts is not None and bits.any():
             sub = self.cuts[j0:j1, i0:i1]
             merge_cuts(sub, bits)
@@ -1593,6 +1606,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     rows, laid = lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, ways=ways, mouth_doors=mouth_doors,
                          canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces,
                          level=water_levels(world, fine.shape) if level is None else level, drops=drops_of(edges))
+    probe2151.at("mouth_land: every mouth laid (lay_all)", fine)
     seated = write_seats(world, rows, looks, sites)
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
@@ -1603,6 +1617,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     framed = world.load(SEATS)
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
     laid_check(world, fine, plates, box, mouths)
+    probe2151.at("mouth_land: apply ends", fine)
     if not given:
         world.put_fine(fine, meta)
     world.put_raster(cspec["file"], cuts, 6)

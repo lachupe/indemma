@@ -2,6 +2,7 @@
 (FEAT.223 J0, bake/shared/common.py Clock, one "clock join" line)."""
 import collections
 
+from bake.planes import probe2151
 from bake.shared.land_samples import load_fine
 from bake.side_pieces import side_land
 from bake.water import water_model
@@ -256,11 +257,13 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     def lap(name):
         """A step of the join done: the sharp faces' and the mouths' land put back as laid (abrupt_face.Guard, FEAT.227; mouth_land.Held,
         FEAT.224), then the step's lap."""
+        probe2151.at("join: %s, as the step left it" % name, fine)
         if faces is not None:
             faces.hold(fine, name)
         if guard is not None:
             guard.hold(fine, name)
         channels.hold(fine)
+        probe2151.at("join: %s, after the holds" % name, fine)
         clock.lap(name)
     doc = world.load("water.json")
     runs = read_runs(world)
@@ -509,6 +512,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     mouth_wet = (final > 0) & (level_of[final] > fine + 0.05)
     snapshots.probe("planes.mouths", fine, "the land the cave mouths are laid on, with their water and the canyons' held parts (a replay's)",
                     extra={"wet": mouth_wet, "canyon_part": np.where(faces.mask, faces.part, 0).astype(np.int8)})
+    probe2151.at("join: before mouth_land", fine)
     house_solve.leave(world)        # FEAT.271: the houses' rooms have held the land to here; their pads are cut on it next, with no room in them
     mouths_report = mouth_land.apply(world, lambda m: print("planes and faces: " + m, flush=True), fine=fine,
                                      wet=mouth_wet, level=np.where(final > 0, level_of[final], np.nan), doors=list(door_list), canyon=faces,
@@ -542,6 +546,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # doors' hold and the faces' wander, which raised it again under 12132, 13669, 15265 and 120627 in the trial of 2026-10-25)
     from bake.water import dock_wet
     faces.release(water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape))  # a deck owns its cell: a canyon's lip there is let down
+    probe2151.at("join: faces.release over decks", fine)
     under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, list(door_list), held=held, map_path=map_path,
                                     pieces=pieces("decks_banks"), sheets=sheets)
     guard.roof(mouth_land.deck_roof(surface_doc["plates"], meta["box"], fine.shape))     # the mouths' land under a deck at its clearance
@@ -553,6 +558,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     walked_raised = wade.walked_beds(fine, water_verdict.sheet_grid(final, doc, sheets), walked_rooms, pf.CHANNEL["SHALLOW"][1])
     print("planes and faces: walked beds raised to wading depth: %d points in %d rooms' walk areas" % (walked_raised, len(walked_rooms)), flush=True)
     clock.lap("wade.walked_beds")
+    probe2151.at("join: wade.walked_beds", fine)
     # FEAT.287 R6 on the final land (bake/sockets/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
     # not drawn and the bake says why (surface.json `sockets`)
     from bake.sockets import socket_fit
@@ -560,6 +566,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)
     channels.hold(fine)
+    probe2151.at("join: socket_fit.hold_beds and channels", fine)
     # FIX.1773: the closed sides' banks' backs again on the final land (bank_backs.py): the steps since the banks may have lowered the land behind one
     back_keep = firm | faces.mask | guard.mask | channels.mask
     if patch_keep is not None:
@@ -583,6 +590,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         world.dump("surface.json", socket_doc, end="\n", separators=(",", ":"))
         for row in socket_rows:
             print("planes and faces: " + socket_fit.line(row), flush=True)
+    probe2151.at("join: final, as written (raise_backs, mark_rims done)", fine)
     world.put_fine(fine, meta)
     # the water's verdicts, decided once on the final land: which steps are falls (water.json), the sheet (water_sheet.bin)
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))

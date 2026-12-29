@@ -232,6 +232,8 @@ step 7c "the cover map, the ground field and the world's final world.json" pytho
 if (( verify )); then
   step 7y "verify of the land: every check whose files are finished" python3 -m bake.tools.verify "$(in_of 7y)" --stage=land
 else skip 7y "verify of the land" "--no-verify"; fi
+run_plan
+(( ! run )) || exit 0
 step 7s "the side pieces, the frames' land, the way walls and the hand receipts" python3 -m bake.side_pieces.side_pieces "--map=$map" "--in=$(in_of 7s)" "--out=$(out_of 7s)"
 if (( verify )); then
   step 7sy "verify of the sides: the side pieces and the frames" python3 -m bake.tools.verify "$(in_of 7sy)" --stage=sides

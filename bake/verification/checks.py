@@ -1929,6 +1929,9 @@ def mouth_rims(mouths, doc, fine, plates=None):
         bank = values.get(named) == ml.BANK and plate is not None and "f" in plate
         cut = np.s_[:fine.shape[0] - j0, :fine.shape[1] - i0]
         canyon = ml.canyon_rim(part[cut], ml.mouth_floor(by_name.get(named, {}), plate)) if part.any() and plate is not None and "f" in plate else {}
+        if named == "111495:south":
+            from bake.planes import probe2151
+            probe2151.stored("7y verify", doc, fine)
         up, down = ml.mouth_rim(fine[j0:j1, i0:i1], mask[cut], stood[cut], ml.mouth_floor(by_name.get(named, {}), plate) if bank else None, **canyon)
         up_most, down_most = ml.rim_most(values.get(named, "outcrop"), named in band, named in crawl)
         if named in (doc.get("buildings") or {}):
