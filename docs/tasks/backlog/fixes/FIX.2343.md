@@ -14,10 +14,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "0e0866752eea", "verdict": "land", "check": ["cave_secret_patches_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-167.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229t@41fbf87789459e0956abcbbca2514f3ace7e2286"
+branch: "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa"
 worktree: "mume3d-bf-2342"
-stage_note: "Merged with integration/nonbake-1229g @ 45c13bd529."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2342", "branch": "fix/bugfixing-nobake-1229t@41fbf87789459e0956abcbbca2514f3ace7e2286", "started": "2026-12-29T19:29:32Z"}
+stage_note: "Final SHA, merged with integration/nonbake-1229g; 11 of 11 touched tests."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2342", "branch": "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa", "started": "2026-12-29T19:37:33Z"}
 ---
 
 # FIX.2343 — A found secret opening in a cave can stay covered by rock until you walk on
