@@ -26,6 +26,8 @@ const SET_REQUESTS: Dictionary = {
 const DETAIL_REQUESTS: PackedStringArray = ["train status", "info MMAB unmodified %b", "info MMAB unaffected %G",
 	"info MMAB reference %B"]
 const COLUMN_LEAST: float = 240.0
+const CARD_MARGIN: float = 8.0
+const ROOMY_HEIGHT: float = 660.0
 const WEIGHT_WIDTH: float = 96.0
 const PORTRAIT_SIDE: float = 52.0
 const SET_BUTTON_W: float = 84.0
@@ -142,6 +144,7 @@ var progress_split := BoxContainer.new()
 var effects_card: PanelContainer
 var scroll_body: ScrollContainer
 var _compare_nodes: Array[Control] = []
+var card_grounds: Array[StyleBoxFlat] = []
 var headings: Dictionary = {}
 var dots: Dictionary = {}
 var bodies: Dictionary = {}
@@ -216,7 +219,7 @@ func _init() -> void:
 func build_lead() -> Control:
 	var card := PanelContainer.new()
 	card.name = "LeadCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	var stack := VBoxContainer.new()
 	stack.name = "LeadStack"
 	stack.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -414,7 +417,7 @@ func build_abilities_section(side: VBoxContainer) -> void:
 func build_progress_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "ProgressCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	progress_split.name = "ProgressSplit"
 	progress_split.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	card.add_child(progress_split)
@@ -457,7 +460,7 @@ func build_progress_card() -> Control:
 func build_identity_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "AlignmentCitizenshipCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = COLUMN_LEAST
 	var side := VBoxContainer.new()
@@ -485,7 +488,7 @@ func build_identity_card() -> Control:
 func build_burden_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "BurdenCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = COLUMN_LEAST
 	var side := VBoxContainer.new()
@@ -512,7 +515,7 @@ func build_burden_card() -> Control:
 func build_combat_and_vitals(side: VBoxContainer) -> void:
 	var card := PanelContainer.new()
 	card.name = "CombatVitalsCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -601,7 +604,7 @@ func build_combat_and_vitals(side: VBoxContainer) -> void:
 func build_right_cards(side: VBoxContainer) -> void:
 	var lang_card := PanelContainer.new()
 	lang_card.name = "LanguagesCard"
-	lang_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(lang_card)
 	var lang_box := VBoxContainer.new()
 	lang_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	lang_card.add_child(lang_box)
@@ -629,7 +632,7 @@ func build_right_cards(side: VBoxContainer) -> void:
 	var detail_card := PanelContainer.new()
 	effects_card = detail_card
 	detail_card.name = "DetailsCard"
-	detail_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(detail_card)
 	detail_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var detail_box := VBoxContainer.new()
 	detail_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -806,7 +809,20 @@ func side_by_side_need(box: BoxContainer) -> float:
 		need += float(box.get_theme_constant("separation")) * float(count - 1)
 	return need
 
+func ground_card(card: PanelContainer) -> void:
+	var ground: StyleBoxFlat = HudStyle.panel(&"surface_well", CARD_MARGIN, true)
+	card.add_theme_stylebox_override("panel", ground)
+	card_grounds.append(ground)
+
+func fit_cards(height: float) -> void:
+	var margin: float = CARD_MARGIN if height >= ROOMY_HEIGHT else CARD_MARGIN * 0.5
+	for ground: StyleBoxFlat in card_grounds:
+		ground.content_margin_top = margin
+		ground.content_margin_bottom = margin
+
 func fit_room(room_now: Vector2) -> void:
+	if room_now.y > 0.0:
+		fit_cards(room_now.y)
 	var pair_need: float = 2.0 * COLUMN_LEAST + 64.0
 	for box: BoxContainer in [columns, mid_columns, progress_split]:
 		pair_need = maxf(pair_need, side_by_side_need(box) + HudStyle.WINDOW_MARGIN * 2.0 + 16.0)
