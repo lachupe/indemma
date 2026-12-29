@@ -39,7 +39,7 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
-const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
+const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach", "size"]
 const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
@@ -609,6 +609,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				var way: bool = item in ["exit:up", "exit:down"]
 				if not value[item] is Dictionary or not valid_placement(value[item], WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
 					return false
+				if way and (value[item] as Dictionary).has("size"):
+					var dimensions: Variant = value[item]["size"]
+					if not dimensions is Array or (dimensions as Array).size() != 2:
+						return false
+					for axis: Variant in dimensions:
+						if not finite_number(axis) or float(axis) < 1.0 or float(axis) > 2.0 * ROOM_HALF:
+							return false
 				if way and (value[item] as Dictionary).has("reach") and not (finite_number(value[item]["reach"])
 						and float(value[item]["reach"]) > 0.0 and float(value[item]["reach"]) <= 2.0 * Grid.LEVEL_HEIGHT):
 					return false
