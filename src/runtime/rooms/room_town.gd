@@ -237,6 +237,8 @@ static func window_bay(group: Node3D, centre: Vector3, normal: Vector3, depth: f
 	for height: float in [0.44, 0.92]:
 		bay_band(bands, half, depth, height, 0.05, 0.04)
 		bay_band(bands, half, depth, height - 0.025, 0.025, 0.024)
+	for edge: float in [-skirt - 0.004, skirt - 0.116]:
+		bands.append(AABB(Vector3(edge, 0.0, face - 0.004), Vector3(0.12, 0.415, 0.13)))
 	for edge: float in [-half - 0.015, half - 0.05]:
 		bands.append(AABB(Vector3(edge, 0.32, face + 0.035), Vector3(0.065, 3.48, 0.07)))
 	HouseKitCrown.add_course(holder, "Stringcourse", bands, bay_limestone("f7f2e3"))
