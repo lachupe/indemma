@@ -10,8 +10,9 @@ signal pager_changed(active: bool, prompt: String, pct: int, narrow: bool)
 signal room_board_changed(available: bool, label: String, target: String, kind: String)
 signal help_subjects_updated(subjects: PackedStringArray)
 signal reply_expired(scope: String, section: String)
-signal reply_completed(scope: String, section: String, kind: String)
+signal reply_completed(scope: String, section: String, kind: String, owner: DialogQuery)
 signal action_acknowledged(scope: String, section: String, text: String)
+signal cleared
 signal unread_sync_needed(section: String)
 
 const GLOBAL_BOARDS: PackedStringArray = ["news", "justice", "faq"]
@@ -148,6 +149,7 @@ func forget() -> void:
 		room_board_changed.emit(false, "", "", "")
 	if had_subjects:
 		help_subjects_updated.emit(help_subjects)
+	cleared.emit()
 
 func total_global_unread() -> int:
 	return int(global_unread.get("news", 0)) + int(global_unread.get("justice", 0)) + int(global_unread.get("faq", 0))
@@ -189,6 +191,9 @@ func dismiss_request(scope: String) -> void:
 
 func owner_query() -> DialogQuery:
 	return _owner_query
+
+func awaiting_dialog_ack() -> bool:
+	return _awaiting_dialog_ack()
 
 func _awaiting_dialog_ack() -> bool:
 	if not _pending_ack_from_dialog:
@@ -566,11 +571,12 @@ func on_viewed(title: String, text: String) -> void:
 	var resolved: Array = _resolve_global_post_reply(scope, section, post_num, was_next, body)
 	if not bool(resolved[2]):
 		mark_post_seen(scope, section, int(resolved[0]), bool(resolved[1]))
+	var done_owner: DialogQuery = _owner_query
 	document_opened.emit(scope, doc)
 	_from_dialog = false
 	_owner_query = null
 	silent_sync = false
-	reply_completed.emit(scope, section, "doc")
+	reply_completed.emit(scope, section, "doc", done_owner)
 
 func add_map_disc(title: String, disc_text: String) -> Dictionary:
 	dismissed = false
@@ -838,8 +844,7 @@ func _flush_dialog_ack() -> void:
 	var section: String = _ack_section
 	_pending_ack_from_dialog = false
 	_ack_lines.clear()
-	if not ack_text.is_empty():
-		action_acknowledged.emit(scope, section, ack_text)
+	action_acknowledged.emit(scope, section, ack_text)
 
 func _try_consume_unread_line(lower: String) -> bool:
 	if lower.contains("unread messages:") or lower.contains("you have unread messages"):
@@ -926,6 +931,7 @@ func _on_pager_prompt(info: Dictionary) -> void:
 	pager_changed.emit(pager_active, pager_prompt, pager_pct, pager_narrow)
 
 func _finish_capture_on_prompt() -> void:
+	var done_owner: DialogQuery = _owner_query
 	if pager_active:
 		if _capturing_mode == "board_list":
 			_commit_board_list(false)
@@ -936,7 +942,7 @@ func _finish_capture_on_prompt() -> void:
 			_from_dialog = false
 			_owner_query = null
 			silent_sync = false
-			reply_completed.emit(_pending_scope, _pending_section, "board_list")
+			reply_completed.emit(_pending_scope, _pending_section, "board_list", done_owner)
 			return
 		if _capturing_mode == "help_subjects":
 			_commit_help_subjects(false)
@@ -947,7 +953,7 @@ func _finish_capture_on_prompt() -> void:
 			_from_dialog = false
 			_owner_query = null
 			silent_sync = false
-			reply_completed.emit(_pending_scope, _pending_section, "help_subjects")
+			reply_completed.emit(_pending_scope, _pending_section, "help_subjects", done_owner)
 			return
 		var tail_pair: PackedStringArray = _trimmed_capture_pair()
 		var tail: String = tail_pair[0]
@@ -962,7 +968,7 @@ func _finish_capture_on_prompt() -> void:
 		_from_dialog = false
 		_owner_query = null
 		silent_sync = false
-		reply_completed.emit(_pending_scope, _pending_section, "doc")
+		reply_completed.emit(_pending_scope, _pending_section, "doc", done_owner)
 		return
 	if _capturing_mode == "board_list":
 		_commit_board_list(false)
@@ -972,7 +978,7 @@ func _finish_capture_on_prompt() -> void:
 		_from_dialog = false
 		_owner_query = null
 		silent_sync = false
-		reply_completed.emit(_pending_scope, _pending_section, "board_list")
+		reply_completed.emit(_pending_scope, _pending_section, "board_list", done_owner)
 		return
 	if _capturing_mode == "help_subjects":
 		_commit_help_subjects(false)
@@ -982,7 +988,7 @@ func _finish_capture_on_prompt() -> void:
 		_from_dialog = false
 		_owner_query = null
 		silent_sync = false
-		reply_completed.emit(_pending_scope, _pending_section, "help_subjects")
+		reply_completed.emit(_pending_scope, _pending_section, "help_subjects", done_owner)
 		return
 	if _capturing_mode == "doc":
 		var pair: PackedStringArray = _trimmed_capture_pair()
@@ -1008,7 +1014,7 @@ func _finish_capture_on_prompt() -> void:
 		_from_dialog = false
 		_owner_query = null
 		silent_sync = false
-		reply_completed.emit(_pending_scope, _pending_section, "doc")
+		reply_completed.emit(_pending_scope, _pending_section, "doc", done_owner)
 
 func _end_pager() -> void:
 	page_requested = false

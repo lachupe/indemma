@@ -15,6 +15,7 @@ func run() -> void:
 	check_echo_log_transcript_matrix()
 	check_mixed_stream_and_overlapping_typed()
 	check_mid_request_close_and_paging_ack()
+	check_review_edge_cases()
 	end_test(1 if failed else 0)
 
 func _make_queries(fake_time: Array[float], sent: Array[String], busy: Array[bool]) -> DialogQueries:
@@ -23,7 +24,11 @@ func _make_queries(fake_time: Array[float], sent: Array[String], busy: Array[boo
 	queries.terminal_busy_source = func() -> bool: return busy[0]
 	queries.terminal_dispatcher = func(query: DialogQuery) -> bool:
 		sent.append(query.command)
+		busy[0] = true
 		return true
+	queries.query_completed.connect(func(_q: DialogQuery, _ok: bool) -> void: busy[0] = false)
+	queries.query_expired.connect(func(_q: DialogQuery) -> void: busy[0] = false)
+	queries.session_reset.connect(func() -> void: busy[0] = false)
 	return queries
 
 func check_freshness_and_cooldown() -> void:
@@ -388,6 +393,72 @@ func check_mid_request_close_and_paging_ack() -> void:
 	reader.feed_terminal("All news messages marked read.\no HP:Fine>", true)
 	check(acks == ["All news messages marked read."] and not reader.holds(ack_line),
 		"catchup acknowledgement is captured and suppression clears on prompt")
+
+	reader.free()
+	queries.free()
+
+func check_review_edge_cases() -> void:
+	var t: Array[float] = [600.0]
+	var sent: Array[String] = []
+	var armed: Array[bool] = [false]
+	var should_arm: Array[bool] = [false]
+	var queries := DialogQueries.new()
+	queries.clock = func() -> float: return t[0]
+	queries.terminal_busy_source = func() -> bool: return armed[0]
+	queries.terminal_dispatcher = func(query: DialogQuery) -> bool:
+		sent.append(query.command)
+		if should_arm[0]:
+			armed[0] = true
+		return true
+	root.add_child(queries)
+
+	# 1. Non-captured command where neither reader arms capture does not hang _active_terminal.
+	var q_unarmed: DialogQuery = queries.build_query("doc", "ignore", {"reader": "text_reader", "window_id": "comms"})
+	var r_unarmed: Dictionary = queries.request(q_unarmed)
+	check(int(r_unarmed["outcome"]) == DialogQueries.Outcome.DISPATCHED and queries.active_terminal() == null
+		and q_unarmed.state == DialogQuery.State.COMPLETED,
+		"non-captured command completes immediately without hanging _active_terminal")
+
+	# 2. Cross-reader complete_for_reader cannot complete another reader's active query.
+	should_arm[0] = true
+	var q_news: DialogQuery = queries.build_query("global_board", "news", {"reader": "text_reader", "window_id": "global_reader", "page_id": "news"})
+	queries.request(q_news)
+	var other_owner: DialogQuery = queries.build_query("who", "who", {"reader": "skill_intel"})
+	queries.complete_for_reader("skill_intel", other_owner, true)
+	queries.complete_for_reader("skill_intel", null, true)
+	check(queries.active_terminal() == q_news, "skill_intel completion cannot prematurely finish text_reader's active query")
+	queries.complete_for_reader("text_reader", q_news, true)
+	armed[0] = false
+	check(queries.active_terminal() == null and queries.is_fresh("global_board"),
+		"matching reader + owner completes active query and marks fresh")
+
+	# 3. Empty action_acknowledged on prompt still fires so DialogQueries never hangs on empty ack.
+	var reader := TextReaderState.new()
+	reader.clock = func() -> float: return t[0]
+	root.add_child(reader)
+	var ack_count: Array[int] = [0]
+	reader.action_acknowledged.connect(func(_s: String, _sec: String, _txt: String) -> void: ack_count[0] += 1)
+	reader.note_command("news catchup", true)
+	check(reader.awaiting_dialog_ack(), "news catchup arms dialog ack")
+	reader.feed_terminal("o HP:Fine>", true)
+	check(ack_count[0] == 1 and not reader.awaiting_dialog_ack(),
+		"empty prompt after catchup still emits action_acknowledged and clears ack state")
+
+	# 4. clear_reader() clears stale DISMISSED query so next request dispatches cleanly.
+	var q_weather: DialogQuery = queries.build_query("local_weather", "weather local", {
+		"reader": "text_reader", "window_id": "global_reader", "page_id": "viewed", "manual": true})
+	queries.request(q_weather)
+	queries.cancel_window("global_reader")
+	check(q_weather.state == DialogQuery.State.DISMISSED and queries.active_terminal() == q_weather,
+		"closing window marks active weather query DISMISSED")
+	armed[0] = false
+	queries.clear_reader("text_reader")
+	t[0] = 605.0
+	var q_weather2: DialogQuery = queries.build_query("local_weather", "weather local", {
+		"reader": "text_reader", "window_id": "global_reader", "page_id": "viewed", "manual": true})
+	var r_weather2: Dictionary = queries.request(q_weather2)
+	check(int(r_weather2["outcome"]) == DialogQueries.Outcome.DISPATCHED and queries.active_terminal() == q_weather2,
+		"after clear_reader, next weather request dispatches cleanly instead of attaching to stale DISMISSED query")
 
 	reader.free()
 	queries.free()

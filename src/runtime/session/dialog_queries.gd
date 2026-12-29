@@ -321,9 +321,9 @@ func build_query(kind: String, command: String, opts: Dictionary = {}) -> Dialog
 	q.session_id = _session_id
 	q.character = _character
 	q.key = DialogQuery.make_key(_session_id, _character, q.kind, q.args, q.context)
-	q.origin = opts.get("origin", DialogQuery.Origin.DIALOG_EXPLICIT) as DialogQuery.Origin
-	q.transport = opts.get("transport", DialogQuery.Transport.TERMINAL) as DialogQuery.Transport
-	q.priority = opts.get("priority", DialogQuery.Priority.SPECULATIVE if q.is_automatic() else DialogQuery.Priority.EXPLICIT) as DialogQuery.Priority
+	q.origin = int(opts.get("origin", DialogQuery.Origin.DIALOG_EXPLICIT)) as DialogQuery.Origin
+	q.transport = int(opts.get("transport", DialogQuery.Transport.TERMINAL)) as DialogQuery.Transport
+	q.priority = int(opts.get("priority", DialogQuery.Priority.SPECULATIVE if q.is_automatic() else DialogQuery.Priority.EXPLICIT)) as DialogQuery.Priority
 	q.reader = str(opts.get("reader", ""))
 	q.scope = str(opts.get("scope", ""))
 	q.subject = str(opts.get("subject", ""))
@@ -353,11 +353,17 @@ func request(query: DialogQuery) -> Dictionary:
 	# Deduplication: at most one outstanding request per key.
 	var existing: DialogQuery = _by_key.get(query.key, null)
 	if existing != null and existing.is_active():
-		if int(query.priority) > int(existing.priority):
-			existing.priority = query.priority
-		if existing.state == DialogQuery.State.DISMISSED:
-			existing.state = DialogQuery.State.PENDING
-		return {"outcome": Outcome.ATTACHED, "query": existing, "reason": ""}
+		if existing.state == DialogQuery.State.DISMISSED and existing.is_terminal_captured() \
+				and terminal_busy_source.is_valid() and not bool(terminal_busy_source.call()):
+			_by_key.erase(existing.key)
+			if _active_terminal == existing:
+				_active_terminal = null
+		else:
+			if int(query.priority) > int(existing.priority):
+				existing.priority = query.priority
+			if existing.state == DialogQuery.State.DISMISSED:
+				existing.state = DialogQuery.State.PENDING
+			return {"outcome": Outcome.ATTACHED, "query": existing, "reason": ""}
 
 	# Freshness check (bypassed by manual refresh or explicit non-cached queries).
 	var ttl: float = freshness_for(query.kind)
@@ -452,8 +458,19 @@ func _dispatch(query: DialogQuery) -> Dictionary:
 	query.defer_reason = ""
 	_last_dispatch_at[query.key] = t
 	if query.is_terminal_captured() and query.priority != DialogQuery.Priority.PAGER:
-		_by_key[query.key] = query
-		_active_terminal = query
+		var reader_armed: bool = not terminal_busy_source.is_valid() or bool(terminal_busy_source.call())
+		if reader_armed:
+			_by_key[query.key] = query
+			_active_terminal = query
+		else:
+			query.state = DialogQuery.State.COMPLETED
+			query.completed_at = t
+			queue_changed.emit()
+			query_dispatched.emit(query)
+			query_completed.emit(query, true)
+			if query.on_complete.is_valid():
+				query.on_complete.call(query, true)
+			return {"outcome": Outcome.DISPATCHED, "query": query, "reason": ""}
 	elif query.priority != DialogQuery.Priority.PAGER:
 		_by_key[query.key] = query
 	queue_changed.emit()
@@ -476,6 +493,26 @@ func complete_active(success: bool = true, reason: String = "") -> void:
 	_active_terminal = null
 	_finish_query(query, success, reason)
 	pump_deferred()
+
+func complete_for_reader(reader_name: String, owner: DialogQuery = null, success: bool = true, reason: String = "") -> void:
+	if _active_terminal == null:
+		pump_deferred()
+		return
+	if owner != null:
+		if owner != _active_terminal:
+			return
+	elif not reader_name.is_empty() and not _active_terminal.reader.is_empty() and _active_terminal.reader != reader_name:
+		return
+	complete_active(success, reason)
+
+func clear_reader(reader_name: String) -> void:
+	if _active_terminal != null and (reader_name.is_empty() or _active_terminal.reader == reader_name):
+		var stale: DialogQuery = _active_terminal
+		_active_terminal = null
+		_by_key.erase(stale.key)
+		stale.state = DialogQuery.State.CANCELLED
+		queue_changed.emit()
+		pump_deferred()
 
 func complete_by_key(key: String, success: bool = true, reason: String = "") -> void:
 	var query: DialogQuery = _by_key.get(key, null)

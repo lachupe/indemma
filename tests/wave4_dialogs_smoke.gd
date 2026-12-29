@@ -985,7 +985,9 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	check(titles.size() == asks.size(), "each map/weather has its own title: %s" % [titles.keys()])
 
 	link.sent.clear()
+	app.readers.dialog_queries.clock = func() -> float: return app.readers.clock.seconds() + DialogQueries.MANUAL_COOLDOWN_S + 1.0
 	_viewed_button(window, "World map").pressed.emit()
+	app.readers.dialog_queries.clock = app.readers.clock.seconds
 	link.terminal_output.emit("Page 1\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", "mud", true)
 	window.pane.auto_loading = true
 	check(app.readers.text_reader.pager_active, "paged world map sets pager_active")

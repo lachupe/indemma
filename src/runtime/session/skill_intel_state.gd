@@ -13,7 +13,7 @@ signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
-signal reply_finished(mode: String, ok: bool)
+signal reply_finished(mode: String, ok: bool, owner: DialogQuery)
 signal asking_changed
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
@@ -156,9 +156,10 @@ func _drop_unanswered() -> void:
 		return
 	if float(wait_clock.call()) - _asked_at > REPLY_WAIT:
 		var expired_mode: String = _mode
+		var expired_owner: DialogQuery = _owner_query
 		_whois_asked.clear()
 		_mode = ""
-		reply_finished.emit(expired_mode, false)
+		reply_finished.emit(expired_mode, false, expired_owner)
 
 func asking(tab: String) -> bool:
 	return queued_tab == tab or (awaiting_reply() and _asked_tab == tab)
@@ -350,9 +351,10 @@ func _flush_mode() -> void:
 		_whois_asked.remove_at(0)
 		return
 	var done_mode: String = _mode
+	var done_owner: DialogQuery = _owner_query
 	_whois_asked.clear()
 	_mode = ""
-	reply_finished.emit(done_mode, true)
+	reply_finished.emit(done_mode, true, done_owner)
 
 func _apply_hunt_track(track_hit: Dictionary, raw: String) -> void:
 	var target_name: String = _mode_arg if not _mode_arg.is_empty() else str(track_hit.get("target", ""))

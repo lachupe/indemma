@@ -137,7 +137,7 @@ func _ready() -> void:
 	var intel_state: SkillIntelState = readers.skill_intel
 	var track_state: TrackState = readers.track
 
-	track_pill.pursue_requested.connect(func() -> void: _send("pursue"))
+	track_pill.pursue_requested.connect(func() -> void: _send_player_action("pursue"))
 	track_pill.tracks_requested.connect(func() -> void: open_intel("track"))
 	track_pill.dismissed.connect(func() -> void:
 		if track_state != null and track_state.tracking:
@@ -400,7 +400,7 @@ func ensure_comms_drawer() -> CommsDrawer:
 	if ctx != null and ctx.session.readers != null:
 		comms_drawer.bind(ctx.session.readers.comms_feed)
 	comms_drawer.send_command = _send_player_action
-	comms_drawer.send_query = _send
+	comms_drawer.send_query = _send_dialog_direct
 	if ctx != null:
 		comms_drawer.run_command = ctx.commands.run
 		comms_drawer.channels_changed.connect(ctx.ui.remember_settings)
@@ -558,26 +558,45 @@ func _tell(named: String) -> void:
 
 func _send_from_global(cmd: String) -> void:
 	var sec: String = global_reader.active_section if global_reader != null else ""
-	var result: Dictionary = _submit_query_result(cmd, WIN_GLOBAL, sec, false, false)
+	var result: Dictionary = _submit_query_result(cmd, WIN_GLOBAL, sec, false, true)
 	var outcome: int = int(result.get("outcome", DialogQueries.Outcome.REFUSED))
-	var active_or_waiting: bool = outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED]
+	var active_or_waiting: bool = outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED, DialogQueries.Outcome.ATTACHED]
 	if cmd.get_slice(" ", 0) in ["map", "weather", "view"] and active_or_waiting and is_news_open():
 		global_reader.pane.show_empty(PeoplePage.ASKING)
 		if cmd.get_slice(" ", 0) == WEATHER and outcome == DialogQueries.Outcome.DISPATCHED:
 			inputs.animate(_weather_wait_step)
 
 func _send_from_room(cmd: String) -> void:
-	_submit_query(cmd, WIN_ROOM, "room", false, false)
+	_submit_query(cmd, WIN_ROOM, "room", false, true)
 
 func _send_from_intel(cmd: String) -> void:
-	if cmd.strip_edges().begins_with("#"):
+	var clean: String = cmd.strip_edges()
+	if clean.begins_with("#"):
 		if ctx != null:
-			ctx.commands.run(cmd)
+			ctx.commands.run(clean)
+		return
+	var head: String = clean.get_slice(" ", 0).to_lower()
+	if head == "pursue":
+		_send_player_action(clean)
 		return
 	var tab: String = skill_intel.active_tab if skill_intel != null else ""
-	var head: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
 	var is_manual_refresh: bool = head in ["who", "where", "quests", "achievements"]
-	_submit_query(cmd, WIN_INTEL, tab, false, is_manual_refresh)
+	_submit_query(clean, WIN_INTEL, tab, false, is_manual_refresh)
+
+func _send_dialog_direct(cmd: String) -> bool:
+	if ctx == null:
+		return false
+	var why: String = ctx.session.gate.why_not(SessionGate.SEND)
+	if not why.is_empty():
+		ctx.ui.flash("Not sent: " + why)
+		return false
+	if not ctx.session.gate.playing():
+		ctx.ui.flash("Not sent. Enter the game first.")
+		return false
+	if not ctx.commands.can_send_dialog():
+		ctx.ui.flash("Not sent: dialog query sender is unavailable.")
+		return false
+	return ctx.commands.send_dialog(cmd)
 
 func _send_player_action(cmd: String) -> bool:
 	if ctx == null:

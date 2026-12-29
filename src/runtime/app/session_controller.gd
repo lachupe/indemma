@@ -250,7 +250,7 @@ func setup_link() -> void:
 		readers.dialog_queries.pager_active_source = func() -> bool:
 			return readers.text_reader != null and readers.text_reader.pager_active
 		readers.dialog_queries.terminal_busy_source = func() -> bool:
-			return (readers.text_reader != null and readers.text_reader.awaiting_reply()) \
+			return (readers.text_reader != null and (readers.text_reader.awaiting_reply() or readers.text_reader.awaiting_dialog_ack())) \
 				or (readers.skill_intel != null and readers.skill_intel.awaiting_reply())
 		readers.dialog_queries.terminal_dispatcher = func(query: DialogQuery) -> bool:
 			return sink.send_dialog_query(query, query.echo_line)
@@ -259,18 +259,27 @@ func setup_link() -> void:
 		if readers.text_reader != null:
 			readers.text_reader.pager_changed.connect(func(active: bool, _p: String, _pct: int, _n: bool) -> void:
 				readers.dialog_queries.on_pager_changed(active))
-			readers.text_reader.reply_completed.connect(func(_s: String, _sec: String, _k: String) -> void:
-				readers.dialog_queries.complete_active(true))
+			readers.text_reader.reply_completed.connect(func(_s: String, _sec: String, _k: String, owner: DialogQuery) -> void:
+				if owner != null:
+					readers.dialog_queries.complete_for_reader("text_reader", owner, true))
+			readers.text_reader.action_acknowledged.connect(func(_s: String, _sec: String, _text: String) -> void:
+				readers.dialog_queries.complete_for_reader("text_reader", null, true))
 			readers.text_reader.reply_expired.connect(func(_s: String, _sec: String) -> void:
-				readers.dialog_queries.complete_active(false, "timeout"))
+				readers.dialog_queries.complete_for_reader("text_reader", null, false, "timeout"))
+			readers.text_reader.cleared.connect(func() -> void:
+				readers.dialog_queries.clear_reader("text_reader")
+				for kind: String in ["global_board", "room_board", "help_subjects", "local_map", "local_weather", "world_map", "world_weather"]:
+					readers.dialog_queries.invalidate_kind(kind))
 			readers.text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
 				readers.dialog_queries.invalidate_kind("global_board"))
 			readers.text_reader.room_board_changed.connect(func(_a: bool, _l: String, _t: String, _k: String) -> void:
 				readers.dialog_queries.invalidate_kind("room_board"))
 		if readers.skill_intel != null:
-			readers.skill_intel.reply_finished.connect(func(_mode: String, ok: bool) -> void:
-				readers.dialog_queries.complete_active(ok, "" if ok else "timeout"))
+			readers.skill_intel.reply_finished.connect(func(_mode: String, ok: bool, owner: DialogQuery) -> void:
+				if owner != null:
+					readers.dialog_queries.complete_for_reader("skill_intel", owner, ok, "" if ok else "timeout"))
 			readers.skill_intel.cleared.connect(func() -> void:
+				readers.dialog_queries.clear_reader("skill_intel")
 				for kind: String in ["who", "where", "whois", "quests", "achievements"]:
 					readers.dialog_queries.invalidate_kind(kind))
 		if readers.skills != null:

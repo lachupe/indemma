@@ -150,9 +150,29 @@ func examine_row(row: Dictionary) -> bool:
 	if is_reader_fixture:
 		return ctx.commands.send_dialog(cmd)
 	var reader: QuietRead = ctx.session.quiet
-	if reader != null and reader.quiet >= 1:
-		return reader.ask_dialog(cmd, Callable(), AutoCommands.SOURCE_LOOT, true) != QuietRead.Way.NONE
-	return ctx.commands.send_dialog(cmd)
+	if reader == null or reader.quiet < 1:
+		var unavailable: String = "Examine is unavailable without quiet reads."
+		if dialog.visible:
+			dialog.receipt.refused(unavailable)
+		else:
+			ctx.ui.flash(unavailable)
+		return false
+	var way: QuietRead.Way = reader.ask_dialog(cmd, func(reply: Dictionary) -> void:
+		var lines: PackedStringArray = []
+		for line: Variant in reply.get("lines", []):
+			var text_line: String = str(line).strip_edges()
+			if not text_line.is_empty():
+				lines.append(text_line)
+		var shown: String = " ".join(lines) if not lines.is_empty() else "Examine: %s." % str(reply.get("reason", reply.get("status", "no answer")))
+		if dialog.visible:
+			if lines.is_empty():
+				dialog.receipt.refused(shown)
+			else:
+				dialog.receipt.done(shown)
+		elif ctx != null:
+			ctx.ui.flash(shown),
+		"", true, dialog)
+	return way != QuietRead.Way.NONE
 
 func take_everything() -> bool:
 	return send_get(SubjectVerbs.pick_up_all())
