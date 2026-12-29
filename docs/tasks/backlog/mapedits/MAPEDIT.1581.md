@@ -80,3 +80,7 @@ User: Harlond, well passage. The building does no sit straight on ita base. The 
 ## Note 2026-12-29
 
 Well Passage runtime correction 081588d8ce passed gate, handover check, two reviews and six eye-level captures. Sent to coordinator separately from the vault. Knowledge main 045fd1d, studies/grey-havens-2026-12-28/well-passage/index.html.
+
+## Note 2026-12-29
+
+Follow-up after approved Well Passage. User: Looks better. Please go over both Harlond and Forlond and apply the same treatment to the rest of the elven kit. Add variation and detail, especially in Crab Alley. Make decisions yourself and push this topic. Align with the house kit session, as it does the same for rivendell. Agreed local coastal identity and building-scale variation via board 4a60f9c7bf92, de7312c0e291. Preserve widths and openings.
