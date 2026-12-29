@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/combat_smoke.gd verifies player and opponent turn to face each other on combat engagement before any blow"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/combat_smoke.gd"
 deep_check: "rented.sh gate --landing --add-test=combat_smoke.gd"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "fix/combat-face-on-engage-1229"
+worktree: "mume3d-combat-face"
+stage_note: "Face player and opponent toward each other as soon as combat engagement starts"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-combat-face", "branch": "fix/combat-face-on-engage-1229", "started": "2026-12-29T14:57:56Z"}
 ---
 
 # FIX.2334 — Combat: face player and opponent toward each other as soon as engagement starts
