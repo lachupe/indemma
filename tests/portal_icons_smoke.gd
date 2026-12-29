@@ -56,20 +56,20 @@ func check_faded_turf_hill() -> void:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	icon.build_smial(16.0, 16.0, {"turf": colour})
-	icon.set_faded(true)
 	var turf: MeshInstance3D = null
 	for piece: MeshInstance3D in icon.pieces:
 		if str(piece.get_meta("label")) == "Turf":
 			turf = piece
 	check(turf != null, "A miniature hill has its turf")
+	var original: Material = null if turf == null else turf.material_override
+	icon.set_faded(true)
 	if turf != null:
-		var flat: ShaderMaterial = Palette.lensed(Palette.shade(null, colour, 1.0, 0.0, Palette.DETAIL_NONE)) as ShaderMaterial
-		var seen := turf.material_override as ShaderMaterial
-		check(seen != null and wears_lens(seen), "A miniature hill in the way wears the lens")
-		if seen != null:
-			check_eq(seen.get_shader_parameter("tint"), flat.get_shader_parameter("tint"), "A miniature hill in the way keeps its turf colour")
-			check_eq(seen.get_shader_parameter("use_texture"), flat.get_shader_parameter("use_texture"), "A miniature hill in the way is not a white veil")
+		var seen: Material = turf.material_override
+		check(wears_lens(seen), "A miniature hill in the way wears the lens")
+		check(original != null and seen == Palette.lensed(original), "A miniature hill in the way is its own turf with the lens, not a white veil")
 	icon.set_faded(false)
+	if turf != null:
+		check(turf.material_override == original, "Out of the way, the turf is put back")
 	icon.free()
 
 func check_porch_glows() -> void:

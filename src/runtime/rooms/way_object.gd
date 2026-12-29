@@ -1837,6 +1837,12 @@ static func dress_web() -> void:
 	web.albedo_color = SpiderComfort.MIST_COLOUR if SpiderComfort.ladybirds else Color(WEB_COLOUR, WEB_ALPHA)
 	web.albedo_texture = null if SpiderComfort.ladybirds else web.get_meta(&"strands") as Texture2D
 
+static func warm_drawn() -> Array[Dictionary]:
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = hanging_sheet(1.0, 1.0, "web")
+	sheet.material_override = web_material()
+	return [{"piece": sheet}]
+
 static func woven_source() -> StandardMaterial3D:
 	if _woven != null:
 		return _woven

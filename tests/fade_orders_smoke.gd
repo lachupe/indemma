@@ -159,9 +159,14 @@ func single_requests() -> void:
 			var piece: GeometryInstance3D = pieces[k]
 			if piece is MultiMeshInstance3D and step in ["cut", "open"]:
 				continue
-			var kept: bool = step in ["deck", "side", "way"] and piece.name == "LensedHouseWall"
-			check((picture(piece) == start[k]) == kept, "Asked for %s, %s shows it" % [step, piece.name])
-			if step == "deck" and not kept:
+			var lensed_wall: bool = piece.name == "LensedHouseWall"
+			var kept: bool = step in ["side", "way"] and lensed_wall
+			if step == "deck" and lensed_wall:
+				var now: Array = picture(piece)
+				check([now[0], now[2], now[3]] == [start[k][0], start[k][2], start[k][3]], "A house wall wearing the lens over the figure keeps its look")
+			else:
+				check((picture(piece) == start[k]) == kept, "Asked for %s, %s shows it" % [step, piece.name])
+			if step == "deck":
 				check(piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s over the figure casts no shadow" % piece.name)
 		if step == "deck":
 			check(piece_named("Row").visible and wears_lens(piece_named("Row").material_override), "A batch of one look over the figure takes the lens")

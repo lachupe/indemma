@@ -29,7 +29,7 @@ func run() -> void:
 	root.add_child(camera)
 	camera.current = true
 	which_rooms()
-	storeys()
+	await storeys()
 	outdoor_kit_wall()
 	shared_piece(false)
 	shared_piece(true)
@@ -66,7 +66,15 @@ func which_rooms() -> void:
 	check(stand_in("1").is_empty(), "In first person there is no own building")
 	window.regime = ViewRegime.MAP
 
+func draw_from(id: String) -> void:
+	window.set_process(true)
+	window.refresh(id)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	window.set_process(false)
+
 func storeys() -> void:
+	await draw_from("3")
+	check(window.view_of("1") != null and window.view_of("3") != null, "From upstairs both storeys are drawn")
 	var roof: MapRoof = lid(["1", "3"], false)
 	var below: float = window.view_of("1").global_position.y
 	var above: float = window.view_of("3").global_position.y
@@ -76,6 +84,7 @@ func storeys() -> void:
 	var downstairs: Dictionary[String, float] = stand_in("1")
 	check_eq([downstairs.get("1"), downstairs.get("3")], [below, above], "Downstairs, no edge is below its own room's floor")
 	unroof(roof)
+	await draw_from("1")
 
 func outdoor_kit_wall() -> void:
 	var tile := Node3D.new()

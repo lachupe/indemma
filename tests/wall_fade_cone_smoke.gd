@@ -54,9 +54,9 @@ func row_of_rooms(holder: Node3D, camera: Camera3D, scale: float) -> void:
 			room.update_wall_visibility(camera, figure)
 		check(rooms[here].is_wall_faded(south), "at scale %.2f the wall between the camera and the figure fades" % scale)
 		var piece := rooms[here].wall_groups[south].get_child(0) as MeshInstance3D
-		var shown := piece.material_override as BaseMaterial3D
-		check(piece.visible and shown != null and shown != Chamber.opaque_of(piece) and shown.albedo_color.a > 0.0,
-			"at scale %.2f the faded wall is still drawn" % scale)
+		var shown: Material = piece.material_override
+		check(piece.visible and wears_lens(shown) and shown == Palette.lensed(Chamber.opaque_of(piece)),
+			"at scale %.2f the faded wall is still drawn, solid with the lens" % scale)
 		for other: int in range(rooms.size()):
 			if other == here:
 				continue

@@ -9,8 +9,7 @@ var camera: Camera3D
 func run() -> void:
 	camera = Camera3D.new()
 	root.add_child(camera)
-	camera.position = Vector3(-5.0, 2.0, 0.0)
-	camera.look_at(Vector3(0.0, 1.0, 0.0))
+	look_from_the_west()
 	camera.current = true
 	own_walls()
 	own_lid()
@@ -18,6 +17,9 @@ func run() -> void:
 	one_lens_for_others()
 	camera.free()
 	end_test()
+
+func look_from_the_west() -> void:
+	look_from(Vector3(-5.0, 1.0, 0.0), Vector3(0.0, 1.0, 0.0))
 
 func stone(red: float) -> ShaderMaterial:
 	return Palette.shade(null, Color(red, 0.4, 0.3), 1.0, 0.0, Palette.DETAIL_NONE)
@@ -174,6 +176,7 @@ func only_the_lens(material: Material, said: String) -> void:
 	check(wears_lens(worn) and Palette.values_of(worn).size() == 1, "%s is solid with the one lens and nothing of its own beside it" % said)
 
 func one_lens_for_others() -> void:
+	look_from_the_west()
 	var material: ShaderMaterial = stone(0.4)
 	var roof: MapRoof = lid(material)
 	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, true, -INF)
@@ -182,6 +185,7 @@ func one_lens_for_others() -> void:
 	var view: MapRoomView = room_of(false, material)
 	view.update_wall_visibility(camera, FOCUS)
 	only_the_lens(wall(view, 0).material_override, "Another building's wall")
+	check(wall(view, 1).material_override == material, "Another building's wall behind the figure is not lensed")
 	var model := MeshInstance3D.new()
 	model.mesh = BoxMesh.new()
 	model.material_override = material
