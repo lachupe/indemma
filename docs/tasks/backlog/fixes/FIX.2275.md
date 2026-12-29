@@ -10,11 +10,12 @@ verification: {"visual": "Over the plank bridge from the east market arch and lo
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "deck_one_walk_smoke and measure wet span and dry abutments"
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
 branch: "mapedit/fornost-minas-29"
 worktree: "mume3d-fornost-minas"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-minas-29", "started": "2026-12-29T09:21:52Z"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_frame_land.py", "deck_one_walk_smoke"], "measured": "117 connected water samples, 13 under planks, both approaches level and dry", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # FIX.2275 — Minas Brethil — carry the local river under the plank bridge outside the east wall
@@ -41,3 +42,16 @@ Test test_frame_land.py for inland streams and a measured crossing on this layou
 ## Handoff / resume
 
 Implement and verify with MAPEDIT.1600.
+
+## Independent review 2026-12-29 · 40272ca1c7c7 · minaslook
+
+- reviewer: minaslook
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 40272ca1c7c7
+- verdict: land
+- check: test_frame_land.py, deck_one_walk_smoke
+- measured: 117 connected water samples, 13 under planks, both approaches level and dry
+- remaining: Check approach and reverse after package bake
+- source: storage/fornost-city29/minas-review.md
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
