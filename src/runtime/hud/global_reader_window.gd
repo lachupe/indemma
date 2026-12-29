@@ -23,6 +23,8 @@ const VIEWED_QUICK_ACTIONS: Array = [
 	["World weather", "weather global", "Show global weather map"],
 	["War", "view war", "Show current War of the Ring page"],
 	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
+	["Warlords", "view warlords", "Show Warlords honour roll"],
+	["Explorers", "view explorers", "Show Explorers honour roll"],
 ]
 
 var title := HudStyle.label("News, help & maps", HudStyle.WINDOW_SIZE, &"title")
