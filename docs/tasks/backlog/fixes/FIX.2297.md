@@ -10,13 +10,13 @@ verification: {"test": "Hermit's Shack shutter protrudes past frame, shack roof 
 topic_plan: "self"
 fast_check: "test_havens_shacks.py, test_havens_quays.py"
 deep_check: "quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/havens-shacks-quays-1229"
-worktree: "mume3d-hk-partner"
-stage_note: "HKP-S10-3/4/6"
-assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/havens-shacks-quays-1229", "started": "2026-12-29T11:04:26Z"}
-implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
 review: {"reviewer": "a18f8804", "model": "gemini-neon", "day": "2026-12-29", "sha": "b53d6fccd444", "verdict": "land", "check": ["test_havens_shacks.py", "test_havens_quays.py", "test_model_stand_ins.py"], "source": "storage/topics/house-kit-proofread-1229/review-FIX.2297-da1a95f0e4.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
+stage: "handed-over"
+branch: "fix/havens-shacks-quays-1229@b53d6fccd44485d10c7b9262cacf9b87dd6925d3"
+worktree: "mume3d-hk-partner"
+stage_note: "gate passed; review LAND; handed to bc410bdf"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/havens-shacks-quays-1229@b53d6fccd44485d10c7b9262cacf9b87dd6925d3", "started": "2026-12-29T11:21:15Z"}
 ---
 
 # FIX.2297 — Grey Havens: Hermit's Shack shutter and pier barrier Z-fighting, shack roof hull winding
