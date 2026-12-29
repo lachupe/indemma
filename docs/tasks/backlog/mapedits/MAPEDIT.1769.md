@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "050f3a001dc7ccd53926dbeb83da4ab1"
 requested_at: "2026-12-29T19:40:38Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "Switch to first person in a room with several people, 
 topic_plan: "self"
 fast_check: "first_person_smoke"
 deep_check: "first_person_smoke"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/npcs-stay-1769-1229"
+worktree: "mume3d-hs-size"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-size", "branch": "fix/npcs-stay-1769-1229", "started": "2026-12-29T22:15:52Z"}
 ---
 
 # MAPEDIT.1769 — We should fix NPCs, they shouldn't all turn around and to you as soon as you turn on FPS mode
