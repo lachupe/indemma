@@ -68,3 +68,7 @@ Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224
 ## Finding 2026-12-25 evening (Bugfixing)
 
 No code changed. No outside water in any of eight pictures of 110035 and 110036 on main c563da061d (storage/rented/results/main-1225-204815-446709/pics, opened). The flat olive plane is the ground outside the cave's mouth to the south (InstanceSurround Ground, way_tiles()), laid on purpose and held by instance_surround_smoke; a small strip shows through the mouth, more with the camera turned to the side. Proposed: close as not a fault; the look of that ground (plain, straight far edge) would be a choice for the user and serves 1136 ways in 779 frames.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Plain ground seen outside, if anyone wants it changed.. A fault seen again becomes a new ticket.
