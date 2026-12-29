@@ -68,3 +68,7 @@ Blockers / unverified: <explicit, or none>
 - check: portal_icons_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-156.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec, pictures of Dwaling judged by Bugfixing (2310-zoom.png): the dark door fronts of the holes face the green, before they faced away. Two other faults there, older than this cure: FIX.2332.
