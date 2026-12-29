@@ -114,8 +114,8 @@ func run() -> void:
 	card.free()
 	bare.free()
 	var prac: Button = window.get("refresh_button")
-	check(prac.text == "Refresh" and prac.name == "RefreshSkills" and prac.get_parent() == window.get("head_row"),
-		"Refresh stands in the head (T4): %s" % prac.text)
+	check(prac.text == "↻" and prac.name == "RefreshSkills" and prac.get_parent() == window.get("head_row"),
+		"Refresh stands in the head: %s" % prac.text)
 	# The picked row's difficulty and class stand under the list (K2).
 	var missile: ListRow = window.call("row_of", "magic missile")
 	missile.picked.emit(missile)

@@ -61,7 +61,7 @@ func _wait_step(delta: float) -> bool:
 	return queries.has_pending()
 
 func _weather_wait_step(_delta: float) -> bool:
-	if global_reader == null or not global_reader.visible or global_reader.active_section != "viewed":
+	if global_reader == null or not global_reader.visible or global_reader.active_section not in ["weather", "viewed"]:
 		return false
 	if global_reader.pane.doc_title.text != PeoplePage.ASKING or _waiting_is_weather():
 		return false
@@ -73,7 +73,8 @@ func _weather_wait_step(_delta: float) -> bool:
 
 func _clear_asking_viewed() -> void:
 	if global_reader != null and global_reader.pane.doc_title.text == PeoplePage.ASKING and not _waiting_is_weather():
-		global_reader.select_section("viewed", {}, false)
+		var sec: String = global_reader.active_section if global_reader.active_section in ["weather", "maps", "viewed"] else "viewed"
+		global_reader.select_section(sec, {}, false)
 
 func _forget_waiting(window_id: String = "") -> void:
 	var queries: DialogQueries = _queries()
@@ -85,9 +86,9 @@ func _forget_waiting(window_id: String = "") -> void:
 	else:
 		queries.cancel_deferred_window(window_id)
 	_show_queued()
-	if was_weather and not _waiting_is_weather() and is_news_open() and global_reader.active_section == "viewed" \
+	if was_weather and not _waiting_is_weather() and is_news_open() and global_reader.active_section in ["weather", "viewed"] \
 			and global_reader.pane.doc_title.text == PeoplePage.ASKING:
-		global_reader.select_section("viewed", {}, false)
+		global_reader.select_section(global_reader.active_section, {}, false)
 
 func _queue_unread_sync(section: String) -> void:
 	if section.is_empty() or not section in TextReaderState.GLOBAL_BOARDS:
@@ -189,9 +190,11 @@ func _ready() -> void:
 						room_reader.show_document(doc)
 				else:
 					var created: bool = global_reader == null
-					open_news_section(sec)
+					var cur_sec: String = global_reader.active_section if global_reader != null else ""
+					var target_sec: String = GlobalReaderWindow.section_for_doc(doc, cur_sec)
+					open_news_section(target_sec)
 					if created:
-						global_reader.select_section(sec, doc))
+						global_reader.select_section(target_sec, doc))
 		text_reader.board_list_updated.connect(func(scope: String, section: String, _posts: Array[Dictionary], _title: String) -> void:
 			if text_reader.dismissed or text_reader.silent_sync or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
@@ -208,7 +211,8 @@ func _ready() -> void:
 			if active and text_reader.silent_sync:
 				ctx.commands.send_dialog("q", false))
 		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
-			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null and global_reader.active_section == "viewed":
+			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null \
+					and global_reader.active_section in ["weather", "maps", "viewed"]:
 				_clear_asking_viewed())
 		hud.toolbox.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
@@ -390,7 +394,7 @@ func ensure_global_reader() -> GlobalReaderWindow:
 		return global_reader
 	global_reader = GlobalReaderWindow.new()
 	if ctx != null and ctx.session.readers != null:
-		global_reader.bind(ctx.session.readers.text_reader)
+		global_reader.bind(ctx.session.readers.text_reader, _queries())
 	global_reader.command_requested.connect(_send_from_global)
 	global_reader.closed.connect(func() -> void:
 		if global_reader.pane.doc_title.text == PeoplePage.ASKING:
@@ -408,7 +412,7 @@ func ensure_room_reader() -> RoomReaderWindow:
 		return room_reader
 	room_reader = RoomReaderWindow.new()
 	if ctx != null and ctx.session.readers != null:
-		room_reader.bind(ctx.session.readers.text_reader)
+		room_reader.bind(ctx.session.readers.text_reader, _queries())
 	room_reader.command_requested.connect(_send_from_room)
 	room_reader.prompt_requested.connect(_prompt)
 	room_reader.closed.connect(func() -> void:

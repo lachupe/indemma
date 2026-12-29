@@ -7,13 +7,13 @@ signal prompt_requested(prefix: String)
 
 const ROW_PAGE: int = 150
 
-var title := HudStyle.label("Room Reader", HudStyle.WINDOW_SIZE, &"title")
-var close_button := Button.new()
+var shell := WindowShell.new()
+var title: Label = null
+var close_button: Button = null
+var refresh_button: Button = null
 var next_unread_button := Button.new()
 var write_button := Button.new()
-var refresh_button := Button.new()
 var fixture_label := HudStyle.text("No board or mailbox in this room — showing captured room texts", HudStyle.SMALL_SIZE, &"text_dim")
-var board_row := HBoxContainer.new()
 var mode_unread_button := Button.new()
 var mode_recent_button := Button.new()
 var mode_threads_button := Button.new()
@@ -35,6 +35,7 @@ var catchup_post_button := Button.new()
 var viewer_toggle := Button.new()
 
 var state: TextReaderState = null
+var queries: DialogQueries = null
 var selected_post: int = -1
 var selected_doc_id: String = ""
 var visible_row_limit: int = ROW_PAGE
@@ -48,72 +49,60 @@ func _init() -> void:
 	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.on_theme(self, repaint)
 
-	var frame := VBoxContainer.new()
-	frame.add_theme_constant_override("separation", HudStyle.GAP)
-	add_child(frame)
+	add_child(shell)
+	shell.configure("Room Reader", &"workspace", true)
+	title = shell.title_label
+	close_button = shell.close_button
+	refresh_button = shell.refresh_button
+	shell.refresh_requested.connect(refresh_room)
+	shell.close_requested.connect(close)
+	shell.reset_position_requested.connect(_on_reset_position)
 
 	HudStyle.window_button(next_unread_button, "Next unread")
+	next_unread_button.name = "NextUnread"
 	next_unread_button.tooltip_text = "Read next unread room board or mail message"
-	next_unread_button.pressed.connect(func() -> void: command_requested.emit("read next"))
+	next_unread_button.pressed.connect(_on_next_unread_pressed)
 
 	HudStyle.window_button(write_button, "Write…")
-	write_button.pressed.connect(func() -> void: prompt_requested.emit("write "))
-
-	HudStyle.window_button(refresh_button, "Refresh")
-	refresh_button.pressed.connect(refresh_room)
-
-	close_button.name = "Close"
-	close_button.tooltip_text = "Close window"
-	frame.add_child(HudStyle.window_head(title, close, [next_unread_button, write_button, refresh_button], close_button))
-
-	fixture_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	frame.add_child(fixture_label)
-
-	board_row.name = "RoomBoardControls"
-	board_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	frame.add_child(board_row)
+	write_button.name = "Write"
+	write_button.pressed.connect(_on_write_pressed)
 
 	HudStyle.window_button(mode_unread_button, "Unread")
 	mode_unread_button.toggle_mode = true
 	mode_unread_button.tooltip_text = "List unread entries on this board"
-	mode_unread_button.pressed.connect(func() -> void: _request_room_mode("unread"))
-	board_row.add_child(mode_unread_button)
+	mode_unread_button.pressed.connect(_request_room_mode.bind("unread"))
 
 	HudStyle.window_button(mode_recent_button, "Recent")
 	mode_recent_button.toggle_mode = true
 	mode_recent_button.tooltip_text = "List 20 most recent entries"
-	mode_recent_button.pressed.connect(func() -> void: _request_room_mode("tail"))
-	board_row.add_child(mode_recent_button)
+	mode_recent_button.pressed.connect(_request_room_mode.bind("tail"))
 
 	HudStyle.window_button(mode_threads_button, "Threads")
 	mode_threads_button.toggle_mode = true
 	mode_threads_button.tooltip_text = "List room board posts grouped by thread"
-	mode_threads_button.pressed.connect(func() -> void: _request_room_mode("threads"))
-	board_row.add_child(mode_threads_button)
+	mode_threads_button.pressed.connect(_request_room_mode.bind("threads"))
 
 	HudStyle.window_button(mode_all_button, "All")
 	mode_all_button.toggle_mode = true
 	mode_all_button.tooltip_text = "List full room board archive"
-	mode_all_button.pressed.connect(func() -> void: _request_room_mode("all"))
-	board_row.add_child(mode_all_button)
+	mode_all_button.pressed.connect(_request_room_mode.bind("all"))
 
 	board_query.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_query.custom_minimum_size.x = 120.0
+	board_query.clear_button_enabled = true
 	board_query.placeholder_text = "#number, tail N, or search…"
 	board_query.tooltip_text = "Enter post number, tail count, or search words"
-	board_query.text_submitted.connect(func(_text: String) -> void: _submit_board_query())
-	board_row.add_child(board_query)
+	board_query.text_submitted.connect(_on_board_query_submitted)
 
 	HudStyle.window_button(board_go, "Go", &"primary")
 	board_go.tooltip_text = "Open post number or search room board"
 	board_go.pressed.connect(_submit_board_query)
-	board_row.add_child(board_go)
 
 	split.name = "SplitBody"
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", HudStyle.GAP)
-	frame.add_child(split)
+	shell.set_body_single(split)
 
 	index_col.name = "IndexColumn"
 	index_col.custom_minimum_size = Vector2(220.0, 140.0)
@@ -145,16 +134,12 @@ func _init() -> void:
 
 	HudStyle.window_button(reply_button, "Reply")
 	reply_button.tooltip_text = "Start a reply to this post"
-	reply_button.pressed.connect(func() -> void:
-		if selected_post > 0:
-			prompt_requested.emit("reply %d " % selected_post))
+	reply_button.pressed.connect(_on_reply_pressed)
 	pane.extra_tools.add_child(reply_button)
 
 	HudStyle.window_button(quote_button, "Quote")
 	quote_button.tooltip_text = "Start a quoted reply to this post"
-	quote_button.pressed.connect(func() -> void:
-		if selected_post > 0:
-			prompt_requested.emit("reply quoted %d " % selected_post))
+	quote_button.pressed.connect(_on_quote_pressed)
 	pane.extra_tools.add_child(quote_button)
 
 	HudStyle.window_button(mark_button, "Mark")
@@ -164,9 +149,7 @@ func _init() -> void:
 
 	HudStyle.window_button(catchup_post_button, "Catch up")
 	catchup_post_button.tooltip_text = "Mark posts up to this one as read"
-	catchup_post_button.pressed.connect(func() -> void:
-		if selected_post > 0:
-			command_requested.emit("catchup %d" % selected_post))
+	catchup_post_button.pressed.connect(_on_catchup_post_pressed)
 	pane.extra_tools.add_child(catchup_post_button)
 
 	HudStyle.window_button(viewer_toggle, "View")
@@ -174,53 +157,115 @@ func _init() -> void:
 	viewer_toggle.tooltip_text = "Read posts via MUME external viewer"
 	pane.extra_tools.add_child(viewer_toggle)
 
-	pane.command_requested.connect(func(cmd: String) -> void: command_requested.emit(cmd))
+	pane.command_requested.connect(_on_pane_command)
 	pane.step_post_requested.connect(_step_post)
 	split.add_child(pane)
 
 	_sync_fixture()
 	pane.show_empty("Look at a room board, check a mailbox, or read a sign")
 
-func bind(source: TextReaderState) -> void:
+func _exit_tree() -> void:
+	for control: Control in [fixture_label, board_query, board_go, mode_unread_button, mode_recent_button,
+			mode_threads_button, mode_all_button, next_unread_button, write_button]:
+		if is_instance_valid(control) and control.get_parent() == null:
+			control.free()
+	state = null
+	queries = null
+
+func _on_reset_position() -> void:
+	WindowFrame.forget(self)
+	shell.set_reset_visible(false)
+
+func _on_next_unread_pressed() -> void:
+	command_requested.emit("read next")
+
+func _on_write_pressed() -> void:
+	prompt_requested.emit("write ")
+
+func _on_board_query_submitted(_text: String) -> void:
+	_submit_board_query()
+
+func _on_reply_pressed() -> void:
+	if selected_post > 0:
+		prompt_requested.emit("reply %d " % selected_post)
+
+func _on_quote_pressed() -> void:
+	if selected_post > 0:
+		prompt_requested.emit("reply quoted %d " % selected_post)
+
+func _on_catchup_post_pressed() -> void:
+	if selected_post > 0:
+		command_requested.emit("catchup %d" % selected_post)
+
+func _on_pane_command(cmd: String) -> void:
+	command_requested.emit(cmd)
+
+func bind(source: TextReaderState, query_source: DialogQueries = null) -> void:
 	state = source
+	queries = query_source
 	if state == null:
 		return
-	state.room_board_changed.connect(func(_avail: bool, _label: String, _target: String, _kind: String) -> void:
-		_reset_board())
-	state.board_list_updated.connect(func(scope: String, _section: String, _posts: Array[Dictionary], _board_title: String) -> void:
-		if scope == TextReaderState.SCOPE_ROOM:
-			var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
-			if not bool(meta.get("paging", false)) and state.posts_for(TextReaderState.SCOPE_ROOM).size() <= ROW_PAGE:
-				visible_row_limit = ROW_PAGE
-			_sync_fixture()
-			rebuild_index()
-			_sync_post_nav())
-	state.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
-		if state.dismissed:
-			return
-		if scope == TextReaderState.SCOPE_ROOM:
-			_select_doc(doc))
-	state.document_updated.connect(func(scope: String, doc: Dictionary) -> void:
-		if scope == TextReaderState.SCOPE_ROOM and str(doc.get("id", "")) == selected_doc_id:
-			pane.show_document(doc)
-			_sync_post_nav()
-			_sync_post_tools())
-	state.pager_changed.connect(func(active: bool, prompt: String, pct: int, narrow: bool) -> void:
-		if active and state.pager_scope != TextReaderState.SCOPE_ROOM:
-			return
-		var ctx_label: String = ""
-		if active and state.pager_kind == "board_list":
-			var loaded: int = state.posts_for(TextReaderState.SCOPE_ROOM).size()
-			ctx_label = "Loading %s · %d posts" % [state.room_board_title, loaded]
-		pane.set_pager(active, prompt, pct, narrow, ctx_label))
+	state.room_board_changed.connect(_on_room_board_changed)
+	state.board_list_updated.connect(_on_board_list_updated)
+	state.document_opened.connect(_on_document_opened)
+	state.document_updated.connect(_on_document_updated)
+	state.pager_changed.connect(_on_pager_changed)
 	_sync_fixture()
 	rebuild_index()
+
+func _on_room_board_changed(_avail: bool, _label: String, _target: String, _kind: String) -> void:
+	_reset_board()
+
+func _on_board_list_updated(scope: String, _section: String, _posts: Array[Dictionary], _board_title: String) -> void:
+	if scope == TextReaderState.SCOPE_ROOM:
+		var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
+		if not TypedRead.flag(meta, "paging") and state.posts_for(TextReaderState.SCOPE_ROOM).size() <= ROW_PAGE:
+			visible_row_limit = ROW_PAGE
+		_sync_fixture()
+		rebuild_index()
+		_sync_post_nav()
+
+func _on_document_opened(scope: String, doc: Dictionary) -> void:
+	if state == null or state.dismissed:
+		return
+	if scope == TextReaderState.SCOPE_ROOM:
+		_select_doc(doc)
+
+func _on_document_updated(scope: String, doc: Dictionary) -> void:
+	if scope == TextReaderState.SCOPE_ROOM and TypedRead.text(doc, "id") == selected_doc_id:
+		pane.show_document(doc)
+		_sync_post_nav()
+		_sync_post_tools()
+
+func _on_pager_changed(active: bool, prompt: String, pct: int, narrow: bool) -> void:
+	if state == null or (active and state.pager_scope != TextReaderState.SCOPE_ROOM):
+		return
+	var ctx_label: String = ""
+	if active and state.pager_kind == "board_list":
+		var loaded: int = state.posts_for(TextReaderState.SCOPE_ROOM).size()
+		ctx_label = "Loading %s · %d posts" % [state.room_board_title, loaded]
+	pane.set_pager(active, prompt, pct, narrow, ctx_label)
 
 func open() -> void:
 	DialogStack.present(self)
 	_sync_fixture()
 	rebuild_index()
 	_sync_post_nav()
+	_load_default_fixture()
+
+func _load_default_fixture() -> void:
+	if not visible or state == null or state.awaiting_reply():
+		return
+	if not TypedRead.flag(state.room_fixture, "available"):
+		return
+	var has_posts: bool = not state.posts_for(TextReaderState.SCOPE_ROOM).is_empty()
+	var has_docs: bool = not state.docs_for(TextReaderState.SCOPE_ROOM).is_empty()
+	var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
+	var has_empty_note: bool = not TypedRead.text(meta, "empty_note").is_empty()
+	var fresh: bool = queries != null and queries.is_fresh("room_board")
+	if (has_posts or has_docs or has_empty_note) and (queries == null or fresh):
+		return
+	refresh_room()
 
 func show_document(doc: Dictionary) -> void:
 	_select_doc(doc)
@@ -256,7 +301,7 @@ func refresh_room() -> void:
 	if state == null:
 		return
 	var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
-	var mode: String = str(meta.get("mode", "unread"))
+	var mode: String = TypedRead.text(meta, "mode", "unread")
 	if mode == "tail":
 		command_requested.emit("tail 20")
 		return
@@ -284,6 +329,7 @@ func rebuild_index() -> void:
 	if state == null:
 		index_status.text = ""
 		index_status.visible = false
+		_sync_footer_status()
 		return
 	var rows_added: int = 0
 	var selected_btn: Button = null
@@ -292,7 +338,7 @@ func rebuild_index() -> void:
 	var shown_count: int = mini(posts.size(), visible_row_limit)
 	for row_idx: int in range(shown_count):
 		var row: Dictionary = posts[row_idx]
-		var num: int = int(row.get("number", 0))
+		var num: int = TypedRead.int_of(row, "number", 0)
 		var btn: Button = ReaderPane.build_post_button(row, selected_post)
 		btn.pressed.connect(_open_post.bind(num))
 		index_box.add_child(btn)
@@ -303,18 +349,16 @@ func rebuild_index() -> void:
 		var more_btn := Button.new()
 		HudStyle.window_button(more_btn, "Show %d more (%d hidden)" % [mini(ROW_PAGE, posts.size() - shown_count), posts.size() - shown_count])
 		more_btn.tooltip_text = "Render more posts from this listing"
-		more_btn.pressed.connect(func() -> void:
-			visible_row_limit += ROW_PAGE
-			rebuild_index())
+		more_btn.pressed.connect(_show_more_rows)
 		index_box.add_child(more_btn)
 	var docs: Array[Dictionary] = state.docs_for(TextReaderState.SCOPE_ROOM)
 	for doc: Dictionary in docs:
-		var doc_num: int = int(doc.get("post_number", -1))
+		var doc_num: int = TypedRead.int_of(doc, "post_number", -1)
 		if doc_num > 0 and ReaderPane.index_of_post(posts, doc_num) >= 0:
 			continue
-		var doc_id: String = str(doc.get("id", ""))
+		var doc_id: String = TypedRead.text(doc, "id")
 		var btn := Button.new()
-		HudStyle.window_button(btn, str(doc.get("title", "Room text")), &"primary" if doc_id == selected_doc_id else &"")
+		HudStyle.window_button(btn, TypedRead.text(doc, "title", "Room text"), &"primary" if doc_id == selected_doc_id else &"")
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.clip_text = true
 		btn.pressed.connect(_select_doc.bind(doc))
@@ -322,13 +366,17 @@ func rebuild_index() -> void:
 		rows_added += 1
 	_update_index_status(posts, list_meta)
 	if rows_added == 0:
-		var note: String = str(list_meta.get("empty_note", ""))
+		var note: String = TypedRead.text(list_meta, "empty_note")
 		var empty := HudStyle.text(note if not note.is_empty() else "No room posts or texts read here yet", HudStyle.SMALL_SIZE, &"text_dim")
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		index_box.add_child(empty)
 	if _scroll_to_selected and selected_btn != null:
 		_scroll_to_selected = false
 		ReaderPane.scroll_if_ancestor.call_deferred(index_scroll, selected_btn)
+
+func _show_more_rows() -> void:
+	visible_row_limit += ROW_PAGE
+	rebuild_index()
 
 func _open_post(num: int) -> void:
 	if num <= 0:
@@ -337,8 +385,8 @@ func _open_post(num: int) -> void:
 	command_requested.emit("%s %d" % [verb, num])
 
 func _select_doc(doc: Dictionary) -> void:
-	selected_doc_id = str(doc.get("id", ""))
-	selected_post = int(doc.get("post_number", -1))
+	selected_doc_id = TypedRead.text(doc, "id")
+	selected_post = TypedRead.int_of(doc, "post_number", -1)
 	_ensure_selected_visible()
 	rebuild_index()
 	pane.show_document(doc)
@@ -346,12 +394,12 @@ func _select_doc(doc: Dictionary) -> void:
 	_sync_post_tools()
 
 func _request_room_mode(mode: String) -> void:
-	if state == null or not bool(state.room_fixture.get("available", false)):
+	if state == null or not TypedRead.flag(state.room_fixture, "available"):
 		return
 	pane.stop_auto_load()
 	visible_row_limit = ROW_PAGE
-	var kind: String = str(state.room_fixture.get("kind", ""))
-	var target: String = str(state.room_fixture.get("target", "board"))
+	var kind: String = TypedRead.text(state.room_fixture, "kind")
+	var target: String = TypedRead.text(state.room_fixture, "target", "board")
 	if kind == "mailbox":
 		if mode == "tail":
 			command_requested.emit("tail 20")
@@ -370,7 +418,7 @@ func _request_room_mode(mode: String) -> void:
 		command_requested.emit("look %s" % (target if not target.is_empty() else "board"))
 
 func _submit_board_query() -> void:
-	if state == null or not bool(state.room_fixture.get("available", false)):
+	if state == null or not TypedRead.flag(state.room_fixture, "available"):
 		return
 	var clean: String = board_query.text.strip_edges()
 	if clean.is_empty():
@@ -381,8 +429,8 @@ func _submit_board_query() -> void:
 		_open_post(int(clean))
 		return
 	var lower: String = clean.to_lower()
-	var kind: String = str(state.room_fixture.get("kind", ""))
-	var target: String = str(state.room_fixture.get("target", "board"))
+	var kind: String = TypedRead.text(state.room_fixture, "kind")
+	var target: String = TypedRead.text(state.room_fixture, "target", "board")
 	pane.stop_auto_load()
 	visible_row_limit = ROW_PAGE
 	if lower == "tail" or lower.begins_with("tail "):
@@ -396,7 +444,7 @@ func _ordered_posts() -> Array[Dictionary]:
 	if state == null:
 		return []
 	var raw: Array[Dictionary] = state.posts_for(TextReaderState.SCOPE_ROOM)
-	var mode: String = str(state.list_meta_for(TextReaderState.SCOPE_ROOM).get("mode", "unread"))
+	var mode: String = TypedRead.text(state.list_meta_for(TextReaderState.SCOPE_ROOM), "mode", "unread")
 	if mode == "threads":
 		return raw
 	return ReaderPane.sort_posts(raw, newest_first)
@@ -413,8 +461,8 @@ func _toggle_selected_mark() -> void:
 		return
 	var is_marked: bool = false
 	for row: Dictionary in state.posts_for(TextReaderState.SCOPE_ROOM):
-		if int(row.get("number", -1)) == selected_post:
-			is_marked = bool(row.get("marked", false))
+		if TypedRead.int_of(row, "number", -1) == selected_post:
+			is_marked = TypedRead.flag(row, "marked")
 			break
 	command_requested.emit("%s %d" % ["unmark" if is_marked else "mark", selected_post])
 
@@ -443,8 +491,8 @@ func _sync_post_nav() -> void:
 
 func _sync_post_tools() -> void:
 	var fixture: Dictionary = state.room_fixture if state != null else {}
-	var avail: bool = bool(fixture.get("available", false))
-	var kind: String = str(fixture.get("kind", ""))
+	var avail: bool = TypedRead.flag(fixture, "available")
+	var kind: String = TypedRead.text(fixture, "kind")
 	var show_tools: bool = avail and kind in ["notice board", "mailbox"]
 	pane.extra_tools.visible = show_tools
 	if not show_tools:
@@ -459,42 +507,48 @@ func _sync_post_tools() -> void:
 	if mark_button.visible:
 		var is_marked: bool = false
 		for row: Dictionary in state.posts_for(TextReaderState.SCOPE_ROOM):
-			if int(row.get("number", -1)) == selected_post:
-				is_marked = bool(row.get("marked", false))
+			if TypedRead.int_of(row, "number", -1) == selected_post:
+				is_marked = TypedRead.flag(row, "marked")
 				break
 		mark_button.text = "Unmark" if is_marked else "Mark"
 		mark_button.tooltip_text = "Remove mark from this post" if is_marked else "Toggle mark on this post"
 
 func _update_index_status(posts: Array[Dictionary], list_meta: Dictionary) -> void:
-	var avail: bool = bool(state.room_fixture.get("available", false))
-	var kind: String = str(state.room_fixture.get("kind", ""))
+	var avail: bool = TypedRead.flag(state.room_fixture, "available")
+	var kind: String = TypedRead.text(state.room_fixture, "kind")
 	if not avail or not kind in ["notice board", "mailbox"]:
 		index_status.text = ""
 		index_status.visible = false
+		_sync_footer_status()
 		return
-	var mode_label: String = str(list_meta.get("label", "Inbox" if kind == "mailbox" else "Unread"))
-	var paging: bool = bool(list_meta.get("paging", false))
+	var mode_label: String = TypedRead.text(list_meta, "label", "Inbox" if kind == "mailbox" else "Unread")
+	var paging: bool = TypedRead.flag(list_meta, "paging")
 	if posts.is_empty():
 		index_status.text = "0 entries · %s" % mode_label
 	else:
 		index_status.text = "%d entries · %s%s" % [posts.size(), mode_label, " · loading…" if paging else ""]
 	index_status.visible = true
+	_sync_footer_status()
+
+func _sync_footer_status() -> void:
+	if index_status.visible and not index_status.text.is_empty():
+		shell.set_status("%s · %s" % [fixture_label.text, index_status.text])
+	else:
+		shell.set_status(fixture_label.text)
 
 func _sync_fixture() -> void:
 	var fixture: Dictionary = state.room_fixture if state != null else {}
-	var avail: bool = bool(fixture.get("available", false))
-	var label: String = str(fixture.get("label", ""))
-	var kind: String = str(fixture.get("kind", ""))
+	var avail: bool = TypedRead.flag(fixture, "available")
+	var label: String = TypedRead.text(fixture, "label")
+	var kind: String = TypedRead.text(fixture, "kind")
 	if avail:
 		fixture_label.text = "%s (%s)" % [label, kind]
 	else:
 		fixture_label.text = "No board or mailbox in this room — showing captured room texts"
 	var is_list_fixture: bool = avail and kind in ["notice board", "mailbox"]
-	next_unread_button.visible = is_list_fixture
-	board_row.visible = is_list_fixture
-	var mode: String = str(state.list_meta_for(TextReaderState.SCOPE_ROOM).get("mode", "unread")) if state != null else "unread"
+	var mode: String = TypedRead.text(state.list_meta_for(TextReaderState.SCOPE_ROOM), "mode", "unread") if state != null else "unread"
 	sort_button.visible = is_list_fixture and mode != "threads"
-	if board_row.visible:
+	if is_list_fixture:
 		var is_mail: bool = kind == "mailbox"
 		mode_unread_button.text = "Inbox" if is_mail else "Unread"
 		mode_unread_button.tooltip_text = "Check mailbox inbox" if is_mail else "List unread posts on this board"
@@ -506,9 +560,21 @@ func _sync_fixture() -> void:
 		mode_recent_button.set_pressed_no_signal(mode == "tail")
 		mode_threads_button.set_pressed_no_signal(mode == "threads")
 		mode_all_button.set_pressed_no_signal(mode == "all" or mode == "sent")
+		var opts: Array[Control] = [
+			board_go,
+			mode_unread_button,
+			mode_recent_button,
+			mode_threads_button,
+			mode_all_button,
+			next_unread_button,
+			write_button,
+		]
+		shell.set_controls(board_query, opts)
+	else:
+		shell.set_controls(null, [])
 	_sync_post_tools()
-	refresh_button.disabled = not avail
-	refresh_button.tooltip_text = "Read this room's %s" % kind if avail else "No readable board or fixture in this room"
+	var refresh_tip: String = "Read this room's %s" % kind if avail else "No readable board or fixture in this room"
+	shell.set_refresh_state(refresh_tip, avail, false, true)
 	write_button.disabled = not avail or kind != "notice board"
 	if not avail:
 		write_button.tooltip_text = "No board in this room to write on"
@@ -516,8 +582,9 @@ func _sync_fixture() -> void:
 		write_button.tooltip_text = "Writing is only available at a bulletin board"
 	else:
 		write_button.tooltip_text = "Compose a post title on the command line"
+	_sync_footer_status()
 
 func repaint() -> void:
-	HudStyle.tint(title, &"title")
 	HudStyle.tint(fixture_label, &"text_dim")
 	HudStyle.tint(index_status, &"text_dim")
+	shell.repaint()

@@ -63,7 +63,13 @@ class SkillRow extends ListRow:
 
 var skills: KnownSkills = null
 var search := search_field("Find a skill or spell…")
-var refresh_button := small_button("Refresh")
+var role_all_button := small_button("All")
+var role_skills_button := small_button("Skills")
+var role_spells_button := small_button("Spells")
+var role_filter: String = "all"
+var refresh_button := small_button("↻")
+var body_split := BoxContainer.new()
+var list_pane := VBoxContainer.new()
 var list_head: ListRow.Head = HudStyle.list_head(COLUMNS) as ListRow.Head
 var rows_box := VBoxContainer.new()
 ## The list's scrolling body (HudStyle.scroll_body()).
@@ -76,10 +82,12 @@ var tip_kinds: Dictionary = {}
 ## skill_help.json's entries, read on the first tooltip.
 var book: Dictionary = {}
 var book_read: bool = false
-## The count under the list, TINY dim (guide 9.6).
+## The count under the list, TINY dim.
 var summary := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-## The picked row's difficulty and class under the list (K2).
+## The picked row's details beside the list when wide, or below when narrow.
+var details_scroll := ScrollContainer.new()
 var details := VBoxContainer.new()
+var details_rule: Control = null
 ## The name of the picked row (lower case), "" for none.
 var chosen: String = ""
 ## A list kept from an earlier session, shown while MUME's has not come: KnownSkills.snapshot() with "saved" (a date).
@@ -94,27 +102,72 @@ func _init() -> void:
 	WindowPlace.fit(self, &"list")
 	title.text = "Skills and spells"
 	refresh_button.name = "RefreshSkills"
+	refresh_button.custom_minimum_size = Vector2(HudStyle.WINDOW_HIT, HudStyle.WINDOW_HIT)
+	refresh_button.tooltip_text = "Refresh skills and spells"
 	refresh_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	refresh_button.pressed.connect(refresh)
 	head_row.add_child(refresh_button)
 	head_row.move_child(refresh_button, close_button.get_index())
+
+	var tools := HBoxContainer.new()
+	tools.name = "Tools"
+	tools.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	column.add_child(tools)
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.text_changed.connect(func(_text: String) -> void: rebuild())
-	column.add_child(search)
+	tools.add_child(search)
+	for spec: Array in [[role_all_button, "all", "Show all skills and spells"],
+			[role_skills_button, "skills", "Show skills only"],
+			[role_spells_button, "spells", "Show spells only"]]:
+		var btn: Button = spec[0]
+		var mode: String = str(spec[1])
+		btn.name = "Role_" + mode.capitalize()
+		btn.toggle_mode = true
+		btn.tooltip_text = str(spec[2])
+		btn.set_pressed_no_signal(mode == role_filter)
+		btn.pressed.connect(_set_role_filter.bind(mode))
+		tools.add_child(btn)
+
+	body_split.name = "BodySplit"
+	body_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_split.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_child(body_split)
+
+	list_pane.name = "ListPane"
+	list_pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_pane.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list_pane.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	body_split.add_child(list_pane)
 	list_head.sort.connect(sort_by)
 	list_head.set_sorted(sorted_by, descending)
-	column.add_child(list_head)
+	list_pane.add_child(list_head)
 	rows_box.name = "Rows"
 	rows_box.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	list = HudStyle.scroll_body(rows_box)
-	column.add_child(list)
+	list_pane.add_child(list)
+
+	details_rule = HudStyle.rule(true)
+	details_rule.visible = false
+	body_split.add_child(details_rule)
+
+	details_scroll.name = "DetailsScroll"
+	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	details_scroll.visible = false
+	body_split.add_child(details_scroll)
+
+	details.name = "Details"
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	details_scroll.add_child(details)
+
 	summary.name = "Count"
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(summary)
-	details.name = "Details"
-	column.add_child(details)
 	# The status line in the foot (Refresh's word).
 	add_footer()
+	resized.connect(_on_resized)
 
 func bind_skills(source: KnownSkills) -> void:
 	skills = source
@@ -133,7 +186,28 @@ func refresh() -> void:
 	else:
 		say("Asked MUME for the list…")
 
-## The picked row's difficulty and class under the list (K2): what its columns do not show.
+func _set_role_filter(mode: String) -> void:
+	role_filter = mode
+	role_all_button.set_pressed_no_signal(mode == "all")
+	role_skills_button.set_pressed_no_signal(mode == "skills")
+	role_spells_button.set_pressed_no_signal(mode == "spells")
+	rebuild()
+
+func _on_resized() -> void:
+	if size.x > 0.0:
+		fit_room(size)
+
+func fit_room(room: Vector2) -> void:
+	var wide: bool = room.x >= WindowShell.SPLIT_BREAKPOINT
+	body_split.vertical = not wide
+	details_scroll.custom_minimum_size.x = WindowShell.DETAIL_MIN_WIDTH if wide else 0.0
+	details_scroll.size_flags_horizontal = Control.SIZE_FILL if wide else Control.SIZE_EXPAND_FILL
+	if details_rule != null:
+		details_rule.custom_minimum_size = Vector2(1.0, 0.0) if wide else Vector2(0.0, 1.0)
+		details_rule.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_CENTER
+		details_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if wide else Control.SIZE_EXPAND_FILL
+
+## The picked row's details beside the list when wide, or below when narrow.
 func show_details() -> void:
 	for child: Node in details.get_children():
 		details.remove_child(child)
@@ -142,20 +216,38 @@ func show_details() -> void:
 	for row: Node in rows_box.get_children():
 		if row is ListRow and (row as ListRow).is_picked:
 			line = row.get_meta(&"line", {})
-	details.visible = not line.is_empty()
-	if line.is_empty():
+	var has_detail: bool = not line.is_empty()
+	details.visible = has_detail
+	details_scroll.visible = has_detail
+	if details_rule != null:
+		details_rule.visible = has_detail
+	if not has_detail:
 		return
+	var entry_name: String = TypedRead.text(line, "name")
+	var heading := HudStyle.label(entry_name.left(1).to_upper() + entry_name.substr(1), HudStyle.TITLE_SIZE, &"title")
+	details.add_child(heading)
 	var pairs: Array = []
 	var pct: String = pct_text(line)
-	if not str(line["word"]).is_empty():
-		pairs.append(["Knowledge", str(line["word"]) + ((" · " + pct) if not pct.is_empty() else "")
-			+ ("" if bool(line["trained"]) else " · not training")])
-	for pair: Array in [["Difficulty", "difficulty"], ["Class", "class"]]:
-		if not str(line[pair[1]]).is_empty():
-			pairs.append([pair[0], str(line[pair[1]])])
+	var word_text: String = TypedRead.text(line, "word")
+	if not word_text.is_empty():
+		pairs.append(["Knowledge", word_text + ((" · " + pct) if not pct.is_empty() else "")
+			+ ("" if TypedRead.flag(line, "trained", true) else " · not training")])
+	var mana_val: float = TypedRead.num(line, "mana", -1.0)
+	if mana_val >= 0.0:
+		pairs.append(["Mana", "%d" % int(mana_val)])
+	for pair: Array in [["Casting", "casting"], ["Difficulty", "difficulty"], ["Class", "class"]]:
+		var val: String = TypedRead.text(line, str(pair[1]))
+		if not val.is_empty():
+			pairs.append([pair[0], val])
 	var facts: GridContainer = HudStyle.fact_rows(pairs)
 	facts.name = "Facts"
 	details.add_child(facts)
+	var help: Dictionary = help_of(entry_name)
+	var help_summary: String = TypedRead.text(help, "summary")
+	if not help_summary.is_empty():
+		var prose := HudStyle.text(help_summary, HudStyle.SMALL_SIZE, &"text_dim")
+		prose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(prose)
 
 ## Sorts by the column `key` (a sort_key of COLUMNS); the same column again turns the order round. Names and words go A
 ## to Z (and easy to hard) first, figures highest first.
@@ -224,8 +316,13 @@ func shown_lines() -> Array:
 	var rows: Dictionary = source_rows()
 	for key: String in rows:
 		var line: Dictionary = line_of(key, rows[key])
-		if wanted.is_empty() or str(line["name"]).to_lower().contains(wanted):
-			(groups[1 if bool(line["spell"]) else 0] as Array).append(line)
+		var is_spell: bool = TypedRead.flag(line, "spell")
+		if role_filter == "skills" and is_spell:
+			continue
+		if role_filter == "spells" and not is_spell:
+			continue
+		if wanted.is_empty() or TypedRead.text(line, "name").to_lower().contains(wanted):
+			(groups[1 if is_spell else 0] as Array).append(line)
 	var key_of: String = "pct" if sorted_by == &"word" else String(sorted_by)
 	var down: bool = descending
 	for group: Array in groups:
@@ -320,7 +417,7 @@ func summary_text(count: int) -> String:
 	var fresh: bool = skills != null and skills.known
 	var total: int = source_rows().size()
 	if total == 0:
-		return "No list yet · Refresh, or type prac" if skills == null or not skills.outstanding() else "Asking MUME…"
+		return "No skills listed yet" if skills == null or not skills.outstanding() else "Asking MUME…"
 	parts.append("%d known%s" % [total, (", %d shown" % count) if count != total else ""])
 	var left: int = skills.sessions_left if fresh else int(remembered.get("sessionsLeft", -1))
 	if left >= 0:

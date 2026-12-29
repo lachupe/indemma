@@ -1019,3 +1019,4 @@ cave_open_floor_smoke fast
 dialog_queries_smoke fast
 people_lookup_smoke fast
 window_shell_smoke fast
+unified_windows_smoke fast

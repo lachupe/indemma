@@ -38,12 +38,20 @@ func run() -> void:
 	state.receive(Protocol.GROUP_SET, list)
 	window.open(11)
 	await settle()
-	check(window.visible and window.size.x <= GroupWindow.WIDTH + 0.5, "the Group window opens, one column: %s" % window.size)
+	check(window.visible and window.size.x >= float(WindowPlace.CLASSES[&"list"]["min"]) - 0.5,
+		"the Group window opens with List class width: %s" % window.size)
 	for key: String in ["frames", "core_places", "most_shown", "size", "stands", "new_members", "reset"]:
 		check(window.controls.has(key), "the layout group has %s" % key)
 	var seen: PackedStringArray = headings(window)
-	check(seen.size() >= 3 and seen[0] == "LAYOUT" and seen[1] == "CORE · 4 OF 4 PLACES" and seen[2] == "SMALL · 2",
-		"Layout, then the members under their tiers with counts: %s" % seen)
+	check(seen.size() >= 2 and seen[0] == "CORE · 4 OF 4 PLACES" and seen[1] == "SMALL · 2",
+		"Members tab lists tiers with counts: %s" % seen)
+	window.select_tab("layout")
+	await settle()
+	var layout_seen: PackedStringArray = headings(window)
+	check(layout_seen.size() >= 1 and layout_seen[0] == "LAYOUT",
+		"Layout tab holds layout controls: %s" % layout_seen)
+	window.select_tab("members")
+	await settle()
 	check(window.controls.has("member:10") and window.controls.has("member:15") and not window.controls.has("member:30"),
 		"every player of the group has a row; a follower has none")
 	var frames_box: CheckBox = window.controls["frames"]

@@ -231,12 +231,20 @@ func check_dialogs_and_layouts() -> void:
 
 		global_reader.refresh_button.pressed.emit()
 		check(sent[-1] == "help -v track", "Help refresh respects the viewer setting")
-		global_reader.select_section("viewed")
+		global_reader.select_section("maps", {}, false)
 		await settle(1)
-		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 6,
-			"Viewed & Maps section reveals quick command bar")
-		(global_reader.viewed_row.get_child(0) as Button).pressed.emit()
-		check(sent[-1] == "map", "Viewed quick Map button emits map")
+		check(global_reader.maps_row.visible and global_reader.maps_row.get_child_count() == 3,
+			"Maps section reveals Local, World, Darkness buttons")
+		(global_reader.maps_row.get_child(0) as Button).pressed.emit()
+		check(sent[-1] == "map", "Maps Local button emits map")
+		global_reader.select_section("weather", {}, false)
+		await settle(1)
+		check(global_reader.weather_row.visible and global_reader.weather_row.get_child_count() == 2,
+			"Weather section reveals Local, World buttons")
+		global_reader.select_section("viewed", {}, false)
+		await settle(1)
+		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 4,
+			"Viewed section reveals quick command bar")
 
 		global_reader.select_section("news")
 		global_reader.board_query.text = "ranger"
@@ -254,7 +262,7 @@ func check_dialogs_and_layouts() -> void:
 		text_reader.update_room_fixtures(ground)
 		ground.free()
 		await settle(2)
-		check(not room_reader.refresh_button.disabled and room_reader.board_row.visible,
+		check(not room_reader.refresh_button.disabled and room_reader.shell.controls_row.visible,
 			"RoomReader Refresh and historic board controls enable once board is present")
 		room_reader.next_unread_button.pressed.emit()
 		check(sent[-1] == "read next", "RoomReader Next unread emits read next")
@@ -599,6 +607,20 @@ func check_window_link() -> void:
 	await settle(3)
 
 func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
+	var lookup: Dictionary = {
+		"Map": [window.maps_row, "Local"],
+		"World map": [window.maps_row, "World"],
+		"Darkness": [window.maps_row, "Darkness"],
+		"Weather": [window.weather_row, "Local"],
+		"World weather": [window.weather_row, "World"],
+	}
+	if lookup.has(label):
+		var pair: Array = lookup[label]
+		var target_row: Control = pair[0]
+		var wanted: String = str(pair[1])
+		for child: Node in target_row.get_children():
+			if child is Button and (child as Button).text == wanted:
+				return child as Button
 	for child: Node in window.viewed_row.get_children():
 		if child is Button and (child as Button).text == label:
 			return child as Button
@@ -945,8 +967,8 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	var window: GlobalReaderWindow = dialogs.global_reader
 	if app.readers.text_reader.awaiting_reply():
 		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
-	window.select_section("viewed")
-	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible, "News window opens Viewed & Maps")
+	window.select_section("viewed", {}, false)
+	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible, "News window opens Viewed")
 	var asks: Dictionary[String, String] = {
 		"Map": "map",
 		"World map": "map global",
