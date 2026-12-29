@@ -105,6 +105,9 @@ LAIR_WORDS = re.compile(r"\b(lairs?|dens?|nests?|warrens?|holds?|burrows?|pits?)
 STAIN_PATCH = 2.3
 
 
+SHELL_FLOORS = {"earth": "earth", "planks": "wood"}
+
+
 def surface_of(room):
     """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
     they make it ice, earth or mud where they dig it through earth (ground_of_text()), the surface of the hollow's rock where they name one
@@ -122,11 +125,18 @@ def surface_of(room):
 
 def floor_surface_of(room):
     """The surface of a room's floor: earth or mud where its words lay it so, though its walls are rock (6854: "the dirt floor"), else its
-    walls'."""
+    walls'. A floor its reading lays is drawn where the shell has its surface (SHELL_FLOORS)."""
     if getattr(room, "tree", ("", ""))[1]:
         return room.tree[1]
-    floor = getattr(room, "ground", ("", ""))[1]
+    floor = getattr(room, "ground", ("", ""))[1] or SHELL_FLOORS.get(getattr(room, "laid", ""), "")
+    if floor == "earth" and wet_underfoot(getattr(room, "desc", "")):
+        floor = "mud"
     return floor if floor and room.stone != "ice" else surface_of(room)
+
+
+def wet_underfoot(desc):
+    return any(MUD.search(s) and MARK_FLOOR.intersection(re.findall(r"[a-z]+", s))
+               for s in re.split(r"[.!?]+", (desc or "").lower()))
 
 
 MARK_MIDDLE = 128

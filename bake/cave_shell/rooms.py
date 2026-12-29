@@ -21,6 +21,7 @@ from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
 from bake.cave_shell import chasms, pits, space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
+from bake.inputs import room_materials
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
 from bake.shared.paths import ROOT
@@ -220,6 +221,7 @@ class Room:
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
+    laid: str = ""
     wear: str = ""
     trunk: tuple = ()
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
@@ -868,6 +870,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "looks": look_skies(edges_path, ways),
+            "laid": {key: row["floor"] for key, row in room_materials.resolve().items() if row.get("floor")},
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
 
 
@@ -899,7 +902,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
-           "files": run["files"]}
+           "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
     out["open_land"] = open_land(out["mine"], names, run["looks"])
     doc, index = run["records"], run["index"]
     if doc is not None:
@@ -943,6 +946,7 @@ def load_from(inputs) -> Place:
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
+        room.laid = inputs.get("laid", {}).get(k, "")
         said = inputs["spans"].get(k)
         room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False) or (room.chamber and said == tight_ways.SMALL)
         room.broad = said == tight_ways.BROAD and not (room.tight or room.chamber)
