@@ -349,7 +349,7 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		if (detail_kind == 10) {
 			vec3 lean = abs(normalize(cross(dFdx(p), dFdy(p))));
 			field = 1.0 - smoothstep(0.2, 0.35, lean.y);
-			along = lean.x > lean.z ? p.z : p.x;
+			along = lean.x > lean.z * 2.75 ? p.z : p.x;
 		}
 		float near = field * (1.0 - smoothstep(0.08, 0.24, pixel));
 		if (near <= 0.0 || p.y <= 0.34 || p.y >= 3.79) {
@@ -360,7 +360,8 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.33333, 0.69);
 		float width = max(0.026, pixel * 0.6);
 		float joint = (1.0 - smoothstep(0.0, width, min(edge.x, edge.y))) * 0.026 / width;
-		float tone = detail_hash(ivec3(ivec2(floor(cell)), 19)) - 0.5;
+		float column = detail_kind == 10 ? mod(floor(cell.x), 3.0) : floor(cell.x);
+		float tone = detail_hash(ivec3(int(column), int(floor(cell.y)), 19)) - 0.5;
 		float fleck = detail_noise(p * 8.0) - 0.5;
 		vec3 stone = vec3(1.0 + fleck * 0.17 - joint * 0.42) + tone * vec3(0.12, 0.16, 0.23);
 		return albedo * mix(vec3(1.0), stone, near);

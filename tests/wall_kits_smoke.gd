@@ -96,6 +96,7 @@ func run() -> void:
 	check_pillar_parts()
 	check_cut_rock()
 	check_even_fronts()
+	check_ruin_courses()
 	check_courses()
 	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
@@ -456,6 +457,24 @@ func check_shaft_joins() -> void:
 		check(ends > 0.1 and absf(foot - top) <= 0.06 * ends and widest <= 1.04 * ends,
 			"%s's shaft meets itself: %.3f from its axis at its foot, %.3f at its top, %.3f at its widest" % [name, foot, top, widest])
 	check(measured >= 6, "Every pillar in parts has its shaft's joins measured: %d" % measured)
+
+func check_ruin_courses() -> void:
+	var drawer := SideKitDraw.new()
+	for kit: String in ["elven_edhil_ruined", "elven_edhil_hall_ruined", "elven_edhil_blind_ruined"]:
+		var files: Array = (WallKits.row(kit)["files"] as Dictionary).values()
+		for names: Array in (WallKits.row(kit).get("variants", {}) as Dictionary).values():
+			files.append_array(names)
+		var coursed: int = 0
+		for file: String in files:
+			if not file.contains("/rivendell/"):
+				continue
+			var path: String = WallKits.kit_path(file)
+			var material := drawer.material_of(CaveKit.loaded("course/" + path, path), kit + path, [], 0, {"path": path, "own": [1.0, 1.0, 1.0]})
+			var kind: int = material.get_shader_parameter("detail_kind")
+			check(kind == (Palette.DETAIL_RUIN_ASHLAR if path.get_file().begins_with("ruin-") else Palette.DETAIL_ASHLAR),
+				"%s's %s is coursed: %d" % [kit, path.get_file(), kind])
+			coursed += 1
+		check(coursed > 0, "%s has Rivendell pieces to course" % kit)
 
 func check_even_fronts() -> void:
 	var drawer := SideKitDraw.new()
