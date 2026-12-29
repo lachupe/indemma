@@ -183,7 +183,45 @@ func seam_looks(closing: MeshInstance3D, map: MapCatalogue, cave: String, seam: 
 	check(is_equal_approx(soffit_low, hall_low) and soffit_back >= Grid.SIZE / 2.0 - 0.03,
 		"and is closed from below back to the side: %.2f %.2f" % [soffit_low, soffit_back])
 
+func high_cavern() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	var frame := StringName(TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")[0])
+	var rooms: Dictionary[String, Dictionary] = {}
+	for id: String in ["1", "2"]:
+		map.index_room(room(id, "Great Cavern", [int(id), 0, 0], {"east": "2"} if id == "1" else {"west": "1"}))
+		map.layout.frames.frame_of[id] = frame
+		map.layout.places.local[id] = Vector3i(int(id), 0, 0)
+		map.layout.grounds[id] = {"f": 0.0}
+		map.layout.rects.centres[id] = Vector2(int(id), 0)
+		map.layout.rects.sizes[id] = Vector2(1, 2)
+		rooms[id] = {"sky": BakedRooms.UNDERGROUND, "look_sky": BakedRooms.UNDERGROUND, "masonry": "natural"}
+		overlay.set_room_entry(id, {"ceiling_hall": "h1", "ceiling_rise": 17.0, "masonry": "natural"})
+	BakedFixture.room_rows(map, rooms)
+	map.set_meta(BakedEdges.HELD, BakedEdges.new())
+	var west := RoomCeiling.outline_of(map, overlay, "1", ["wall", "wall", "none", "wall"])
+	var east := RoomCeiling.outline_of(map, overlay, "2", ["none", "wall", "wall", "wall"])
+	for part: Dictionary in [west, east]:
+		check(TypedRead.num(part, "lift") > RoomCeiling.LIFT_MOST_UNDER, "Tall rock shoulders carry the shared dome")
+		check(is_equal_approx(TypedRead.num(part, "rise"), RoomCeiling.ROCK_MOST), "The arch keeps its own rise")
+		check(is_equal_approx(TypedRead.num(part, "rise") + TypedRead.num(part, "lift"), 17.0), "Keep the stated height")
+		part["crags"] = true
+	west["through"] = [false, false, true, false]
+	east["through"] = [true, false, false, false]
+	west["variant"] = 0
+	east["variant"] = 1
+	var half := Grid.SIZE * 0.5
+	var lip := RoomCeiling.rock_height(west, -half, 0.0)
+	var uneven := false
+	for z: int in range(-7, 8):
+		var a := RoomCeiling.rock_height(west, half, z)
+		var b := RoomCeiling.rock_height(east, -half, z)
+		check(is_equal_approx(a, b), "The open span has one ceiling across both halves")
+		uneven = uneven or not is_equal_approx(lip, RoomCeiling.rock_height(west, -half, z))
+	check(uneven, "The natural roof meets the wall at varying heights")
+
 func run() -> void:
+	high_cavern()
 	var map := MapCatalogue.new()
 	map.index_room(room("1", "Great Cavern", [0, 0, 0], {"east": "2", "north": "4", "south": "5"}, ["south"]))
 	map.index_room(room("2", "Great Cavern", [1, 0, 0], {"west": "1", "east": "3", "north": "6", "south": "7"}))
