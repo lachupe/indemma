@@ -61,3 +61,29 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+## Goal and scope
+
+House kit chat, 29 December 2026. “Our main goal, main goal of the whole work is to remove wall kits. So, when handling some place, replace it. Am I right, or are any issues with it?”
+“Long rooms also is somewhat complicated, but solves other problems.”
+
+Place the player at the northern branch points. Preserve the long connector footprints and exits. Check the west approach at the arch.
+
+## Acceptance
+
+- Place the player at the northern branch points. Preserve the long connector footprints and exits. Check the west approach at the arch.
+
+## Validation
+
+Capture rooms: 101329, 101335, 105212
+Run arrival_spots_smoke. Inspect the installed approaches with the new bake.
+
+## Decisions and evidence
+
+House kit work from chat. Intake remains with Hardening. See storage/topics/rv-outdoor-28/wallsource.md and queue.
+> placement point for this room should be all N, at the T junction
+> same here, placement point should be north
+> the problem here has an easy solution, i guess. Yes, the room is big. But most part of it should be a filler. The whole part to the south. nothern part, where some of the connected rooms are (east) is important. So placement point should be in the north. The whole room should be like in the north. west room should be in the north too, not in the middle.
+
+## Handoff / resume
+
+Initial implementation on fix/rv-junctions-29.
