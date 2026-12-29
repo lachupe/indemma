@@ -3,6 +3,10 @@ extends "res://tests/test_support.gd"
 
 const SCREENS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900)]
 
+const SkillsScript = preload("res://src/runtime/hud/skills_window.gd")
+const BagScript = preload("res://src/runtime/hud/inventory_window.gd")
+const TrophiesScript = preload("res://src/runtime/hud/trophies_window.gd")
+
 var failed: bool = false
 
 func run() -> void:
@@ -79,10 +83,50 @@ func run() -> void:
 		await settle(1)
 
 	await check_resize_reuse()
+	await check_cascade()
 
 	if not failed:
 		print("PASS: WindowPlace.popup() sizes autowrap and fixed dialogs within the available region")
 	end_test(1 if failed else 0)
+
+func check_cascade() -> void:
+	for trophies_first: bool in [false, true]:
+		await check_cascade_order(trophies_first)
+
+func check_cascade_order(trophies_first: bool) -> void:
+	for screen: Vector2i in [Vector2i(950, 1153), Vector2i(1920, 1080)]:
+		root.size = screen
+		var hud := Hud.new()
+		root.add_child(hud)
+		var console := ConsolePanel.new()
+		hud.attach(console, [] as Array[Control])
+		hud.layout(Vector2(screen))
+		await settle(2)
+		var bag: Control = BagScript.new()
+		var skills: Control = SkillsScript.new()
+		var trophies: Control = TrophiesScript.new()
+		var opened: Array[Control] = [bag, trophies, skills]
+		if not trophies_first:
+			opened = [bag, skills, trophies]
+		for window: Control in opened:
+			window.visible = false
+			hud.add_popup(window)
+		for window: Control in opened:
+			window.visible = true
+			await settle(3)
+		for upper: int in range(1, opened.size()):
+			for under: int in range(upper):
+				check(not opened[upper].get_rect().has_point(opened[under].position + Vector2(16.0, 20.0)),
+					"%s: window %d leaves the title of window %d in sight: %s over %s" % [screen, upper, under, opened[upper].get_rect(), opened[under].get_rect()])
+			check(opened[upper].position.x < screen.x and opened[upper].get_rect().end.y <= screen.y + 1.0,
+				"%s: window %d stays on the screen: %s" % [screen, upper, opened[upper].get_rect()])
+		var last: Control = opened[2]
+		var placed: Rect2 = last.get_rect()
+		WindowPlace.ask_again(last)
+		await settle(3)
+		check(last.get_rect().is_equal_approx(placed), "%s: placing again does not walk the window on: %s to %s" % [screen, placed, last.get_rect()])
+		hud.queue_free()
+		await settle(1)
 
 func check_resize_reuse() -> void:
 	var small := Vector2i(800, 520)

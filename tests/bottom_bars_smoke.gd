@@ -374,6 +374,30 @@ func run() -> void:
 	check(not hud.cell_row.vertical and hud.extra_buttons.row_count() == 1
 		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
 		"restoring 1600x900 returns action cells to single row at %.1f" % hud.skill_buttons.cell_side)
+	hud.extra_buttons.load_entries([cmds[0]])
+	await settle(2)
+	hud.layout()
+	await settle(2)
+	var spells_at: Rect2 = hud.spell_buttons.get_global_rect()
+	var extras_at: Rect2 = hud.extra_buttons.get_global_rect()
+	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0,
+		"a thirteenth button stands in the same line as the twelve cells while there is room: %s after %s" % [extras_at, spells_at])
+	var usual: Vector2i = root.size
+	var usual_log: float = hud.log_width_share
+	root.size = Vector2i(1920, 1163)
+	hud.log_width_share = 0.4
+	await settle(3)
+	hud.layout()
+	await settle(3)
+	spells_at = hud.spell_buttons.get_global_rect()
+	extras_at = hud.extra_buttons.get_global_rect()
+	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0
+		and not extras_at.intersects(stats.get_global_rect()),
+		"beside a wide Log the line keeps room for the thirteenth button: %s after %s, stats %s, on %s" % [extras_at, spells_at,
+			stats.get_global_rect(), hud.screen])
+	root.size = usual
+	hud.log_width_share = usual_log
+	await settle(3)
 	hud.extra_buttons.load_entries([])
 	await settle(2)
 	hud.layout()

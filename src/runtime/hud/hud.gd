@@ -1107,7 +1107,10 @@ func corner_room(log_right: float, covered: bool) -> float:
 	var before_cells: float = left_row.get_combined_minimum_size().x + 12.0 if left_row.visible else 0.0
 	var row_start: float = log_right + MARGIN + before_cells
 	var row_limit: float = right_edge(screen) - MARGIN
-	var cells_end: float = maxf(row_start + cells_width(), screen.x * 0.5 + cells_width() * 0.5)
+	var line_width: float = cells_width(line_cells())
+	if row_start + line_width > row_limit - least:
+		line_width = cells_width()
+	var cells_end: float = maxf(row_start + line_width, screen.x * 0.5 + line_width * 0.5)
 	var wanted: float = minf(screen.x * CORNER_WIDE_SHARE, CORNER_WIDEST) - strip_reserve()
 	var wide: float = maxf(least, minf(wanted, row_limit - cells_end))
 	var line: float = action_line_width()
@@ -1119,8 +1122,11 @@ func action_line_width() -> float:
 		return quick.full_width() if quick.visible else 0.0
 	return target.full_width() + (float(selected_row.get_theme_constant("separation")) + quick.full_width() if quick.visible else 0.0)
 
-static func cells_width() -> float:
-	return ActionButtons.CELL_SIZE * CELLS_EACH * 2 + ActionButtons.CELL_GAP * (CELLS_EACH * 2 - 1)
+func line_cells() -> int:
+	return CELLS_EACH * 2 + (extra_buttons.cell_children().size() if extra_buttons.visible else 0)
+
+static func cells_width(count: int = CELLS_EACH * 2) -> float:
+	return ActionButtons.CELL_SIZE * count + ActionButtons.CELL_GAP * (count - 1)
 
 func corner_region(least: Vector2) -> Rect2:
 	var area: Rect2 = window_area()
@@ -1237,7 +1243,7 @@ static func sheet_region(size: Vector2, left_edge: float, top: float) -> Rect2:
 
 func action_rest_top() -> float:
 	var rows: float = 2.0 if cell_row.vertical else 1.0
-	if extra_buttons.visible:
+	if extra_buttons.visible and extra_buttons.get_parent() == fight_row:
 		rows += float(extra_buttons.row_count())
 	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
@@ -1418,8 +1424,15 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 			extra_buttons.set_wrap_columns(0)
 	else:
 		extra_buttons.set_wrap_columns(0)
+	var one_line: bool = false
+	if cell_row.visible and not cell_row.vertical and extra_buttons.visible:
+		var line_cells: int = total_cells + extra_buttons.cell_children().size()
+		one_line = float(line_cells) * chosen_side + float(maxi(line_cells - 1, 0)) * chosen_gap <= room
+	var home: BoxContainer = cell_row if one_line else fight_row
+	if extra_buttons.get_parent() != home:
+		extra_buttons.reparent(home, false)
 	var cells: float = cell_row.get_combined_minimum_size().x if cell_row.visible else 0.0
-	if extra_buttons.visible:
+	if extra_buttons.visible and not one_line:
 		cells = maxf(cells, extra_buttons.get_combined_minimum_size().x)
 	var line: float = target.full_width() if target.visible else 0.0
 	var gap: float = float(selected_row.get_theme_constant("separation"))
@@ -1438,7 +1451,10 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 
 func reader_width(size: Vector2, resting: float) -> float:
 	var one_row: float = cells_width()
+	var line: float = cells_width(line_cells())
 	var cells: float = one_row if size.x * 0.5 - one_row * 0.5 - MARGIN * 2.0 > resting else one_row * 0.5
+	if size.x * 0.5 - line * 0.5 - MARGIN * 2.0 > resting:
+		cells = line
 	var block: float = maxf(cells, selected_row.get_combined_minimum_size().x if selected_row.visible else 0.0)
 	var room: float = size.x * 0.5 - block * 0.5 - MARGIN * 2.0
 	return clampf(minf(room, size.x * READER_SHARE), resting, maxf(resting, size.x * READER_SHARE))
