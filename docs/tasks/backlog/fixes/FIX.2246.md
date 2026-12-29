@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Request and evidence
 
 Request: the user, 2026-12-29: "Most importantly - old wall kit still being in use"; earlier that night: "make them ALL use new kit ... RETIRE ALL OLD KITS". Measured counts, cause and split: storage/topics/old-kits-1229/PLAN.md (census.py, visible.py, OLD-KITS.tsv).
+
+## 29 December: built, in review
+
+fix/retire-old-kits-1229 @ 270c4a065c: 2,593 of 6,834 visible old sides converted (model on nb10 data, no bake yet); 4,241 left, of these 3,069 dwarven (own session). Storage: topics/old-kits-1229/KITS.md.
