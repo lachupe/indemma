@@ -269,7 +269,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0113 — Everyone in the room stands in front of the player; nothing is placed or told relative to the player's back](0113-everyone-in-the-room-in-front-of-the-player.md) · accepted · figures, camera, ui
 - [0114 — Atmosphere eases off as the camera pulls back; it never costs the user the map](0114-atmosphere-eases-off-as-the-camera-pulls-back.md) · accepted · rendering, camera, art
 - [0116 — Text in the 3D scene stays small, constant on screen and short, and fades when far](0116-screen-text-small-constant-short.md) · accepted · ui, hud, rendering
-- [0483 — Every key is a rebindable binding; a plain letter acts, Ctrl sets, Alt is the alternative](0483-every-key-is-a-rebindable-binding-a-plain-letter-acts-ctrl-sets-alt-is.md) · accepted, revised in part by 0556 · ui, input, hud, client
+- [0483 — Every key is a rebindable binding; a plain letter acts, Ctrl sets, Alt is the alternative](0483-every-key-is-a-rebindable-binding-a-plain-letter-acts-ctrl-sets-alt-is.md) · accepted, revised in part by 0556 and 0598 · ui, input, hud, client
 - [0556 — The shipped keys: left is urgent, right is calm, and a key may be bound by its position](0556-the-shipped-keys-left-is-urgent-right-is-calm-and-a-key-may-be-bound-b.md) · accepted, revised in part by 0564 · ui, input, hud, client
 - [0564 — F looks, the spacebar flees, and L is free](0564-f-looks-the-spacebar-flees-and-l-is-free.md) · accepted · ui, input, hud, client
 - [0124 — Lore texts stop before The Hobbit (T.A. 2941)](0124-lore-texts-stop-before-the-hobbit.md) · accepted · references, lore
@@ -323,6 +323,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0585 — In Moria a window or shaft to the outside gives daylight even in a room marked dark](0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md) · accepted · caves, rendering, art
 - [0589 — Moria is hewn and polished stone, square tiles only where a room names them](0589-moria-is-hewn-and-polished-stone-square-tiles-only-where-a-room-names.md) · accepted · caves, culture, dwarves, floors, art
 - [0590 — The Doors of Durin have no window above them](0590-the-doors-of-durin-have-no-window-above-them.md) · accepted · caves, art
+- [0598 — A combo fires as the first of its two keys is let go; a key of a combo runs alone only](0598-a-combo-fires-as-the-first-of-its-two-keys-is-let-go-a-key-of-a-combo.md) · accepted · ui, input, hud, client
 
 ## Proposals
 
@@ -357,7 +358,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
-- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564
+- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564, 0598
 - **combat**: 0264, 0268, 0275, 0463, 0528, 0557
 - **communication**: 0508
 - **containers**: 0566
@@ -396,9 +397,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
-- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598
 - **icons**: 0158, 0167, 0171
-- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591, 0597
 - **interface**: 0546, 0577
 - **keys**: 0255
@@ -489,7 +490,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433, 0595
 - **trees**: 0432, 0440, 0503, 0560, 0587
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595, 0598
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513

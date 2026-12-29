@@ -1,5 +1,5 @@
 # 0483 — Every key is a rebindable binding; a plain letter acts, Ctrl sets, Alt is the alternative
-Status: accepted, revised in part by 0556
+Status: accepted, revised in part by 0556 and 0598
 Date: 2026-12-21 (merge; the decisions date from 2026-09-23 to 2026-12-21)   Decided by: the user
 Tags: ui, input, hud, client   Tickets: FEAT.365, FEAT.478, FEAT.619, FEAT.670, FEAT.370, FIX.1113, FIX.1278, FIX.1397, FIX.2081
 Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 and 0359
@@ -13,7 +13,7 @@ Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 an
 
 ## Decision
 **When a key runs**
-1. On press, unless a bound combo names it with exactly its modifiers; then on release, and the combo runs once all its keys are up. A collected set no combo binds runs each key's own binding in the order pressed. A combo is two keys with any modifiers. (from 0236)
+1. (revised by ADR 0598) On press, unless a bound combo names it with exactly its modifiers; then on release, and the combo runs once all its keys are up. A collected set no combo binds runs each key's own binding in the order pressed. A combo is two keys with any modifiers. (from 0236)
 2. `press:KEY`, `release:KEY` and `hold:KEY` override this. A key's press side (none, press, hold) is one slot, its release side another. (from 0236)
 3. Every press gets exactly one release: its key up, a modifier of its chord up, or cut off (the window loses the keyboard, a dialog or text field takes it, the link drops). A `hold:` command is told the release and whether it was cut off. A cut-off release runs `release:` bindings but never a collected key's deferred one. A repeat never runs. (from 0236)
 4. One owner each for when, what and what is held; a key read elsewhere is forbidden. (from 0236)

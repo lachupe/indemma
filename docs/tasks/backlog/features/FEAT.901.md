@@ -12,36 +12,33 @@ verification: {}
 # FEAT.901 — A combo fires as the first of its two keys is let go; a key of a combo acts alone only when pressed alone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "I want to bind W to fire on release and clean only, with no other keys pressed. I want to bind W+E (W holding) to fire on release or E, and not trigger W on further release of W, because WE already fired. This is the only option. At the same time Alt+1 should fire on holding alt and pressing repeatedly 1 - on every press" (the user, 2026-12-29)
+Outcome: with W+E bound, hold W and tap E runs the combo as E is let go, once a tap; W let go after gives nothing; W alone acts on release only when no other key was pressed. No modifier needed.
+Left out: the shipped keys stay as they are; no combo ships.
+Constraints: ADR 0598 (revises ADR 0483 item 1).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: input.binding (`src/runtime/hud/key_presses.gd:press`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- W held, E tapped twice: the combo twice; W let go: nothing.
+- W alone: walks when let go. W with any other key pressed over it: nothing.
+- Alt held, 1 tapped three times: three runs, each on press.
+- A combo with a modifier ended by the modifier runs once. A cut-off release runs none.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `key_presses_smoke` (the pure rules, and in the game with a recording link); `key_cycles_smoke`, `peeks_smoke` for regressions.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Which key is let go first does not matter, and of two waiting keys no combo joins only the later one runs: Claude's reading, told to the user.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29
+Commit: branch `feat/clean-combos-1229`
+Implemented: `KeyPresses.release()`, `_waited()`
+Validation: pending
+Next action: gate, review, hand over
+Blockers / unverified: none
