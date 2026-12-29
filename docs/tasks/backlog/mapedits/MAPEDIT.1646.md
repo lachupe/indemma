@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "93c2a39b6bea7bda00adb52cc8afa223"
 requested_at: "2026-12-29T15:24:12Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In Slots & Quick you can edit what a slot runs, choose its icon and set its key"}
+topic_plan: "self"
+fast_check: "bottom_bars_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1646 — the action bar does not fit anymore, why? And the icons are gone?
