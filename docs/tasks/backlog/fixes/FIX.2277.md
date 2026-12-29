@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["House kit partner"]
+review: {"reviewer": "fa24a7e5", "model": "gemini-neon", "day": "2026-12-29", "sha": "88a4a704a21e", "verdict": "land", "check": ["test_city_crowns.py", "test_homes.py", "test_old_tower.py"], "source": "storage/topics/house-kit-proofread-1229/review-FIX.2277-88a4a704a2.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2277 — Fornost and ring houses: upper windows are drawn as stone; a ramshackle barn's door may stand outside its wall
@@ -53,3 +55,14 @@ House kit partner, storage/topics/house-kit-proofread-1229/findings.md. HKP-S5-1
 ## Validation
 
 Named checks: test_city_crowns.py, test_homes.py, test_old_tower.py
+
+## Independent review 2026-12-29 · 88a4a704a21e · fa24a7e5
+
+- reviewer: fa24a7e5
+- model: gemini-neon
+- day: 2026-12-29
+- sha: 88a4a704a21e
+- verdict: land
+- check: test_city_crowns.py, test_homes.py, test_old_tower.py
+- source: storage/topics/house-kit-proofread-1229/review-FIX.2277-88a4a704a2.md
+- recorded_by: unregistered
