@@ -99,6 +99,7 @@ class Baked:
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.room_crowns = self.read(os.path.join(kit, "beorn_crowns.json"))["crowns"]
         self.room_crowns.update(self.read(os.path.join(kit, "shack_crowns.json"))["crowns"])
+        self.towers = self.read(os.path.join(kit, "tower_bodies.json"))["crowns"]
         for key, plan in self.read(os.path.join(kit, "shack_roofs.json"))["roofs"].items():
             row = edges["world"].get(key)
             if row and row[2:4] == plan["size"] and abs(row[5] - plan["tall"]) < 1e-6 and plan["placements"] and any(
@@ -243,8 +244,13 @@ def kit_rooms(world):
     return kit
 
 
+def tower_rooms(world):
+    return {room for anchor, body in world.towers.items() if body.get("placements")
+            for room in world.clusters.get(anchor, {}).get("rooms", ())}
+
+
 def roofs(world):
-    kit = kit_rooms(world)
+    kit = kit_rooms(world) | tower_rooms(world)
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
