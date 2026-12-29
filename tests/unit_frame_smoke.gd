@@ -230,7 +230,8 @@ func wimpy_mark_check(bar: VitalBar) -> void:
 	var line: Rect2 = bar.mark_rect(0.2)
 	check(line.size.x >= 3.0 and VitalBar.MARK_CASE >= 1.0 and absf(line.get_center().x - bar.x_of(0.2)) <= 1.0,
 		"the wimpy line is at least three pixels wide with a dark edge, at its share: %s" % line)
-	check(bar.mark_head(0.2)[0].y < -3.0, "its head stands over the bar, clear of the figures")
+	var head: PackedVector2Array = bar.mark_head(0.2)
+	check(head[0].y < 0.0 and head[1].x - head[0].x >= 10.0, "its head stands on the bar's upper edge, wider than the line: %s" % head)
 	check(bar.beside_mark(bar.x_of(0.2)) and not bar.beside_mark(bar.x_of(0.4)), "a divider beside the line gives way to it, the others stay")
 	for share: float in [0.0, 1.0]:
 		var end: Rect2 = bar.mark_rect(share).grow_individual(VitalBar.MARK_CASE, 0.0, VitalBar.MARK_CASE, 0.0)
@@ -365,6 +366,10 @@ func run() -> void:
 
 	# The wimpy notch, a stub.
 	frame.set_wimpy(11.0, 44.0)
+	var letters: Font = frame.get_theme_default_font()
+	var name_foot: float = UnitFrame.hero_baseline(letters) + letters.get_descent(HudStyle.BODY_SIZE)
+	var head_top: float = frame.hp.position.y + frame.hp.mark_head(0.25, VitalBar.MARK_HEAD_CASE)[0].y
+	check(head_top >= name_foot, "the wimpy line's head stays under the name's letters: %.1f, the letters end at %.1f" % [head_top, name_foot])
 	check(near(frame.hp.marker, 0.25), "the wimpy notch at its share: %f" % frame.hp.marker)
 	frame.set_wimpy(-1.0, 44.0)
 	check(frame.hp.marker < 0.0, "and gone when nothing reports it")

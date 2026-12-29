@@ -375,11 +375,14 @@ func _draw() -> void:
 		draw_string(font, Vector2(PAD, baseline), fitted(font, who, width), HORIZONTAL_ALIGNMENT_CENTER, width,
 			HudStyle.SMALL_SIZE, HudStyle.ink(null, &"text"))
 
+static func hero_baseline(font: Font) -> float:
+	return PAD + (HERO_NAME + font.get_ascent(HudStyle.BODY_SIZE) - font.get_descent(HudStyle.BODY_SIZE)) * 0.5 - 2.0
+
 func draw_hero() -> void:
 	var font: Font = get_theme_default_font()
 	var who: String = shown_name()
 	var left: float = hp.position.x
-	var baseline: float = PAD + (HERO_NAME + font.get_ascent(HudStyle.BODY_SIZE) - font.get_descent(HudStyle.BODY_SIZE)) * 0.5 - 2.0
+	var baseline: float = hero_baseline(font)
 	if not who.is_empty():
 		var room: float = hp.size.x
 		var level_width: float = 0.0
