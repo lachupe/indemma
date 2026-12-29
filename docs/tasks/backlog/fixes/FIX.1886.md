@@ -65,3 +65,7 @@ Decided by Bugfixing, 26 Dec: ease down from the floor over dry land of any leve
 ## Parked, 2026-12-26
 
 Nothing of fix/1886-house-margin-1226 @ 2041d0f5f9 lands. The earth box at 11597 goes, but every form of the margin's slope makes new faces elsewhere: unbounded a 13 high pillar at 113234 and 8.5 at 103727, bounded by one storey 13.8 and 9.13 there; rooms over 1 rise from 21 to 31. The base lifts the margin at any depth, so a bound alone cannot be right. Not known: which commit removes the box at 11597. For a next try: decide the ground beside a house in the bake (frame_land.py, beside between_rooms() of FIX.1910), not in the runtime socket, and look at 11597 first after the bake of FIX.1910, which may already ease it. Notes storage/topics/bugfixing-1224b/1886-findings.md.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: nothing named. A fault seen again becomes a new ticket.
