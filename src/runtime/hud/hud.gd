@@ -866,7 +866,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	fight_keys().bind(bindings, target, stats.badges, skill_buttons, spell_buttons, targets, session_gate, extra_buttons)
 	orders.bind(targets, send, session_gate, group_state, group)
 	orders.bind_keys(bindings)
-	doors.bind(send, session_gate)
+	doors.bind(send, session_gate, null, quick)
 	doors.chars = targets.chars if targets != null else null
 	variables.bind(targets, doors, session_gate)
 	smart.bind(self, targets, send, session_gate, group_state)
