@@ -304,7 +304,7 @@ func bounds_checks(base: float) -> void:
 	var outward: PackedFloat32Array = paced(zoom, base, line.slice(16, 30), 155000)
 	var out_step: float = largest_step(outward, inward[-1])
 	check(outward[-1] > inward[-1] + 5.0 and out_step <= SPEED_MOST / 30.0 + 0.01,
-		"and left on the move, it goes out no faster than OUT_SPEED: %f, largest step %f" % [outward[-1], out_step])
+		"and left on the move, it goes out no faster than 30 a second: %f, largest step %f" % [outward[-1], out_step])
 
 ## Under rock (TravelZoom.under_rock) a place drawn apart is capped at ROCK_MAX_SIZE, scaled in a miniature; the flag
 ## says nothing without bounds (the world); an open-air instance keeps MAX_SIZE; and coming under rock or out of it on
@@ -368,7 +368,7 @@ func rock_checks(base: float) -> void:
 	var outward: PackedFloat32Array = paced(zoom, base, line.slice(24, 39), 226000)
 	var out_step: float = largest_step(outward, inward[-1])
 	check(absf(outward[-1] - TravelZoom.MAX_SIZE) < 0.5 and out_step <= SPEED_MOST / 30.0 + 0.01,
-		"and out of it, eases back out no faster than OUT_SPEED: %f, largest step %f" % [outward[-1], out_step])
+		"and out of it, eases back out no faster than 30 a second: %f, largest step %f" % [outward[-1], out_step])
 
 const EAST := Vector3(TravelZoom.ROOM, 0.0, 0.0)
 const NORTH := Vector3(0.0, 0.0, -TravelZoom.ROOM)
