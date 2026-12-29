@@ -1,19 +1,16 @@
 ---
 id: "FIX.793"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 landed: "71de9c00796a 2026-12-18"
 requests: ["2e3a7c805e1a6f95ff0fca86c96a06fe", "54dfc7fff1e4ae72e65c42f198a7f8de", "e15803eac2c2ab63cc319f4c1816ffed", "9e406d9044df48739ef3f5965cf7a3de", "cfa23f1ed536e42c301cefbefeacdf40", "51087d2a39f3b01a9a19a9dd5d57f515", "cfb5f365e6d2bc422a07ea31ba706045", "6df15fc75811adb6f3284ff911a10c16", "b37e93378c46673ab796f44b93bf4900", "fec4fb2dcd695288ff52be43ff48639c"]
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:03Z"}
+user_word: {"quote": "Close it then", "day": "2026-12-29", "source": "chat with the session Ten map edits 1227, after it reported FIX.793 mostly fixed (17 doubled positions in 6 places, no dungeon pieces) and proposed closing it with the rest in one small ticket", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-29"
 ---
 
 # FIX.793 — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)
@@ -570,3 +567,9 @@ Measured on the baked world of main (nb12), 2026-12-29: walls laid twice (python
 ## House kit's answer 2026-12-29
 
 Arch House kit: nothing open or planned on this ticket, no objection to the session Ten map edits 1227 taking the rest. integration/house-kit-bake-1229a changes wall edges at 109553, 109559, 103262, 8615, 102808, 102844, 60224, 60230, 2427, 2428, 2463; not at 14411, 2432, 118095. So measure again after the bake of 2026-12-29, and branch overlay edits for these rooms from main after it. Before closing: --stretches on the new world, pictures of the rooms in Map-edit package 2026-12-21, and the user's word.
+
+## Closed by the user, 2026-12-29
+
+> Close it then
+
+Source: chat with the session Ten map edits 1227, after it reported FIX.793 mostly fixed (17 doubled positions in 6 places, no dungeon pieces) and proposed closing it with the rest in one small ticket. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.
