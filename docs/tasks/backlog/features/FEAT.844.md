@@ -111,3 +111,7 @@ Pushed feat/dwarf-overhaul-1229 @ 829135d357. Gate passed 9/9 with ceilings and 
 ## Package accepted
 
 Coordinator accepted 829135d357 in the 13:00 set on 29 December, board f4a060398433, preserving both wall kit rows with FIX.2246. Release notification requested. Pre-bake proof on nb10 shows four tiers at 97328 and the dark hole filled from both ends of the grade. Three low legacy walls still visible in the preview are the three generic rest sections covered by this bake change.
+
+## City follow-up
+
+Continue on feat/dwarf-city-1229 off 829135d357. Grand staircase, paired tower shells, Felak Khazad and royal hall. Keep market widths per MAPEDIT.182.
