@@ -536,10 +536,24 @@ static func is_fade_material(mat: Material) -> bool:
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	return PieceSurfaces.claims(piece, PieceSurfaces.CUT_AT, cut_y)
 
+static func pieces_under(node: Node) -> Array[GeometryInstance3D]:
+	var found: Array[GeometryInstance3D] = []
+	var waiting: Array[Node] = node.get_children()
+	while not waiting.is_empty():
+		var child: Node = waiting.pop_back()
+		if child is EntityView:
+			continue
+		if child is GeometryInstance3D:
+			found.append(child as GeometryInstance3D)
+		waiting.append_array(child.get_children())
+	return found
+
 static func apply_storey_cut(node: Node, cut_y: float) -> void:
 	var active: bool = cut_y < STOREY_UNCUT * 0.5
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
+	for child: GeometryInstance3D in pieces_under(node):
 		var piece := child as MeshInstance3D
+		if piece == null:
+			continue
 		var above: bool = active and piece.mesh != null and (piece.global_transform * piece.get_aabb()).end.y > cut_y
 		PieceSurfaces.claim(piece, PieceSurfaces.CUT_AT, cut_y if above else null)
 
@@ -633,8 +647,7 @@ const DECK_OPACITY: float = 0.17
 ## seen through casts no shadow while it is, and its own casting comes back with its materials: the deck's
 ## shadow lay on the water under it and on everyone in it. A bridge's abutments (BridgeAbutment) stay solid.
 static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> void:
-	for child: Node in node.find_children("*", "GeometryInstance3D", true, false):
-		var piece := child as GeometryInstance3D
+	for piece: GeometryInstance3D in pieces_under(node):
 		if not on:
 			PieceSurfaces.claim(piece, PieceSurfaces.DECK, null)
 		elif piece.name != BridgeAbutment.NODE_NAME and PieceSurfaces.opens_over_head(piece):
