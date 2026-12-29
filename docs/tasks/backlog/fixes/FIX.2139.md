@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The barn takes no material from the hut; cellars of the same house still borrow"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "ee7c211e0d29 2026-12-29"
+implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2151-2139-readings-1229"
+worktree: "mume3d-bf-875"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-875", "branch": "fix/2151-2139-readings-1229", "started": "2026-12-29T02:04:34Z"}
 ---
 
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627
