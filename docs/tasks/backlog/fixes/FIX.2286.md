@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Mended
+
+HKP-P2C-1: 'brick' is now 'red_brick' on integration/house-kit-bake-1229a; test_every_plan_names_materials_the_kit_has covers every plan under data/house_kit.
