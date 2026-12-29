@@ -1,12 +1,14 @@
 ---
 id: "FIX.2213"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2213 — Black corners round the door leaf in a dwarven gate with a stepped head
@@ -49,3 +51,9 @@ Blockers / unverified: <explicit, or none>
 ## House kit: cause, rooms and fix, 2026-12-28
 
 Seen at the north door of 14194: see-through black corners between the round-topped leaf and the stepped head of the opening. measure() in tools/doorway_openings.py knows only arch, square and open and calls the corbelled head of house_parts/dwarven/gate-wide(-ruined) an arch, so WayOpening.fitted_leaf (bake/edges/way_opening.py) takes the plain round leaf. Fix at that owner: the stepped head gets its own shape and fitted_leaf takes a leaf that fills it. Needs a bake. Branch fix/2213-dwarven-door-corners-1228. Rooms and sizes: storage/topics/house-kit-1228/DWARVES.md.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

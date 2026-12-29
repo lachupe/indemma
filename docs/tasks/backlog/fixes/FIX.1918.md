@@ -1,7 +1,7 @@
 ---
 id: "FIX.1918"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "test_frame_land.py"
 deep_check: "pictures of Tharbad, Bree and the sunk rooms"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f236545866e1 2026-12-27"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1918 — The land round a city falls to the river's level on every side, so a dark zigzag bank runs through the field north of Tharbad
@@ -95,3 +97,9 @@ Corrected 2026-12-26: the rule 'only dry rooms open to the sky set the level' is
 ## Verification 2026-12-27: failed
 
 The landing e741f3eda2f3 names it in a `Fixes:` trailer, but its rooms (11600) printed the same before and after the package (tools/room_changes.py show FIX.1918): an unchanged room cannot pass, so it is open again.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

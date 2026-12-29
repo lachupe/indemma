@@ -1,7 +1,7 @@
 ---
 id: "FIX.1694"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "next bake and a picture"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "12e9eaec03d9 2026-12-26"
 landed_work: "12e9eaec03d9"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1694 — Two stated cliffs beside tree platforms are left out: 107548 north and 111064 west
@@ -74,3 +74,9 @@ fix/1694-1225 @ 12e9eaec03, needs the bake (step 5). Third review LAND; bank hei
 ## Decisions and evidence
 
 2026-12-26, from FIX.1773: not a water bank; 111064 west is a needle at height point (7337,2083) inside the room's own kept box.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

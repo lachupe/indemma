@@ -1,21 +1,19 @@
 ---
 id: "FIX.1629"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "No steps are planned into the rock at the five door pairs"}
 topic_plan: "self"
 fast_check: "tests.test_ground_ways"
 deep_check: "whole-map way records before and after; pictures after the bake"
-stage: "in-progress"
-branch: "fix/1629-cave-steps-1224"
-worktree: "mume3d-refix-e"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/1629-cave-steps-1224", "started": "2026-12-24T18:14:52Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "31df85be2f", "verdict": "land", "check": ["test_ground_ways.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1629.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1629 — Five closed cave pairs behind doors keep steps planned into the rock (9361/9362, 109557/109560, 111384/111388, 115081/115088, 116036/116037)
@@ -70,3 +68,9 @@ Branch fix/1629-cave-steps-1224 @ 31df85be2f, pushed; it merges FIX.1453's unlan
 - check: test_ground_ways.py
 - source: storage/topics/bugfixing-1224b/review-independent-1629.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

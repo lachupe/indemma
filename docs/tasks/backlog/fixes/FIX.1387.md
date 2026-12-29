@@ -1,21 +1,19 @@
 ---
 id: "FIX.1387"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit orphans"
+owner: "unassigned"
 verification: {"scenario": "A sentence about a level side says nothing about the way up or down"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-stage: "in-progress"
-branch: "claude/mapedit-orphans-1227-abd506"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:30:02Z"}
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Big Stabilization", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
 review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_way_kinds.py"], "remaining": "Spec applied, a new measurement and the 5926 picture.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1387 — A sentence about a level side decides what a way up or down looks like
@@ -96,3 +94,9 @@ The rule waits: first FIX.1384 lands, then FIX.1441 (one door name per way), the
 ## Handed to the coordinator 2026-12-27
 
 Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e357562076b5b1240c7, sent with PLEASE LAND (message 898010e3ea45). No Fixes trailer; after landing, what the review record names as remaining is still open.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

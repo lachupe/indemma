@@ -1,20 +1,18 @@
 ---
 id: "FIX.1366"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A tunnel room the game says gets no sun has a lid, a room up a tree stays open"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1366-web-tunnel-sky-1222"
-worktree: "mume3d-f1366"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1366", "branch": "fix/1366-web-tunnel-sky-1222", "started": "2026-12-22T02:45:23Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1366 — Mirkwood's web tunnels lie under open sky though the game says no sun reaches them
@@ -110,3 +108,9 @@ Found on the way: tools/readings_skies.py must not be run whole. The kept classe
 so a run today drops the skies of about 200 rooms without a word.
 
 Next action: the coordinator's steps in <storage>/topics/stabilize-1221/plans3/FIX.1366.md, then the pictures above.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,21 +1,19 @@
 ---
 id: "FIX.1546"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"test": "named_trees_smoke"}
 topic_plan: "self"
 fast_check: "named_trees_smoke"
 deep_check: "a later bake shows the rows; no deeper check adds value now"
-stage: "in-progress"
-branch: "fix/named-trees-1546-1223"
-worktree: "mume3d-ground716"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "fix/named-trees-1546-1223", "started": "2026-12-23T22:00:55Z"}
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "8cdeb141a215", "verdict": "land", "check": ["named_trees_smoke", "test_props_bake.py"], "remaining": "The bake (props, 5, 8t, world); a picture of 21988 after it", "source": "storage/topics/bree-finish/1223/named-trees-1546-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1546 — A tree that carries a flet with rope bridges is drawn low, and three small faults of the named trees
@@ -77,3 +75,9 @@ Point 1's cause is the flet 22031 over 21988: it carries the bridge flag, so Tre
 ## Note 2026-12-24
 
 Sent to the Bake session at 520f12416b for the bake after the coming one; the only red is warm_kinds_smoke, main's stale list.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

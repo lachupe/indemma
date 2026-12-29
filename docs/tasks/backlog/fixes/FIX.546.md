@@ -1,13 +1,15 @@
 ---
 id: "FIX.546"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "unassigned"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "399e9cb7b0be", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "bake 5 7 7c 7s, then pictures; look at 116842 east", "source": "storage/topics/bugfixing-1224b/review-independent-546b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-546"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.546 — Green banks as default room separators between open rooms
@@ -153,3 +155,9 @@ Pictures:
 ## Audit against git 2026-12-27
 
 Checked against git: c3415e17a2 (fix/bugfixing-joint-1225j) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

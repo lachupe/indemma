@@ -1,12 +1,14 @@
 ---
 id: "FIX.1925"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1925 — Doors in rooms narrower or wider than a cell are squeezed or stretched with the room (112185 south)
@@ -57,3 +59,9 @@ Same branch @ edadf211ba: LocalSpaceRoot.unstretch_by() turns the ways back too,
 ## Also covers FIX.1963 (2026-12-27)
 
 Covers the user's request MAPEDIT.1539, now FIX.1963, at Kizdin Crafts (map id 1) north: "The door to the north, it is still sticking out of the doorway" (picture <keep>/finds/request-pictures/MAPEDIT.1539.webp). Probe on the rented machine: on main the leaf is 0.8 deep (z 7.97..8.77) and stands 0.27 in front of the frame (z 7.85..8.50); with edadf211ba it is 0.4 deep (z 7.98..8.38), inside the frame. Check this room when FIX.1925 is verified.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

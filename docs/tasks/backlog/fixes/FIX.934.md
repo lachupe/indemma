@@ -1,11 +1,13 @@
 ---
 id: "FIX.934"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.934 — A model's own leaf per face is a measured fact
@@ -290,3 +292,9 @@ Measured on main 708a8646f0 (one headless Godot, `tools/model_door_check.gd --se
 ## Refresh 2026-12-22
 
 Waits for FIX.935 (a space's rooms stand across a way into it) only: 18 of 39 passages are still walled and belong to that class. FIX.935 had a landing on 2026-12-19 (41cb230cd3) and is still open. The handoffs above are done work.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

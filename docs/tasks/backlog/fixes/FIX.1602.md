@@ -1,21 +1,19 @@
 ---
 id: "FIX.1602"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"scenario": "in the game with the baked world, rooms 111352, 112278, 112361 and 112375 have the look of the Mirkwood rooms beside them"}
 topic_plan: "self"
 fast_check: "python3 tests/test_rooms_without_region.py"
 deep_check: "bake with the entries, then before and after pictures"
-stage: "in-progress"
-branch: "fix/rooms-without-region-1602-1223"
-worktree: "mume3d-land1567"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "fix/rooms-without-region-1602-1223", "started": "2026-12-23T22:13:04Z"}
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "5ff154025122", "verdict": "land", "check": ["test_rooms_without_region.py"], "remaining": "The bake with a found refresh; pictures of 112361 and 120168 after it", "source": "storage/topics/bree-finish/1223/rooms-without-region-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1602 — Rooms of the map without an area have no region and are drawn in ordinary country colours
@@ -80,3 +78,9 @@ The user, 2026-12-24 about 01:20, on 'May the 78 rooms get their region?' (told:
 - remaining: The bake with a found refresh; pictures of 112361 and 120168 after it
 - source: storage/topics/bree-finish/1223/rooms-without-region-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

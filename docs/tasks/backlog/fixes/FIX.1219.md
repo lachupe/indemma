@@ -1,21 +1,19 @@
 ---
 id: "FIX.1219"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "R10 apart and narrow counts of water_verdict census go down after the next bake", "visual": "River Lhun 104398-104399 meet with no neck under 3 points in a picture"}
 topic_plan: "self"
 fast_check: "tests/test_water_verdict.py and tests/test_shores.py"
 deep_check: "bake, water_verdict census and pictures of the capture rooms"
-stage: "in-progress"
-branch: "fix/1219-refix-1224"
-worktree: "mume3d-refix-j"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/1219-refix-1224", "started": "2026-12-24T18:33:02Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "4b335edf4ec6", "verdict": "land", "check": ["test_water_verdict.py"], "remaining": "bake, R10 census counts, picture of River Lhun 104398-104399 (cause there unproven; RIVER_THROUGH unchanged)", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1219 — R10 residue: water rooms of one river joined through a neck under 3 points, and shallow riverbank rooms whose water stands apart from the river beside them
@@ -94,3 +92,9 @@ The user to the verification session, 2026-12-24, answering "a" to: "shallow ban
 - remaining: bake, R10 census counts, picture of River Lhun 104398-104399 (cause there unproven; RIVER_THROUGH unchanged)
 - source: <storage>/verify-queue/review-green-1224.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

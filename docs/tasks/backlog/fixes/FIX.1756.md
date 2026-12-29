@@ -1,7 +1,7 @@
 ---
 id: "FIX.1756"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "face_opening_smoke"
 deep_check: "face_opening_smoke"
 implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "ebab3a0c3d5f", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "11719 E to deathtrap 11720 open on a level side; 7 deathtrap sides unnamed; 83 cave shell open mouths (797 N) unchecked; test does not guard level sides", "source": "<storage>/bugfix-1226/review-1756-ebab3a0c3d.md", "holders": ["indemma-reviewer", "fresh Opus subagent"], "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1756 — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap
@@ -91,3 +93,9 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 ## Seen after nb2 (2026-12-27)
 
 Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 116587 N stays dark behind the doorway. Good.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

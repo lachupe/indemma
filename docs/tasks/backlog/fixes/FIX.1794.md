@@ -1,7 +1,7 @@
 ---
 id: "FIX.1794"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,10 @@ verification: {"test": "words that lay trees on a water room's banks draw them o
 topic_plan: "self"
 fast_check: "test_desolation.py"
 deep_check: "whole-map count of water rooms naming fallen trees"
-stage: "in-progress"
-branch: "claude/fix-1793-1794-fallen-trees-bf3e13"
-worktree: "fix-1793-1794-fallen-trees-bf3e13"
-assignment: {"session": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1793-1794-fallen-trees-bf3e13", "branch": "claude/fix-1793-1794-fallen-trees-bf3e13", "started": "2026-12-26T08:31:51Z"}
 implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
 review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke", "test_desolation.py"], "remaining": "no bake was run: after the next bake look at 18606 and count pieces in every room lay_banks wrote to", "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1794 — Water rooms 18606 and 22340 name fallen trees on their banks and draw none, because a water room has no cover record
@@ -80,3 +78,9 @@ Checked by the lead 2026-12-26: claude/fix-1793-1794-fallen-trees-bf3e13 @ 3738e
 ## Seen after nb2 (2026-12-27)
 
 Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 18606 from above: a lying log and stumps on the dry bank, none in the water or on a way. Little wood for a text that names fallen trees, but the rule works. 22340 and 98128 not pictured.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

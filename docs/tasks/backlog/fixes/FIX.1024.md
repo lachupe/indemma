@@ -1,7 +1,7 @@
 ---
 id: "FIX.1024"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 landed: "dbfbb860bea3 2026-12-18"
 requests: []
 dropped_requests: ["FIX.795", "e0fd7808c8cf245a9ca3bfb38bb7e9c2", "3925be6ecc236f9aabc01ba5dfaaca13", "e9451e932eb7d7e928cb48a6c2714c34", "5c88f053f3fc4794da95432597304f9a", "4ad587c2ed0017f777df79cb4b65fe29", "c44b79f8b34377b1386d708d722aef56", "0519b5c828b94f9ce95bf83ab9c8594e", "bfd96b2fce2929586317050f92b83700", "dbdede51c5e55b3a5f5d7d8ae894a0fc", "d09a279d1c0deb157eab54bb755dccbc", "1079f41023c977bc8387ff3fa70a82e1"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
@@ -96,3 +98,9 @@ these requests belong to FIX.795; only the note of the first drop brought their 
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): cured on main 2b2f4c53c2: ways_ends_smoke passes, the ends of 8413/8416 aim 0 off (ways_ends_smoke.log in storage/rented/results/fix-432-cave-way-out-1225-1225-043852-3993115). Proposed for closing by someone other than this session.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

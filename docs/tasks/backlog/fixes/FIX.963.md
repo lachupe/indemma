@@ -1,13 +1,15 @@
 ---
 id: "FIX.963"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "695a127a99df 2026-12-18"
 implementers: ["fixer-963"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.963 — Side meshes draw one model each: a side's variant is chosen by a rule (words, culture, state, hand), not a single list
@@ -88,3 +90,9 @@ Landed: 695a127a99 (2026-12-18), with the bakes since; "no bake yet" in the hand
 ## Verification 2026-12-26
 
 Already fixed on origin/main (7f443584cd). Named check tests/test_side_variants.py (13 synthetic tests), tests/test_side_families.py (10 contract tests) and tests/test_variant_census.py (4 tests) already exist on main and pass (104/104 OK in 36.4 s). variant_census.py against schema-4 side_pieces.bin (634,379 records) reports 0 LOPSIDED side meshes. Seven verification shots captured on rented (storage/rented/results/fix-963-side-variant-tests-1226-1226-001416-3441436): 2636 hobbit wattle fence, 111338 orc heavy-rail fence (no ruined orc fence exists in side_pieces.bin), 106402 burned-out farm broken/heavy-rail fences. Details: storage/topics/bugfixing-1225-b2/FIX.963-findings.md. No code change needed.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,22 +1,20 @@
 ---
 id: "FIX.1417"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "distance of the 31 framed ways from their path before and after"}
 topic_plan: "self"
 fast_check: "a rule test of crossing_shift"
 deep_check: "landing gate"
 worker_size: "medium"
-stage: "in-progress"
-branch: "fix/1417-refix-1224"
-worktree: "mume3d-refix-g"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1417-refix-1224", "started": "2026-12-24T18:41:48Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bug fix tickets", "Tickets Verification"]
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c8c5cb231a", "verdict": "land", "check": ["test_crossing_framed.py"], "remaining": "acceptance 2 (sides not facing), the 31-way distance before/after and the hand portals, after bake", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1417 — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms
@@ -90,3 +88,9 @@ Step change done as the parent decided, fix/1417-refix-1224 @ e56788ee2e (pushed
 - remaining: acceptance 2 (sides not facing), the 31-way distance before/after and the hand portals, after bake
 - source: storage/verify-queue/review-repaired-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

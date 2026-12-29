@@ -1,13 +1,15 @@
 ---
 id: "FIX.1642"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Shaders track"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1642 — The painted land draws the path of a secret way the character has not found
@@ -62,3 +64,9 @@ PERF.216's contract counts 306 painted pairs with a secret exit (the first count
 ## Note 2026-12-24
 
 Checked before pickup: the fix is in work under PERF.216, so nothing was built here and the ticket was not picked up. origin/perf/216-land-painter-1224 @ 6caa81fb20 (not on main) has the rule: bake/paint/secret_walks.py leaves each secret pair out of the base paint, src/runtime/world/land_place.gd lays it by DiscoveryPolicy.way_unknown() and follows policy changes. Found by reading that branch only; no Godot, tests, bake or pictures run. origin/perf/216-proof (last commit 12-24 19:00) is still moving; FIX.1642 lands with PERF.216.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

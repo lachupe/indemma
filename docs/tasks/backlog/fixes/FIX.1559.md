@@ -1,7 +1,7 @@
 ---
 id: "FIX.1559"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "python3 -m unittest tests.test_shores"
 deep_check: "the next bake's step 5 and a look at room 266 and its neighbours"
 implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04", "fixer agent a3f194ec"]
 review: {"reviewer": "review agent ad986c13, solved it again on the real inputs", "model": "Opus", "day": "2026-12-23", "sha": "035a4d331c", "verdict": "land", "check": ["test_shores.py"], "source": "<storage>/bake-review-1221/checks/morning/REVIEW-NEXT-FINAL.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1559 — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places
@@ -69,3 +71,9 @@ Hill face 542 to 539 presses the trail: 542 is held at 18.59, so 539 is pressed 
 ## Audit against git 2026-12-27
 
 Checked against git: 94a54c8496 (fix/bank-under-walked-way-1223) is part of origin/main da3e28cd31, so the stage baking was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bake, who can pick it up again for what is left. Its last stage note was: package bake1223
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

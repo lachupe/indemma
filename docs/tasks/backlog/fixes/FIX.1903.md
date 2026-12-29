@@ -1,12 +1,14 @@
 ---
 id: "FIX.1903"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1903 — A word rule sets an archway in palisades and caves where the words say opening or empty doorway
@@ -53,3 +55,9 @@ Blockers / unverified: <explicit, or none>
 ## Rule built (2026-12-26)
 
 feat/orc-walls-776-1226, commit 6a4c14d172: a doorway, opening or portal reading no longer makes an archway; only words that name an arch, arcade or gateway do (bake/props/decide.py, outcome no_arch). 804 archway items at sides: 549 drop in 491 rooms, 255 stay. Not baked. After the bake look at the about 76 sides that also carried an arch model file.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
