@@ -284,23 +284,6 @@ static func way_mesh(piece: String) -> Mesh:
 		return null
 	return loaded("ways/" + piece, WAY_ROOT % str(WAY_PIECES[piece]))
 
-static func way_source(doorway: Dictionary) -> Dictionary:
-	var file: String = str(doorway.get("file", ""))
-	var piece: String = str(doorway.get("of", ""))
-	if file.is_empty() or piece.is_empty():
-		return {}
-	var kit: String = str(doorway.get("kit", ""))
-	if not kit.is_empty():
-		return {"piece": piece, "family": WallKits.base(kit), "kit": kit, "file": file}
-	if file.begins_with("house_parts/"):
-		return {"piece": piece, "family": str(doorway.get("family", "")), "kit": "", "file": file}
-	if file.begins_with("look/"):
-		return {"piece": piece, "family": str(doorway.get("family", "")), "kit": ""}
-	for pack_family: String in WallKits.packs():
-		if file.get_slice("/", 0) == str(WallKits.packs()[pack_family]):
-			return {"piece": piece, "family": pack_family, "kit": ""}
-	return {}
-
 const OPENING_STEP: float = 0.05
 
 const OPENING_META: StringName = &"doorway_opening"
