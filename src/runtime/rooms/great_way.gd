@@ -6,10 +6,14 @@ const CRACK := Color(0.07, 0.07, 0.08)
 const SKIRT := 0.4
 const GRIP_HALF := 0.11
 const GRIP_HIGH := 0.04
+const CHASM_DEEP := 6.0
+const SLAB_OVER := 0.45
+const SLAB_LIFT := 0.018
+const CRACK_HALF := 0.17
+const BAND_SEAT := 0.95
+const BAND_LIFT := 0.02
+const SLATE := Color(0.62, 0.7, 0.82)
 const RIB_HALF := 0.6
-const RAIL_FROM := 0.4
-const RAIL_THICK := 0.45
-const RAIL_SEAT := 0.5
 const SQUARE := 0.01
 const BEND := 0.17
 const EVEN_GRADE := 0.04
@@ -179,7 +183,9 @@ class Style extends RefCounted:
 	var courses := 0.0
 	var lip := 0.0
 	var grips := 0.0
-	var rail := 0.0
+	var nosing := 1.25
+	var band := 0.0
+	var fissure := Vector2.ZERO
 
 	static func from_data(data: Dictionary) -> Style:
 		var made := Style.new()
@@ -222,7 +228,11 @@ class Style extends RefCounted:
 		made.courses = TypedRead.num(data, "courses", 0.0)
 		made.lip = TypedRead.num(data, "lip", 0.0)
 		made.grips = TypedRead.num(data, "grips", 0.0)
-		made.rail = TypedRead.num(data, "rail", 0.0)
+		made.nosing = TypedRead.num(data, "nosing", 1.25)
+		made.band = TypedRead.num(data, "band", 0.0)
+		var split := TypedRead.arr(data, "fissure")
+		if split.size() == 2:
+			made.fissure = Vector2(TypedRead.num_of(split[0]), TypedRead.num_of(split[1]))
 		return made
 
 	func wall_material() -> ShaderMaterial:
@@ -319,14 +329,16 @@ class Way extends RefCounted:
 			_lay_shell()
 		if style.trim == "grand":
 			_lay_kerbs()
-		if style.rail > 0.0:
-			_lay_rails()
+		if style.band > 0.0:
+			_lay_bands()
 		if style.courses > 0.0:
 			_lay_courses()
 		if style.lip > 0.0:
 			_lay_lip()
 		if style.grips > 0.0:
 			_lay_grips()
+		if style.fissure.y > 0.0:
+			_lay_fissure()
 		if style.ribs > 0.0:
 			var station := style.rib_from
 			while station < length - 1.0:
@@ -448,22 +460,24 @@ class Way extends RefCounted:
 			var v := lerpf(-outer, outer, float(g + 1) / WEAR_STRIPS)
 			var near: Array[Vector3] = []
 			var far: Array[Vector3] = []
-			var tones := Vector3.ZERO
+			var near_tones := Vector3.ZERO
+			var far_tones := Vector3.ZERO
 			var near_seats := PackedVector2Array()
 			var far_seats := PackedVector2Array()
 			for i: int in 3:
 				near.append(floor_point(sections[i], spots[i].x, u, spots[i].y))
 				far.append(floor_point(sections[i], spots[i].x, v, spots[i].y))
-				tones[i] = _path_tone(spots[i].x, (u + v) * 0.5)
+				near_tones[i] = _path_tone(spots[i].x, u)
+				far_tones[i] = _path_tone(spots[i].x, v)
 				near_seats.append(_floor_seat(near[i], corner, ahead, spots[1].x))
 				far_seats.append(_floor_seat(far[i], corner, ahead, spots[1].x))
 			var none := PackedVector3Array()
-			floor_sheet.triangle(far[0], far[1], far[2], Vector3.UP, tones, Color.WHITE, none, far_seats)
-			floor_sheet.triangle(near[1], far[2], far[0], Vector3.UP, Vector3(tones[1], tones[2], tones[0]), Color.WHITE, none,
+			floor_sheet.triangle(far[0], far[1], far[2], Vector3.UP, far_tones, Color.WHITE, none, far_seats)
+			floor_sheet.triangle(near[1], far[2], far[0], Vector3.UP, Vector3(near_tones[1], far_tones[2], far_tones[0]), Color.WHITE, none,
 				PackedVector2Array([near_seats[1], far_seats[2], far_seats[0]]))
-			floor_sheet.triangle(near[1], near[2], far[2], Vector3.UP, Vector3(tones[1], tones[2], tones[2]), Color.WHITE, none,
+			floor_sheet.triangle(near[1], near[2], far[2], Vector3.UP, Vector3(near_tones[1], near_tones[2], far_tones[2]), Color.WHITE, none,
 				PackedVector2Array([near_seats[1], near_seats[2], far_seats[2]]))
-			floor_sheet.triangle(near[1], far[0], near[0], Vector3.UP, Vector3(tones[1], tones[0], tones[0]), Color.WHITE, none,
+			floor_sheet.triangle(near[1], far[0], near[0], Vector3.UP, Vector3(near_tones[1], far_tones[0], near_tones[0]), Color.WHITE, none,
 				PackedVector2Array([near_seats[1], far_seats[0], near_seats[0]]))
 
 	func _path_tone(s: float, across: float) -> float:
@@ -475,14 +489,21 @@ class Way extends RefCounted:
 		for g: int in WEAR_STRIPS:
 			var u := lerpf(-1.0, 1.0, float(g) / WEAR_STRIPS)
 			var v := lerpf(-1.0, 1.0, float(g + 1) / WEAR_STRIPS)
-			var mid := (u + v) * 0.5
 			var spots: Array[Vector3] = [floor_point(first, s0, u, y0), floor_point(first, s0, v, y0), floor_point(second, s1, v, y1),
 				floor_point(second, s1, u, y1)]
 			var seats := PackedVector2Array()
 			if s1 - s0 > 1e-4:
 				for spot: Vector3 in spots:
 					seats.append(_floor_seat(spot, first.centre, ahead, s0))
-			floor_sheet.strip(spots[0], spots[1], spots[2], spots[3], toward, tone * _path_tone(s0, mid), tone * _path_tone(s1, mid), Color.WHITE, seats)
+			if over_fissure(s0, s1) and (g == 0 or g == WEAR_STRIPS - 1):
+				_chasm(spots, tone * shade_at(s0))
+				continue
+			var tones := Vector4(_path_tone(s0, u), _path_tone(s0, v), _path_tone(s1, v), _path_tone(s1, u)) * tone
+			var none := PackedVector3Array()
+			floor_sheet.triangle(spots[0], spots[1], spots[2], toward, Vector3(tones.x, tones.y, tones.z), Color.WHITE, none,
+				seats if seats.is_empty() else PackedVector2Array([seats[0], seats[1], seats[2]]))
+			floor_sheet.triangle(spots[0], spots[2], spots[3], toward, Vector3(tones.x, tones.z, tones.w), Color.WHITE, none,
+				seats if seats.is_empty() else PackedVector2Array([seats[0], seats[2], seats[3]]))
 		if style.slab > 0.0 and s1 - s0 > 1e-4:
 			for hand: float in [-1.0, 1.0]:
 				if (style.minus if hand < 0.0 else style.plus) == "wall":
@@ -718,31 +739,81 @@ class Way extends RefCounted:
 				grip_stations.append(s)
 			s += style.grips
 
-	func _lay_rails() -> void:
-		var from := RAIL_FROM
-		var to := style.apron - RAIL_SEAT
-		var parts := ceili(to - from)
-		for hand: float in [-1.0, 1.0]:
-			for j: int in parts:
-				var a := lerpf(from, to, float(j) / parts)
-				var b := lerpf(from, to, float(j + 1) / parts)
-				var first := _rail_ring(a, hand)
-				var second := _rail_ring(b, hand)
-				var out := at(a).side.normalized() * hand
-				trim.quad(first[0], first[1], second[1], second[0], -out, 0.95 * shade_at(a))
-				trim.quad(first[1], first[2], second[2], second[1], Vector3.UP, 1.2 * shade_at(a))
-				trim.quad(first[2], first[3], second[3], second[2], out, 0.9 * shade_at(a))
-				if j == 0:
-					trim.quad(first[0], first[1], first[2], first[3], -at(a).ahead(), shade_at(a))
+	func _lay_bands() -> void:
+		for k: int in knots.size() - 1:
+			var a := knots[k]
+			var b := knots[k + 1]
+			if b - a < 1e-4 or not shows(a, b) or over_fissure(a, b):
+				continue
+			var first := at(a)
+			var second := at(b, false)
+			for hand: float in [-1.0, 1.0]:
+				_band(first, second, Vector2(a, b), hand, Vector2(BAND_SEAT, BAND_SEAT + style.band), BAND_LIFT, 0.62, SLATE)
+				_band(first, second, Vector2(a, b), hand, Vector2(BAND_SEAT - 0.06, BAND_SEAT), BAND_LIFT, 1.0, GILT)
 
-	func _rail_ring(s: float, hand: float) -> PackedVector3Array:
-		var section := at(s)
-		var inner := section.centre + section.side * hand * section.hw
-		var outer := inner + section.side.normalized() * hand * RAIL_THICK
-		var level := floor_at(s)
-		var top := maxf(level, style.apron_level) + style.rail
-		return PackedVector3Array([Vector3(inner.x, level, inner.z), Vector3(inner.x, top, inner.z), Vector3(outer.x, top, outer.z),
-			Vector3(outer.x, style.apron_level, outer.z)])
+	func _band(first: Section, second: Section, reach: Vector2, hand: float, seat: Vector2, high: float, tone: float, colour: Color) -> void:
+		var lift := Vector3.UP * high
+		var u0 := Vector2(1.0 - seat.x / first.hw, 1.0 - seat.y / first.hw) * hand
+		var u1 := Vector2(1.0 - seat.x / second.hw, 1.0 - seat.y / second.hw) * hand
+		trim.strip(floor_point(first, reach.x, u0.x, floor_at(reach.x)) + lift, floor_point(first, reach.x, u0.y, floor_at(reach.x)) + lift,
+			floor_point(second, reach.y, u1.y, floor_at(reach.y)) + lift, floor_point(second, reach.y, u1.x, floor_at(reach.y)) + lift,
+			Vector3.UP, tone * shade_at(reach.x), tone * shade_at(reach.y), colour)
+
+	func over_fissure(from: float, to: float) -> bool:
+		return style.fissure.y > 0.0 and from >= style.fissure.x - 1e-3 and to <= style.fissure.y + 1e-3
+
+	func wall_crack() -> Vector2:
+		return Vector2.ONE * (style.fissure.x + style.fissure.y) * 0.5 + Vector2(-CRACK_HALF, CRACK_HALF)
+
+	func _chasm(spots: Array[Vector3], tone: float) -> void:
+		var low: Array[Vector3] = []
+		for spot: Vector3 in spots:
+			low.append(spot + Vector3.DOWN * CHASM_DEEP)
+		for i: int in 4:
+			var j := (i + 1) % 4
+			floor_sheet.strip(spots[i], spots[j], low[j], low[i], spots[(i + 2) % 4] - spots[j], 0.6 * tone, 0.02)
+		floor_sheet.quad(low[0], low[1], low[2], low[3], Vector3.UP, 0.02)
+
+	func _lift_quad(ends: Vector2, across: Vector2, high: float, tone: float) -> void:
+		var up := Vector3.UP * high
+		trim.quad(floor_point(at(ends.x), ends.x, across.x, floor_at(ends.x)) + up, floor_point(at(ends.x), ends.x, across.y, floor_at(ends.x)) + up,
+			floor_point(at(ends.y), ends.y, across.y, floor_at(ends.y)) + up, floor_point(at(ends.y), ends.y, across.x, floor_at(ends.y)) + up,
+			Vector3.UP, tone)
+
+	func _lay_fissure() -> void:
+		var reach := 1.0 - 2.0 / WEAR_STRIPS
+		var from := style.fissure.x - SLAB_OVER
+		var to := style.fissure.y + SLAB_OVER
+		for g: int in WEAR_STRIPS - 2:
+			var across := Vector2(lerpf(-reach, reach, float(g) / (WEAR_STRIPS - 2)), lerpf(-reach, reach, float(g + 1) / (WEAR_STRIPS - 2)))
+			for j: int in 3:
+				_lift_quad(Vector2(lerpf(from, to, j / 3.0), lerpf(from, to, (j + 1) / 3.0)), across, SLAB_LIFT, 1.5)
+			_lift_quad(Vector2(from - 0.06, from), across, SLAB_LIFT * 0.5, 0.2)
+			_lift_quad(Vector2(to, to + 0.06), across, SLAB_LIFT * 0.5, 0.2)
+		_lay_shards()
+		if not style.shelled:
+			return
+		var split := wall_crack()
+		var first := at(split.x)
+		var second := at(split.y)
+		var before := Section.grown(first.outline(), -0.015)
+		var after := Section.grown(second.outline(), -0.015)
+		for edge: int in 5:
+			trim.quad(first.point(before[edge].x, before[edge].y), first.point(before[edge + 1].x, before[edge + 1].y),
+				second.point(after[edge + 1].x, after[edge + 1].y), second.point(after[edge].x, after[edge].y), _inward(first, edge), 0.04)
+
+	func _lay_shards() -> void:
+		var inner := 1.0 - 2.0 / WEAR_STRIPS
+		for hand: float in [-1.0, 1.0]:
+			for end: float in [0.0, 1.0]:
+				var s := lerpf(style.fissure.x, style.fissure.y, end)
+				for i: int in 3:
+					var u := lerpf(inner, 1.0, i / 3.0) * hand
+					var v := lerpf(inner, 1.0, (i + 1) / 3.0) * hand
+					var chance := noise(at(s).centre, i * 3.7 + hand + end * 5.0)
+					var tip := s + (1.0 - 2.0 * end) * (0.12 + 0.34 * chance)
+					trim.triangle(floor_point(at(s), s, u, floor_at(s)), floor_point(at(s), s, v, floor_at(s)),
+						floor_point(at(tip), tip, lerpf(u, v, 0.25 + 0.5 * chance), floor_at(tip)), Vector3.UP, Vector3.ONE * 0.95 * shade_at(s))
 
 	func _grip(a: float, b: float) -> void:
 		var first := at(a)
@@ -758,9 +829,9 @@ class Way extends RefCounted:
 			var q := floor_point(first, a, v, floor_at(a))
 			var r := floor_point(second, b, v, floor_at(b))
 			var t := floor_point(second, b, u, floor_at(b))
-			trim.quad(p + up, q + up, r + up, t + up, Vector3.UP, 1.25 * shade)
-			trim.quad(p + down, q + down, q + up, p + up, -first.ahead(), 0.7 * shade)
-			trim.quad(t + down, r + down, r + up, t + up, first.ahead(), 0.7 * shade)
+			trim.quad(p + up, q + up, r + up, t + up, Vector3.UP, style.nosing * shade)
+			trim.quad(p + down, q + down, q + up, p + up, -first.ahead(), style.nosing * shade)
+			trim.quad(t + down, r + down, r + up, t + up, first.ahead(), style.nosing * shade)
 			if g == 0:
 				trim.quad(p + down, t + down, t + up, p + up, -first.side, 0.8 * shade)
 			if g == WEAR_STRIPS - 1:
@@ -863,10 +934,9 @@ static func solid(sheet: Sheet, foot: PackedVector3Array, top: PackedVector3Arra
 		middle += (foot[i] + top[i]) * 0.125
 	for i: int in 4:
 		var j := (i + 1) % 4
-		var face := (foot[i] + foot[j]) * 0.5 - middle
-		sheet.quad(foot[i], foot[j], top[j], top[i], Vector3(face.x, 0.0, face.z), tone, colour)
-	sheet.quad(top[0], top[1], top[2], top[3], Vector3.UP, cap, colour)
-	sheet.quad(foot[0], foot[1], foot[2], foot[3], Vector3.DOWN, tone, colour)
+		sheet.quad(foot[i], foot[j], top[j], top[i], (foot[i] + foot[j] + top[i] + top[j]) * 0.25 - middle, tone, colour)
+	sheet.quad(top[0], top[1], top[2], top[3], (top[0] + top[1] + top[2] + top[3]) * 0.25 - middle, cap, colour)
+	sheet.quad(foot[0], foot[1], foot[2], foot[3], (foot[0] + foot[1] + foot[2] + foot[3]) * 0.25 - middle, tone, colour)
 
 
 static func arch_head(sheet: Sheet, section: Section, facing: Vector3, band: float, sill: float) -> void:

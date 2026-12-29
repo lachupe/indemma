@@ -23,6 +23,8 @@ const GUARD_MOST := 1.2
 const CUT_CLEAR := 8.0
 const ARCH_FOOT := 0.6
 const LINE_LIMIT := 0.025
+const LANE_LOW := 0.05
+const LANE_SHARE := 0.55
 const STRETCH := Vector2(0.6, 1.6)
 
 var failed: bool = false
@@ -78,6 +80,8 @@ func _check_place(label: String, built: _Place.Built) -> void:
 	_check_lamps(label, built)
 	_check_walks(label, built, soup)
 	_check_cutaways(label, built)
+	_check_cheeks(label, built)
+	_check_lanes(label, built)
 	var eyes := PackedVector3Array()
 	for way: _GreatWay.Way in built.ways.values():
 		for i: int in range(0, way.line.size(), 5):
@@ -388,6 +392,56 @@ func _check_cutaways(label: String, built: _Place.Built) -> void:
 				bad.append("%s: stone hides the road at %v" % [tag, spot])
 		cut.root.free()
 	_none(bad, label + ": every cutaway is solid stone and leaves its own road in sight")
+
+
+func _check_cheeks(label: String, built: _Place.Built) -> void:
+	var bad := PackedStringArray()
+	for entry: Variant in TypedRead.arr(built.data, "cheeks"):
+		var cheek := TypedRead.dict_of(entry)
+		var way := built.ways[TypedRead.text(cheek, "road")]
+		var from := TypedRead.num(cheek, "from")
+		var to := TypedRead.num(cheek, "to")
+		if from < 0.0 or to > way.length or from >= to:
+			bad.append("outside its road: %s" % cheek)
+		if not cheek.has("level") and absf(way.floor_at(to) - way.floor_at(from)) < STEP_LIMIT:
+			bad.append("steps beside a level road: %s" % cheek)
+	for name: String in built.ways:
+		var style := built.ways[name].style
+		if style.fissure.y > 0.0 and (not style.fissure.x in built.ways[name].knots or not style.fissure.y in built.ways[name].knots):
+			bad.append("%s: the fissure does not begin and end at a station" % name)
+	_none(bad, label + ": stepped copings follow a climb or a fall, a fissure its stations")
+
+
+func _check_lanes(label: String, built: _Place.Built) -> void:
+	var bad := PackedStringArray()
+	for solid: PackedVector3Array in built.solids:
+		var low := INF
+		var high := -INF
+		var ring := PackedVector2Array()
+		for spot: Vector3 in solid:
+			low = minf(low, spot.y)
+			high = maxf(high, spot.y)
+			ring.append(Vector2(spot.x, spot.z))
+		var hull := Geometry2D.convex_hull(ring)
+		hull.remove_at(hull.size() - 1)
+		for name: String in built.ways:
+			var way := built.ways[name]
+			if not way.style.floored:
+				continue
+			for i: int in range(0, way.line.size(), 3):
+				var here := way.line[i]
+				if high < here.y + LANE_LOW or low > here.y + BODY_HIGH:
+					continue
+				var section := way.at(way.line_along[i])
+				var side := section.side * section.hw * LANE_SHARE
+				if _crosses(hull, here - side, here + side):
+					bad.append("%s s %.1f by a stone at %v" % [name, way.line_along[i], solid[0]])
+					break
+	_none(bad, label + ": no carved stone stands in the middle of a road")
+
+
+func _crosses(hull: PackedVector2Array, from: Vector3, to: Vector3) -> bool:
+	return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([Vector2(from.x, from.z), Vector2(to.x, to.z)]), hull).is_empty()
 
 
 func _blocked(points: PackedVector3Array, from: Vector3, to: Vector3) -> bool:
