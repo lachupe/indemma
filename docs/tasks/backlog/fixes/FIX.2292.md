@@ -11,11 +11,12 @@ verification: {"scenario": "A room built at once leaves no waiting entry"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/loading-faults-1229"
 worktree: "mume3d-bf-2311"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/loading-faults-1229", "started": "2026-12-29T15:37:55Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "d4efbea5450e", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-169.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2292 — A room built at once still counts as unfinished until a later sweep
@@ -51,3 +52,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · d4efbea5450e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: d4efbea5450e
+- verdict: land
+- check: room_ladder_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-169.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
