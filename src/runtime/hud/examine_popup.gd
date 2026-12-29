@@ -154,7 +154,7 @@ func consider() -> bool:
 	if word.is_empty():
 		return false
 	var command: String = "consider " + word
-	if not ctx.commands.send_to_mume(command):
+	if not ctx.commands.send_dialog(command):
 		return false
 	_considering = {"id": figure, "command": command, "at": Time.get_ticks_msec()}
 	consider_line.text = "Consider: …"

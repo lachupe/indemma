@@ -42,6 +42,7 @@ var _terminal_tail: String = ""
 var text_reader: TextReaderState = null
 var comms_feed: CommsFeed = null
 var skill_intel: SkillIntelState = null
+var dialog_queries: DialogQueries = null
 var track: TrackState = null
 var stat_request: CharStatRequest = null
 var teleport_look: TeleportLook = null
@@ -123,6 +124,9 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.text_reader = TextReaderState.new()
 	readers.comms_feed = CommsFeed.new(reactions)
 	readers.skill_intel = SkillIntelState.new()
+	readers.dialog_queries = DialogQueries.new()
+	vitals.character_switched.connect(func() -> void:
+		readers.dialog_queries.invalidate_character(vitals.character))
 	readers.track = TrackState.new()
 	readers.stat_request = CharStatRequest.new()
 	readers.teleport_look = TeleportLook.new()
@@ -141,7 +145,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, track, stat_request, teleport_look, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, dialog_queries, track, stat_request, teleport_look, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:
@@ -160,6 +164,8 @@ func forget(reason: String) -> void:
 	if reason == IN_VOID:
 		if track != null:
 			track.forget(reason)
+		if dialog_queries != null:
+			dialog_queries.invalidate_room()
 		room_contents.forget()
 		coin_loot.change_room("")
 		return
@@ -171,6 +177,8 @@ func forget(reason: String) -> void:
 		combat_feed.thrown = false
 	gmcp.forget()
 	viewed.forget()
+	if dialog_queries != null:
+		dialog_queries.reset_session()
 	if text_reader != null:
 		text_reader.forget()
 	if comms_feed != null:
@@ -265,6 +273,8 @@ func use_clock(shared: SessionClock = null) -> void:
 		comms_feed.clock = clock.wall
 	if skill_intel != null:
 		skill_intel.clock = clock.wall
+	if dialog_queries != null:
+		dialog_queries.clock = clock.seconds
 	if track != null:
 		track.clock = clock.seconds
 	if actions != null:

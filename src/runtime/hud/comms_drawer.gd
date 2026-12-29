@@ -18,6 +18,7 @@ const LOOK_WORDS: Dictionary[StringName, String] = {
 const TIMES_WORDS: Dictionary[StringName, String] = {&"always": "Always", &"ctrl": "Ctrl held", &"never": "Never"}
 
 var send_command: Callable
+var send_query: Callable
 var run_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -96,7 +97,11 @@ func _init() -> void:
 		server_menu.add_item(str(SWITCH_ITEMS[index][0]), index)
 	server_menu.id_pressed.connect(func(id: int) -> void:
 		if id >= 0 and id < SWITCH_ITEMS.size():
-			_send(str(SWITCH_ITEMS[id][1])))
+			var cmd: String = str(SWITCH_ITEMS[id][1])
+			if cmd == "ignore" and send_query.is_valid():
+				send_query.call(cmd)
+			else:
+				_send(cmd))
 	add_child(server_menu)
 
 	chips_flow.name = "ChannelChips"

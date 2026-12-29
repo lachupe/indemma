@@ -65,6 +65,11 @@ func is_open() -> bool:
 func open() -> void:
 	load_kept()
 	window.open()
+	if skills != null and skills.playing and ctx != null and ctx.session.readers != null:
+		var queries: DialogQueries = ctx.session.readers.dialog_queries
+		if queries != null and not queries.is_fresh("skills") and ctx.session.gate.auto_wait().is_empty():
+			if not skills.outstanding():
+				skills.ask()
 
 func close() -> void:
 	window.visible = false

@@ -133,12 +133,26 @@ func take_row(row: Dictionary) -> bool:
 		return examine_row(row)
 	return take(str(row.get("target", "")), {"loot": row})
 
-## `examine <word>` of a fixture's row, through the one sender.
+## `examine <word>` of a fixture's row: board/mail/sign fixtures go via quiet dialog capture, other fixtures via QuietRead.
 func examine_row(row: Dictionary) -> bool:
 	var word: String = str(row.get("target", "")).strip_edges()
 	if word.is_empty():
 		word = str(row.get("word", "")).strip_edges()
-	return ctx != null and not word.is_empty() and ctx.commands.send_to_mume("examine " + word)
+	if ctx == null or word.is_empty():
+		return false
+	var cmd: String = "examine " + word
+	var lower: String = word.to_lower()
+	var is_reader_fixture: bool = false
+	for kw: String in TextReaderState.BOARD_KEYWORDS + TextReaderState.SIGN_KEYWORDS + TextReaderState.MAIL_KEYWORDS:
+		if lower.contains(kw):
+			is_reader_fixture = true
+			break
+	if is_reader_fixture:
+		return ctx.commands.send_dialog(cmd)
+	var reader: QuietRead = ctx.session.quiet
+	if reader != null and reader.quiet >= 1:
+		return reader.ask_dialog(cmd, Callable(), AutoCommands.SOURCE_LOOT, true) != QuietRead.Way.NONE
+	return ctx.commands.send_dialog(cmd)
 
 func take_everything() -> bool:
 	return send_get(SubjectVerbs.pick_up_all())

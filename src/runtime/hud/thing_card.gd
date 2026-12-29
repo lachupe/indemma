@@ -290,6 +290,12 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 				return hud().group.do_offer(verb["offer"])
 			if verb["id"] == &"examine":
 				return examine_popup != null and examine_popup.request_examine(str(verb["command"]), id)
+			if verb["id"] == &"whois":
+				var target_name: String = str(verb["command"]).trim_prefix("whois ").strip_edges()
+				for feature: Node in ctx.ui.features:
+					if feature is TextDialogs:
+						return (feature as TextDialogs).request_whois(target_name)
+				return ctx.commands.send_dialog(str(verb["command"]))
 			return ctx.commands.send_to_mume(str(verb["command"]))
 
 func examine_dialog(id: int) -> bool:

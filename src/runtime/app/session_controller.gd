@@ -241,6 +241,44 @@ func setup_link() -> void:
 				or (readers.text_reader != null and readers.text_reader.holds(entry))
 		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
 			commands.note_people(list.names()))
+	if readers.dialog_queries != null:
+		ports.ui.add_node(readers.dialog_queries)
+		readers.dialog_queries.gate = ports.session.gate
+		readers.dialog_queries.tracking_source = func() -> bool:
+			return (readers.track != null and readers.track.tracking) \
+				or (readers.skill_intel != null and bool(readers.skill_intel.hunting.get("active", false)))
+		readers.dialog_queries.pager_active_source = func() -> bool:
+			return readers.text_reader != null and readers.text_reader.pager_active
+		readers.dialog_queries.terminal_busy_source = func() -> bool:
+			return (readers.text_reader != null and readers.text_reader.awaiting_reply()) \
+				or (readers.skill_intel != null and readers.skill_intel.awaiting_reply())
+		readers.dialog_queries.terminal_dispatcher = func(query: DialogQuery) -> bool:
+			return sink.send_dialog_query(query, query.echo_line)
+		PackageRouter.of(ports.session.link_now()).on(Protocol.ROOM_INFO, func(_pkg: String, _payload: Variant) -> void:
+			readers.dialog_queries.invalidate_room())
+		if readers.text_reader != null:
+			readers.text_reader.pager_changed.connect(func(active: bool, _p: String, _pct: int, _n: bool) -> void:
+				readers.dialog_queries.on_pager_changed(active))
+			readers.text_reader.reply_completed.connect(func(_s: String, _sec: String, _k: String) -> void:
+				readers.dialog_queries.complete_active(true))
+			readers.text_reader.reply_expired.connect(func(_s: String, _sec: String) -> void:
+				readers.dialog_queries.complete_active(false, "timeout"))
+			readers.text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
+				readers.dialog_queries.invalidate_kind("global_board"))
+			readers.text_reader.room_board_changed.connect(func(_a: bool, _l: String, _t: String, _k: String) -> void:
+				readers.dialog_queries.invalidate_kind("room_board"))
+		if readers.skill_intel != null:
+			readers.skill_intel.reply_finished.connect(func(_mode: String, ok: bool) -> void:
+				readers.dialog_queries.complete_active(ok, "" if ok else "timeout"))
+			readers.skill_intel.cleared.connect(func() -> void:
+				for kind: String in ["who", "where", "whois", "quests", "achievements"]:
+					readers.dialog_queries.invalidate_kind(kind))
+		if readers.skills != null:
+			readers.skills.changed.connect(func() -> void:
+				if readers.skills.known:
+					readers.dialog_queries.mark_fresh_kind("skills")
+				else:
+					readers.dialog_queries.invalidate_kind("skills"))
 	if readers.track != null:
 		ports.ui.add_node(readers.track)
 		readers.track.listen(ports.session.link_now())
@@ -436,19 +474,8 @@ func setup_link() -> void:
 			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
 				or (readers.text_reader != null and readers.text_reader.hides_transcript()))
 		if hiding:
-			if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(text)):
-				var cut: int = text.rfind("\n")
-				if cut >= 0:
-					var body_part: String = text.substr(0, cut + 1)
-					var prompt_part: String = text.substr(cut + 1)
-					if not body_part.is_empty():
-						console.write(body_part, false, AutoCommands.TAG)
-					if not prompt_part.is_empty():
-						console.write(prompt_part, true, "mud")
-				else:
-					console.write(text, true, "mud")
-			else:
-				console.write(text, go_ahead, AutoCommands.TAG)
+			for part: Dictionary in DialogQueries.split_mixed_terminal_chunk(text, go_ahead):
+				console.write(str(part["text"]), bool(part["go_ahead"]), str(part["kind"]))
 		else:
 			console.write(text, go_ahead)
 		if source in ["mmapper", "simulated-output"]:
@@ -457,6 +484,8 @@ func setup_link() -> void:
 		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
+				if readers.dialog_queries != null:
+					readers.dialog_queries.note_activity()
 				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
 				commands.engine.hear_output(readable, go_ahead, ports.session.link_now().terminal_places)
@@ -1180,10 +1209,11 @@ func install_sink() -> void:
 		func(text: String) -> void: walking.move_sent(text),
 		func(text: String) -> void:
 			var from_dialog: bool = sink.sending_dialog()
+			var query: DialogQuery = sink.sending_query()
 			if readers != null and readers.text_reader != null:
-				readers.text_reader.note_command(text, from_dialog)
+				readers.text_reader.note_command(text, from_dialog, query)
 			if readers != null and readers.skill_intel != null:
-				readers.skill_intel.note_command(text, from_dialog),
+				readers.skill_intel.note_command(text, from_dialog, query),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
 			note_tell_sent(text),
