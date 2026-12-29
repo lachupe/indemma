@@ -19,6 +19,7 @@ const FLAT: int = 2
 const FAN: int = 3
 const SHAFT: int = 4
 const PASSAGE: int = 5
+const WANDER: float = 0.24
 
 static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK, lift: float = 0.0, cut: Dictionary = {}) -> ShaderMaterial:
 	var bounds: AABB = mesh.get_aabb()
