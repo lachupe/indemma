@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## 29 December: first part built
 
 fix/room-size-words-1229 @ f2ec12ba76: 35 rooms grow to what their words say, 32 stay with a reason each (storage/topics/old-kits-1229/SIZES.md). Going on: more word forms, then the 69 crooked joins of LAYOUT.tsv.
+
+## 29 December: built, in review
+
+fix/room-size-words-1229 @ 45dff50cbd: 67 rooms take the size their words say; six up/down rooms moved by a hand spec (stairs_fix.2249.json, being applied). 66 of 69 joins stay: Catacombs and Dunland's chasm are meant by their words, others are the user's own hand rows or city sessions'. Table: storage/topics/old-kits-1229/SIZES.md. Needs a bake.
