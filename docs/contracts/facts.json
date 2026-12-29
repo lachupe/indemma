@@ -21733,6 +21733,21 @@
    "drawn_check": "tests/face_opening_smoke.gd (no upright face of a room beside stands in the doorway of a way that crosses it)",
    "ticket": "FIX.2005",
    "state": "settled"
+  },
+  {
+   "id": "cave.standing_height",
+   "sees": "how high a figure or the player stands in a cave shell's room: the room's whole floor, and over the cut of a found way down the drawn patch's ramp",
+   "stage": "run time",
+   "owner": "src/runtime/ground/cave_room_field.gd:stand_at",
+   "record": "",
+   "readers": [
+    "src/runtime/ground/drawn_ground.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "state": "settled",
+   "ticket": "FIX.2336",
+   "drawn_check": "tests/cave_open_floor_smoke.gd"
   }
  ],
  "mirror_phrases": {

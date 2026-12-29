@@ -10,7 +10,7 @@ static func in_room(room: Node, local: Vector3) -> float:
 		return walked
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field != null:
-		return field.floor_at(local.x, local.z)
+		return field.stand_at(local.x, local.z)
 	var drawn: float = drawn_in_room(room, local)
 	var swum: float = swum_level(room, local)
 	return maxf(drawn, swum) if not is_nan(swum) else drawn

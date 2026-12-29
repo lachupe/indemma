@@ -15,6 +15,9 @@ const LOOK_LEAST: float = 1.0
 const LOOK_MOST: float = 4.0
 const FACE_WIDE: Array[float] = [-0.35, 0.0, 0.35]
 const FACE_HIGH: Array[float] = [-0.3, 0.0, 0.3]
+const OPEN_ABOVE: float = 0.5
+const OPEN_DEEPEST: float = Grid.LEVEL_HEIGHT * 1.5
+const OPEN_LEAST: float = 0.1
 
 var columns: int = 0
 var rows: int = 0
@@ -26,6 +29,7 @@ var floors := PackedByteArray()
 var pieces := PackedByteArray()
 var rock := Callable()
 var to_rock := Transform3D.IDENTITY
+var openings := Callable()
 
 func _cell(x: float, z: float) -> Vector4:
 	var u: float = clampf((x * stretch.x - west) / STEP, 0.0, float(columns - 1))
@@ -48,6 +52,40 @@ func floor_at(x: float, z: float) -> float:
 	var near: float = lerpf(floors.decode_s16(at), floors.decode_s16(at + 2), c.z)
 	var far: float = lerpf(floors.decode_s16(at + step), floors.decode_s16(at + step + 2), c.z)
 	return lerpf(near, far, c.w) / FLOOR_STEPS
+
+func footprint() -> Rect2:
+	var low := Vector2(west, north) / stretch
+	var size := Vector2(columns - 1, rows - 1) * STEP / stretch
+	var box: AABB = to_rock * AABB(Vector3(low.x, 0.0, low.y), Vector3(size.x, 0.0, size.y))
+	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+
+func open_floors() -> Array[Array]:
+	var found: Array[Array] = []
+	if openings.is_valid():
+		found = openings.call()
+	return found
+
+func stand_at(x: float, z: float) -> float:
+	var closed: float = floor_at(x, z)
+	var at: Vector3 = to_rock * Vector3(x, closed, z)
+	for held: Array in open_floors():
+		var rect: Rect2 = held[0]
+		if not rect.has_point(Vector2(at.x, at.z)):
+			continue
+		var faces: TriangleMesh = held[1]
+		var met: Dictionary = faces.intersect_segment(at + Vector3.UP * OPEN_ABOVE, at + Vector3.DOWN * OPEN_DEEPEST)
+		if met.is_empty():
+			continue
+		var point: Vector3 = met["position"]
+		var floor_there: float = (to_rock.affine_inverse() * point).y
+		if floor_there < closed - OPEN_LEAST:
+			return floor_there
+	return closed
+
+static func openings_of(room: Node) -> Array[Array]:
+	var field: CaveRoomField = of(room)
+	var none: Array[Array] = []
+	return field.open_floors() if field != null else none
 
 func into(x: float, z: float) -> Vector3:
 	var step: Vector2 = Vector2(STEP, STEP) / stretch

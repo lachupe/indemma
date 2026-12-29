@@ -86,6 +86,7 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			var storey: int = catalogue.layout.cell_of(view.id).z
 			field.rock = CaveDrawnRock.hit.bind(weakref(file), str(file.frame_of[view.id]), storey)
 			field.to_rock = RectIndex.room_transform(catalogue.layout, view.id, catalogue.layout.frame_of(view.id), Vector3i(0, 0, storey))
+			field.openings = CaveSecretFaces.openings.bind(weakref(file), weakref(catalogue), str(file.frame_of[view.id]), storey, field.footprint())
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.room_table.has(view.id) else ([] as Array[Dictionary])
 	return made
 

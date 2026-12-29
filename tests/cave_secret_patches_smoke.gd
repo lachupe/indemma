@@ -1,6 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
-## Which patches of a cave's hidden ways the shell draws (CaveSecretDraw.drawn()), as the bake counts them (bake/cave_shell/secrets.py drawn()).
+## Which patches of a cave's hidden ways the shell draws (CaveSecretFaces.drawn()), as the bake counts them (bake/cave_shell/secrets.py drawn()).
 
 const ROWS: Dictionary = {
 	"1:east": {"storey": 0, "other": "2", "back": "west", "end": [1.0, 0.0, 1.0, 2.0, 0.0, 3.0]},
@@ -19,7 +19,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func shown(known: Array) -> Array:
-	var got: Array = CaveSecretDraw.drawn(ROWS, func(way: String) -> bool: return known.has(way))
+	var got: Array = CaveSecretFaces.drawn(ROWS, func(way: String) -> bool: return known.has(way))
 	got.sort()
 	return got
 

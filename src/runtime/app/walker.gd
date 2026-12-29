@@ -710,7 +710,7 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 		var centre := ports.map.window().center(room)
 		point.y = centre.y + roof.height(point - centre)
 		return point
-	if view != null and view.ground_facts.has_relief():
+	if view != null and (view.ground_facts.has_relief() or not CaveRoomField.openings_of(view).is_empty()):
 		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))
 		return point
 	if view != null and view.surfaced and not view.bridge and ground_field() != null:
