@@ -173,6 +173,17 @@ func rules() -> void:
 		check(commands_of(presses.press(down("Alt+1"), play)) == ["#quick 1"], "Alt held, 1 tapped: on press, tap %d" % (tap + 1))
 		check(commands_of(presses.release(up("Alt+1"))).is_empty(), "and nothing on its release")
 	presses.release(up("Alt"))
+	# Three keys, two combos: each combo as its own key is let go. A `press:` key still joins its combo. A cut-off gives none.
+	var more := KeyPresses.new(resolver_of("#bind W=north\n#bind press:E=up\n#bind D=east\n#bind W+E=we\n#bind W+D=wd"))
+	more.press(down("W"), play)
+	check(commands_of(more.press(down("E"), play)) == ["up"], "press:E runs on press though W+E names it")
+	more.press(down("D"), play)
+	check(commands_of(more.release(up("E"))) == ["we"] and commands_of(more.release(up("D"))) == ["wd"]
+		and commands_of(more.release(up("W"))).is_empty(), "W held, E and D let go: both combos, and W nothing")
+	more.press(down("W"), play)
+	more.press(down("E"), play)
+	check(commands_of(more.cancel()).is_empty() and commands_of(more.release(up("E"))).is_empty()
+		and commands_of(more.release(up("W"))).is_empty(), "the keyboard taken with both down: no combo, then or after")
 	# A combo with a modifier, ended by the modifier: both keys end at once, the combo once.
 	presses.press(down("Ctrl+R"), play)
 	presses.press(down("Ctrl+Y"), play)
