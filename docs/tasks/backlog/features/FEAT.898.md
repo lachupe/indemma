@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## User direction
+
+This is one of the central places for all players, safe room where they can rest, chat and prepare for battles. This should be quite perfect, honestly. And the room should likely provide more space for players too. I like the concept, but possibly the playable area should be a bit more next to the staircase? Yes, let Claude implement it. Resolve the pier issue and let me see the Crossroads from all four approaches and from the gathering area itself, with 12, 24 and 36 players, some resting. Normal game camera.
