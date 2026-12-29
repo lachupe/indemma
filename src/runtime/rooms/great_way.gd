@@ -797,15 +797,16 @@ class Way extends RefCounted:
 				var inner_next := second.point(second.hw * hand, 0.0)
 				var outer_next := second.point(style.bay.z * hand, 0.0)
 				var up := Vector3.UP * first.s
+				var up_next := Vector3.UP * second.s
 				ends.quad(inner, outer, outer_next, inner_next, Vector3.UP, 0.7 * shade_at(a))
 				if not style.shelled:
 					continue
-				ends.quad(inner + up, outer + up, outer_next + up, inner_next + up, Vector3.DOWN, 0.4 * shade_at(a))
-				ends.quad(outer, outer_next, outer_next + up, outer + up, -first.side * hand, 0.6 * shade_at(a))
+				ends.quad(inner + up, outer + up, outer_next + up_next, inner_next + up_next, Vector3.DOWN, 0.4 * shade_at(a))
+				ends.quad(outer, outer_next, outer_next + up_next, outer + up, -first.side * hand, 0.6 * shade_at(a))
 				if j == 0:
 					ends.quad(inner, outer, outer + up, inner + up, first.ahead(), 0.7 * shade_at(a))
 				if j == parts - 1:
-					ends.quad(inner_next, outer_next, outer_next + up, inner_next + up, -first.ahead(), 0.7 * shade_at(b))
+					ends.quad(inner_next, outer_next, outer_next + up_next, inner_next + up_next, -first.ahead(), 0.7 * shade_at(b))
 
 	func wall_crack() -> Vector2:
 		return Vector2.ONE * (style.fissure.x + style.fissure.y) * 0.5 + Vector2(-CRACK_HALF, CRACK_HALF)
