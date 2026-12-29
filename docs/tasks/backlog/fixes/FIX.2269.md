@@ -15,10 +15,10 @@ dropped_requests: ["FIX.1652"]
 review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7aa05438a95c", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "handed-over"
-branch: "fix/fornost-stream-29@7aa05438a95c4fa452446d6fa5e4c2e425dc09a2"
+branch: "fix/fornost-stream-29@e115b633092a8d8a67366a2ad8a63ad7fd68aec5"
 worktree: "mume3d-fornost-stream"
-stage_note: "Installed-shell Godot probe wet 204/204, 3852 unaffected. WorkerThreadPool exit warning on scratch probe only. Geometry incl 2252 discovery extension 3045/3045. Verify cold load and visible motion with FIX.2252 package."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29@7aa05438a95c4fa452446d6fa5e4c2e425dc09a2", "started": "2026-12-29T09:36:23Z"}
+stage_note: "e115b63309 adds metadata only to reviewed 7aa05438a9. Identical tree. Package with FIX.2252 tunnel landing."
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29@e115b633092a8d8a67366a2ad8a63ad7fd68aec5", "started": "2026-12-29T09:55:01Z"}
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
