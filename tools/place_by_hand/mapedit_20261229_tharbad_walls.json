@@ -1,0 +1,17 @@
+{
+ "name": "mapedit-20261229-tharbad-walls",
+ "who": "the user, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:11603",
+   "frame": "",
+   "fields": {
+    "boundaries": {
+     "west": "stone"
+    },
+    "note": "MAPEDIT.1598, 2026-12-29. Supersedes MAPEDIT.1505 on the west edge of 11603 only. Keep the quay open below the low parapet. Undo: restore west none and the MAPEDIT.1505 note."
+   },
+   "evidence": "MAPEDIT.1598 (the user, 2026-12-29): \"nothing blocks west now\". The road runs \"atop a causeway which rises high above the low and muddy landscape\". Keep the bend east and north open. Undo: drop this line and restore MAPEDIT.1505 west none."
+  }
+ ]
+}

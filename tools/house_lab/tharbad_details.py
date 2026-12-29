@@ -88,8 +88,6 @@ def wall_anchor_world_aabbs(
     if extent_h <= 0.0:
         return []
     holder_scale = float(item["height"]) / extent_h
-    room_scale = min(1.0, math.sqrt(float(dims[0]) * float(dims[1])))
-    rendered_scale = holder_scale * room_scale
     side = str(item["side"])
     ox, _oy, oz = OUTWARD[side]
     along = max(0.0, min(1.0, float(item["along"])))
@@ -100,7 +98,7 @@ def wall_anchor_world_aabbs(
         line_x, line_z = ox * ROOM_HALF, run
     off = float(item["off"])
     pos_x = (line_x - ox * off) * float(dims[0])
-    pos_y = float(item["up"]) * room_scale
+    pos_y = float(item["up"])
     pos_z = (line_z - oz * off) * float(dims[1])
     yaw = math.radians(180.0 - (INTO_ROOM[side] + float(item.get("facing", 0.0))))
     c, s = math.cos(yaw), math.sin(yaw)
@@ -111,9 +109,9 @@ def wall_anchor_world_aabbs(
         for x in (float(clo[0]), float(chi[0])):
             for y in (float(clo[1]), float(chi[1])):
                 for z in (float(clo[2]), float(chi[2])):
-                    rx = (c * x + s * z) * rendered_scale
-                    ry = (y - shift_y) * rendered_scale
-                    rz = (-s * x + c * z) * rendered_scale
+                    rx = (c * x + s * z) * holder_scale
+                    ry = (y - shift_y) * holder_scale
+                    rz = (-s * x + c * z) * holder_scale
                     corners.append((pos_x + rx, pos_y + ry, pos_z + rz))
         arr = np.array(corners, dtype=np.float64)
         wmin = arr.min(axis=0)

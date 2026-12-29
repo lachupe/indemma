@@ -265,7 +265,7 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
     reserved = gate_boxes(gem) + list(bridges.values()) + roads(town, gem) + [GALLOWS]
     bank_boxes = [b["box"] for b in river_plans(town, gem)]
     plans = []
-    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rooms"]))
+    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rect"], b["rooms"]))
     for building in ordered:
         x0, y0, x1, y1 = building["rect"]
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
@@ -278,9 +278,9 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
             target, width, depth = (5.2, 14.95), 1.9, 1.9
         if mansion:
             width, depth = 2.6, 1.8
-        candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .5)
+        candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .25)
                              for cy in np.arange(7.5, 17.0, .25))
-                            if north else ((cx, cy) for cx in np.arange(-12, 14.1, .5)
+                            if north else ((cx, cy) for cx in np.arange(-12, 14.1, .25)
                                           for cy in np.arange(2.4, 8.6, .25)),
                             key=lambda p: (p[0] - target[0]) ** 2 + 2.0 * (p[1] - target[1]) ** 2)
         for cx, cy in [target, *candidates]:

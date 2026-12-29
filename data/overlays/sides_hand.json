@@ -923,6 +923,14 @@
    "origin": "hand",
    "evidence": "FEAT.660, Hidden Orkish Outpost 114113: thick sharp logs tied with vines form the southern palisade. Keep the latched wooden gate and stand the scorched logs beside it.",
    "model": "orc_palisade_run"
+  },
+  "mapedit1598-tharbad-causeway": {
+   "kind": "wall",
+   "sides": [
+    "11603 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1598 (the user, 2026-12-29): \"nothing blocks west now\". Low dry stone along the ancient causeway above the quay, clear of the north gate and east road. Undo: drop this line."
   }
  }
 }

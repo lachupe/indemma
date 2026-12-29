@@ -95,11 +95,11 @@ class TownRoomParts(unittest.TestCase):
         if line["anchor"] == "wall":
             run, out = (line["along"] - 0.5) * CELL_UNITS, CELL_UNITS / 2 - line["off"]
             east, north, facing = {"north": (run, out, 180.0), "south": (run, -out, 0.0), "east": (out, -run, 270.0), "west": (-out, -run, 90.0)}[line["side"]]
-            # PropPlan places the anchor in a 16 m cell; the room then scales the position, not the model.
-            east, north = np.array((east, north)) * self.cells[room]
         else:
-            east, north = np.array(line["at"]) * self.cells[room]
+            east, north = line["at"]
             facing = line["facing"]
+        # PropPlan places the anchor in a 16 m cell; the room then scales the position, not the model.
+        east, north = np.array([east, north]) * self.cells[room]
         turn = math.radians(180.0 - facing)
         x, z = spots[:, 0], spots[:, 2]
         return np.column_stack((east + x * math.cos(turn) + z * math.sin(turn), north + x * math.sin(turn) - z * math.cos(turn), spots[:, 1] + line.get("up", 0.0)))
@@ -187,6 +187,17 @@ class TownRoomParts(unittest.TestCase):
     def test_the_pipe_ends_on_the_floor(self):
         pipe, = self.lines(CHANNEL, "town_drain_pipe")
         self.assertAlmostEqual(pipe[:, 2].min(), 0.0, places=3)
+
+    def test_wall_anchor_follows_room_dimensions_without_stretching_the_piece(self):
+        line = {"anchor": "wall", "side": "north", "along": 0.25, "off": 0.5, "up": 1.0, "prop": "wall_relief",
+                "pieces": ["town_window"], "height": 1.5}
+        self.cells["square"] = [1.0, 1.0]
+        self.cells["wide"] = [2.0, 0.5]
+        for side, shift in (("north", [-4.0, -3.75, 0.0]), ("east", [7.5, -2.0, 0.0])):
+            with self.subTest(side=side):
+                line["side"] = side
+                square = self.placed("square", line)
+                np.testing.assert_allclose(self.placed("wide", line), square + shift)
 
     def test_what_hangs_on_a_wall_touches_the_face_that_is_drawn_and_keeps_clear_of_its_neighbours(self):
         for room in WALLS:
