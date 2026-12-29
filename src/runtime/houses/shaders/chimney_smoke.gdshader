@@ -9,7 +9,7 @@ const float SMALL = 0.5;
 const float WIDE = 2.6;
 const vec2 WIND = vec2(3.6, 1.5);
 
-instance uniform vec3 smoke_look = vec3(0.52, 0.74, 0.0);
+uniform vec3 smoke_look = vec3(0.52, 0.74, 0.0);
 varying float thick;
 
 void vertex() {

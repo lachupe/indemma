@@ -7,6 +7,7 @@ const SHADER: Shader = preload("res://src/runtime/houses/shaders/chimney_smoke.g
 const MOUTHS_PATH: String = "res://data/props/chimney_mouths.json"
 const LABEL: StringName = &"ChimneySmoke"
 const PUFFS: int = 20
+const STEPS: int = 8
 const RISE: float = 9.0
 const DRIFT: float = 4.5
 const PUFF_MOST: float = 3.8
@@ -130,11 +131,10 @@ static func rise(holder: Node3D, at: Vector3, hearth: Hearth, seed_key: String) 
 	var smoke := MeshInstance3D.new()
 	smoke.name = LABEL
 	smoke.mesh = plume()
-	smoke.material_override = MaterialLibrary.shaded(SHADER)
 	smoke.position = at
 	var look := LOOKS[hearth]
-	var own := float(absi(("%s|%.1f|%.1f" % [seed_key, at.x, at.z]).hash()) % 997) / 997.0
-	smoke.set_instance_shader_parameter("smoke_look", Vector3(look.x, look.y, own))
+	var own := float(absi(("%s|%.1f|%.1f" % [seed_key, at.x, at.z]).hash()) % STEPS) / STEPS
+	smoke.material_override = MaterialLibrary.shaded_with(SHADER, {"smoke_look": Vector3(look.x, look.y, own)})
 	DrawReach.none(smoke)
 	DrawReach.camera_end(smoke, REACH, REACH_MARGIN, true)
 	holder.add_child(smoke)

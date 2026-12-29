@@ -49,7 +49,13 @@ func stacks() -> void:
 	check(ChimneySmoke.of_plan(holder, plan, Transform3D.IDENTITY, ChimneySmoke.Hearth.COLD, "a").is_empty(), "a cold hearth gives no smoke")
 	var home := ChimneySmoke.of_plan(holder, plan, Transform3D(Basis.IDENTITY, Vector3.RIGHT), ChimneySmoke.Hearth.HOME, "a")
 	check(home.size() == 2 and home[0].position.is_equal_approx(Vector3(3.0, 11.8, 0.0)), "a home smokes from each, moved with the house")
-	check(home[0].mesh == home[1].mesh and home[0].material_override == home[1].material_override, "all plumes share one mesh and one material")
+	check(home[0].mesh == home[1].mesh, "all plumes share one mesh")
+	var bench := Node3D.new()
+	var materials: Dictionary[Material, bool] = {}
+	for at: int in 200:
+		materials[ChimneySmoke.rise(bench, Vector3(at, 0.0, at * 3.0), ChimneySmoke.Hearth.HOME, "row").material_override] = true
+	check(materials.size() > 1 and materials.size() <= ChimneySmoke.STEPS, "200 plumes keep to %d materials: %d" % [ChimneySmoke.STEPS, materials.size()])
+	bench.free()
 	var bare: Dictionary = {"placements": [{"part": "slope", "origin": [0.0, 7.0, 0.0], "size": [4.0, 2.0, 4.0], "layer": "roof"}]}
 	check(ChimneySmoke.of_plan(holder, bare, Transform3D.IDENTITY, ChimneySmoke.Hearth.HOME, "a").is_empty(), "a home with no chimney does not smoke")
 	var smithy := ChimneySmoke.of_plan(holder, bare, Transform3D.IDENTITY, ChimneySmoke.Hearth.SMITHY, "a")
