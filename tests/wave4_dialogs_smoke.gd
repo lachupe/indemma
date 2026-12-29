@@ -233,9 +233,13 @@ func check_dialogs_and_layouts() -> void:
 		check(sent[-1] == "help -v track", "Help refresh respects the viewer setting")
 		global_reader.select_section("viewed")
 		await settle(1)
-		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 6,
-			"Viewed & Maps section reveals quick command bar")
-		(global_reader.viewed_row.get_child(0) as Button).pressed.emit()
+		check(global_reader.viewed_buttons.size() == 8 and global_reader.viewed_buttons.all(func(quick: Button) -> bool:
+				return quick.visible and quick.get_parent() == global_reader.tabs_row),
+			"Viewed & Maps section reveals its quick commands among the section tabs")
+		check(global_reader.size.x < 1100.0 or is_equal_approx(global_reader.viewed_buttons[0].global_position.y,
+				(global_reader.tab_buttons["news"] as Button).global_position.y),
+			"a wide reader holds them on the tabs' line: %s" % global_reader.size)
+		global_reader.viewed_buttons[0].pressed.emit()
 		check(sent[-1] == "map", "Viewed quick Map button emits map")
 
 		global_reader.select_section("news")
@@ -599,9 +603,9 @@ func check_window_link() -> void:
 	await settle(3)
 
 func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
-	for child: Node in window.viewed_row.get_children():
-		if child is Button and (child as Button).text == label:
-			return child as Button
+	for quick: Button in window.viewed_buttons:
+		if quick.text == label:
+			return quick
 	return null
 
 func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
@@ -995,13 +999,14 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	if app.readers.text_reader.awaiting_reply():
 		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
 	window.select_section("viewed")
-	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible, "News window opens Viewed & Maps")
+	check(window.visible and window.active_section == "viewed" and window.viewed_buttons[0].visible, "News window opens Viewed & Maps")
 	var asks: Dictionary[String, String] = {
 		"Map": "map",
 		"World map": "map global",
 		"Darkness": "map global darkness",
 		"Weather": "weather local",
 		"World weather": "weather global",
+		"Fog": "weather fog",
 	}
 	var titles: Dictionary[String, bool] = {}
 	var journal: ImportantLog = app.readers.important_log
