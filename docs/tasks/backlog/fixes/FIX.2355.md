@@ -6,13 +6,16 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A long Route run and its stop, then a third-person run across the screen"}
+topic_plan: "self"
+fast_check: "travel_zoom_smoke"
+deep_check: "third_person_camera_smoke"
 ---
 
 # FIX.2355 — The camera zooms out too far and too fast while walking (Route up to 69, Two heights at 59 a second)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: MAPEDIT.1686, second half: the camera "still sometimes zooms out too far and too fast". 45 and 30 a second are Hardening's numbers.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A walk in the Route view opens to 45 at most, and every moving view changes size by at most 30 a second, out and back.
+- Third person keeps its own reach (36 to 54 as made); wheel and resting heights stay as they are.
 
 ## Validation
 
