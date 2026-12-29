@@ -134,6 +134,7 @@ class Leaf extends RefCounted:
 	var size: Vector3 = Vector3.ZERO
 	var pair: bool = false
 	var single: bool = false
+	var finish: Array = []
 
 	func count_in(opening: Vector2) -> int:
 		var wider: float = (opening.x / size.x) / (opening.y / size.y)
@@ -158,6 +159,7 @@ static func leaf_from(entry: Variant) -> Leaf:
 	leaf.size = size
 	leaf.pair = bool(given.get("pair", false))
 	leaf.single = bool(given.get("single", false))
+	leaf.finish = TypedRead.arr(given, "finish")
 	return leaf
 
 const PLAIN: String = "wall"

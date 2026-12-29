@@ -57,11 +57,13 @@ class Scene:
     def file(self, kit, part):
         return os.path.normpath(os.path.join("wallkits", self.kits[kit]["files"][part]))
 
-    def put(self, file, at, turn=0.0, scale=(1.0, 1.0, 1.0), mid=(0.0, 0.0, 0.0), mirror=False):
+    def put(self, file, at, turn=0.0, scale=(1.0, 1.0, 1.0), mid=(0.0, 0.0, 0.0), mirror=False, finish=None):
         row = {"file": file, "at": [round(v, 4) for v in at], "turn": round(turn, 4), "mid": [round(v, 4) for v in mid],
                "scale": [round(v, 4) for v in scale]}
         if mirror:
             row["mirror"] = True
+        if finish:
+            row["finish"] = finish
         self.pieces.append(row)
 
     def corner(self, kit, x, z):
@@ -116,7 +118,7 @@ class Scene:
             mid = [s * v for s, v in zip(stretch, offset, strict=True)]
             if left:
                 mid[0] = -mid[0]
-            self.put(file, (x + (-hinge if left else hinge), 0.0, z + aside - deep), angle if left else -angle, stretch, mid, left)
+            self.put(file, (x + (-hinge if left else hinge), 0.0, z + aside - deep), angle if left else -angle, stretch, mid, left, own.get("finish"))
 
     def station(self, name, kit, x, z, angle, walls):
         deepness, aside = self.gate_fit(kit, walls[0])

@@ -187,15 +187,19 @@ func stand_pieces(rows: Array) -> void:
 			name += ":cut:%.3f:%.3f" % [TypedRead.num(row, "width"), TypedRead.num(row, "cut")]
 		elif TypedRead.flag(row, "mirror"):
 			name += ":m"
+		if row.has("finish"):
+			name += "|finish"
 		if not laid.has(name):
 			laid[name] = []
 			facts[name] = {"path": "res://assets/%s.glb" % file, "own": [1.0, 1.0, 1.0], "mirror": TypedRead.flag(row, "mirror")}
+			if row.has("finish"):
+				facts[name]["finish"] = row["finish"]
 			if row.has("cut"):
 				facts[name].merge({"cut": row["cut"], "width": row["width"], "height": row["height"]})
 		laid[name].append(Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")), triple(row, "at"))
 				* Transform3D(Basis.from_scale(triple(row, "scale")), triple(row, "mid")))
 	for name: String in laid:
-		var mesh: Mesh = draw.mesh_of(name, facts[name])
+		var mesh: Mesh = draw.mesh_of(name.trim_suffix("|finish"), facts[name])
 		if mesh == null:
 			push_error("ring_view: no mesh %s" % name)
 			continue
@@ -208,7 +212,8 @@ func stand_pieces(rows: Array) -> void:
 			many.set_instance_transform(i, stand)
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
-		node.material_override = draw.material_of(mesh, name, LOOK, SHADE, facts[name])
+		node.material_override = (WayLid.finished(mesh, facts[name]["finish"]) if facts[name].has("finish")
+				else draw.material_of(mesh, name.trim_suffix("|finish"), LOOK, SHADE, facts[name]))
 		stage.add_child(node)
 		var each: int = floori(mesh.get_faces().size() / 3.0)
 		triangles += each * laid[name].size()

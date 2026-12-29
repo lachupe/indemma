@@ -1243,7 +1243,7 @@
 			"files": {"wall": "../house_parts/rivendell/ruin-wall", "wall_half": "../house_parts/rivendell/ruin-wall-half", "wall_detail": "../house_parts/rivendell/ruin-wall-window", "corner": "../house_parts/rivendell/ruin-corner", "gate": "../house_parts/rivendell/ruin-gate", "gate_open": "../house_parts/rivendell/ruin-gate"},
 			"variants": {"wall_detail": ["../house_parts/rivendell/ruin-wall-window", "../house_parts/rivendell/ruin-wall-broken", "../house_parts/rivendell/bay-plain"]},
 			"front": ["wall_detail", "wall"],
-			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true, "finish": [0.72, 0.72, 0.74]},
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"elven_edhil_hall_ruined": {
@@ -1256,7 +1256,7 @@
 			"files": {"wall": "../house_parts/rivendell/bay-plain", "wall_half": "../house_parts/rivendell/ruin-wall-half", "wall_detail": "../house_parts/rivendell/ruin-wall-window", "corner": "../house_parts/rivendell/ruin-corner", "gate": "../house_parts/rivendell/ruin-gate", "gate_open": "../house_parts/elven/gate-wide"},
 			"variants": {"wall_detail": ["../house_parts/rivendell/ruin-wall-window", "../house_parts/rivendell/ruin-wall", "../house_parts/rivendell/ruin-wall-broken"]},
 			"front": ["wall_detail", "wall"],
-			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true, "finish": [0.72, 0.72, 0.74]},
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"elven_edhil_blind_ruined": {
@@ -1268,7 +1268,7 @@
 			"leaf": "none",
 			"files": {"wall": "../house_parts/rivendell/ruin-wall", "wall_half": "../house_parts/rivendell/ruin-wall-half", "wall_detail": "../house_parts/rivendell/bay-plain", "corner": "../house_parts/rivendell/ruin-corner", "gate": "../house_parts/rivendell/ruin-gate", "gate_open": "../house_parts/rivendell/ruin-gate"}, "variants": {"wall_detail": ["../house_parts/rivendell/bay-plain", "../house_parts/rivendell/ruin-wall-broken"]},
 			"front": ["wall_detail", "wall"],
-			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true, "finish": [0.72, 0.72, 0.74]},
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
 		"numenorean_ruined": {

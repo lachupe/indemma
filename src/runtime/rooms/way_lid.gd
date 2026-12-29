@@ -267,8 +267,9 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		mesh.set_meta("leaf_size_warned", true)
 		push_warning("WayLid: the door leaf %s is %s as modelled, its entry says %s" % [own.path, bounds.size, own.size])
 	var material: ShaderMaterial = view.kit_material(mesh)
-	if finish.size() == 3:
-		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
+	var worn: Array = finish if finish.size() == 3 else own.finish
+	if worn.size() == 3:
+		material = finished(mesh, worn)
 	elif secret:
 		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
@@ -286,6 +287,9 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		var hinge := Vector3(-hinge_x if left else hinge_x, 0.0, -clear.z)
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
+
+static func finished(mesh: Mesh, finish: Array) -> ShaderMaterial:
+	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
 
 ## A door made of what its name says (the record's leaf): a clump of the hedge's own plants
 ## for growth, a boulder of the banks' rocks for rock, `width` across and `height` tall, its room face

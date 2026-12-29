@@ -69,6 +69,14 @@ class EdhilRuins(unittest.TestCase):
                 scale = side_kits.doorway_fit(gate, span, span)[0]
                 self.assertAlmostEqual(0.55 * side_kits.module_depth(wall), edhil_ruins.GATE_FACE * scale, delta=0.02)
 
+    def test_a_ruin_hangs_its_leaf_weathered_and_a_whole_house_does_not(self):
+        kits = json.loads(Path("data/props/wall_kits.json").read_text(encoding="utf-8"))["kits"]
+        for kit in (MARKET, HALL, BLIND):
+            finish = kits[kit]["own_leaf"]["finish"]
+            self.assertEqual(len(finish), 3, kit)
+            self.assertTrue(all(0.0 < channel < 1.0 for channel in finish), kit)
+        self.assertNotIn("finish", kits["rivendell_house"]["own_leaf"])
+
     def test_solid_faces_keep_windows_out_without_changing_the_other_storey(self):
         hand = {"1": {"wall_kits_by_side": {"north": BLIND, "south": MARKET}}}
         patches = {**hand, "2": {"wall_kit": "cut_rock"}}
