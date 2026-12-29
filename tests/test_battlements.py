@@ -213,6 +213,28 @@ class Laid(unittest.TestCase):
     def test_a_walk_the_edge_bake_left_without_facts_is_closed_too(self):
         self.check(*fort(name="Crumbling Battlement", facts=False))
 
+    def test_a_kept_walk_stands_the_house_kits_battlement_low_enough_to_look_over(self):
+        for kit in ("numenorean", "mannish"):
+            world, edges = fort()
+            edges = [dict(e, kit_a=stone(kit=kit, roofed=False)) for e in edges]
+            south = [p for p in laid(world, edges)["pieces"].get("w:south|") or [] if p.role == sk.KIT]
+            self.assertTrue(south, kit)
+            for p in south:
+                self.assertIn("house_parts/old_stone/battlement", p.mesh, kit)
+                self.assertNotIn("ruined", p.mesh, kit)
+                self.assertLess(p.z + p.h - 10.0, 1.5, kit)
+
+    def test_a_tower_whose_words_call_it_crumbling_takes_the_worn_battlement(self):
+        lean = "You lean on the battlement. "
+        for text, worn in (("You stand on top of this old,\ncrumbling tower.", True), ("Ruined parts of the city lie below this tower.", False)):
+            world, edges = fort(name="Gate Tower", facts=False)
+            world["rooms"]["w"]["text"] = lean + text
+            south = [p for p in laid(world, edges[1:])["pieces"].get("w:south|") or [] if p.role == sk.KIT]
+            self.assertTrue(south, text)
+            for p in south:
+                self.assertIn("house_parts/old_stone/battlement", p.mesh, text)
+                self.assertEqual(p.mesh.endswith("-ruined"), worn, (text, p.mesh))
+
     def test_every_run_model_is_installed(self):
         import os
         for file, high, depth in bl.PIECES.values():

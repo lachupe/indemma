@@ -35,7 +35,7 @@ PIECES = {
     "mannish_ruined": (PROPS + "meshy-models-1123/Battlement_Mannish_Ruined", 1.38, 0.6),
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
     "elven": ("low_walls/parapet-elven", 1.7, 1.0),
-    "kept": ("low_walls/parapet-mannish", 1.7, 1.0),
+    "kept": ("../house_parts/old_stone/battlement", 1.38, 1.0),
     "earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
     "earth_stakes": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
@@ -43,6 +43,7 @@ PIECES = {
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
                "palette": "", "plain": False, "roofed": False, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 RUINED_NAME = re.compile(r"\b(?:crumbling|ruin(?:ed|s)?|decay(?:ing|ed)|broken|fallen|eroded|collapsed)\b", re.I)
+WORN_OWN = re.compile(r"\bthis\s+(?:[\w-]+,?\s+){0,3}?(?:crumbling|decaying|ruined)\s+(?:tower|battlements?|ramparts?|parapets?)\b", re.I)
 HOLLOW = re.compile(r"\b(?:belly|hollow|trunk|inside|interior)\s+of\s+(?:a|an|the|this)\s+(?:\w+\s+){0,2}tree\b", re.I)
 EDGE_WORDS = (
     ("palisade", re.compile(r"\bpalisades?\b|\bwooden spikes\b", re.I)),
@@ -172,6 +173,9 @@ def with_facts(world, e):
             facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
         if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
+        if (how == RUN and not earth_walk and WORN_OWN.search(" ".join((room_rec.get("text") or "").split()))
+                and piece_of(facts.get("face_kit") or facts.get("kit"), False) == PIECES["kept"]):
+            facts["kit"] = facts["face_kit"] = "old_stone_ruined"
         facts["battlement"] = how
         facts["low"] = KERB_LOW if how == KERB else facts.get("spike_height") or piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
         out = dict(out or e)
