@@ -255,6 +255,27 @@ class Laid(unittest.TestCase):
             self.assertTrue(named)
             self.assertEqual((out["kit_a"]["battlement"], bl.piece_of(out["kit_a"]["face_kit"], False)), (bl.RUN, bl.PIECES[piece]), culture)
 
+    def test_a_stone_towers_open_top_is_its_wall_whatever_its_floor_is(self):
+        for name, text, stood, crest, kit in (("Ruined Watchtower", "The planks are splintered.", None, None, "mannish_ruined"),
+                                              ("Roof Of A Ruined Tower", "", None, None, "numenorean_ruined"),
+                                              ("Top Of The Tower", "A flat roof.", None, None, "numenorean"),
+                                              ("Wooden Watchtower", "The planks creak.", None, "wood_rail", "numenorean"),
+                                              ("Tower In The Boughs", "The planks creak.", "tree", "wood_rail", "numenorean"),
+                                              ("A Lookout", "The planks creak.", None, "wood_rail", "numenorean")):
+            room = {"name": name, "text": text, "stands_on": stood, "culture": "mannish" if "Watch" in name else "numenorean"}
+            facts = bl.edge_facts(dict(bl.PLAIN_FACTS, kit=room["culture"], face_kit=room["culture"]) if kit.startswith("mannish")
+                                  else bl.PLAIN_FACTS, None, "", room)
+            self.assertEqual((facts.get("crest"), facts["face_kit"]), (crest, kit), name)
+            if not crest and bl.stone_tower(room):
+                self.assertEqual(facts["low"], bl.PARAPET_LOW, name)
+
+    def test_no_land_course_stands_on_a_stone_towers_top(self):
+        for name, tower in (("Roof Of A Ruined Tower", True), ("Northern Wall", False)):
+            world, edges = fort(name=name, facts=False)
+            world["rooms"]["w"].update(built=True, culture="numenorean", terrain="FIELD")
+            south = sc.compose(world, edges[1:])["sides"]["w:south|"]
+            self.assertEqual(south["blocker"] == "kit_wall", tower, (name, south["blocker"]))
+
     def test_every_run_model_is_installed(self):
         import os
         for file, high, depth in bl.PIECES.values():
