@@ -1000,6 +1000,7 @@ meshy-from-images/Mailbox_Pigeonholes_Image_0.jpg
 meshy-from-images/Pool_Rock_Rim.glb
 meshy-from-images/Pool_Rock_Rim_Image_0.jpg
 meshy-gems/Carrock.glb
+meshy-gems/Carrock_Image_0.jpg
 meshy-generated/Bed_Box.glb
 meshy-generated/Bed_Box_Image_0.jpg
 meshy-generated/Bench_Plank.glb
