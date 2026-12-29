@@ -120,6 +120,19 @@ class RetiredKits(unittest.TestCase):
                         new = wall_kits.renewed("worked", kit, "", {"state": state, "walls": walls}, people)[0]
                         self.assertNotIn(new, old, (kit, state, walls, people))
 
+    def test_walls_the_words_call_cut_from_the_rock_stay_rock(self):
+        def drawn(words, walls="hewn_rock", people="numenorean", state=""):
+            return wall_kits.renewed("worked", people, "", {"walls": walls, "state": state}, people, {"description": words})[0]
+
+        for words in ("Dark rock walls surround you.", "The passages are cut from the rock of the hill.", "Hewn into the solid granite."):
+            for people in ("mannish", "numenorean", "elven"):
+                self.assertEqual("cut_rock", drawn(words, people=people), (words, people))
+        self.assertEqual("old_stone_blind", drawn("Walls of blocks cut from the rock."))
+        self.assertEqual("old_stone_blind", drawn("The walls are cut from rock blocks."))
+        self.assertEqual("old_stone_blind", drawn("A rocky path leads here."))
+        self.assertNotEqual("cut_rock", drawn("Dark rock walls surround you.", walls="dressed_stone"))
+        self.assertEqual("old_stone_ruined", drawn("Dark rock walls surround you.", state="ruined"))
+
     def test_the_dwarven_default_is_the_only_row_that_waits(self):
         self.assertLessEqual(set(wall_kits.table()["dwarven_default"]), DWARVEN_WAITING)
 
