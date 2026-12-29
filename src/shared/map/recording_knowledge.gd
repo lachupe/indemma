@@ -4,12 +4,18 @@ extends WayKnowledge
 const UNKNOWN: int = 1
 const SHOWN: int = 2
 const SEES: int = 3
+const HIDDEN: int = 4
 
 var asks: Dictionary[String, Array] = {}
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	var answer: bool = super(map, id, direction)
 	note([UNKNOWN, answer, direction, id, ""])
+	return answer
+
+func way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
+	var answer: bool = super(map, id, direction)
+	note([HIDDEN, answer, direction, id, ""])
 	return answer
 
 func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -> bool:

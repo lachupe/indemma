@@ -130,13 +130,13 @@ func found_elsewhere(catalogue: MapCatalogue, pair: PackedStringArray, evidence:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	forget(catalogue)
 	app.discovery.learn_discovery_secret(pair[2], pair[3], evidence, pair[0] if evidence == "traversed" else "")
-	if KnownWays.hidden_way(catalogue, pair[0], pair[1], policy):
+	if policy.way_hidden(catalogue, pair[0], pair[1]):
 		tally("still hidden at the other end after " + evidence, "%s %s" % [pair[0], pair[1]])
 		return
 	found_shows(catalogue, pair[0], pair[1])
 	var left: PackedStringArray = []
 	for direction: String in rooms[pair[0]]:
-		if KnownWays.hidden_way(catalogue, pair[0], direction, policy):
+		if policy.way_hidden(catalogue, pair[0], direction):
 			left.append(direction)
 	read_room(catalogue, pair[0], left)
 
@@ -168,7 +168,7 @@ func run() -> void:
 	var ways: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
 		for direction: String in catalogue.room_table.exits(id):
-			if KnownWays.hidden_way(catalogue, id, direction, policy):
+			if policy.way_hidden(catalogue, id, direction):
 				rooms[id] = rooms.get(id, PackedStringArray()) + PackedStringArray([direction])
 				ways[direction] = ways.get(direction, 0) + 1
 	print("Hidden ways not found: %s in %d rooms" % [ways, rooms.size()])
