@@ -16,7 +16,7 @@ KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
 DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"}
 CAVE_ROCK = {"cut_rock"}
 OLD_KIT_ROWS = DWARVEN_WAITING | CAVE_ROCK | {
-    "elven", "elven_edhil_blind_ruined", "elven_edhil_hall_ruined", "elven_edhil_ruined", "elven_house", "elven_house_ruined",
+    "elven", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
 HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:3814097", "mume:8944781"}
 ELVEN_PILLAR_TO_MODEL = {"lorien_guard"}

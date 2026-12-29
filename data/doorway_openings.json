@@ -405,6 +405,12 @@
    "shape": "arch",
    "width": 1.7
   },
+  "house_parts/rivendell/ruin-gate": {
+   "depth": 1.33,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
   "house_parts/tharbad/gate-tower": {
    "depth": 22.84,
    "height": 9.15,
