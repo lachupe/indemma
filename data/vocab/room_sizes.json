@@ -43,6 +43,7 @@
 	"elsewhere": "\\b(?:part|end|corner|section|half|side|portion) of (?:a|an|the|this) (?:[a-z'-]+,? ){0,2}(?:{size}),? (?:[a-z'-]+,? ){0,2}(?:{noun})\\b|\\bonly perceive a small part\\b|\\b(?:not|hardly|no) (?:a )?(?:very |particularly |especially )?(?:{size})\\b",
 	"terrain": "INDOORS",
 	"city_inside": "NO_SUNDEATH",
+	"own_storey": "^[^|]*\\bledge\\b|\\bdoes not seem (?:nearly )?so (?:long|large|big|wide)\\b",
 	"not_a_room": "\\b(?:cave|cavern|tunnel|grotto|talan|flet|platform|garden|courtyard|yard|street|road|square|bridge|ruins?)\\b",
 	"in_rock": "\\b(?:cave|caves|mine ?shafts?|tunnel)\\b",
 	"cells": {

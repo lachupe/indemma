@@ -1,12 +1,15 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from bake import bake_inputs
-from bake.layout_py import map_layout, rect_index, room_words_size
+from bake.layout_py import godot_math as gm
+from bake.layout_py import layout_seat, map_layout, rect_index, room_words_size
+from bake.layout_py.godot_values import Vector2
 from test_layout_spaces import joined, layout_of
 
 
@@ -98,6 +101,54 @@ class Sizes(unittest.TestCase):
         layout = built({rid: (0, 0, 0)}, words={rid: HALL})
         self.assertTrue(room_words_size.apply(layout, world=True)[rid][2])
         self.assertEqual(dims(layout, rid), (1.0, 1.0))
+
+    def test_the_storeys_of_a_building_take_a_size_together(self):
+        layout = built({"901": (0, 0, 0), "902": (0, 0, 1)}, [("901", "up", "902")], {"901": HALL})
+        room_words_size.apply(layout, world=True)
+        self.assertGreater(dims(layout, "901"), (1.0, 1.0))
+        self.assertTrue(room_words_size.same(map_layout.rect_of(layout, "901"), map_layout.rect_of(layout, "902")))
+        cells = {str(910 + 3 * (x + 1) + y + 1): (x, y, 1) for x in (-1, 0, 1) for y in (-1, 0, 1)}
+        cells["901"] = (0, 0, 0)
+        layout = built(cells, [("901", "up", "914")], {"901": HALL})
+        self.assertTrue(room_words_size.apply(layout, world=True)["901"][2])
+        self.assertEqual(dims(layout, "901"), (1.0, 1.0))
+
+    def test_a_storey_its_own_words_keep_short_does_not_share(self):
+        for words in ("This room is very small.", "The loft does not seem nearly so long as the room below."):
+            layout = built({"901": (0, 0, 0), "902": (0, 0, 1)}, [("901", "up", "902")], {"901": HALL, "902": words})
+            room_words_size.apply(layout, world=True)
+            self.assertGreater(dims(layout, "901"), (1.0, 1.0), words)
+            self.assertEqual(dims(layout, "902"), (1.0, 1.0), words)
+
+    def test_a_room_that_would_be_drawn_over_another_is_put_back_with_its_storeys(self):
+        layout = built({"901": (0, 0, 0), "902": (0, 0, 1)}, [("901", "up", "902")], {"901": HALL})
+        told = room_words_size.apply(layout, world=True)
+        with mock.patch.object(layout_seat, "realise"), mock.patch.object(layout_seat, "unrealise"), \
+                mock.patch.object(map_layout, "realised", return_value=True), \
+                mock.patch.object(room_words_size, "lies_over", side_effect=lambda _, rid: rid == "901"):
+            room_words_size.keep_clear(layout, told)
+        for rid in ("901", "902"):
+            self.assertTrue(told[rid][2], rid)
+            self.assertEqual(dims(layout, rid), (1.0, 1.0), rid)
+
+    def test_one_of_several_rooms_that_make_a_hall_keeps_its_size(self):
+        words = {"901": HALL, "902": HALL}
+        layout = built({"901": (0, 0, 0), "902": (0, 1, 0)}, [("901", "north", "902")], words)
+        told = room_words_size.apply(layout, world=True)
+        self.assertTrue(told["901"][2] and told["902"][2])
+
+    def test_no_room_grows_over_a_way_that_runs_past_it(self):
+        layout = built({"901": (0, 0, 0), "902": (-1, 2, 0), "903": (2, -1, 0)})
+        wide = gm.rect2(Vector2(-0.5, -0.5), Vector2(1.5, 1.5))
+        lines = {(map_layout.WORLD, 0): [("902", "903")]}
+        self.assertEqual(room_words_size.why_not(layout, "901", wide, [], {}, {}), "")
+        self.assertEqual(room_words_size.why_not(layout, "901", wide, [], lines, {}), "a way runs there")
+
+    def test_a_small_room_drawn_large_is_brought_back_to_one_cell(self):
+        layout = built({"901": (0, 0, 0)}, words={"901": "This room is very small."})
+        room_words_size.take(layout, "901", gm.rect2(Vector2(-1.0, -1.0), Vector2(2.0, 2.0)))
+        self.assertEqual(room_words_size.apply(layout, world=True)["901"][2], "")
+        self.assertEqual(dims(layout, "901"), (1.0, 1.0))
 
     def test_the_ground_before_a_house_inside_a_house_is_left_to_it(self):
         layout = built({"901": (0, 0, 0)})

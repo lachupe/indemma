@@ -192,8 +192,66 @@ def house_ground(layout, frame):
     return found
 
 
-def why_not(layout, rid, rect, mine, lines):
-    """What a rectangle would break, or "" when it breaks nothing."""
+def linked(layout):
+    """The rooms each room has a stair to or from."""
+    found = {}
+    for rid in layout.rooms:
+        for direction in ("up", "down"):
+            for target in ml.of_room(layout, rid, direction):
+                if target in layout.rooms and target != rid:
+                    found.setdefault(rid, set()).add(target)
+                    found.setdefault(target, set()).add(rid)
+    return found
+
+
+def over(layout, one, two):
+    return (ml.frame_of(layout, one) == ml.frame_of(layout, two) and ml.storey_of(layout, one) != ml.storey_of(layout, two)
+            and rect_index.rects_overlap(ml.rect_of(layout, one), ml.rect_of(layout, two)))
+
+
+def own_storey(layout, rid):
+    """A storey whose own words give it a size of its own (small, shorter than the one below) or call it a ledge rather than a floor."""
+    room = layout.rooms[rid]
+    words = "%s | %s" % (room.get("name", ""), " ".join(str(line) for line in room.get("fields", {}).get("description", [])))
+    return (said_of(layout, rid) or ("",))[0] == "small" or bool(re.search(table()["own_storey"], " ".join(words.split()), re.I))
+
+
+def storeys(layout, rid, stairs):
+    """The storeys of the building a room is one of: the built rooms its stairs lead through that lie over one another, save those with a
+    size of their own."""
+    found = [rid]
+    for one in found:
+        for two in sorted(stairs.get(one, ()), key=str):
+            if two not in found and over(layout, one, two) and eligible(layout, two) and not own_storey(layout, two):
+                found.append(two)
+    return found
+
+
+def covers(rect, other):
+    return all(gm.rect_position(rect)[k] <= gm.rect_position(other)[k] and gm.rect_end(rect)[k] >= gm.rect_end(other)[k] for k in (0, 1))
+
+
+def same(rect, other):
+    return covers(rect, other) and covers(other, rect)
+
+
+def cannot_share(layout, rid, rect, mine, lines, grounds):
+    """Why a storey cannot take the rectangle another of its building takes, or ""."""
+    held = ml.rect_of(layout, rid)
+    if same(held, rect):
+        return ""
+    cell = ml.cell_of(layout, rid)
+    centre = gm.add2(gm.rect_position(rect), gm.mul2(gm.rect_size(rect), 0.5))
+    if not covers(rect, held) or not all(-0.5 < centre[k] - cell[k] <= 0.5 for k in (0, 1)):
+        return "it does not fit over its present rectangle"
+    said = said_of(layout, rid)
+    if said and not has_it(gm.rect_size(rect), said[0]):
+        return "its own words ask for more"
+    return fixed(layout, rid) or why_not(layout, rid, rect, mine, lines, grounds)
+
+
+def why_not(layout, rid, rect, mine, lines, grounds):
+    """What a rectangle would break, or "" when it breaks nothing. `grounds` keeps each frame's house_ground between calls."""
     frame, storey = ml.frame_of(layout, rid), ml.storey_of(layout, rid)
     old = ml.rect_of(layout, rid)
     if not ml.is_free(layout, rect, frame, storey, except_=(rid,)):
@@ -206,7 +264,9 @@ def why_not(layout, rid, rect, mine, lines):
             return "it would pass the outside of its house"
         if cell in layout.claimed.cells.get(frame, {}) or cell in layout.doors.side_cells.get(frame, {}):
             return "a house or a way in stands there"
-        if cell in house_ground(layout, frame):
+        if frame not in grounds:
+            grounds[frame] = house_ground(layout, frame)
+        if cell in grounds[frame]:
             return "a house or a way in stands there"
     for one, two in lines.get((frame, storey), ()):
         if rid not in (one, two):
@@ -264,24 +324,31 @@ def lies_over(layout, rid):
 
 def keep_clear(layout, told):
     """A room of a miniature house is drawn into the frame around it, at the house's own scale: one that grew so as to lie over a room
-    there is put back."""
+    there is put back, and with it the storeys that share its size."""
     from bake.layout_py import layout_seat
     grown = [rid for rid, (_, _, reason, _) in told.items() if not reason]
     if not grown:
         return
+    stairs = linked(layout)
     layout_seat.realise(layout)
     covering = [rid for rid in grown if ml.realised(layout, rid) and lies_over(layout, rid)]
     layout_seat.unrealise(layout)
+    back = {}
     for rid in covering:
+        for one in storeys(layout, rid, stairs):
+            if one in grown:
+                back.setdefault(one, "it would lie over another room" if one in covering else "a storey of its building would lie over another room")
+    for rid, reason in back.items():
         claim, words, _, kept = told[rid]
         put_back(layout, rid, kept)
-        told[rid] = (claim, words, "it would lie over another room", kept)
+        told[rid] = (claim, words, reason, kept)
 
 
 def apply(layout, world):
     """Give every room of the world frame (`world`), or else of the frames of the spaces before those are placed, the size its words state,
-    where it breaks nothing. A hand's size wins. Returns {room: (claim, words, the reason it stays as it is or "", the size and centre it
-    held)} for the rooms whose words state a size they do not have."""
+    where it breaks nothing; the storeys of one building take it together or not at all. A hand's size wins. Returns
+    {room: (claim, words, the reason it stays as it is or "", the size and centre it held)} for the rooms whose words state a size they do
+    not have, and for the storeys that share it."""
     claims = {}
     for rid in layout.rooms:
         if (ml.frame_of(layout, rid) == ml.WORLD) == world and not ml.realised(layout, rid) and eligible(layout, rid):
@@ -291,7 +358,8 @@ def apply(layout, world):
     if not claims:
         return {}
     every = ways(layout)
-    mine, lines = {}, {}
+    stairs = linked(layout)
+    mine, lines, grounds = {}, {}, {}
     for origin, target, side in every:
         for rid in (origin, target):
             mine.setdefault(rid, []).append((origin, target, side))
@@ -300,28 +368,46 @@ def apply(layout, world):
             lines.setdefault(here, []).append((origin, target))
     told = {}
     for rid in sorted(claims, key=lambda room: (ORDER.index(claims[room][0]), str(room).zfill(12))):
+        if rid in told and not told[rid][2]:
+            continue
         claim, words = claims[rid]
         reason = stays(layout, rid, claim, mine.get(rid, []))
-        kept = None
-        if not reason:
-            placed = isinstance(layout.places.hand.get(rid), dict)
-            reason = "no free shape keeps its cell"
-            for rect in shapes(layout, rid, claim, placed):
-                reason = why_not(layout, rid, rect, mine.get(rid, []), lines)
-                if not reason:
-                    kept = take(layout, rid, rect)
-                    break
-        told[rid] = (claim, words, reason, kept)
+        if reason:
+            told[rid] = (claim, words, reason, None)
+            continue
+        others = [] if claim == "small" else storeys(layout, rid, stairs)[1:]
+        placed = isinstance(layout.places.hand.get(rid), dict)
+        reason = "no free shape keeps its cell"
+        for rect in shapes(layout, rid, claim, placed):
+            refused = why_not(layout, rid, rect, mine.get(rid, []), lines, grounds)
+            if not refused and any(cannot_share(layout, one, rect, mine.get(one, []), lines, grounds) for one in others):
+                refused = "a storey of its building cannot take it"
+            reason = refused
+            if not refused:
+                told[rid] = (claim, words, "", take(layout, rid, rect))
+                for one in others:
+                    if not same(ml.rect_of(layout, one), rect):
+                        told[one] = (claim, words, "", take(layout, one, rect))
+                break
+        if reason:
+            told[rid] = (claim, words, reason, None)
     return told
 
 
-def stays(layout, rid, claim, mine):
+def fixed(layout, rid):
+    """Why a room's rectangle is not for this rule to change, or ""."""
     if room_positions.hand_size_line(layout, rid, ml.frame_of(layout, rid)):
         return "a hand row gives its size"
     if ml.undrawn(layout, rid):
         return "it is not drawn"
     if str(rid) in hand_kitted():
         return "a roof or flet drawn by hand fits its present size"
+    return ""
+
+
+def stays(layout, rid, claim, mine):
+    if fixed(layout, rid):
+        return fixed(layout, rid)
     if claim == "long" and runs(layout, rid) is None:
         return "its exits do not say which way it runs"
     name = str(layout.rooms[rid].get("name", ""))
