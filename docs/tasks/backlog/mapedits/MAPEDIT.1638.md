@@ -10,7 +10,7 @@ request_id: "dfa533f80b1877afdda694435c98a851"
 requested_at: "2026-12-29T14:06:17Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-track: "House kit track"
+track: "Hardening"
 ---
 
 # MAPEDIT.1638 — Am i stil loading or is the house broken?
