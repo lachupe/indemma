@@ -12,7 +12,7 @@ const BODY_HEIGHTS: Array[float] = [0.15, 0.6, 1.1, 1.65]
 const BODY_ACROSS: Array[float] = [-0.25, 0.0, 0.25]
 const BUILDING: Array[String] = ["wall", "crown", "roof", "tower", "side", "house"]
 const KINDS: Array[Array] = [
-	["tree", "nature"], ["canopy", "nature"], ["hedge", "nature"], ["bush", "nature"], ["leaf", "nature"], ["foliage", "nature"], ["tuft", "nature"],
+	["mist", "mist"], ["tree", "nature"], ["canopy", "nature"], ["hedge", "nature"], ["bush", "nature"], ["leaf", "nature"], ["foliage", "nature"], ["tuft", "nature"],
 	["grass", "nature"], ["plant", "nature"], ["terrain", "terrain"], ["ground", "terrain"], ["rockmass", "terrain"], ["rock_mass", "terrain"],
 	["caveshell", "terrain"], ["cave_shell", "terrain"], ["cliff", "terrain"], ["tower", "tower"], ["crown", "crown"], ["parapet", "crown"],
 	["merlon", "crown"], ["roof", "roof"], ["wall", "wall"], ["palisade", "wall"], ["rampart", "wall"], ["gate", "wall"], ["arch", "wall"],
@@ -20,6 +20,8 @@ const KINDS: Array[Array] = [
 ]
 const WORDS_LEFT_OUT: Array[String] = ["secret", "hidden", "conceal"]
 const MARKS: Array[String] = ["faded", "over_deck", "over_faded", "side_faded", "storey_faded"]
+const PLACE_KINDS: Array[String] = ["city", "house", "tower", "instance", "miniature", "cave", "moria"]
+const SEED: int = 2247
 
 class Entry:
 	var piece: GeometryInstance3D
@@ -42,6 +44,7 @@ class Seen:
 var app: MapExplorer
 var lids: Dictionary[Node, String] = {}
 var unread: Dictionary[GeometryInstance3D, bool] = {}
+var shapes: Dictionary[Mesh, TriangleMesh] = {}
 var causes: Dictionary[String, Cause] = {}
 
 func run() -> void:
@@ -86,6 +89,7 @@ func run() -> void:
 func cases() -> void:
 	var only: PackedStringArray = _World.list("case")
 	var play_size: float = app.rig.camera.size
+	FrameBudget.shared().tells_long = false
 	for case: Array in CASES:
 		var report: int = case[0]
 		var room: String = case[1]
@@ -202,11 +206,11 @@ func strike_mesh(mesh: Mesh, placed: Transform3D, from: Vector3, to: Vector3) ->
 	var boxed: Variant = mesh.get_aabb().intersects_segment(start, end)
 	if boxed == null:
 		return {}
-	if GpuReadback.is_shown(mesh):
+	var shape: TriangleMesh = shape_of(mesh)
+	if shape == null:
 		var entered: Vector3 = boxed
 		var at: Vector3 = placed * entered
 		return {"at": at, "along": from.distance_to(at), "face": "box only"}
-	var shape: TriangleMesh = GpuReadback.triangles(mesh)
 	var hit := shape.intersect_segment(start, end)
 	if hit.is_empty():
 		return {}
@@ -219,6 +223,13 @@ func strike_mesh(mesh: Mesh, placed: Transform3D, from: Vector3, to: Vector3) ->
 		var plane := Plane(faces[index * 3], faces[index * 3 + 1], faces[index * 3 + 2])
 		face = "front" if plane.is_point_over(start) else "back"
 	return {"at": point, "along": from.distance_to(point), "face": face}
+
+func shape_of(mesh: Mesh) -> TriangleMesh:
+	if not GpuReadback.is_shown(mesh):
+		return GpuReadback.triangles(mesh)
+	if not shapes.has(mesh):
+		shapes[mesh] = GpuReadback.measured_triangles(mesh)
+	return shapes[mesh]
 
 func describe(piece: GeometryInstance3D, hits: Array[String], hit: Dictionary, eye: Vector3, feet: Vector3, scale: float) -> void:
 	var owners: Array[String] = []
@@ -305,6 +316,11 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 				if (limit == "cut_y" and at.y > height) or (limit == "cut_below" and at.y < height):
 					opacity = 0.0
 					notes.append("hit point cut away")
+		var lifted: Variant = shaded.get_shader_parameter("over_head")
+		if lifted is float:
+			var share_left: float = lifted
+			opacity *= share_left
+			notes.append("over head %.2f" % share_left)
 		var cleared: float = cleared_at(shaded, code, at, eye, feet, scale)
 		if cleared > 0.0:
 			opacity *= 1.0 - cleared
@@ -411,6 +427,9 @@ func sweep() -> void:
 		return
 	file.store_line("\t".join(COLUMNS))
 	print("SWEEP rooms ", rooms.size(), " from ", from, " rows ", out)
+	FrameBudget.shared().tells_long = false
+	var files := PackedStringArray([out])
+	var summary: String = out.get_basename() + ".summary.tsv"
 	var began: int = Time.get_ticks_msec()
 	var done: int = 0
 	var index: int = from
@@ -423,9 +442,9 @@ func sweep() -> void:
 			var spent: float = (Time.get_ticks_msec() - began) / 1000.0
 			print("SWEEP ", index, "/", rooms.size(), " s/room %.2f" % (spent / done), " left %.0f min" % (spent / done * (rooms.size() - index) / 60.0),
 				" memory %d MB" % (OS.get_static_memory_peak_usage() / 1048576))
+			summarise(files, summary, 0)
 	file.close()
-	var files := PackedStringArray([out])
-	summarise(files, out.get_basename() + ".summary.tsv")
+	summarise(files, summary, 40)
 	print("SWEEP measured ", done, " rooms, not reached ", rooms.size() - index, " (continue with --from=", index, ")", " unreadable batches ", unread.size())
 
 func group_name(id: String) -> String:
@@ -438,67 +457,78 @@ func chosen_rooms() -> Array[String]:
 	if not listed.is_empty():
 		out.assign(listed)
 		return out
-	var table: RoomTable = app.catalogue.room_table
-	var cells: Dictionary[Vector3i, PackedStringArray] = {}
-	var core: PackedStringArray = []
-	for id: String in table.ids():
-		var cell: Vector3i = table.coordinate(id)
-		var here: PackedStringArray = cells.get(cell, PackedStringArray())
-		here.append(id)
-		cells[cell] = here
-		if built_room(id):
-			core.append(id)
-	var picked: Dictionary[String, bool] = {}
-	for id: String in core:
-		var cell: Vector3i = table.coordinate(id)
-		for x: int in [-1, 0, 1]:
-			for y: int in [-1, 0, 1]:
-				for z: int in [-1, 0, 1]:
-					for other: String in cells.get(cell + Vector3i(x, y, z), PackedStringArray()):
-						picked[other] = true
-	var group: String = _World.argument("group", "all")
-	var order: Dictionary[String, String] = {}
-	for id: String in picked:
-		var own: String = group_name(id)
-		if (group != "all" and group != own) or not app.catalogue.mapped(id) or BakedRooms.deathtrap(app.catalogue, id):
+	var shares: Dictionary[String, Array] = {}
+	for id: String in app.catalogue.room_table.ids():
+		if not app.catalogue.mapped(id) or BakedRooms.deathtrap(app.catalogue, id):
 			continue
-		var cell: Vector3i = table.coordinate(id)
-		order["%s|%s|%06d|%06d|%06d|%s" % [own, app.catalogue.field(id, "area", ""), cell.z + 1000, cell.y / 4 + 100000, cell.x + 100000, id]] = id
-	var keys: Array[String] = order.keys()
-	keys.sort()
-	var step: int = maxi(1, int(_World.argument("step", "1")))
-	var sample: int = int(_World.argument("rooms", "0"))
+		var place: PackedStringArray = place_of(id)
+		if place.is_empty():
+			continue
+		var key: String = "|".join(place)
+		if not shares.has(key):
+			shares[key] = []
+		shares[key].append(("%d/%s" % [SEED, id]).md5_text() + " " + id)
+	var lines: Array[Array] = []
+	for kind: String in PLACE_KINDS:
+		var names: Array[String] = []
+		for key: String in shares:
+			if key.begins_with(kind + "|"):
+				names.append(key)
+		names.sort_custom(func(a: String, b: String) -> bool: return ("%d/%s" % [SEED, a]).md5_text() < ("%d/%s" % [SEED, b]).md5_text())
+		var queues: Array[Array] = []
+		for key: String in names:
+			shares[key].sort()
+			queues.append(shares[key])
+		lines.append(in_turn(queues))
+	var sample: int = int(_World.argument("rooms", "200"))
 	var slice: PackedStringArray = _World.argument("slice", "1/1").split("/")
 	var part: int = int(slice[0]) - 1
 	var parts: int = maxi(1, int(slice[1]) if slice.size() > 1 else 1)
-	for at: int in range(part * keys.size() / parts, (part + 1) * keys.size() / parts, step):
-		out.append(order[keys[at]])
-	if sample > 0 and sample < out.size():
-		var spread: Array[String] = []
-		var runs: int = maxi(1, ceili(sample / 5.0))
-		for run_at: int in runs:
-			var start: int = run_at * out.size() / runs
-			for offset: int in mini(5, sample - spread.size()):
-				spread.append(out[start + offset])
-		return spread
+	var all: Array[String] = in_turn(lines)
+	for at: int in range(part, all.size(), parts):
+		if sample > 0 and out.size() >= sample:
+			break
+		out.append(all[at].get_slice(" ", 1))
 	return out
 
-func built_room(id: String) -> bool:
-	for key: String in ["indoor", "built", "bridge", "under_bridge", "encloses", "wall_top", "watch_platform"]:
-		if BakedRooms.flag(app.catalogue, id, key):
-			return true
-	if not BakedRooms.word(app.catalogue, id, "house_model").is_empty():
-		return true
-	for way: Variant in BakedRooms.record(app.catalogue, id, "exits").values():
-		if str(TypedRead.dict_of(way).get("door_name", "")).to_lower().contains("gate"):
-			return true
-	return false
+func in_turn(queues: Array[Array]) -> Array[String]:
+	var out: Array[String] = []
+	var depth: int = 0
+	var left: bool = true
+	while left:
+		left = false
+		for queue: Array in queues:
+			if depth < queue.size():
+				out.append(str(queue[depth]))
+				left = true
+		depth += 1
+	return out
+
+func place_of(id: String) -> PackedStringArray:
+	var area: String = app.catalogue.field(id, "area", "")
+	var layout: MapLayout = app.catalogue.layout
+	var space: StringName = layout.space_of(id)
+	var model: String = BakedRooms.word(app.catalogue, id, "house_model")
+	if area == "Moria":
+		return PackedStringArray(["moria", area])
+	if layout.miniature_space(space):
+		return PackedStringArray(["miniature", str(space)])
+	if space != MapLayout.WORLD:
+		return PackedStringArray(["instance", str(space)])
+	if BakedRooms.flag(app.catalogue, id, "cave"):
+		return PackedStringArray(["cave", area])
+	if model.to_lower().contains("tower") or BakedRooms.flag(app.catalogue, id, "watch_platform") or BakedRooms.flag(app.catalogue, id, "wall_top"):
+		return PackedStringArray(["tower", area])
+	if not model.is_empty():
+		return PackedStringArray(["house", model])
+	if BakedRooms.flag(app.catalogue, id, "roofed_city"):
+		return PackedStringArray(["city", area])
+	return PackedStringArray()
 
 func own_building(room: String) -> Dictionary[String, bool]:
-	var found: Dictionary[String, bool] = {}
+	var found: Dictionary[String, bool] = {room: true}
 	if not BakedRooms.indoor(app.catalogue, room):
 		return found
-	found[room] = true
 	var open: Array[String] = [room]
 	while not open.is_empty() and found.size() < 200:
 		var here: String = open.pop_back()
@@ -514,7 +544,14 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 	var asked: bool = app.navigator.request_room(room, true)
 	await settle(4)
 	var ready: Callable = func() -> bool: return app.window.current == room and app.window.drawn_whole() and not app.window.hooks_building()
-	if not asked or not await await_frames_until(ready, 20.0):
+	var drawn: Callable = func() -> bool: return app.window.current == room and app.window.drawn_whole()
+	var whole: bool = asked and await await_frames_until(ready, 30.0)
+	if asked and not whole and await await_frames_until(drawn, 30.0):
+		ready = drawn
+	elif asked and not whole and app.window.current == room:
+		ready = func() -> bool: return app.window.current == room
+		print("SWEEP room ", room, " measured not drawn whole, hooks building ", app.window.hooks_building())
+	elif not whole:
 		file.store_line("\t".join([group_name(room), room, "", "", "", "SKIPPED", "not drawn", "", "", "", "", "", "", ""]))
 		return
 	var home: Dictionary[String, bool] = own_building(room)
@@ -593,6 +630,7 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 	var lid: String = ""
 	var holder_marked: bool = false
 	var replaced: bool = false
+	var hidden_by: String = ""
 	var node: Node = piece
 	while node != null and node != app.window:
 		if lid.is_empty() and lids.has(node):
@@ -608,6 +646,9 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 		replaced = replaced or node.has_meta("crown_owns")
 		if reason.is_empty() and node is Node3D and not (node as Node3D).visible:
 			reason = "node hidden"
+		if node is Node3D and not (node as Node3D).visible:
+			var over: Script = node.get_script()
+			hidden_by = "%s<%s>" % [node.name, over.get_global_name() if over != null else StringName(node.get_class())]
 		node = node.get_parent()
 	var materials: Array[Material] = []
 	for surface: int in mesh.get_surface_count():
@@ -650,7 +691,8 @@ func facts_of(piece: GeometryInstance3D, mesh: Mesh) -> Dictionary[String, Varia
 	if replaced and not piece.is_visible_in_tree():
 		reason = "replaced"
 	var cull: int = culls.keys()[0] if culls.size() == 1 else 2
-	return {"owner": plain(chain if lid.is_empty() else "lid<" + chain), "mesh": plain(label), "kind": kind, "lid": lid, "reason": reason,
+	var detail: String = ("hidden by %s" % plain(hidden_by) if not hidden_by.is_empty() else "") + (" lid of %s" % lid if not lid.is_empty() else "")
+	return {"detail": detail, "owner": plain(chain if lid.is_empty() else "lid<" + chain), "mesh": plain(label), "kind": kind, "lid": lid, "reason": reason,
 		"materials": materials, "cull": cull, "path": shader + (" " + "+".join(marks) if not marks.is_empty() else " unfaded")}
 
 func plain(text: String) -> String:
@@ -723,9 +765,10 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 			grade = "unmarked"
 		var path: String = "%s, %s" % [lost, "in the way" if not gone.is_empty() else "not in the way"]
 		var row: PackedStringArray = ["VANISHED", grade, kind, fact["owner"], fact["mesh"], path]
-		note(found, row, -1, 0.0, "")
+		var detail: String = fact["detail"]
+		note(found, row, -1, 0.0, detail)
 		for ray: int in gone:
-			note(found, row, ray, 0.0, "")
+			note(found, row, ray, 0.0, detail)
 	var out: Array[Seen] = []
 	out.assign(found.values())
 	return out
@@ -774,7 +817,7 @@ func write_row(file: FileAccess, seen: Seen, room: String, camera: String) -> vo
 		cells[4], cells[5], "%.2f" % seen.opacity, "%.2f" % (seen.rays.size() / float(BODY_HEIGHTS.size() * BODY_ACROSS.size())), cells[6]])
 	file.store_line("\t".join(row))
 
-func summarise(files: PackedStringArray, out: String) -> void:
+func summarise(files: PackedStringArray, out: String, told: int = 40) -> void:
 	causes.clear()
 	for path: String in files:
 		var file: FileAccess = FileAccess.open(path, FileAccess.READ)
@@ -807,10 +850,11 @@ func summarise(files: PackedStringArray, out: String) -> void:
 		var line: String = "%d\t%d\t%.2f\t%s\t%s" % [cause.rooms.size(), cause.views.size(), cause.share / maxi(1, cause.rows), key,
 			" ".join(PackedStringArray(cause.rooms.keys().slice(0, 5)))]
 		written.store_line(line)
-		if printed < 40:
+		if printed < told:
 			print("CAUSE ", line.replace("\t", " | "))
 			printed += 1
-	print("CAUSES ", keys.size(), " summary ", out)
+	if told > 0:
+		print("CAUSES ", keys.size(), " summary ", out)
 
 func weight(key: String) -> int:
 	var cause: Cause = causes[key]

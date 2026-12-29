@@ -23,6 +23,7 @@ const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_hel
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
 const CUT: StringName = &"storey_cut"
+const FLOOR_OVER: Shader = preload("res://src/runtime/world/shaders/terrain_floor_over.gdshader")
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
@@ -339,11 +340,28 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	return copy
 
+static func over_shader(shader: Shader) -> Shader:
+	if shader == FLOOR_OVER or shader == RoomAttach.floor_shader():
+		return FLOOR_OVER
+	if shader == RoomAttach.floor_shader(true) or shader == HouseScans.RELIEF_SHADER:
+		return shader
+	return null
+
+static func lies_over(material: ShaderMaterial) -> bool:
+	return fades(material) or (material != null and over_shader(material.shader) != null)
+
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
 	var copy: ShaderMaterial
+	var over: Shader = over_shader(material.shader)
+	if over != null:
+		copy = material.duplicate() as ShaderMaterial
+		copy.shader = over
+		copy.set_shader_parameter("over_head", opacity)
+		_faded[key] = copy
+		return copy
 	if material.shader == HOUSE_WALL:
 		copy = ShaderMaterial.new()
 		copy.shader = HOUSE_WALL_FADE

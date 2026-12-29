@@ -22,6 +22,8 @@ func run() -> void:
 	lid_rule()
 	storey_cut()
 	between_samples()
+	floor_over_head()
+	rails()
 	camera.free()
 	window.free()
 	end_test()
@@ -252,6 +254,54 @@ func storey_cut() -> void:
 	WallFade.apply_storey_cut(holder, WallFade.STOREY_UNCUT)
 	check(solid(piece), "It is solid again without the cut")
 	holder.free()
+
+
+func floor_over_head() -> void:
+	var above := Node3D.new()
+	root.add_child(above)
+	var ground := MeshInstance3D.new()
+	var plate := BoxMesh.new()
+	plate.size = Vector3(16.0, 0.2, 16.0)
+	ground.mesh = plate
+	var floor_look: ShaderMaterial = RoomAttach.ground_material(null, {})
+	ground.material_override = floor_look
+	above.add_child(ground)
+	var relief: ShaderMaterial = MaterialLibrary.shaded(HouseScans.RELIEF_SHADER)
+	var slab := BoxMesh.new()
+	slab.material = relief
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = slab
+	many.instance_count = 1
+	many.set_instance_transform(0, Transform3D.IDENTITY)
+	var row := MultiMeshInstance3D.new()
+	row.multimesh = many
+	above.add_child(row)
+	WallFade.fade_all(above, true)
+	var both: Array[GeometryInstance3D] = [ground, row]
+	for piece: GeometryInstance3D in both:
+		var worn := piece.material_override as ShaderMaterial
+		var told: Variant = worn.get_shader_parameter("over_head") if worn != null else null
+		var left: float = 1.0
+		if told is float:
+			left = told
+		check(piece.visible and left > 0.0 and left < 0.5, "A floor over the figure's head is see-through and still drawn: %s at %.2f" % [piece.get_class(), left])
+	WallFade.fade_all(above, false)
+	check(ground.material_override == floor_look and row.material_override == null, "The floor is solid again")
+	above.free()
+
+
+func rails() -> void:
+	var deck := Node3D.new()
+	root.add_child(deck)
+	var lines: Array[PackedVector2Array] = [PackedVector2Array([Vector2(-8, 8), Vector2(8, 8)])]
+	TreeDeck.build_rails(deck, WoodsmanDeck.FOLDER + "rail", WoodsmanDeck.RAIL_LONG, WoodsmanDeck.FOLDER + "rail-post", false, lines)
+	var drawn_rails := deck.find_children("*", "MultiMeshInstance3D", true, false)
+	check(not drawn_rails.is_empty(), "The deck has rails")
+	for node: Node in drawn_rails:
+		var told: Variant = (node as MultiMeshInstance3D).get_instance_shader_parameter("house_cutaway")
+		check(told == true, "A rail between camera and figure fades: %s" % node.name)
+	deck.free()
 
 
 func between_samples() -> void:
