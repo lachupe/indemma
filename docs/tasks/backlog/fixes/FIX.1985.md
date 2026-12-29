@@ -1,7 +1,7 @@
 ---
 id: "FIX.1985"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "32a69d4a28ff 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "624f8b7cfbc6", "verdict": "land", "check": ["face_opening_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-132.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "32a69d4a28ff 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 624f8b7cfbc6, the work is 32a69d4a28ff) \u00b7 planned: scenario \u00b7 111187 and 111188 north open onto a short passage that fades into shadow, never a wall"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
@@ -105,3 +105,9 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-132.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

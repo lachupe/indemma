@@ -1,7 +1,7 @@
 ---
 id: "FIX.1469"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "a check of open joints in the wall models"
 deep_check: "landing gate and pictures"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "4df3957dd453 2026-12-29"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1469 — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)
@@ -87,3 +89,9 @@ The landing 7faf72b0cd28 names it in a `Fixes:` trailer, but its rooms (103155 1
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: the automatic verification failed only because it compares baked room rows. This cure changes how the client draws (or a wall model), so those rows cannot change. It was judged by an independent review and by tests or pictures before landing in 7faf72b0cd (storage/topics/bugfixing-1224b).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

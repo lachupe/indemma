@@ -1,7 +1,7 @@
 ---
 id: "FIX.2235"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "008493e0ce9a 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "af65dd863081", "verdict": "land", "check": ["hidden_house_side_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-136.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "008493e0ce9a 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged af65dd863081, the work is 008493e0ce9a) \u00b7 planned: scenario \u00b7 the street face of a covered, unfound way stays plain wall after a visit indoors"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2235 — A house front shows a secret way from the street once the room behind it was visited
@@ -60,3 +60,9 @@ Next action: review 136, then the next no-bake batch.
 ## Decisions and evidence
 
 Correction 29 Dec: fix/drawn-face-kept-1228 is not built on fix/2186-open-ways-1228; the two are separate branches from 98a5503365.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

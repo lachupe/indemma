@@ -1,7 +1,7 @@
 ---
 id: "FIX.2171"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "05174eab845a 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "efd8e58d1b18", "verdict": "land", "check": ["heap_door_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-138.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "05174eab845a 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged efd8e58d1b18, the work is 05174eab845a) \u00b7 planned: scenario \u00b7 the acceptance lines hold"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2171 — An opened heap of stones leaves one stone hanging in the air and cuts into the cave wall (111069)
@@ -58,3 +58,9 @@ Next action: after FIX.2152 has landed, the count of heap leaves
 - check: heap_door_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-138.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

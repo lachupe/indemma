@@ -1,7 +1,7 @@
 ---
 id: "FIX.2183"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "01aebeca5eb5 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "224b781a78ba", "verdict": "land", "check": ["window_move_resize_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-125.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "01aebeca5eb5 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 224b781a78ba, the work is 01aebeca5eb5) \u00b7 planned: scenario \u00b7 a dialog dragged by its title stops beside the right button column"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2183 — Two system dialogs (data program, request picture) can be dragged over the tool column while they are open
@@ -65,3 +65,9 @@ Blockers / unverified: <explicit, or none>
 - check: window_move_resize_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-125.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

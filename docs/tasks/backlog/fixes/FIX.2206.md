@@ -1,7 +1,7 @@
 ---
 id: "FIX.2206"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "1dd7651aa3c5 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "7a4fc1644d9a", "verdict": "land", "check": ["hung_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-134.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1dd7651aa3c5 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 7a4fc1644d9a, the work is 1dd7651aa3c5) \u00b7 planned: scenario \u00b7 the torch of 2300 hangs beside the east way, not in it"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2206 — Room 2300: a wall torch stands in the mouth of the east way
@@ -61,3 +61,9 @@ Blockers / unverified: <explicit, or none>
 - check: hung_ways_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-134.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

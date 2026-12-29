@@ -1,7 +1,7 @@
 ---
 id: "FIX.1698"
 kind: "fix"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,6 +13,8 @@ fast_check: "wall piece gap check on 93651 north wall"
 deep_check: "rented picture of 93651 looking north and user camera"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3c50e5ac8308", "verdict": "hold", "check": ["test_side_kits.py"], "remaining": "The blue band is cured with FIX.1697. The two slots in wall.glb and wall-half.glb stay: the look is the user's decision.", "source": "storage/topics/bugfixing-1224b/review-independent-1697.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1698 — Sentry house 93651: sky shows through gaps in the north wall
@@ -58,3 +60,9 @@ Blockers / unverified: cause unproved
 - source: storage/topics/bugfixing-1224b/review-independent-1697.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

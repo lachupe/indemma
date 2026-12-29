@@ -1,7 +1,7 @@
 ---
 id: "FIX.2186"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate and night pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "1376400bbfc3 2026-12-29"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6c27e9c6447f", "verdict": "land", "check": ["secret_lamp_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-135.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1376400bbfc3 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 6c27e9c6447f, the work is 1376400bbfc3) \u00b7 planned: scenario \u00b7 no porch lamp and no lit window marks a hidden way before it is found; both show once it is"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2186 — A porch lamp and lit windows show where a secret way is
@@ -102,3 +102,9 @@ Blockers / unverified: <explicit, or none>
 - check: secret_lamp_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-135.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets. No time for screenshots and complete proof.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
