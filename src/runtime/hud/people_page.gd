@@ -103,7 +103,7 @@ func repaint() -> void:
 func _row(person: PlayerList.Person, own: bool) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	line.name = person.name.validate_node_name()
-	line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	line.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	var named := HudStyle.text(person.name, HudStyle.SMALL_SIZE, &"title")
 	named.custom_minimum_size.x = NAME_WIDTH
 	named.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -127,6 +127,9 @@ func people_listed() -> void:
 	var tell_btn := rows.get_child(5).get_node("Tell") as Button
 	check(tell_btn.get_theme_stylebox("normal") is StyleBoxEmpty and tell_btn.size.y <= 24.0,
 		"Tell and Whois are plain words, not boxes: %.1f" % tell_btn.size.y)
+	var whois_btn := rows.get_child(5).get_node("Whois") as Button
+	check(whois_btn.position.x - tell_btn.position.x - tell_btn.size.x >= HudStyle.GAP_GROUP,
+		"Tell and Whois stand apart, two words and not one phrase")
 	var first_row: Node = rows.get_child(0)
 	intel.note_command("who")
 	check(who_page.note.text != PeoplePage.ASKING, "asked again, the list stands while the answer comes")
