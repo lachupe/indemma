@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the stair found, 5400 looking west shows the ramp and steps down to the door, and no grass.
+- With the stair unfound, 5400's floor is whole and nothing gives the stair away.
+- 109557 over 109560 stays as it is now, unfound and found.
 
 ## Validation
 
