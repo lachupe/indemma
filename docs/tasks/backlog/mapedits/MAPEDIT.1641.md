@@ -10,7 +10,7 @@ request_id: "d7da48428bef72c26bb8a2dfce160c89"
 requested_at: "2026-12-29T14:11:07Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-track: "House kit track"
+track: "Hardening"
 ---
 
 # MAPEDIT.1641 — this window has nothing behind it, no house of anything
