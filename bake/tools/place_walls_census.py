@@ -1184,7 +1184,7 @@ def run_miniatures(world, found_path, map_path=""):
     return miniature_census(table, found, head, rec, cells, read_ways(world))
 
 
-TWO_KEY_CLASSES = ("double", "one_floor", "end_meet", "corner", "own_corner", "apart", "inside_apart", "pseudo")
+TWO_KEY_CLASSES = ("double", "one_floor", "end_meet", "corner", "own_corner", "two_lines", "apart", "inside_apart", "pseudo")
 # FIX.793 T3, the census of positions with two keys' pieces (`--stretches`). Two closing pieces of two keys, in one frame and storey, whose
 # heights meet and whose centres stand within half the narrower one's footprint, are one position. Its class, by rule (the first that fits;
 # a position's class is its worst pair's):
@@ -1211,10 +1211,12 @@ def key_faces(key):
     return side_stretches.faces_of(key)
 
 
+PARALLEL = 0.1
+MEET = 0.01
 FLOOR_AGREE = 0.3       # units: bake/side_stand.FLOOR_AGREE
 
 
-def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None):
+def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None, met=True):
     """The class (TWO_KEY_CLASSES) of a position two keys' pieces share (two_key_census()). `reach(key, axis)`: (lo, hi) of the key's piece
     centres along a line of `axis` (world units) in the position's frame and storey; `world`: the bake's world (load_census_world()) whose
     rooms give each key its stretch (side_stretches.line_of()); `together`: side_stretches.drawn_together(world)."""
@@ -1239,6 +1241,8 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
         (lo1, hi1), (lo2, hi2) = reach(k1, axis), reach(k2, axis)
         if min(hi1, hi2) - max(lo1, lo2) <= ss.LEAST * CELL:
             return "end_meet"
+    if not met and l1 is not None and l2 is not None and l1[0][:2] != l2[0][:2]:
+        return "two_lines"
     from bake.side_pieces import side_small as sm  # noqa: PLC0415
     storeys = (world or {}).get("mini_storeys")
     if sm.twin_unseen(storeys, e1, e2) or sm.twin_unseen(storeys, e2, e1):
@@ -1288,6 +1292,31 @@ def frame_world(world, frame):
     return {"rooms": rooms, "mini_storeys": world.get("mini_storeys"), "plates": {}, "census_edges": world.get("census_edges")}
 
 
+def stone_depth(name, facts):
+    from bake.side_pieces import side_kits as sk  # noqa: PLC0415
+    made = name[4:].partition(":")
+    if made[2] not in ("", "m", sk.LINED):
+        return None
+    if made[0].startswith(sk.LOOK):
+        near, far = -sk.depth_of(made[0]), 0.0
+    else:
+        lo, hi = sk.box(made[0])
+        near, far = lo[2], hi[2]
+    scale = facts["depth"] * facts.get(sk.FLAT, 1.0)
+    return near * scale, far * scale
+
+
+def stones_meet(one, two):
+    (x1, y1, yaw1, depth1), (x2, y2, yaw2, depth2) = one, two
+    if depth1 is None or depth2 is None or abs(math.sin(yaw1 - yaw2)) > PARALLEL:
+        return True
+    ax, ay = math.sin(yaw1), -math.cos(yaw1)
+    turned = math.cos(yaw1 - yaw2)
+    apart = (x2 - x1) * ax + (y2 - y1) * ay
+    lo, hi = sorted(apart + turned * d for d in depth2)
+    return min(hi, depth1[1]) - max(lo, depth1[0]) > MEET
+
+
 def two_key_census(path, examples=12, world=None):
     """{"counts": {class: positions}, "examples": {class: [(key, key, frame, storey, x, y)]}} of side_pieces.bin at `path`: every position
     where closing pieces of two keys stand (TWO_KEY_CLASSES). A way's furniture (OPENING_ROLES) is its door's, never a course. `world`:
@@ -1316,6 +1345,10 @@ def two_key_census(path, examples=12, world=None):
     way = np.array([r in OPENING_ROLES for r in roles], bool)[rec["role"] & 0x7F]
     kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
     keep = np.nonzero((((rec["role"] & 0x80) != 0) | kit) & ~way)[0]
+    made = (head.get("kits") or {}).get("meshes") or {}
+    depths = [stone_depth(str(m), made[m]) if m in made else None for m in head["meshes"]]
+    yaw = rec["yaw"] / 65535.0 * math.tau
+    stone = [(x[i], y[i], yaw[i], depths[rec["mesh"][i]]) for i in range(n)]
     keys, inside = head["edges"], head.get("inside_only") or {}
     cells = collections.defaultdict(list)
     for i in keep:
@@ -1331,7 +1364,8 @@ def two_key_census(path, examples=12, world=None):
                     continue
                 k1, k2 = sorted((keys[rec["edge"][i]], keys[rec["edge"][j]]))
                 at = (fr, st, round((x[i] + x[j]) / 2.0), round((y[i] + y[j]) / 2.0))
-                seen.setdefault(at, set()).add((k1, k2))
+                met = seen.setdefault(at, {})
+                met[(k1, k2)] = met.get((k1, k2), False) or stones_meet(stone[i], stone[j])
     spans = {}
     for i in keep:
         for axis, t in (("x", x[i]), ("y", y[i])):
@@ -1344,7 +1378,7 @@ def two_key_census(path, examples=12, world=None):
     medians = {k: float(np.median(v)) for k, v in bases.items()}
     counts, out, pairs_of = collections.Counter(), collections.defaultdict(list), collections.defaultdict(collections.Counter)
     for at, pairs in sorted(seen.items()):
-        classes = {pair_class(k1, k2, inside, lambda k, axis, at=at: spans[(at[0], at[1], index[k], axis)], worlds.get(at[0]), togethers.get(at[0]), lambda k, at=at: medians[(at[0], at[1], index[k])]): (k1, k2) for k1, k2 in sorted(pairs)}
+        classes = {pair_class(k1, k2, inside, lambda k, axis, at=at: spans[(at[0], at[1], index[k], axis)], worlds.get(at[0]), togethers.get(at[0]), lambda k, at=at: medians[(at[0], at[1], index[k])], pairs[(k1, k2)]): (k1, k2) for k1, k2 in sorted(pairs)}
         cls = next(c for c in TWO_KEY_CLASSES if c in classes)        # a position's worst class: a double anywhere in it is a double
         counts[cls] += 1
         pairs_of[cls][classes[cls] + (head["frames"][at[0]], at[1])] += 1

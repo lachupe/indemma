@@ -11,6 +11,7 @@ HERO_BURY = 0.15
 ROUNDED = 0.01
 OVERHANG_MOST = 0.1
 SLIVER = 1e-3
+PAST_SLOT = 0.05
 SAMPLES = 9
 RING = np.arange(8) * (math.pi / 4.0)
 RING_X = np.concatenate([[0.0], np.cos(RING)])
@@ -77,7 +78,24 @@ def lowered(h, blo, most, sunk):
     return np.minimum(h, np.maximum(most / (1.0 - blo), most + sunk))
 
 
-def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
+def line_feet(ground, X, Y, R, YAW, TILED):
+    t = R[:, None] * RING_X[None, :]
+    cos, sin = np.cos(YAW)[:, None], np.sin(YAW)[:, None]
+    feet = np.asarray(ground.at(X[:, None] + t * cos, Y[:, None] + t * sin), float)
+    level = getattr(ground, "level", None)
+    if level is None or not np.any(TILED):
+        return feet
+    most = np.maximum(R - grid.CELL_UNITS / (2.0 * ground.per) - PAST_SLOT, 0.0)[:, None]
+    t = np.clip(t, -most, most)
+    px, py = X[:, None] + t * cos, Y[:, None] + t * sin
+    cols = np.floor((px / grid.CELL_UNITS - (ground.west - 0.5)) * ground.per).astype(np.int64)
+    rows = np.floor(((ground.north + 0.5) - py / grid.CELL_UNITS) * ground.per).astype(np.int64)
+    held = (rows >= 0) & (rows < level.shape[0]) & (cols >= 0) & (cols < level.shape[1])
+    held &= level[np.clip(rows, 0, level.shape[0] - 1), np.clip(cols, 0, level.shape[1] - 1)]
+    return np.where(TILED[:, None] & held, ground.at(px, py), feet)
+
+
+def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None, TILED=None):
     """T1 over placed columns. Returns the indices that fail: (off the ground band, hero under-buried, hanging). `ground`: the support surface
     (bake/side_pieces/support.py: the drawn land), built from the folder's files, never a level the laying chose: a
     check handed the laying's own level passed every piece laid on a wrong one (FIX.792: 45,000 hung while every land.log said "T1 failures: 0").
@@ -85,11 +103,10 @@ def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
     along its length, not a disc: a disc of half its length reached both rooms' ground across a step it stands on (FIX.792, 4782|18047)."""
     px = X[:, None] + R[:, None] * RING_X[None, :]
     py = Y[:, None] + R[:, None] * RING_Y[None, :]
+    G = np.asarray(ground.at(px, py), float)
     if ALONG is not None and np.any(ALONG):
-        t = R[ALONG, None] * RING_X[None, :]
-        px[ALONG] = X[ALONG, None] + t * np.cos(YAW[ALONG])[:, None]
-        py[ALONG] = Y[ALONG, None] + t * np.sin(YAW[ALONG])[:, None]
-    G = ground.at(px, py)
+        tiled = np.zeros(len(X), bool) if TILED is None else TILED
+        G[ALONG] = line_feet(ground, X[ALONG], Y[ALONG], R[ALONG], YAW[ALONG], tiled[ALONG])
     d = Z[:, None] - G
     plain = LIFT <= 0
     off = plain & (((d > FLOAT + 1e-6).any(axis=1)) | ((d < -(BHI * H)[:, None] - 1e-6).any(axis=1)))

@@ -2,6 +2,7 @@
 census of positions with two keys' pieces (bake/tools/place_walls_census.py pair_class()): rules any correct map satisfies, no map state."""
 from __future__ import annotations
 
+import math
 import os
 import sys
 import unittest
@@ -83,6 +84,24 @@ class Census(unittest.TestCase):
         world["rooms"]["5"] = {"rect": (0, -1, 1, 0), "floor": 0.0, "deck": 1}
         world["rooms"]["6"] = {"rect": (0, -1, 1, 0), "floor": 0.0}
         self.assertEqual(cls("5:north|", "6:north|"), "apart")          # two decks of one cell: two passes, each on its floor
+
+    def test_walls_on_two_lines_are_double_only_where_their_stone_meets(self):
+        world = {"rooms": {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (0, 1.125, 1, 2), "floor": 0.0}, "3": {"rect": (0, 0, 1, 1), "floor": 0.0}}}
+        together = st.drawn_together(world)
+
+        def cls(k1, k2, met):
+            return pw.pair_class(k1, k2, {}, lambda key, axis: (0.0, 16.0), world, together, None, met)
+        self.assertEqual(cls("1:north|", "2:south|", False), "two_lines")
+        self.assertEqual(cls("1:north|", "2:south|", True), "double")
+        self.assertEqual(cls("1:north|", "3:north|", False), "double")
+
+    def test_stone_stands_behind_the_line_its_wall_faces_from(self):
+        deep, north, south = (-1.0, 0.0), math.pi, 0.0
+        self.assertFalse(pw.stones_meet((0.0, 0.0, north, deep), (0.0, 2.0, south, deep)))
+        self.assertTrue(pw.stones_meet((0.0, 0.0, south, deep), (0.0, 0.5, south, deep)))
+        self.assertTrue(pw.stones_meet((0.0, 0.0, south, deep), (0.0, 1.5, north, deep)))
+        self.assertTrue(pw.stones_meet((0.0, 0.0, north, None), (0.0, 2.0, south, deep)))
+        self.assertTrue(pw.stones_meet((0.0, 0.0, north, deep), (0.0, 2.0, math.pi / 2.0, deep)))
 
     def test_a_buildings_inside_not_shown_to_the_other_room_is_apart(self):
         self.assertEqual(pw.pair_class("1:north|", "2:south|", {"2:south|": ["2"]}), "inside_apart")

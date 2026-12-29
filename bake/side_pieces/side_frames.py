@@ -160,11 +160,23 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
     ground.beneath = beneath
+    ground.level = level_floors(rooms, land, px, py)
     ground.covered = (grid == spread) & ~np.isnan(beneath) & (spread > beneath)
     ground.per_room = {rid: (np.ix_((py >= r["rect"][1]) & (py <= r["rect"][3]), (px >= r["rect"][0]) & (px <= r["rect"][2])), r["floor"]) for rid, r in rooms.items()}
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
+
+
+def level_floors(rooms, land, px, py):
+    from bake.inputs import hillside_spec
+    hill = hillside_spec.Hillside(land.hillside) if land is not None and land.hillside is not None else None
+    level, sloped = (np.zeros((len(py), len(px)), bool) for _ in range(2))
+    for rid, room in rooms.items():
+        x0, y0, x1, y1 = room["rect"]
+        at = np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))
+        (sloped if hill is not None and hill.holds(rid) else level)[at] = True
+    return level & ~sloped
 
 
 def floors_beside(ground, rids):

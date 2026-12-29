@@ -621,8 +621,8 @@ def seat(pieces, ground):
         if not ps:
             continue
         x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
-        t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
-        under = np.asarray(own.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
+        half, tiled = np.array([max(p.wr, p.r) for p in ps]), np.array([p.role in TILED for p in ps], bool)
+        under = piece_footing.line_feet(own, x, y, half, yaw, tiled).min(axis=1)
         lows.extend((p, low, own) for p, low in zip(ps, under))
     if not lows:
         return 0

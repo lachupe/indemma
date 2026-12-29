@@ -804,6 +804,41 @@ class RailSeat(unittest.TestCase):
                     self.assertAlmostEqual(rail.z, floor - sk.PARAPET_SINK)
 
 
+class AWallKeepsToItsOwnRoomsFloor(unittest.TestCase):
+    FLOOR, BELOW = 4.6, 0.0
+
+    def ground(self, **more):
+        from bake.side_pieces import side_frames as sf
+        return sf.flat_ground({"upper": {"rect": [0.5, 0.5, 1.5, 1.5], "floor": self.FLOOR},
+                               "lower": {"rect": [1.5, 0.5, 2.5, 1.5], "floor": self.BELOW}}, **more)
+
+    def module(self, x, half=2.04):
+        return SimpleNamespace(role=sk.KIT, u=0.0, x=x, y=1.45 * CELL - CELL / 2.0, yaw=0.0, wr=half, r=half, z=self.FLOOR, h=4.0, lift=0.0)
+
+    def failures(self, ground, p):
+        from bake.side_pieces import piece_footing
+        row = [np.array([v]) for v in (p.x, p.y, p.z, p.r, p.h, 0.1, False, p.lift, p.yaw)]
+        return [len(bad) for bad in piece_footing.check_footing(ground, *row, np.array([True]), np.array([True]))]
+
+    def test_the_end_module_of_a_side_stays_on_its_floor_beside_a_lower_room(self):
+        ground, end = self.ground(), CELL
+        module = self.module(end - 2.0)
+        sk.seat({"upper:north|": [module]}, ground)
+        self.assertAlmostEqual(module.z, self.FLOOR, 3)
+        self.assertAlmostEqual(module.h, 4.0, 3)
+        self.assertEqual(self.failures(ground, module), [0, 0, 0])
+
+    def test_a_module_lying_across_the_step_goes_down_to_the_lower_floor(self):
+        ground = self.ground()
+        module = self.module(CELL)
+        sk.seat({"upper:north|": [module]}, ground)
+        self.assertLess(module.z, self.BELOW + 0.1)
+        self.assertAlmostEqual(module.z + module.h, self.FLOOR + 4.0, 3)
+
+    def test_a_module_hanging_over_the_lower_floor_is_named(self):
+        self.assertNotEqual(self.failures(self.ground(), self.module(CELL + 2.0)), [0, 0, 0])
+
+
 class Drops(unittest.TestCase):
     def test_a_small_drop_stretches_the_wall_from_the_lower_floor(self):
         lows = [10.0, 11.0, 10.0]

@@ -1646,11 +1646,12 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
         along = np.array([p.role.startswith("kit_") or p.mesh in ALONG_MESHES for p in ps], bool)
+        tiled = np.array([p.role in sk.TILED for p in ps], bool)
         grounds = [(ground if support is None else support).of(k) for k in keys]
         found = []
         for stands in {id(g): g for g in grounds}.values():
             idx = np.nonzero(np.array([grounds[e] is stands for e in c["edge"]], bool))[0]
-            bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx])
+            bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx], tiled[idx])
             found += [(int(idx[i]), n, name) for n, name in enumerate(("band", "hero_bury", "overhang")) for i in bad[n]]
         for i, _, name in sorted(found, key=lambda f: (f[1], f[0])):
             fails["T1"].append((keys[c["edge"][i]], name))
