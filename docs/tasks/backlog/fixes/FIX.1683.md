@@ -1,7 +1,7 @@
 ---
 id: "FIX.1683"
 kind: "fix"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "Picture check of 8048 east and 1709 west from the views in the Orig
 deep_check: "The same two views after the fix, read as a pair"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1683"]
 track: "House kit track"
+user_word: {"quote": "Please, go over status board questions, alerts and similar. Close, remove, finish everything that is not relevant any longer", "day": "2026-12-29", "source": "chat with session Orga Small; applied to FIX.1683 (neither fault shows, checked 12-26) and FIX.1984 (no fault for a player, checked 12-27)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-29"
 ---
 
 # FIX.1683 — Small faults seen in the closing pictures of 25 Dec
@@ -76,3 +78,9 @@ The round green door by 11214 and 93651 is now FIX.1730.
 ## Decisions and evidence
 
 2026-12-26, Bugfixing: neither fault shows any more. 8048's arched recesses are one tone each at 9, 13 and 22 h; 1709 west is one plaster tone, no seam, no spire in the floor. What removed the split tone was not traced. No code change. Pictures: storage/rented/results/fix-1473-bank-shards-trunks-1226-1226-030834-1096340, ...-013518-4141112. Proposed for closing on the user's word.
+
+## Closed by the user, 2026-12-29
+
+> Please, go over status board questions, alerts and similar. Close, remove, finish everything that is not relevant any longer
+
+Source: chat with session Orga Small; applied to FIX.1683 (neither fault shows, checked 12-26) and FIX.1984 (no fault for a player, checked 12-27). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

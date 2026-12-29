@@ -1,7 +1,7 @@
 ---
 id: "FIX.1984"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,9 @@ topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views after the bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-blocked_on: "user"
 track: "House kit track"
+user_word: {"quote": "Please, go over status board questions, alerts and similar. Close, remove, finish everything that is not relevant any longer", "day": "2026-12-29", "source": "chat with session Orga Small; applied to FIX.1683 (neither fault shows, checked 12-26) and FIX.1984 (no fault for a player, checked 12-27)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-29"
 ---
 
 # FIX.1984 — 117690 north: no lower wall under the higher of two roofed rooms
@@ -59,3 +60,9 @@ Blockers / unverified: <explicit, or none>
 ## Question for the user
 
 - Close as no fault?
+
+## Closed by the user, 2026-12-29
+
+> Please, go over status board questions, alerts and similar. Close, remove, finish everything that is not relevant any longer
+
+Source: chat with session Orga Small; applied to FIX.1683 (neither fault shows, checked 12-26) and FIX.1984 (no fault for a player, checked 12-27). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
