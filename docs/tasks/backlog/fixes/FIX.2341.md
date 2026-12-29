@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 - check: cave_formation_loose_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-169.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec, pictures judged (storage/topics/bugfixing-1224b/2341-stones.png, before and after): in 638 and 552 the small stones were hollow shells seen from inside; they are solid stones now.
