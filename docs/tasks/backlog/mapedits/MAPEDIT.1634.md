@@ -10,12 +10,13 @@ topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare the solved rooms, house frontages, east wall and tower ladder against the approved plan"
 verification: {"visual": "Straight east wall, all 14 fronts, east crown matches west with climb from landing"}
-stage: "in-progress"
-branch: "mapedit/fornost-east-29"
-worktree: "mume3d-fornost-minas"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-east-29", "started": "2026-12-29T13:08:13Z"}
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 review: {"reviewer": "revieweast", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "04677a3146ab", "verdict": "land", "check": ["test_specs_apply.py", "test_fornost_small.py"], "measured": "Full-scale temple, glade and stair occupy 8 m plots. Straight wall, 14 full house fronts, no change to projected map marker geometry.", "remaining": "Inspect 116183, 108503 and tower views after combined bake", "source": "storage/fornost-city29/review-1634-2.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "handed-over"
+branch: "mapedit/fornost-east-29@decab31a044cb10744df0ef2e13a21eaac366cea"
+worktree: "mume3d-fornost-minas"
+stage_note: "Board c9c78f16669b to coordinator for integration/bake-1229-1300. Both reviews cleared. 281 targeted checks, landing gate 4 Godot and 44 Python modules passed against 8e4b358636. Generic handover refused on local store and inherited main comparisons. Coordinator has merge instructions for the concurrent marker rebuild. Combined bake, upper_storey_town_smoke and sightline checks pending, see storage/fornost-city29/after-bake.md."
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-east-29@decab31a044cb10744df0ef2e13a21eaac366cea", "started": "2026-12-29T13:44:30Z"}
 ---
 
 # MAPEDIT.1634 — Fornost straight east wall, Dreary Glade and matching high gate towers
