@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "UX & UI track"
 ---
 
 # FIX.2305 — The character sheet needs scrolling at 1280x800 with full data (character_sheet_smoke is red on main)
