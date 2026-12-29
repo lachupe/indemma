@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+30 Dec: character_sheet_smoke is green on integration/nonbake-1229g; cured there by 34de69cff9. Close after that landing.
