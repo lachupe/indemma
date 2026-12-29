@@ -13,11 +13,12 @@ verification: {"scenario": "100528 from above shows no sky colour round the rock
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2176-cave-sky-1229"
 worktree: "mume3d-bf-2211"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2211", "branch": "fix/2176-cave-sky-1229", "started": "2026-12-29T09:03:16Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "f7690821d994", "verdict": "land", "check": ["instance_surround_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-154.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2176 — A cave with a way out stands in sky blue and on flat square tiles when seen from above (100528)
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Split from FIX.1909, whose branch is already handed over for landing. The user, on a picture of 100528 from above: 'Whats up with all the blue around it?'. Asked whether the blue round caves should go away seen from above (recommended: yes), the user, 2026-12-28: 'yes, improve terrain. Also squares are not so nice'. Read as: no sky colour round the rock from the raised camera; the land outside a way must not lie there as flat, hard-edged squares, but read as terrain or not be seen from above; the look out through the opening stays. Cause: the sky is one background for the whole room (MapLighting.target(), way_out). Earlier choice that still holds for the look out: 'Simple view / Keep today's sky and flat plain at the exits, only with the right light and weather'. Picture on arch: storage/rented/results/mapedit-1132-1227-1228-074907-3181020/pics/passage.png. No code yet. Build it on fix/1938-hidden-cave-ways-1228 or after that has landed; whether it needs a bake is not known.
+
+## Independent review 2026-12-29 · f7690821d994 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: f7690821d994
+- verdict: land
+- check: instance_surround_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-154.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
