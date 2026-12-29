@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "Show the Greyflood below the wooden docks, keep both playable directions and the east wall, and check the west edge against the November instruction."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-docks-29"
+worktree: "mume3d-tharbad-docks-29"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-docks-29", "branch": "mapedit/tharbad-docks-29", "started": "2026-12-29T02:56:57Z"}
 ---
 
 # MAPEDIT.1593 — Tharbad — Greyflood water around the wooden docks
