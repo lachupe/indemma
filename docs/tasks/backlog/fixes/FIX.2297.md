@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Hermit's Shack shutter protrudes past frame, shack roof hulls wind outward, pier_barrier PALE rails stop inside end posts"}
+topic_plan: "self"
+fast_check: "test_havens_shacks.py, test_havens_quays.py"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2297 — Grey Havens: Hermit's Shack shutter and pier barrier Z-fighting, shack roof hull winding
