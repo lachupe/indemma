@@ -503,6 +503,8 @@ func _send_from_global(cmd: String) -> void:
 	var sent: bool = _send(cmd)
 	if cmd.get_slice(" ", 0) in ["map", "weather", "view"] and (sent or _waiting_ask == cmd) and is_news_open():
 		global_reader.pane.show_empty(PeoplePage.ASKING)
+		if cmd.get_slice(" ", 0) == WEATHER and not _waiting_is_weather():
+			inputs.animate(_weather_wait_step)
 
 func _send(cmd: String) -> bool:
 	var sent: bool = _try_send(cmd)

@@ -383,7 +383,8 @@ func run() -> void:
 	await settle()
 	check(not link.is_open(), "Back leaves the login: the link is closed and the start window comes back")
 	dialog.set_held(true)
-	state("menu", "name")
+	serial += 1
+	dialog.show_prompt({"kind": "name", "serial": serial, "text": "By what name do you wish to be known?"}, true)
 	await settle()
 	check(not dialog.visible and dialog.active(), "a prompt arriving while held waits hidden")
 	dialog.set_held(false)
