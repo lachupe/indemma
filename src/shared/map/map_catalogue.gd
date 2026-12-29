@@ -105,8 +105,8 @@ func houses_standing() -> Dictionary:
 func house_parted(house: Array) -> bool:
 	return discovery != null and discovery.house_parted(self, house)
 
-func house_shut(house: Array, kept: Callable) -> bool:
-	return discovery != null and discovery.house_shut(self, house, kept)
+func house_shut(house: Array) -> bool:
+	return discovery != null and discovery.house_shut(self, house)
 
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in room_table.values(id, "loadflag")
