@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Measured: records() 69.5 s before, 46.7 s after over 30057 rooms; the largest steps were cell_grounds 19.0 s and ground_shape 17.1 s. Accepted exception to 'the same for every room': 112394 now has the shallows' ground it lacked, as the shipped bake has it; every other key of every room is the same to the byte. The cause is the order dependence of SkyRule.sunless_water(), its own ticket. No bake: bake/layout_py/ground_records.py makes the bake's grounds and has the same memory. Evidence: storage/tmp/hardening/303-measured.md.
