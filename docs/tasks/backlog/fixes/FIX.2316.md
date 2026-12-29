@@ -10,12 +10,12 @@ verification: {"scenario": "Woodland Shrine 21915 petals stay legible on both fa
 topic_plan: "self"
 fast_check: "tests/test_lorien_shrine.py"
 deep_check: "Inspect regenerated shrine pane faces at oblique angles."
-stage: "in-progress"
+review: {"reviewer": "glasscheck", "model": "Codex", "day": "2026-12-29", "sha": "687312cbab7b", "verdict": "land", "check": ["test_lorien_shrine.py"], "remaining": "Arch refreshes the stand-in hash and runs the combined gate. Motion in Godot remains unverified.", "source": "storage/topics/rv-outdoor-28/shrine-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "handed-over"
 branch: "fix/lorien-panes-29"
 worktree: "mume3d-lorien-panes-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-lorien-panes-29", "branch": "fix/lorien-panes-29", "started": "2026-12-29T12:48:58Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
-review: {"reviewer": "glasscheck", "model": "Codex", "day": "2026-12-29", "sha": "687312cbab7b", "verdict": "land", "check": ["test_lorien_shrine.py"], "remaining": "Arch refreshes the stand-in hash and runs the combined gate. Motion in Godot remains unverified.", "source": "storage/topics/rv-outdoor-28/shrine-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2316 — Separate the Woodland Shrine stained glass petals from the pane in Lórien
