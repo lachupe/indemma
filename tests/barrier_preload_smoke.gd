@@ -264,13 +264,10 @@ func run() -> void:
 		check(not file.begins_with("cavekit/") and not file.begins_with("dungeonkit/"), "no retired pack preload: %s" % file)
 		check(not file.begins_with("wallkits/") or file.begins_with("wallkits/eaves/") or file.begins_with("wallkits/low_walls/"), "no retired wall preload: %s" % file)
 	for kit: String in WallKits.kits():
-		var files := TypedRead.dict(WallKits.row(kit), "files")
-		if files.is_empty() or not files.values().all(func(own: Variant) -> bool: return WallKits.kit_file(str(own)).begins_with("props/")):
-			continue
-		for piece: String in files:
+		for piece: String in TypedRead.dict(WallKits.row(kit), "files"):
 			var path := WallKits.path_of(kit, piece)
-			if ResourceLoader.exists(path):
-				check(ModelMeshes.has(CaveKit.FILE_KEY + path), "prop kit %s keeps its %s preload" % [kit, piece])
+			if path.begins_with("res://assets/props/") and ResourceLoader.exists(path):
+				check(ModelMeshes.has(CaveKit.FILE_KEY + path), "%s keeps its %s prop preload" % [kit, piece])
 	var copies_before: int = GpuReadback.count()["copies"]
 	var wall_path: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
 	var wall: Mesh = CaveKit.mesh("wall")
