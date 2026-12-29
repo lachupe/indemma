@@ -15,10 +15,10 @@ dropped_requests: ["FIX.1652"]
 review: {"reviewer": "Fornost landing independent reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "a97f797379ad", "verdict": "land", "check": ["test_cave_ground_landing.py"], "remaining": "Check recorded pond and tunnel views on the landing bake, including real discovery and descent. Water is separate.", "source": "storage/fornost-city29/landing-review.md", "held_by": ["Fornost landing independent reviewer"], "answers": "Height grid matches the packed discovered patch at all 48 samples, local wall base adjusts to floor while all sealed depths are preserved.", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "handed-over"
-branch: "fix/fornost-landing-2252@4c088f1a60be8f7ebdc779c8b94eec05b0982564"
+branch: "fix/fornost-landing-2252@e26ab7f675d0b0922a24bfea2f2c62de5578556f"
 worktree: "mume3d-fornost-2252"
-stage_note: "264 tests and 48/48 samples pass after discovery, unchanged depth. Independent LAND a97f797379, only test lint cleanup after that. Final gate 34 modules passed. Inspect landing bake from both rooms and check hidden approach. Water is separate."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252@4c088f1a60be8f7ebdc779c8b94eec05b0982564", "started": "2026-12-29T03:25:28Z"}
+stage_note: "Record the unchanged shaft rule in the commit history. Same tested code, review and visual checks."
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-2252", "branch": "fix/fornost-landing-2252@e26ab7f675d0b0922a24bfea2f2c62de5578556f", "started": "2026-12-29T03:27:01Z"}
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
