@@ -115,3 +115,7 @@ Coordinator accepted 829135d357 in the 13:00 set on 29 December, board f4a060398
 ## City follow-up
 
 Continue on feat/dwarf-city-1229 off 829135d357. Grand staircase, paired tower shells, Felak Khazad and royal hall. Keep market widths per MAPEDIT.182.
+
+## City clearance and release checks
+
+Reviewed through 3f82c27f0d. At the 2 by 1 stair site the west half fits a 12 m diameter, turning counter-clockwise over 32 marble steps. Shared level spacing remains 4.6 m. Retain the old offsets between 44 and 18058 per MAPEDIT.181 and .798. North-side flights 3.24 by 9 m. Guild openings follow the three models' real bearings. Stone tree pendants, royal aisle and armour clearances measured in storage/ered1228/landmark-work.md. Verify after bake with storage/ered1228/city-baked.views and installed-stone.py.
