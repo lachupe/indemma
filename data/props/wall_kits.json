@@ -25,6 +25,7 @@
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
 		"natural_face": {"worked": "cut_rock", "rough": "dwarven_cavern", "people": {"orcish": {"worked": "orc_rock", "rough": "orc_rock"}, "dwarven": {"worked": "dwarven_hewn", "rough": "dwarven_cavern", "unsaid": "worked"}}, "worked_words": "\\b(hewn|hew(?:ed|ing)|cut(?!\\s+off\\b)|carv(?:ed|ing|ings)|chisel(?:l?ed|s)?|delved|smooth(?:ed|ly)?|halls?|chambers?|mines?|mining|dug|picks?|pickaxes?)\\b", "rough_words": "\\b(natural(ly)?|caves?|caverns?|grotto|crevice|fissure|chasm|boulders?|stalactites?|stalagmites?|rocky|water[- ]worn|walls? of (packed )?earth|earthen walls?|earthchamber|smells? of earth|muddy)\\b"},
 		"dwarven_held_areas": [],
+		"kept_as_main": {"on": false, "areas": ["Moria"]},
 		"dwarven_hewn_areas": ["Moria"],
 		"dwarven_room_rough_words": "\\b(tiny cave|natural (portions?|parts?|sections?) of the (cave|cavern)|natural (cave|cavern|excavation)|rough and natural walls)\\b", "dwarven_room_hewn_words": "\\b(cut|carved|hewn|hewed)\\b[^.]{0,30}\\b(solid rock|rock ?face|living rock)\\b|\\brough[- ](cut|hewn) (granite|rock|stone)\\b", "dwarven_masonry_words": "\\b(masonry|bricks?|tiles?|tiled|stonework|(cut|dressed|square|squared|stone) blocks|blocks of (stone|marble|granite))\\b",
 		"dwarven_hewn_words": "^[^|]*\\b(mines?|tunnels?)\\b|\\b(picks?|pickaxes?)\\b",

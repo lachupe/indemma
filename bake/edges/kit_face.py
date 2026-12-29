@@ -539,7 +539,8 @@ def renew(step, face, rid):
     if not face:
         return
     rewear(step, face, rid)
-    if face.get("family", "") == "natural" and not face.get("kit") and not face.get("look"):
+    if face.get("family", "") == "natural" and not face.get("kit") and not face.get("look") and not wall_kits.kept_as_main(
+            step.catalogue.field(str(face.get("of") or rid), "area", "")):
         face["rock_kit"] = natural_kit(step, str(face.get("of") or rid))
 
 

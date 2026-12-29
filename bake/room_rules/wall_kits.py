@@ -286,6 +286,13 @@ def dwarven_room_rock(kit, name, description):
     return ""
 
 
+def kept_as_main(area):
+    """True where retired.kept_as_main is on for `area`: its rooms keep the walls they had before the old kits were retired."""
+    reads.touch(part_token("retired"))
+    held = table().get("retired", {}).get("kept_as_main", {})
+    return bool(held.get("on")) and str(area) in held["areas"]
+
+
 def built(kit):
     return base(kit) != "natural" or row(kit).get("stone") == "hewn"
 

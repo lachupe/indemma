@@ -304,6 +304,8 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     near = [source, *sorted(house, key=by_id), rid]
     area = next((str(found) for found in (w.catalogue.field(room, "area", "") for room in near) if found), "")
     town = "" if rid in street_keeps(w, rid) else w.layout.frame_of(rid)
+    if wall_kits.kept_as_main(area):
+        return kit, wall_look, ""
     said = {"area": area, "town": town, "name": " ".join(str(w.catalogue.name(room)) for room in told),
             "description": " ".join(str(w.catalogue.field(room, "description", "")) for room in told)}
     speaker = source if source in house else rid
@@ -328,6 +330,8 @@ def local_face(frame, family, kit):
 def of(w, rid, patch, family, street="", side=""):
     named = (patch.get("wall_kits_by_side") or {}).get(side)
     wears = own(w, rid, patch, family, side) if named else in_group(w, rid, patch, family)
+    if wall_kits.kept_as_main(w.catalogue.field(rid, "area", "")):
+        named = named or wears
     if not wears["look"]:
         local = local_face(w.layout.frame_of(rid), family, wears["kit"])
         if local:
