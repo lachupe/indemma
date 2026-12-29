@@ -159,6 +159,7 @@ func run() -> void:
 	page.clear_slot()
 	await settle()
 	check(skills.entry_at(2).is_empty(), "Clear slot empties it")
+	await check_slot_editing(dialog, page, skills)
 	check(page.quick_list.get_child_count() > 0, "the quick actions are listed as text, or what makes them")
 	var ai_button: Button = dialog.find_child("AiSetup", true, false) as Button
 	check(ai_button != null and not dialog.foot.open, "AI Setup button is present and fixed-input help starts collapsed")
@@ -254,6 +255,53 @@ func run() -> void:
 	if not failed:
 		print("PASS: Client Settings: six sub-tabs, layer filter, multi-line editor with its syntax check, inline ON/OFF, Slots & Quick in place of the SkillPicker")
 	end_test(1 if failed else 0)
+
+func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButtons) -> void:
+	page.holds.select(page.hold_names.find("bash"))
+	page.holds.item_selected.emit(page.holds.selected)
+	check(page.command_field.editable and page.command_field.text == "bash" and page.icon_picker.disabled,
+		"a skill shows the line it runs, open to editing: '%s'" % page.command_field.text)
+	page.command_field.text = "bash $target"
+	page.command_field.text_changed.emit(page.command_field.text)
+	check(page.holds.selected == SlotsPage.HOLD_COMMAND and not page.icon_picker.disabled and page.command_field.text == "bash $target",
+		"typing in it makes the cell a command: %d '%s'" % [page.holds.selected, page.command_field.text])
+	page.icon_picker.select(page.icon_names.find("rescue"))
+	page.set_slot()
+	await settle()
+	check(str(skills.entry_at(2).get("icon", "")) == "rescue" and skills.buttons[2].icon == AliasButtons.icon_texture("rescue"),
+		"the chosen icon stands on the cell: %s" % [skills.entry_at(2)])
+	skills.put_command(2, "Bash", "bash")
+	await settle()
+	check(skills.buttons[2].icon != null and skills.buttons[2].icon == skills.picture_of("art:bash"),
+		"a command that is a skill's own line wears the skill's picture")
+	skills.put_command(2, "Bash dis", "bash dis $target")
+	await settle()
+	check(skills.buttons[2].icon == null, "a command that says more keeps its word")
+	var number: int = skills.first_slot + 2
+	page.pick(number)
+	typed("#bind -core F11=score")
+	await settle()
+	page.key_button.pressed.emit()
+	check(dialog.capturing, "Set key waits for the key")
+	press_in(dialog, KEY_F11)
+	await settle()
+	check(app.commands.engine.binding("play", "F11") == "score" and page.note.text.contains("score"),
+		"a key that runs a line of yours is named, not taken: %s" % page.note.text)
+	page.key_button.pressed.emit()
+	press_in(dialog, KEY_F11)
+	await settle()
+	check(app.commands.engine.binding("play", "F11") == "#slot %d" % number and page.key_of_slot(number) == "F11" and not dialog.capturing,
+		"pressed again it moves to the slot: %s '%s'" % [app.commands.engine.binding("play", "F11"), page.detail_title.text])
+	typed("#unbind F11")
+	skills.put(2, "")
+	await settle()
+
+func press_in(dialog: KeysDialog, code: Key) -> void:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.pressed = true
+	dialog._input(key)
 
 func check_release(path: String) -> void:
 	var commands: CommandRunner = app.commands

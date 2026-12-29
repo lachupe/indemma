@@ -119,6 +119,7 @@ func _init() -> void:
 	body.add_child(master_column())
 	body.add_child(detail_column())
 	slots_page.visible = false
+	slots_page.key_asked.connect(start_slot_capture)
 	slots_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	workspace.add_child(slots_page)
 	column.add_child(foot)
@@ -1173,9 +1174,18 @@ func start_capture() -> void:
 	save_button.text = "Save"
 	note.text = "The next key or mouse button is taken as the input."
 
+func start_slot_capture() -> void:
+	capturing = true
+	slots_page.key_button.text = SlotsPage.KEY_WAIT_WORDS
+
 func _input(event: InputEvent) -> void:
 	if not capturing or not is_visible_in_tree():
 		capturing = capturing and is_visible_in_tree()
+		return
+	if tab == "slots" and is_capture_left(event):
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		end_capture()
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
@@ -1187,7 +1197,7 @@ func _input(event: InputEvent) -> void:
 			note.text = "That key has no name a binding can use (%s); press another." % KeysDialog.key_label(key)
 			return
 		end_capture()
-		take(written)
+		captured(written)
 	elif event is InputEventMouseButton and event.is_pressed():
 		get_viewport().set_input_as_handled()
 		var written: String = InputBindings.of_mouse(event)
@@ -1195,11 +1205,25 @@ func _input(event: InputEvent) -> void:
 			note.text = "That mouse button has no name a binding can use; press another."
 			return
 		end_capture()
+		captured(written)
+
+static func is_capture_left(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click != null:
+		return click.pressed and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
+	var key := event as InputEventKey
+	return key != null and key.pressed and key.keycode == KEY_ESCAPE
+
+func captured(written: String) -> void:
+	if tab == "slots":
+		slots_page.take_key(written)
+	else:
 		take(written)
 
 func end_capture() -> void:
 	capturing = false
 	press_button.text = "Press…"
+	slots_page.key_button.text = SlotsPage.KEY_WORDS
 
 static func key_input(key: InputEventKey) -> String:
 	var code: Key = key.keycode if key.keycode != KEY_NONE else key.physical_keycode
