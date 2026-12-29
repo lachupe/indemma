@@ -67,3 +67,7 @@ Acceptance 2, why the collector's looks stay out of the client's command record:
 - check: indemma-libs:TestTradeLines
 - source: storage/tmp/hardening/review-2229.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-29
+
+Live test 2026-12-29 (board 7b4cdec17455), about 4 minutes, incomplete: no world line was missing from the Transcript, but no automatic look ran, so the cure was not exercised live. The unit tests stand; a live proof is still open.
