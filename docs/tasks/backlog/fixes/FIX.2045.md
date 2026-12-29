@@ -10,12 +10,13 @@ verification: {"scenario": "the acceptance lines hold in pictures of the named r
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2045-cave-blades-1227"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2045-cave-blades-1227", "started": "2026-12-27T10:15:55Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1a41f7cba6", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Next bake (8t); then one dry count over the map of bodies the last fallback still leaves inside a stair.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
+worktree: "mume3d-bf-1787"
+stage_note: "trial bake and gate passed on the same tree; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:00:50Z"}
 ---
 
 # FIX.2045 — Cave 5614 looking north: large dark blades and loose rock sheets stand in the room
