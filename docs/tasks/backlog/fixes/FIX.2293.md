@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2293 — With hidden auto commands switched off, the level check shows its raw answer (MMXP and numbers), not readable words
