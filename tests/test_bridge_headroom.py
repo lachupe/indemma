@@ -181,7 +181,7 @@ class TheFineStage(unittest.TestCase):
         }
         side = 12
         box = {"west": 0, "east": 5, "south": 0, "north": 5}
-        result = {"surface": {"1": 1.0}, "touched": [], "deck_water": [], "deck_end_pairs": [], "deck_ends_unmet": [], "deck_end_sides": []}
+        result = {"surface": {"1": 1.0}, "touched": [], "deck_water": [], "deck_end_pairs": [], "deck_ends_unmet": [], "deck_end_sides": [], "stated": {}}
 
         def levels(_specs, _rooms, _realised, _fixed, _traps, _lakes, _falls, reach_levels=None, **_named):
             reach_levels.update(reach)

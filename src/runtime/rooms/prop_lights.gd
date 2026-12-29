@@ -166,7 +166,7 @@ static func attach_porch(parent: Node3D, at: Vector3) -> MeshInstance3D:
 	return orb
 
 static func put_porch_out(orb: GeometryInstance3D, out: bool) -> void:
-	orb.set_instance_shader_parameter("glow_strength", 0.0 if out else 1.0)
+	Palette.dress(orb, {&"glow_strength": 0.0 if out else 1.0})
 	var lamp: OmniLight3D = orb.get_meta(PORCH_LAMP)
 	lamp.set_meta("energy", 0.0 if out else PORCH_ENERGY)
 	if out:
@@ -184,9 +184,7 @@ static func add_glow_orb(parent: Node3D, at: Vector3, radius: float, color: Colo
 	orb.name = "LampGlow"
 	orb.mesh = MaterialLibrary.shapes().sphere(radius, radius * 2.0, 8, 5)
 	orb.material_override = MaterialLibrary.shaded(GLOW_SHADER)
-	orb.set_instance_shader_parameter("glow_tint", Vector3(color.r, color.g, color.b))
-	orb.set_instance_shader_parameter("night_only", 1.0 if night_only else 0.0)
-	orb.set_instance_shader_parameter("glow_strength", strength)
+	Palette.dress(orb, {&"glow_tint": Vector3(color.r, color.g, color.b), &"night_only": 1.0 if night_only else 0.0, &"glow_strength": strength})
 	orb.position = at
 	DrawReach.none(orb)
 	DrawReach.camera_end(orb, LIGHT_REACH)

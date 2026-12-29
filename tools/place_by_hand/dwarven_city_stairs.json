@@ -1,0 +1,12 @@
+{
+	"name": "dwarven-city-stairs",
+	"who": "FEAT.844, Codex, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:18059",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {"place": {"exit:up": {"at": [-3.75, 0.0], "facing": 90.0, "scale": 3.75}}},
+			"evidence": "The great circular pit and gradual counterclockwise ascent. Put the 12 m well west of the centre of both two-cell rooms, with its one linked mouth facing east. Keep the centre route from the north clear."
+		}
+	]
+}

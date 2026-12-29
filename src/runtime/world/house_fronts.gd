@@ -27,7 +27,8 @@ static func doors_of(catalogue: MapCatalogue, room: String) -> PackedStringArray
 static func open_ways(catalogue: MapCatalogue, ways: PackedStringArray) -> PackedStringArray:
 	var open := PackedStringArray()
 	for way: String in ways:
-		if not catalogue.side_concealed(TypedRead.dict(WayRecords.sides(catalogue), way.get_slice(" ", 0))):
+		var row := TypedRead.dict(WayRecords.sides(catalogue), way.get_slice(" ", 0))
+		if not HouseDoor.kept_from_beyond(catalogue, row, TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), way.get_slice(" ", 1)), "room")):
 			open.append(way)
 	return open
 

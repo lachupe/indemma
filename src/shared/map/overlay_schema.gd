@@ -39,7 +39,7 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
-const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
+const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach", "size"]
 const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
@@ -139,6 +139,7 @@ const FIELDS: Dictionary = {
 	"ceiling_unseen": "flag",
 	"dome": "flag",
 	"roof_state": "roof_state",
+	"roof_open_side": "roof_side",
 	"daylight": "flag",
 	"house_words": "house_words",
 	"envelope": "envelope",
@@ -167,6 +168,7 @@ const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
 const TOWN_EDGE_KINDS: Array[String] = ["stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall"]
 const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
+const ROOF_SIDES: Array[String] = ["west", "north", "east", "south"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
 const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen"]
@@ -528,6 +530,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return value is String and value in ELVEN_ROOFS
 		"roof_state":
 			return value is String and value in ROOF_STATES
+		"roof_side":
+			return value is String and value in ROOF_SIDES
 		"culture":
 			return value is String and value in MATERIAL_CULTURES
 		"road_style":
@@ -609,6 +613,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				var way: bool = item in ["exit:up", "exit:down"]
 				if not value[item] is Dictionary or not valid_placement(value[item], WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
 					return false
+				if way and (value[item] as Dictionary).has("size"):
+					var dimensions: Variant = value[item]["size"]
+					if not dimensions is Array or (dimensions as Array).size() != 2:
+						return false
+					for axis: Variant in dimensions:
+						if not finite_number(axis) or float(axis) < 1.0 or float(axis) > 2.0 * ROOM_HALF:
+							return false
 				if way and (value[item] as Dictionary).has("reach") and not (finite_number(value[item]["reach"])
 						and float(value[item]["reach"]) > 0.0 and float(value[item]["reach"]) <= 2.0 * Grid.LEVEL_HEIGHT):
 					return false
@@ -787,8 +798,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
 					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
 				return false
+			if value.has("hole_high") and (not value.has("hole") or not finite_number(value["hole_high"])
+					or float(value["hole_high"]) < 1.0 or float(value["hole_high"]) > Grid.SIZE):
+				return false
 			for part: Variant in value:
-				if part in [height, "basin"]:
+				if part in [height, "hole_high", "basin"]:
 					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \

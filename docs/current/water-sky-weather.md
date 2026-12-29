@@ -67,6 +67,8 @@ The water comes from three sources.
    - "wall": the stream comes out of the closed side itself and falls into the room. `hole` (metres over the foot)
      states the height of the hole it leaves by, drawn as a dark hole in
      the rock of the frame's land past that side; with no such rock there the fall is an ordinary one.
+     `hole_high` is the opening's height (default `HOLE_HIGH`). In the world frame the hole stands on the slope of the
+     land, inside the room's cell or past it, and leans back with it.
      A climb laid on that side stands close beside the hole (`HOLE_ASIDE`, bake/ways/ground_placed.py), not a cell away.
    - No fall under `MIN_DROP`. None where neither room is water and no stream channel is painted at the side.
    - A fall to a storey not drawn hangs a storey down. The spray stands only where the foot is drawn.
@@ -100,6 +102,9 @@ a room as the land beside it, and every later stage of the bake then takes it as
 ground. The minimap, the move cautions and the layout keep MUME's own terrain. Code asks `Floors.water_terrain()`, the client
 `BakedRooms.water_terrain()`, a bake reader of the map file `dry_ground.laid()`; `docs/contracts/facts.json` (`room.water`) forbids
 asking the map's terrain for it.
+
+**Rooms stated wet.** The converse, by hand only: `water_dry` `water` on a room MUME calls land lays it as `WATER` for the whole bake and
+the client (a pond the map types `FIELD`, a pier on pilings over it). Its exits and the map's terrain stay as they are.
 
 **Sea level and the sea mask.**
 

@@ -127,6 +127,51 @@ static func closed_sides(size: Vector2, up: bool) -> bool:
 static func room_for_sides(size: Vector2) -> bool:
 	return size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear")
 
+static func engraved_edges(kit: String, size: Vector2) -> bool:
+	return kit == OWN and size.x - 2.0 * number("cheek", "wide") >= 2.0 * number("in_rooms", "least_clear")
+
+static func has_return(kit: String, size: Vector2, direction: String, anchor: Dictionary, words: String) -> bool:
+	return direction == "up" and engraved_edges(kit, size) and anchor.get("placed_by") == "hand" and words.contains("marble staircase")
+
+static func return_landing(m: RoomWaysBuilder.Mesher, size: Vector2) -> void:
+	var half := size.x * 0.5
+	var head := size.y * 0.5
+	var depth := 2.45
+	var mid := head + depth * 0.5
+	var back := head + depth
+	var floor_y := m.height
+	var high := 1.94
+	var wall := number("cheek", "wide")
+	var inner := half - wall
+	var cap := floor_y + high
+	var joint := head - (start_of(size, true) + core_run(size))
+	m.box(Vector3(0.0, (floor_y - 0.22) * 0.5, mid - joint * 0.5), Vector3(core_width(size), floor_y - 0.22, depth + joint), "stone")
+	m.box(Vector3(0.0, floor_y - 0.11, mid), Vector3(size.x, 0.22, depth), "stone")
+	m.box(Vector3(0.0, floor_y + high * 0.5, back - wall * 0.5), Vector3(2.0 * inner, high, wall), "stone")
+	m.box(Vector3(0.0, cap + 0.07, mid), Vector3(size.x, 0.14, depth), "stone")
+	for side: float in [-1.0, 1.0]:
+		var x := side * (half - wall * 0.5)
+		m.box(Vector3(x, floor_y + high * 0.5, mid + 0.055), Vector3(wall, high, depth - 0.11), "stone")
+		m.box(Vector3(x, floor_y + 0.13, head - 0.04), Vector3(wall + 0.12, 0.26, 0.30), "stone")
+		m.box(Vector3(x, floor_y + 0.88, head), Vector3(wall, 1.24, 0.22), "stone")
+		for course: int in 2:
+			var over := 0.12 * (course + 1)
+			var corbel := Vector3(x - side * over * 0.5, floor_y + 1.61 + course * 0.22, head - 0.05 - over * 0.5)
+			m.box(corbel, Vector3(wall + over, 0.22, 0.32 + over), "stone")
+	m.box(Vector3(0.0, cap + 0.07, head - 0.225), Vector3(size.x, 0.14, 0.45), "stone")
+	var near := head + 0.31
+	var far := back - wall - 0.01
+	var west := -inner + 0.01
+	var east := inner - 0.01
+	var base := floor_y + 0.01
+	var top := cap - 0.01
+	m.shaft_stuff = "stone"
+	m.shaft_quad(Vector3(west, base, near), Vector3(east, base, near), Vector3(east, base, far), Vector3(west, base, far), Vector3.UP, 0.0, 0.72)
+	m.shaft_quad(Vector3(west, top, near), Vector3(west, base, near), Vector3(west, base, far), Vector3(west, top, far), Vector3.RIGHT, 0.0, 0.72)
+	m.shaft_quad(Vector3(west, top, near), Vector3(east, top, near), Vector3(east, top, far), Vector3(west, top, far), Vector3.DOWN, 0.0, 0.72)
+	m.shaft_quad(Vector3(west, top, far), Vector3(west, base, far), Vector3(east, base, far), Vector3(east, top, far), Vector3.FORWARD, 0.72, 1.0)
+	m.dark_quad(Vector3(east, base, near), Vector3(east, top, near), Vector3(east, top, far), Vector3(east, base, far))
+
 static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false, broken: bool = false) -> ArrayMesh:
 	var parts := parts_of(kit)
 	if parts.size() != PARTS.size():
@@ -149,7 +194,142 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: 
 			lay_faces(tool, broken_cheeks(parts[1], reach, size))
 	if up and with_core:
 		lay_faces(tool, core_faces(kit, reach, size, fallen != null))
+	var engraved := engraved_edges(kit, size)
+	if fallen == null and with_core and not ledge and (engraved or has_tracery(kit, size, up)):
+		if not up:
+			tool.deindex()
+		if not engraved:
+			lay_tracery(tool, reach, size, up, up)
+		tread_inlays(tool, parts[0], reach, size, up, engraved)
 	return GpuReadback.made(tool)
+
+static func has_tracery(kit: String, size: Vector2, up: bool) -> bool:
+	return people_of(kit) == "elven" and not kit.ends_with("_ruined") and room_for_sides(size) and run_of(size, up) >= 1.0
+
+const LIGHT_STONE := Vector2(0.223, 0.036)
+const JOINT := Vector2(93.5, 47.5) / 512.0
+
+static func facet(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Vector2) -> void:
+	tool.set_normal((d - b).cross(c - a).normalized())
+	tool.set_uv(uv)
+	for point: Vector3 in [a, b, c, a, c, d]:
+		tool.add_vertex(point)
+
+static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float], uv: Vector2) -> void:
+	var previous: Array[Vector3] = []
+	for i: int in path.size():
+		var at := path[i]
+		var along := path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]
+		var radius := radii[i]
+		var side := Vector3.RIGHT * radius
+		var edge := Vector3.RIGHT.cross(along.normalized()) * radius
+		var ring: Array[Vector3] = [at + side, at + edge, at - side, at - edge]
+		if i == 0:
+			facet(tool, ring[3], ring[2], ring[1], ring[0], uv)
+		else:
+			for k: int in 4:
+				var next := (k + 1) % 4
+				facet(tool, previous[k], previous[next], ring[next], ring[k], uv)
+		previous = ring
+	facet(tool, previous[0], previous[1], previous[2], previous[3], uv)
+
+static func leaf_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
+	var neck := crown - Vector3.UP * 0.15
+	var tip := crown + Vector3.UP * 0.17
+	moulding(tool, [root, root + Vector3.UP * 0.12, neck, crown, crown + Vector3.UP * 0.07, tip], [0.105, 0.087, 0.063, 0.11, 0.078, 0.006], LIGHT_STONE)
+	moulding(tool, [neck, neck + Vector3.UP * 0.055, neck + Vector3.UP * 0.09], [0.063, 0.105, 0.085], JOINT)
+	for sign_: float in [-1.0, 1.0]:
+		var out := Vector3.BACK * sign_
+		moulding(tool, [crown, crown + out * 0.108 + Vector3.UP * 0.05, tip - Vector3.UP * 0.02], [0.026, 0.021, 0.012], LIGHT_STONE)
+
+static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float) -> void:
+	var stem := (a + b) * 0.5
+	var down := Vector3.DOWN * depth
+	var root := stem + down
+	moulding(tool, [root, stem + down * 0.63, stem], [0.046, 0.022, 0.016], LIGHT_STONE)
+	for end: Vector3 in [a, b]:
+		var arm := end - stem
+		moulding(tool, [root, stem + arm * 0.13 + down * 0.70, stem + arm * 0.42 + down * 0.37, end], [0.03, 0.025, 0.023, 0.035], LIGHT_STONE)
+		moulding(tool, [stem + arm * 0.30 + down * 0.49, stem + arm * 0.29 + down * 0.28, stem], [0.021, 0.016, 0.013], LIGHT_STONE)
+
+static func balustrade(up: bool, reach: float, size: Vector2) -> ArrayMesh:
+	if not room_for_sides(size) or run_of(size, up) < 1.0:
+		return null
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	lay_tracery(tool, reach, size, up, false)
+	return GpuReadback.made(tool)
+
+static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool) -> void:
+	var run := run_of(size, up)
+	var foot := Vector3(0.0, 0.0 if up else -reach, -size.y * 0.5 if up else size.y * 0.5)
+	var along := Vector3(0.0, reach / run, 1.0 if up else -1.0)
+	var span := run - 0.32
+	var panels := clampi(roundi(span / 0.68), 2, 10)
+	var half := (size.x - number("cheek", "wide")) * 0.5
+	var height := 1.02
+	var shoe := Vector3.UP * (number("cheek", "over") if cheeks else 0.0)
+	for side: float in [-1.0, 1.0]:
+		var start := foot + Vector3.RIGHT * half * side + along * 0.16
+		var end := start + along * span
+		var points: Array[Vector3] = []
+		var widths: Array[float] = []
+		for i: int in panels + 1:
+			var t := float(i) / panels
+			var sweep := 1.0 - 4.0 * t * (1.0 - t)
+			var at := start.lerp(end, t) + Vector3.UP * (height + sweep * 0.07)
+			points.append(at)
+			widths.append(0.055 + sweep * 0.02)
+			if i > 0:
+				leaf_panel(tool, points[i - 1], at, height - shoe.y + 0.07)
+		moulding(tool, points, widths, LIGHT_STONE)
+		leaf_post(tool, start - Vector3.UP * (0.16 * along.y), points[0])
+		leaf_post(tool, end - Vector3.UP * (0.16 * along.y), points[-1])
+		moulding(tool, [start + shoe, end + shoe], [minf(0.095, 0.16 * along.y + shoe.y), 0.095], LIGHT_STONE)
+
+const GRANITE := Vector2(72.0, 72.0) / 1024.0
+
+static func cut_lozenge(tool: SurfaceTool, centre: Vector3, across: Vector3, lift: Vector3, front: Vector3) -> void:
+	var corners: Array[Vector3] = [-across, -lift, across, lift]
+	for i: int in corners.size():
+		var a := corners[i]
+		var b := corners[(i + 1) % corners.size()]
+		var root := centre - front * 0.002
+		facet(tool, centre + a, centre + b, root + b * 0.84, root + a * 0.84, GRANITE)
+		facet(tool, root + a * 0.84, root + b * 0.84, centre + b * 0.68, centre + a * 0.68, GRANITE)
+	facet(tool, centre - across * 0.34, centre - lift * 0.34, centre + across * 0.34, centre + lift * 0.34, GRANITE)
+
+static func tread_inlays(tool: SurfaceTool, step: Mesh, reach: float, size: Vector2, up: bool, engraved: bool) -> void:
+	var run := run_of(size, up)
+	var count := steps(reach, run)
+	var tread := run / count
+	var rise := reach / count
+	var front := Vector3.FORWARD if up else Vector3.BACK
+	var part := step.get_aabb()
+	var nose := tread * number("in_rooms", "nose") / (part.size.z - number("in_rooms", "nose"))
+	var shoulder := size.x * 0.5 - number("cheek", "wide") - 0.07
+	for i: int in count if up else count - 1:
+		var edge := start_of(size, up) + (i if up else i + 1) * tread
+		var at := Vector3(0.0, rise * (i + 1) * (1.0 if up else -1.0), edge)
+		var face := at + front * (nose + 0.003) - Vector3.UP * (rise * 0.59)
+		var across := Vector3.RIGHT if up else Vector3.LEFT
+		if engraved:
+			for side: float in [-1.0, 1.0]:
+				var mark := at + across * (side * (shoulder - 0.15)) + Vector3.UP * 0.003 - front * (tread * 0.44)
+				var point := Vector3.BACK * (tread * 0.24)
+				facet(tool, mark - Vector3.RIGHT * 0.045, mark - point, mark + Vector3.RIGHT * 0.045, mark + point, Vector2(80.0, 80.0) / 1024.0)
+				for offset: float in [0.075, 0.225]:
+					cut_lozenge(tool, face + across * (side * (shoulder - offset)), across * 0.075, Vector3.UP * (rise * 0.28), front)
+			continue
+		var leaf := Vector3.UP * (rise * 0.21)
+		facet(tool, face - across * 0.075, face - leaf, face + across * 0.075, face + leaf, JOINT)
+		for side: float in [-1.0, 1.0]:
+			var mid := face + across * (side * (shoulder + 0.085) * 0.5)
+			var wing := across * ((shoulder - 0.085) * 0.5)
+			facet(tool, mid - wing, mid - leaf * 0.35, mid + wing, mid + leaf * 0.35, JOINT)
+			var top := at + Vector3.RIGHT * (side * shoulder) + Vector3.UP * 0.003 - front * (tread * 0.44)
+			var tip := Vector3.BACK * (tread * 0.31)
+			facet(tool, top - Vector3.RIGHT * 0.04, top - tip, top + Vector3.RIGHT * 0.04, top + tip, JOINT)
 
 static func core_width(size: Vector2) -> float:
 	return size.x - 0.12 if closed_sides(size, true) else size.x - 0.26

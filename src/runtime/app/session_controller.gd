@@ -261,7 +261,7 @@ func setup_link() -> void:
 	auto_commands.write = console.write_auto
 	sink.auto_commands = auto_commands
 	quiet.note = sink.note_auto
-	quiet.answer = console.write_auto_answer
+	quiet.answer = console.write_auto_answer.bind(vitals)
 	var auto_gate: SessionGate = ports.session.gate
 	auto_gate.clock = func() -> float: return readers.clock.seconds()
 	auto_gate.answered_source = func() -> bool:
@@ -1037,13 +1037,13 @@ func toggle_link() -> void:
 func collecting_changed(mode: String) -> void:
 	match mode:
 		Collector.DEVELOPER:
-			console.write_notice("Collecting (Developer): exits, doors, objects, carried items and creatures with no "
-				+ "description yet will be looked at, one at a time, whenever this client drives the session and nobody is "
-				+ "fighting. A click on its mark at the top or `#collect off` stops it.")
+			console.write_notice("Collecting (Developer): %s with no " % collector.kinds_text()
+				+ "description yet will be examined, one at a time, whenever this client drives the session and nobody is "
+				+ "fighting. The eye at the top or `#collect off` stops it.")
 		Collector.CAREFUL:
-			console.write_notice("Collecting (Careful): as Developer, but it stops at the first sign of a fight and waits "
-				+ "%d s after the last before it looks again. A click on its mark at the top or `#collect off` stops it."
-				% Collector.SHUN_SECONDS)
+			console.write_notice(("Collecting: %s with no description yet will be examined, one at a time, whenever this client drives the session. It stops at "
+				+ "the first sign of a fight and waits %d s after the last. The eye at the top or `#collect off` stops it.")
+				% [collector.kinds_text(), Collector.SHUN_SECONDS])
 		_:
 			console.write_notice("Collecting stopped: %d looks sent." % collector.sent)
 
@@ -1077,7 +1077,7 @@ func scouting(args: String) -> void:
 	var said: String = scout.command("scouting " + args)
 	if not said.is_empty():
 		console.write_notice(said, "#7f956a")
-	if scout.active() and not was_active and collector.active():
+	if scout.active() and not was_active and collector.mode != Collector.DISABLED:
 		collector.set_mode(Collector.DISABLED)
 		console.write_notice("The collector is off while scouting: it looks by itself, and MUME's rules forbid scripts that act on what they perceive. `#collect on` turns it on again.", "#c4a000")
 

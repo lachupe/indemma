@@ -876,6 +876,9 @@ def front_stair_boxes(world_dir, rooms, at_face=False):
     return out
 
 
+POST_APART = 0.05
+
+
 def follows_up(end):
     """Whether a way down's end stands under the way up it is seen from and moves with it (RoomWays.linked(), the shell's `shell_linked`):
     one column. An end whose spot is kept (`keep_spot`) follows nothing."""
@@ -911,7 +914,18 @@ def shell_spots(doc, rooms, hidden):
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])
             out[(k, d)] = a
+    for (k, d), a in out.items():
+        if d == "up" and post_goes_on(doc, members, k):
+            a["pinned"] = True
     return out
+
+
+def post_goes_on(doc, members, k):
+    over = str(((doc["ends"].get(k) or {}).get("up") or {}).get("far", ""))
+    ends = (doc["ends"].get(over) if over and over not in members else None) or {}
+    up, down = ends.get("up"), ends.get("down")
+    return bool(up and down and follows_up(down) and str(down.get("far", "")) == k
+                and math.dist(up["at"][:2], down["at"][:2]) < POST_APART)
 
 
 PASSAGE = "side passage"
@@ -975,6 +989,8 @@ def set_shell(doc, seated):
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
         end["shell_cut"] = True
         end[SEATED_BY] = "shell"
+        if a.get("column_apart"):
+            end["column_apart"] = a["column_apart"]
     for _k, d, end in ends(doc):
         if d == "down" and follows_up(end) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])

@@ -1,0 +1,160 @@
+{
+	"name": "mapedit-20261229-tharbad-docks",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11599",
+			"frame": "space:tharbad",
+			"at": [
+				207.0,
+				-192.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the outer reach in line with the hidden gate and the Greyflood to the west. Undo: drop this line"
+		},
+		{
+			"room": "map:11598",
+			"frame": "space:tharbad",
+			"at": [
+				208.0,
+				-192.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the west gate across the river and water beside the pier. Undo: drop this line"
+		},
+		{
+			"room": "map:11597",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-192.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Leave eight metres of open water along the south of the pier, with its north way onto the deck. Undo: drop this line"
+		},
+		{
+			"room": "map:11596",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-192.0,
+				-1.0
+			],
+			"size": [
+				3.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Run straight west from the stone bridge between the Golden Knife and the guild and shops. Undo: drop this line"
+		},
+		{
+			"room": "map:119659",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-191.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Lead the wooden pier south from the bank over the Greyflood to open water. Carry side:119659.W with the deck and keep the east wall. Undo: drop this line"
+		},
+		{
+			"room": "map:11553",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-191.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Meet the pier at the south end of West Alley. Undo: drop this line"
+		},
+		{
+			"room": "map:11552",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-190.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the full width of West Alley between the coach and the river bank. Undo: drop this line"
+		},
+		{
+			"room": "map:11560",
+			"frame": "space:the-entrance",
+			"at": [
+				209.5,
+				-191.25,
+				0.0
+			],
+			"size": [
+				2.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Stretch the bar east along the bank, keeping its floor area. Undo: drop this line"
+		},
+		{
+			"room": "map:11558",
+			"frame": "space:the-entrance",
+			"at": [
+				209.5,
+				-191.25,
+				1.0
+			],
+			"size": [
+				2.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the inn room over the bar behind its hidden door. Undo: drop this line"
+		},
+		{
+			"room": "map:11561",
+			"frame": "space:the-entrance",
+			"at": [
+				209.5,
+				-190.75,
+				0.0
+			],
+			"size": [
+				2.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the entrance and its stair at the hidden door from the square. Undo: drop this line"
+		},
+		{
+			"room": "map:11559",
+			"frame": "space:the-entrance",
+			"at": [
+				209.5,
+				-190.75,
+				1.0
+			],
+			"size": [
+				2.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep reception above the entrance with the window to the north. Undo: drop this line"
+		}
+	]
+}

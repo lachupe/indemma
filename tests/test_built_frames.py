@@ -200,6 +200,25 @@ class EdgeWords(unittest.TestCase):
     def test_an_edge_seen_in_the_distance_names_no_side(self):
         self.assertIsNone(bl.edge_named("Battlements can be seen in the distance.", "north")[0])
 
+    def test_only_the_clause_about_elsewhere_is_dropped(self):
+        text = "A railing of polished steel surrounds the patio, and below you can see the courtyard."
+        for side in ("north", "east", "south", "west"):
+            self.assertIsNotNone(bl.edge_named(text, side)[0], side)
+        self.assertIsNotNone(bl.edge_named("A stone railing runs round the roof, while far below the river flows.", "north")[0])
+
+    def test_a_direction_in_a_far_clause_names_no_side_of_the_rail_here(self):
+        text = "A railing surrounds the patio, and in the distance to the south a tower stands"
+        self.assertEqual(named(text), dict.fromkeys(("north", "east", "south", "west"), "wood_rail"))
+        self.assertEqual(bl.edge_named(text, "north")[1], "A railing surrounds the patio")
+
+    def test_a_denial_in_a_far_clause_takes_no_rail_away(self):
+        text = "A railing surrounds the patio, while in the distance a tower stands without any parapet."
+        self.assertEqual(set(named(text).values()), {"wood_rail"})
+
+    def test_an_excepted_side_in_a_far_clause_excepts_nothing_here(self):
+        text = "A railing surrounds the patio, and far below you the cliff falls away on all sides but the north."
+        self.assertEqual(set(named(text).values()), {"wood_rail"})
+
     def test_a_view_to_the_wilderness_names_no_side(self):
         text = "There is an iron fence, with a view of the eastern wilderness."
         self.assertEqual(bl.edge_named(text, "west")[0], "iron")

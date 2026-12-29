@@ -145,7 +145,7 @@ void vertex() {
 #endif
 	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
 #ifdef HELD
-	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+	if (held_gone(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
 		VERTEX = vec3(0.0);
 	}
 #endif

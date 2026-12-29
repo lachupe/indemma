@@ -1696,6 +1696,7 @@ func make_view(id: String, frame: StringName) -> MapRoomView:
 	view.visibility_changed.connect(views_changed)
 	view.floor_changed.connect(views_changed)
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
+	GemStand.mark_models(view, layout, id)
 	shaped.shaped_changed()
 	if timer != null: timer.lap(RoomPhases.NODE)
 	return view

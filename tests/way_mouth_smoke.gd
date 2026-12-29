@@ -13,10 +13,13 @@ func run() -> void:
 			down_checks(kind, variant)
 	for kind: String in UP_KINDS:
 		up_checks(kind)
+	vine_checks()
 	shell_checks()
 	round_stairwell_checks()
+	grand_stair_checks()
 	surfaced_down_checks()
 	outdoor_free_climb_checks()
+	route_checks()
 	end_test(1 if failed else 0)
 
 func anchor_of(kind: String, variant: int, finish: String = WayMouth.NATURAL) -> Dictionary:
@@ -35,6 +38,27 @@ func points_of(mesh: ArrayMesh) -> PackedVector3Array:
 	for surface: int in range(mesh.get_surface_count()):
 		out.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 	return out
+
+func vine_checks() -> void:
+	for direction: String in ["up", "down"]:
+		var anchor: Dictionary = anchor_of("climb", 0, WayMouth.FINISHED)
+		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		RoomWaysBuilder.shape(m, "climb", direction, WayShape.size_of(anchor), "vine", "worked", false, anchor)
+		var reach: float = WayShape.reach_of(anchor, direction)
+		var mesh: ArrayMesh = m.timber_mesh()
+		check(mesh != null, "climbing vine %s has a stem" % direction)
+		if mesh == null:
+			continue
+		var green: bool = false
+		var colours: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		for colour: Color in colours:
+			if colour.g > colour.r * 1.6 and colour.g > colour.b:
+				green = true
+				break
+		check(green, "climbing vine %s has green leaves" % direction)
+		var bounds: AABB = mesh.get_aabb()
+		check(bounds.position.y <= (0.01 if direction == "up" else -reach + 0.01), "vine reaches its foot")
+		check(bounds.end.y >= (reach - 0.01 if direction == "up" else 0.65), "vine reaches the top and rises above the rim")
 
 func down_checks(kind: String, variant: int) -> void:
 	var anchor: Dictionary = anchor_of(kind, variant)
@@ -112,6 +136,22 @@ func shell_checks() -> void:
 			check(piece.ramps == 0 and piece.bare == 0 and piece.steps == 0, "a natural slope down in a shell: no ramp, no wedge")
 	var built_stairs: RoomWaysBuilder.Mesher = built("stairs", "down", anchor_of("stairs", 0, WayMouth.FINISHED))
 	check(built_stairs.shaft_mesh() != null and built_stairs.edges > 0, "stairs down in a built room: its straight well and kerb")
+
+func grand_stair_checks() -> void:
+	var anchor: Dictionary = anchor_of("winding", 0, WayMouth.FINISHED)
+	anchor["size"] = [12.0, 12.0]
+	var count: int = WayShape.grand_steps()
+	for side: String in ["up", "down"]:
+		var up: bool = side == "up"
+		var m := built("winding", side, anchor)
+		var route := WayShape.route(anchor, side)
+		check(m.steps == count and m.plain_mesh() != null, "full-sized marble flight " + side)
+		check(route.size() == (count >> 1) + 2 and route[-1] == WayShape.mouth(anchor), "route reaches rim " + side)
+		check(route[-3].x < 0.0 if up else route[-3].x > 0.0, "counterclockwise ascent " + side)
+		for i: int in range(count >> 1):
+			var at: Vector3 = route[-3 - i]
+			check(is_equal_approx(Vector2(at.x, at.z).length(), 4.32), "walk between core and edge " + side)
+			check(is_equal_approx(at.y, (i + 1 if up else -i) * WayShape.reach("up") / count), "walk on tread " + side)
 
 func round_stairwell_checks() -> void:
 	check(WayShape.round_hole({"way": "winding"}), "winding stairwell down exit has a round hole")
@@ -216,6 +256,34 @@ func surfaced_down_checks() -> void:
 				and aabb.position.z <= land_cut.position.y + 0.001 and aabb.end.z >= land_cut.end.y - 0.001,
 				"surfaced %s down well (%s) seals past the land cut (%s)" % [kind, aabb, land_cut])
 		view.queue_free()
+
+func route_checks() -> void:
+	for kind: String in ["stairs", "slope", "winding", "ladder"]:
+		for direction: String in ["up", "down"]:
+			for reach: float in [0.75, WayShape.reach(direction), 9.2]:
+				var anchor: Dictionary = anchor_of(kind, 0)
+				anchor[WayShape.REACH] = reach
+				var said: String = "%s %s, %.2f high" % [kind, direction, reach]
+				var walk: PackedVector3Array = WayShape.route(anchor, direction)
+				walk.resize(walk.size() - 1)
+				check(absf(walk[0].y) <= reach + 0.01, "%s: the figure starts no further off than the far floor: %s" % [said, walk[0]])
+				if kind == "ladder":
+					continue
+				var faces := PackedVector3Array()
+				var m: RoomWaysBuilder.Mesher = built(kind, direction, anchor)
+				for mesh: ArrayMesh in [m.solid_mesh(), m.rough_mesh(), m.timber_mesh(), m.plain_mesh()]:
+					if mesh != null:
+						faces.append_array(mesh.get_faces())
+				for p: Vector3 in walk:
+					if absf(p.y) < 0.01:
+						continue
+					var off: float = INF
+					for k: int in range(0, faces.size(), 3):
+						var hit: Variant = Geometry3D.segment_intersects_triangle(p + Vector3.UP * 20.0, p + Vector3.DOWN * 20.0,
+							faces[k], faces[k + 1], faces[k + 2])
+						if hit != null:
+							off = minf(off, absf((hit as Vector3).y - p.y))
+					check(off <= reach / RoomWaysBuilder.FLIGHT_STEPS + 0.1, "%s: the walk is on the drawn steps at %s (%.2f off)" % [said, p, off])
 
 func outdoor_free_climb_checks() -> void:
 	check(WayMouth.free_standing({"branch": "free"}), "branch=free is free-standing")

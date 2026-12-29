@@ -4,6 +4,7 @@ import struct
 import sys
 import time
 
+import numpy as np
 from PIL import Image
 
 from bake.inputs.hand_readers import read_hand_rivers, read_hand_summits
@@ -15,13 +16,39 @@ from bake.land.land_blend import carve_coast, clear_footprint_classes, stand_bac
 from bake.land.relief_land import raise_summits, relief_land_kept
 from bake.land.room_heights import RIVER_TOLERANCE, rising_flows
 from bake.land.room_land import room_land
-from bake.shared import land_codecs
+from bake.shared import land_codecs, summit_land, vocab
 from bake.shared.common import WATERY, flow_order, log
 from bake.shared.grid import cell_texels, cell_texels_of, rect_texels
 from bake.side_plan.open_sides import hand_open_sides, listed_sides
 
 
 CHANGED_TEXEL = 1e-6
+
+
+def under_summits(surface, rows, width, box, texels, rooms, left_out, rooms_height, water, stated=()):
+    """surface let down round the rooms named as peaks (bake/shared/summit_land.py); the rooms' texels and the water (rows x
+    columns, above 0) stay, and the texels of the hand's summits and horns (`stated`). Returns the surface and the count of texels let down."""
+    h = np.asarray(surface, np.float64).reshape(rows, width)
+    guard = np.full((rows, width), np.nan)
+    wet = np.asarray(water) > 0
+    guard[wet] = h[wet]
+    guard.ravel()[list(stated)] = h.ravel()[list(stated)]
+    held = set(rooms_height)
+    summits = []
+    enclosed, under_water = set(vocab.terrain("enclosed")), set(vocab.terrain("water_and_under"))
+    for room_id, room in sorted(rooms.items(), key=lambda kv: int(kv[0])):
+        if room["z"] != 0:
+            continue
+        cells = [(i, j) for i, j in rect_texels(rect_of(room), box, texels) if 0 <= i < width and 0 <= j < rows]
+        held.update(j * width + i for i, j in cells)
+        if cells and room_id not in left_out and summit_land.names_summit(room["name"], room["terrain"], enclosed, under_water):
+            across, down = [i for i, _ in cells], [j for _, j in cells]
+            floor = sum(surface[j * width + i] for i, j in cells) / len(cells)
+            summits.append(((slice(min(down), max(down) + 1), slice(min(across), max(across) + 1)), floor))
+    index = np.fromiter(held, np.int64, len(held))
+    guard.ravel()[index] = h.ravel()[index] - summit_land.DROP
+    out = summit_land.lowered(h, guard, summits, texels)
+    return out.ravel().tolist(), int(np.count_nonzero(out < h))
 
 
 def land_stage(ctx):
@@ -122,9 +149,11 @@ def land_stage(ctx):
     if hand_courses:
         height_report["hand_rivers"] = {"courses": [c["id"] for c in hand_courses], "texels_let_down": level_hand_rivers(surface, hand_courses, box, texels, width, rows)}
     room_cells = horns.rooms_of(rooms, left_out)
+    before_hand = np.asarray(surface, np.float64)
     if hand_summits:
         height_report["hand_summits"] = {"summits": [c["id"] for c in hand_summits], "texels_raised": stamp_hand_summits(surface, hand_summits, box, texels, width, rows, room_cells)}
     height_report["hand_horns"] = horns.lay_flat(surface, rows, width, box, texels, hand_horns, height, room_cells, horns.places_of(rooms, left_out))
+    stated = np.flatnonzero(np.asarray(surface, np.float64) != before_hand)
     coast_spec = recipe.get("coast") or {}
     if coast_spec.get("carve"):
         protected = set()
@@ -152,6 +181,8 @@ def land_stage(ctx):
         seated.append({"room": str(entry["room"]), "level_of": str(entry["level_of"]), "cell": [room["x"], room["y"]], "level": round(level, 3)})
     if seated:
         height_report["seats"] = seated
+    surface, height_report["texels_under_summits"] = under_summits(
+        surface, rows, width, box, texels, rooms, left_out, rooms_height, masks[2], stated)
     as_shipped = struct.Struct("<%de" % len(surface))
     surface = list(as_shipped.unpack(as_shipped.pack(*surface)))
     one = struct.Struct("<e")

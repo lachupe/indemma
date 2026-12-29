@@ -12,7 +12,7 @@
 			]
 		},
 		{
-			"frame": "space:minas-brethil",
+			"frame": "space:fornost-erain",
 			"box": [
 				224.0,
 				-10.0,
@@ -228,7 +228,7 @@
 		},
 		{
 			"room": "map:3769",
-			"frame": "space:minas-brethil",
+			"frame": "space:fornost-erain",
 			"at": [
 				229.0,
 				-5.0,
@@ -242,7 +242,7 @@
 		},
 		{
 			"room": "map:3768",
-			"frame": "space:minas-brethil",
+			"frame": "space:fornost-erain",
 			"at": [
 				228.625,
 				-5.0,
@@ -256,7 +256,7 @@
 		},
 		{
 			"room": "map:3770",
-			"frame": "space:minas-brethil",
+			"frame": "space:fornost-erain",
 			"at": [
 				229.375,
 				-5.0,
@@ -270,7 +270,7 @@
 		},
 		{
 			"room": "map:3773",
-			"frame": "space:minas-brethil",
+			"frame": "space:fornost-erain",
 			"at": [
 				229.0,
 				-4.0,

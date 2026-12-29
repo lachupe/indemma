@@ -23,6 +23,8 @@ const IN_ROOM: float = Grid.SIZE * 0.5 - 1.0
 const TOO_WIDE: float = 14.0
 const WALKABLE := &"walkable_surface"
 const META: StringName = &"stand_solids"
+const MODELS: StringName = &"stand_models"
+const COLUMN: float = 100000.0
 
 ## `point` (the world) where it is clear, else the nearest clear point round it on the room's floor plane; as it is where the room is
 ## not built (a room the body walks into before it streams in), and on a bridge, whose floor is its deck alone: a point moved off the
@@ -43,10 +45,9 @@ static func clear(view: MapRoomView, point: Vector3, stands_at: Callable = Calla
 				return at
 	return point
 
-## Whether a body standing at `point` crosses none of `boxes`.
 static func is_free(boxes: Array[AABB], point: Vector3) -> bool:
 	for box: AABB in boxes:
-		if box.position.y > point.y + HIGH or box.end.y < point.y + LOW or box.position.y < point.y - UNDER:
+		if box.position.y > -COLUMN and (box.position.y > point.y + HIGH or box.end.y < point.y + LOW or box.position.y < point.y - UNDER):
 			continue
 		if point.x > box.position.x - BODY and point.x < box.end.x + BODY and point.z > box.position.z - BODY and point.z < box.end.z + BODY:
 			return false
@@ -75,7 +76,17 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 					keep(boxes, batch.global_transform * (pose as Transform3D) * size)
 		elif shape is MeshInstance3D and (shape as MeshInstance3D).mesh != null:
 			keep(boxes, TreeStand.solid_of(shape, shape.global_transform * (shape as MeshInstance3D).get_aabb()))
+	boxes.append_array(models(view))
 	view.set_meta(META, [view.id, boxes])
+	return boxes
+
+static func models(view: MapRoomView) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	if view == null or not view.is_inside_tree():
+		return boxes
+	for part: AABB in view.get_meta(MODELS, []):
+		var box: AABB = view.global_transform * part
+		boxes.append(AABB(Vector3(box.position.x, -COLUMN, box.position.z), Vector3(box.size.x, COLUMN * 2.0, box.size.z)))
 	return boxes
 
 static func keep(boxes: Array[AABB], box: AABB) -> void:

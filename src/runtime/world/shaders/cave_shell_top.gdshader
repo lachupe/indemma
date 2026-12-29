@@ -103,7 +103,6 @@ uniform int floor_hole_count = 0;
 uniform vec4 secret_cuts[32];
 uniform float secret_cut_storeys[32];
 uniform int secret_cut_count = 0;
-instance uniform float uncut = 0.0;
 uniform bool lost_face = false;
 uniform vec3 lost_colour : source_color;
 
@@ -213,7 +212,8 @@ void fragment() {
 	if (cut_away(world, face, eye, lens, lens_pixel)) {
 		discard;
 	}
-	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {
+	float storey = shell_storey_at(MODEL_MATRIX[3].y);
+	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz, storey)) {
 		discard;
 	}
 	for (int i = 0; i < floor_hole_count; i++) {
@@ -221,11 +221,9 @@ void fragment() {
 			discard;
 		}
 	}
-	if (uncut < 0.5) {
-		for (int i = 0; i < secret_cut_count; i++) {
-			if (abs(shell_storey - secret_cut_storeys[i]) < 0.5 && world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
-				discard;
-			}
+	for (int i = 0; i < secret_cut_count; i++) {
+		if (abs(storey - secret_cut_storeys[i]) < 0.5 && world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
+			discard;
 		}
 	}
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);

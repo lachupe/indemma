@@ -35,7 +35,14 @@ static func ways_kept(places: Dictionary, vertical_exits: Array[String]) -> Arra
 		kept.append_array(route_kept(anchor))
 	return kept
 
-static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2]) -> Vector2:
+static func in_way_well(local: Vector3, places: Dictionary) -> bool:
+	for direction: String in ["up", "down"]:
+		var anchor: Dictionary = places.get("exit:" + direction, {})
+		if WayShape.drawn_room_end(anchor) and WayShape.stairwell_rect(direction, anchor).has_point(Vector2(local.x, local.z)):
+			return true
+	return false
+
+static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2], stands: Callable = Callable()) -> Vector2:
 	if kept.is_empty() or spot_clear(stand, kept):
 		return stand
 	var centre: Vector2 = Vector2.ZERO if plate.is_empty() else plate["c"]
@@ -46,9 +53,11 @@ static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2])
 		for bearing: int in range(16):
 			var toward: Vector2 = centre + Vector2.from_angle(TAU * bearing / 16.0) * ring
 			var at: Vector2 = toward.clampf(-room_reach, room_reach) if plate.is_empty() else PlateRim.clip_slot(plate, toward)
-			if spot_clear(at, kept) and at.distance_to(stand) < best_distance:
+			if spot_clear(at, kept) and at.distance_to(stand) < best_distance and (not stands.is_valid() or bool(stands.call(at))):
 				best = at
 				best_distance = at.distance_to(stand)
+	if best_distance == INF and stands.is_valid():
+		return clear_of_ways(stand, plate, kept)
 	return best if best_distance < INF or plate.is_empty() else clear_of_ways(stand, {}, kept)
 
 static func hole_rect(anchor: Dictionary) -> Rect2:

@@ -170,7 +170,8 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """Set way_spots, passages, hidden_passages, windows, plain and framed from the way records."""
+    """Set way_spots, passages, hidden_passages, hidden_landings, windows, plain and framed from the way records."""
+    place.hidden_landings = []
     if doc is None:
         place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
@@ -186,6 +187,21 @@ def spot_ways(place, doc, hidden, index=None):
     place.passages = [laid(*row) for row in records.shell_passages(doc, shell, hidden)]
     place.hidden_passages = {(k, d): laid(*row) for k, d in sorted(hidden) if k in shell and d in (doc["ends"].get(k) or {})
                              for row in records.shell_passages({"ends": {k: {d: doc["ends"][k][d]}}}, [k], ())}
+    for k in shell:
+        end = doc["ends"].get(k, {}).get("down")
+        if not end or end.get("branch") != "ground" or end.get("far") not in place.open_land:
+            continue
+        ground = records.ground_way(end)
+        if not ground or not ground.get("face"):
+            continue
+        room = place.rooms[k]
+        lip = max((ground["profile"][i] for i in ground["face"]), key=lambda p: p[1])
+        passage = (k, end["far"], (*room.centre, room.floor), (lip[0], -lip[2], room.floor))
+        if (k, "down") in hidden:
+            place.hidden_passages[k, "down"] = passage
+            place.hidden_landings.append(passage)
+        else:
+            place.passages.append(passage)
 
 
 
@@ -208,6 +224,7 @@ class Room:
     unseen: bool = False     # the ceiling is lost in darkness
     bore: float = 0.0
     bowl: float = 0.0
+    passage: float = 0.0
     reach: dict = field(default_factory=dict)   # side letter -> units the hollow runs on past the room: seen, not walked
     hall: str = ""           # the vast place it is one with
     tone: str = ""           # what its text says of its rock (tone.TONES)
@@ -274,6 +291,8 @@ class Room:
     @property
     def way(self):
         """The radius of its ways (cave_way_size.way_radius(), for who lives there): of its own hollow too where it is a tight passage."""
+        if self.passage:
+            return self.passage / 2
         return way_radius(self.tight) * self.size.way
 
     @property
@@ -316,6 +335,7 @@ class Place:
     domes: list = field(default_factory=list)
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
+    hidden_landings: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -398,7 +418,7 @@ def supports_of(place):
         if str((row.get("frame") or {}).get("kind") or "none") in ("posts", "gate_tower", "gate_towers"):
             continue
         room, direction = str(face.get("room", "")), str(face.get("dir", ""))
-        if room not in place.rooms or direction not in STEP:
+        if room not in place.rooms or direction not in STEP or place.rooms[room].passage:
             continue
         other = place.rooms.get(str(face.get("far", "")))
         if other is not None and end_of(place, room, other.id, STEP[direction]) == ROOM_END:
@@ -904,9 +924,33 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
     doc, index = run["records"], run["index"]
     if doc is not None:
         sides = {key for k in keys for key in index.get(str(k), ())}
-        out["records"] = {"ends": Strict("way ends", doc["ends"], keys), "sides": {"rows": Strict("way sides", records.sides(doc), sides)}}
+        over = [str(e["far"]) for k in keys for d, e in (doc["ends"].get(k) or {}).items() if d == "up" and e.get("far")]
+        out["records"] = {"ends": Strict("way ends", doc["ends"], keys + over), "sides": {"rows": Strict("way sides", records.sides(doc), sides)}}
         out["index"] = Strict("way index", index, [str(k) for k in keys])
     return out
+
+
+def word_surfaces(rooms, names, trunks=None):
+    """Sets what a frame's surfaces are chosen by (tone.surface_of(), floor_surface_of()) on its rooms: each room's stone and ground from its
+    words, its tree from the frame's words and `trunks` (the frame's trunk rows)."""
+    for k, room in rooms.items():
+        said = names.get(k) or {}
+        room.stone = tone.stone_of_text(said.get("desc", ""))
+        room.ground = tone.ground_of_text(said.get("name", ""), said.get("desc", ""))
+    trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
+    for k, tree in trees.items():
+        rooms[k].tree = tree
+    for k, said in (trunks or {}).items():
+        if rooms[k].shell:
+            rooms[k].trunk = (said["lying"], tuple(said["axis"]))
+            if not rooms[k].ground[0]:
+                rooms[k].tree = ("wood", "wood")
+
+
+def ice_floor_rooms(rooms, names, trunks=None) -> set:
+    """The ids of a frame's rooms whose floor the shell draws as ice."""
+    word_surfaces(rooms, names, trunks)
+    return {k for k, room in rooms.items() if room.shell and tone.floor_surface_of(room) == "ice"}
 
 
 def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
@@ -935,25 +979,16 @@ def load_from(inputs) -> Place:
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
         room.desc = names[k].get("desc", "") if k in names else ""
         room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
-        room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False
         room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""
-        room.ground = tone.ground_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
         said = inputs["spans"].get(k)
         room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False) or (room.chamber and said == tight_ways.SMALL)
         room.broad = said == tight_ways.BROAD and not (room.tight or room.chamber)
-    trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
-    for k, tree in trees.items():
-        rooms[k].tree = tree
-    for k, said in inputs["trunks"].items():
-        if rooms[k].shell:
-            rooms[k].trunk = (said["lying"], tuple(said["axis"]))
-            if not rooms[k].ground[0]:
-                rooms[k].tree = ("wood", "wood")
+    word_surfaces(rooms, names, inputs["trunks"])
     for k, rock in tone.rocks_of_frame(rooms, mine).items():
         rooms[k].rock = rock
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))

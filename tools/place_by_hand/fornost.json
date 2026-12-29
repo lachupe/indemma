@@ -421,6 +421,31 @@
 				0.5
 			],
 			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Meditation Chamber (102538), north of A Comfortable Living Room (102536), squeezed into the south-west quarter of the Training Room's cell, which the kitchen's wing now takes"
+		},
+		{
+			"room": "map:116914",
+			"frame": "space:fornost-erain",
+			"at": [
+				226.0,
+				-8.0,
+				0.0
+			],
+			"size": [
+				5.0,
+				0.375
+			],
+			"fields": {
+				"road_style": "paved",
+				"wall_kit": "fornost_blind",
+				"boundaries": {
+					"north": "stone",
+					"south": "stone"
+				},
+				"doorway_kits": {
+					"west": "fornost_blind"
+				}
+			},
+			"evidence": "MAPEDIT.1600 (the user, 2026-12-29, “outside of the east wall, over the bridge etc”): Narrow Path reaches from the small arch of 116913 to Wooden Bridge 116915, east for five cells. “A stone wall lining the path on either side” and “The path itself is laid with stone”. Keep the arch in the city wall. Undo: drop this line."
 		}
 	],
 	"spaces": {
@@ -492,32 +517,10 @@
 				"map:17731",
 				"map:17732"
 			],
-			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton): Minas Brethil, the Narrow Path east of the Eastern End of Market Square (116913, 223,-8) and the 23 rooms of the castle beyond it, which MMapper drew from 228,-8, four cells east of the square: one place on the square's east side, an instance (a crowded castle), its door in the free cell straight east of the square; as a miniature at full size it does not fit beside the square, and shifted whole it would land on five rooms of the town",
-			"display": "instance",
-			"front": "map:116913 east",
-			"anchor": {
-				"room": "map:116913",
-				"side": "east",
-				"to": "map:116914"
-			},
-			"footprint": {
-				"at": [
-					16.0,
-					0.0
-				],
-				"size": [
-					16.0,
-					16.0
-				]
-			},
-			"frame": {
-				"base": [
-					228,
-					-8,
-					0
-				]
-			},
-			"parent": "space:fornost-erain"
+			"evidence": "MAPEDIT.1600 (the user, 2026-12-29, “keep minas part of the fornost instance”): the castle and approach are a group of the 24 rooms already in Fornost Erain, beyond the east wall. The arch is a way on the ground, replacing the FIX.52 portal. Undo: drop this line and restore the FIX.52 instance and its local placements.",
+			"display": "group",
+			"parent": "space:fornost-erain",
+			"replace": true
 		},
 		"space:overgrown-garden": {
 			"state": "rejected",

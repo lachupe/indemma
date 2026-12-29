@@ -695,7 +695,9 @@ class Build:
 
     def rough_windows(self, body: rough_houses.Body, wide: float) -> dict[str, list[rough_houses.Hole]]:
         look = self.look
-        sides = {"front": "south", "back": "north", "left": "west", "right": "east"}
+        rough_sides = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
+        sides = {word: rough_sides[side] for side, word in sides_of(look).items()}
+        door_t = -look.shift if self.front == "xp" else look.shift
         upper: dict[str, list[rough_houses.Hole]] = {side: [] for side in rough_houses.SIDES}
         for group in look.window_groups:
             side = sides[group.side]
@@ -705,9 +707,9 @@ class Build:
             if group.side == look.chimney:
                 raise ValueError(f"{self.seed}: chimney and described windows share the {group.side}")
             low, high = -length + 0.25, length - 0.25
-            if side == "south" and group.storey == 0:
+            if group.side == "front" and group.storey == 0:
                 clear = wide / 2 + 0.45
-                gaps = ((low, look.shift - clear), (look.shift + clear, high))
+                gaps = ((low, door_t - clear), (door_t + clear, high))
                 low, high = gaps[0 if group.hand < 0 else 1] if group.hand else max(gaps, key=lambda gap: gap[1] - gap[0])
             if group.storey:
                 if body.wall(side)[2]:
@@ -724,11 +726,17 @@ class Build:
 
     def _ramshackle(self) -> list[dict]:
         look = self.look
+        front = self.front
+        rough_sides = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
+        word_to_side = {word: rough_sides[s] for s, word in sides_of(look).items()}
+        front_side = rough_sides[front]
+        door_t = -look.shift if front == "xp" else look.shift
         wide, high = table()["doors"][look.door]
         holes: dict[str, list[rough_houses.Hole]] = {s: [] for s in rough_houses.SIDES}
-        holes["south"].append(rough_houses.Hole(look.shift, wide, -rough_houses.DEEP, high, True, True))
+        holes[front_side].append(rough_houses.Hole(door_t, wide, -rough_houses.DEEP, high, True, True))
         if look.shutters and not look.window_groups:
-            for side, word in (("north", "back"), ("west", "left"), ("east", "right")):
+            for word in ("back", "left", "right"):
+                side = word_to_side[word]
                 if word in look.open_sides and look.chimney != word:
                     holes[side].append(rough_houses.Hole(0.0, 0.8, 1.35, 2.1, False, False))
                     break
@@ -792,7 +800,7 @@ class Build:
                 for hole in upper[side]:
                     build.open_window(side, hole)
         if look.chimney:
-            chimney_side = {"front": "south", "back": "north", "left": "west", "right": "east"}.get(look.chimney) if look.window_groups else None
+            chimney_side = word_to_side.get(look.chimney) if look.window_groups else None
             rough_houses.chimney(build, roof, wall_side=chimney_side)
         build.ground()
         char_tones = ("1c1815", "241f1b", "2d2722", "161311")
@@ -814,10 +822,10 @@ class Build:
                 (-body.along * 0.35, -self.half["zn"] - 0.38, 1.25, 0.13, 14.0, "221d19"),
             )):
                 self.lay(f"char_stick/{k}", "home_char_stick", (ax, 0.05, az), yaw_a, (sw, 0.11, sd), "oak", tone, shape="box")
-        hinge = turned((look.shift - wide / 2, high / 2, self.half["zp"]), SIDES["zp"])
-        self.lay("door/leaf", "door_leaf", self.on("zp", look.shift, high / 2), SIDES["zp"], (wide, high, 0.09), "oak", "241e19" if "burned" in look.wear else "6b5138", shape="box")
+        hinge = turned((look.shift - wide / 2, high / 2, self.half[front]), SIDES[front])
+        self.lay("door/leaf", "door_leaf", self.on(front, look.shift, high / 2), SIDES[front], (wide, high, 0.09), "oak", "241e19" if "burned" in look.wear else "6b5138", shape="box")
         self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
-        self.hall("zp", look.shift, wide, high)
+        self.hall(front, look.shift, wide, high)
         return self.rows
 
 

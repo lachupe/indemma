@@ -216,6 +216,55 @@ class PeopleKeepTheirPlace(unittest.TestCase):
         self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
 
 
+class OnePost(unittest.TestCase):
+    ENDS = (("1", "up"), ("2", "down"), ("2", "up"), ("3", "down"))
+
+    def seated(self, walls, at):
+        rooms = {k: R.Room(k, "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, storey, 0.0, "", "natural", True) for storey, k in enumerate("123")}
+        p = R.Place("test", rooms)
+        p.vertical += [("1", "up", "2", "ladder"), ("2", "down", "1", "ladder"), ("2", "up", "3", "ladder"), ("3", "down", "2", "ladder")]
+        ends = {k: {} for k in "123"}
+        for k, direction in self.ENDS:
+            flags = {"shell_linked": True} if direction == "down" else {}
+            ends[k][direction] = dict(record(direction, "ladder", at=at, far=str(int(k) + (1 if direction == "up" else -1)), **flags),
+                                      arrow_off=[0.0, 0.0])
+        R.spot_ways(p, {"schema": 1, "ends": ends}, set())
+        middle = rooms["1"].way_frame.centre[1]
+        ways.seat({storey: lambda x, y, wall=wall: wall(np.asarray(y, float) - middle) for storey, wall in enumerate(walls)}, p)
+        return p, {(k, d): rooms[k].way_frame.in_plan(p.way_spots[(k, d)]["at"]) for k, d in self.ENDS}
+
+    def apart(self, points):
+        return max(math.dist(points[self.ENDS[0]], point) for point in points.values())
+
+    def test_a_column_joined_on_one_post_stays_one_column_through_its_storeys(self):
+        def open_ground(north):
+            return north - 40.0
+
+        def walled(north):
+            return north - 4.0
+        p, points = self.seated((open_ground, open_ground, walled), (0.0, 3.5))
+        self.assertLess(self.apart(points), 0.02)
+        self.assertLessEqual(points[("1", "up")][1] - p.rooms["1"].centre[1], 4.0 - ways.SEAT_CLEAR + 0.02, "the top room's wall holds in the bottom room")
+        self.assertFalse(any("column_apart" in anchor for anchor in p.way_spots.values()))
+
+    def test_a_column_no_one_seat_suits_keeps_its_ends_and_says_so(self):
+        p, points = self.seated((lambda north: north, lambda north: -north, lambda north: -north), (0.0, 0.0))
+        self.assertGreater(self.apart(points), 1.0)
+        self.assertTrue(all(p.way_spots[key]["column_apart"] for key in self.ENDS))
+        doc = {"schema": 1, "ends": {"2": {"up": record("up", "ladder")}}}
+        way_records.set_shell(doc, {("2", "up"): ways.seated(p)[("2", "up")]})
+        self.assertTrue(doc["ends"]["2"]["up"]["column_apart"])
+
+    def test_a_way_up_is_pinned_where_its_post_goes_on_outside_the_shell(self):
+        ends = {"1": {"up": record("up", "ladder", far="2")},
+                "2": {"down": record("down", "ladder", far="1", shell_linked=True), "up": record("up", "ladder", far="3")}}
+        doc = {"schema": 1, "ends": ends}
+        self.assertTrue(way_records.shell_spots(doc, ["1"], set())[("1", "up")]["pinned"])
+        self.assertNotIn("pinned", way_records.shell_spots(doc, ["1", "2"], set())[("1", "up")])
+        ends["2"]["up"]["at"] = [2.0, 3.5]
+        self.assertNotIn("pinned", way_records.shell_spots(doc, ["1"], set())[("1", "up")])
+
+
 def patches_of(p, main):
     """{key: (its row, its parts {batch: (points, triangles)})} of storey 0's hidden ways."""
     return {key: (row, {b: (v, np.asarray(t, np.int64).reshape(-1, 3)) for b, (v, _n, t, _s) in packing.unpack_tile(raw).items()})
@@ -551,7 +600,7 @@ class Cut(unittest.TestCase):
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
         void's edge back to it; the lining stands on that chain and the hollow is open only on the void's edge (mesh.loose_edges())."""
-        for x in (7.8, 8.3, 8.6):
+        for x in (7.4, 7.8, 8.3):
             p = cave("down", "hole", at=(x, 0.0))
             p.rooms["3"] = R.Room("3", "Shaft", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False)
             p.stubs.append(("1", R.STEP["east"], "open", "3"))
@@ -559,7 +608,7 @@ class Cut(unittest.TestCase):
             p.way_spots[("1", "down")]["stays"] = True
             ways.seat({0: StoreyField(p, 0)}, p)
             f = StoreyField(p, 0)
-            whole = mesh.open_voids(mesh.build(f), p.open_over(0))
+            whole = mesh.open_voids(mesh.build(f), f)
             box = ways.shaft_boxes(p, 0)[0][1]
             chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)

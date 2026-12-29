@@ -232,6 +232,7 @@ func made_up_explored(xml_path: String, overlay_path: String) -> void:
 	StepTrace.walk(app, "4")
 	await seconds(0.5)
 
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ROUTE)
 	for step: int in range(4):
 		app.navigator.request_room("3" if step % 2 == 0 else "4")
 		await seconds(0.18)
@@ -404,6 +405,7 @@ func view_size_checks() -> void:
 	sizes = await sizes_after(6)
 	check(all_near(sizes, half), "Back on the map in the nook, walked into with the eyes, the camera is at half the base at once: %s" % [sizes])
 	await seconds(0.5)
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ROUTE)
 	for step: int in range(4):
 		app.navigator.request_room("10" if step % 2 == 0 else "11")
 		await seconds(0.18)
