@@ -1,0 +1,58 @@
+{
+	"name": "mapedit-20261229-tharbad-docks",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11599",
+			"frame": "space:tharbad",
+			"at": [
+				207.0,
+				-194.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Keep the outer reach west of the hidden gate and its way out to the Greyflood. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks)"
+		},
+		{
+			"room": "map:11598",
+			"frame": "space:tharbad",
+			"at": [
+				208.0,
+				-193.5,
+				-1.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Run the gate north beside the low west wall, with the hidden door facing the outer reach. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks)"
+		},
+		{
+			"room": "map:11597",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-194.0,
+				-1.0
+			],
+			"size": [
+				3.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Run the inner reach along the south of the docks so the north way lands on the wooden deck. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks)"
+		},
+		{
+			"room": "map:11596",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-193.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				3.0
+			],
+			"evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Turn north to meet Under the Bridge on the east while the west end meets the inner reach. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks)"
+		}
+	]
+}
