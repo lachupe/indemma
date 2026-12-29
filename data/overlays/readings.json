@@ -5369,6 +5369,7 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Small Barracks (18060, grey-havens), a building: proofreading class A1 (I1), \"their living quarters\"; roofed and indoors."
 		},
 		"mume:3370452": {
+			"materials": {"walls": "wattle", "how": {"walls": "implied"}, "evidence": "MAPEDIT.1597, Tharbad reshaping, 2026-12-29. Infer plaster over timber for the wealthy Illusionist's two-storey house from the Tharbad reading and the 'large and impressive house' seen from 11528. Keep the town stone on the shared tower wall and the walked hip roof above. Undo: drop this line."},
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Illusionist's House (11493, tharbad), a building: proofreading class A1 (I1), \"the house of a wealthy person\"; roofed and indoors."
