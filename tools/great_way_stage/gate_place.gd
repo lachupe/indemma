@@ -5,6 +5,13 @@ const GreatWay = preload("res://src/runtime/rooms/great_way.gd")
 const JOINT := 0.03
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
 const PROFILE: Array[float] = [0.0, 0.02, 0.18, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
+const RUNES: Array[Array] = [
+	[Vector2(0.0, 0.5), Vector2(0.26, 0.36), Vector2(0.0, 0.34), Vector2(0.26, 0.2)],
+	[Vector2(0.0, 0.5), Vector2(0.24, 0.37), Vector2(0.24, 0.37), Vector2(0.0, 0.24)],
+	[Vector2(0.0, 0.3), Vector2(0.24, 0.5), Vector2(0.0, 0.3), Vector2(0.24, 0.1)],
+	[Vector2(-0.16, 0.34), Vector2(0.16, 0.18)],
+	[Vector2(0.26, 0.0), Vector2(0.26, 0.5), Vector2(0.0, 0.5), Vector2(0.26, 0.24)],
+	[Vector2(0.0, 0.32), Vector2(0.2, 0.5), Vector2(0.0, 0.32), Vector2(-0.2, 0.5)]]
 const ARMS: Array[String] = ["Arm", "ForeArm", "Hand"]
 
 
@@ -116,16 +123,16 @@ class Work extends RefCounted:
 				slab_top(x + deep * i, x + deep * (i + 1), piece, rise * steps, noise(row + i, piece.x))
 		cheeks()
 
-	func slab_top(x0: float, x1: float, piece: Vector2, y: float, grain: float, share: float = 1.0) -> void:
+	func slab_top(x0: float, x1: float, piece: Vector2, y: float, grain: float, share: float = 1.0, joint: float = JOINT) -> void:
 		var paint := colour("stair")
 		var shade := (0.9 + 0.14 * grain) * share
 		var spans := cuts(piece.x, piece.y)
 		for i: int in spans.size() - 1:
 			var n0 := spans[i]
 			var n1 := spans[i + 1]
-			if i == 0:
-				sloped(x0, x1, n0, n0 + JOINT, y, paint, shade * 0.6)
-				n0 += JOINT
+			if i == 0 and joint > 0.0:
+				sloped(x0, x1, n0, n0 + joint, y, paint, shade * TypedRead.num(stair, "joint_tone"))
+				n0 += joint
 			sloped(x0, x1, n0, n1, y, paint, shade)
 
 	func sloped(x0: float, x1: float, n0: float, n1: float, y: float, paint: Color, shade: float) -> void:
@@ -136,14 +143,16 @@ class Work extends RefCounted:
 		var nose := TypedRead.num(stair, "nose")
 		var lip := TypedRead.num(stair, "lip")
 		var paint := colour("stair")
-		var clear := TypedRead.num(stair, "lane") * 0.5
-		for piece: Vector2 in pieces(row):
-			var grain := noise(row, piece.x)
-			var broken := minf(absf(piece.x), absf(piece.y)) >= clear and noise(piece.x, row) < 0.12
+		var stones := pieces(row)
+		for part: Vector3 in chipped(stones, row):
+			var piece := Vector2(part.x, part.y)
+			var grain := noise(row, stone_of(stones, piece.x))
+			var broken := part.z > 0.0
+			var joint := JOINT if is_equal_approx(stone_of(stones, piece.x), piece.x) else 0.0
 			var front := x0 + 0.09 if broken else x0 - nose
 			var drop := 0.1 if broken else lip
-			slab_top(front, front + TypedRead.num(stair, "edge"), piece, y, grain)
-			slab_top(front + TypedRead.num(stair, "edge"), x1, piece, y, grain, TypedRead.num(stair, "tread_tone"))
+			slab_top(front, front + TypedRead.num(stair, "edge"), piece, y, grain, 1.0, joint)
+			slab_top(front + TypedRead.num(stair, "edge"), x1, piece, y, grain, TypedRead.num(stair, "tread_tone"), joint)
 			var spans := cuts(piece.x, piece.y)
 			for i: int in spans.size() - 1:
 				var n0 := spans[i]
@@ -161,6 +170,27 @@ class Work extends RefCounted:
 						at(front, n1, high1 - drop), Vector3.DOWN, paint, shade * 0.3)
 				flat(built.paving, at(x0, n0, under - wear_at(n0)), at(x0, n1, under - wear_at(n1)), at(x0, n1, high1 - drop),
 					at(x0, n0, high0 - drop), Vector3.LEFT, paint, shade * 0.55)
+
+	func stone_of(stones: PackedVector2Array, n: float) -> float:
+		for stone: Vector2 in stones:
+			if n < stone.y - 0.001:
+				return stone.x
+		return n
+
+	func chipped(stones: PackedVector2Array, row: int) -> PackedVector3Array:
+		var clear := TypedRead.num(stair, "lane") * 0.5
+		var found := PackedVector3Array()
+		for stone: Vector2 in stones:
+			var outside := stone.x >= clear or stone.y <= -clear
+			var wide := 0.5 + 1.1 * noise(stone.y, row)
+			if not outside or stone.y - stone.x < wide + 1.0 or noise(stone.x, row) > 0.3:
+				found.append(Vector3(stone.x, stone.y, 0.0))
+				continue
+			var from := lerpf(stone.x + 0.4, stone.y - 0.4 - wide, noise(row, stone.y))
+			found.append(Vector3(stone.x, from, 0.0))
+			found.append(Vector3(from, from + wide, 1.0))
+			found.append(Vector3(from + wide, stone.y, 0.0))
+		return found
 
 	func cheeks() -> void:
 		var half := TypedRead.num(stair, "width") * 0.5
@@ -397,10 +427,12 @@ class Work extends RefCounted:
 			for column: int in 4:
 				for row: int in 6:
 					var here := Vector2(along + 0.45 + 0.7 * column, 3.4 + 0.72 * row)
-					var lean := (noise(i * 7 + column, row) - 0.5) * 0.5
-					line(wall, here + Vector2(-lean, 0), here + Vector2(lean, 0.48), 0.07, colour("rune"), tone * 0.32, 0.04)
-					if noise(row, i + column) > 0.5:
-						line(wall, here + Vector2(0, 0.25), here + Vector2(0.28, 0.42), 0.07, colour("rune"), tone * 0.32, 0.04)
+					var rune := RUNES[floori(noise(i * 7 + column, row) * RUNES.size()) % RUNES.size()]
+					line(wall, here, here + Vector2(0.0, 0.5), 0.07, colour("rune"), tone * 0.32, 0.04)
+					for stroke: int in range(0, rune.size(), 2):
+						var tail: Vector2 = rune[stroke]
+						var tip: Vector2 = rune[stroke + 1]
+						line(wall, here + tail, here + tip, 0.06, colour("rune"), tone * 0.32, 0.045)
 			sconce(wall, along + 1.5, 9.4)
 			if noise(i, into.y) < 0.3:
 				hole(wall, along + 5.5, 4.0 + 5.0 * noise(into.y, i))
@@ -614,20 +646,16 @@ class Work extends RefCounted:
 
 	func lump(x: float, n: float, y: float, size: float, seeds: int, tone: float) -> void:
 		var turn := noise(seeds, 3.0) * TAU
-		var ring := PackedVector3Array()
+		var tall := size * (0.5 + 0.5 * noise(seeds, 5.0))
+		var tilt := Vector2.from_angle(noise(seeds, 7.0) * TAU) * 0.22
+		var foot := PackedVector3Array()
+		var top := PackedVector3Array()
 		for i: int in 4:
-			var reach := size * (0.6 + 0.7 * noise(seeds, i))
-			var away := Vector2.from_angle(turn + TAU * i / 4.0) * reach
-			ring.append(at(x + away.x, n + away.y, y + size * 0.25 * noise(i, seeds)))
-		var crest := at(x + size * (noise(seeds, 9.0) - 0.5), n, y + size * (0.55 + 0.4 * noise(seeds, 5.0)))
-		var sole := at(x, n, y)
-		var middle := at(x, n, y + size * 0.3)
-		for i: int in 4:
-			var a := ring[i]
-			var b := ring[(i + 1) % 4]
-			var shade := tone * (0.7 + 0.4 * noise(seeds, i + 11))
-			tri(built.stone, a, b, crest, (a + b + crest) / 3.0 - middle, colour("rubble"), Vector3.ONE * shade)
-			tri(built.stone, a, b, sole, (a + b + sole) / 3.0 - middle, colour("rubble"), Vector3.ONE * shade * 0.5)
+			var away := Vector2.from_angle(turn + TAU * (i + 0.3 * noise(seeds, i)) / 4.0) * size * (0.75 + 0.35 * noise(seeds, i + 11))
+			var above := away * (0.6 + 0.35 * noise(seeds, i + 21)) + tilt * tall
+			foot.append(at(x + away.x, n + away.y, y))
+			top.append(at(x + above.x, n + above.y, y + tall * (0.75 + 0.25 * noise(seeds, i + 31)) + above.dot(tilt)))
+		GreatWay.solid(built.stone, foot, top, tone * 0.65, tone * (0.85 + 0.25 * noise(seeds, 2.0)), colour("rubble"))
 
 	func rubble() -> void:
 		var held := TypedRead.dict(data, "rubble")

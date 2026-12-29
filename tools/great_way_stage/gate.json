@@ -14,12 +14,12 @@
     "rune": [0.66,0.62,0.55],
     "door": [0.74,0.8,0.86],
     "joint": [0.12,0.11,0.1],
-    "hex": [[0.66,0.64,0.62],[0.13,0.13,0.14],[0.6,0.4,0.38],[0.33,0.42,0.36]],
+    "hex": [[0.6,0.59,0.57],[0.25,0.25,0.26],[0.5,0.43,0.41],[0.37,0.41,0.38]],
     "day": [0.3,0.33,0.36],
     "night": [0.02,0.025,0.035]
   },
   "bounds": {"west":-32.0,"east":64.0,"half":32.0,"high":46.0},
-  "stair": {"foot":0.0,"top":32.0,"rise":0.2,"tread":0.6,"steps":23,"landing":4.4,"width":60.0,"stone":2.0,"cheek":2.0,"cheek_high":0.6,"wear":0.025,"lane":10.0,"nose":0.05,"edge":0.1,"tread_tone":0.78,"lip":0.05},
+  "stair": {"foot":0.0,"top":32.0,"rise":0.2,"tread":0.6,"steps":23,"landing":4.4,"width":60.0,"stone":6.0,"joint_tone":0.82,"cheek":2.0,"cheek_high":0.6,"wear":0.025,"lane":10.0,"nose":0.05,"edge":0.1,"tread_tone":0.78,"lip":0.05},
   "slab": 4.0,
   "hex": 2.0,
   "pools": [
@@ -50,7 +50,7 @@
   "pictures": [
     {"name":"hall-east","from":34357,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
     {"name":"hall-foot","from":34357,"kind":"game","stand":[-5,0,0],"eye":[-5,0,1.7],"look":[9,0,0]},
-    {"name":"doors-low","from":34357,"kind":"eye","stand":[-24,0,0],"eye":[-28,0,1.7],"look":[0,0,3.5]},
+    {"name":"stair-low","from":34357,"kind":"eye","stand":[-4,0,0],"eye":[-10,0,1.7],"look":[6,0,2.6]},
     {"name":"doors-west","from":34357,"kind":"eye","stand":[-20,0,0],"eye":[-12,0,1.7],"look":[-32,0,9.0]},
     {"name":"hall-north","from":34357,"kind":"eye","stand":[-16,20,0],"eye":[-16,14,1.7],"look":[-14,32,4]},
     {"name":"stair-up","from":34356,"kind":"game","stand":[16,0,4.6],"eye":[16,0,6.3],"look":[30,0,4.6]},
