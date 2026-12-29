@@ -10,11 +10,12 @@ verification: {"visual": "Use the free space north of the Grocery without blocki
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "in-progress"
 branch: "mapedit/tharbad-shops-29"
 worktree: "mume3d-tharbad-shops-29"
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-shops-29", "branch": "mapedit/tharbad-shops-29", "started": "2026-12-29T02:49:03Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_roof_walk.py", "test_plots_today.py"], "remaining": "Inspect the shop after bake. Inn staircase move pending user decision. Unused-design check reports 61 unused plots both before and after.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1591 — Tharbad — Grocery north wall and inn staircase to the cellars
@@ -47,3 +48,15 @@ Undo by reverting the ticket change.
 ## Note 2026-12-29
 
 Full-depth Grocery and integrated lane in b8c610ba1c. Roof/door checks passed. The prior 61 unused stored plots fail identically before and after the shop. Do not close the inn staircase part until the user resolves MAPEDIT.426 versus the December report. Staircase 116474 remains in the dungeon.
+
+## Independent review 2026-12-29 · 332b5a844ae5 · secondtown-codex
+
+- reviewer: secondtown-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 332b5a844ae5
+- verdict: land
+- check: test_roof_walk.py, test_plots_today.py
+- remaining: Inspect the shop after bake. Inn staircase move pending user decision. Unused-design check reports 61 unused plots both before and after.
+- source: <storage>/topics/tharbad-29/town-review2.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
