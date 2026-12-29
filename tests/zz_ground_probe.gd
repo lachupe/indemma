@@ -33,5 +33,13 @@ func _initialize() -> void:
 					joined_rooms.append("%s:%d->%s %.1f" % [id, side, near.get("room", ""), near.get("rise", 0.0)])
 	print("COUNT levelled sides ", totals["sides"], " of them with a way through and over 1.5 m ", totals["joined"])
 	print("JOINED ", ", ".join(joined_rooms))
+	for id: String in ["116587", "116597", "116602", "96690", "34378"]:
+		var now: Dictionary = trial.row(MapLayout.GROUND_TABLE, id)
+		var was: Dictionary = main.row(MapLayout.GROUND_TABLE, id)
+		for side: int in 4:
+			var near: Dictionary = (now.get("ac", [{}, {}, {}, {}]) as Array)[side]
+			print("ROOM %s:%d main lift %.1f trial lift %.1f joined %s rise %.1f to %s" % [id, side,
+				(was["rl"] as PackedFloat32Array)[13 + side], (now["rl"] as PackedFloat32Array)[13 + side],
+				near.get("joined", "-"), near.get("rise", 0.0), near.get("room", "-")])
 	print("zz_ground_probe: passed")
 	quit(0)
