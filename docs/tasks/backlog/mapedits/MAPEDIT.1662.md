@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "74127d743f2e13324f764168edd950a9"
 requested_at: "2026-12-28T17:17:02Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The news and help window keeps its tabs on one line when there is room, and has a Fog button for the weather"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1662 — weather tab does not work, there are options, we need buttons
