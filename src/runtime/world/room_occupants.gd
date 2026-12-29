@@ -832,14 +832,17 @@ func walk_ground(point: Vector3, view: EntityView) -> float:
 			return to_local(Vector3(at.x, height, at.z)).y
 	return point.y
 
-## The window's count of the shaped rooms built, last seen by settle_heights().
 var _ground_version: int = -1
+var _ground_opened: Array[Array] = []
 
 func settle_heights() -> void:
 	var version: int = ground_field().shaped_version()
-	if version == _ground_version:
+	var drawn_room: MapRoomView = ground_view if is_instance_valid(ground_view) else null
+	var opened: Array[Array] = CaveRoomField.openings_of(drawn_room)
+	if version == _ground_version and is_same(opened, _ground_opened):
 		return
 	_ground_version = version
+	_ground_opened = opened
 	var own: EntityView = own_mount_view()
 	for id: int in views:
 		var view: EntityView = views[id]

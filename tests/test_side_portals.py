@@ -160,7 +160,9 @@ class EachFaceInItsFrame(unittest.TestCase):
         key = portals.face_key("w", "west")
         ps = land["pieces"][key]
         self.assertTrue([p for p in ps if p.role == "enclosure"])
-        self.assertEqual([p.h for p in ps if p.role == "frame"], [sfr.FIELD_GATE_H] * 2)
+        posts = [sfr.over_ground(p) for p in ps if p.role == "frame"]
+        course = sfr.top_beside([p for p in ps if sfr.stands_in_course(p)], *sp.entrance_gap(land["geos"][key], land["sides"][key]))
+        self.assertEqual([round(top, 6) for top in posts], [round(course, 6)] * 2)
         self.assertFalse([p for p in ps if p.role == "lintel"])
         self.assertEqual(land["entrances"][key][2], "gap")
 

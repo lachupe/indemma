@@ -2,11 +2,15 @@ class_name SideColumn
 extends VBoxContainer
 
 const GROUPS: Array[Array] = [
-	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"], ["Group", &"toolbox.group"]],
-	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"], ["Maps", &"toolbox.maps"], ["Weather", &"toolbox.weather"]],
-	[["Track", &"toolbox.track"], ["Locate", &"toolbox.locate"], ["Scout", &"toolbox.scout"]],
+	[["Comms", &"game.comms"], ["Group", &"toolbox.group"], ["News", &"game.news"]],
+	[["People", &"toolbox.people"], ["Journal", &"toolbox.journal"], ["Field", &"toolbox.field"]],
 ]
-const NAMES: Dictionary[String, String] = {"News": "News & Help"}
+const NAMES: Dictionary[String, String] = {
+	"News": "News, Help & Maps",
+	"People": "People (Who, Where, Whois)",
+	"Journal": "Journal (Quests, Achievements)",
+	"Field": "Field (Track, Locate, Scout, Custom)",
+}
 
 var registry: MenuRegistry
 var key_of: Callable = Callable()

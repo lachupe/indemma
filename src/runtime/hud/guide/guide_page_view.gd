@@ -18,7 +18,6 @@ const FOOTER_SIZE: float = 30.0
 const FOOTER_COMPACT: float = 26.0
 const BODY_SIZE: float = 28.0
 const WORDS_SIZE: float = 19.0
-const WORDS_HEADING: float = 15.0
 const SIDE: float = 120.0
 const PICTURE_ASPECT: float = 1.96
 const PICTURE_SHARE: float = 0.6
@@ -102,6 +101,7 @@ var everything_button := Button.new()
 var chosen_button := Button.new()
 var ticks: Dictionary[String, CheckBox] = {}
 var table: ShareTable = null
+var consent_pane: DataProgramDialog.ConsentPane = null
 var dots := Dots.new()
 var settings: Array[GuideSetting] = []
 var previews := HBoxContainer.new()
@@ -270,37 +270,14 @@ func _fill_words(parts: Variant) -> void:
 		words.remove_child(old)
 	ticks.clear()
 	table = null
-	for part: Variant in parts:
-		var pair: Array = part
-		if pair.size() > 2 and str(pair[2]) == DataProgramDialog.FINDS_ID:
-			words.add_child(_heading(str(pair[0])))
-			table = ShareTable.new()
-			words.add_child(table)
-			ticks.merge(table.sends)
-		elif pair.size() > 2:
-			var tick := CheckBox.new()
-			tick.text = str(pair[0])
-			tick.focus_mode = Control.FOCUS_NONE
-			words.add_child(tick)
-			ticks[str(pair[2])] = tick
-		elif not str(pair[0]).is_empty():
-			words.add_child(_heading(str(pair[0])))
-		var said := Label.new()
-		said.text = str(pair[1])
-		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		said.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
-		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		words.add_child(said)
+	consent_pane = null
+	if parts is Array and not (parts as Array).is_empty():
+		consent_pane = DataProgramDialog.ConsentPane.new(false, true)
+		consent_pane.apply_state(DataProgramDialog.default_shares(), "", {})
+		words.add_child(consent_pane)
+		table = consent_pane.table
+		ticks = consent_pane.ticks
 	words_scroll.visible = words.get_child_count() > 0
-
-
-func _heading(text: String) -> Label:
-	var heading := Label.new()
-	heading.text = text.to_upper()
-	heading.add_theme_color_override("font_color", LogoScreen.ACCENT)
-	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	heading.set_meta(&"heading", true)
-	return heading
 
 
 func _fill_previews(live: bool) -> void:
@@ -455,20 +432,13 @@ func _layout_question(area: Rect2, place: Callable, k: float) -> void:
 	var aspect: float = 0.945
 	if picture.texture != null:
 		aspect = float(picture.texture.get_width()) / maxf(1.0, float(picture.texture.get_height()))
-	var pic_w: float = minf(area.size.x * 0.42, area.size.y * aspect)
+	var pic_w: float = minf(area.size.x * 0.28, area.size.y * aspect)
 	place.call(picture, Rect2(area.position.x, area.position.y, pic_w, area.size.y))
-	var left: float = area.position.x + pic_w + 48.0
+	var left: float = area.position.x + pic_w + 36.0
 	var words_w: float = area.position.x + area.size.x - left
-	words.add_theme_constant_override("separation", roundi(8.0 * k))
-	for said: Node in words.get_children():
-		var control: Control = said
-		var size_now: float = WORDS_HEADING if control.has_meta(&"heading") else WORDS_SIZE
-		if control is ShareTable:
-			(control as ShareTable).set_words(maxi(1, roundi(size_now * k)), LogoScreen.TEXT_COLOUR)
-			continue
-		control.add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
-		if control is Label:
-			control.custom_minimum_size.x = roundf((words_w - 16.0) * k)
+	if consent_pane != null:
+		consent_pane.apply_scale(maxi(1, roundi(WORDS_SIZE * k)), maxi(1, roundi(WORDS_SIZE * 1.15 * k)), LogoScreen.TEXT_COLOUR)
+		consent_pane.custom_minimum_size = Vector2(roundf(words_w * k), roundf(area.size.y * k))
 	place.call(words_scroll, Rect2(left, area.position.y, words_w, area.size.y))
 	words_scroll.visible = words.get_child_count() > 0
 

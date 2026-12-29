@@ -597,7 +597,7 @@ func _exit_tree() -> void:
 	if _history_dirty:
 		save_history()
 
-func write(text: String, go_ahead: bool = false) -> void:
+func write(text: String, go_ahead: bool = false, kind: String = "mud") -> void:
 	shown.emit(text, go_ahead)
 	var body: String = text.replace("\r", "")
 	if _ended_at_ga and not body.is_empty():
@@ -619,9 +619,9 @@ func write(text: String, go_ahead: bool = false) -> void:
 		else:
 			_pending += _ansi.to_bbcode(part)
 		if index < parts.size() - 1:
-			commit_line()
+			commit_line(kind)
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):
-		commit_line()
+		commit_line(kind)
 		_ended_at_ga = true
 	_main.trim(scrollback_lines)
 	if channel == "main":
@@ -1098,19 +1098,19 @@ func echo_answered(reply: String) -> int:
 		number -= 1
 	return found
 
-func commit_line() -> void:
+func commit_line(kind: String = "mud") -> void:
 	var linked: String = linkify_bbcode(_pending)
 	var time: float = _pending_time if _pending_time > 0.0 else now()
-	var echoed: int = echo_answered(strip_bbcode(_pending))
+	var echoed: int = echo_answered(strip_bbcode(_pending)) if kind == "mud" else -1
 	if echoed >= 0:
-		_main.set_at(echoed, linked, time, "mud")
+		_main.set_at(echoed, linked, time, kind)
 		var view: TabView = _views["main"]
 		if echoed == _main.dropped + _main.size() - 1:
 			view.last_replaced = true
 		else:
 			view.written = false
 	else:
-		_main.add(linked, time, "mud")
+		_main.add(linked, time, kind)
 	_pending = ""
 	_pending_time = 0.0
 

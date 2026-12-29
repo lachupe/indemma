@@ -73,7 +73,7 @@ func touchpad_and_middle_checks(app: MapExplorer) -> void:
 	var mag := InputEventMagnifyGesture.new()
 	mag.factor = 0.85
 	rig.handle_event(mag)
-	check(rig.camera.size != zoom_before, "pinch gesture adjusts camera zoom")
+	check(rig.zoom_target() != zoom_before, "pinch gesture adjusts camera zoom")
 
 	var page := InputSettingsPage.new()
 	var written: Dictionary = {}

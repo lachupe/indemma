@@ -17,6 +17,7 @@ signal asking_changed
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
+const SKILL_TAG: String = "combat.skill"
 const QUESTS: String = "quests"
 const ACHIEVEMENTS: String = "achievements"
 const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
@@ -56,8 +57,11 @@ var _mode: String = "":
 	set(value):
 		var was: String = _mode
 		_mode = value
+		if value.is_empty():
+			_from_dialog = false
 		if was != value:
 			asking_changed.emit()
+var _from_dialog: bool = false
 var _asked_tab: String = ""
 var queued_tab: String = "":
 	set(value):
@@ -73,7 +77,17 @@ func _init() -> void:
 	custom_feed.clock = clock
 
 func listen(link: MumeLink) -> void:
-	PackageRouter.of(link).on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+	var router: PackageRouter = PackageRouter.of(link)
+	router.on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+	router.on(Protocol.MMAPPER_CHAR_TRACK, _on_track)
+
+func _on_track(_package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	if TypedRead.text(payload as Dictionary, "kind").strip_edges().to_lower() == "none":
+		room_tracks = []
+		track_raw = PackedStringArray()
+		track_room_updated.emit([] as Array[Dictionary], track_raw)
 
 func _on_whois(_package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -145,13 +159,16 @@ func asking(tab: String) -> bool:
 func scouting() -> String:
 	return _mode_arg if _mode == "scout" else ""
 
-func note_command(raw_command: String) -> void:
+func note_command(raw_command: String, from_dialog: bool = false) -> void:
 	var hit: InfoCommands.Hit = commands.match_line(raw_command)
 	if hit == null:
+		if not from_dialog:
+			_from_dialog = false
 		return
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	dismissed = false
+	_from_dialog = from_dialog
 	_buf.clear()
 	_asked_at = float(wait_clock.call())
 	_asked_tab = hit.tab
@@ -198,10 +215,18 @@ func note_command(raw_command: String) -> void:
 		reply_started.emit(hit.tab)
 
 func holds(entry: Dictionary) -> bool:
-	if _mode.is_empty() or dismissed or not (shown.is_valid() and bool(shown.call())):
+	if _mode.is_empty():
+		return false
+	if not _from_dialog and (dismissed or not (shown.is_valid() and bool(shown.call()))):
 		return false
 	var tags: Array = TypedRead.arr_of(entry.get("tags", []))
-	return tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG)
+	if tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG):
+		return true
+	return _from_dialog and _mode == "track_room" and tags.size() == 1 and str(tags[0]) == SKILL_TAG \
+		and str(entry.get("plain", "")).strip_edges().to_lower().begins_with("you carefully examine the ground around you")
+
+func hides_transcript() -> bool:
+	return not _mode.is_empty() and _from_dialog
 
 func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	var clean: String = AnsiText.strip(text).replace("\r", "")

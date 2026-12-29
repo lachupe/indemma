@@ -23,6 +23,7 @@ var mouse_invert_y: bool = false
 var wheel_zoom_speed: float = 1.0
 var touchpad_gestures: bool = true
 var alt_left_orbit: bool = true
+var reduce_camera_motion: bool = false
 const THIRD_MOUSE_KEY: String = "third_person_mouse"
 var look := MouseLook.new()
 
@@ -31,8 +32,17 @@ func _init(explorer_ports: Contexts) -> void:
 	third_keys = ThirdPersonKeys.new(explorer_ports)
 	look.allowed = func() -> bool: return ports.body.first_person() or mouse_looks()
 
+func bind_rig() -> void:
+	if ports != null and ports.body != null and ports.body.rig != null \
+			and not ports.body.rig.zoom_requested.is_connected(on_zoom_requested):
+		ports.body.rig.zoom_requested.connect(on_zoom_requested)
+	apply_motion_settings()
+
 ## Lets go of the peers and the ports, which hold the lifecycle that holds this (a cycle otherwise).
 func release() -> void:
+	if ports != null and ports.body != null and ports.body.rig != null \
+			and ports.body.rig.zoom_requested.is_connected(on_zoom_requested):
+		ports.body.rig.zoom_requested.disconnect(on_zoom_requested)
 	# The pointer's question asks this controller back (a cycle otherwise).
 	look.allowed = Callable()
 	walker = null
@@ -119,6 +129,7 @@ func cut_from(feet: Vector3) -> Vector3:
 	return SightCone.figure(feet, view_scale()) if ports.body.rig.third else feet
 
 var _zoom_shown: float = -1.0
+var _was_zoom_easing: bool = false
 var _fight_framed: bool = false
 var fight_over_ms: int = 0
 ## The camera size the whole-map view was framed at, while the rooms are left to the distant map
@@ -300,6 +311,7 @@ func saved_settings() -> Dictionary:
 		"wheel_zoom_speed": wheel_zoom_speed,
 		"touchpad_gestures": touchpad_gestures,
 		"alt_left_orbit": alt_left_orbit,
+		"reduce_camera_motion": reduce_camera_motion,
 	}
 	if third_mouse_chosen:
 		saved[THIRD_MOUSE_KEY] = third_mouse_look
@@ -310,8 +322,9 @@ func load_settings(settings: Dictionary) -> void:
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
 	_global_high_moving = high_moving_camera_in(settings.get("high_moving_camera", ""))
 	high_moving_camera = _global_high_moving
-	if ports != null and ports.body != null:
-		ports.body.travel_zoom.high_mode = high_moving_camera
+	reduce_camera_motion = TypedRead.flag(settings, "reduce_camera_motion", false)
+	if ports != null and ports.body != null and ports.body.travel_zoom != null:
+		ports.body.travel_zoom.high_mode = effective_high_moving()
 	high_framing = high_framing_in(settings.get("high_framing", ""))
 	_poses[HIGH_VIEW] = high_preset()
 	third_mouse_chosen = settings.has(THIRD_MOUSE_KEY)
@@ -324,6 +337,32 @@ func load_settings(settings: Dictionary) -> void:
 	alt_left_orbit = TypedRead.flag(settings, "alt_left_orbit", true)
 	LabelKinds.load_settings(settings)
 	apply_input_settings()
+	apply_motion_settings()
+
+func set_reduce_camera_motion(on: bool) -> void:
+	reduce_camera_motion = on
+	apply_motion_settings()
+	if ports != null and ports.ui != null:
+		ports.ui.remember_settings()
+
+func apply_motion_settings() -> void:
+	if ports == null or ports.body == null:
+		return
+	if ports.body.combat_camera != null:
+		ports.body.combat_camera.framing_enabled = not reduce_camera_motion
+		ports.body.combat_camera.set_shake_enabled(not reduce_camera_motion)
+	if ports.body.rig != null:
+		ports.body.rig.pace_smooth_enabled = not reduce_camera_motion
+	if ports.body.travel_zoom != null:
+		ports.body.travel_zoom.high_mode = effective_high_moving()
+		if reduce_camera_motion:
+			ports.body.travel_zoom.pace_velocity = Vector3.ZERO
+
+func effective_high_moving() -> StringName:
+	return TravelZoom.HIGH_ONE if reduce_camera_motion else high_moving_camera
+
+func effective_walk_camera() -> StringName:
+	return &"off" if reduce_camera_motion else walk_camera
 
 func apply_input_settings() -> void:
 	if ports == null or ports.body == null:
@@ -377,8 +416,8 @@ static func high_moving_camera_in(saved: Variant) -> StringName:
 
 func set_high_moving_camera(which: StringName) -> void:
 	high_moving_camera = high_moving_camera_in(which)
-	if ports != null and ports.body != null:
-		ports.body.travel_zoom.high_mode = high_moving_camera
+	if ports != null and ports.body != null and ports.body.travel_zoom != null:
+		ports.body.travel_zoom.high_mode = effective_high_moving()
 		if high_moving_camera == TravelZoom.HIGH_ROUTE:
 			ports.body.travel_zoom.forget_choice()
 			_moving_saved = INF
@@ -496,8 +535,12 @@ func reset_view() -> void:
 		set_view_mode(HIGH_VIEW, false)
 		if was_first:
 			put_view(_poses[HIGH_VIEW])
+		if ports != null and ports.ui != null:
+			ports.ui.remember_settings()
 		return
 	set_view_mode(target, true)
+	if ports != null and ports.ui != null:
+		ports.ui.remember_settings()
 
 ## The camera at `pose` (tilt, zoom) for the mode shown, following the character: the high view faces north unless
 ## `keep_turn`, third person keeps the way it faces. Under a roof or in an instance the high view's pose stands in for
@@ -512,8 +555,9 @@ func put_view(pose: Vector2, keep_turn: bool = false) -> void:
 	# The base as the room the camera is on shows it (view_scale()), which is what the pace keeps it at from the next
 	# frame on (pace_zoom()): at 21 in a miniature at half size the camera stood at the full-size zoom for a frame and
 	# then jumped in to 10.5.
-	ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
+	ports.body.rig.snap_zoom(ports.body.zoom_base() * view_scale())
 	_zoom_shown = ports.body.rig.camera.size
+	_was_zoom_easing = false
 	ports.body.rig.camera.h_offset = 0.0
 	if mode() == HIGH_VIEW and not keep_turn:
 		ports.body.rig.align_yaw(high_yaw())
@@ -637,8 +681,8 @@ func restore_view(saved: Variant) -> void:
 		ports.body.travel_zoom.forget_choice()
 	if not saved is Dictionary:
 		high_moving_camera = _global_high_moving
-		if ports != null and ports.body != null:
-			ports.body.travel_zoom.high_mode = high_moving_camera
+		if ports != null and ports.body != null and ports.body.travel_zoom != null:
+			ports.body.travel_zoom.high_mode = effective_high_moving()
 		_moving_saved = INF
 		return
 	var kept_poses: Dictionary = saved
@@ -649,8 +693,8 @@ func restore_view(saved: Variant) -> void:
 			var size: float = maxf(TypedRead.num_of(pose[1]), closest_zoom(which))
 			_poses[which] = Vector2(tilt, size)
 	high_moving_camera = high_moving_camera_in(kept_poses["high_moving_camera"]) if kept_poses.has("high_moving_camera") else _global_high_moving
-	if ports != null and ports.body != null:
-		ports.body.travel_zoom.high_mode = high_moving_camera
+	if ports != null and ports.body != null and ports.body.travel_zoom != null:
+		ports.body.travel_zoom.high_mode = effective_high_moving()
 		var moving_height: float = TypedRead.num(kept_poses, "high_moving", INF)
 		if high_moving_camera == TravelZoom.HIGH_HEIGHTS and kept_poses.has("high_moving") and is_finite(moving_height):
 			ports.body.travel_zoom.choose(maxf(moving_height, OrbitRig.CLOSEST) * maxf(ports.body.travel_zoom.room_scale, 0.001), INF)
@@ -663,7 +707,7 @@ func nearby_view() -> void:
 	set_first_person(false)
 	ports.body.rig.follow_enabled = false
 	ports.body.rig.focus = ports.map.window().center(ports.body_view.current) + Vector3.UP * 0.7
-	ports.body.rig.camera.size = 340
+	ports.body.rig.snap_zoom(340.0)
 	ports.body.rig.camera.h_offset = 0.0
 	ports.body.rig.align_north()
 
@@ -673,7 +717,7 @@ func overview() -> void:
 	ports.body.rig.follow_enabled = false
 	ports.body.rig.focus = (ports.map.window().horizon.minimum + ports.map.window().horizon.maximum) / 2 + Vector3.UP * 0.7
 	var span: Vector3 = ports.map.window().horizon.maximum - ports.map.window().horizon.minimum
-	ports.body.rig.camera.size = maxf(span.x, span.z) * 0.55 + 40
+	ports.body.rig.snap_zoom(maxf(span.x, span.z) * 0.55 + 40.0)
 	ports.body.rig.camera.h_offset = 0.0
 	ports.body.rig.align_north()
 	frame_view()
@@ -685,7 +729,7 @@ func overview() -> void:
 			for z: float in [ports.map.window().horizon.minimum.z, ports.map.window().horizon.maximum.z]:
 				if not available.has_point(ports.body.rig.camera.unproject_position(Vector3(x, ports.body.rig.focus.y, z))): fits = false
 		if fits: break
-		ports.body.rig.camera.size *= 1.1
+		ports.body.rig.snap_zoom(ports.body.rig.camera.size * 1.1)
 		frame_view()
 		ports.body.rig.update_camera()
 	# At this size every room is a few pixels across, and the distant map draws each one.
@@ -762,11 +806,29 @@ func set_resting_zoom(shown: float) -> void:
 	var nearest: float = closest_zoom(THIRD_PERSON if ports.body.rig.third else HIGH_VIEW)
 	ports.body.set_zoom_base(maxf(shown / maxf(view_scale(), 0.001), nearest))
 
-func take_wheel(shown: float) -> void:
+func on_zoom_requested(wanted: float, was: float) -> void:
+	if ports == null or ports.body == null or ports.body.rig == null:
+		return
+	if (ports.body.combat_camera != null and ports.body.combat_camera.framing) or _fight_framed:
+		ports.body.rig.ease_zoom_to(wanted)
+		_was_zoom_easing = true
+		return
+	if not ports.body.rig.follow_enabled or ports.body_view.current.is_empty():
+		ports.body.rig.ease_zoom_to(wanted)
+		_was_zoom_easing = true
+		return
+	ports.body.travel_zoom.high_mode = effective_high_moving()
+	ports.body.travel_zoom.most_size = third_walk_most(ports.body.zoom_base(), effective_walk_camera()) if mode() == THIRD_PERSON else INF
+	take_wheel(wanted, was)
+	ports.body.rig.ease_zoom_to(wanted)
+	_was_zoom_easing = true
+
+func take_wheel(shown: float, was: float = -1.0) -> void:
+	var prior: float = was if was > 0.0 else _zoom_shown
 	var zoom: TravelZoom = ports.body.travel_zoom
 	if mode() != THIRD_PERSON:
-		var was_unset: bool = high_moving_camera == TravelZoom.HIGH_HEIGHTS and not is_finite(zoom.chosen)
-		if zoom.turned(shown, _zoom_shown, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()):
+		var was_unset: bool = effective_high_moving() == TravelZoom.HIGH_HEIGHTS and not is_finite(zoom.chosen)
+		if zoom.turned(shown, prior, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()):
 			if was_unset and is_finite(zoom.chosen) and ports != null and ports.ui != null:
 				ports.ui.tell("Moving height set to %d (resting %d)." % [int(roundf(zoom.chosen)), int(roundf(ports.body.zoom_base()))])
 			return
@@ -779,14 +841,19 @@ func pace_zoom(delta: float) -> void:
 	third_keys.walker = walker
 	third_keys.frame(delta)
 	keep_overview()
+	ports.body.rig.follow_tighten = mode() == HIGH_VIEW and not ports.body.combat_camera.framing
+	ports.body.rig.pace_smooth_enabled = not reduce_camera_motion and mode() == HIGH_VIEW and not ports.body.combat_camera.framing
 	if ports.body.combat_camera.framing:
 		if not _fight_framed:
 			ports.body.rig.fold_look()
 			ports.body.travel_zoom.reset()
 			_fight_framed = true
+		ports.body.rig.pace_velocity = Vector3.ZERO
+		ports.body.rig.zoom_settled = true
 		fight_over_ms = Time.get_ticks_msec() + FIGHT_EASE_MS
 		return
 	if Time.get_ticks_msec() < fight_over_ms or (_fight_framed and ports.body.combat_camera.easing()):
+		ports.body.rig.pace_velocity = Vector3.ZERO
 		return
 	if _fight_framed:
 		var chosen: float = player_zoom()
@@ -795,11 +862,15 @@ func pace_zoom(delta: float) -> void:
 			set_resting_zoom(chosen)
 		ports.body.combat_camera.release()
 		_zoom_shown = ports.body.rig.camera.size
+		_was_zoom_easing = false
 		_fight_framed = false
 	if not ports.body.rig.follow_enabled or ports.body_view.current.is_empty():
 		_zoom_shown = ports.body.rig.camera.size
+		_was_zoom_easing = false
 		ports.body.travel_zoom.weight = 0.0
 		ports.body.rig.pace_weight = 0.0
+		ports.body.rig.pace_velocity = Vector3.ZERO
+		ports.body.rig.zoom_settled = true
 		return
 	var screen: Vector2 = ports.ui.hud.screen if ports.ui.hud.screen.x > 0.0 else ports.ui.viewport().get_visible_rect().size
 	ports.body.travel_zoom.set_view(screen, ports.ui.hud.free_rect, ports.body.rig.yaw, ports.body.rig.pitch)
@@ -809,23 +880,34 @@ func pace_zoom(delta: float) -> void:
 		_bounds_for = place_key
 		ports.body.travel_zoom.bounds = TravelZoom.place_extent(ports.map.window(), ports.body_view.current)
 		ports.body.travel_zoom.under_rock = TravelZoom.rock_place(ports.map.window(), ports.body_view.current)
-	ports.body.travel_zoom.high_mode = high_moving_camera
-	ports.body.travel_zoom.most_size = third_walk_most(ports.body.zoom_base(), walk_camera) if mode() == THIRD_PERSON else INF
-	if _zoom_shown < 0.0 or not is_equal_approx(ports.body.rig.camera.size, _zoom_shown):
+	ports.body.travel_zoom.high_mode = effective_high_moving()
+	ports.body.travel_zoom.most_size = third_walk_most(ports.body.zoom_base(), effective_walk_camera()) if mode() == THIRD_PERSON else INF
+	var wheel_easing: bool = ports.body.rig.zoom_easing()
+	if wheel_easing:
+		_was_zoom_easing = true
+	elif _was_zoom_easing:
+		_was_zoom_easing = false
+		_zoom_shown = ports.body.rig.camera.size
+	if not wheel_easing and (_zoom_shown < 0.0 or not is_equal_approx(ports.body.rig.camera.size, _zoom_shown)):
 		take_wheel(ports.body.rig.camera.size)
-	var size: float = minf(ports.body.travel_zoom.advance(delta, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()), ports.body.rig.max_zoom)
-	ports.body.rig.pace_look = ports.body.travel_zoom.look
-	ports.body.rig.pace_weight = ports.body.travel_zoom.weight
-	if not is_equal_approx(size, ports.body.rig.camera.size):
+	var base: float = ports.body.zoom_base() * view_scale()
+	var size: float = minf(ports.body.travel_zoom.advance(delta, base, Time.get_ticks_msec()), ports.body.rig.max_zoom)
+	if wheel_easing:
+		ports.body.travel_zoom.scale = ports.body.rig.zoom_target() / maxf(base, 0.001)
+	elif not is_equal_approx(size, ports.body.rig.camera.size):
 		ports.body.rig.camera.size = size
 		ports.body.rig.update_camera()
+	ports.body.rig.pace_look = ports.body.travel_zoom.look
+	ports.body.rig.pace_weight = ports.body.travel_zoom.weight
+	ports.body.rig.pace_velocity = ports.body.travel_zoom.pace_velocity
+	ports.body.rig.zoom_settled = ports.body.travel_zoom.at_rest()
 	_zoom_shown = ports.body.rig.camera.size
 
 func player_zoom() -> float:
 	if _fight_framed and ports.body.combat_camera.at_rest():
 		return ports.body.combat_camera.resting()
 	if _fight_framed and not ports.body.combat_camera.easing():
-		return ports.body.rig.camera.size
+		return ports.body.rig.zoom_target()
 	return ports.body.zoom_base() * view_scale()
 
 ## Lifts the view so that what the camera follows sits in the middle of the part of the window
@@ -852,13 +934,16 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 	discovery.refresh_sight()
 	keep_overview()
 	if on and ports.body.rig.follow_enabled and not is_equal_approx(ports.body.travel_zoom.scale, 1.0):
-		ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
+		ports.body.rig.snap_zoom(ports.body.zoom_base() * view_scale())
 	ports.body.travel_zoom.reset()
 	ports.body.rig.pace_weight = 0.0
+	ports.body.rig.pace_velocity = Vector3.ZERO
+	ports.body.rig.zoom_settled = true
 	if on:
 		fps_map_angle = {"yaw": ports.body.rig.yaw, "pitch": ports.body.rig.pitch, "size": ports.body.rig.camera.size, "scale": view_scale(),
 			"mode": left}
 	_zoom_shown = ports.body.rig.camera.size
+	_was_zoom_easing = false
 	if on:
 		_walls_before_fps = ports.map.window().transparent_walls
 		ports.map.window().transparent_walls = false
@@ -875,7 +960,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		if fps_map_angle.is_empty():
 			ports.body.rig.yaw = 0.0
 			if ports.body.rig.follow_enabled:
-				ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
+				ports.body.rig.snap_zoom(ports.body.zoom_base() * view_scale())
 		elif StringName(str(fps_map_angle.get("mode", HIGH_VIEW))) != to:
 			ports.body.rig.yaw = TypedRead.num(fps_map_angle, "yaw")
 			put_view(_poses[to], true)
@@ -883,9 +968,10 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			ports.body.rig.yaw = TypedRead.num(fps_map_angle, "yaw")
 			ports.body.rig.pitch = TypedRead.num(fps_map_angle, "pitch")
 			fit_rig()
-			ports.body.rig.camera.size = TypedRead.num(fps_map_angle, "size") * view_scale() / maxf(TypedRead.num(fps_map_angle, "scale", 1.0), 0.001)
+			ports.body.rig.snap_zoom(TypedRead.num(fps_map_angle, "size") * view_scale() / maxf(TypedRead.num(fps_map_angle, "scale", 1.0), 0.001))
 		fps_map_angle = {}
 		_zoom_shown = ports.body.rig.camera.size
+		_was_zoom_easing = false
 		ports.body.fps.disable()
 		ports.body.rig.camera.current = true
 		ports.body.rig.set_map_input(true)

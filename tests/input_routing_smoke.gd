@@ -359,7 +359,8 @@ func escape_order(console: ConsolePanel) -> void:
 	# Zoomed out with the wheel over the world and panned off the character; the minimap dragged aside.
 	for notch: int in range(8):
 		await wheel(world, MOUSE_BUTTON_WHEEL_DOWN)
-	await settle(5)
+	await await_frames_until(func() -> bool: return not app.rig.zoom_easing(), 1.0)
+	await settle(2)
 	app.rig.pan(Vector2(400.0, 0.0))
 	app.rig.update_camera()
 	minimap.pan_by(Vector2(-60.0, 40.0))

@@ -322,7 +322,7 @@ func moving_wheel_checks() -> void:
 	app.rig.wheel(false)
 	await process_frame
 	await process_frame
-	var turned_to: float = app.rig.camera.size
+	var turned_to: float = app.rig.zoom_target()
 	for id: String in ["5", "1"]:
 		app.navigator.confirm_room(id)
 	await create_timer(0.4).timeout
