@@ -84,6 +84,10 @@ class ElvenDress(unittest.TestCase):
                 shape = elven_roofs.shape_for(LOOKS, place, look, "")
                 self.assertEqual(shape, SHAPE if look == "weathered_shingle" else elven_roofs.shape_of(LOOKS))
 
+    def test_only_a_whole_cell_wears_a_post_on_top(self):
+        for size, posts in (((1.0, 1.0), 1), ((1.0, 0.5), 0), ((0.5, 1.0), 0), ((0.5, 0.5), 0)):
+            self.assertEqual(sum(row["key"] == "finial/top" for row in dressed((), size=size)), posts, size)
+
     def test_a_gable_opens_only_over_a_way_out_everyone_sees(self):
         way_out = D.fronts_of([way("1", "south", [0.0, -8.0])])["1"]
         self.assertEqual(opened(dressed(("north", "south"), way_out)), {"south"})

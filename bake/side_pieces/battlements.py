@@ -12,9 +12,17 @@ NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations
 LEAN = re.compile(r"\byou\s+lean\s+(?:on|against|over)\s+(?:the|a|this)\s+(?:battlements?|ramparts?|parapets?)\b", re.I)
 KERB_LOW = 0.5
 MOST = 1.8
-STOREY, SKY = 4, 8
+STOREY, FLOOR, SKY = 4, 5, 8
+ELEVATED_WALK = grid.LEVEL_HEIGHT - 0.5
 OPEN = "open"
 YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
+SPIKE_WORDS = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b", re.I)
+STAKES_UP = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b[^.]{0,80}?\b(five|six|seven|eight|nine|ten)\s+feet\s+into\s+the\s+air\b", re.I)
+FEET = {"five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+FOOT = 0.3048
+WATCH_RAIL_WORDS = re.compile(r"\b(?:rails?|railings?|leather\s+strips?)\b", re.I)
+WATCH_RAIL = "woodsman_rail"
+WATCH_LOW = 0.98
 CLOSED_KINDS = ("closed", "void")
 SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
@@ -28,6 +36,8 @@ PIECES = {
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
     "elven": ("low_walls/parapet-elven", 1.7, 1.0),
     "kept": ("low_walls/parapet-mannish", 1.7, 1.0),
+    "earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+    "earth_stakes": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
 
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
@@ -66,7 +76,7 @@ WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+
 def room_is(world, rid, outdoors=False, facts=None):
     room = (world.get("rooms") or {}).get(rid)
     row = (world.get("frame_rows") or {}).get(rid)
-    if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
+    if not room or row is None or len(row) <= SKY or (int(row[STOREY]) <= 0 and float(row[FLOOR]) < ELEVATED_WALK) or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
         return False
     return row[SKY] == OPEN or bool(outdoors) or (facts is not None and not facts.get("roofed", True))
 
@@ -128,19 +138,42 @@ def piece_of(kit, ruined):
     return PIECES["elven" if kit.startswith("elven") else "kept"]
 
 
+def stake_height(text):
+    """(metres over the walk, the words saying so) where `text` says how high its spikes stand, else (0.0, "")."""
+    said = STAKES_UP.search(" ".join((text or "").split()))
+    return (round(FEET[said.group(1).lower()] * FOOT, 1), said.group(0)) if said else (0.0, "")
+
+
 def with_facts(world, e):
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
         how = side_of(world, e, k)
+        room_rec = (world.get("rooms") or {}).get(e.get(k)) or {}
         if how is None:
+            if (e.get("kind") in CLOSED_KINDS and e.get(k) and room_rec.get("watch_platform")
+                    and WATCH_RAIL_WORDS.search(room_rec.get("text") or "")):
+                facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
+                facts["crest"] = WATCH_RAIL
+                facts["low"] = WATCH_LOW
+                facts["roofed"] = False
+                out = dict(out or e)
+                out["kit_" + k] = facts
             continue
         facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
-        if not e.get("kit_" + k) and RUINED_NAME.search(((world.get("rooms") or {}).get(e[k]) or {}).get("name") or ""):
+        earth_walk = str(room_rec.get("wall_look") or "") == "earth"
+        if earth_walk:
+            earth_kit = "earth_stakes" if SPIKE_WORDS.search(room_rec.get("text") or "") else "earth"
+            facts["kit"] = facts["face_kit"] = earth_kit
+            facts["look"] = "earth"
+            high, said = stake_height(room_rec.get("text")) if earth_kit == "earth_stakes" else (0.0, "")
+            if high:
+                facts["spike_height"], facts["spike_words"] = high, said
+        elif not e.get("kit_" + k) and RUINED_NAME.search(room_rec.get("name") or ""):
             facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
-        if not e.get("kit_" + k):
+        if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
         facts["battlement"] = how
-        facts["low"] = KERB_LOW if how == KERB else piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
+        facts["low"] = KERB_LOW if how == KERB else facts.get("spike_height") or piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
         out = dict(out or e)
         out["kit_" + k] = facts
     return out or e

@@ -998,13 +998,13 @@ func mobile_shadow_meshes() -> void:
 		var packed := PackedScene.new()
 		check_eq(packed.pack(drawn), OK, "the shadow fixture packs")
 		drawn.free()
-		var path: String = "user://shadow-%s.scn" % method
+		var path: String = test_path("shadow-%s.scn" % method)
 		packed.take_over_path(path)
 		check(KitLoad.keep(path) and KitLoad.kept_ready(path) == packed, "the cached scene enters the preload")
 		check((mesh.shadow_mesh == null) == (method == "mobile"), "%s only drops dedicated meshes on Mobile with shadows off" % method)
 		check_eq(mesh.get_surface_count(), 1, "the ordinary surface remains")
 		var stray: ArrayMesh = shadow_box()
-		stray.take_over_path("user://stray-%s.res" % method)
+		stray.take_over_path(test_path("stray-%s.res" % method))
 		check(KitLoad.loaded(stray.resource_path) == stray, "a mesh another holder keeps in memory is handed out")
 		check((stray.shadow_mesh == null) == (method == "mobile"), "%s treats a mesh it never held like a held one" % method)
 		KitLoad.close()
@@ -1013,7 +1013,7 @@ func mobile_shadow_meshes() -> void:
 	KitLoad.shadow_meshes().configure("mobile", true)
 	var source: ArrayMesh = shadow_box()
 	var reference: WeakRef = weakref(source.shadow_mesh)
-	var model: String = "user://shadow-enabled.res"
+	var model: String = test_path("shadow-enabled.res")
 	source.take_over_path(model)
 	check(KitLoad.keep(model), "the direct mesh enters the preload")
 	var copy := GpuReadback.copy(source) as ArrayMesh

@@ -143,6 +143,40 @@ class DoorLeafFitTest(unittest.TestCase):
                 self.assertEqual(self.walled("model:space:paddock", "course:" + course, "land"), low)
                 self.assertEqual(self.walled("model:space:garden", "course:" + course, "none"), low)
 
+    def farm_front(self, leaf, frame_piece, walls=("course:fence", "course:drystone_wall")):
+        size = [2.4, 3.2]
+        row = {
+            "key": "40:west|41:east",
+            "drawer": "model:space:yard",
+            "kind": "portal",
+            "leaf": {"kind": leaf, "material": "timber", "size": list(size), "opening": {"width": size[0], "height": size[1], "depth": 0.6, "shape": "square"}},
+            "opening": {"width": size[0], "height": size[1], "depth": 0.6, "shape": "square"},
+            "frame": {"kind": "portal", "file": "farm", "piece": frame_piece},
+            "faces": {
+                "a": {"room": "40", "dir": "west", "frame": "world", "window": {"at": [-8.0, 0.0], "width": size[0], "height": size[1]}},
+                "b": {"room": "41", "dir": "east", "frame": "space:yard", "window": {"at": [8.0, 0.0], "width": size[0], "height": size[1]}},
+            },
+            "by": {"leaf": "EdgeWays.door()"},
+        }
+        doc = {"sides": {"schema": 1, "rows": {row["key"]: row}}}
+        way_records.set_walls(doc, {row["key"]: {"faces": {f: {"wall": wall, "depth": 0.6} for f, wall in zip(("a", "b"), walls, strict=True)},
+                                                 "opening": {"width": 2.4, "height": 1.6, "shape": "open"}, "hinge": "a"}})
+        heights = {row["opening"]["height"], row["leaf"]["size"][1], row["faces"]["a"]["window"]["height"], row["faces"]["b"]["window"]["height"]}
+        return row["leaf"]["kind"], heights
+
+    def test_a_house_door_between_two_yard_walls_is_not_cut_down_to_a_field_gate(self):
+        self.assertEqual(self.farm_front("plank", way_records.HOUSE_FRAME), ("plank", {3.2}))
+        self.assertEqual(self.farm_front("field_gate", way_records.HOUSE_FRAME), ("field_gate", {way_records.FIELD_GATE_H}))
+        self.assertEqual(self.farm_front("plank", "course"), ("field_gate", {way_records.FIELD_GATE_H}))
+
+    def test_a_house_way_with_no_leaf_between_two_yard_walls_keeps_the_side_stages_cut(self):
+        self.assertIn(1.6, self.farm_front("none", way_records.HOUSE_FRAME)[1])
+
+    def test_a_house_way_outside_a_yard_keeps_the_cut_the_side_stage_made(self):
+        for walls in (("kit", "kit"), ("land", "none"), ("course:fence", "kit")):
+            self.assertIn(1.6, self.farm_front("plank", way_records.HOUSE_FRAME, walls)[1], walls)
+            self.assertEqual(self.farm_front("plank", way_records.HOUSE_FRAME, walls), self.farm_front("plank", "course", walls), walls)
+
 
 if __name__ == "__main__":
     unittest.main()
