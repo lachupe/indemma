@@ -95,6 +95,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 			if not faded_materials.has(key):
 				faded_materials[key] = translucent_copy(material)
 			mesh.material_override = faded_materials[key]
+			Palette.keep_cut(mesh as GeometryInstance3D)
 
 static func fade_surfaces(piece: MeshInstance3D) -> Array:
 	var record: Array[Array] = []
@@ -109,19 +110,16 @@ static func fade_surfaces(piece: MeshInstance3D) -> Array:
 
 static func fade_surface(piece: MeshInstance3D, slot: int, material: Material, record: Array) -> void:
 	var shaded := material as ShaderMaterial
-	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
-		var set_already: Variant = piece.get_instance_shader_parameter("house_cutaway")
-		if not (set_already is bool and bool(set_already)):
-			piece.set_instance_shader_parameter("house_cutaway", true)
-			record.append([-2, null, null])
+	var cut: bool = shaded != null and shaded.shader == HouseScans.RELIEF_SHADER
+	var faint: Material = Palette.with_values(shaded, {&"house_cutaway": true}) if cut else translucent_copy(material)
+	if faint == material:
 		return
-	var faint: Material = translucent_copy(material)
 	var kept: Material = piece.material_override if slot < 0 else piece.get_surface_override_material(slot)
 	PieceSurfaces.wear(piece, slot, faint)
 	record.append([slot, kept, faint])
 
 static func surfaces_faded(piece: MeshInstance3D, record: Array) -> bool:
-	return record.all(func(entry: Array) -> bool: return int(entry[0]) == -2 or PieceSurfaces.worn(piece, int(entry[0])) == entry[2])
+	return record.all(func(entry: Array) -> bool: return PieceSurfaces.worn(piece, int(entry[0])) == entry[2])
 
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []

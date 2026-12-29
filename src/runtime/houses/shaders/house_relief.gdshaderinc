@@ -3,16 +3,16 @@
 
 #ifdef HOUSE_FADE
 uniform float opacity;
-instance uniform float cut_y = 1.0e6;
-instance uniform float cut_below = -1.0e6;
+uniform float cut_y = 1.0e6;
+uniform float cut_below = -1.0e6;
 #else
 #ifdef HOUSE_WALL
 uniform float cut_y = 1.0e6;
 #endif
 #endif
 
-instance uniform float house_shade = 0.0;
-instance uniform float house_age = 0.0;
+uniform float house_shade = 0.0;
+uniform float house_age = 0.0;
 
 #ifdef HOUSE_WALL
 global uniform float night_glow;

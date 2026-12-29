@@ -1368,19 +1368,19 @@ const ON_THE_CUT: float = 0.0001
 
 const LAYER_SLACK: float = 0.01
 
-static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float = 0.0, layers: int = 1, closed: bool = false) -> ArrayMesh:
+static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float = 0.0, layers: int = 1, closed: bool = false, stretch: float = 1.0) -> ArrayMesh:
 	var box: AABB = wall.get_aabb()
 	if box.size.x <= 0.01 or box.size.y <= 0.01:
 		return null
 	var across: int = ceili(window.x / box.size.x)
-	var up: int = ceili((window.y + low - CUT_LEAST) / box.size.y)
+	var up: int = ceili((window.y / stretch + low - CUT_LEAST) / box.size.y)
 	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y]
 	var press: float = minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
-	var lay := Basis.from_scale(Vector3(1.0, 1.0, press))
-	var turn := Basis.from_scale(Vector3(1.0, 1.0, 1.0 / press))
+	var lay := Basis.from_scale(Vector3(1.0, stretch, press))
+	var turn := Basis.from_scale(Vector3(1.0, 1.0 / stretch, 1.0 / press))
 	var step: float = (span.y - span.x - box.size.z * press) / maxf(layers - 1.0, 1.0) if layers > 1 else 0.0
 	var beyond: float = across * box.size.x * 0.5 - window.x * 0.5
-	var past: Array[float] = [beyond, beyond, low, up * box.size.y - low - window.y]
+	var past: Array[float] = [beyond, beyond, low, (up * box.size.y - low) * stretch - window.y]
 	var result := ArrayMesh.new()
 	for surface: int in range(wall.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(wall, surface)
