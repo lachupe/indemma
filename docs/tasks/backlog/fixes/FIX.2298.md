@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit partner"
 verification: {"test": "Harlond load_havens_data includes 119419 and 1695, add_green emits flowers above quay_top, LOD tri counts stay in budget, zero GLBs modified"}
 topic_plan: "self"
 fast_check: "test_havens_small_landmarks.py"
 deep_check: "bc410bdf rebuilds havens_*.glb after merge"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
+stage: "in-progress"
+branch: "fix/havens-small-planted-1229"
+worktree: "mume3d-hk-partner"
+stage_note: "HKP-S10-2 source-only off 1229a"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d-hk-partner", "branch": "fix/havens-small-planted-1229", "started": "2026-12-29T11:17:08Z"}
 ---
 
 # FIX.2298 — Harlond small icon: restore Vineyard Home planted flower and garden beds
