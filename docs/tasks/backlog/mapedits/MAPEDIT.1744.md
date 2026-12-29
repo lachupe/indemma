@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "f9b5cc27af65d52c7be4439c985e0223"
 requested_at: "2026-12-29T01:17:50Z"
 reporter: "86c4c606"
@@ -14,8 +14,12 @@ verification: {"visual": "In the game menu World stands above Exit Indemma."}
 topic_plan: "self"
 fast_check: "offline_world_smoke"
 deep_check: "none"
-implementers: ["ui-session"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e454077efda9", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-who.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "ui-session"]
+stage: "handed-over"
+branch: "integration/bake-1229-1300@e454077efda9b1aa70a9edd9fc8f02d3b21ef9db"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "integration/bake-1229-1300@e454077efda9b1aa70a9edd9fc8f02d3b21ef9db", "started": "2026-12-29T18:23:14Z"}
 ---
 
 # MAPEDIT.1744 — in main menu, move worlf higher, above exit
