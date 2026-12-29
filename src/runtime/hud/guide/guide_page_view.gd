@@ -18,7 +18,6 @@ const FOOTER_SIZE: float = 30.0
 const FOOTER_COMPACT: float = 26.0
 const BODY_SIZE: float = 28.0
 const WORDS_SIZE: float = 19.0
-const WORDS_HEADING: float = 15.0
 const SIDE: float = 120.0
 const PICTURE_ASPECT: float = 1.96
 const PICTURE_SHARE: float = 0.6

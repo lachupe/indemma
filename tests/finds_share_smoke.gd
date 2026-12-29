@@ -123,7 +123,7 @@ func run() -> void:
 		"first offer defaults Send, tickets, and avatar/profile ON")
 	check(share.dialog.table.examined() == {"items": false, "mobs": false, "objects": false},
 		"first offer defaults auto-examine OFF")
-	share.dialog.select_topic(FindsShare.LOOK)
+	share.dialog.pane.select_topic(FindsShare.LOOK)
 	check(share.dialog.pane.explanation_body.text == DataProgramDialog.LOOK_WORDS,
 		"selecting a topic updates the right-hand explanation pane")
 	share.dialog.contact.text = "typed, then Not now"

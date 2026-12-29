@@ -157,8 +157,8 @@ class ConsentPane extends VBoxContainer:
 			_add_topic_button("fact_%d" % index, head, body_text, left_col, guide_style)
 
 		var panel_style := StyleBoxFlat.new()
-		panel_style.bg_color = Color(LogoScreen.INNER, 0.55) if guide_style else Color(0.08, 0.08, 0.09, 0.55)
-		panel_style.border_color = Color(LogoScreen.ACCENT, 0.35) if guide_style else Color(0.45, 0.42, 0.36, 0.45)
+		panel_style.bg_color = Color(LogoScreen.INNER, 0.55) if guide_style else HudStyle.ink(right_panel, &"surface_dense")
+		panel_style.border_color = Color(LogoScreen.ACCENT, 0.35) if guide_style else HudStyle.ink(right_panel, &"outline")
 		panel_style.set_border_width_all(1)
 		panel_style.set_corner_radius_all(6)
 		panel_style.set_content_margin_all(14)
@@ -248,12 +248,6 @@ class ConsentPane extends VBoxContainer:
 		left_scroll.scroll_vertical = 0
 		select_topic(FINDS_ID)
 
-	func chosen() -> Dictionary[String, bool]:
-		var out: Dictionary[String, bool] = {}
-		for part: String in ticks:
-			out[part] = ticks[part].button_pressed
-		return out
-
 	func apply_scale(body_px: int, head_px: int, text_colour: Color) -> void:
 		intro_label.add_theme_font_size_override("font_size", body_px)
 		explanation_title.add_theme_font_size_override("font_size", head_px)
@@ -308,10 +302,6 @@ static func default_shares() -> Dictionary[String, bool]:
 	return all_of(true)
 
 
-func select_topic(id: String) -> void:
-	pane.select_topic(id)
-
-
 func open(shares: Dictionary[String, bool], known_contact: String = "", examined: Dictionary[String, bool] = {}) -> void:
 	pane.apply_state(shares, known_contact, examined)
 	if is_inside_tree():
@@ -324,7 +314,10 @@ func close() -> void:
 
 
 func chosen() -> Dictionary[String, bool]:
-	return pane.chosen()
+	var out: Dictionary[String, bool] = {}
+	for part: String in ticks:
+		out[part] = ticks[part].button_pressed
+	return out
 
 
 func _choose_all(on: bool) -> void:
