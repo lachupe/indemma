@@ -54,3 +54,7 @@ User asked to continue improving model quality, LODs and performance and queried
 ## Correction after tracing the Light runtime and rendering the actual meshes
 
 The shared broadleaf is only the catalogue fallback. NatureMeshes.light_from_own_levels and _with_own_levels start at original species LOD1 when installed, bypassing Full leaf crowns. The beech and oak match the sheets at 3017. Offline trials in storage/models3017 reduce beech 1934 to 1296 and oak 1982 to 846 triangles. Two surfaces and leaf cutouts need laptop timings. Wattle trial 132 near and 60 distant, opaque with clearer weave. Check joins and current automatic levels. First look supplied, no changes to game or presets.
+
+## Minimum models, 29 December 2026
+
+User asked “Can you improve the model? Replace if needed. Can you check other min settings models?” Built private evaluation pack storage/models3017/Green_Fields_Minimum.zip, 8 tested GLB containers with near and far pairs for oak, beech, wattle and thicket. See GREEN_FIELDS.md. No in-game install. 52 entries, 44 near models in audit/audit.csv, 56 explicit chains in levels.csv. Follow-up FIX.2242 for heather and clover loss. Check the two-surface crown path, timing, seasonal appearance and joins before use under ADR 0560.
