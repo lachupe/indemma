@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Lamps and columns meet the ceiling in rough-cut rooms"}
+topic_plan: "self"
+fast_check: "a smoke red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2338 — Lamps hang below and columns stop short of the ceiling in rough-cut cave rooms
