@@ -829,6 +829,56 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	check(link.sent == ["who"], "and is never sent: %s" % [link.sent])
 	dialogs.forget()
 
+	app.readers.skill_intel.forget()
+	app.readers.text_reader.forget()
+	link.sent.clear()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	check(link.sent == ["weather"] and dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING,
+		"Weather asks and shows Asking: %s" % dialogs.global_reader.pane.doc_title.text)
+	dialogs.global_reader.close()
+	dialogs.open_news_section("")
+	check(dialogs.global_reader.pane.doc_title.text != PeoplePage.ASKING,
+		"opening News after closing unanswered Weather clears Asking")
+	dialogs.global_reader.close()
+	app.readers.text_reader.forget()
+
+	var fake_weather_time: Array[float] = [100.0]
+	app.readers.text_reader.clock = func() -> float: return fake_weather_time[0]
+	link.sent.clear()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	check(dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING, "Weather shows Asking before REPLY_WAIT")
+	fake_weather_time[0] += TextReaderState.REPLY_WAIT + 0.1
+	dialogs.inputs.look(0.1)
+	check(dialogs.global_reader.pane.doc_title.text != PeoplePage.ASKING,
+		"Weather clears Asking once REPLY_WAIT elapses with no answer")
+	app.readers.text_reader.clock = app.readers.text_reader.default_clock.wall
+	dialogs.global_reader.close()
+	app.readers.text_reader.forget()
+
+	begin.call()
+	link.terminal_output.emit("o HP:Fine>", "mud", true)
+	window.close()
+	toolbox.button_of(&"toolbox.where").pressed.emit()
+	await settle(2)
+	check(link.sent == ["who"], "Where after a bare prompt and closing still waits for Who: %s" % [link.sent])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "where"], "then Where is sent once Who answers: %s" % [link.sent])
+	link.terminal_output.emit("Player               Distance    Direction  Room\nAlder                Very near   North      East Road\no HP:Fine>", "mud", true)
+	dialogs.forget()
+
+	begin.call()
+	app.commands.run(TextDialogs.WHOIS_PROMPT)
+	prompt.pick.text = "Ann"
+	prompt.confirm_pick()
+	await settle(2)
+	check(link.sent == ["who"], "a key bound to WHOIS_PROMPT waits for Who: %s" % [link.sent])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "whois Ann"], "then WHOIS_PROMPT asks after Who answers: %s" % [link.sent])
+	link.terminal_output.emit("Ann the Baker is a Hobbit.\no HP:Fine>", "mud", true)
+	dialogs.forget()
+
 func check_unread_notice(app: MapExplorer, dialogs: TextDialogs) -> void:
 	var notice: UnreadBanner = dialogs.unread_banner
 	notice.show_unread("News of Arda (2)", "news")
