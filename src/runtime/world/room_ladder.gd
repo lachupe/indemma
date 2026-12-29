@@ -207,6 +207,9 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)
 	window.set_rung(job.view, RoomRung.PROPS)
+	var key: int = job.view.get_instance_id()
+	_props.erase(key)
+	_props_step.erase(key)
 	return job.view
 
 func build_planned(id: String, frame: StringName) -> MapRoomView:
