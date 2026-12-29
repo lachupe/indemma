@@ -4,6 +4,8 @@ extends RefCounted
 
 const PLANS := &"building_plans"
 const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
+const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
+const ROOF_GONE: String = "gone"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -70,6 +72,7 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 	if map_data != null:
 		join_crown_groups()
 		connect_hillsides()
+		register_tower_rooms(map_data)
 	return candidates
 
 func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable(), street_kept := Callable(), reveals := Callable()) -> void:
@@ -120,7 +123,19 @@ func join_crown_groups() -> void:
 			covered[str(room)] = anchor
 			touched[TypedRead.text(keys, str(room))] = true
 	for key: String in touched:
-		planned_keys.merge(crown_owners(TypedRead.dict(clusters, key), covered), true)
+		apply_crown_owners(TypedRead.dict(clusters, key), covered)
+
+func apply_crown_owners(cluster: Dictionary, covered: Dictionary) -> void:
+	var owners := crown_owners(cluster, covered)
+	planned_keys.merge(owners, true)
+	for room: String in owners:
+		var owner := owners[room]
+		if owner.is_empty() or covered.has(room):
+			continue
+		var crown := planned_clusters[owner]
+		if not crown.has("cutaway_rooms"):
+			crown["cutaway_rooms"] = [] as Array[String]
+		TypedRead.arr(crown, "cutaway_rooms").append(room)
 
 static func crown_owners(cluster: Dictionary, covered: Dictionary) -> Dictionary[String, String]:
 	var rooms := TypedRead.arr(cluster, "rooms")
@@ -489,6 +504,23 @@ func register_hillside_home(room: String, plan: Dictionary) -> void:
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
+
+static func roofless(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.roof_state(catalogue, id) == ROOF_GONE or TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "unceiled").has(id)
+
+static func tower_bodies() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "crowns")
+
+func register_tower_rooms(map_data: MapCatalogue) -> void:
+	var towers := tower_bodies()
+	for room: String in towers:
+		if TypedRead.arr(TypedRead.dict(towers, room), "placements").is_empty():
+			continue
+		if planned_clusters.has(room) or not map_data.room_table.has(room) or not _key(room).is_empty():
+			continue
+		planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [RectIndex.authored_cell(map_data.layout, room)], "capped": [false],
+				"ridge_x": true, "eaves": [[true, true, true, true]], "house": {}, "roof": {}}
+		planned_keys[room] = room
 
 func connect_hillsides() -> void:
 	for room: String in planned_clusters:

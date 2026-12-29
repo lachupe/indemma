@@ -239,6 +239,40 @@ def wall_bronze_plaque() -> MeshBuilder:
     return mesh
 
 
+def passage_flank() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -2.44, 0.02, -7.88, 2.08, 4.54, 7.88, STONE_DARK)
+    stone = ("afa99b", "b3afa5", "99978f", "b4b1a9", "a6a197")
+    for row in range(7):
+        y = 0.40 + row * 0.54
+        cuts = [-7.87, *[i * 1.4 + (row % 2) * 0.7 for i in range(-5, 6)], 7.87]
+        for i, (start, end) in enumerate(pairwise(cuts)):
+            _box(mesh, 2.02, y, start + 0.014, 2.18 + (i + row) % 3 * 0.012, y + 0.514, end - 0.014, stone[(3 * i + row) % len(stone)])
+    _box(mesh, -2.41, 0.0, -7.85, 2.36, 0.39, 7.85, "878375")
+    _box(mesh, 1.96, 4.16, -7.86, 2.39, 4.56, 7.86, STONE_LIGHT)
+    for z in (-6.85, -2.86, 2.86, 6.85):
+        _box(mesh, 1.97, 0.16, z - 0.45, 2.40, 4.43, z + 0.45, STONE)
+        _box(mesh, 2.05, 0.05, z - 0.56, 2.44, 0.64, z + 0.56, STONE_DARK)
+        _box(mesh, 2.03, 3.80, z - 0.57, 2.43, 4.48, z + 0.57, STONE_LIGHT)
+    return mesh
+
+
+def tower_foot() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -7.65, 0.04, -7.65, 7.65, 4.52, 7.65, STONE)
+    _box(mesh, -7.99, 0.0, -7.99, 7.99, 0.52, 7.99, STONE_DARK)
+    _box(mesh, -7.94, 4.05, -7.94, 7.94, 4.56, 7.94, STONE_LIGHT)
+    for edge in (-7.92, 7.92):
+        _box(mesh, -7.98, 4.49, edge - 0.06, 7.98, 4.6, edge + 0.06, STONE)
+        _box(mesh, edge - 0.06, 4.49, -7.85, edge + 0.06, 4.6, 7.85, STONE)
+    for x in (-7.16, 7.16):
+        for z in (-7.16, 7.16):
+            _box(mesh, x - 0.70, 0.27, z - 0.70, x + 0.70, 4.32, z + 0.70, "b8b4aa")
+    for y in (1.24, 2.23, 3.22):
+        _box(mesh, -7.73, y, -7.73, 7.73, y + 0.13, 7.73, "aba699")
+    return mesh
+
+
 def overhead_machicolations() -> MeshBuilder:
     mesh = MeshBuilder()
     for cx in (-2.05, 2.05):
@@ -346,6 +380,8 @@ PARTS = {
     "overhead-machicolations": overhead_machicolations,
     "briefing-lectern": briefing_lectern,
     "writing-desk": writing_desk,
+    "passage-flank": passage_flank,
+    "tower-foot": tower_foot,
     "alchemist-bench": alchemist_bench,
     "library-bookcase": library_bookcase,
 }

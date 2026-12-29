@@ -22,8 +22,8 @@ GATES = {"plain": "town", "cultures": {"hill": "hillfolk"}, "named": {"bronze": 
                     "bronze": {"path": "res://assets/made-up/bronze.glb", "width": 7.0, "depth": 1.5, "height": 3.5, "name": "Bronze"}}}
 
 
-def framed(rooms, inside, beside=(), said=None, terrain="FIELD", space=None):
-    step = world(rooms, beside, said=said, terrain=terrain)
+def framed(rooms, inside, beside=(), said=None, terrain="FIELD", space=None, hand=None):
+    step = world(rooms, beside, said=said, terrain=terrain, hand=hand)
     for rid in inside:
         piece(step, rid).update(frame=CAVE, space=CAVE)
     record = {"space": CAVE, "display": "instance", "has_display": True, "icon": "", "family": "enclosed", "members": list(inside), "front": "",
@@ -33,8 +33,8 @@ def framed(rooms, inside, beside=(), said=None, terrain="FIELD", space=None):
     return step
 
 
-def lone(terrain="FIELD", said=None, name="", space=None):
-    step = framed({"1": {}}, ["1"], terrain=terrain, said={"1": said} if said else None, space=space)
+def lone(terrain="FIELD", said=None, name="", space=None, hand=None):
+    step = framed({"1": {}}, ["1"], terrain=terrain, said={"1": said} if said else None, space=space, hand=hand)
     step.catalogue.rooms["1"]["name"] = name
     return step
 
@@ -149,6 +149,16 @@ class TheWaterOfARow(unittest.TestCase):
 
     def test_still_water_with_no_words_is_a_lake(self):
         self.assertEqual(self.kind("WATER", name="Wet", said="It is wet."), "lake")
+
+    def stated(self, terrain, ground):
+        made = row(lone(terrain=terrain, name="A Pond", hand={"1": {"water_dry": {"ground": ground}}}))
+        return made[9], made[10]
+
+    def test_a_room_stated_wet_is_water_in_its_frame(self):
+        self.assertEqual(self.stated("FIELD", "water"), ("WATER", "lake"))
+
+    def test_a_room_stated_dry_keeps_the_maps_terrain_in_its_frame(self):
+        self.assertEqual(self.stated("WATER", "rock"), ("WATER", "lake"))
 
 
 class TheWorldWaterAFrameRoomOpensOn(unittest.TestCase):

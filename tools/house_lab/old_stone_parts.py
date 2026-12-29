@@ -8,6 +8,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from tools.house_lab import pillar_parts as P
 from tools.house_lab import ring_parts as R
 
 FINISH = "old_stone"
@@ -195,7 +196,7 @@ def gate(name):
     for way in (1, -1):
         x = CLEAR_HALF * way
         ring = [(x, 0.0, -deep), (x, 0.0, deep), (x, SPRING, deep), (x, SPRING, -deep)]
-        made.quad(ring[::-1] if way > 0 else ring, tone_of(rng), R.BASE, 2.1, soil=0.2)
+        made.quad(ring if way > 0 else ring[::-1], tone_of(rng), R.BASE, 2.1, soil=0.2)
         end = [(body * way, 0.0, deep), (body * way, 0.0, -deep), (body * way, GATE_HIGH, -deep), (body * way, GATE_HIGH, deep)]
         made.quad(end if way > 0 else end[::-1], R.MORTAR, R.BASE, 0.0)
         for z in (1, -1):
@@ -249,7 +250,7 @@ def battlement_ruined(name):
 
 
 PARTS = {"wall": wall, "wall-half": half_wall, "wall-slit": slit, "wall-broken": broken_high, "gate": gate, "corner": corner,
-         "battlement": battlement, "battlement-ruined": battlement_ruined}
+         "battlement": battlement, "battlement-ruined": battlement_ruined, **P.PARTS}
 
 
 def main():

@@ -3,7 +3,6 @@ extends RefCounted
 
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const DECK_TREE: JSON = preload("res://data/props/deck_tree.json")
-const HEAD_ROOM: float = 3.2
 const CLIMBED: StringName = &"climbed_tree"
 const CORE: float = 0.85
 const CORE_TIP: float = 0.4
@@ -38,6 +37,7 @@ static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holes := TreeDeck.stair_holes(view)
 	if kept_area(view, catalogue):
 		var row: Dictionary = {"rail": ""}
+		row.merge(TypedRead.dict(TypedRead.dict(ALOFT.data, "kept_flets"), OverlayKeys.stable_key(catalogue, view.id)), true)
 		var stands := kept_stands(view, catalogue)
 		if not stands.is_empty():
 			row["stands"] = stands
@@ -57,7 +57,9 @@ static func tree_size(mesh: Mesh) -> float:
 	var box := mesh.get_aabb().size
 	return Grid.SIZE / minf(box.x, box.z)
 
-static func trunk_spot(view: MapRoomView, radius: float) -> Vector3:
+static func trunk_spot(view: MapRoomView, radius: float, middle: bool = false) -> Vector3:
+	if middle and not TreeDeck.open_sides(view).has(true) and not RoomExits.in_stairwell(view, Vector3.ZERO, radius + STAIR_GAP):
+		return Vector3.ZERO
 	for turn: float in TRUNK_TURNS:
 		var way := Vector3(cos(turn * PI), 0.0, sin(turn * PI))
 		var at := way * maxf(radius + BESIDE, (radius + WALK_GAP) / maxf(absf(way.x), absf(way.z)))
@@ -86,7 +88,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var size := tree_size(mesh)
 	var said: Array = row["trunk"]
 	var radius: float = float(said[2]) * size
-	var at := trunk_spot(view, radius)
+	var at := trunk_spot(view, radius, bool(row.get("middle", false)))
 	if is_nan(at.x):
 		return
 	var tree := Node3D.new()
@@ -94,7 +96,13 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	tree.position = at
 	tree.set_meta(TreeStand.TRUNK, radius)
 	view.add_child(tree)
-	var stands: float = maxf(foot, HEAD_ROOM - float(row["crown"]) * size)
+	var around := TypedRead.text(TypedRead.dict(ALOFT.data, "tree_rings"), OverlayKeys.stable_key(catalogue, view.id))
+	if not around.is_empty():
+		var ring := TreeDeck.piece(around, TreeDeck.mesh_of(MallornFlet.FOLDER + around), Vector3.UP * (TreeDeck.TOP + 0.04))
+		if ring != null:
+			ring.name = "Ring"
+			tree.add_child(ring)
+	var stands: float = maxf(foot, float(row["head"]) - float(row["crown"]) * size)
 	var middle := Vector3(float(said[0]), 0.0, float(said[1]))
 	var turn := Basis(Vector3.UP, atan2(-at.z, at.x) - atan2(-middle.z, middle.x))
 	var box := mesh.get_aabb()
@@ -106,11 +114,12 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	for surface: int in range(mesh.get_surface_count()):
 		var source := mesh.surface_get_material(surface) as StandardMaterial3D
 		var tint: Color = PlantColours.lean(source, view.kit_tint, RegionTint.of(view.region))
-		model.set_surface_override_material(surface, TreeStand.crown_material(model_shade(mesh, surface, tint, view.kit_saturation), "above", mesh, surface))
+		var shaded := model_shade(mesh, surface, tint, view.kit_saturation, float(row["bright"]))
+		model.set_surface_override_material(surface, TreeStand.crown_material(shaded, "above" if bool(row["opens"]) else "", mesh, surface))
 	model.set_meta("decorative", true)
 	tree.add_child(model)
 	var core: float = radius * CORE
-	var bark := Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE)
+	var bark := Palette.loose(Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE))
 	var wood := SurfaceTool.new()
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * (stands + CORE_TIP), radius * 1.2, core)
@@ -121,7 +130,8 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	trunk.transform = Transform3D(turn.scaled(Vector3(size * BARK_OUT, size, size * BARK_OUT)), Vector3.UP * stands) * Transform3D(Basis.IDENTITY, -base)
 	for surface: int in range(trunk.mesh.get_surface_count()):
 		var skin := trunk.mesh.surface_get_material(surface) as StandardMaterial3D
-		trunk.set_surface_override_material(surface, model_shade(trunk.mesh, surface, PlantColours.lean(skin, view.kit_tint, RegionTint.of(view.region)), view.kit_saturation))
+		var lit: Color = PlantColours.lean(skin, view.kit_tint, RegionTint.of(view.region))
+		trunk.set_surface_override_material(surface, Palette.loose(model_shade(trunk.mesh, surface, lit, view.kit_saturation, float(row["bright"]))))
 	trunk.set_meta("decorative", true)
 	tree.add_child(trunk)
 
@@ -293,8 +303,8 @@ static func model_placed(mesh: Mesh, ground: float, deck: float, platform: float
 	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(0.0, ground - MODEL_SINK, 0.0)) \
 		* Transform3D(Basis.IDENTITY, -base)
 
-static func model_shade(mesh: Mesh, surface: int, tint: Color, saturation: float) -> ShaderMaterial:
-	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Color(tint.r * MODEL_BRIGHTER, tint.g * MODEL_BRIGHTER, tint.b * MODEL_BRIGHTER), saturation)
+static func model_shade(mesh: Mesh, surface: int, tint: Color, saturation: float, bright: float = MODEL_BRIGHTER) -> ShaderMaterial:
+	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Color(tint.r * bright, tint.g * bright, tint.b * bright), saturation)
 
 static func model_material(mesh: Mesh, surface: int, tint: Color, saturation: float) -> Material:
 	var own := model_shade(mesh, surface, tint, saturation)

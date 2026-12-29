@@ -67,7 +67,15 @@ The water comes from three sources.
    - "wall": the stream comes out of the closed side itself and falls into the room. `hole` (metres over the foot)
      states the height of the hole it leaves by, drawn as a dark hole in
      the rock of the frame's land past that side; with no such rock there the fall is an ordinary one.
+     `hole_high` is the opening's height (default `HOLE_HIGH`). In the world frame the hole stands on the slope of the
+     land, inside the room's cell or past it, and leans back with it.
      A climb laid on that side stands close beside the hole (`HOLE_ASIDE`, bake/ways/ground_placed.py), not a cell away.
+   - Two wall falls in one frame may share a `cascade` name. The upper one has a recessed `basin`
+     in the frame land. The lower one feeds a room of water. Its lip and the surface of the upper pool
+     set the endpoints of the channel. The terrain must contain its bend. Only the basin fall in such
+     a pair can have a `drop` taller than one cell, up to four cells. The curtain over a hidden opening
+     keeps its own discovery state. The visible lower reach also draws the mapped upstream cataract,
+     even with its path on a higher storey.
    - No fall under `MIN_DROP`. None where neither room is water and no stream channel is painted at the side.
    - A fall to a storey not drawn hangs a storey down. The spray stands only where the foot is drawn.
    - Built only for the window's rooms, and only rebuilt when the rooms change (`stale()`). There are caps on
@@ -101,6 +109,9 @@ ground. The minimap, the move cautions and the layout keep MUME's own terrain. C
 `BakedRooms.water_terrain()`, a bake reader of the map file `dry_ground.laid()`; `docs/contracts/facts.json` (`room.water`) forbids
 asking the map's terrain for it.
 
+**Rooms stated wet.** The converse, by hand only: `water_dry` `water` on a room MUME calls land lays it as `WATER` for the whole bake and
+the client (a pond the map types `FIELD`, a pier on pilings over it). Its exits and the map's terrain stay as they are.
+
 **Sea level and the sea mask.**
 
 - `SeaLevel.open_water()`: WATER or SHALLOW under the open sky that is the sea's. It counts by its words
@@ -130,6 +141,11 @@ or `underground`, taking the first that applies:
 7. underground for a city or indoor pocket of at most `POCKET_ROOMS` = 6 rooms sealed by rock;
 8. underground for water whose body (up to `WATER_ROOMS` = 80 rooms) lies under rock;
 9. otherwise open.
+
+A room nobody stated a sky or an environment for loses the roof its terrain gives it where it is an open tower top: no
+way up, its words match `sky_rule.OPEN_TOP` (the top of a tower, a highest point of one, battlements about you) and
+nothing in them matches `sky_rule.OVERHEAD` (a ceiling, chamber, room, window or roof). A statement always wins. The
+space rules' reader does not apply it; `open_words()` answers the same on both sides (tests/fixtures/parity/open_top.json).
 
 The bake asks one reader per map, overlay and layout: `SkyRule.on(catalogue, overlay, layout)`, kept on the
 catalogue (`SkyRule.forget()` drops it). Its `look_sky()` returns the sky a room is *drawn* under: the overlay's

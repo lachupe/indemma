@@ -154,7 +154,7 @@ WORD_KINDS = [
     ("stream_bed", r"streams?|brooks?|rills?"),
     ("ditch", r"ditch(?:es)?|dykes?|dikes?"),
     ("hedgerow", r"hedges?|hedgerows?"),
-    ("ruined_wall", r"ruins?|ruined|crumbl\w+|tumbled|toppled"),
+    ("ruined_wall", r"ruins?|ruined|crumbl\w+(?!\s+wood\b)|tumbled|toppled"),
     ("fence", r"fences?|fenced|palisades?|stockades?|railings?"),
     ("drystone_wall", r"stone ?walls?|dry-?stone|low walls?"),
     ("dune", r"dunes?"),
@@ -295,7 +295,7 @@ def built_enclosing(text):
 
 def is_place(room):
     text = side_words.without_clauses(room.get("text"), words.ELSEWHERE)
-    return bool(BUILT_PLACE.search(text) or built_enclosing(text))
+    return bool(BUILT_PLACE.search(text) or (built_enclosing(text) and built_enclosing((room.get("text") or "").lower())))
 
 
 def place_courses(rooms):
@@ -957,6 +957,7 @@ def compose(world, edges):
         reasons[code] += 1
 
     closed, fine, coarse = [], [], {}
+    enclosures = set()
     for e in edges:
         if e["key"] in sides:
             continue
@@ -973,7 +974,12 @@ def compose(world, edges):
                 reason(e, "diagonal")
             elif any((rid, sd) in (world.get("sea_cliffs") or ()) for rid, _, sd in faces_of(world, e)): reason(e, "sea_cliff")
             elif _course_open_ground(world, e):
-                reason(e, sh.OPEN)
+                hand = hand_of(world.get("hand_sides"), faces_of(world, e))
+                if hand and hand[0] in BUILT:
+                    enclosures.add(e["key"])
+                    fine.append(e)
+                else:
+                    reason(e, sh.OPEN)
             elif e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
                 kit = kit_of(world, e)
                 if kit:
@@ -1051,6 +1057,7 @@ def compose(world, edges):
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False
             elif hand_kind:
+                plate = plate and e["key"] not in enclosures
                 tries = [hand_kind] + [k for k in stand_ins(hand_kind) if k != hand_kind]
                 kind = next((k for k in tries if fits(k, avail, drop, plate)), None)
                 if kind is None:
@@ -1091,7 +1098,7 @@ def compose(world, edges):
             stated = named | {k for k, v in why.items() if v == "closure" and weights.get(k, 0) >= 5}
             if not aloft and e["key"] not in town and not any(CATALOGUE[k][0] == "rock" for k in stated):
                 roof, said = bl.roof_edge(world, e)
-                if roof and (said or kind not in BUILT or (by != "words" and grassed(kind))):
+                if roof and (said or kind not in BUILT or (by != "words" and (grassed(kind) or bl.on_tower(world, e)))):
                     sides[e["key"]] = sk.record(world, roof)
                     kits[sk.KIT] += 1
                     continue

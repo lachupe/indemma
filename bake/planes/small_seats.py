@@ -98,12 +98,32 @@ def step_in(land, plate, letter, box, win, piece, inside, further=()):
     return fit[0] if fit else STEPS_IN[int(np.argmin(falls[:len(STEPS_IN)]))]
 
 
+def places(land, plate, letter, box, win, piece, inside, further):
+    """The steps in a piece's pad is tried at: step_in()'s, then each other step under whose place the land falls no more than under it (or no
+    more than FILL)."""
+    first = step_in(land, plate, letter, box, win, piece, inside, further)
+    most = max(fall(land, plate, letter, box, win, piece, inside, first), FILL) + 1e-6
+    return [first] + [extra for extra in STEPS_IN + tuple(further) if extra != first and fall(land, plate, letter, box, win, piece, inside, extra) <= most]
+
+
+def dry_under(spots, wet):
+    """Which of the piece's spots are dry, all where none is."""
+    dry = ~wet[np.rint(spots[0]).astype(int), np.rint(spots[1]).astype(int)]
+    return dry if dry.any() else np.ones_like(dry)
+
+
+def rim_holds(land, laid):
+    """Whether the rim of the pad's laid points holds the step the check of the land allows a laid footprint (mouth_rims(), E21)."""
+    up, down = ml.mouth_rim(land, laid)
+    up_most, down_most = ml.rim_most("outcrop")
+    return up <= up_most and down <= down_most
+
+
 def pad(before, foot, spots, wet, keep):
     """(after, seat): the land of `foot` laid level, cut into the uphill side and raised at most FILL, running out at GRADE: beyond it no point moves further than the pad itself did. No point of `keep`
     or of the window's edge moves, and none near one moves more than GRADE allows. The seat is the lowest dry land under the piece after,
     so no air shows under it where the pad could not be laid."""
-    dry = ~wet[np.rint(spots[0]).astype(int), np.rint(spots[1]).astype(int)]
-    read = dry if dry.any() else np.ones_like(dry)
+    read = dry_under(spots, wet)
     under = sample(before, spots)[read]
     level = min(float(np.median(under)), float(under.min()) + FILL)
     keep = keep.copy()
@@ -118,7 +138,8 @@ def pad(before, foot, spots, wet, keep):
 
 
 def lay(edges, plates, fine, box, wet, cores, corridors, held):
-    """The rows {"room:dir": {piece, inside, back behind the side line, rise over the room's floor, raised, cut, laid}} of every small piece, its pad laid on `fine`."""
+    """The rows {"room:dir": {piece, inside, back behind the side line, rise over the room's floor, raised, cut, laid}} of every small piece, its pad laid on `fine`
+    at the first of places() whose rim holds (rim_holds()); where none does, no pad is laid and the piece stands on the land as it is."""
     rows, boxes = {}, ml.corridor_boxes(corridors)
     for (room, name), (piece, inside, _across) in sorted(ways_of(edges).items()):
         row = {"piece": piece, "inside": inside}
@@ -141,13 +162,22 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
         before = fine[j0:j1, i0:i1].astype(float)
         own = [rect for other, rect in cores if str(other) == room]
         further = [more for more in FURTHER if clear_of(plate, letter, box, win, piece, inside, more, own)]
-        extra = step_in(before, plate, letter, box, win, piece, inside, further)
+        steps = places(before, plate, letter, box, win, piece, inside, further)
+        for extra in steps:
+            after, seat = pad(before, *footprint(plate, letter, box, win, piece, inside, extra), wet_here, keep)
+            moved = np.abs(after - before) > 0.005
+            land = before.copy()
+            land[moved] = ml.stored(after)[moved]
+            if rim_holds(land, moved):
+                break
+        else:
+            extra, moved, after, land = steps[0], np.zeros(before.shape, bool), before, before
+            spots = footprint(plate, letter, box, win, piece, inside, extra)[1]
+            seat = float(sample(before, spots)[dry_under(spots, wet_here)].min())
         row["back"] = extra + (BACK if inside else 0.0)
-        after, seat = pad(before, *footprint(plate, letter, box, win, piece, inside, extra), wet_here, keep)
-        moved = np.abs(after - before) > 0.005
-        fine[j0:j1, i0:i1][moved] = ml.stored(after)[moved]
-        row.update(rise=round(seat - ml.door_floor(plate), 2), raised=round(float(np.max(after - before)), 2),
-                   cut=round(float(np.max(before - after)), 2), laid=" ".join("%d:%d-%d" % tuple(run) for run in ml.runs_of(moved, j0, i0)))
+        fine[j0:j1, i0:i1][moved] = land[moved]
+        row.update(rise=round(seat - ml.door_floor(plate), 2), raised=round(float(np.max((after - before)[moved], initial=0.0)), 2),
+                   cut=round(float(np.max((before - after)[moved], initial=0.0)), 2), laid=" ".join("%d:%d-%d" % tuple(run) for run in ml.runs_of(moved, j0, i0)))
     return rows
 
 

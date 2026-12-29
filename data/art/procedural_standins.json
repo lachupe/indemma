@@ -543,7 +543,8 @@
     "build_trail": "rustic kit pieces (cairns, outcrops, menhir)",
     "build_thicket": "the nature kit's pieces",
     "build_path": "kit pieces (signpost, cairn, standing stone)",
-    "build_shaft_rim": "the castle kit's battlement ring"
+    "build_shaft_rim": "the castle kit's battlement ring",
+    "build_cairn": "places the stones of MoundModel's tall cairn, merged by material"
    }
   },
   "src/runtime/rooms/smial.gd": {

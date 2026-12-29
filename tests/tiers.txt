@@ -32,6 +32,7 @@ doorway_openings_smoke fast
 hidden_house_side_smoke fast
 lane_bend_smoke fast
 fornost_crowns_smoke fast
+fornost_lids_smoke map own
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
@@ -295,6 +296,7 @@ timber_doorway_smoke fast
 scripts_compile_smoke fast
 geo_tool_smoke@render capture -- --render
 chasm_smoke map
+shaft_edge_smoke map
 door_ways_down_smoke map
 ice_coat_smoke map
 chimney_shaft_smoke map
@@ -750,6 +752,9 @@ spell_touches_smoke fast
 window_reach_smoke fast
 far_ring_smoke fast
 closer_sight_smoke fast
+stair_claims_smoke fast
+fade_orders_smoke fast
+fade_callers_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
 far_levels_file_smoke fast
@@ -839,6 +844,7 @@ side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
 house_garden_gate_smoke fast
 storey_rendering_smoke fast
+sight_thinned_smoke fast
 rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
 door_leaf_fit_smoke fast
@@ -867,6 +873,7 @@ room_table_parts_smoke fast
 room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
+log_house_inside_smoke map timeout=900
 plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
@@ -908,6 +915,7 @@ indoor_bridge_ground_smoke fast
 dressing_roofed_keep_out_smoke fast
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
+frame_wood_smoke map
 way_rules_smoke fast
 cobweb_holds_smoke fast
 top_strip_smoke fast
@@ -957,6 +965,7 @@ emote_picker_smoke fast
 teleport_look_smoke fast
 great_house_group_smoke fast
 ingrove_walls_smoke fast
+wall_holes_smoke fast
 hidden_way_other_room_smoke map timeout=900
 char_create_wizard_smoke fast
 roofless_ceiling_smoke fast own
@@ -978,6 +987,7 @@ wall_piece_rock_smoke fast
 town_ground_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+ways_up_down_smoke map
 dwarven_hall_smoke fast
 way_stands_smoke fast
 set_numbers_smoke fast
@@ -991,8 +1001,19 @@ changed_rooms_smoke fast
 look_exchange_smoke fast
 secret_lamp_smoke fast
 wall_look_roof_smoke fast
-heap_door_smoke map timeout=900
+mound_smoke fast
 auto_transcript_smoke fast
+dressing_flet_keep_out_smoke fast
+dressing_shrine_clearing_smoke fast
+heap_door_smoke map timeout=900
+tower_bodies_smoke fast
+see_through_smoke fast
 painted_hall_outside_smoke fast
+dwarven_galleries_smoke fast
+plain_lids_smoke fast
+model_seat_smoke fast
+tower_passages_smoke fast
+cave_stream_smoke fast
 pocket_leaf_smoke map timeout=900
 quiet_room_smoke fast
+cave_open_floor_smoke fast

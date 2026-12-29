@@ -88,7 +88,7 @@ def behind_leaf(ways, way, text):
     foot[across] = head[across] = ground_ends.clampf(ground_ends.clampf(high[across], own[across], own[across + 1]),
                                                      keep[across], keep[across + 1])
     ends = v.v3(*foot), v.v3(*head)
-    laid_way = ground_between.between(laid, *(ends if a[1] < b[1] else ends[::-1]), False, "stairs")
+    laid_way = ground_between.between(laid, *(ends if a[1] < b[1] else ends[::-1]), False, "stairs", laid_model=True)
     way.update({key: laid_way[key] for key in ("a", "b", "profile", "rise", "run")})
     ground_between.as_piece(way, "steps", "flight door")
     ground_look.look_of(way, "", text, "|".join(sorted((lo, hi))))

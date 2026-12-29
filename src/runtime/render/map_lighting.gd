@@ -535,7 +535,7 @@ static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOv
 	if told is bool:
 		return Daylight.FULL if told else Daylight.NONE
 	var roof: String = BakedRooms.roof_state(catalogue, id)
-	if not roof.is_empty() and roof != BakedRooms.WHOLE:
+	if BuildingIndex.roofless(catalogue, id) or not roof.is_empty() and roof != BakedRooms.WHOLE:
 		return Daylight.FULL
 	return Daylight.WINDOW if windows.is_valid() and bool(windows.call(catalogue, overlay, id)) else Daylight.NONE
 
@@ -918,7 +918,7 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader", "terrain_floor_over.gdshader",
 	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false

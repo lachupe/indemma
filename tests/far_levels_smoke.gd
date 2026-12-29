@@ -61,7 +61,9 @@ func check_authored_levels() -> void:
 		return
 	for given: Variant in ImportedPieces.names():
 		var piece: String = str(given)
-		var paths: Array[String] = NatureMeshes.lod_paths_of(NatureMeshes.entry_of(piece))
+		var entry := NatureMeshes.entry_of(piece)
+		var paths := NatureMeshes.lod_paths_of(entry)
+		var required := 1 if NatureMeshes.light_levels(entry) else 2
 		if paths.is_empty() or not paths.all(func(path: String) -> bool: return ResourceLoader.exists(path)):
 			continue
 		var mesh: Mesh = NatureMeshes.mesh(piece)
@@ -74,7 +76,7 @@ func check_authored_levels() -> void:
 		var coarsest_key: float = -1.0
 		for surface: int in range(mesh.get_surface_count()):
 			var lods: Dictionary = (whole[surface] as Dictionary) if enough and whole[surface] is Dictionary else {}
-			enough = enough and lods.size() >= 2
+			enough = enough and lods.size() >= required
 			only_authored = only_authored and lods.size() == paths.size()
 			for key: Variant in lods:
 				coarsest_key = maxf(coarsest_key, float(key))
@@ -86,7 +88,7 @@ func check_authored_levels() -> void:
 				if lods.has(coarsest_key):
 					triangles += (lods[coarsest_key] as PackedInt32Array).size() / 3
 		check(enough and triangles > 0 and triangles <= 300,
-			"%s: carries its LODs (at least two levels a surface) and its coarsest level is at most 300 triangles (%d)" % [piece, triangles])
+			"%s: carries at least %d levels per surface and its coarsest level is at most 300 triangles (%d)" % [piece, required, triangles])
 
 func check_light_kit() -> void:
 	if not NatureKit.available():
@@ -97,6 +99,11 @@ func check_light_kit() -> void:
 		var piece: String = str(given)
 		var own: Dictionary = NatureKit.entry_of(piece, false)
 		var levels: Array[String] = NatureMeshes.lod_paths_of(own)
+		var drawn := NatureMeshes.drawn_piece(piece)
+		if drawn != piece or NatureMeshes.light_levels(own):
+			check_eq(NatureMeshes.model_path(piece), NatureKit.path_of(drawn, true), "%s keeps its dedicated Light levels" % piece)
+			check(is_equal_approx(NatureMeshes.drawn_radius_of(piece), NatureKit.radius_of(drawn, true)), "%s fits the rendered Light mesh" % piece)
+			continue
 		if levels.is_empty() and NatureKit.path_of(piece, true) == NatureKit.path_of(piece, false):
 			continue
 		if levels.is_empty():
@@ -239,8 +246,6 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
-## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added where such a surface has no
-## levels: to `refused` where the level maker found none that wins, else to `missing`.
 func check_mesh(label: String, mesh: Mesh, missing: Array[String], refused: Array[String]) -> int:
 	if mesh == null or not mesh is ArrayMesh:
 		return 0
@@ -259,7 +264,6 @@ func check_mesh(label: String, mesh: Mesh, missing: Array[String], refused: Arra
 			return 1
 	return 1 if heavy else 0
 
-## The rule on a made surface: a dense sheet (a grid of 40 x 40 quads with a ripple), its levels.
 func check_levels_rule() -> void:
 	var points := PackedVector3Array()
 	var uvs := PackedVector2Array()

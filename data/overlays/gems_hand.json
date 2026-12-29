@@ -3,6 +3,23 @@
 	"what": "The hand's special places (FEAT.287 sockets and gems): one row per place, a gem seated in a socket. The bake reads it through bake/hand_layers.py (`gems`), lays the bed (bake/socket_bed.py) and writes surface.json `sockets`; GemSchema.gem_fault() holds every row. `rooms`: overlay key -> the room's place on the gem (on, atop, under, away, inside). `cells`: [w, h] cells centred on the rooms, or a list of [x, y] cells. `piece`: an installed piece of data/props/imported_pieces.json whose `gem` block gives its size, floor, sink and marked spots (the bake never opens a model); without one the row's `size` and `parts` (existing pieces) are the gem. `share`: auto (the whole cell on open land, 80% in the mountains) or 0.5-1.0.",
 	"gems": [
 		{
+			"id": "gem.carrock",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:carrock-great-rock",
+			"piece": "gem_carrock",
+			"rooms": {"mume:6390640": "on"},
+			"over": ["mume:6806020", "mume:15848001", "mume:12815774"],
+			"cells": [1, 1],
+			"at": [-10.96, -7.02],
+			"turn": 270,
+			"base": "sunk",
+			"reason": "MAPEDIT.1019: the user liked the rock at this place (2026-12-28: \"I like the view of the last version the most\"): 5.0 east and 7.0 south of the middle of 8930, its foot 1.5 under it, its steps and cave facing east. Undo: drop this row.",
+			"author": "the user",
+			"made": "2026-12-28",
+			"request": "MAPEDIT.1019"
+		},
+		{
 			"id": "gem.swanfleet-cabin",
 			"socket": "land",
 			"gem": "instance_front",
@@ -1374,6 +1391,39 @@
 			"author": "House kit, 2026-12-26",
 			"made": "2026-12-26",
 			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.hobbiton-hill",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:hobbiton-small",
+			"piece": "hobbiton_small",
+			"space": "space:hobbiton-hill",
+			"rooms": {
+				"mume:10497036": "away"
+			},
+			"cells": [
+				[
+					162,
+					-74
+				]
+			],
+			"turn": 0,
+			"size": [
+				15.0,
+				15.0
+			],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": [
+				"sides"
+			],
+			"reason": "Hobbiton Hill from outside (space:hobbiton-hill, north of the bridge 2434, which carries no plate; laid from Overhill, 2458, its other way in): pre-built single-draw miniature of the hill's own lanes, road and holes. 2435: “the road leading to the hill is wide and its sides are covered by flowers and soft grass”; 2439: “The slope of the hill above it to the north is terraced”; 2440: “a few modest residential holes have been delved in the bank”; 2450: “The road winds up the hill and eastward around its green flank”. Hedges and elms round it, no wall. Undo: drop this row.",
+			"author": "House kit, 2026-12-28",
+			"made": "2026-12-28",
+			"request": "city-icons-1225"
 		}
 	]
 }

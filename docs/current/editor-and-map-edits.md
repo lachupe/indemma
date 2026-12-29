@@ -54,6 +54,8 @@ The next cover bake (7c) uses the hand value before the reading for each supplie
 
 - `trees` accepts `none`, `scattered`, `open`, `thick` or `impenetrable`.
 - `under` accepts `none`, `few`, `patches` or `whole`. Omit either field to keep its own reading and defaults.
+- `"without": ["ruined_barn"]` removes the named accent pieces the bake would draw in the room, for a room whose own ruin is placed by
+  hand or whose words rule that piece out. Names are the accent kinds of `bake/shared/cover_codecs.py`.
 - `ground` accepts a base kind of `bake/shared/cover_codecs.py` (`tall_grass`, `heath`, ...) and replaces the room's ground cover.
 - `"saplings": true` fills the gaps of the room with young trees 1.2 to 2.2 tall, outside the play area; they are not counted
   among the room's full trees.

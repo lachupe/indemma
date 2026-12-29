@@ -12,16 +12,26 @@ const PROUD := 0.05
 const JOINT := 0.03
 
 static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> void:
-	if not bool(plan.get("painted", false)):
+	var painted := bool(plan.get("painted", false))
+	if not painted and not bool(plan.get("dwarven", false)):
 		return
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_uv(RoomCeiling.swatch(str(plan["family"])))
+	var built := false
 	for side: int in 4:
+		if not painted:
+			var world_side := posmod(side - int(plan["turn"]), 4)
+			var other := RoomCeiling.beside_one(catalogue, view.id, world_side)
+			if other.is_empty() or BakedRooms.look_sky(catalogue, other) != BakedRooms.OPEN:
+				continue
 		if not inside_the_hall(view.id, catalogue, overlay, plan, side):
-			wall(tool, plan, side)
-			if RoomCeiling.side_of(plan, side) == RoomCeiling.MOUTH and bool(plan.get("dwarven", false)):
+			built = true
+			wall(tool, plan, side, painted)
+			if painted and RoomCeiling.side_of(plan, side) == RoomCeiling.MOUTH and bool(plan.get("dwarven", false)):
 				front(tool, side, float(plan["edge"]), crown(plan) + RoomCeiling.FACE_OVER)
+	if not painted and not built:
+		return
 	if not RoomCeiling.broken_stone(plan):
 		roof(tool, plan)
 	var node := MeshInstance3D.new()
@@ -45,7 +55,7 @@ static func crown(plan: Dictionary) -> float:
 static func height(plan: Dictionary, x: float, z: float) -> float:
 	return RoomCeiling.dome_height(plan, x, z) if bool(plan.get("domed", false)) else RoomCeiling.vault_height(plan, z)
 
-static func wall(tool: SurfaceTool, plan: Dictionary, side: int) -> void:
+static func wall(tool: SurfaceTool, plan: Dictionary, side: int, courses_visible: bool) -> void:
 	var half := Grid.SIZE * 0.5
 	var normal: Vector3 = RoomCeiling.NORMALS[side]
 	var edge := float(plan["edge"])
@@ -61,6 +71,8 @@ static func wall(tool: SurfaceTool, plan: Dictionary, side: int) -> void:
 	var reach := half + PROUD
 	var uv := RoomCeiling.swatch(str(plan["family"]))
 	flat(tool, normal, BED + half, Vector2(-reach, reach), Vector2(bottom, top), 0.55, uv)
+	if not courses_visible:
+		return
 	var courses := maxi(1, roundi((top - bottom) / COURSE))
 	var tall := (top - bottom) / courses
 	for course: int in courses:
@@ -121,5 +133,4 @@ static func front(tool: SurfaceTool, side: int, edge: float, top: float) -> void
 	DwarvenHall.block(tool, plane + Vector3.UP * (head + 0.35), along * Grid.SIZE + thick * 1.1 + Vector3.UP * 0.7, 0.85)
 	DwarvenHall.block(tool, plane + Vector3.UP * (top - 0.15), along * Grid.SIZE + thick * 1.2 + Vector3.UP * 0.4, 1.0)
 	for face: Vector3 in [normal, -normal]:
-		for i: int in roundi(Grid.SIZE):
-			DwarvenHall.lozenge(tool, plane + face * 0.55 + along * (i + 0.5 - half) + Vector3.UP * (head + 0.35), face, 0.45)
+		DwarvenHall.lozenge(tool, plane + face * 0.55 + Vector3.UP * (head + 0.35), face, 0.45)

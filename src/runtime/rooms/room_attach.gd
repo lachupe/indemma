@@ -4,6 +4,7 @@ extends RefCounted
 const GROUND_NODE: String = "TerrainSurface"
 const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor.gdshader")
 const LAND_CUT_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_cut.gdshader")
+const LAND_OVER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_over.gdshader")
 const WARM_FLOORS: Array[int] = [0]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
@@ -235,6 +236,7 @@ static func paved(catalogue: MapCatalogue, id: String) -> Array:
 static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var rect := search.rect
 	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
+	var profile := HouseKitCrown.street_profile(view.id) if street.y > 0.0 else {}
 	var paths: Array = []
 	var spans: Array = [[], [], [], []]
 	var centres := Vector4.ZERO
@@ -264,19 +266,23 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 		spans[side] = runs
 		found = found or not runs.is_empty() or access.y > 0.0
 		var flank: int = 2 if street.w > 0.5 else 0
-		var kept := side % 2 == int(street.w) and StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), street, flank, signf(RectIndex.side_normal(side)[flank]), search.units[side % 2])
+		var kept := street.y > 0.0 and side % 2 == int(street.w) and StreetDressing.keeps_width(profile, street, flank, signf(RectIndex.side_normal(side)[flank]), search.units[side % 2])
 		kept_sides[side] = 1.0 if kept else 0.0
 		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2], kept) * search.scale
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
 	if street.y > 0.0:
-		var bend := StreetDressing.lane_bend(search.catalogue, view.id)
-		params["kept_sides"] = kept_sides
-		if kept_sides.dot(Vector4.ONE) < 2.0 or bend != Vector2.ZERO:
-			params["street_widths"] = street
-			params["street_bend"] = bend
+		street_surface(params, profile, street, StreetDressing.lane_bend(search.catalogue, view.id), kept_sides)
 	return params
+
+static func street_surface(params: Dictionary, profile: Dictionary, street: Vector4, bend: Vector2, kept_sides: Vector4) -> void:
+	params["kept_sides"] = kept_sides
+	var worn := TypedRead.flag(profile, "worn_lane")
+	if worn or kept_sides.dot(Vector4.ONE) < 2.0 or bend != Vector2.ZERO:
+		params["street_widths"] = street
+		params["street_bend"] = bend
+		params["worn_lane"] = worn
 
 static func floor_shader(cut: bool = false) -> Shader:
 	return LAND_CUT_FLOOR if cut else LAND_FLOOR
@@ -291,6 +297,7 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
 	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
+	land.set_meta(Palette.OVER_SHADER, LAND_CUT_FLOOR if shader == LAND_CUT_FLOOR else LAND_OVER_FLOOR)
 	if picture != null:
 		picture.attach(land)
 	return land
@@ -300,6 +307,7 @@ static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: St
 		FloorSlots.set_fact(material, StringName(name), inputs[name])
 	elif StringName(name) in FloorSlots.PASSED:
 		material.set_shader_parameter(name, inputs[name])
+		Palette.follow(material)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var warm: Array[Dictionary] = []
@@ -313,6 +321,11 @@ static func warm_drawn() -> Array[Dictionary]:
 			piece.mesh = mesh
 			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
+	for mesh: ArrayMesh in warm_floor_meshes():
+		var under := MeshInstance3D.new()
+		under.mesh = mesh
+		under.material_override = Palette.faded(ground_material(null, {"terrain_type": WARM_FLOORS[0]}))
+		drawn.append({"piece": under})
 	return drawn
 
 static func warm_floor_meshes() -> Array[ArrayMesh]:
@@ -371,7 +384,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
-	return surface.material_override as ShaderMaterial if surface != null else null
+	return PieceSurfaces.own_override(surface) as ShaderMaterial if surface != null else null
 
 static func floor_look(view: MapRoomView) -> ShaderMaterial:
 	if view.floor_look == null and view.floor_laid:

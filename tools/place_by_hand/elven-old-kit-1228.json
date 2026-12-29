@@ -186,7 +186,7 @@
 			"room": "map:13413",
 			"frame": "space:hall-of-celebration",
 			"fields": {
-				"wall_kit": "elven_house_ruined"
+				"wall_kit": "old_stone_ruined"
 			},
 			"evidence": "Pin: the obsidian room, \"all inlaid with the same black rock\", has no obsidian part and keeps the walls it has today; without this line the finishes of the hall beside it spread here. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -210,7 +210,7 @@
 			"room": "map:113791",
 			"frame": "space:elostirion",
 			"fields": {
-				"wall_kit": "elven_house"
+				"wall_kit": "rivendell_wall"
 			},
 			"evidence": "Pin: the cellar of \"rock walls\" is not the white stone of the rooms above. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
 		},
@@ -218,7 +218,7 @@
 			"room": "map:114537",
 			"frame": "space:elostirion",
 			"fields": {
-				"wall_kit": "elven"
+				"wall_kit": "rivendell_wall"
 			},
 			"evidence": "Pin: the flat roof, \"around the sides there is a low wall\", names no white stone. It keeps the walls it has today, also where it is read with its space and not as a house of its own. Undo: drop this line (spec elven-old-kit-1228)."
 		}

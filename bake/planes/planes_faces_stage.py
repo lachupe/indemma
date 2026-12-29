@@ -581,6 +581,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
     from bake.inputs.hand_readers import read_land_extras
     pc.level_floor.update(read_land_extras()["level_floor"])
+    pc.bed_half.update(read_land_extras()["bed_half"])
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
         from bake.side_plan import side_facts

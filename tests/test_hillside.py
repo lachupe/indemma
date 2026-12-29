@@ -95,6 +95,23 @@ class Statement(unittest.TestCase):
             self.assertTrue(species == "pine" and height > 0 and 0 <= yaw <= 6.284)
         self.assertFalse(made(rows()).trees)
 
+    def test_pines_can_root_on_inclined_ground_but_not_sheer_faces(self):
+        from bake.side_pieces import frame_hill
+        px, py = fl.point_axes(0, 5, 3, 5)
+        ground = SimpleNamespace(slope=np.ones((len(py), len(px)), dtype=bool))
+        ground.kind = np.full(ground.slope.shape, fl.OPEN)
+        ground.water = np.zeros_like(ground.kind)
+        pines = hillside_spec.Hillside(statement(groves=[[1, 3, 2, 3, "pine"]]))
+        oaks = hillside_spec.Hillside(statement(groves=[[1, 3, 2, 3, "oak"]]))
+        ground.height = np.add.outer(py, px) * CELL
+        self.assertTrue(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+        self.assertFalse(frame_hill.woodland(oaks, ground, px, py, fl.OPEN))
+        ground.height *= 2
+        self.assertFalse(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+        ground.height[:] = 0.0
+        ground.height[:, ::2] = 4.0
+        self.assertFalse(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+
     def test_high_ridges_do_not_raise_the_limit_for_room_ramps(self):
         points = [[0.0, 0.0], [1.0, 170.0]]
         self.assertEqual(hillside_spec.fault(statement(lines=[{"x": 0.0, "points": points}])), "")
@@ -139,7 +156,7 @@ class Floors(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def test_an_indoor_lane_keeps_the_stated_slope_and_meets_both_landings(self):
-        reads = SimpleNamespace(sky=SimpleNamespace(indoor=lambda _rid: True), catalogue=SimpleNamespace(rooms={}))
+        reads = SimpleNamespace(sky=SimpleNamespace(indoor=lambda _rid: True), catalogue=SimpleNamespace(rooms={}, reads=SimpleNamespace(overlay=None)))
         with mock.patch.object(map_layout, "has_land", return_value=False), \
                 mock.patch.object(town_hill.ground_choice, "room_floor", lambda _layout, rid: self.rows[rid][5]):
             relief, edge = ground_records.ground_shape(reads, self.layout, "lane")
@@ -358,6 +375,28 @@ class Shipped(unittest.TestCase):
                 for low, high in itertools.pairwise(points):
                     grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
                     self.assertLessEqual(grade, self.limit(hill, key) + 1e-10, "%s %s rises %.3f" % (space, key, grade))
+
+    def test_a_road_climbing_from_the_hillside_shares_an_edge_instead_of_stacking(self):
+        from bake.shared import map_seed
+        roads = {str(room.id): room for room in map_seed.read_cached(paths.map_path()).rooms if room.first("terrain") == "ROAD"}
+        for space, stated in self.hills.items():
+            hill = hillside_spec.Hillside(stated)
+            for road in roads.values():
+                if road.key not in hill.rooms:
+                    continue
+                here = self.layer["rooms"][road.key]
+                for way in road.exits:
+                    if way.dir not in ("up", "down"):
+                        continue
+                    for target in way.to:
+                        if target not in roads:
+                            continue
+                        there = self.layer["rooms"].get(roads[target].key, {})
+                        if there.get("local", {}).get("space") != space:
+                            continue
+                        a, b = (entry.get("size", {}).get("cells", [1.0, 1.0]) for entry in (here, there))
+                        self.assertTrue(any(against_side(here["local"]["at"], a, side, there["local"]["at"], b)
+                                            for side in SIDE_OUT), f"{road.id} {way.dir} {target} lacks a shared hillside edge")
 
     def test_rooms_of_the_slope_that_touch_meet_in_height(self):
         for space, stated in self.hills.items():

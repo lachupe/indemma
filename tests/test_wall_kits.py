@@ -1,14 +1,18 @@
 import glob
+import json
 import os
 import re
 import sys
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.rooms import transform_rooms
 from bake.room_rules import wall_kits
-from bake.shared import keyed_table, manifest  # noqa: E402
+from bake.room_rules.room_facts import presentation
+from bake.shared import hand_layer_files, keyed_table, manifest  # noqa: E402
 
 FLAT_PICTURE = 10.0
 
@@ -117,6 +121,30 @@ class TheKitTable(unittest.TestCase):
 
     def test_an_unknown_kit_has_nothing(self):
         self.assertEqual((wall_kits.base("no_such"), wall_kits.has_piece("no_such", "wall"), wall_kits.leaf_of("no_such")), ("", False, None))
+
+
+class TheHandsKits(unittest.TestCase):
+    def test_every_kit_a_hand_names_for_a_room_is_a_row_of_the_table(self):
+        with open(hand_layer_files.path_of("layout"), encoding="utf-8") as handle:
+            named = {row["wall_kit"] for row in json.load(handle)["rooms"].values() if "wall_kit" in row}
+        self.assertTrue(named)
+        self.assertEqual(named - set(wall_kits.kits()), set())
+
+    def test_no_room_of_an_orc_kit_is_roofed_in_stone(self):
+        with open(hand_layer_files.path_of("layout"), encoding="utf-8") as handle:
+            hand = json.load(handle)["rooms"]
+        with open(os.path.join(hand_layer_files.OVERLAYS, "readings_materials.json"), encoding="utf-8") as handle:
+            read = json.load(handle)["rooms"]
+        roofs = {rid: (row.get("materials") or read.get(rid, {}).get("materials") or {}).get("roof")
+                 for rid, row in hand.items() if row.get("wall_kit", "").startswith("orc_")}
+        self.assertTrue(roofs)
+        self.assertEqual(sorted(rid for rid, roof in roofs.items() if roof == "stone"), [])
+
+    def test_a_room_a_hand_gives_a_wall_kit_is_a_walled_building_under_any_sky(self):
+        rooms = {"1": {"wall_kit": "orc_logs"}, "2": {"note": "none"}}
+        world = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": rooms}))
+        with mock.patch.multiple(presentation, is_indoor=lambda w, rid: False, roofless_building=lambda w, rid: False):
+            self.assertEqual([presentation.walled_building(world, rid) for rid in ("1", "2", "3")], [True, False, False])
 
 
 class TheKitsSurface(unittest.TestCase):

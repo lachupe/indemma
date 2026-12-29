@@ -93,10 +93,19 @@ def _prism(key: str, part: str, section: list[tuple[float, float]], axis: str, l
     sx, sy, sz = max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)
     n = len(section)
     local = [[_r(p[0] - cx), _r(p[1] - cy), _r(p[2] - cz)] for p in pts]
-    faces = [list(range(n)), list(range(n, 2 * n))]
+    centre = [sum(p[k] for p in local) / len(local) for k in range(3)]
+    raw_faces = [list(range(n)), list(range(n, 2 * n))]
     for i in range(n):
         j = (i + 1) % n
-        faces.append([i, j, n + j, n + i])
+        raw_faces.append([i, j, n + j, n + i])
+    faces = []
+    for face in raw_faces:
+        mid = [sum(local[i][k] for i in face) / len(face) for k in range(3)]
+        a = [local[face[1]][k] - local[face[0]][k] for k in range(3)]
+        b = [local[face[2]][k] - local[face[0]][k] for k in range(3)]
+        norm = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+        dot = sum(norm[k] * (mid[k] - centre[k]) for k in range(3))
+        faces.append(list(reversed(face)) if dot < 0.0 else face)
     return {
         "key": key,
         "part": part,
@@ -148,7 +157,7 @@ def _wall(shack: Shack, side: str, rng: random.Random) -> tuple[list[dict], dict
         out_p = WALL_PROUD + WALL_THICK / 2 + 0.06
         rows.append(_box(f"{side}/win_frame", "window", _spot(shack, side, 0.0, 2.15, out_p),
                          (1.3, 1.2, 0.12), yaw, material="timber", colour=TIMBER_DARK))
-        rows.append(_box(f"{side}/win_shutter", "shutter", _spot(shack, side, 0.0, 2.15, out_p + 0.02),
+        rows.append(_box(f"{side}/win_shutter", "shutter", _spot(shack, side, 0.0, 2.15, out_p + 0.04),
                          (1.06, 0.96, 0.08), yaw, material="plank", colour="4d4238"))
 
     return rows, {"way": [], "out": WALL_PROUD}

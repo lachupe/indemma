@@ -36,6 +36,7 @@ PATCH_VALUES = {
     "town_edge": ("town_wall", "moat"),
     "elven_roof": ("white_tile", "slate"),
     "roof_state": ("holed", "leaking"),
+    "roof_side": ("west", "up"),
     "house_words": ({"from": "mume:1", "walls": "timber", "walls_quote": "q"}, {"from": "mume:1", "walls": "timber"}),
     "culture": ("hobbit", "goblin"),
     "road_style": ("paved", "tar"),
@@ -118,12 +119,14 @@ SPACE_VALUES = {
     "space_footing": ("cut", "dug"),
     "model_rim": (0.0, 1.5),
     "space_flag": (False, "yes"),
+    "one_roof": ([["mume:1", "mume:2"]], [["mume:1"]]),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
     "hillside": ({"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[0.0, 0.0], [4.0, 9.2]]}], "rooms": ["mume:1"],
                   "ramps": {"mume:2": [[0.0, 4.6], [1.0, 9.2]]}, "over": ["mume:3"], "evidence": "stated"},
                  {"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[4.0, 0.0], [0.0, 9.2]]}], "rooms": ["mume:1"],
                   "evidence": "stated"}),
+    "wood_round": ({"clear": 1, "band": 4, "evidence": "quoted"}, {"clear": 2, "band": 4, "evidence": "quoted"}),
     "ring_course": ([{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
                                  "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]}],
                     [{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]}]),
@@ -141,6 +144,13 @@ SPACE_VALUES = {
 
 
 class PatchChecks(unittest.TestCase):
+    def test_only_vertical_exits_accept_a_width_and_run_in_metres(self):
+        for direction in ("exit:up", "exit:down"):
+            self.assertTrue(oc.valid_places({direction: {"at": [-2.35, 4.3], "facing": 180, "size": [2.2, 5.6]}}))
+            for bad in ([2], [2, 3, 4], [0, 3], [3, -1], [1, 17], [True, 4], [2, "3"], "2x3", None):
+                self.assertFalse(oc.valid_places({direction: {"size": bad}}), bad)
+        self.assertFalse(oc.valid_places({"baked:x#0": {"size": [2, 3]}}))
+
     def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
         for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
             self.assertFalse(oc.valid_portals({"front": said}), said)
@@ -215,10 +225,28 @@ class PatchChecks(unittest.TestCase):
         for wrong in ({"basin": -1.0}, {"basin": 100.0}, {"behind": "opening"}, {"partner": "across"}):
             self.assertFalse(oc.valid_waterfall({**wall, **wrong}))
 
+    def test_only_a_cascade_with_a_recessed_basin_can_drop_more_than_a_cell(self):
+        upper = {"side": "east", "partner": "wall", "drop": 36.0, "basin": 9.0, "cascade": "gorge"}
+        lower = {"side": "east", "partner": "wall", "drop": 6.0, "behind": "opening", "cascade": "gorge"}
+        self.assertTrue(oc.valid_waterfall(upper))
+        self.assertTrue(oc.valid_waterfall(lower))
+        for wrong in ({"cascade": ""}, {"cascade": 1}, {"drop": 100.0}, {"partner": "across"}):
+            self.assertFalse(oc.valid_waterfall({**upper, **wrong}))
+        self.assertFalse(oc.valid_waterfall({k: v for k, v in upper.items() if k != "cascade"}))
+        self.assertFalse(oc.valid_waterfall({**lower, "drop": 36.0}))
+        self.assertFalse(oc.valid_waterfall({"partner": "wall", "side": "east", "hole": 1.5, "cascade": "gorge"}))
+
     def test_only_a_fall_down_a_wall_comes_out_of_a_hole(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
         for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
             self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
+
+    def test_a_holes_height_is_said_only_of_a_hole(self):
+        fall = {"side": "west", "partner": "wall", "hole": 4.6}
+        self.assertTrue(oc.valid_waterfall({**fall, "hole_high": 6.5}))
+        for wrong in (0.2, 40.0, "high"):
+            self.assertFalse(oc.valid_waterfall({**fall, "hole_high": wrong}))
+        self.assertFalse(oc.valid_waterfall({"side": "west", "partner": "wall", "hole_high": 2.0}))
 
     def test_a_hand_roof_may_say_it_is_unknown(self):
         self.assertTrue(oc.valid_value("roof_state", "unknown"))

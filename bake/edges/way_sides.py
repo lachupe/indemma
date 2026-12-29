@@ -114,7 +114,8 @@ def reaches_over(rect, other, side):
     return float(past) > TOUCHING
 
 
-def hill_neighbours(layout, faces):
+def hill_neighbours(step, faces):
+    layout = step.layout
     if len(faces) != 2 or faces["a"]["frame"] == "world" or faces["a"]["frame"] != faces["b"]["frame"]:
         return False
     a, b = faces["a"]["room"], faces["b"]["room"]
@@ -122,10 +123,16 @@ def hill_neighbours(layout, faces):
         return False
     side = SIDES.index(faces["a"]["dir"])
     back = (side + 2) % 4
-    return faces["b"]["dir"] == SIDES[back] and b in layout.beside(a, side) and a in layout.beside(b, back)
+    if faces["b"]["dir"] != SIDES[back]:
+        return False
+    if b in layout.beside(a, side) and a in layout.beside(b, back):
+        return True
+    lower, toward = (a, side) if layout.storey_of(a) < layout.storey_of(b) else (b, back)
+    asked = step.overlay.rooms().get(lower, {}).get("ways") or {}
+    return asked.get(SIDES[toward]) == "stairs" and geometry.stair_across(layout, a, b, side)
 
 
-def shared_stretch(step, faces):
+def shared_stretch(step, faces, passage=False):
     if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
         return None
     layout = step.layout
@@ -133,7 +140,8 @@ def shared_stretch(step, faces):
     rooms = [faces[f]["room"] for f in FACES]
     if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms):
         return None
-    if layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]) and not faces["a"].get("hill_join"):
+    climb = abs(layout.storey_of(rooms[0]) - layout.storey_of(rooms[1]))
+    if climb and not faces["a"].get("hill_join") and not (passage and climb == 1):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
     if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)) or not reaches_over(*rects, side):
@@ -163,7 +171,8 @@ def centre_windows(step, edge, faces, placed):
     if natural:
         for face in faces.values():
             walk_opening.require_width(edge, face["window"]["width"])
-    shared = shared_stretch(step, faces)
+    passage = str(edge.get("way_kind", "")) == "open" and not edge.get("door") and not edge.get("portal")
+    shared = shared_stretch(step, faces, passage)
     if shared is None:
         return False
     side, rects, (low, high) = shared
@@ -242,7 +251,7 @@ def gate_of(e):
 
 def finish_of(step, e, leaf):
     said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("flight_" + f) or e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
-    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), leaf.get("finish"))
 
 
 def in_cave(e):
@@ -250,7 +259,7 @@ def in_cave(e):
         wear = part(e, "kit_" + f)
         if wear.get("cause") == "cave" or wear.get("family") == "natural":
             return True
-    return str(part(e, "doorway").get("file", "")).startswith("cavekit/")
+    return str(part(e, "doorway").get("file", "")) in wall_kits.natural_gates()
 
 
 def way_people(step, e):
@@ -559,7 +568,7 @@ def row(step, e):
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     shuts = bool(door) and doors.mume_door(step, e)
     placed = hand_placed(e, faces, shuts)
-    if not placed and hill_neighbours(step.layout, faces):
+    if not placed and hill_neighbours(step, faces):
         faces["a"]["hill_join"] = True
     shared = centre_windows(step, e, faces, placed)
     by["window"] = window_by(e, door, kind, opening, shared, placed)

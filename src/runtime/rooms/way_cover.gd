@@ -67,7 +67,7 @@ func _shut(cover: String, opening: Dictionary) -> void:
 	var seat: Transform3D = _icon.model_seat * Transform3D(Basis(Vector3.UP, PI))
 	var wide: float = TypedRead.num(opening, "width") * OVER_WIDE
 	var high: float = TypedRead.num(opening, "height") * OVER_HIGH
-	var foot := Vector3(TypedRead.num(opening, "x"), TypedRead.num(opening, "sill"), TypedRead.num(opening, "z"))
+	var foot: Vector3 = WaySeat.sill_point(_icon, opening)
 	var tint: Color = _icon.model_look.get("tint", Palette.COUNTRY)
 	if cover == RUBBLE:
 		_heap(seat, foot, wide, high, tint)
@@ -84,9 +84,9 @@ func _grow_over() -> void:
 	var key: String = _icon.model_path.trim_prefix("res://assets/").get_basename()
 	var record: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SKINS)), "models"), key)
 	if not record.is_empty():
-		_icon.add_skin(_skin_mesh(record), _icon.model_seat * Transform3D(Basis(Vector3.UP, PI)), "Cover")
+		_icon.add_skin(skin_mesh(record), _icon.model_seat * Transform3D(Basis(Vector3.UP, PI)), "Cover")
 
-static func _skin_mesh(record: Dictionary) -> ArrayMesh:
+static func skin_mesh(record: Dictionary) -> ArrayMesh:
 	var points: Array = TypedRead.arr(record, "points")
 	var normals: Array = TypedRead.arr(record, "normals")
 	var uv: Array = TypedRead.arr(record, "uv")

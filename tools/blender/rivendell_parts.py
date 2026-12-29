@@ -164,19 +164,83 @@ def carving(gate, finish, kind):
     return {"frieze": lambda: region(gate, finish, FRIEZE, 430), "vine": lambda: region(gate, finish, JAMB, 430), "ribbon": lambda: ribbon(region(gate, finish, JAMB, 430), finish)}[kind]()
 
 
-def stone_sheet(gate, finish, carved=(), fine=150, half=False):
+def valley_relief(plain, half, window):
+    high, wide = plain.shape[:2]
+    x = np.abs((np.arange(wide) + 0.5) / wide - 0.5)[None, :] * (2 * half)
+    y = (1.0 - (np.arange(high) + 0.5) / high)[:, None] * TOP
+    cut = np.zeros((high, wide))
+    ribs = np.full_like(cut, np.inf)
+
+    def bevel(distance, width):
+        np.maximum(cut, np.interp(distance / width, (-0.65, 0.0, 0.52, 1.0), (0.0, 1.0, 0.78, 0.0)), out=cut)
+
+    def shoot(root, tip, bow, width, leaves=()):
+        a, b = root
+        dx, dy = tip[0] - a, tip[1] - b
+        span = math.hypot(dx, dy)
+        along = ((x - a) * dx + (y - b) * dy) / span ** 2
+        across = ((y - b) * dx - (x - a) * dy) / span
+        t = np.clip(along, 0.0, 1.0)
+        distance = np.hypot(across - 4 * bow * t * (1 - t), (along - t) * span)
+        np.minimum(ribs, distance - width, out=ribs)
+        for u, side, size in leaves:
+            lean = 4 * bow * (1 - 2 * u)
+            angle = math.atan2(lean, span) + side * 0.67
+            p, q = (along - u) * span, across - 4 * bow * u * (1 - u)
+            length = (p * math.cos(angle) + q * math.sin(angle)) / size
+            vein = q * math.cos(angle) - p * math.sin(angle)
+            blade = size * length * (1 - length)
+            bevel(np.abs(vein - side * blade * 0.38) - blade * 0.76, 0.024)
+            bevel(np.abs(vein - side * blade * 0.38) - blade * 0.08, 0.012)
+
+    def halo(at, reach):
+        distance = np.hypot(x, y - at)
+        np.minimum(ribs, np.abs(distance - reach - 0.032) - 0.032, out=ribs)
+
+    sprig = ((0.23, 1, 0.24), (0.44, -1, 0.27), (0.65, 1, 0.23))
+    if window:
+        shoot((1.24, 0.66), (1.24, 2.26), -0.19, 0.031, sprig)
+        shoot((1.24, 2.26), (0.0, 3.64), -0.27, 0.032, sprig)
+        shoot((1.24, 2.26), (1.66, 3.32), -0.14, 0.023, sprig)
+        shoot((0.0, 0.63), (1.24, 0.66), -0.09, 0.027, ((0.16, 1, 0.29), (0.47, 1, 0.23)))
+        for angle in np.arange(4) * math.pi / 4:
+            p, q = x * math.cos(angle), (y - 0.68) * math.sin(angle)
+            bevel(np.abs(x * math.sin(angle) - (y - 0.68) * math.cos(angle)) + 0.24 * np.abs(p + q), 0.054)
+    elif half == HALF:
+        halo(2.62, 0.49)
+        shoot((0.0, 0.62), (0.0, 2.06), -0.29, 0.035, sprig)
+        shoot((0.0, 0.62), (1.58, 2.26), -0.42, 0.034, sprig)
+        shoot((0.55, 2.62), (1.58, 2.26), -0.23, 0.031, sprig)
+        shoot((0.0, 3.62), (1.58, 2.26), 0.24, 0.047)
+        shoot((1.58, 2.26), (1.61, 0.68), -0.10, 0.036)
+        shoot((1.61, 0.68), (0.0, 0.62), 0.075, 0.026)
+    else:
+        shoot((0.0, 0.59), (0.0, 3.6), -0.56, 0.034)
+        shoot((0.0, 0.59), (0.0, 2.14), -0.24, 0.029, sprig)
+        shoot((0.0, 2.14), (0.0, 3.6), -0.26, 0.026)
+        shoot((0.0, 0.59), (0.64, 1.45), 0.09, 0.022, ((0.52, -1, 0.22),))
+    bevel(np.abs(ribs), 0.024)
+    tone = np.interp(cut, (0.0, 0.44, 0.82, 1.0), (1.0, 0.94, 0.76, 0.55))
+    return plain * tone[..., None]
+
+
+def stone_sheet(gate, finish, carved=(), fine=150, half=False, bay=False, window=False):
     sheet = G.Sheet()
     for kind in carved:
         if not (kind == "palm" and finish.waves):
             sheet.put(kind, carving(gate, finish, kind), CUT)
     plain = stone(gate, finish, round(C.WIDE * fine), round(C.HIGH * fine))
-    sheet.put("stone", halved(plain) if half else plain, ROUGH)
+    field = halved(plain) if half else plain
+    if bay and not finish.waves:
+        sheet.put("valley", valley_relief(field, QUARTER if half else HALF, window), CUT)
+        field = field[::5, ::5]
+    sheet.put("stone", field, ROUGH)
     sheet.put("stone-shade", shade(finish.white))
     return sheet
 
 
 def window_sheet(gate, finish):
-    sheet = stone_sheet(gate, finish, ("frieze",))
+    sheet = stone_sheet(gate, finish, ("frieze",), bay=True, window=True)
     sheet.put("oak", wood(finish.frame, 256, 256, 60, 1), GRAIN)
     sheet.put("oak-shade", shade(finish.frame))
     y = np.linspace(1.03, 0.95, 128)[:, None, None]
@@ -244,25 +308,39 @@ def friezed(solid, pair, half=HALF):
         solid.pictured(*([(x, ((x, y, z), ("frieze", across, float((x == right) ^ (i % 2 == 1))))) for x in (left, right)] for across, (y, z) in enumerate(pair)))
 
 
-def masonry(seat=None, hole=None, half=HALF):
+def masonry(part, seat=None, hole=None, half=HALF):
     solid = C.Solid(wide=2 * half)
     strips(solid, FOOT, (), (0.94, 1.0, 1.0, 0.92, 0.95, 0.88), half=half)
     known = [(x, y) for x in tiles(half) for y, _ in HEAD[HEAD_FIELD:HEAD_FIELD + 2]]
     strips(solid, HEAD[:HEAD_FIELD + 1], known, (0.86, 1.0, 1.0, 1.0, 0.8), half=half)
     friezed(solid, HEAD[HEAD_FIELD:HEAD_FIELD + 2], half)
     strips(solid, HEAD[HEAD_FIELD + 1:], known, (0.8, 1.0, 1.0), half=half)
-    solid.fill([(-half, FOOT[-1][0]), (half, FOOT[-1][0]), (half, HEAD[0][0]), (-half, HEAD[0][0])], lambda x, y: (x, y, FACE), [seat] if seat else [])
+    paint = None
+    openings = [seat] if seat else []
+    if "valley" in part.sheet.places:
+        paint = lambda x, y: ("valley", x / (2 * half) + 0.5, y / TOP)
+        if not seat:
+            rays, centre, reach = (8, 2.62, 0.44) if half == HALF else (4, 2.82, 0.215)
+            star = []
+            for i in range(2 * rays):
+                angle = math.pi * i / rays
+                radius = reach * (0.28 if i % 2 else 0.78 if i % 4 else 1.0)
+                star.append((radius * math.cos(angle), centre + radius * math.sin(angle)))
+            openings.append(star)
+            for i, (a, b) in enumerate(pairwise([*star, star[0]])):
+                solid.face(((*a, FACE), (*b, FACE), (0.0, centre, -0.006)), (0.72, 0.72, 0.93 if i % 2 else 1.0))
+    solid.fill([(-half, FOOT[-1][0]), (half, FOOT[-1][0]), (half, HEAD[0][0]), (-half, HEAD[0][0])], lambda x, y: (x, y, FACE), openings, paint=paint)
     ends(solid, [*FOOT, *HEAD], DEEP, half)
     back(solid, DEEP, hole, half)
     return solid
 
 
 def bay_plain(part):
-    C.laid(part, masonry(), about(DEEP))
+    C.laid(part, masonry(part), about(DEEP))
 
 
 def bay_half(part):
-    C.laid(part, masonry(half=QUARTER), about(DEEP))
+    C.laid(part, masonry(part, half=QUARTER), about(DEEP))
 
 
 BAR_BACK, BAR_FRONT, BAR_WIDE = -0.272, -0.232, 0.055
@@ -306,7 +384,7 @@ def tracery():
 def bay_window(part, grid=False):
     turns = bends(ROUND)
     ring = lambda half, foot, z: [(x, y, z) for x, y in arched(half, foot, turns)]
-    wall = masonry(arched(CLEAR + RIM, SILL - RIM, turns), arched(CLEAR, SILL, turns))
+    wall = masonry(part, arched(CLEAR + RIM, SILL - RIM, turns), arched(CLEAR, SILL, turns))
     wall.loops([ring(CLEAR + RIM, SILL - RIM, FACE), ring(CLEAR + RIM - 0.03, SILL - RIM + 0.03, -0.036), ring(CLEAR + 0.035, SILL - 0.035, -0.036), ring(CLEAR, SILL, -0.055),
                 ring(CLEAR, SILL, -DEEP)], (0.95, 1.0, 1.0, 0.93, 0.8))
     slope = lambda p: (p[0], p[1] - 0.02 * (p[2] > -0.01), p[2])
@@ -543,12 +621,12 @@ def eave_strut(part, half=0.06, lift=1.5):
         C.laid(part, each, lambda point: down((point[0], point[1] - lift, point[2])))
 
 
-PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200)), "bay-window": (bay_window, window_sheet),
+PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, bay=True)), "bay-window": (bay_window, window_sheet),
          "pier": (pier, lambda gate, finish: stone_sheet(gate, finish, ("vine",))), "arch": (arch, lambda gate, finish: stone_sheet(gate, finish, ("arch",))),
          "balustrade-run": (balustrade_run, lambda gate, finish: stone_sheet(gate, railing(finish), ("ribbon", "palm"))),
          "balustrade-dark": (balustrade_run, lambda gate, finish: stone_sheet(gate, finish._replace(white=DARK_RAILING), ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate, finish: stone_sheet(gate, railing(finish), ("vine",))),
          "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet),
-         "bay-half": (bay_half, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate, finish: panel_sheet(gate, finish, True)),
+         "bay-half": (bay_half, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, half=True, bay=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate, finish: panel_sheet(gate, finish, True)),
          "band": (band, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))), "band-corner": (band_corner, lambda gate, finish: stone_sheet(gate, finish, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
 OVERRIDES = {"havens": {"bay-window": (lambda part: bay_window(part, True), window_sheet)}}
 FINISHED = {"rivendell": tuple(PARTS), "havens": ("bay-plain", "bay-window", "bay-half", "balustrade-run", "balustrade-post")}

@@ -152,10 +152,13 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 				var cache_key: String = "%s/leaf/%s" % [kit, own.path.get_file()] if not kit.is_empty() else "leaf/%s" % own.path.trim_prefix("res://assets/")
 				mesh = CaveKit.loaded(cache_key, own.path)
 	if own != null and mesh != null:
+		if TypedRead.flag(model, WaySeat.UNFRAMED):
+			mesh = WaySeat.unframed(own.path, mesh)
+			own.size = mesh.get_aabb().size
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
 	if leaf == "kit" and CaveKit.door_leaf() != null:
-		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
+		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear)
 		return true
 	return false
 

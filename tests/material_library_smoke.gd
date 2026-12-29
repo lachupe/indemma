@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The shared materials (src/runtime/render/material_library.gd, package 1.9a): the same configuration gives the same
 # material and another gives another; two built props of a kind hold the very same materials; and a piece faded
-# as the game fades one (Chamber.translucent_copy(), WallFade.fade_all(), PortalIcon and MapRoof set_faded())
+# as the game fades one (PieceSurfaces.translucent_copy(), WallFade.fade_all(), PortalIcon and MapRoof set_faded())
 # takes a copy, leaving the shared material, and so every other piece drawn in it, as it was; the copy is the library's
 # see-through twin, one per material and opacity and kept, one material of each combination of features is kept for
 # its shader, and a figure's scene pinned stays (MaterialLibrary's header: shaders that never die). Needs no map.
@@ -58,18 +58,18 @@ func check_library() -> void:
 	check(MaterialLibrary.standard(Color.BLACK, 1.0, MaterialLibrary.UNSHADED).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED,
 		"UNSHADED takes no light")
 	# The fade's copy of a shared material leaves it as it was.
-	var faded: Material = Chamber.translucent_copy(a)
+	var faded: Material = PieceSurfaces.translucent_copy(a)
 	check(faded != a and (faded as StandardMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA,
 		"a faded wall piece takes a see-through copy")
 	check(solid(a, tan), "the shared material stays solid after a piece is faded")
 	# The see-through twin is the library's, one per material and opacity and kept (the long frames of 2026-10-01:
 	# a copy made and dropped at every fade made and destroyed the see-through shader as the camera moved).
-	check(Chamber.translucent_copy(a) == faded and MaterialLibrary.see_through(a, Chamber.PLAIN_FADE_OPACITY) == faded,
+	check(PieceSurfaces.translucent_copy(a) == faded and MaterialLibrary.see_through(a, PieceSurfaces.PLAIN_FADE_OPACITY) == faded,
 		"a second fade of the same material takes the same twin")
 	var deck: Material = MaterialLibrary.see_through(a, 0.17)
-	check(deck != faded and deck == WallFade.see_through(a, 0.17) and is_equal_approx((deck as BaseMaterial3D).albedo_color.a, 0.17),
+	check(deck != faded and deck == PieceSurfaces.see_through(a, 0.17) and is_equal_approx((deck as BaseMaterial3D).albedo_color.a, 0.17),
 		"another opacity is another twin, and the window's see-through is the library's")
-	check(MaterialLibrary.see_through(MaterialLibrary.standard(tan, 0.4), Chamber.PLAIN_FADE_OPACITY) != faded,
+	check(MaterialLibrary.see_through(MaterialLibrary.standard(tan, 0.4), PieceSurfaces.PLAIN_FADE_OPACITY) != faded,
 		"another material has a twin of its own")
 	check(solid(a, tan) and MaterialLibrary.twins() == 3, "the base stays as it was; three twins held (%d)" % MaterialLibrary.twins())
 	var lone := ShaderMaterial.new()
@@ -267,7 +267,7 @@ func check_chamber() -> void:
 	WallFade.fade_all(rooms[0], false)
 	check(wall.material_override == first, "un-fading gives the shared base back")
 	check(MaterialLibrary.see_through(first, WallFade.DECK_OPACITY) == twin, "another fade of a piece of the same colour takes the same twin")
-	check(Chamber.translucent_copy(first) != twin and solid(first, stone), "a wall's own fade is another opacity, another twin, the base still solid")
+	check(PieceSurfaces.translucent_copy(first) != twin and solid(first, stone), "a wall's own fade is another opacity, another twin, the base still solid")
 	check(MaterialLibrary.kept() >= kept_before, "the kept materials are not fewer after a fade")
 	# The switches a mark wants are configurations of their own, shared too.
 	var paint: StandardMaterial3D = MaterialLibrary.standard(stone, Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)

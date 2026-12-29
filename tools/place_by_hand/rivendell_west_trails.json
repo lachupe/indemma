@@ -1,0 +1,69 @@
+{
+	"name": "rivendell-west-trails",
+	"who": "MAPEDIT.1567, 2026-12-28. The user asked to fix the floating fields. The western trails rise toward the High Moors.",
+	"note": "Use the hillside in rivendell_hillside.json. Preserve room sizes, storeys and paths to the moors. Restore the earlier lines from rivendell_compact.json and, for 8003, rivendell_plan_4_5_7_lane_behind_the_house_north.json to undo.",
+	"rooms": [
+		{
+			"room": "map:7999",
+			"frame": "space:rivendell-2",
+			"at": [
+				387.0,
+				-28.0,
+				-1.0
+			],
+			"evidence": "7999 centre (388, -28) to (387, -28). Climb west from 8002 above the pine forest. Undo: drop this line and restore the previous local line named in the note."
+		},
+		{
+			"room": "map:8000",
+			"frame": "space:rivendell-2",
+			"at": [
+				386.0,
+				-28.0,
+				-1.0
+			],
+			"evidence": "8000 centre (387, -28) to (386, -28). Continue west from 7999 along the valley wall. Undo: drop this line and restore the previous local line named in the note."
+		},
+		{
+			"room": "map:8001",
+			"frame": "space:rivendell-2",
+			"at": [
+				385.0,
+				-28.0,
+				0.0
+			],
+			"evidence": "8001 centre (387, -28) to (385, -28). Meet 8000 on the east edge of the crest. Keep the north and west ways to the moors. Undo: drop this line and restore the previous local line named in the note."
+		},
+		{
+			"room": "map:8003",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-25.5,
+				-1.0
+			],
+			"evidence": "8003 centre (389, -26.5) to (388, -25.5). Climb west from the northern two cells of 8044. Leave the pavilion on the southern cell. Undo: drop this line and restore the previous local line named in the note."
+		},
+		{
+			"room": "map:17785",
+			"frame": "space:rivendell-2",
+			"at": [
+				387.0,
+				-25.5,
+				-1.0
+			],
+			"evidence": "17785 centre (388, -27) to (387, -25.5). Overlook the valley west of 8003. Keep the north and west ways to the moors. Undo: drop this line and restore the previous local line named in the note."
+		}
+	],
+	"watch": [
+		8002,
+		8036,
+		8044,
+		18155,
+		97059,
+		101329,
+		6972,
+		6978,
+		6977,
+		120218
+	]
+}

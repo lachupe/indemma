@@ -1,0 +1,96 @@
+{
+	"name": "rivendell-lane-fronts",
+	"who": "House kit Rivendell, MAPEDIT.1596, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:101330",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"south": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the numenorean gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:101335",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"south": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the timber gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:8020",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the timber gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:96845",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the timber gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:104123",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the timber gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:105081",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the mannish gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:8012",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"south": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the rough gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:114372",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. Replace the rough gate with a blind Rivendell stone front. Preserve the interior and exit. Undo by removing this side."
+		},
+		{
+			"room": "map:115658",
+			"frame": "space:tindomiel-s-garden-of-twilight",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "rivendell_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1596. The sanctuary describes pale marble. Númenor is the subject of its painting. Continue the gate stone on the garden face. Undo by removing this side."
+		}
+	]
+}

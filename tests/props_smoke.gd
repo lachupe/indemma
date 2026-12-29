@@ -198,7 +198,7 @@ func run() -> void:
 						check(not pick.is_empty() and (not allowed or not PropLooks.style_of(pick) in halls_banned),
 							"Kind %s draws no %s model in the Blue Mountains' halls where another is left (%s)" % [kind, PropLooks.style_of(pick), pick])
 			else:
-				check(piece.has("procedural"), "Kind %s has a piece that is neither pack nor procedural" % kind)
+				check(piece.has("procedural") or piece.has("mound"), "Kind %s has a piece that is neither pack nor procedural" % kind)
 		for look: String in kinds[kind].get("appearances", {}):
 			for entry: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
 				var model: String = PropLooks.model_name(entry)

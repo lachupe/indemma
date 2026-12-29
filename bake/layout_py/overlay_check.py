@@ -45,10 +45,11 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront", "stands_on": "stands_on",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp",
+    "open_over_water": "flag", "waterfront": "waterfront", "stands_on": "stands_on",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
-    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
+    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "roof_open_side": "roof_side", "daylight": "flag",
     "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 SPACE_FIELDS = {
@@ -58,13 +59,13 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "one_roof", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
-WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach")
+WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach", "size")
 PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
@@ -78,7 +79,7 @@ MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
 MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road", "named")
-MATERIAL_ROOFS = ("timber", "stone")
+MATERIAL_ROOFS = ("timber", "stone", "hide")
 MATERIAL_ROOF_STONES = ("slate", "dark_slate")
 FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 ENVIRONMENTS = ("interior", "outdoor")
@@ -91,10 +92,11 @@ BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile", "weathered_shingle")
 ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
+ROOF_SIDES = ("west", "north", "east", "south")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
-RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -144,7 +146,7 @@ BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "
 AMOUNT_WORDS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
-WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind")
+WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade")
 HEX = "0123456789abcdefABCDEF"
 
 
@@ -277,6 +279,12 @@ def valid_model(value):
     return value.startswith(RES) and drawn and resource_exists(value)
 
 
+def valid_room_groups(value):
+    return isinstance(value, list) and len(value) > 0 and all(
+        isinstance(group, list) and len(group) >= 2 and all(valid_room_key(key) for key in group) and len(set(map(str, group))) == len(group)
+        for group in value)
+
+
 def valid_portal_field(field, given, said, across):
     if field == "at":
         return isinstance(given, list) and len(given) == 2 and finite_number(given[0]) and finite_number(given[1])
@@ -379,6 +387,8 @@ def valid_space_value(kind, value):
         return among(value, TOWN_GATES)
     if kind == "space_flag":
         return isinstance(value, bool)
+    if kind == "one_roof":
+        return isinstance(value, bool) or valid_room_groups(value)
     if kind == "space_walls":
         return among(value, SPACE_WALLS)
     if kind == "model_rim":
@@ -397,6 +407,8 @@ def valid_space_value(kind, value):
         return valid_hillside(value)
     if kind == "ring_course":
         return valid_ring_course(value)
+    if kind == "wood_round":
+        return valid_wood_round(value)
     if kind == "way":
         return valid_way(value)
     if kind == "portals":
@@ -641,8 +653,10 @@ def envelope_fault(value):
 def valid_materials(value):
     if not isinstance(value, dict):
         return False
+    if "floor_finish" in value and value.get("floor") != "rock":
+        return False
     lists = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES, "culture": MATERIAL_CULTURES,
-             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_look": FLOOR_LOOKS}
+             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_finish": ("smooth",), "floor_look": FLOOR_LOOKS}
     for part, said in value.items():
         if part in lists:
             if not among(said, lists[part]):
@@ -788,6 +802,17 @@ def valid_filler(value):
     return True
 
 
+def valid_wood_round(value):
+    """A space's ring of its region's own trees (FEAT.769): `clear` cells stay open round its rooms, `band` cells of wood follow, five at most together."""
+    if not isinstance(value, dict) or any(key not in ("clear", "band", "evidence") for key in value):
+        return False
+    for key, least, most in (("clear", 0, 3), ("band", 1, 5)):
+        number = value.get(key)
+        if not finite_number(number) or float(number) != round(float(number)) or not least <= number <= most:
+            return False
+    return value["clear"] + value["band"] <= 5 and isinstance(value.get("evidence"), str) and bool(value["evidence"].strip())
+
+
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
@@ -883,6 +908,10 @@ def valid_places(value):
         way = item in ("exit:up", "exit:down")
         if not isinstance(placed, dict) or not valid_placement(placed, WAY_PLACEMENT_KEYS if way else PLACEMENT_KEYS):
             return False
+        if way and "size" in placed:
+            size = placed["size"]
+            if not isinstance(size, list) or len(size) != 2 or not all(finite_number(n) and 1.0 <= float(n) <= 2.0 * ROOM_HALF for n in size):
+                return False
         if way and "reach" in placed and not (finite_number(placed["reach"]) and 0.0 < float(placed["reach"]) <= 2.0 * grid.LEVEL_HEIGHT):
             return False
     return True
@@ -958,14 +987,19 @@ def valid_waterfall(value):
         return False
     if "drop" in value and "hole" in value:
         return False
+    if "cascade" in value and ("drop" not in value or not isinstance(value["cascade"], str) or not value["cascade"].strip()):
+        return False
     height = "drop" if "drop" in value else "hole"
-    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= grid.CELL_UNITS):
+    limit = grid.CELL_UNITS * (4 if "cascade" in value and "basin" in value else 1)
+    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= limit):
         return False
     if "basin" in value and ("drop" not in value or "behind" in value or not finite_number(value["basin"])
                              or not 1.0 <= float(value["basin"]) <= grid.CELL_UNITS):
         return False
+    if "hole_high" in value and ("hole" not in value or not finite_number(value["hole_high"]) or not 1.0 <= float(value["hole_high"]) <= grid.CELL_UNITS):
+        return False
     for part, said in value.items():
-        if part in (height, "basin"):
+        if part in (height, "hole_high", "basin"):
             continue
         if part in ("width", "along"):
             if not finite_number(said) or (part == "width" and not 0.0 < float(said) <= grid.CELL_UNITS) \
@@ -1056,6 +1090,7 @@ CHECKS = {
     "town_edge": lambda value: among(value, TOWN_EDGE_KINDS),
     "elven_roof": lambda value: among(value, ELVEN_ROOFS),
     "roof_state": lambda value: among(value, ROOF_STATES),
+    "roof_side": lambda value: among(value, ROOF_SIDES),
     "culture": lambda value: among(value, MATERIAL_CULTURES),
     "road_style": lambda value: among(value, ROAD_STYLES),
     "streets": lambda value: among(value, STREET_FLOORS),

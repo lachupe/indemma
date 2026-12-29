@@ -1,0 +1,200 @@
+{
+	"name": "mapedit-20261229-tharbad-streets",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11508",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): End Master Road west of the guard post without opening a new way to the gate. Drop the old block B east wall hold. Undo: drop this line"
+		},
+		{
+			"room": "map:11509",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Carry the arch, sign and Inner Yard with Master Road down to the straight wall. Undo: drop this line"
+		},
+		{
+			"room": "map:11510",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Bring the western turn down to the straight south wall. Undo: drop this line"
+		},
+		{
+			"room": "map:11511",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Enclose the new west house front beside the lane, leaving Master Road open. Undo: drop this line",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11512",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-195.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Lengthen the bend beside the mansion and new house and keep the east way. Undo: drop this line",
+			"size": [
+				1.0,
+				1.5
+			]
+		},
+		{
+			"room": "map:11513",
+			"frame": "space:tharbad",
+			"at": [
+				212.5,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Extend Main Street westwards to meet the bend above the guard hut and block B. Undo: drop this line",
+			"size": [
+				2.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11517",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-194.625,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Lengthen the Main Street approach next to the new northern home. Undo: drop this line",
+			"size": [
+				1.0,
+				0.75
+			]
+		},
+		{
+			"room": "map:11518",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Give the west half to the house front with the east red marks still on the wall. Undo: drop this line",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11519",
+			"frame": "space:tharbad",
+			"at": [
+				209.25,
+				-194.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Keep the west turn wide at the heads of the two new house fronts. Undo: drop this line",
+			"size": [
+				1.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:11520",
+			"frame": "space:tharbad",
+			"at": [
+				210.5,
+				-193.875,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Keep the north way to the yard across the eastern eight metres. Undo: drop this line",
+			"size": [
+				1.0,
+				0.75
+			]
+		},
+		{
+			"room": "map:11521",
+			"frame": "space:tharbad",
+			"at": [
+				211.75,
+				-193.875,
+				0.0
+			],
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Widen the turn to meet both Main Street approaches and keep the marked north wall. Undo: drop this line",
+			"size": [
+				1.5,
+				0.75
+			]
+		},
+		{
+			"room": "map:11564",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-189.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Give the Snake Alley turn twelve metres. Carry side:11564.S with the south edge and keep the north way full width between the two shops. Undo: drop this line"
+		}
+	],
+	"watch": [
+		11500,
+		11502,
+		11503,
+		11506,
+		11507,
+		11514,
+		11515,
+		11522,
+		11535,
+		11548,
+		11549,
+		11550,
+		11555,
+		11556,
+		11562,
+		11563,
+		11565,
+		11567,
+		11602
+	],
+	"spaces": {
+		"space:the-inner-yard": {
+			"portals": {
+				"map:11509 north": {
+					"at": [
+						210.0,
+						-196.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			},
+			"evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): move the footprint with the arch on Master Road, one cell west and one south. Undo: drop this line"
+		}
+	}
+}

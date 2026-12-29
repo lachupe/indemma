@@ -64,6 +64,14 @@ func inside_only(id: String, side: int) -> PackedStringArray:
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
 	return pieces.covered_rooms(catalogue, key) if not key.is_empty() else PackedStringArray()
 
+func wall_rooms(id: String, side: int) -> PackedStringArray:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
+	if key.is_empty() or pieces.frame_ways.has(key):
+		return PackedStringArray()
+	return PackedStringArray(SidePieces.sides_of(key).map(func(face: Array) -> String: return str(face[0])))
+
 func wall_top_by_bake(id: String, side: int) -> float:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
@@ -86,6 +94,8 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			var storey: int = catalogue.layout.cell_of(view.id).z
 			field.rock = CaveDrawnRock.hit.bind(weakref(file), str(file.frame_of[view.id]), storey)
 			field.to_rock = RectIndex.room_transform(catalogue.layout, view.id, catalogue.layout.frame_of(view.id), Vector3i(0, 0, storey))
+			CaveStream.attach(view, catalogue, field, file)
+			field.openings = CaveSecretFaces.openings(file, catalogue, view.id, storey)
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.room_table.has(view.id) else ([] as Array[Dictionary])
 	return made
 
@@ -103,7 +113,7 @@ func bake_sides(id: String) -> Array[Dictionary]:
 	return sides
 
 static func runs_of(catalogue: MapCatalogue, facts: Dictionary) -> Array:
-	var shut: bool = facts.has("shut_runs") and catalogue != null and catalogue.side_concealed(TypedRead.dict(facts, "way"))
+	var shut: bool = facts.has("shut_runs") and HouseDoor.kept_from(catalogue, TypedRead.dict(facts, "way"), TypedRead.text(facts, "room"))
 	return TypedRead.arr(facts, "shut_runs" if shut else "runs")
 
 static func located_spans(spans: Array, face: Dictionary) -> Array:
@@ -148,6 +158,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 		var way := TypedRead.dict(WayRecords.sides(catalogue), key)
 		if pieces != null and not wall.is_empty() and DiscoveryPolicy.row_conceals(way) and HouseDoor.in_whole_wall(catalogue, way, id):
 			found.back()["way"] = way
+			found.back()["room"] = id
 			found.back()["shut_runs"] = pieces.own_wall_runs(layout, id, key, floor, true)
 		var course := TypedRead.dict(courses, key)
 		if not course.is_empty():

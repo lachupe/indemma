@@ -66,8 +66,8 @@ func run() -> void:
 		"A dwarven hall's vault is its walls' stone, not the dungeon kit's texture")
 	kit_view.wall_kit = ""
 	var plain_hall: ShaderMaterial = RoomCeiling.material_for(kit_view, hewn_plan) as ShaderMaterial
-	check(plain_hall != null and bool(plain_hall.get_shader_parameter("use_texture")),
-		"A hall without a kit keeps its family's textured stone overhead")
+	check(plain_hall != null and plain_hall != under_kit,
+		"A hall without a kit keeps its family's own stone overhead")
 	kit_view.free()
 	check(RoomCeiling.cut_of(RoomCeiling.ROCK, true) == RoomCeiling.CUT and RoomCeiling.cut_of(RoomCeiling.ROCK, false) == RoomCeiling.ROCK
 		and RoomCeiling.cut_of(RoomCeiling.HEWN, true) == RoomCeiling.CUT and RoomCeiling.cut_of(RoomCeiling.HEWN, false) == RoomCeiling.HEWN and RoomCeiling.cut_of(RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER,
@@ -438,7 +438,7 @@ func run() -> void:
 				roof[0] = RoomCeiling.VAULT
 			if sky == SkyRule.ROOFED and not bool(roof[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
-				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id) and not RoomCeiling.roofless(world, id):
+				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id) and not BuildingIndex.roofless(world, id):
 					var masonry: String = str(patch.get("masonry", ""))
 					var wanted: Array = [RoomCeiling.TIMBER]
 					if masonry == "natural":

@@ -14,8 +14,16 @@ static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: St
 static func build_ground(view: MapRoomView, well: Node3D, direction: String, anchor: Dictionary) -> Vector3:
 	var catalogue: MapCatalogue = view.room_build.catalogue
 	well.transform = Transform3D.IDENTITY
-	if bool(anchor.get("drawn_here", false)):
-		var planned: Dictionary = anchor["ground_way"]
+	var planned: Dictionary = anchor["ground_way"]
+	if root_steps(catalogue, planned):
+		var frame: Node3D = RoomGroundFrame.land_frame(view, well)
+		var roots := MeshInstance3D.new()
+		roots.name = "RootSteps"
+		roots.mesh = root_mesh(view, frame.transform.basis, WayShape.local_profile(catalogue.layout, view.id, planned))
+		roots.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.TIMBER)
+		DrawReach.none(roots)
+		frame.add_child(roots)
+	elif bool(anchor.get("drawn_here", false)):
 		var points: PackedVector3Array = WayShape.local_profile(catalogue.layout, view.id, planned)
 		var from: float = float(anchor.get("landing_from", 0.0))
 		if from > 0.0 and points.size() > 2:
@@ -38,6 +46,38 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 				GroundWayBuilder.rock_for(view, points), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
 				view.kit_tint, rope_across, GroundWayBuilder.local_legs(catalogue.layout, view.id, planned))
 	return WayShape.point(anchor) + Vector3.UP * 0.35 + WayShape.exit_pivot(direction)
+
+static func root_steps(catalogue: MapCatalogue, way: Dictionary) -> bool:
+	if way.get("piece") != "arrow" or way.get("chosen_by") != "hillside":
+		return false
+	for end: String in ["lo", "hi"]:
+		var words: String = RoomWords.joined(catalogue, str(way[end]))
+		if "roots and branches as steps" in words or "stairway of tree roots" in words:
+			return true
+	return false
+
+static func root_mesh(view: MapRoomView, basis: Basis, profile: PackedVector3Array) -> ArrayMesh:
+	var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	var run: Vector3 = profile[-1] - profile[0]
+	run.y = 0.0
+	var along: Vector3 = run.normalized()
+	var across: Vector3 = along.cross(Vector3.UP)
+	for row: int in range(3):
+		var centre: Vector3 = profile[0] + run * ((row + 0.5) / 6.0)
+		var reach: float = WayShape.width() * (0.46 + 0.04 * row)
+		var last := Vector3.ZERO
+		var last_radius: float = 0.0
+		for bend: int in range(7):
+			var t: float = (bend - 3) / 3.0
+			var point: Vector3 = centre + across * (t * reach) + along * (0.065 * sin(row * 4.0 + bend * 1.6))
+			var sample: Vector3 = basis * Vector3(point.x, 0.0, point.z)
+			point.y = DrawnGround.in_room(view, RoomGroundFrame.from_ground(view, sample)) - 0.11 * pow(t, 4)
+			var radius: float = 0.115 - 0.06 * t * t + 0.012 * sin(row + bend)
+			if bend > 0:
+				mesher.tube(last, point, last_radius, radius, "bark")
+			last = point
+			last_radius = radius
+	return mesher.timber_mesh()
 
 static func sunk_ladder(ladder: Dictionary) -> PackedVector3Array:
 	return PackedVector3Array([ladder["base"], ladder["head"]])
@@ -94,6 +134,7 @@ static func landing_course(outer: Rect2, hole: Rect2, top: float, thickness: flo
 static func tower_part(group: Node3D, mesh: Mesh, point: Vector3, scale: Vector3, turn: float = 0.0) -> void:
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
+	part.material_override = HouseScans.piece_material(mesh)
 	part.transform = Transform3D(Basis(Vector3.UP, turn) * Basis.from_scale(scale), point)
 	group.add_child(part)
 

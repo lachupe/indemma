@@ -78,25 +78,18 @@
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"fields": {
 				"wall_kit": "rivendell_house",
-				"side_kinds": {
-					"west": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed west side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."},
-					"north": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed north side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."},
-					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed south side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."}
-				}
+				"side_kinds": {}
 			},
-			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "MAPEDIT.1595, FIX.2064, 2026-12-29. Keep the house kit. Both banisters travel with the deck, leaving the western stair and bridge seam open. Undo: restore FEAT.633 side kinds."
 		},
 		{
 			"room": "map:105229",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"fields": {
 				"wall_kit": "rivendell_house",
-				"side_kinds": {
-					"east": {"kind": "hedge", "evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed east side; north neighbour 110148 and west join to 105228 stay untouched."},
-					"south": {"kind": "hedge", "evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed south side; north neighbour 110148 and west join to 105228 stay untouched."}
-				}
+				"side_kinds": {}
 			},
-			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "MAPEDIT.1595, FIX.2064, 2026-12-29. Keep the house kit. Both banisters travel with the deck, leaving the western stair and bridge seam open. Undo: restore FEAT.633 side kinds."
 		},
 		{
 			"room": "map:105252",
@@ -135,6 +128,7 @@
 			"frame": "space:the-path-over-the-bruinen",
 			"fields": {
 				"wall_kit": "rivendell_terrace",
+				"wall_kits_by_side": {"north": "old_stone_blind"},
 				"side_kinds": {
 					"south": {
 						"kind": "railing",

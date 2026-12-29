@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from tools.house_lab import elven_landmarks, forts, part_mesh
+from tools.house_lab import elven_landmarks, forts, part_mesh, rivendell_landmarks
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -21,6 +21,12 @@ class ElvenLandmarks(unittest.TestCase):
         places = loaded("house_kit", "forts.json")["places"]
         cls.drawn = [(space, spec) for space, spec in places.items() if any(shape["kind"] in elven_landmarks.KINDS for shape in spec["shapes"])]
         cls.plans = loaded("house_kit", "outer", "forts.json")["spaces"]
+
+    def test_exact_piece_height_is_capped_without_enlarging_shorter_pieces(self):
+        item = {"prop": "herbs:1", "pieces": ["large", "small", "uncapped"]}
+        rules = {"herbs": {"pieces": [{"tallest": 0.6}, {"tallest": 0.6}, {}]}}
+        models = {"large": {"height": 2, "drawn": 1.5}, "small": {"height": 0.4}, "uncapped": {"height": 2}}
+        self.assertEqual(rivendell_landmarks.exact_item_piece_scales(item, rules, models), [0.3, 1.0, 1.0])
 
     def test_each_model_is_what_the_places_say(self):
         for shape in elven_landmarks.shapes():

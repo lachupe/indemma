@@ -195,6 +195,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	body.host_view_mode = func() -> StringName: return explorer.view_mode
 	body.travel_zoom = explorer.travel_zoom
 	body.combat_camera = explorer.combat_camera
+	cameras.bind_rig()
 	explorer.contexts.session.host_link_open = func() -> bool: return explorer.link.is_open()
 	body.timing = explorer.timing
 	body.host_set_came_from = func(side: String) -> void: explorer.body_came_from = side

@@ -17,6 +17,8 @@ import os
 
 from bake.shared import vocab
 from bake.shared import code_ran
+from bake.shared import outer_crowns
+from bake.room_rules import model_pool
 
 TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "model_doors.json")
 SHELLS = "res://data/house_kit/shells/"
@@ -37,6 +39,13 @@ def key_of(file):
     """The table's key of a model file as the records name it ("res://assets/x/y.glb")."""
     name = str(file or "").replace("res://assets/", "")
     return name[:-4] if name.endswith(".glb") else name
+
+
+def has_inside(file):
+    """Whether one can be inside model `file`: it has places to stand and fewer than half of them lie inside its solid (the table's
+    `inside`, tools/model_doors.py inside_of()); a model the table has no such row of keeps its inside."""
+    said = (table().get(key_of(file)) or {}).get("inside")
+    return said is None or 2 * said["solid"] < said["places"]
 
 
 def standing_house(file):
@@ -70,7 +79,8 @@ def model_face(front_side, side):
 
 class Faces:
 
-    def __init__(self, edge_table):
+    def __init__(self, edge_table, gem_doors=()):
+        self.gem_doors = frozenset(gem_doors)
         self.models = {str(k): v for k, v in (edge_table.get("models") or {}).items() if v}
         self.by_key = {e["key"]: e for e in edge_table.get("edges") or []}
         self.house = {str(r): h for h in edge_table.get("houses") or [] for r in h["rooms"]}
@@ -99,10 +109,31 @@ class Faces:
             return {"file": portal["model"], "face": "front", "leaf": own_leaf(portal["model"], "front")}
         return None
 
+    def has_own_door(self, key, room, space, outside):
+        at, side = str(outside.get("room", "")), str(outside.get("dir", ""))
+        if space in outer_crowns.crowned() or (at, side) in self.gem_doors or (at, "") in self.gem_doors:
+            return True
+        e = self.by_key.get(key) or {}
+        portal = e.get("portal") or {}
+        if outer_crowns.hangs_leaf(space, "%s:%s" % (at, side), key, portal.get("icon") != "waymark"):
+            return True
+        piece = model_pool.records().get(str(portal.get("entrance_piece") or "")) or {}
+        file = self.models.get(str(room)) or portal.get("model") or piece.get("path")
+        if file:
+            return own_leaf(file, "front") or shown_door(file, "front")
+        return True if portal.get("hole") or e.get("home") else None
+
+    def asks_gate(self, key):
+        return ((self.by_key.get(key) or {}).get("door") or {}).get("read") == "gate"
+
 
 def own_leaf(file, face):
     """Whether model `file` carries door leaves of its own on `face` (the table's)."""
     return bool(((table().get(key_of(file)) or {}).get("faces") or {}).get(face))
+
+
+def shown_door(file, face):
+    return face in ((table().get(key_of(file)) or {}).get("shown") or ())
 
 
 def opening(file, face):

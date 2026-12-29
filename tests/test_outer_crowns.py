@@ -184,6 +184,23 @@ class OuterCrownsTest(unittest.TestCase):
         door, = [p for p in house["placements"] if p["part"] == "door" and p["key"].startswith("east/")]
         self.assertGreater(door["yaw"] % 360, 0)
 
+    def test_mansion_and_yard_wall_close_the_street_side(self) -> None:
+        house = self._yard()
+        half = abs(house["door_foot"][2])
+        spans = []
+        for piece in house["placements"]:
+            x, y, z = piece["origin"]
+            width, height, depth = piece["size"]
+            if piece["yaw"] % 180 == 90:
+                width, depth = depth, width
+            if x - width / 2 <= -half + 1e-6 and y - height / 2 <= 0.0 and y + height / 2 >= 3.5:
+                spans.append((z - depth / 2, z + depth / 2))
+        end = -half
+        for start, stop in sorted(spans):
+            self.assertLessEqual(start, end + 1e-6)
+            end = max(end, stop)
+        self.assertAlmostEqual(end, half)
+
     def test_inner_yard_fountain_stands_in_the_yard_clear_of_the_house_and_the_opening(self) -> None:
         house = self._yard()
         fountain, = house["props"]
@@ -246,6 +263,25 @@ class OuterCrownsTest(unittest.TestCase):
                 self.assertEqual(held["way_opening"], [face["window"]["width"], face["window"]["height"]], space)
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
+
+    def test_operable_outer_homes_match_both_faces_and_the_leaf_of_the_baked_way(self):
+        path = way_records.path_in(outer.EDGES_PATH.parent)
+        rows = way_records.read_sides(path) if os.path.exists(path) else way_records.sides(house_drawers.Baked.read(str(outer.EDGES_PATH)))
+        spaces = json.loads(outer_homes.OUT_PATH.read_text(encoding="utf-8"))["spaces"]
+        for space, _, _ in outer_homes.OPERABLE_HOMES:
+            with self.subTest(space=space):
+                held = spaces[space]
+                row = rows[held["way"]]
+                self.assertEqual(row["drawer"], "model:" + space)
+                self.assertIn("closed", row["states"])
+                self.assertEqual(held["leaf_kind"], row["leaf"]["kind"])
+                self.assertEqual(held["way_opening"], row["leaf"]["size"])
+                self.assertEqual(len(row["faces"]), 2)
+                inside = [face["dir"] for face in row["faces"].values() if face["room"] in held["rooms"] and face["exit"]]
+                self.assertEqual(inside, [held["door_side"]])
+                for face in row["faces"].values():
+                    window = face["window"]
+                    self.assertEqual(held["way_opening"], [window["width"], window["height"]])
 
     @unittest.skip("parked for FIX.2105 by the user, 2026-12-27: rocks stand at the old mountain hut until the next bake")
     def test_the_outer_homes_fit_their_ways_door_sides_and_sites(self):

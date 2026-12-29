@@ -34,7 +34,7 @@ import math
 from bake.coarse_plan import plan_world as pw
 from bake.room_rules.side_records.frame_rect import lattice_rect
 from bake.ways import way_records
-from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, from_walked_roof
+from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, from_walked_roof, open_a_storey_apart
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
@@ -203,7 +203,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
         if e["key"] not in split_:
             out.append(shared(e, table.get("doors")))
             continue
-        if ways.get(e["key"], {}).get("faces", {}).get("a", {}).get("hill_join"):
+        if ways.get(e["key"], {}).get("faces", {}).get("a", {}).get("hill_join") or open_a_storey_apart(e, rows):
             rooms = {rid: {"rect": lattice_rect(rows[rid])} for rid in (e["a"], e["b"])}
             e = dict(e, stretch=pw.stretch_of(rooms, e))
         for k, f in zip(("a", "b"), faces(e)):

@@ -88,6 +88,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	name = "Portal_" + kind
 	set_meta("space", str(space))
 	set_meta("origin", origin); set_meta(INSIDE_ROW, bool(record.get(INSIDE_ROW, false)))
+	if CampOutside.stand(self, record):
+		refresh_extent()
+		return
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
 	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var across: float = size.y if quarter else size.x
@@ -149,7 +152,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 			else:
 				build_shaft_rim(stairwell, look, str(record.get("kind", "")))
 		"door":
-			if str(record.get("kind", "")) == "barrow":
+			if str(record.get("kind", "")) == "barrow" and str(record.get("name", "")).to_lower().contains("cairn"):
+				build_cairn(across, deep, look, record)
+			elif str(record.get("kind", "")) == "barrow":
 				build_barrow(across, deep, look, record)
 			else:
 				build_door(across, deep, look)
@@ -302,6 +307,8 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		mark_door_leaf(path, found, seat)
 		for mouth: Vector3 in ChimneySmoke.model_mouths(path, seat * Transform3D(Basis(Vector3.UP, PI))):
 			smoke_at(mouth)
+		add_to_group(WaySeat.MODELS)
+		WaySeat.moved(self)
 	return true
 
 func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:
@@ -330,7 +337,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var material: Material = part[2]
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
-		Palette.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
+		PieceSurfaces.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
 	if not house.panes.poses.is_empty():
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn
@@ -1022,6 +1029,32 @@ func build_path(across: float, deep: float, look: Dictionary) -> void:
 			Vector3(aside, 0.0, 0.4)), Palette.shade(stone.surface_get_material(0) as StandardMaterial3D, tint.lerp(Color.WHITE, 0.15),
 			float(look.get("saturation", Palette.SATURATION)), 0.0, Palette.DETAIL_ROCK), "Stone")
 
+func build_cairn(across: float, deep: float, look: Dictionary, record: Dictionary) -> void:
+	var ground: Dictionary = ground_of(record, look)
+	if not bool(ground["land"]):
+		build_door(across, deep, look)
+		return
+	earthen = true
+	var stones: Array[Array] = []
+	var mouth: Array[Array] = []
+	for part: Array in MoundModel.tall_cairn(across, deep):
+		var label: String = part[3]
+		if label == "Doorway":
+			mouth.append(part)
+		else:
+			stones.append(part)
+	for part: Array in MoundModel.drawn_of("cairn|%s|%s" % [across, deep], stones):
+		var shape: Mesh = part[0]
+		var placed: Transform3D = part[1]
+		var material: Material = part[2]
+		var piece: MeshInstance3D = add_piece(shape, placed, material, "Mound")
+		piece.set_meta("faded_material", MaterialLibrary.faded_model(material, Palette.FADE_OPACITY))
+	for part: Array in mouth:
+		var shape: Mesh = part[0]
+		var placed: Transform3D = part[1]
+		var material: Material = part[2]
+		add_piece(shape, placed, material, "Doorway")
+
 func build_barrow(across: float, deep: float, look: Dictionary, record: Dictionary = {}) -> void:
 	var ground: Dictionary = ground_of(record, look)
 	if not bool(ground["land"]):
@@ -1358,6 +1391,8 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 	view.set_meta("label", label)
 	add_child(view)
 	pieces.append(view)
+	if faded:
+		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
 	return view
 
 func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
@@ -1381,12 +1416,12 @@ func set_faded(value: bool) -> void:
 		shell_panes.visible = not value
 	show_glows()
 	for piece: MeshInstance3D in pieces:
-		var material: Material = piece.get_meta("opaque_material") as Material
-		if value and piece.has_meta("faded_material"):
-			piece.material_override = piece.get_meta("faded_material") as Material
-		else:
-			piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
-		Palette.keep_cut(piece)
+		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
+
+func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
+	if piece.has_meta("faded_material"):
+		return piece.get_meta("faded_material") as Material
+	return MaterialLibrary.faded_model(material, FADE_OPACITY)
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:

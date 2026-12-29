@@ -21,13 +21,14 @@
            is a round mouth through that edge (stub(), rooms.end_of())"""
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from itertools import pairwise
 
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import chasms, joins, outline, pits
+from bake.cave_shell import chasms, joins, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell import trunk_hollow
@@ -415,6 +416,25 @@ def opening_rows(place, storey):
             if side is not None and (k, str(other)) not in seen:
                 seen.add((k, str(other)))
                 out.append((k, str(other), side))
+    for k, other, side, _at in passage_openings(place):
+        if place.rooms[k].storey == storey and (k, other) not in seen:
+            seen.add((k, other))
+            out.append((k, other, side))
+    return out
+
+
+def passage_openings(place):
+    out = []
+    for k, other, foot, head in getattr(place, "passages", []):
+        a, b = place.rooms[k], place.rooms.get(str(other))
+        if b is None or b.shell or b.storey != a.storey:
+            continue
+        side = R.shared_side(a, b)
+        if side is None:
+            continue
+        x0, y0, x1, y1 = side
+        near = min((foot, head), key=lambda p: np.hypot(p[0] - min(max(p[0], x0), x1), p[1] - min(max(p[1], y0), y1)))
+        out.append((k, b.id, side, near[:2]))
     return out
 
 
@@ -441,6 +461,9 @@ def crossings(place, k, other, side):
     for room, step, _kind, to in list(place.stubs) + [(r, s, "secret", o) for r, s, _d, o in place.secrets]:
         if room == k and str(to) == str(other):
             bx, by = R.side_point(place.rooms[k], step)
+            out.append(float((bx - x0) * ux + (by - y0) * uy))
+    for room, to, _side, (bx, by) in passage_openings(place):
+        if room == k and to == str(other):
             out.append(float((bx - x0) * ux + (by - y0) * uy))
     return tuple(out)
 
@@ -551,7 +574,7 @@ def level_radius(ra, rb):
 
 def opens_wide(r):
     """Whether a natural room's ways to its like are wide: a chamber no words call small, a passage its words call wide."""
-    return (r.broad or holds_its_ways(r)) and not r.tight
+    return (r.broad or holds_its_ways(r)) and not (r.tight or r.passage)
 
 
 def own_share(r, f):
@@ -864,24 +887,7 @@ def touches(a, b):
 
 
 LEDGE_EPS = MEET_WITHIN * CELL
-LEDGE_LAP = 1.0
-
-
-def void_seams(rects, lap=LEDGE_LAP):
-    out = []
-    for i, (ax0, ay0, ax1, ay1) in enumerate(rects):
-        for bx0, by0, bx1, by1 in rects[i + 1:]:
-            if abs(ax1 - bx0) < LEDGE_EPS or abs(ax0 - bx1) < LEDGE_EPS:
-                x = ax1 if abs(ax1 - bx0) < LEDGE_EPS else ax0
-                lo, hi = max(ay0, by0), min(ay1, by1)
-                if hi - lo > LEDGE_EPS:
-                    out.append((x - lap, lo, x + lap, hi))
-            if abs(ay1 - by0) < LEDGE_EPS or abs(ay0 - by1) < LEDGE_EPS:
-                y = ay1 if abs(ay1 - by0) < LEDGE_EPS else ay0
-                lo, hi = max(ax0, bx0), min(ax1, bx1)
-                if hi - lo > LEDGE_EPS:
-                    out.append((lo, y - lap, hi, y + lap))
-    return out
+LEDGE_LAP = 3.6
 
 
 def void_ledges(field_obj):
@@ -979,7 +985,7 @@ def void_ledges(field_obj):
                 merged_ew[-1] = (x0, merged_ew[-1][1], x1, max(merged_ew[-1][3], y1))
             else:
                 merged_ew.append((x0, y0, x1, y1))
-    return [(x0, y0, x1, y1) for x0, x1, y0, y1 in merged_ns] + merged_ew + void_seams(rects)
+    return [(x0, y0, x1, y1) for x0, x1, y0, y1 in merged_ns] + merged_ew
 
 
 HELD_EPS = 1e-6
@@ -1009,7 +1015,7 @@ class Shapes:
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
-        self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
+        self.over = rects([outline_row(*box) for box in f.void_ledges])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
@@ -1083,6 +1089,11 @@ class StoreyField:
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
         self.lines += [mouth_line(r, d) for r, d, _w, o in self.stubs if self.end(r, o, d) == R.OPEN_END]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
+        self.hidden_landings = [
+            (place.rooms[k], foot, head, (0.0, 1.0))
+            for k, far, foot, head in getattr(place, "hidden_landings", ())
+            if k in ids and (k, far, foot, head) not in place.passages
+        ]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.necks = necks(place, storey)
         self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
@@ -1098,9 +1109,11 @@ class StoreyField:
         ways = self.stubs + self.cuts
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
+        self.openings += [side for k, _other, side, _at in passage_openings(place) if k in ids]
         blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.way_ends = [way_end(r, d) for r, d in blind]
         self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
+        self.shaft = shaft_edge.ShaftEdge(place.open_over(storey))
         self.void_ledges = void_ledges(self)
         self.lofts = lofts(self, ways)
 
@@ -1124,7 +1137,7 @@ class StoreyField:
 
     def way_radius(self, r):
         """The radius of a narrow way of room `r`, one a folk and size of room (rooms.Room.way)."""
-        return self.kept(("way", r.folk, r.big, r.tight), lambda: r.way)
+        return self.kept(("way", r.folk, r.big, r.tight, r.passage), lambda: r.way)
 
     def near_lines(self, px, py, lines):
         """The distance from plan points to the nearest of `lines` [(x0, y0, x1, y1)]; 1e9 where there are none."""
@@ -1204,7 +1217,7 @@ class StoreyField:
         s = self.seed
         if r.trunk and r.bore:
             return trunk_hollow.shape(r)
-        bore = r.tight and not (r.chamber or r.small)
+        bore = (r.tight or r.passage > 0) and not (r.chamber or r.small)
         share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else own_share(r, f) * r.size.plan, PLAN_MOST)
         jitter = 0.0 if bore else f.jitter
         grow = 1.0 + jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
@@ -1264,6 +1277,12 @@ class StoreyField:
             return self.tiles.distance(px, py, False)
         return in_blocks(lambda x, y: self.cut_into(x, y, self.common(x, y), cut), px, py)
 
+    def without_shaft(self):
+        """The storey's field with its open shaft left rock."""
+        other = copy.copy(self)
+        other.shaft, other.tiles = shaft_edge.ShaftEdge([]), None
+        return other
+
     def common(self, x, y):
         """(bent points, the field up to its ways out) of a block of points: what the field is with its hidden ways cut or not; cut_into()
         goes on from it."""
@@ -1282,6 +1301,8 @@ class StoreyField:
         d = melted_near(d, [*ring_rows(shapes.pits, x, y), *(hollow(x, y) for hollow in shapes.ovals)], MELT_WIDE)
         d = melted_near(d, [*rect_rows(shapes.joins, qx, qy), *(hollow(qx, qy) for hollow in shapes.chasms)], MELT_WIDE)
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
+        if self.shaft:
+            d = np.minimum(d, self.shaft.read(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
         far = self.vast(x, y, fade)
         if far is not None:

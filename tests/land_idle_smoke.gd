@@ -99,6 +99,16 @@ func run() -> void:
 	layout.version += 1
 	floor_cuts()
 	check(int(terrain.stats.get("cuts_set_floors", 0)) == set_before + 1, "A changed layout rebuilds the floor cuts without a view change")
+	terrain.configure(null, window, [])
+	var again: int = floor_cuts()
+	check(again == 2, "Configured again over the same layout, the floors are cut again (%d)" % again)
+	var ground: GroundHeight = layout.ground
+	layout.ground = null
+	layout.version += 1
+	var groundless: int = floor_cuts()
+	check(groundless == 0, "A layout without a ground cuts no floor (%d)" % groundless)
+	layout.ground = ground
+	layout.version += 1
 	check(holes() == 0, "No way down is marked")
 	LandHoles.mark(view, Transform3D.IDENTITY, {"way": "stairs"})
 	check(holes() == 1, "A marked way down cuts the land (%d)" % holes())

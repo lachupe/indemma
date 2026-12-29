@@ -19,12 +19,6 @@
   ]
  },
  "leaves": {
-  "dungeonkit/gate-door": {
-   "depth": 0.8,
-   "height": 3.6,
-   "shape": "arch",
-   "width": 3.0
-  },
   "house_parts/bree/door-leaf": {
    "depth": 0.09,
    "height": 2.66,
@@ -42,6 +36,24 @@
    "height": 4.42,
    "shape": "arch",
    "width": 2.16
+  },
+  "house_parts/dwarven/door-leaf": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
+  },
+  "house_parts/dwarven/door-leaf-iron": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
+  },
+  "house_parts/dwarven/great-gate-leaf": {
+   "depth": 0.3,
+   "height": 3.45,
+   "shape": "square",
+   "width": 1.4
   },
   "house_parts/elven/gate-wide-leaf": {
    "depth": 0.12,
@@ -91,11 +103,59 @@
    "shape": "arch",
    "width": 2.0
   },
+  "house_parts/lorien/door-leaf": {
+   "depth": 0.16,
+   "height": 3.41,
+   "shape": "square",
+   "width": 1.4
+  },
   "house_parts/lorien/gate-leaf": {
    "depth": 0.17,
    "height": 3.33,
    "shape": "square",
    "width": 2.06
+  },
+  "house_parts/mannish/door-leaf": {
+   "depth": 0.25,
+   "height": 3.36,
+   "shape": "arch",
+   "width": 2.62
+  },
+  "house_parts/mannish/door-leaf-stone": {
+   "depth": 0.25,
+   "height": 3.36,
+   "shape": "arch",
+   "width": 2.62
+  },
+  "house_parts/mannish/gate-leaf-iron": {
+   "depth": 0.12,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 1.32
+  },
+  "house_parts/old_stone/door-leaf": {
+   "depth": 0.12,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/orc_camp/camp-gate-leaf": {
+   "depth": 0.72,
+   "height": 5.2,
+   "shape": "arch",
+   "width": 2.26
+  },
+  "house_parts/orc_camp/door-leaf": {
+   "depth": 0.21,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.75
+  },
+  "house_parts/orc_camp/door-leaf-narrow": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
   },
   "house_parts/rivendell/door-leaf": {
    "depth": 0.12,
@@ -120,6 +180,12 @@
    "height": 3.34,
    "shape": "square",
    "width": 2.09
+  },
+  "house_parts/timber/gate-leaf": {
+   "depth": 0.2,
+   "height": 3.46,
+   "shape": "square",
+   "width": 1.43
   },
   "house_parts/town_finish/black-rock-leaf": {
    "depth": 0.12,
@@ -321,6 +387,36 @@
    "shape": "square",
    "width": 5.6
   },
+  "house_parts/dwarven/gate": {
+   "depth": 0.9,
+   "height": 3.05,
+   "shape": "stepped",
+   "width": 1.5
+  },
+  "house_parts/dwarven/gate-cave": {
+   "depth": 1.1,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.7
+  },
+  "house_parts/dwarven/gate-cave-rock": {
+   "depth": 1.85,
+   "height": 3.65,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/dwarven/gate-hewn": {
+   "depth": 1.1,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.7
+  },
+  "house_parts/dwarven/gate-ruined": {
+   "depth": 0.8,
+   "height": 3.0,
+   "shape": "stepped",
+   "width": 1.45
+  },
   "house_parts/dwarven/gate-wide": {
    "depth": 1.1,
    "height": 3.45,
@@ -332,6 +428,12 @@
    "height": 3.4,
    "shape": "stepped",
    "width": 2.8
+  },
+  "house_parts/earth_walls/gate": {
+   "depth": 1.36,
+   "height": 3.5,
+   "shape": "arch",
+   "width": 2.9
   },
   "house_parts/elven/gate-wide": {
    "depth": 1.2,
@@ -357,6 +459,12 @@
    "shape": "arch",
    "width": 1.8
   },
+  "house_parts/hewn/gate": {
+   "depth": 0.98,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.75
+  },
   "house_parts/lorien/guard-gate": {
    "depth": 0.76,
    "height": 3.4,
@@ -369,6 +477,18 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/orc_camp/gate-way-logs": {
+   "depth": 0.84,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.8
+  },
+  "house_parts/orc_camp/gate-way-stone": {
+   "depth": 0.8,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.8
+  },
   "house_parts/rivendell/gate": {
    "depth": 1.2,
    "height": 3.6,
@@ -378,6 +498,12 @@
   "house_parts/rivendell/gate-carved": {
    "depth": 1.2,
    "height": 3.3,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/rivendell/ruin-gate": {
+   "depth": 1.33,
+   "height": 3.6,
    "shape": "arch",
    "width": 1.7
   },
@@ -393,11 +519,29 @@
    "shape": "square",
    "width": 2.0
   },
+  "house_parts/timber/gate": {
+   "depth": 1.3,
+   "height": 3.5,
+   "shape": "square",
+   "width": 2.95
+  },
   "house_parts/town_finish/black-rock-gate": {
    "depth": 1.12,
    "height": 2.6,
    "shape": "square",
    "width": 1.1
+  },
+  "house_parts/town_finish/black-stone-gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
+  "house_parts/town_finish/black-stone-white-gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
   },
   "house_parts/town_finish/blue-board-gate": {
    "depth": 1.28,

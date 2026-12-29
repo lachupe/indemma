@@ -40,6 +40,15 @@ def share_a_line(room, side, other, other_side):
     return facing and meet.on_one_line(at, there) and min(hi, high) - max(lo, low) > 0
 
 
+def open_a_storey_apart(e, rows):
+    a, b = e["a"], e["b"]
+    if e.get("way_kind") != "open" or e.get("door") or e.get("portal") or not (e.get("kit_a") or e.get("kit_b")):
+        return False
+    if a not in rows or b not in rows or abs(int(rows[a][4]) - int(rows[b][4])) != 1:
+        return False
+    return share_a_line({"rect": lattice_rect(rows[a])}, e["dir_a"], {"rect": lattice_rect(rows[b])}, e.get("dir_b") or OPPOSITE[e["dir_a"]])
+
+
 def long_lone(e, world, rows, off=frozenset()):
     def place(rid):
         if rid in rows:

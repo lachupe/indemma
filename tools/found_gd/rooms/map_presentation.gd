@@ -426,7 +426,7 @@ const WATCH_WORDS: Array[String] = ["outlook", "lookout", "look-out", "watchtowe
 const WATCH_TIMBER: Array[String] = ["timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch",
 	"thatched", "poles", "posts", "hides"]
 const WATCH_CLOSED: Array[String] = ["window", "windows", "crenellations", "crenellated", "battlement", "battlements",
-	"stone walls", "walls of stone", "enclosed", "tree", "branches", "leaves"]
+	"stone walls", "walls of stone", "enclosed", "tree", "branches", "leaves", "crumbled"]
 const ABOVE_BATTLEMENTS: String = "(?i)\\babove\\s+(?:the\\s+)?(?:\\w+\\s+)?battlements?\\b"
 const WATCH_EVIDENCE: String = "an open timber watch platform: built room under the open sky, its words a timber lookout (the user, 98356, 2026-10-25)"
 static func watch_platform(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
