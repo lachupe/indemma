@@ -10,16 +10,16 @@ request_id: "59351507c781b4605833c3592c1d472a"
 requested_at: "2026-12-29T01:08:56Z"
 reporter: "86c4c606"
 track: "Hardening"
-stage: "in-progress"
-branch: "fix/reports-fornost-1229"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229", "started": "2026-12-29T18:50:15Z"}
 verification: {"visual": "The cliff west of Fornost's gate stands no higher than 30 m"}
 topic_plan: "self"
 fast_check: "test_fornost_cliff.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_fornost_cliff.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-fornost-1229@e398ef2c61b6f88078e03919436f867cc0f4acb7"
+worktree: "mume3d-hs-fornost"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229@e398ef2c61b6f88078e03919436f867cc0f4acb7", "started": "2026-12-29T20:03:18Z"}
 ---
 
 # MAPEDIT.1728 — Oww, this is way too high!
