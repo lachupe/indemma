@@ -1,7 +1,7 @@
 ---
 id: "FIX.2139"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "the new regression test"
 deep_check: "landing gate"
 implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 landed: "ee7c211e0d29 2026-12-29"
-landed_work: "8825646e2054"
-review: {"reviewer": "independent Opus reviewer (fresh, read only)", "model": "opus", "day": "2026-12-28", "sha": "ee7c211e0d29", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room", "source": "storage/bugfixing-ten-1227/review-2139.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413", "landed": "ee7c211e0d29 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room; a review of what landed (2 commit(s) with changes after the judged ee7c211e0d29); camera unclear: the text of FIX.2139 names FEAT.842; say whose request it is with task_index.py set FIX.2139 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 The barn takes no material from the hut; cellars of the same house still borrow"
 ---
 
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627
@@ -49,3 +45,7 @@ Checks: tests.test_readings_materials.
 - remaining: after the bake: 1958, 1959 without stone walls or flagstones; 120750 whole room
 - source: storage/bugfixing-ten-1227/review-2139.md
 - recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
+
+## Verification 2026-12-29: failed
+
+The landing 00cbffb4b0b4 names it in a `Fixes:` trailer, but its rooms (116627 1958 1962) printed the same before and after the package (tools/room_changes.py show FIX.2139): an unchanged room cannot pass, so it is open again.

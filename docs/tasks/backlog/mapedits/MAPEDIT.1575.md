@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1575"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -15,10 +15,6 @@ fast_check: "rule test"
 deep_check: "space dump"
 implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "Room 69 opening down", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "96d05de74006 2026-12-29"
-landed_work: "96d05de74006"
-review: {"reviewer": "Codex kizdin", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "96d05de74006", "verdict": "land", "check": ["land_holes_smoke"], "source": "storage/mapedits-1227/review-1575-second.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "landed": "96d05de74006 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1575 — What is this green carped? there should be exit d, opening
@@ -164,3 +160,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: land_holes_smoke
 - source: storage/mapedits-1227/review-1575-second.md
 - recorded_by: 01a2b849-5b39-7700-85b4-8a0a16b65ae4
+
+## Verification 2026-12-29: failed
+
+The landing 00cbffb4b0b4 names it in a `Fixes:` trailer, but its rooms (69) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1575): an unchanged room cannot pass, so it is open again.
