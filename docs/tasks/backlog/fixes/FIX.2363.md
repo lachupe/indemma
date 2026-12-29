@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+Request: the user, 2026-12-30: "I want them ticketed". From the red tests of package wide1229b (FIX.2357). entrance_models_smoke: place model lines drawn nowhere 32 (ceiling 0) in the gate, a room line drawn nowhere (mume:11996910 In the Kiln); check how many remain after the second bake.
