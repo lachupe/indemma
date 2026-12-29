@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/finds_share_smoke.gd and tests/guide_smoke.gd pass; two-column Selections | Explanation layout and default Send/Tickets/Profile ON with auto-examine OFF"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/finds_share_smoke.gd and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing --add-test=finds_share_smoke.gd --add-test=guide_smoke.gd"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "fix/consent-dialog-split-1229"
+worktree: "mume3d-consent-ui"
+stage_note: "Split consent dialog and guide page into General info + Selections | Explanation with Send/Tickets/Profile ON and auto-examine OFF by default"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-consent-ui", "branch": "fix/consent-dialog-split-1229", "started": "2026-12-29T15:25:00Z"}
 ---
 
 # FIX.2337 — Consent dialog: split into General info + Selections | Explanation, default Send/Tickets/Profile ON and auto-examine OFF
