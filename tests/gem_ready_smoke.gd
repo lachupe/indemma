@@ -23,11 +23,6 @@ func run() -> void:
 		cold += stand_one(row, id)
 	check(carriers > 0, "the world has a drawn gem room")
 	check(cold > 0, "at least one gem room was built from cold (%d units)" % cold)
-	app.window.ladder.settle()
-	await Probe.settle(self, app)
-	app.queue_free()
-	for frame: int in range(4):
-		await process_frame
 	end_test(1 if failed else 0)
 
 func stand_one(row: Dictionary, id: String) -> int:
@@ -66,7 +61,8 @@ func stand_one(row: Dictionary, id: String) -> int:
 	print("gem %s room %s: %d calls, %d cold units, %d at most in one call, longest cold call %.1f ms, standing call %.1f ms" % [row.get("id", ""), id, calls, total, most, longest_cold / 1000.0, standing / 1000.0])
 	check(most <= 1, "gem %s: one call does one cold unit (%d in one)" % [row.get("id", ""), most])
 	check(view.rung == RoomRung.PROPS, "gem %s: the room gets its props" % row.get("id", ""))
-	view.queue_free()
+	app.window.retire(view)
+	app.window.free_retiring(-1)
 	return total
 
 func made(pieces: Array[String]) -> Dictionary[String, bool]:
