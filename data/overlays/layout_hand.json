@@ -18829,7 +18829,7 @@
 		},
 		"space:entranceway-home": {
 			"display": "instance",
-			"evidence": "MAPEDIT.272 (the user, 2026-10-31, at Entranceway 119959: \"also a legend home\"): Entranceway 119959 a legend home, 4 rooms (Entranceway 119959, Rock-covered Corridor 119960, Secluded Bedroom 119961, A Large Banquet Hall 119962), entered from Far Downs 2005 (hills) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Rock-covered Corridor: room 119960 \"chalk rock cut from the hill protects this hallway\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"evidence": "MAPEDIT.272 (the user, 2026-10-31, at Entranceway 119959: \"also a legend home\"): Entranceway 119959 a legend home, 4 rooms (Entranceway 119959, Rock-covered Corridor 119960, Secluded Bedroom 119961, A Large Banquet Hall 119962), entered from Far Downs 2005 (hills) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
 			"family": "legend",
 			"front": "mume:11727206 west",
 			"house_apart": true,
@@ -18837,7 +18837,6 @@
 			"icon": "hut",
 			"name": "Entranceway",
 			"number": 1501,
-			"one_roof": [["mm:119960", "mm:119962"]],
 			"origin": "hand",
 			"portals": {"mume:11727206 west": {"at": [114.6915, -92.0], "size": [0.321, 0.65]}},
 			"rooms": ["mm:119959", "mm:119960", "mm:119961", "mm:119962"]

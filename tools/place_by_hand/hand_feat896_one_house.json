@@ -157,15 +157,6 @@
 			"one_roof": true,
 			"evidence": "FEAT.896, one house by its own words; Entrance: room 98947 \"climb down to the old study below\""
 		},
-		"space:entranceway-home": {
-			"one_roof": [
-				[
-					"map:119960",
-					"map:119962"
-				]
-			],
-			"evidence": "FEAT.896, one house by its own words; Rock-covered Corridor: room 119960 \"chalk rock cut from the hill protects this hallway\" (the layout of one house)"
-		},
 		"space:entranceway-inside-a-farmhouse": {
 			"one_roof": [
 				[

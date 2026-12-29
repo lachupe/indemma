@@ -90,10 +90,12 @@ def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening
     return tuple(out)
 
 
-def lookouts(upper: tuple) -> tuple[Opening, ...]:
+def lookouts(upper: tuple, rooms: dict) -> tuple[Opening, ...]:
+    held = {r.key + "u": cell for cell, r in rooms.items()}
     window = P.FAMILY_PARTS[P.COUNTRY_FAMILY]["window_country"]
     return tuple(Opening(r.key, side, snapped((r.x0 + r.x1) / 2 if side in ("north", "south") else (r.z0 + r.z1) / 2), "window", window.length, f"win:{side}:{r.key}")
-                 for r in upper for side in OUTWARD)
+                 for r in upper for side in OUTWARD
+                 if (held[r.key][0] + round(OUTWARD[side][0]), held[r.key][1] - round(OUTWARD[side][1])) not in rooms)
 
 
 def kind_of(design: kit_house.Design) -> dict:
@@ -122,7 +124,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
         bays = tuple(bay for bay in bays if bay.kind != "window" or bay.side == only)
     return plan.Fixture(
         design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
-        (*bays, *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
+        (*bays, *lookouts(tuple(r for r in upper if r.key not in blind), rooms)), size, ridge,
         chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] or design.hearth else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
