@@ -155,6 +155,10 @@ func grand_stair_checks() -> void:
 
 func round_stairwell_checks() -> void:
 	check(WayShape.round_hole({"way": "winding"}), "winding stairwell down exit has a round hole")
+	check(WayMouth.opening_finish(WayMouth.NATURAL, "down", {"way": "winding"}, false) == WayMouth.FINISHED, "a winding stair down in a natural room has a built round opening")
+	check(WayMouth.opening_finish(WayMouth.NATURAL, "down", {"way": "winding", "shell_cut": true}, false) == WayMouth.NATURAL, "a winding stair the cave rock is cut for keeps the rock's edge")
+	check(WayMouth.opening_finish(WayMouth.NATURAL, "down", {"way": "hole"}, false) == WayMouth.NATURAL, "a natural hole stays natural")
+	check(WayMouth.opening_finish(WayMouth.NATURAL, "up", {"way": "winding"}, false) == WayMouth.NATURAL, "a way up keeps the room's finish")
 	for straight: String in ["stairs", "ladder", "trapdoor", "slope"]:
 		check(not WayShape.round_hole({"way": straight}), "%s down exit stays rectangular" % straight)
 	for finish: String in [WayMouth.FINISHED, WayMouth.ROUGH]:
