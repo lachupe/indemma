@@ -11,11 +11,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2273-2170-hill-cavekit-1229"
 worktree: "mume3d-bf-2273"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2273", "branch": "fix/2273-2170-hill-cavekit-1229", "started": "2026-12-29T09:47:26Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6974fc0ea4cc", "verdict": "land", "check": ["cave_way_drawn_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2170 — Cave kit walls and gates in the cave's rock are darker than the cave around them
@@ -42,3 +43,14 @@ Pictures: storage/bugfixing-ten-1228/1911-pics (laptop), files s34382-after.png 
 Updated: 2026-12-28 (CET)
 Implemented: nothing
 Next action: measure both colours at 34382 south
+
+## Independent review 2026-12-29 · 6974fc0ea4cc · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 6974fc0ea4cc
+- verdict: land
+- check: cave_way_drawn_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-153.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
