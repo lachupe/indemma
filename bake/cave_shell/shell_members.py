@@ -53,12 +53,14 @@ def members(table, map_path=None):
     for frame in frames:
         rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
         if rows:
-            out.update((k, {"frame": frame, "way": way_radius(k in tight)}) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
+            out.update((k, {"frame": frame, "way": way_radius(k in tight)} | ({"way": r.way, "passage": r.passage} if r.passage else {})) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
     return out, frames
 
 
 def record(rooms, frames):
-    return {"rooms": sorted(rooms, key=lambda k: (len(k), k)), "frames": list(frames)}
+    out = {"rooms": sorted(rooms, key=lambda k: (len(k), k)), "frames": list(frames)}
+    passages = {k: float(row["passage"]) for k, row in sorted(rooms.items()) if row.get("passage")} if isinstance(rooms, dict) else {}
+    return out | ({"passages": passages} if passages else {})
 
 
 def shell_record(edges_path, map_path=None):
@@ -76,7 +78,7 @@ def put(tx, rooms, frames):
 def record_of(tx):
     """The shell's record as the pieces hold it: {"rooms", "frames"} as shell_record()."""
     frames = tx.all(FRAME)
-    return record(tx.keys(ROOM), sorted(frames, key=lambda fid: frames[fid]["order"]))
+    return record(tx.all(ROOM), sorted(frames, key=lambda fid: frames[fid]["order"]))
 
 
 def rooms_of(tx):

@@ -21061,6 +21061,29 @@
    "state": "open"
   },
   {
+   "id": "cave.passage_width",
+   "sees": "how wide and high one hand-told cave passage is: its ways, its openings and its hollow",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Room.passage, set by bake/cave_shell/space.py passages_of; Room.way reads it",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/shell_members.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/ways/ground_passage.py",
+    "bake/ways/land_ways.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_passages.py"
+   ],
+   "drawn_check": "tests/test_cave_passages.py (the told room's way radius, hollow and ceiling are measured, and no other room's)",
+   "ticket": "MAPEDIT.1565",
+   "state": "open"
+  },
+  {
    "id": "cave.vault",
    "sees": "how high the one vault over a hall of several cave rooms rises and how wide the smoke hole at its top is",
    "stage": "cave shell",
