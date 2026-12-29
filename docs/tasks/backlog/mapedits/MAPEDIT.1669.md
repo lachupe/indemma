@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "646cad3cbe5ecb8afeff412a5208289d"
 requested_at: "2026-12-28T17:23:29Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The hungry, thirsty and other condition tooltips no longer name where the news came from"}
+topic_plan: "self"
+fast_check: "effect_bubbles_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1669 — from MUMEs lines is unnecessary
