@@ -136,7 +136,9 @@ DESC_WALLS = re.compile(r'\b(?:(?:[a-z-]+ ){0,2}walls?\b(?: (?:are|is|of|made of
                         r'(?: [a-z-]+){1,3}|(?:[a-z-]+[ ,]+){1,3}walls?\b)')
 DESC_FLOOR = re.compile(r'\b(?:(?:[a-z-]+ ){1,2}(?:floor(?:ing)?|floorboards)\b|(?:floor(?:ing)?|ground) (?:is|are|of|'
                         r'made of|covered (?:in|with)|strewn with|laid with|paved with)(?: [a-z-]+){1,3}|'
-                        r'floorboards|flagstones|flagged floor|rushes|carpets?|rugs?)\b')
+                        r'floorboards|flagstones|flagged floor|rushes(?! (?:past|by|through|into|down|out|along|over|across|up|towards?)\b)|'
+                        r'carpets?|rugs?)\b')
+FLOOR_OF = re.compile(r'\b(?:floor|flooring) (?:(?:is|are) )?(?:(?:made|composed|formed|built) )?of (?:[a-z-]+,? ){0,3}$')
 FLOOR_WORDS = [
     ('marble', r'marble'),
     ('tiles', r'tiles?|tiled|mosaic'),
@@ -413,6 +415,16 @@ def names_a_floor(context):
     return bool(FLOORISH_RX.search(context)) and not re.search(r'\bwalls?\b', context)
 
 
+def of_the_floor(room, quote):
+    said = ' '.join(quote.lower().split()).strip(' .')
+    words = ' '.join(room.get('desc', '').lower().split())
+    at = words.find(said) if said else -1
+    if at < 0 or re.search(r'\bwalls?\b', said):
+        return False
+    lead = words[:at].split('. ')[-1]
+    return bool(FLOOR_OF.search(lead)) and not re.search(r'\bwalls?\b|\bceiling\b', lead)
+
+
 def walls_named(room):
     """(kind material, match) where an indoor room's words name its walls as one of timber, earth or stone, else None."""
     if room['terrain'] != 'INDOORS':
@@ -435,7 +447,7 @@ def walls_of(room, reading, count):
     for value, basis, quote in rows(reading, 'built', 'material'):
         context = quote.lower()
         text = house_quoted(text_of(value), context)
-        if names_a_floor(context):
+        if names_a_floor(context) or of_the_floor(room, context):
             count['walls: a material of the floor (taken for the floor)'] += 1
             continue
         if NOT_WALLS_RX.search(context) and not re.search(r'\bwalls?\b', context):

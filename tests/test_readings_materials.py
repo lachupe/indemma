@@ -84,6 +84,24 @@ class WordsOverAReading(unittest.TestCase):
             self.assertEqual(self.walls(desc, material, quote), kind, desc)
 
 
+    def test_what_the_words_call_the_floor_is_no_wall(self):
+        self.assertIsNone(self.walls('A carpet rests atop a floor of thick, hardened rock. To the west lies a passage.',
+                                     'hardened rock', 'thick, hardened rock'))
+        self.assertEqual(self.walls('The walls and floor are made of thick, hardened rock.',
+                                    'hardened rock', 'thick, hardened rock'), 'rough_stone')
+
+
+class FlowIsNoRushes(unittest.TestCase):
+    def floor(self, desc):
+        got = rm.floor_of(room(desc=desc), reading(ground=()), collections.Counter())
+        return got and got[0]
+
+    def test_rushes_as_a_verb_lays_no_floor(self):
+        for desc in ('A dank draft rushes past the wooden spikes.', 'The stream rushes through a narrow tunnel.'):
+            self.assertIsNone(self.floor(desc), desc)
+        self.assertEqual(self.floor('Fresh rushes cover the hall.'), 'rushes')
+
+
 class Words(unittest.TestCase):
     def test_first_material_wins(self):
         self.assertEqual(rm.wall_kind('stone and timber', False), 'dressed_stone')
