@@ -471,7 +471,8 @@ func run() -> void:
 	await settle(3)
 	var sheet_scroll := window.find_child("ScrollBody", true, false) as ScrollContainer
 	check(sheet_scroll != null and not sheet_scroll.get_v_scroll_bar().visible,
-		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling")
+		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling: page %s, content %s" % [
+			sheet_scroll.size.y, sheet_scroll.get_child(0).get_combined_minimum_size().y])
 	check(sheet_scroll != null and sheet_scroll.get_child(0).get_combined_minimum_size().x <= sheet_scroll.size.x + 1.0,
 		"at 1280x800 character sheet columns fit within scroll body horizontally: %s in %s" % [
 			sheet_scroll.get_child(0).get_combined_minimum_size(), sheet_scroll.size])
