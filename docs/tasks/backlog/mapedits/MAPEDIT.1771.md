@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "db5c6ea1a7be263e5e772d0c08072f70"
 requested_at: "2026-12-29T19:43:15Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "Open the picker without pointing at a cell"}
 topic_plan: "self"
 fast_check: "emote_picker_smoke"
 deep_check: "emote_picker_smoke"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/npcs-stay-1769-1229"
+worktree: "mume3d-hs-size"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-size", "branch": "fix/npcs-stay-1769-1229", "started": "2026-12-29T22:16:37Z"}
 ---
 
 # MAPEDIT.1771 — why is there "beckon" in the lower left corner of the smiley selector?
