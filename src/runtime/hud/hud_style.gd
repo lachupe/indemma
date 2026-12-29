@@ -355,6 +355,8 @@ static func scroll_body(content: Control) -> ScrollContainer:
 	return body
 
 static func shrinkable(body: Control, full: float) -> void:
+	if body.has_meta(BODY_FULL) and is_equal_approx(float(body.get_meta(BODY_FULL)), full):
+		return
 	body.add_to_group(SCROLL_BODY_GROUP)
 	body.set_meta(BODY_FULL, full)
 	body.custom_minimum_size.y = full
