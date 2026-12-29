@@ -52,6 +52,26 @@ static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool)
 		asked[asker] = sides
 	claim(piece, SIDE, null if asked.is_empty() else asked)
 
+static func ask_low(piece: GeometryInstance3D, low: float, asker: int = 0, side: int = 0) -> void:
+	var asked: Dictionary[String, float] = {}
+	var key: String = "%d|%d" % [asker, side]
+	if piece.has_meta(LOW_WALL):
+		var before: Dictionary[String, float] = piece.get_meta(LOW_WALL)
+		asked.merge(before)
+	if low < Palette.STOREY_UNCUT:
+		asked[key] = low
+	else:
+		asked.erase(key)
+	claim(piece, LOW_WALL, null if asked.is_empty() else asked)
+
+static func low_of(piece: GeometryInstance3D) -> float:
+	var low: float = Palette.STOREY_UNCUT
+	if piece.has_meta(LOW_WALL):
+		var asked: Dictionary[String, float] = piece.get_meta(LOW_WALL)
+		for height: float in asked.values():
+			low = minf(low, height)
+	return low
+
 static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) -> bool:
 	if not piece.has_meta(name):
 		return false
@@ -244,16 +264,16 @@ static func _look(piece: GeometryInstance3D, look: Material) -> Material:
 		var values: Dictionary[StringName, Variant] = piece.get_meta(SHELL)
 		return shell_look(look, values)
 	var cut_y: float = cut_of(piece)
-	var shown: Material = look if cut_y >= Palette.STOREY_UNCUT * 0.5 else Palette.cut_to(look, cut_y)
+	var top: bool = low_of(piece) <= cut_y
+	var shown: Material = look if cut_y >= Palette.STOREY_UNCUT * 0.5 else Palette.cut_to(look, cut_y, top)
 	var in_way: bool = piece.has_meta(DECK) or (not piece.has_meta(LOW_WALL) and (piece.has_meta(SIDE) or piece.has_meta(IN_WAY)))
 	return _in_way(piece, shown) if in_way else shown
 
 static func cut_of(piece: GeometryInstance3D) -> float:
-	var cut_y: float = Palette.STOREY_UNCUT
-	for name: StringName in [CUT_AT, LOW_WALL]:
-		if piece.has_meta(name):
-			var asked: float = piece.get_meta(name)
-			cut_y = minf(cut_y, asked)
+	var cut_y: float = low_of(piece)
+	if piece.has_meta(CUT_AT):
+		var storey: float = piece.get_meta(CUT_AT)
+		cut_y = minf(cut_y, storey)
 	return cut_y
 
 static func _in_way(piece: GeometryInstance3D, look: Material) -> Material:

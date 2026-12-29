@@ -3,6 +3,9 @@
 
 uniform float cut_y = 1.0e6;
 uniform float cut_below = -1.0e6;
+#ifdef HOUSE_CUT
+uniform bool cut_top = false;
+#endif
 
 uniform float house_shade = 0.0;
 uniform float house_age = 0.0;
@@ -221,7 +224,7 @@ void fragment() {
 		discard;
 	}
 #ifdef HOUSE_CUT
-	if (!FRONT_FACING && (!cut_here || INV_VIEW_MATRIX[3].y <= cut_y)) {
+	if (!FRONT_FACING && (!cut_here || !cut_top || INV_VIEW_MATRIX[3].y <= cut_y)) {
 		discard;
 	}
 #endif

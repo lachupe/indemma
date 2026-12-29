@@ -1260,13 +1260,15 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		var over: bool = not over_rooms.is_empty() and roof.rooms.any(func(id: String) -> bool: return over_rooms.has(id))
-		var inside: bool = roof.holds(current) or over
-		WindowRoofs.open_lid(roof, over, inside, see_through, camera, focus, not inside and WindowRoofs.lid_covers(roof, eye, focus))
+		var held: bool = roof.holds(current)
+		var inside: bool = held or over
+		WindowRoofs.open_lid(roof, over, held, see_through, camera, focus, not inside and WindowRoofs.lid_covers(roof, eye, focus),
+			WindowRoofs.storey_floor(window, current))
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if window != null:
 			WindowRoofs.follow_way_lids(window.views, roof, inside, window.catalogue)
 	if icon != null:
-		icon.set_faded(over_rooms.has(outside_room()) or (see_through and not architecture_of(current) and icon.blocks(eye, focus)))
+		icon.set_faded(see_through and (over_rooms.has(outside_room()) or (not architecture_of(current) and icon.blocks(eye, focus))))
 	if shell != null:
 		var inside: bool = under_shell(current)
 		shell.visible = not inside

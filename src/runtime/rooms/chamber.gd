@@ -45,7 +45,7 @@ const PLAIN_ROUGHNESS: float = 0.95
 var unrecorded_pieces: Array[String] = []
 
 const LOW_META: StringName = &"low_wall"
-var own_building: bool = false
+var own_floor: float = Palette.STOREY_UNCUT
 
 func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF) -> void:
 	var subject: Vector3 = global_position if focus_point == Vector3.INF else focus_point
@@ -57,7 +57,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 		var faded: bool = SightCone.Wall.fades(camera, to_global(middle - half), to_global(middle + half), turn * normals[side], subject, transparent_walls, wall_scale)
 		faded = faded and not SightCone.under_feet(SightCone.Wall.top_held(group, wall_meshes), subject, wall_scale)
 		group.visible = true
-		var low: float = SightCone.low_wall(global_position.y, wall_scale) if faded and own_building else Palette.STOREY_UNCUT
+		var low: float = SightCone.low_wall(own_floor, wall_scale) if faded and own_floor < Palette.STOREY_UNCUT else Palette.STOREY_UNCUT
 		if group.has_meta("faded") and bool(group.get_meta("faded")) == faded and group.get_meta(LOW_META, Palette.STOREY_UNCUT) == low:
 			continue
 		group.set_meta("faded", faded)
@@ -78,7 +78,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 					continue
 				mesh.set_meta("opaque_material", own)
 			if mesh.has_meta(PieceSurfaces.FADE_HIDES) or opaque_of(mesh) != null:
-				PieceSurfaces.claim(mesh, PieceSurfaces.LOW_WALL, low if low < Palette.STOREY_UNCUT else null)
+				PieceSurfaces.ask_low(mesh, low, get_instance_id(), side)
 				PieceSurfaces.ask_side(mesh, get_instance_id(), side, faded)
 
 func let_followers_go() -> void:
@@ -96,7 +96,7 @@ func _ask(pieces: Array, side: int, on: bool) -> void:
 	for piece: Variant in pieces:
 		if is_instance_valid(piece) and piece is GeometryInstance3D:
 			if not on:
-				PieceSurfaces.claim(piece as GeometryInstance3D, PieceSurfaces.LOW_WALL, null)
+				PieceSurfaces.ask_low(piece as GeometryInstance3D, Palette.STOREY_UNCUT, get_instance_id(), side)
 			PieceSurfaces.ask_side(piece as GeometryInstance3D, get_instance_id(), side, on)
 
 static func wall_meshes(group: Node3D) -> Array[Node]:

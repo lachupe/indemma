@@ -1727,7 +1727,7 @@ static func lift_lid(whole: MultiMeshInstance3D, open: Array, under: bool, sight
 		for box: AABB in TypedRead.arr_of(piece.get_meta("open_part")):
 			for sight: PackedVector3Array in sights:
 				between = between or under and box.intersects_segment(sight[0], sight[1]) != null
-		PieceSurfaces.claim(piece, PieceSurfaces.LOW_WALL, low if between else null)
+		PieceSurfaces.ask_low(piece, low if between else WallFade.STOREY_UNCUT)
 
 static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 	var changed: bool = false
@@ -1816,7 +1816,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 					mesh.visible = not masked
 				var cuts: bool = cut_active and (over or faded or Palette.cuts(opaque as ShaderMaterial))
 				PieceSurfaces.claim(mesh, PieceSurfaces.DECK, true if over and transparent else null)
-				PieceSurfaces.claim(mesh, PieceSurfaces.LOW_WALL, low if low < WallFade.STOREY_UNCUT else null)
+				PieceSurfaces.ask_low(mesh, low)
 				PieceSurfaces.fade(mesh, PieceSurfaces.IN_WAY, faded)
 				PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
 	return changed

@@ -201,7 +201,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	last_focus = focus
 	var key: Array = [camera, camera.projection, camera.fov, camera.keep_aspect, camera.get_viewport().get_visible_rect().size,
 		window.transparent_walls]
-	var none: Dictionary[String, bool] = {}
+	var none: Dictionary[String, float] = {}
 	own_rooms = roofing.own_building() if roofing != null and window.transparent_walls else none
 	key.append(own_rooms.hash())
 	var moving: Array = [camera.get_camera_transform(), focus, camera.size]
@@ -349,7 +349,7 @@ func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) 
 	if not was_faded and not may_fade(view):
 		return
 	view.transparent_walls = window.transparent_walls
-	view.own_building = own_rooms.has(id)
+	view.own_floor = own_rooms.get(id, STOREY_UNCUT)
 	view.update_wall_visibility(camera, focus)
 	if view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()

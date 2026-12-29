@@ -535,26 +535,27 @@ func lids_changed() -> void:
 func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	var opens: bool = window.transparent_walls and window.view_regime() != ViewRegime.EYES
 	var eye: Vector3 = camera.get_camera_transform().origin
+	var floor_y: float = storey_floor(window, window.current)
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		if over_body(roof):
-			open_lid(roof, true, false, opens, camera, focus, false)
+			open_lid(roof, true, roof.holds(window.current), opens, camera, focus, false, floor_y)
 			follow_turf_walls(window, roof, true)
 			follow_way_lids(window.views, roof, true, window.catalogue)
 			continue
 		if not stands_in_detail(roof):
-			open_lid(roof, false, false, opens, camera, focus, covers_figure(roof, eye, focus))
+			open_lid(roof, false, false, opens, camera, focus, covers_figure(roof, eye, focus), floor_y)
 			follow_way_lids(window.views, roof, false, window.catalogue)
 			continue
 		var inside: bool = roof.holds(window.current)
-		open_lid(roof, false, inside, opens, camera, focus, not inside and covers_figure(roof, eye, focus))
+		open_lid(roof, false, inside, opens, camera, focus, not inside and covers_figure(roof, eye, focus), floor_y)
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
 	if camera.is_inside_tree():
 		for house: Node in camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE):
 			var standing := house as MapRoof
 			standing.set_faded(opens and standing.blocks(eye, focus))
-	update_shells(eye)
+	update_shells(eye, opens)
 	for cell: Vector3i in window.masses:
 		var mass: Node3D = window.masses[cell]
 		var lid: MapRoof = TypedRead.meta(mass, &"lid") as MapRoof
@@ -571,10 +572,10 @@ var hidden_shells: Array[Node3D] = []
 const SHELL_HEAD: float = 2.0
 const SHELL_TALL: float = 8.0
 
-func update_shells(eye: Vector3) -> void:
+func update_shells(eye: Vector3, opens: bool) -> void:
 	var hidden: Array[Node3D] = []
 	var current: MapRoomView = window.view_of(window.current) if not window.current.is_empty() else null
-	if current != null:
+	if current != null and opens:
 		hidden.append_array(shells_of(current))
 		for side: int in range(4):
 			for other: String in window.catalogue.layout.beside(window.current, side):
@@ -628,25 +629,51 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	view.set_meta("shells_of", props.get_instance_id() if props != null else 0)
 	return found
 
+static func storey_floor(of_window: MapWindow, current: String) -> float:
+	var view: MapRoomView = of_window.view_of(current) if of_window != null and not current.is_empty() else null
+	return view.global_position.y if view != null else -INF
+
+var _own: Dictionary[String, float] = {}
+var _own_for: Array = []
+
 func own_building() -> Dictionary[String, float]:
+	var seen: Array = [window.current, window.view_regime(), roof_changes, window.views_serial, roofs.size()]
+	for root: LocalSpaceRoot in local_spaces.space_roots.values():
+		if is_instance_valid(root):
+			seen.append(root.lids_key())
+	if seen != _own_for:
+		_own_for = seen
+		_own = building_round(window.current)
+	return _own
+
+func building_round(current: String) -> Dictionary[String, float]:
 	var own: Dictionary[String, float] = {}
-	var current: String = window.current
 	if window.view_regime() == ViewRegime.EYES or current.is_empty():
 		return own
-	var here: MapRoomView = window.view_of(current)
-	var floor_y: float = here.global_position.y if here != null else 0.0
-	var rooms: Array[String] = [current]
+	var rooms: Array[String] = []
+	var kept: Array[String] = []
 	var lids: Array[MapRoof] = space_lids()
 	lids.append_array(roofs.values())
 	for lid: MapRoof in lids:
 		if lid.holds(current):
-			rooms.append_array(lid.rooms + lid.capped_by + Array(lid.drawn_with))
+			var held: Array[String] = kept if lid.keeps_inside else rooms
+			held.append_array(lid.rooms)
+			held.append_array(lid.capped_by)
+			held.append_array(Array(lid.drawn_with))
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		if is_instance_valid(root) and root.under_shell(current):
 			rooms.append_array(root.wanted)
+	if window.catalogue != null and BakedRooms.indoor(window.catalogue, current):
+		rooms.append(current)
+	var floor_y: float = storey_floor(window, current)
 	for id: String in rooms:
+		if kept.has(id):
+			continue
 		var view: MapRoomView = window.view_of(id)
-		own[id] = view.global_position.y if view != null else floor_y
+		if view != null:
+			own[id] = maxf(view.global_position.y, floor_y)
+		elif is_finite(floor_y):
+			own[id] = floor_y
 	return own
 
 var faded_rooms: Dictionary = {}
@@ -661,17 +688,18 @@ func over_body(roof: MapRoof) -> bool:
 			return true
 	return false
 
-static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool, camera: Camera3D, focus: Vector3, in_way: bool) -> void:
+static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool, camera: Camera3D, focus: Vector3, in_way: bool,
+		floor_y: float) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	roof.take_off(over or inside)
-	var own: bool = inside and not over and not roof.keeps_inside
+	var own: bool = inside and not roof.keeps_inside
 	var fade: bool = in_way
 	if over:
 		fade = not roof.walls_stand() or roof.blocks(eye, focus)
 	elif inside:
 		fade = roof.front_blocks(eye, focus) or roof.keeps_inside and roof.walls_stand() and roof.blocks(eye, focus)
-	roof.set_faded(see_through and fade, roof.low_edge() if own else Palette.STOREY_UNCUT)
-	roof.open_walls(camera, focus, see_through and own and roof.walls_stand())
+	roof.set_faded(see_through and fade, roof.low_edge(floor_y) if own else Palette.STOREY_UNCUT)
+	roof.open_walls(camera, focus, see_through and own and roof.walls_stand(), floor_y)
 
 func crowned_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}

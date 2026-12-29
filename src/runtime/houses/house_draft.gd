@@ -9,6 +9,7 @@ var use := WindowLight.Use.HOME
 var stock: HouseKitParts.Stock
 var pour: HouseKitCrown.Pour
 var panes: HouseKitCrown.Panes
+var sides: Array[HouseKitCrown.SidePlan] = []
 var laid: bool = false
 var task: int = -1
 var lay_scale: float = 1.0
@@ -96,15 +97,35 @@ func lay() -> void:
 		panes.lodge(TypedRead.dict(entry, "crown"), "%s|%d|%d" % [anchor, roundi(shift.x), roundi(shift.z)], wanted)
 		pour.beside = TypedRead.flag(entry, HouseKitCrown.BESIDE)
 		HouseKitCrown.append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
+	sides.clear()
 	if stock.complete():
 		pour.press()
+		if fitted.is_empty():
+			for entry: Dictionary in targets:
+				var wanted: WindowLight.Use = entry.get("use", WindowLight.Use.HOME)
+				sides.append_array(HouseKitCrown.side_plans(entry, anchor, wanted, only_shown, lay_scale, stock))
 		if meshes_ahead:
-			for key: String in pour.kinds:
-				pour.mesh_of(key)
+			for each: HouseKitCrown.Pour in pours():
+				for key: String in each.kinds:
+					each.mesh_of(key)
+
+
+func pours() -> Array[HouseKitCrown.Pour]:
+	var all: Array[HouseKitCrown.Pour] = [pour]
+	for side: HouseKitCrown.SidePlan in sides:
+		all.append(side.pour)
+	return all
+
+
+func unbuilt() -> HouseKitCrown.Pour:
+	for each: HouseKitCrown.Pour in pours():
+		if each.meshes.size() < each.kinds.size():
+			return each
+	return null
 
 
 func ready() -> bool:
-	return laid and pour.meshes.size() == pour.kinds.size()
+	return laid and unbuilt() == null
 
 
 func step(until: int) -> bool:
@@ -115,9 +136,10 @@ func step(until: int) -> bool:
 		laid = stock.complete()
 	while not ready():
 		if laid:
-			var key: String = pour.kinds.keys()[pour.meshes.size()]
-			pour.mesh_of(key)
-			pour.material_of(key)
+			var next := unbuilt()
+			var key: String = next.kinds.keys()[next.meshes.size()]
+			next.mesh_of(key)
+			next.material_of(key)
 		elif not stock.files_there():
 			return false
 		else:

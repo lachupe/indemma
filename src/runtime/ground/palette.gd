@@ -19,6 +19,8 @@ extends RoomPalette
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
 const HOUSE_WALL_CUT: Shader = preload("res://src/runtime/houses/shaders/house_wall_cut.gdshader")
+const RELIEF_CUT: Shader = preload("res://src/runtime/houses/shaders/house_relief_cut.gdshader")
+const CUT_TOP: StringName = &"cut_top"
 const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
 const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_held.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
@@ -476,14 +478,6 @@ static func loosen(mesh: Mesh) -> void:
 		if own != null:
 			mesh.surface_set_material(surface, loose(own))
 
-static func over_shader(material: ShaderMaterial) -> Shader:
-	if material.shader == RELIEF_SHADER or material.shader == TURF_SHADER:
-		return material.shader
-	if not material.has_meta(OVER_SHADER):
-		return null
-	var over: Shader = material.get_meta(OVER_SHADER)
-	return over
-
 static func follow(material: ShaderMaterial) -> void:
 	for copy: ShaderMaterial in TypedRead.arr_of(material.get_meta(OVER_COPIES, [])):
 		for property: Dictionary in copy.shader.get_shader_uniform_list():
@@ -560,35 +554,39 @@ static func solid(plain: BaseMaterial3D) -> ShaderMaterial:
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
 		is_palette(material.shader)
-		or material.shader in [ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL, HOUSE_WALL_CUT, RELIEF_SHADER, TURF_SHADER, DARK_SHADER, GLOW_SHADER, WAY_SHADER]
+		or material.shader in [ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL, HOUSE_WALL_CUT, RELIEF_SHADER, RELIEF_CUT, TURF_SHADER, DARK_SHADER, GLOW_SHADER, WAY_SHADER]
 	)
 
-static func cut_to(material: Material, cut_y: float) -> Material:
+static func cut_to(material: Material, cut_y: float, top: bool = false) -> Material:
 	var shaded := material as ShaderMaterial
 	if shaded == null:
 		shaded = solid(material as BaseMaterial3D)
-	return cut(shaded, cut_y) if cuts(shaded) else material
+	return cut(shaded, cut_y, top) if cuts(shaded) else material
 
-static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
+static func cut(material: ShaderMaterial, cut_y: float, top: bool = false) -> ShaderMaterial:
 	if material.has_meta(TWIN_OF):
 		var values: Dictionary[StringName, Variant] = values_of(material)
 		values.erase(&"cut_y")
-		return with_values(cut(root_of(material), cut_y), values)
-	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
+		values.erase(CUT_TOP)
+		return with_values(cut(root_of(material), cut_y, top), values)
+	var key: String = "cut|%d|%.3f|%s" % [material.get_instance_id(), cut_y, top]
 	if _faded.has(key):
 		return _faded[key]
-	var whole: bool = material.shader in [HOUSE_WALL, HOUSE_WALL_CUT, RELIEF_SHADER, TURF_SHADER, DARK_SHADER, GLOW_SHADER, SCAN_SHADER] or _cards(material.shader)
+	var whole: bool = material.shader in [HOUSE_WALL, HOUSE_WALL_CUT, RELIEF_SHADER, RELIEF_CUT, TURF_SHADER, DARK_SHADER, GLOW_SHADER, SCAN_SHADER] or _cards(material.shader)
 	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if whole else twin(material, CUT_SHADER)
 	if material.shader == SCAN_SHADER:
 		copy.shader = SCAN_CUT_SHADER
 	if material.shader == HOUSE_WALL:
 		copy.shader = HOUSE_WALL_CUT
+	if material.shader == RELIEF_SHADER:
+		copy.shader = RELIEF_CUT
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
 	if copy.has_meta(OVER_COPIES):
 		copy.remove_meta(OVER_COPIES)
 	copy.set_meta(TWINS, null)
 	copy.set_shader_parameter("cut_y", cut_y)
+	copy.set_shader_parameter(CUT_TOP, top)
 	_faded[key] = copy
 	return copy
 

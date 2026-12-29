@@ -632,6 +632,7 @@ class Pour:
 	var only_shown: bool = false
 	var lod_scale: float = 1.0
 	var beside: bool = false
+	var shared: bool = false
 
 	func _init(shown: bool = false) -> void:
 		only_shown = shown
@@ -649,7 +650,8 @@ class Pour:
 
 	func material_of(key: String) -> Material:
 		if not materials.has(key):
-			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
+			materials[key] = HouseKitCrown.shared_crown_material(kinds[key][0], kinds[key][1]) if shared \
+					else HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
 		return materials[key]
 
 	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools, stands: bool = false) -> SurfaceTool:
@@ -924,37 +926,92 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		_emit_piece(pour.tool_of(mat_name, colour, held, stands), p, part, kind, sz, pose, stock)
 
 
-static func wall_sides(rows: Array) -> Array[Dictionary]:
+class WallSide:
+	extends RefCounted
+
+	var axis: int
+	var at: float
+	var low: float
+	var high: float
+	var rows: Array = []
+
+
+class SidePlan:
+	extends RefCounted
+
+	var line: WallSide
+	var shift: Vector3
+	var beside: bool
+	var pour: Pour
+	var panes: Panes
+
+
+static func wall_sides(rows: Array) -> Array[WallSide]:
 	var panels := rows.filter(func(row: Variant) -> bool: return _is_panel(TypedRead.dict_of(row)))
 	if panels.is_empty():
 		panels = rows.duplicate()
 	panels.sort_custom(func(a: Variant, b: Variant) -> bool: return _face_area(TypedRead.dict_of(a)) > _face_area(TypedRead.dict_of(b)))
-	var sides: Array[Dictionary] = []
+	var sides: Array[WallSide] = []
 	for row: Variant in panels:
 		var face := _face_of(TypedRead.dict_of(row))
 		var axis := int(face.x)
-		var found: int = sides.find_custom(func(side: Dictionary) -> bool:
-			return side["axis"] == axis and absf(float(side["at"]) - face.y) <= SAME_LINE)
+		var found: int = sides.find_custom(func(side: WallSide) -> bool:
+			return side.axis == axis and absf(side.at - face.y) <= SAME_LINE)
 		if found < 0:
-			sides.append({"axis": axis, "at": face.y, "low": face.z, "high": face.w, "rows": []})
+			var made := WallSide.new()
+			made.axis = axis
+			made.at = face.y
+			made.low = face.z
+			made.high = face.w
+			sides.append(made)
 		else:
-			sides[found]["low"] = minf(float(sides[found]["low"]), face.z)
-			sides[found]["high"] = maxf(float(sides[found]["high"]), face.w)
+			sides[found].low = minf(sides[found].low, face.z)
+			sides[found].high = maxf(sides[found].high, face.w)
 	for row: Variant in rows:
 		var origin := _as_vec3(TypedRead.dict_of(row).get("origin"))
-		var nearest: Dictionary = {}
+		var nearest: WallSide = null
 		var best: float = INF
-		for side: Dictionary in sides:
-			var axis: int = side["axis"]
-			var along: float = origin[2 - axis]
-			var past: float = maxf(maxf(float(side["low"]) - along, along - float(side["high"])), 0.0)
-			var away: float = Vector2(origin[axis] - float(side["at"]), past).length()
+		for side: WallSide in sides:
+			var along: float = origin[2 - side.axis]
+			var past: float = maxf(maxf(side.low - along, along - side.high), 0.0)
+			var away: float = Vector2(origin[side.axis] - side.at, past).length()
 			if away < best:
 				best = away
 				nearest = side
-		if not nearest.is_empty():
-			(nearest["rows"] as Array).append(row)
-	return sides.filter(func(side: Dictionary) -> bool: return not (side["rows"] as Array).is_empty())
+		if nearest != null:
+			nearest.rows.append(row)
+	return sides.filter(func(side: WallSide) -> bool: return not side.rows.is_empty())
+
+
+static func wall_rows(src: Dictionary) -> Array:
+	var rows := TypedRead.arr(src, "placements")
+	if not rows.any(func(row: Variant) -> bool: return curtain_wall(src, TypedRead.dict_of(row))):
+		return []
+	return rows.filter(func(row: Variant) -> bool:
+		var piece := TypedRead.dict_of(row)
+		return curtain_wall(src, piece) or TypedRead.text(src, "family") == "castle" and HouseKitParts.is_pane(piece))
+
+
+static func side_plans(entry: Dictionary, name: String, use: WindowLight.Use, only_shown: bool, lod_scale: float,
+		stock: HouseKitParts.Stock) -> Array[SidePlan]:
+	var src := TypedRead.dict(entry, "crown")
+	var shift: Vector3 = entry["shift"]
+	var made: Array[SidePlan] = []
+	for line: WallSide in wall_sides(wall_rows(src)):
+		var side := SidePlan.new()
+		side.line = line
+		side.shift = shift
+		side.beside = TypedRead.flag(entry, BESIDE)
+		side.pour = Pour.new(only_shown)
+		side.pour.lod_scale = lod_scale
+		side.pour.shared = true
+		side.pour.beside = side.beside
+		side.panes = Panes.new(name, false)
+		side.panes.lodge(src, "%s|%d|%d" % [name, roundi(shift.x), roundi(shift.z)], use)
+		append_plan(src.merged({"placements": line.rows}, true), shift, side.pour, side.pour, side.panes, null, stock)
+		side.pour.press()
+		made.append(side)
+	return made
 
 
 static func _is_panel(piece: Dictionary) -> bool:
@@ -976,15 +1033,13 @@ static func _face_of(piece: Dictionary) -> Vector4:
 	return Vector4(axis, origin[axis], origin[2 - axis] - half, origin[2 - axis] + half)
 
 
-static func keep_wall_source(roof: MapRoof, src: Dictionary, shift: Vector3, beside: bool, nodes: Array[MeshInstance3D],
+static func keep_wall_source(roof: MapRoof, sides: Array[SidePlan], nodes: Array[MeshInstance3D],
 		dress: Dictionary[StringName, Variant]) -> void:
-	var rows := TypedRead.arr(src, "placements").filter(func(row: Variant) -> bool: return curtain_wall(src, TypedRead.dict_of(row)))
-	if rows.is_empty():
-		return
-	for node: MeshInstance3D in nodes:
-		if node.has_meta(MapRoof.STANDS_WALL) and node.has_meta(BESIDE) == beside:
-			roof.wall_sources.append({"crown": src.merged({"placements": rows}, true), "shift": shift, "like": node, "dress": dress})
-			return
+	for side: SidePlan in sides:
+		for node: MeshInstance3D in nodes:
+			if node.has_meta(MapRoof.STANDS_WALL) and node.has_meta(BESIDE) == side.beside:
+				roof.wall_sources.append({"side": side, "like": node, "dress": dress})
+				break
 
 
 static func walls_a_room(src: Dictionary) -> bool:
@@ -1232,8 +1287,9 @@ static func draw_annex(roof: MapRoof, anchor_id: String) -> void:
 	holder.name = ANNEX
 	roof.add_child(holder)
 	var dress: Dictionary[StringName, Variant] = {&"house_shade": shade_of(anchor_id)}
-	var made: Array[MeshInstance3D] = HouseDraft.ready_for(null, anchor_id, HouseDraft.used_by(roof, plan), true).pour.nodes()
-	keep_wall_source(roof, TypedRead.dict(plan[0], "crown"), Vector3.ZERO, false, made, dress)
+	var draft := HouseDraft.ready_for(null, anchor_id, HouseDraft.used_by(roof, plan), true)
+	var made: Array[MeshInstance3D] = draft.pour.nodes()
+	keep_wall_source(roof, draft.sides, made, dress)
 	for node: MeshInstance3D in made:
 		PieceSurfaces.dress(node, dress)
 		holder.add_child(node)
@@ -1544,8 +1600,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	if is_old:
 		dress[&"house_age"] = OLD
 	roof.wall_sources.clear()
-	for entry: Dictionary in targets:
-		keep_wall_source(roof, entry["crown"], entry["shift"], TypedRead.flag(entry, BESIDE), made, dress)
+	keep_wall_source(roof, draft.sides, made, dress)
 	for node: MeshInstance3D in made:
 		if is_old:
 			PieceSurfaces.dress(node, {&"house_age": OLD})

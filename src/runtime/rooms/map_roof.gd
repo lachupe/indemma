@@ -1665,65 +1665,59 @@ func floor_y() -> float:
 func drawn_scale() -> float:
 	return clampf((global_transform if is_inside_tree() else transform).basis.x.length(), 0.001, 1.0)
 
-func low_edge() -> float:
-	return SightCone.low_wall(floor_y(), drawn_scale())
+func low_edge(storey_floor: float) -> float:
+	return SightCone.low_wall(maxf(storey_floor, floor_y()), drawn_scale())
 
-func open_walls(camera: Camera3D, focus: Vector3, on: bool) -> void:
+func open_walls(camera: Camera3D, focus: Vector3, on: bool, storey_floor: float) -> void:
 	if on and side_walls.is_empty():
 		lay_sides()
+	if window_panes != null and not wall_sources.is_empty():
+		window_panes.visible = not on
 	if side_walls.is_empty():
 		return
 	if on:
 		for piece: MeshInstance3D in pieces:
 			if piece.has_meta(STANDS_WALL):
 				piece.visible = false
-		if window_panes != null:
-			window_panes.visible = false
-	var low: float = low_edge()
+	var low: float = low_edge(storey_floor)
 	for side: Dictionary in side_walls:
 		var at: Node3D = side["like"]
 		var from: Vector3 = at.global_transform * (side["from"] as Vector3)
 		var to: Vector3 = at.global_transform * (side["to"] as Vector3)
-		from.y = floor_y()
+		from.y = maxf(storey_floor, floor_y())
 		to.y = from.y
 		var normal: Vector3 = (at.global_transform.basis * (side["normal"] as Vector3)).normalized()
 		var cut: bool = on and SightCone.Wall.fades(camera, from, to, normal, focus, true, drawn_scale())
 		for piece: GeometryInstance3D in side["pieces"]:
 			piece.transform = at.transform
 			piece.visible = on
-			PieceSurfaces.claim(piece, PieceSurfaces.LOW_WALL, low if cut else null)
+			PieceSurfaces.ask_low(piece, low if cut else Palette.STOREY_UNCUT)
 
 func lay_sides() -> void:
 	for source: Dictionary in wall_sources:
 		if not is_instance_valid(source["like"]):
 			continue
 		var like: MeshInstance3D = source["like"]
-		var src: Dictionary = source["crown"]
-		var shift: Vector3 = source["shift"]
+		var plan: HouseKitCrown.SidePlan = source["side"]
 		var dress: Dictionary[StringName, Variant] = source["dress"]
-		for line: Dictionary in HouseKitCrown.wall_sides(TypedRead.arr(src, "placements")):
-			var pour := HouseKitCrown.Pour.new(true)
-			var panes := HouseKitCrown.Panes.new("", false)
-			panes.lodge(src, anchor_id, WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id)))
-			HouseKitCrown.append_plan(src.merged({"placements": line["rows"]}, true), shift, pour, pour, panes)
-			var made: Array[GeometryInstance3D] = []
-			for node: MeshInstance3D in pour.nodes():
-				PieceSurfaces.dress(node, dress)
-				made.append(node)
-			if not panes.poses.is_empty():
-				made.append(panes.node())
-			for node: GeometryInstance3D in made:
-				node.transform = like.transform
-				like.get_parent().add_child(node)
-			var axis: int = line["axis"]
-			var from := Vector3.ZERO
-			from[axis] = line["at"]
-			from[2 - axis] = line["low"]
-			var to: Vector3 = from
-			to[2 - axis] = line["high"]
-			var normal := Vector3.ZERO
-			normal[axis] = 1.0
-			side_walls.append({"like": like, "from": from + shift, "to": to + shift, "normal": normal, "pieces": made})
+		var made: Array[GeometryInstance3D] = []
+		for node: MeshInstance3D in plan.pour.nodes():
+			PieceSurfaces.dress(node, dress)
+			made.append(node)
+		if not plan.panes.poses.is_empty():
+			made.append(plan.panes.node())
+		for node: GeometryInstance3D in made:
+			node.transform = like.transform
+			like.get_parent().add_child(node)
+		var line: HouseKitCrown.WallSide = plan.line
+		var from := Vector3.ZERO
+		from[line.axis] = line.at
+		from[2 - line.axis] = line.low
+		var to: Vector3 = from
+		to[2 - line.axis] = line.high
+		var normal := Vector3.ZERO
+		normal[line.axis] = 1.0
+		side_walls.append({"like": like, "from": from + plan.shift, "to": to + plan.shift, "normal": normal, "pieces": made})
 
 func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	var view := MeshInstance3D.new()
@@ -1818,7 +1812,7 @@ func set_faded(value: bool, low: float = Palette.STOREY_UNCUT) -> void:
 				fade_piece(stack, value)
 
 func fade_piece(piece: GeometryInstance3D, on: bool) -> void:
-	PieceSurfaces.claim(piece, PieceSurfaces.LOW_WALL, _low_wall if on and _low_wall < Palette.STOREY_UNCUT else null)
+	PieceSurfaces.ask_low(piece, _low_wall if on else Palette.STOREY_UNCUT)
 	PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, on, look_in_way, top_of(piece))
 
 func top_of(piece: GeometryInstance3D) -> float:
