@@ -152,3 +152,7 @@ Room 76 at 169.1 degrees. The green cones belong to the baked drying_herbs rack.
 - source: storage/topics/bugfixing-1224b/review-independent-142.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions
+
+The coordinator's ruling: the rejected rail-and-pots model goes from all 19 rooms that laid it. The words that name racks all over the shop (room 76) stay open until a better rack model exists; none was made here, so the acceptance line asking for a better rack is not met.
