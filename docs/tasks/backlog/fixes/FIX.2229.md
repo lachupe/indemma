@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Acceptance 2, why the collector's looks stay out of the client's command record: ExamineCapture.command_sent() counts one prompt to come per command and pairs answers with looks by that count. A quiet read's prompt is hidden and never reaches the client's output, so a recorded quiet look would hand the next typed look's answer to the wrong target. The answer of a quiet look reaches the collector by the reply package instead. Known limit of acceptance 1: a world line that no reader of the library knows is still taken with the answer.
