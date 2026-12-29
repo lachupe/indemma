@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c7f9aa8436bdca9ed721e36c6d8d4e42"
 requested_at: "2026-12-29T00:10:32Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "The building north of 5705 shows an open doorway to 5704; its smeared look is described with a model proposal."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1610 — The model needs a complete reshape :( smeared. And there is no exit north from this room
