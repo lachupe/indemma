@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+const LINING := &"tower_lining"
 const FOUNDATION := 0.35
 const HALF := 1.86
 const HEAD := 4.2
@@ -34,6 +35,7 @@ static func fit(room: MapRoomView, holder: Node3D, drawn: MeshInstance3D) -> voi
 		if stone != null:
 			var surround := MeshInstance3D.new()
 			surround.mesh = stone
+			surround.set_meta(LINING, true)
 			surround.material_override = Hall.stone()
 			surround.transform = into.affine_inverse()
 			drawn.add_child(surround)

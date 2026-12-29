@@ -598,6 +598,7 @@ func update_shells(eye: Vector3) -> void:
 		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
+const TowerPassages = preload("res://src/runtime/rooms/tower_passages.gd")
 const LID_OVER: float = 3.4
 const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
@@ -605,6 +606,8 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
+		if mesh.has_meta(TowerPassages.LINING):
+			continue
 		if not open:
 			if mesh.has_meta("shell_open"):
 				mesh.set_instance_shader_parameter(&"cut_y", WallFade.STOREY_UNCUT)

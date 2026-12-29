@@ -55,6 +55,12 @@ func fitted(view: MapRoomView, source: Mesh) -> Mesh:
 			check(not whole.intersect_ray(Vector3.UP, out).is_empty(), "Keep the stone across a closed side")
 		check(not whole.intersect_ray(Vector3.UP * 5.0, out).is_empty(), "Keep the stone over the head of the door")
 	check(drawn.get_child_count() == count, "Build one lining across the cut in each open side")
+	WindowRoofs.open_shell(holder, true, 0.0)
+	for child: Node in drawn.get_children():
+		var frame := child as MeshInstance3D
+		check(frame.material_override != null and not frame.has_meta("shell_open"),
+			"Keep the full lintel and both jambs when the shell opens")
+	WindowRoofs.open_shell(holder, false, 0.0)
 	var result := drawn.mesh
 	holder.free()
 	return result
