@@ -16,7 +16,7 @@ branch: "fix/2230-test-git-env-1229"
 worktree: "mume3d-h2230"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229", "started": "2026-12-29T01:38:59Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "7c63b91bb997", "verdict": "land", "check": ["test_git_env.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "892d3373f213", "verdict": "land", "check": ["test_git_env.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
@@ -66,6 +66,16 @@ Scope of acceptance 1, set by the session Hardening after the review of 29 Dec: 
 - reviewer: indemma-reviewer (fresh agent)
 - day: 2026-12-29
 - sha: 7c63b91bb997
+- verdict: land
+- check: test_git_env.py
+- source: storage/tmp/hardening/review-2230-2214.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-29 · 892d3373f213 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-29
+- sha: 892d3373f213
 - verdict: land
 - check: test_git_env.py
 - source: storage/tmp/hardening/review-2230-2214.md
