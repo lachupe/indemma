@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and fix
+
+On main since 32a69d4a28 (FIX.1985): the dark drawn behind an opening is also drawn from its back, so it shows as a black panel through a see-through wall, e.g. room 111185. Fix: fix/black-opening-1229 @ ebae2c6915, the dark is drawn only from the side that looks into the opening. No bake. Pictures and landing gate ordered; fresh review running.
