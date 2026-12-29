@@ -33,6 +33,7 @@ var _shared_for: Array[int] = []
 var _sharing: Array[int] = []
 var _trunk_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
+var own_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var clear_volume := AABB()
 var _cut_views: Dictionary[int, Vector2] = {}
@@ -112,6 +113,7 @@ func forget_covers() -> void:
 		if space != null:
 			apply_storey_cut(space, STOREY_UNCUT)
 	_faded_decks = {}
+	own_rooms = {}
 	_uncovered = 0
 	_tree_inside = 0
 	_trunk_inside = 0
@@ -166,7 +168,7 @@ func _on_piece_came_late() -> void:
 func ask_again(view: MapRoomView) -> void:
 	var vid: int = view.get_instance_id()
 	if _faded_decks.has(vid):
-		fade_all(view, true)
+		fade_all(view, window.transparent_walls)
 	if _cut_views.has(vid):
 		_cut_views[vid] = Vector2(STOREY_UNCUT, -1.0)
 		_cuts_for = []
@@ -199,6 +201,9 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	last_focus = focus
 	var key: Array = [camera, camera.projection, camera.fov, camera.keep_aspect, camera.get_viewport().get_visible_rect().size,
 		window.transparent_walls]
+	var none: Dictionary[String, bool] = {}
+	own_rooms = roofing.own_building() if roofing != null and window.transparent_walls else none
+	key.append(own_rooms.hash())
 	var moving: Array = [camera.get_camera_transform(), focus, camera.size]
 	var frame: int = Engine.get_process_frames()
 	# Stopped: as it was the frame before. Faded then for exactly where it stopped, whatever was skipped on the way.
@@ -265,7 +270,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	if holding or spaces_for != _spaces_for:
 		_spaces_for = spaces_for
 		for root: LocalSpaceRoot in local_spaces.space_roots.values():
-			root.update_lids(camera, focus, window.transparent_walls, window.current, over_rooms)
+			root.update_lids(camera, focus, window.transparent_walls and window.view_regime() != ViewRegime.EYES, window.current, over_rooms)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_SURROUND)
 	window.surround.update_view(camera, focus, window.transparent_walls)
@@ -344,6 +349,7 @@ func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) 
 	if not was_faded and not may_fade(view):
 		return
 	view.transparent_walls = window.transparent_walls
+	view.own_building = own_rooms.has(id)
 	view.update_wall_visibility(camera, focus)
 	if view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
@@ -397,7 +403,8 @@ func update_bridge() -> void:
 	var settled: bool = wanted == faded_now
 	for id: int in wanted:
 		var view: MapRoomView = instance_from_id(id) as MapRoomView
-		settled = settled and view != null and bool(view.get_meta("deck_faded", false)) and _faded_decks[id] == view.rung
+		settled = settled and view != null and view.has_meta("deck_faded") and bool(view.get_meta("deck_faded")) == window.transparent_walls \
+			and _faded_decks[id] == view.rung
 	if settled:
 		return
 	for id: int in _faded_decks:
@@ -408,8 +415,8 @@ func update_bridge() -> void:
 	_faded_decks = {}
 	for id: int in wanted:
 		var view: MapRoomView = instance_from_id(id) as MapRoomView
-		fade_all(view, true)
-		view.set_meta("deck_faded", true)
+		fade_all(view, window.transparent_walls)
+		view.set_meta("deck_faded", window.transparent_walls)
 		_faded_decks[id] = view.rung
 
 func decks_now(layout: MapLayout) -> Array[String]:
@@ -641,23 +648,14 @@ func share_tree() -> void:
 		RoomTrees.share(below, true)
 		_sharing.append(below.get_instance_id())
 
-## How much of a bridge's deck shows while the character is in the river under it (update_bridge()): enough
-## to tell there is a bridge overhead, and little enough that whoever is under it reads through it from
-## above. At a faded wall's Palette.FADE_OPACITY, with its shadow on the water, the swimmer under the
-## Nen-i-Sul bridge was "barely visible"; at 0.08 the bridge itself all but vanished. With the deck 5 over the
-## river (the bake's BRIDGE_CLEARANCE, bake/land/settle.py), the user chose 17% after captures at 8, 25, 45 and 70 ("Actually, go for 17", 2026-09-30).
-const DECK_OPACITY: float = 0.17
-
-## Makes everything drawn under `node` see-through at `opacity`, or solid again as it was: what is drawn
-## through the palette or a plain material. A shader of its own -- a flame, water -- is left as it is. What is
-## seen through casts no shadow while it is, and its own casting comes back with its materials: the deck's
-## shadow lay on the water under it and on everyone in it. A bridge's abutments (BridgeAbutment) stay solid.
-static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> void:
+## Opens everything drawn under `node` with the lens (PieceSurfaces.DECK), or closes it again: what stands over the
+## body. A bridge's abutments (BridgeAbutment) stay whole.
+static func fade_all(node: Node, on: bool) -> void:
 	for piece: GeometryInstance3D in pieces_under(node):
 		if not on:
 			PieceSurfaces.claim(piece, PieceSurfaces.DECK, null)
-		elif piece.name != BridgeAbutment.NODE_NAME and PieceSurfaces.opens_over_head(piece):
-			PieceSurfaces.claim(piece, PieceSurfaces.DECK, opacity)
+		elif piece.name != BridgeAbutment.NODE_NAME:
+			PieceSurfaces.claim(piece, PieceSurfaces.DECK, true)
 
 ## The frame is being put away (MapWindow.hide_frame()): the rooms with a wall faded go into `state`.
 func stash(state: FrameState) -> void:

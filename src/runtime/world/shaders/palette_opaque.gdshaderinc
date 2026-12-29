@@ -5,6 +5,7 @@
 uniform float relief = 0.0;
 #ifdef PALETTE_CUT
 uniform float cut_y = 1.0e6;
+uniform float cut_below = -1.0e6;
 #endif
 global uniform bool ground_fine;
 
@@ -117,9 +118,11 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 #ifdef PALETTE_CUT
-	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || prop_thinned(world, FRAGCOORD.xy) || world.y > cut_y) {
+	bool cut_here = cut_y < 1.0e5;
+	if (lens_opens(world) || (!cut_here && prop_opened(world)) || world.y > cut_y || world.y < cut_below
+			|| (!FRONT_FACING && (!cut_here || INV_VIEW_MATRIX[3].y <= cut_y))) {
 #else
-	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || prop_thinned(world, FRAGCOORD.xy)) {
+	if (lens_opens(world) || prop_opened(world)) {
 #endif
 		discard;
 	}
@@ -156,4 +159,16 @@ void fragment() {
 #endif
 	SPECULAR = pbr_spec;
 	METALLIC = pbr_metal;
+#ifdef PALETTE_CUT
+	if (!FRONT_FACING) {
+		ALBEDO = to_output(srgb_in(tint.rgb) * instance_tint.rgb * 0.55);
+		NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+		ROUGHNESS = 0.94;
+		SPECULAR = 0.15;
+		METALLIC = 0.0;
+#ifdef PALETTE_SCAN
+		AO = 1.0;
+#endif
+	}
+#endif
 }

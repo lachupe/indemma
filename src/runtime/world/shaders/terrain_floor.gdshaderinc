@@ -271,7 +271,7 @@ void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float am
 
 void fragment() {
 #if defined(FLOOR_CUT) || defined(FLOOR_OVER)
-	if (over_head_hidden(FRAGCOORD.xy)) {
+	if (lens_opens((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz)) {
 		discard;
 	}
 #endif

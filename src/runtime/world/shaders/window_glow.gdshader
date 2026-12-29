@@ -3,7 +3,8 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley;
 
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
-#include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
+uniform float cut_y = 1.0e6;
 
 global uniform float night_glow;
 uniform float house_dark = 0.0;
@@ -17,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (house_blocking(pane_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy) || house_thinned(pane_position, FRAGCOORD.xy)) {
+	if (lens_opens(pane_position) || (!lens_on && prop_over_knee(pane_position)) || pane_position.y > cut_y) {
 		discard;
 	}
 	vec2 uv = UV;

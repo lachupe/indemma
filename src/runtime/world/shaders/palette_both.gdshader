@@ -14,13 +14,10 @@ void fragment() {
 	}
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
-	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
-	float lens_pixel = pixel_width(lens);
 	if (opens && !FRONT_FACING && face.y > 0.5 && world.y < plate_top) {
 		discard;
 	}
-	float opened = opens ? house_amount(world) : 0.0;
-	if (leaves_out(max(prop_amount(world), opened), lens, lens_pixel) || prop_thinned(world, FRAGCOORD.xy)) {
+	if ((opens && lens_reaches(world)) || lens_opens(world) || prop_opened(world)) {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;

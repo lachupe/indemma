@@ -608,7 +608,7 @@ func show_windows() -> void:
 		var panes := PieceSurfaces.own_override(window_panes) as ShaderMaterial
 		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
 			window_panes.visible = not taken_inside
-			PieceSurfaces.dress(window_panes, {&"house_cutaway": true if faded else null})
+			fade_piece(window_panes, faded)
 		else:
 			window_panes.visible = not taken_inside and not faded
 
@@ -1623,7 +1623,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var board: ArrayMesh = GpuReadback.made(surface)
 	var drawn: Array[Dictionary] = []
 	var solid: Material = fascia_material({})
-	for look: Material in [solid, PieceSurfaces.translucent_copy(solid)]:
+	for look: Material in [solid, Palette.lensed(solid)]:
 		var view := MeshInstance3D.new()
 		view.mesh = board
 		view.material_override = look
@@ -1712,13 +1712,11 @@ func both_faces(material: Material) -> Material:
 	return Palette.both(shaded) if keeps_inside and Palette.opens(shaded) else material
 
 func seen_through(material: Material, plate_top: float) -> Material:
-	var plain := material as BaseMaterial3D
-	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.albedo_color.a <= PieceSurfaces.PLAIN_FADE_OPACITY:
-		return material
 	var shaded := material as ShaderMaterial
-	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else PieceSurfaces.translucent_copy(material)
+	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else Palette.lensed(material)
 
 var _worn_top: float = SightCone.NO_PLATE
+var _low_wall: float = Palette.STOREY_UNCUT
 
 func plate_top() -> float:
 	if is_inside_tree():
@@ -1728,12 +1726,14 @@ func plate_top() -> float:
 				return SightCone.plate_step((global_transform * Vector3(0.0, foot + SightCone.PLATE, 0.0)).y)
 	return SightCone.NO_PLATE
 
-func set_faded(value: bool) -> void:
+func set_faded(value: bool, low: float = Palette.STOREY_UNCUT) -> void:
 	var top: float = plate_top() if value else SightCone.NO_PLATE
-	if value == faded and top == _worn_top:
+	var cut: float = low if value else Palette.STOREY_UNCUT
+	if value == faded and top == _worn_top and cut == _low_wall:
 		return
 	faded = value
 	_worn_top = top
+	_low_wall = cut
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		fade_piece(piece, value)
@@ -1742,16 +1742,14 @@ func set_faded(value: bool) -> void:
 			if stack != null and stack.has_meta("opaque_material"):
 				fade_piece(stack, value)
 
-func fade_piece(piece: MeshInstance3D, on: bool) -> void:
+func fade_piece(piece: GeometryInstance3D, on: bool) -> void:
+	PieceSurfaces.claim(piece, PieceSurfaces.LOW_WALL, _low_wall if on and _low_wall < Palette.STOREY_UNCUT else null)
 	PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, on, look_in_way, top_of(piece))
 
 func top_of(piece: GeometryInstance3D) -> float:
 	return _worn_top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE
 
 func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
-		return Palette.with_values(shaded, {&"house_cutaway": true})
 	return seen_through(material, top_of(piece))
 
 func blocks(from: Vector3, to: Vector3) -> bool:

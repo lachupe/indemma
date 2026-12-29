@@ -10,8 +10,7 @@ OWNER = "src/runtime/ground/sight_cone.gd"
 CONE = "src/runtime/world/shaders/sight_cone.gdshaderinc"
 LAND = "src/runtime/world/shaders/land_vertex.gdshaderinc"
 PAINTER = "bake/land_painter/land_vertex.gdshaderinc"
-LEAVES = {"SIGHT_AT_EYE": "AT_EYE", "FOLIAGE_CORE": "CORE", "HOUSE_KNEE": "KNEE"}
-SHELL = {"HOUSE_%s" % name: "House.%s" % name for name in ("WIDE", "TALL", "CLEAR", "SOLID", "SOLID_SQUARED", "FAINT", "SILL")}
+LEAVES = {"SIGHT_AT_EYE": "AT_EYE", "FOLIAGE_CORE": "CORE", "LENS_KNEE": "KNEE"}
 OPAQUE = {"PROP_CORE": "Props.CORE", "PROP_SPARE": "Props.SPARE", "PROP_KNEE": "Props.KNEE"}
 CUT = {"cut_width": ("Land.RADIUS", "Land.WIDENS", "Land.PARALLEL_TIMES"), "cut_under": ("Land.DEPTH_HIGH",),
        "cut_away": ("Land.FROM_HIGH", "Land.FULL_HIGH")}
@@ -59,13 +58,14 @@ class SightParity(unittest.TestCase):
     def test_opaque_things(self):
         self.same(OPAQUE, shader_consts(CONE))
 
-    def test_opened_house_shell(self):
-        self.same(SHELL, shader_consts(CONE))
-        self.assertAlmostEqual(self.script["House.SOLID_SQUARED"], self.script["House.SOLID"] ** 2)
-        self.assertIn("\nconst FADE_OPACITY: float = %s\n" % self.script["House.FAINT"], read("src/runtime/ground/palette.gd"))
+    def test_the_lens_has_the_leaves_radius_and_no_second_one(self):
+        cone = read(CONE)
+        self.assertEqual(len(re.findall(r"^uniform bool lens_on = false;$", cone, re.M)), 1)
+        for name in ("HOUSE_WIDE", "HOUSE_TALL", "HOUSE_FAINT", "sight_dither"):
+            self.assertNotIn(name, cone, "the old openings are gone")
 
     def test_every_number_of_the_shader_cone_has_an_owner(self):
-        self.assertEqual(set(shader_consts(CONE)), set(LEAVES) | set(OPAQUE) | set(SHELL))
+        self.assertEqual(set(shader_consts(CONE)), set(LEAVES) | set(OPAQUE))
 
     def test_land_cut(self):
         for uniform, owned in CUT.items():

@@ -1,4 +1,0 @@
-shader_type spatial;
-render_mode cull_back, diffuse_burley, blend_mix, depth_draw_opaque, depth_prepass_alpha;
-
-#include "res://src/runtime/world/shaders/palette_fade.gdshaderinc"

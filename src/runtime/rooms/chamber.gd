@@ -36,7 +36,7 @@ func box(parent: Node3D, center: Vector3, size: Vector3, material: Material) -> 
 ## The plain stone, trim, timber and paint of the built shapes: one shared material per colour (MaterialLibrary), not
 ## one per call -- a town's rooms made hundreds of identical ones. Nothing changes what this returns: a switch the
 ## piece wants (unshaded, blended) is a configuration of its own, asked of MaterialLibrary.standard() with the colour
-## and PLAIN_ROUGHNESS; a wall fades through a twin of it (translucent_copy()).
+## and PLAIN_ROUGHNESS; a wall in the way wears a palette copy of it (Palette.solid()).
 func make_material(color: Color) -> StandardMaterial3D:
 	return MaterialLibrary.standard(color, PLAIN_ROUGHNESS)
 
@@ -44,6 +44,9 @@ const PLAIN_ROUGHNESS: float = 0.95
 
 ## The names of the wall pieces the fade met without their opaque material (FIX.318), which no builder should leave.
 var unrecorded_pieces: Array[String] = []
+
+const LOW_META: StringName = &"low_wall"
+var own_building: bool = false
 
 func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF) -> void:
 	var subject: Vector3 = global_position if focus_point == Vector3.INF else focus_point
@@ -55,9 +58,11 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 		var faded: bool = SightCone.Wall.fades(camera, to_global(middle - half), to_global(middle + half), turn * normals[side], subject, transparent_walls, wall_scale)
 		faded = faded and not SightCone.under_feet(SightCone.Wall.top_held(group, wall_meshes), subject, wall_scale)
 		group.visible = true
-		if group.has_meta("faded") and bool(group.get_meta("faded")) == faded:
+		var low: float = SightCone.low_wall(subject, wall_scale) if faded and own_building else Palette.STOREY_UNCUT
+		if group.has_meta("faded") and bool(group.get_meta("faded")) == faded and group.get_meta(LOW_META, Palette.STOREY_UNCUT) == low:
 			continue
 		group.set_meta("faded", faded)
+		group.set_meta(LOW_META, low)
 		var pieces: Array = []
 		pieces.append_array(wall_meshes(group))
 		pieces.append_array(side_followers.get(side, []) as Array)
@@ -74,6 +79,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 					continue
 				mesh.set_meta("opaque_material", own)
 			if mesh.has_meta(PieceSurfaces.FADE_HIDES) or opaque_of(mesh) != null:
+				PieceSurfaces.claim(mesh, PieceSurfaces.LOW_WALL, low if low < Palette.STOREY_UNCUT else null)
 				PieceSurfaces.ask_side(mesh, get_instance_id(), side, faded)
 
 func let_followers_go() -> void:
@@ -83,12 +89,15 @@ func let_followers_go() -> void:
 func stand_solid() -> void:
 	for side: int in range(wall_groups.size()):
 		wall_groups[side].set_meta("faded", false)
+		wall_groups[side].set_meta(LOW_META, Palette.STOREY_UNCUT)
 		_ask(wall_meshes(wall_groups[side]), side, false)
 	let_followers_go()
 
 func _ask(pieces: Array, side: int, on: bool) -> void:
 	for piece: Variant in pieces:
 		if is_instance_valid(piece) and piece is GeometryInstance3D:
+			if not on:
+				PieceSurfaces.claim(piece as GeometryInstance3D, PieceSurfaces.LOW_WALL, null)
 			PieceSurfaces.ask_side(piece as GeometryInstance3D, get_instance_id(), side, on)
 
 static func wall_meshes(group: Node3D) -> Array[Node]:

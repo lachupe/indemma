@@ -2,15 +2,14 @@ class_name PieceSurfaces
 extends RefCounted
 
 const CUT_AT: StringName = &"storey_cut_y"
-const DECK: StringName = &"deck_opacity"
+const LOW_WALL: StringName = &"low_wall_y"
+const DECK: StringName = &"deck_in_way"
 const SIDE: StringName = &"side_faded"
 const IN_WAY: StringName = &"faded"
 const SHELL: StringName = &"shell_open"
 const STAIR_MODELS: StringName = &"way_stair_models"
-const PLAIN_FADE_OPACITY: float = 0.24
-const SHELL_ALPHA: float = 0.6
-const REQUESTS: Array[StringName] = [CUT_AT, DECK, SIDE, IN_WAY, SHELL]
-const FAINT_LOOK: StringName = &"faint_look"
+const REQUESTS: Array[StringName] = [CUT_AT, LOW_WALL, DECK, SIDE, IN_WAY, SHELL]
+const IN_WAY_LOOK: StringName = &"in_way_look"
 const FADE_HIDES: StringName = &"fade_hides"
 const HELD: StringName = &"held_surfaces"
 
@@ -19,7 +18,6 @@ class Held:
 	var own: Array[Material] = []
 	var looks: Array[Material] = []
 	var put: Array[Material] = []
-	var shadow: int = -1
 	var hides: bool = false
 	var shown: bool = true
 
@@ -35,9 +33,9 @@ static func claim(piece: GeometryInstance3D, name: StringName, value: Variant) -
 	var held: Held = held_of(piece)
 	_draw(piece, held, _own_of(piece, held))
 
-static func fade(piece: GeometryInstance3D, name: StringName, on: bool, faint_look: Callable = Callable(), key: Variant = true) -> void:
-	if on and faint_look.is_valid():
-		piece.set_meta(FAINT_LOOK, faint_look)
+static func fade(piece: GeometryInstance3D, name: StringName, on: bool, look: Callable = Callable(), key: Variant = true) -> void:
+	if on and look.is_valid():
+		piece.set_meta(IN_WAY_LOOK, look)
 	claim(piece, name, key if on else null)
 
 static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool) -> void:
@@ -69,7 +67,7 @@ static func _same(before: Variant, value: Variant) -> bool:
 	return before == value
 
 static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
-	for held: StringName in [&"opaque_material", &"faded_material"]:
+	for held: StringName in [&"opaque_material"]:
 		if piece.has_meta(held) and piece.get_meta(held) is ShaderMaterial:
 			var worn: ShaderMaterial = piece.get_meta(held)
 			piece.set_meta(held, Palette.with_values(worn, values))
@@ -113,17 +111,11 @@ static func own_override(piece: GeometryInstance3D) -> Material:
 static func clear_storey_cut(piece: GeometryInstance3D) -> void:
 	claim(piece, CUT_AT, null)
 
-static func opens_over_head(piece: GeometryInstance3D) -> bool:
-	return _looks_of(piece, _own_of(piece, held_of(piece))).any(_thins)
-
 static func held_of(piece: GeometryInstance3D) -> Held:
 	if not piece.has_meta(HELD):
 		return null
 	var held: Held = piece.get_meta(HELD)
 	return held
-
-static func _thins(look: Material) -> bool:
-	return look != null and (not look is ShaderMaterial or Palette.lies_over(look as ShaderMaterial))
 
 static func _asked(piece: GeometryInstance3D) -> bool:
 	for name: StringName in REQUESTS:
@@ -176,26 +168,25 @@ static func _draw(piece: GeometryInstance3D, held: Held, own: Array[Material]) -
 		next = Held.new()
 		next.own = own
 		next.looks = _looks_of(piece, own)
-	_cast(piece, held, next)
 	if next != null:
-		next.put = _picture(piece, own, next.looks, next.shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		next.put = _picture(piece, own, next.looks)
 	_put_on(piece, next.put if next != null else own)
 	_show(piece, held, next)
 	if next != null:
 		piece.set_meta(HELD, next)
 		return
-	for name: StringName in [HELD, FAINT_LOOK]:
+	for name: StringName in [HELD, IN_WAY_LOOK]:
 		if piece.has_meta(name):
 			piece.remove_meta(name)
 
-static func _picture(piece: GeometryInstance3D, own: Array[Material], looks: Array[Material], only_shadow: bool) -> Array[Material]:
+static func _picture(piece: GeometryInstance3D, own: Array[Material], looks: Array[Material]) -> Array[Material]:
 	var put: Array[Material] = []
 	put.assign(own)
 	if looks.is_empty():
 		return put
 	if own[0] != null or piece.has_meta(SHELL) or piece is MultiMeshInstance3D:
 		if looks[0] != null and (not piece is MultiMeshInstance3D or _one_look(looks)):
-			var whole: Material = _look(piece, looks[0], only_shadow)
+			var whole: Material = _look(piece, looks[0])
 			if whole != looks[0]:
 				put[0] = whole
 		return put
@@ -203,7 +194,7 @@ static func _picture(piece: GeometryInstance3D, own: Array[Material], looks: Arr
 		var look: Material = looks[slot - 1]
 		if look == null:
 			continue
-		var shown: Material = _look(piece, look, only_shadow)
+		var shown: Material = _look(piece, look)
 		if shown != look:
 			put[slot] = shown
 	return put
@@ -220,14 +211,6 @@ static func _put_on(piece: GeometryInstance3D, materials: Array[Material]) -> vo
 		if single.get_surface_override_material(slot - 1) != materials[slot]:
 			single.set_surface_override_material(slot - 1, materials[slot])
 
-static func _cast(piece: GeometryInstance3D, held: Held, next: Held) -> void:
-	var taken: bool = held != null and held.shadow >= 0 and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if next != null and piece.has_meta(DECK):
-		next.shadow = held.shadow if taken else int(piece.cast_shadow)
-		DrawReach.none(piece)
-	elif taken:
-		DrawReach.put_back(piece, held.shadow)
-
 static func _show(piece: GeometryInstance3D, held: Held, next: Held) -> void:
 	var taken: bool = held != null and held.hides and not piece.visible
 	var shown: bool = held.shown if taken else piece.visible
@@ -239,65 +222,38 @@ static func _show(piece: GeometryInstance3D, held: Held, next: Held) -> void:
 		piece.visible = shown
 
 static func _hides(piece: GeometryInstance3D, held: Held) -> bool:
-	if not piece is MultiMeshInstance3D or held.own[0] != null or held.looks.is_empty():
+	if not piece is MultiMeshInstance3D or held.own[0] != null or held.looks.is_empty() or _one_look(held.looks):
 		return false
-	return piece.has_meta(SIDE) or ((piece.has_meta(DECK) or piece.has_meta(IN_WAY)) and not _one_look(held.looks))
+	return held.looks.any(func(look: Material) -> bool: return look != null and _look(piece, look) != look)
 
-static func _look(piece: GeometryInstance3D, look: Material, only_shadow: bool) -> Material:
+static func _look(piece: GeometryInstance3D, look: Material) -> Material:
 	if piece.has_meta(SHELL):
 		var values: Dictionary[StringName, Variant] = piece.get_meta(SHELL)
 		return shell_look(look, values)
-	var shown: Material = look
-	var thinned: bool = false
-	if piece.has_meta(DECK) and _thins(look):
-		var opacity: float = piece.get_meta(DECK)
-		shown = over_head(look, 0.0 if only_shadow else opacity)
-		thinned = true
-	elif piece.has_meta(SIDE) or piece.has_meta(IN_WAY):
-		shown = _faint(piece, look)
-		thinned = true
-	if not piece.has_meta(CUT_AT):
-		return shown
-	var cut_y: float = piece.get_meta(CUT_AT)
-	if thinned or is_fade_material(shown):
-		return Palette.cut_fade(shown, cut_y)
-	var shaded := shown as ShaderMaterial
-	return Palette.cut(shaded, cut_y) if Palette.cuts(shaded) else faint(shown)
+	var cut_y: float = cut_of(piece)
+	var shown: Material = look if cut_y >= Palette.STOREY_UNCUT * 0.5 else Palette.cut_to(look, cut_y)
+	var in_way: bool = piece.has_meta(DECK) or (not piece.has_meta(LOW_WALL) and (piece.has_meta(SIDE) or piece.has_meta(IN_WAY)))
+	return _in_way(piece, shown) if in_way else shown
 
-static func _faint(piece: GeometryInstance3D, look: Material) -> Material:
-	if piece.has_meta(FAINT_LOOK):
-		var faint_look: Callable = piece.get_meta(FAINT_LOOK)
-		if faint_look.is_valid():
-			var shown: Material = faint_look.call(look, piece)
+static func cut_of(piece: GeometryInstance3D) -> float:
+	var cut_y: float = Palette.STOREY_UNCUT
+	for name: StringName in [CUT_AT, LOW_WALL]:
+		if piece.has_meta(name):
+			var asked: float = piece.get_meta(name)
+			cut_y = minf(cut_y, asked)
+	return cut_y
+
+static func _in_way(piece: GeometryInstance3D, look: Material) -> Material:
+	if piece.has_meta(IN_WAY_LOOK):
+		var own_look: Callable = piece.get_meta(IN_WAY_LOOK)
+		if own_look.is_valid():
+			var shown: Material = own_look.call(look, piece)
 			return shown
-	return faint(look) if piece.has_meta(FADE_HIDES) else translucent_copy(look)
-
-static func over_head(material: Material, opacity: float) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null and Palette.lies_over(shaded):
-		return Palette.faded(shaded, opacity)
-	return see_through(material, opacity)
-
-static func see_through(material: Material, opacity: float) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null:
-		return Palette.faded(shaded, opacity) if Palette.fades(shaded) else material
-	return MaterialLibrary.see_through(material, opacity)
-
-static func is_fade_material(mat: Material) -> bool:
-	var shaded := mat as ShaderMaterial
-	return shaded != null and (shaded.shader == Palette.FADE_SHADER or shaded.shader == Palette.HOUSE_WALL_FADE)
-
-static func translucent_copy(material: Material) -> Material:
-	var shaded := material as ShaderMaterial
-	return Palette.faded(shaded) if shaded != null else MaterialLibrary.see_through(material, PLAIN_FADE_OPACITY)
-
-static func faint(material: Material) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
-		return Palette.with_values(shaded, {&"house_cutaway": true})
-	return translucent_copy(material)
+	return Palette.lensed(look)
 
 static func shell_look(look: Material, values: Dictionary[StringName, Variant]) -> Material:
-	var shaded := look as ShaderMaterial
-	return Palette.with_values(Palette.shelled(shaded, SHELL_ALPHA), values) if shaded != null else MaterialLibrary.see_through(look, SHELL_ALPHA)
+	var cut_y: float = values[&"cut_y"]
+	var shaded := Palette.cut_to(look, cut_y) as ShaderMaterial
+	if shaded == null:
+		return look
+	return Palette.lensed(Palette.with_values(shaded, {&"cut_below": values[&"cut_below"]}))

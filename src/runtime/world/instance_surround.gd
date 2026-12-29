@@ -1192,7 +1192,7 @@ func materials() -> Dictionary:
 	if _materials.is_empty():
 		var stone: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_ROCK)
 		var earth: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)
-		_materials = {"rock": stone, "ground": earth, "rock_faded": Palette.faded(stone), "ground_faded": Palette.faded(earth)}
+		_materials = {"rock": stone, "ground": earth, "rock_faded": Palette.lensed(stone), "ground_faded": Palette.lensed(earth)}
 	return _materials
 
 func height_at(at: Vector2) -> float:

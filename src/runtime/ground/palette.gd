@@ -18,15 +18,19 @@ extends RoomPalette
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
-const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
+const HOUSE_WALL_CUT: Shader = preload("res://src/runtime/houses/shaders/house_wall_cut.gdshader")
 const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
 const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_held.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
-const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
-const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
+const ROCK_LENS_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass_lens.gdshader")
+const WAY_SHADER: Shader = preload("res://src/runtime/world/shaders/way_piece.gdshader")
+const WAY_LENS_SHADER: Shader = preload("res://src/runtime/world/shaders/way_piece_lens.gdshader")
+const DARK_SHADER: Shader = preload("res://src/runtime/world/shaders/opening_dark.gdshader")
+const GLOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
+const LENS_ON: StringName = &"lens_on"
 const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
 const CANOPY_CUTOUT: StringName = &"canopy_cutout"
@@ -347,16 +351,6 @@ static func toned(tone: Color, saturation: float, alpha: float = 1.0, share: flo
 	var muted: Color = Color(brightness, brightness, brightness).lerp(tone, kept)
 	return relative(Color(muted.r, muted.g, muted.b, alpha))
 
-## The see-through twin of a palette material, for a wall between the camera and the room, at
-## `opacity`: a wall's FADE_OPACITY, or less for the deck of a bridge over the character
-## (WallFade.update_bridge()). One per material and opacity, shared.
-##
-## Its own shader rather than an alpha on this one: a spatial shader that writes ALPHA is
-## compiled into the transparent pass whether or not anything is actually transparent, and
-## every wall and tree in the world is drawn with this.
-static func fades(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
-
 const TWIN_OF := &"twin_of"
 const TWIN_VALUES := &"twin_values"
 const TWINS := &"worn_twins"
@@ -446,12 +440,6 @@ static func _drop_unused_twins(twins: Twins) -> void:
 			twins.copies.erase(key)
 	twins.sweep_at = maxi(16, twins.copies.size() * 2)
 
-static func cut_fade(mat: Material, cut_y: float) -> Material:
-	var shaded := mat as ShaderMaterial
-	if shaded == null or shaded.shader not in [FADE_SHADER, HOUSE_WALL_FADE]:
-		return mat
-	return with_values(shaded, {&"cut_y": cut_y if cut_y < STOREY_UNCUT * 0.5 else null})
-
 static func values_of(twinned: ShaderMaterial) -> Dictionary[StringName, Variant]:
 	var values: Dictionary[StringName, Variant] = {}
 	var held: Dictionary = twinned.get_meta(TWIN_VALUES)
@@ -499,69 +487,90 @@ static func over_shader(material: ShaderMaterial) -> Shader:
 	var over: Shader = material.get_meta(OVER_SHADER)
 	return over
 
-static func lies_over(material: ShaderMaterial) -> bool:
-	return fades(material) or (material != null and over_shader(material) != null)
-
 static func follow(material: ShaderMaterial) -> void:
 	for copy: ShaderMaterial in TypedRead.arr_of(material.get_meta(OVER_COPIES, [])):
 		for property: Dictionary in copy.shader.get_shader_uniform_list():
 			var parameter: StringName = property["name"]
-			if parameter != &"over_head":
+			if parameter != LENS_ON:
 				copy.set_shader_parameter(parameter, material.get_shader_parameter(parameter))
 
-static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
-	if material.has_meta(TWIN_OF):
-		return with_values(faded(root_of(material), opacity), values_of(material))
-	if material.shader == HOUSE_WALL_FADE:
-		return material
-	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
+static func lensed(material: Material) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded == null:
+		var plain: ShaderMaterial = solid(material as BaseMaterial3D)
+		return material if plain == null else lensed(plain)
+	if shaded.has_meta(TWIN_OF):
+		return with_values(lensed(root_of(shaded)) as ShaderMaterial, values_of(shaded))
+	if is_canopy(shaded.shader):
+		return shaded
+	var variant: Shader = lens_shader(shaded)
+	if variant == null:
+		return with_values(shaded, {LENS_ON: true})
+	var key: String = "lens|%d" % shaded.get_instance_id()
 	if _faded.has(key):
 		return _faded[key]
-	var copy: ShaderMaterial
-	var over: Shader = over_shader(material)
-	if over != null:
-		copy = material.duplicate() as ShaderMaterial
-		copy.shader = over
-		copy.set_shader_parameter("over_head", opacity)
-		if copy.has_meta(OVER_COPIES):
-			copy.remove_meta(OVER_COPIES)
-		var copies := TypedRead.arr_of(material.get_meta(OVER_COPIES, []))
-		copies.append(copy)
-		material.set_meta(OVER_COPIES, copies)
-		_faded[key] = copy
-		return copy
-	if material.shader == HOUSE_WALL:
-		copy = ShaderMaterial.new()
-		copy.shader = HOUSE_WALL_FADE
-		for property: Dictionary in HOUSE_WALL.get_shader_uniform_list():
-			var parameter: StringName = property["name"]
-			var value: Variant = material.get_shader_parameter(parameter)
-			if parameter != &"cut_y" and value != null:
-				copy.set_shader_parameter(parameter, value)
-	else:
-		copy = twin(material, FADE_SHADER)
-	copy.set_shader_parameter("opacity", opacity)
+	var copy := shaded.duplicate() as ShaderMaterial
+	copy.shader = variant
+	copy.set_shader_parameter(LENS_ON, true)
+	if copy.has_meta(OVER_COPIES):
+		copy.remove_meta(OVER_COPIES)
+	var copies := TypedRead.arr_of(shaded.get_meta(OVER_COPIES, []))
+	copies.append(copy)
+	shaded.set_meta(OVER_COPIES, copies)
 	_faded[key] = copy
 	return copy
 
-static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
-	if material.has_meta(TWIN_OF):
-		return with_values(shelled(root_of(material), opacity), values_of(material))
-	if material.shader == HOUSE_WALL:
-		return faded(material, opacity)
-	var key: String = "shell|%d|%.3f" % [material.get_instance_id(), opacity]
+static func lens_shader(material: ShaderMaterial) -> Shader:
+	if material.shader == ROCK_SHADER:
+		return ROCK_LENS_SHADER
+	if material.shader == WAY_SHADER:
+		return WAY_LENS_SHADER
+	if not material.has_meta(OVER_SHADER):
+		return null
+	var over: Shader = material.get_meta(OVER_SHADER)
+	return over
+
+static func solid(plain: BaseMaterial3D) -> ShaderMaterial:
+	if plain == null or plain.emission_enabled or plain.uv1_triplanar or plain.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+			or plain.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED \
+			or (plain.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and plain.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR):
+		return null
+	var key: String = "solid|%d" % plain.get_instance_id()
 	if _faded.has(key):
 		return _faded[key]
-	var copy: ShaderMaterial = twin(material, SHELL_SHADER)
-	copy.set_shader_parameter("opacity", opacity)
-	_faded[key] = copy
-	return copy
+	var cut_out: bool = plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var made := ShaderMaterial.new()
+	made.shader = CUTOUT_SHADER if cut_out else BOTH_SHADER if plain.cull_mode == BaseMaterial3D.CULL_DISABLED else SHADER
+	if cut_out:
+		made.set_shader_parameter("alpha_cut", plain.alpha_scissor_threshold)
+	made.set_shader_parameter("use_texture", plain.albedo_texture != null)
+	if plain.albedo_texture != null:
+		made.set_shader_parameter("source_texture", plain.albedo_texture)
+	made.set_shader_parameter("tint", plain.albedo_color)
+	made.set_shader_parameter("saturation", 1.0)
+	made.set_shader_parameter("lift", 0.0)
+	made.set_shader_parameter("detail_kind", DETAIL_NONE)
+	var normal: Texture2D = plain.normal_texture if plain.normal_enabled else null
+	made.set_shader_parameter("use_normal_map", normal != null)
+	if normal != null:
+		made.set_shader_parameter("normal_texture", normal)
+		made.set_shader_parameter("normal_depth", plain.normal_scale)
+	made.set_shader_parameter("base_roughness", plain.roughness)
+	made.set_shader_parameter("base_metallic", plain.metallic)
+	_faded[key] = made
+	return made
 
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
-		is_palette(material.shader) or material.shader in [ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
-		or material.shader.resource_path.ends_with("way_piece.gdshader")
+		is_palette(material.shader)
+		or material.shader in [ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL, HOUSE_WALL_CUT, RELIEF_SHADER, TURF_SHADER, DARK_SHADER, GLOW_SHADER, WAY_SHADER]
 	)
+
+static func cut_to(material: Material, cut_y: float) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded == null:
+		shaded = solid(material as BaseMaterial3D)
+	return cut(shaded, cut_y) if cuts(shaded) else material
 
 static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	if material.has_meta(TWIN_OF):
@@ -571,12 +580,17 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
-	var whole: bool = material.shader in [HOUSE_WALL, SCAN_SHADER] or _cards(material.shader)
+	var whole: bool = material.shader in [HOUSE_WALL, HOUSE_WALL_CUT, RELIEF_SHADER, TURF_SHADER, DARK_SHADER, GLOW_SHADER, SCAN_SHADER] or _cards(material.shader)
 	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if whole else twin(material, CUT_SHADER)
 	if material.shader == SCAN_SHADER:
 		copy.shader = SCAN_CUT_SHADER
+	if material.shader == HOUSE_WALL:
+		copy.shader = HOUSE_WALL_CUT
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
+	if copy.has_meta(OVER_COPIES):
+		copy.remove_meta(OVER_COPIES)
+	copy.set_meta(TWINS, null)
 	copy.set_shader_parameter("cut_y", cut_y)
 	_faded[key] = copy
 	return copy
@@ -681,7 +695,7 @@ static func is_canopy(shader: Shader) -> bool:
 	return shader == CANOPY_SHADER or _cards(shader)
 
 static func is_palette(shader: Shader) -> bool:
-	return is_canopy(shader) or shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
+	return is_canopy(shader) or shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
 
 static func fade_sources() -> Array[String]:
 	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BUSH_CARDS_SHADER, BOTH_SHADER,
@@ -704,5 +718,5 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
 		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": shade(leaves, Color.WHITE), "on": on},
 		{"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()},
-		{"material": shelled(plain), "on": fade_sources()}]
+		{"material": cut(plain, 4.5), "on": on}, {"material": lensed(plain), "on": fade_sources()},
+		{"material": lensed(cut(plain, 4.5)), "on": fade_sources()}]

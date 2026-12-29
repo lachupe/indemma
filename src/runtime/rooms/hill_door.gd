@@ -38,4 +38,3 @@ static func bank_shell(made: PortalIcon, path: String, across: float, deep: floa
 	var material: ShaderMaterial = Palette.shade(null, ground, saturation, 0.0, Palette.DETAIL_NONE)
 	var mound: MeshInstance3D = made.add_piece(PortalIcon.mound_mesh(shape),
 		Transform3D(Basis(), Vector3(middle.x, 0.0, middle.z - float(shape["face"]))), material, "Mound")
-	mound.set_meta("faded_material", MaterialLibrary.faded_model(material, Palette.FADE_OPACITY))

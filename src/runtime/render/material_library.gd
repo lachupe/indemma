@@ -7,8 +7,8 @@ extends RefCounted
 # renderer then kept and bound apart: in Bree hundreds of them in a handful of configurations.
 #
 # The contract: a material from here is shared, so nothing changes it after it is handed out. A piece that wants
-# another look asks for another configuration. What fades a piece swaps in a copy (PieceSurfaces.translucent_copy(),
-# PieceSurfaces.see_through()) and puts this one back, which is what a faded piece's `opaque_material` meta key holds.
+# another look asks for another configuration. What opens a piece in the way swaps in a palette copy (Palette.solid())
+# and puts this one back, which is what that piece's `opaque_material` meta key holds.
 # A material changed per frame or per piece (a ring's alpha, a glow's pulse, the weather) never comes from here.
 #
 # Colours are keyed at 8 bits a channel, as Palette.shade() keys its own: a lid's tint is a product of continuous
@@ -24,8 +24,7 @@ extends RefCounted
 # shader, compiled it, destroyed it and made it again as the camera moved, and each time it was destroyed while its
 # pipelines still compiled the game stood still -- for seconds with a cold shader cache on a discrete card, for 12-40 s
 # on an integrated one. So:
-#   - see_through(): the see-through twin of a material, one per material and opacity, kept, as Palette.faded()
-#     keeps the palette's;
+#   - see_through(): the see-through twin of a material, one per material and opacity, kept;
 #   - keep(): one material of every combination of features ever seen is held for good, so its shader stays;
 #   - keep_under(): the same for every material on the geometry under a node, as the window calls it for each room,
 #     lid and space it builds: a room's own material of a combination nothing else is drawn in went with the room
@@ -78,8 +77,6 @@ const RESKINNED: String = "reskinned|"
 const RESKINNED_OF: String = "reskinned_of|"
 const KEPT: String = "keep|"
 const FRONT_DEPTH: String = "front_depth|"
-const FADED_MODEL: String = "faded_model|"
-const FADED_FROM: StringName = &"faded_from"
 const PINNED: String = "scene|"
 const TEXTURE: String = "texture|"
 ## The procedural props' shared meshes (shapes()): one ShapeLibrary, held here so that it needs no static var of its own.
@@ -427,23 +424,6 @@ static func _see_through_copy(plain: BaseMaterial3D, opacity: float, keeps_shado
 static func _nearest_only(twin: Material, cull: BaseMaterial3D.CullMode, colour_order: int) -> void:
 	twin.render_priority = colour_order
 	twin.next_pass = front_depth(cull, colour_order - 1)
-
-static func faded_model(material: Material, opacity: float) -> Material:
-	var shaded := material as ShaderMaterial
-	if shaded == null:
-		return see_through(material, opacity, SeeThroughOrder.MODEL_COLOUR)
-	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	if shaded.has_meta(Palette.TWIN_OF):
-		var root: ShaderMaterial = Palette.root_of(shaded)
-		return Palette.with_values(faded_model(root, opacity) as ShaderMaterial, Palette.values_of(shaded))
-	var layered: ShaderMaterial = Palette.faded(shaded, opacity)
-	var key: String = FADED_MODEL + str(layered.get_instance_id())
-	if not _cache.has(key):
-		var twin := layered.duplicate() as ShaderMaterial
-		twin.set_meta(FADED_FROM, layered)
-		_nearest_only(twin, BaseMaterial3D.CULL_BACK, SeeThroughOrder.MODEL_COLOUR)
-		_cache[key] = twin
-	return _cache[key] as ShaderMaterial
 
 static func front_depth(cull: BaseMaterial3D.CullMode, order: int) -> StandardMaterial3D:
 	var key: String = "%s%d|%d" % [FRONT_DEPTH, cull, order]

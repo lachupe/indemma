@@ -11,6 +11,8 @@ const KNEE: float = 0.1
 const PLATE: float = 0.5
 const PLATE_STEP: float = 0.25
 const NO_PLATE: float = -1.0e6
+const WALL_LOW: float = 0.6
+const FLOOR_STEP: float = 0.05
 
 class Props:
 	const RADIUS: float = 1.6
@@ -26,10 +28,8 @@ class Props:
 	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
 
-	static func thinned_out(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
-		if point.y < target.y - KNEE * width:
-			return 0.0
-		return (1.0 - SightCone.House.FAINT) * amount(eye, target, width, point)
+	static func opens(eye: Vector3, target: Vector3, width: float, point: Vector3) -> bool:
+		return point.y >= target.y - KNEE * width and SightCone.in_cone(eye, target, width, point, SPARE)
 
 	static func free_standing(size: Vector3) -> bool:
 		var widest: float = maxf(absf(size.x), absf(size.z))
@@ -132,18 +132,9 @@ class Wall:
 				top = maxf(top, (batch.global_transform * box).end.y)
 		return INF if top == -INF else top
 
-class House:
-	const WIDE: float = 1.32
-	const TALL: float = 1.08
-	const CLEAR: float = 0.9
-	const SOLID: float = 1.2
-	const SOLID_SQUARED: float = 1.44
-	const FAINT: float = 0.24
-	const SILL: float = 0.15
-
-	static func under_sill(eye: Vector3, target: Vector3, width: float, point: Vector3) -> bool:
-		var sill: float = target.y - SILL * width
-		return point.y < sill and eye.y > sill
+class Lens:
+	static func opens(eye: Vector3, target: Vector3, width: float, point: Vector3) -> bool:
+		return point.y >= target.y - SightCone.KNEE * width and SightCone.in_cone(eye, target, width, point)
 
 class Land:
 	const RADIUS: float = 4.0
@@ -186,6 +177,13 @@ static func cone_at(eye: Vector3, target: Vector3, width: float, point: Vector3,
 	var reach: float = width * (AT_EYE + along / length)
 	return Vector2((point - (eye + line * (along / length))).length(), reach)
 
+static func in_cone(eye: Vector3, target: Vector3, width: float, point: Vector3, spare: float = 0.0) -> bool:
+	var cone: Vector2 = cone_at(eye, target, width, point, spare)
+	return cone.y > 0.0 and cone.x < cone.y
+
+static func low_wall(focus: Vector3, scale: float) -> float:
+	return snappedf(focus.y - FOCUS_OVER * scale, FLOOR_STEP) + WALL_LOW * scale
+
 static func cone_amount(eye: Vector3, target: Vector3, width: float, point: Vector3, core: float, spare: float = 0.0) -> float:
 	var cone: Vector2 = cone_at(eye, target, width, point, spare)
 	if cone.y <= 0.0:
@@ -206,9 +204,6 @@ static func plate_out(back_face: bool, faces_up: bool, height: float, plate_top:
 
 static func under_feet(top: float, subject: Vector3, scale: float) -> bool:
 	return top <= subject.y - (FOCUS_OVER - FLOOR_SLOP) * scale
-
-static func house_amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
-	return 0.0 if point.y < target.y - KNEE * width else amount(eye, target, width, point)
 
 static func covers_box(eye: Vector3, target: Vector3, width: float, box: AABB) -> bool:
 	var length: float = eye.distance_to(target)

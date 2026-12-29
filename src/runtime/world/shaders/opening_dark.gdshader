@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/opening_dark.gdshaderinc"
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
+uniform float cut_y = 1.0e6;
 
 // The rock round the opening (sRGB, set from a Color): the haze at the rim is tinted by it.
 uniform vec3 tint : source_color = vec3(0.5, 0.5, 0.5);
@@ -33,6 +35,7 @@ const float SHAFT_BLOCKS = 12.0;
 
 varying vec3 at;
 varying vec3 from;
+varying vec3 lens_world;
 
 // A floor going in seen through an opening: a wedge from the sill (`up` 0) the full width (`side` -1..1 across), narrowing to the point
 // where the way vanishes at `vanish` of the opening's height, fading as it goes; its edge rough with the noise at `p`. Beside it, fainter,
@@ -130,6 +133,7 @@ void vertex() {
 			VERTEX = eye + (VERTEX - eye) * (1.0 + lift / off);
 		}
 	}
+	lens_world = (MODEL_MATRIX * vec4(at, 1.0)).xyz;
 }
 
 bool past_opening(vec3 eye, vec3 spot) {
@@ -144,7 +148,7 @@ bool past_opening(vec3 eye, vec3 spot) {
 }
 
 void fragment() {
-	if (past_opening(from, at) || (dot(one_way, one_way) > 0.0 && dot(at - from, one_way) <= 0.0)) {
+	if (lens_opens(lens_world) || lens_world.y > cut_y || past_opening(from, at) || (dot(one_way, one_way) > 0.0 && dot(at - from, one_way) <= 0.0)) {
 		discard;
 	}
 	float lit_in = -1.0;

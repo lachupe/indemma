@@ -324,7 +324,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	for mesh: ArrayMesh in warm_floor_meshes():
 		var under := MeshInstance3D.new()
 		under.mesh = mesh
-		under.material_override = Palette.faded(ground_material(null, {"terrain_type": WARM_FLOORS[0]}))
+		under.material_override = Palette.lensed(ground_material(null, {"terrain_type": WARM_FLOORS[0]}))
 		drawn.append({"piece": under})
 	return drawn
 

@@ -1,15 +1,8 @@
 #include "res://src/runtime/houses/shaders/house_surface.gdshaderinc"
-#include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
-#ifdef HOUSE_FADE
-uniform float opacity;
 uniform float cut_y = 1.0e6;
 uniform float cut_below = -1.0e6;
-#else
-#ifdef HOUSE_WALL
-uniform float cut_y = 1.0e6;
-#endif
-#endif
 
 uniform float house_shade = 0.0;
 uniform float house_age = 0.0;
@@ -222,24 +215,15 @@ void fragment() {
 	vec2 moved_a = dFdx(UV);
 	vec2 moved_b = dFdy(UV);
 #endif
-	if (house_blocking(world_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
+	bool cut_here = cut_y < 1.0e5;
+	if (lens_opens(world_position) || (!lens_on && !cut_here && prop_over_knee(world_position))
+			|| world_position.y > cut_y || world_position.y < cut_below) {
 		discard;
 	}
-#ifndef HOUSE_FADE
-	if (house_thinned(world_position, FRAGCOORD.xy)) {
+#ifdef HOUSE_CUT
+	if (!FRONT_FACING && (!cut_here || INV_VIEW_MATRIX[3].y <= cut_y)) {
 		discard;
 	}
-#endif
-#ifdef HOUSE_WALL
-	if (world_position.y > cut_y) {
-		discard;
-	}
-#endif
-#ifdef HOUSE_FADE
-	if (world_position.y < cut_below) {
-		discard;
-	}
-	ALPHA = opacity;
 #endif
 	if (pitch) {
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
@@ -418,6 +402,15 @@ void fragment() {
 		AO = 1.0;
 		ROUGHNESS = 0.26;
 		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	}
+#endif
+#ifdef HOUSE_CUT
+	if (!FRONT_FACING) {
+		ALBEDO = tint * COLOR.rgb * 0.55;
+		NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+		ROUGHNESS = 0.94;
+		AO = 1.0;
+		EMISSION = vec3(0.0);
 	}
 #endif
 }

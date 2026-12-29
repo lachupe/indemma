@@ -130,7 +130,6 @@ const LABEL_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_side
 const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sided", "no_depth_test", "fixed_size",
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter", "transparent"]
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
-const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
 const SENTINEL_FRAMES: int = 120
 ## How far the camera sees at the first step of Hold.HIDDEN's release; every step doubles it, up to its own.
 const STEP_FAR_FIRST: float = 8.0
@@ -696,7 +695,7 @@ func _take(kind: Dictionary) -> bool:
 
 ## The kinds made of the set's own, which play swaps onto a piece already standing, so that no node entering the
 ## tree shows them: the see-through twin of every plain opaque material (MaterialLibrary.see_through()) and the
-## faded twin of the palette's (Palette.faded()), each on its kind's format. And a material's kind met on no
+## lens copy of the palette's is the palette's own shader, each on its kind's format. And a material's kind met on no
 ## format (ANY_FORMAT) on the commonest formats of the plain ones.
 ## A material that asks for tangents goes only on the commonest formats that carry them: on one without normals (a
 ## bare triangle) the renderer warns "requires tangents with a mesh that doesn't contain tangents" (FIX.224).
@@ -719,9 +718,7 @@ func twins() -> Array[Dictionary]:
 				made.append({"m": material, "f": int(key.get_slice("#", 0)), "p": int(key.get_slice("#", 1)), "i": false})
 			continue
 		var twin: String = ""
-		if material == PALETTE:
-			twin = PALETTE_FADE
-		elif material.begins_with(STD):
+		if material.begins_with(STD):
 			twin = see_through_id(material)
 		if not twin.is_empty() and twin != material:
 			made.append({"m": twin, "f": kind["f"], "p": kind["p"], "i": kind["i"]})

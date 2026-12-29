@@ -22,7 +22,7 @@ static func warm_drawn() -> Array[Dictionary]:
 			var source: Material = each[2]
 			var view := MeshInstance3D.new()
 			view.mesh = shape
-			view.material_override = MaterialLibrary.faded_model(source, PortalIcon.FADE_OPACITY)
+			view.material_override = Palette.lensed(source)
 			drawn.append({"piece": view})
 	return drawn
 
@@ -63,8 +63,7 @@ static func place(icon: PortalIcon, spec: Dictionary) -> void:
 		var shape: Mesh = each[0]
 		var placed: Transform3D = each[1]
 		var source: Material = each[2]
-		var view: MeshInstance3D = icon.add_piece(shape, seat * placed, icon.model_material(source), "Camp")
-		view.set_meta("faded_material", MaterialLibrary.faded_model(source, PortalIcon.FADE_OPACITY))
+		icon.add_piece(shape, seat * placed, icon.model_material(source), "Camp")
 
 static func add_meshes(mesh: Mesh, at: Transform3D, found: Array[Array]) -> void:
 	var holder := MeshInstance3D.new()

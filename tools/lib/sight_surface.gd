@@ -221,17 +221,5 @@ static func across(sample: PackedVector3Array, placed: Transform3D, eye: Vector3
 		normal = -normal
 	return PackedVector3Array([point + normal * IN_PLACE, point - normal * IN_PLACE])
 
-static func kept_share(point: Vector3, eye: Vector3, figure: Vector3, width: float, right: Vector3) -> float:
-	var ray: Vector3 = figure - eye
-	var offset: Vector3 = point - eye
-	var along: float = offset.dot(ray) / maxf(ray.length_squared(), 0.0001)
-	var reach: float = SightCone.cone_at(eye, figure, width, point).y
-	if reach <= 0.0 or SightCone.House.under_sill(eye, figure, width, point):
-		return 1.0
-	var aside: Vector3 = offset - ray * along
-	var sideways: float = aside.dot(right)
-	var up: Vector3 = aside - right * sideways
-	var squared: float = (sideways * sideways / (SightCone.House.WIDE * SightCone.House.WIDE) + up.length_squared() / (SightCone.House.TALL * SightCone.House.TALL)) / (reach * reach)
-	if squared >= SightCone.House.SOLID_SQUARED:
-		return 1.0
-	return lerpf(Palette.FADE_OPACITY, 1.0, smoothstep(SightCone.House.CLEAR, SightCone.House.SOLID, sqrt(squared)))
+static func kept_share(point: Vector3, eye: Vector3, figure: Vector3, width: float) -> float:
+	return 0.0 if SightCone.Lens.opens(eye, figure, width, point) else 1.0

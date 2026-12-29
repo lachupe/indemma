@@ -5,8 +5,8 @@ const FADED: float = 0.5
 const WORLD_SHADERS := "res://src/runtime/world/shaders/"
 const NORMAL_ONLY: Array[String] = ["hover_rim", "ice_coat", "ice_coat_held", "body_shell", "spirit"]
 const SAME_STATIC_INPUTS: Array[String] = ["palette", "palette_both", "palette_canopy", "palette_cut", "palette_cutout",
-	"palette_fade", "palette_held", "palette_leaf_cards", "palette_scan", "palette_scan_cut", "palette_shell",
-	"plain_held", "plain_held_two_sided", "way_piece"]
+	"palette_held", "palette_leaf_cards", "palette_scan", "palette_scan_cut",
+	"plain_held", "plain_held_two_sided", "way_piece", "way_piece_lens"]
 const MOVED_NORMALS: Array[int] = [3079, 3095, 3127, 134220807]
 const POSITION_ONLY: Array[int] = [1, 9, 17, 25, 57]
 const NORMALS: Array[int] = [7, 15, 23, 31, 39, 63, 463, 3079]

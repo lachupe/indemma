@@ -352,26 +352,12 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 				if (limit == "cut_y" and at.y > height) or (limit == "cut_below" and at.y < height):
 					opacity = 0.0
 					notes.append("hit point cut away")
-		var lifted: Variant = shaded.get_shader_parameter("over_head")
-		if lifted is float:
-			var share_left: float = lifted
-			opacity *= share_left
-			notes.append("over head %.2f" % share_left)
 		var cleared: float = cleared_at(shaded, code, at, eye, feet, scale)
 		if cleared > 0.0:
 			opacity *= 1.0 - cleared
 			notes.append("shader leaves out %.2f" % cleared)
-		var thin: float = SightRules.thinned(piece, shaded, code, at, eye, feet, scale, app.rig.third)
-		if thin > 0.0:
-			opacity *= 1.0 - thin
-			notes.append("shader thins %.2f" % thin)
 	else:
 		notes.append("no material" if material == null else material.get_class())
-	var cutaway: Variant = piece.get_instance_shader_parameter("house_cutaway")
-	if cutaway is bool and cutaway and reads_cutaway(material):
-		var share: float = SightSurface.kept_share(at, eye, SightCone.figure(feet, scale), SightCone.radius(scale, false), app.rig.camera.global_basis.x)
-		opacity *= share
-		notes.append("house_cutaway on, pixels kept at hit %.2f" % share)
 	opacity *= 1.0 - piece.transparency
 	return opacity
 
@@ -421,24 +407,14 @@ func poses_of(node: MultiMeshInstance3D) -> Array[Transform3D]:
 		unread[node] = true
 	return out
 
-func reads_cutaway(material: Material) -> bool:
-	if not material is ShaderMaterial:
-		return false
-	var shader: Shader = (material as ShaderMaterial).shader
-	return shader != null and (shader.resource_path.contains("house") or shader.resource_path.contains("window_glow"))
-
 func code_reads(path: String, limit: String) -> bool:
 	return path.contains("house") or (limit == "cut_y" and path.contains("cut"))
 
-func shader_says(piece: GeometryInstance3D, material: Material, at: Vector3, eye: Vector3, feet: Vector3, scale: float, notes: Array[String]) -> String:
+func shader_says(material: Material, at: Vector3, eye: Vector3, feet: Vector3, scale: float, notes: Array[String]) -> String:
 	var said: Array[String] = notes.duplicate()
-	if reads_cutaway(material):
-		var set_to: Variant = piece.get_instance_shader_parameter("house_cutaway")
-		var state: String = "unset" if not set_to is bool else ("on" if TypedRead.flag_of(set_to) else "off")
-		said.append("house_cutaway %s, oval share %.2f" % [state, SightSurface.kept_share(at, eye, SightCone.figure(feet, scale), SightCone.radius(scale, false), app.rig.camera.global_basis.x)])
 	if material is ShaderMaterial and (material as ShaderMaterial).shader != null:
 		var code: String = (material as ShaderMaterial).shader.code
-		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("prop_amount("):
+		if code.contains("palette_opaque.gdshaderinc") or code.contains("prop_opened("):
 			var tilt: float = asin(clampf(app.rig.camera.global_basis.z.y, -1.0, 1.0))
 			var radius: float = SightRules.prop_radius(app.rig.camera, scale, app.rig.third)
 			said.append("sight amount %.2f radius %.2f tilt %.2f" % [SightCone.Props.amount(eye, SightCone.figure(feet, scale), radius, at), radius, tilt])
@@ -486,14 +462,14 @@ func judged(entry: Entry, reason: String, from: Vector3, to: Vector3, eye: Vecto
 			best = {"at": at, "face": hit["face"], "surface": surface, "material": material, "opacity": opacity, "notes": notes}
 	return best
 
-func hit_cells(piece: GeometryInstance3D, hit: Dictionary, eye: Vector3, feet: Vector3, scale: float) -> PackedStringArray:
+func hit_cells(_piece: GeometryInstance3D, hit: Dictionary, eye: Vector3, feet: Vector3, scale: float) -> PackedStringArray:
 	var at: Vector3 = hit["at"]
 	var material: Material = hit["material"]
 	var notes: Array[String] = []
 	var said: Array = hit["notes"]
 	notes.assign(said)
 	return PackedStringArray(["%.2f,%.2f,%.2f" % [at.x, at.y, at.z], "%.2f" % (at.y - feet.y), "%.2f" % at.distance_to(SightCone.figure(feet, scale)),
-		str(hit["surface"]), material_name(material), plain(shader_says(piece, material, at, eye, feet, scale, notes))])
+		str(hit["surface"]), material_name(material), plain(shader_says(material, at, eye, feet, scale, notes))])
 
 func site(rule: String) -> String:
 	if not sites.has(rule):

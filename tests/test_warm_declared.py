@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNTIME = os.path.join(ROOT, "src", "runtime")
 MAKES = re.compile(
     r"StandardMaterial3D\.new\(\)|ORMMaterial3D\.new\(\)|ShaderMaterial\.new\(\)"
-    r"|MaterialLibrary\.(?:standard|shaded|shaded_with|unshaded|textured|of_shader|see_through|faded_model)\("
+    r"|MaterialLibrary\.(?:standard|shaded|shaded_with|unshaded|textured|of_shader|see_through)\("
     r"|RockMass\.(?:shared_material|rock_material|shell_rock|shell_face)\(|BarrierRocks\.material\(|HouseScans\.piece_material\("
     r"|CaveLight\.lost_\w+\(|Label3D\.new\(\)")
 DECLARES = re.compile(r"^static func warm_drawn\(", re.M)
@@ -36,17 +36,15 @@ HELD_ELSEWHERE = {
     "features/far_ways.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "houses/sentry_box.gd": "its slits are a plain course (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",
     "render/cave_light.gd": "a factory: lost_toned, lost_face and lost_veil are declared by RoomCeiling.warm_drawn, lost_ceiling by CaveShellDraw",
-    "render/piece_surfaces.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins(); a palette shader is faded or drawn as a shell in Palette.fades(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
     "render/stand_in_mesh.gd": "declared by StandIns.warm_drawn",
     "rooms/barrier_opening.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
     "rooms/cave_formations.gd": "declared by CaveFormationDraw.warm_drawn",
     "rooms/mound_model.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "rooms/cave_mouth.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
-    "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows; a ShaderMaterial wall is faded to palette_fade on the formats of Palette.fade_sources(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
+    "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows; a ShaderMaterial wall wears the lens or the cut on the formats of Palette.fade_sources(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
     "rooms/dressed_mouth.gd": "the house wall shader on a kit doorway and leaf, declared by HouseScans.warm_drawn(); Palette.shade twins by Palette.warm_drawn()",
     "rooms/field_foliage.gd": "specular 2 with vertex colours, held at formats 15, 23 and 31",
     "rooms/growth_stems.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
-    "rooms/hill_door.gd": "a palette mound: its fade is declared by Palette.warm_drawn(), the depth pass of its faded twin by PortalIcon.warm_drawn(), both on the formats of Palette.fade_sources()",
     "rooms/legend_house.gd": "the house wall shader on a stored house, declared by HouseScans.warm_drawn(); its plain twins are held by the plain rows",
     "rooms/low_wall_run.gd": "SurfaceTool mesh drawn in WallPieces.material; format to be read on a run",
     "rooms/map_room_view.gd": "the shade sheet: a plain two-sided StandardMaterial3D on a ShapeLibrary plane (format 23), held by the plain rows",
