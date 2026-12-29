@@ -80,3 +80,7 @@ Looked into, nothing built: bigger than the scope above. Design: <storage>/maped
 ## Note 2026-12-29
 
 Built on mapedit/1578-secret-trench-1229 @ 48f2ec5dbf: once found, the hidden stair from 5424 gets a ramped cut in 5400's floor, and the walk follows an even slope at both stairs (5424/5400, 109560/109557). Not built: the standing height over the open cut, so a figure there would hover (up to 3 in 5400, 4.6 in 109557). Not seen in a bake or in Godot. Gate and independent review are running. Notes: storage/mapedits-1229/work-1578.md.
+
+## Review 2026-12-29
+
+Independent review of 48f2ec5dbf: LAND. 5400:down is the only new cut on the map; the even slope reaches exactly the four ends of this ticket; unfound, the rock is byte-identical. Hover: FIX.2336. Look at in the game after the bake: do the arrow and the fill light of the hidden stairs in 5424 and 109560 show while not found? The code builds them today already, by geometry inside the rock.
