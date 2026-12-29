@@ -1,21 +1,19 @@
 ---
 id: "FIX.2139"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The barn takes no material from the hut; cellars of the same house still borrow"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
 landed: "ee7c211e0d29 2026-12-29"
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
-branch: "fix/2151-2139-readings-1229"
-worktree: "mume3d-bf-875"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-875", "branch": "fix/2151-2139-readings-1229", "started": "2026-12-29T02:04:34Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2139 — A building's walls and floor are borrowed through a trapdoor from another building: the barn 1958/1959 takes the stone of the hut 1962 and the stairs 116627
@@ -57,3 +55,9 @@ The landing 00cbffb4b0b4 names it in a `Fixes:` trailer, but its rooms (116627 1
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: the rule of ee7c211e0d works. The regenerated layer on main 00cbffb4b0 no longer borrows stone walls or flagstones for 1958 and 1959. The rooms named in the ticket printed the same before and after the package because FEAT.842's hand rows already set their walls and floor, and 116627 and 1962 are not among the ten rooms the rule changes. Evidence: storage/topics/bugfixing-1224b/2151-findings.md.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
