@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 verification: {"scenario": "A question never goes out while another reply is due, and no window says it asks when nothing is asked"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "landing gate"
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+stage: "in-progress"
+branch: "fix/ux-open-tickets-1229"
+worktree: "mume3d-ux-fixes"
+assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-ux-fixes", "branch": "fix/ux-open-tickets-1229", "started": "2026-12-29T09:07:38Z"}
 ---
 
 # FIX.2237 — Lookup windows: three rare ways a question or its Asking line goes wrong
