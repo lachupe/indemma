@@ -633,6 +633,7 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		elif command == "who":
 			check(dialogs.skill_intel.people_pages[command].rows.get_child_count() == 1, "%s lists the returned player" % command)
 		check(not "\n".join(app.console.lines_of("main")).contains(line), "%s stays out of Transcript by default" % command)
+		check("\n".join(app.console.lines_of("main")).contains("o HP:Fine>"), "%s leaves MUME prompt visible in Transcript" % command)
 		tool.pressed.emit()
 		check(not dialogs.is_intel_open() and link.sent == [command], "the second %s press closes without asking again" % command)
 
@@ -984,17 +985,27 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	link.sent.clear()
 	_viewed_button(window, "World map").pressed.emit()
 	link.terminal_output.emit("Page 1\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", "mud", true)
+	window.pane.auto_loading = true
+	app.readers.text_reader.page_requested = true
 	check(app.readers.text_reader.pager_active, "paged world map sets pager_active")
 	window.close()
-	check(link.sent.has("q") and not app.readers.text_reader.pager_active, "closing GlobalReaderWindow during pager sends q: %s" % [link.sent])
+	check(link.sent.has("q") and not app.readers.text_reader.pager_active, "closing GlobalReaderWindow during auto_loading/page_requested sends q: %s" % [link.sent])
+	window.pane.show_empty("Cleared")
+	check(not window.pane.mono_on, "show_empty resets monospace mode")
 
 	app.readers.text_reader.forget()
 	app.readers.text_reader.global_unread["news"] = 2
 	app.readers.text_reader.unread_sync_needed.emit("news")
 	link.sent.clear()
-	app.session_controller.gate.last_player_at = -100.0
+	var gate: SessionGate = app.contexts.session.gate
+	var prev_chars_known: bool = gate.chars_known
+	var prev_quiet_from: float = gate.quiet_from
+	gate.chars_known = true
+	gate.quiet_from = -100.0
 	dialogs.inputs.look(0.1)
-	check(link.sent == ["news"] and not dialogs.is_news_open(), "silent unread sync sends news without opening window: %s" % [link.sent])
+	gate.chars_known = prev_chars_known
+	gate.quiet_from = prev_quiet_from
+	check(link.sent == ["news"] and not dialogs.is_news_open(), "silent unread sync sends news without opening window: %s (wait=%s)" % [link.sent, gate.auto_wait()])
 	link.terminal_output.emit("News of Arda\n901 : Live item (Elrond)\no HP:Fine>", "mud", true)
 	check(int(app.readers.text_reader.global_unread["news"]) == 1 and not dialogs.is_news_open(),
 		"silent unread sync updates count without auto-opening GlobalReaderWindow: %d" % int(app.readers.text_reader.global_unread["news"]))

@@ -151,6 +151,8 @@ func scouting() -> String:
 func note_command(raw_command: String, from_dialog: bool = false) -> void:
 	var hit: InfoCommands.Hit = commands.match_line(raw_command)
 	if hit == null:
+		if not from_dialog:
+			_from_dialog = false
 		return
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""

@@ -282,6 +282,36 @@ func check_reader_state() -> void:
 		"unanswered board_list expires and emits reply_expired: %s" % [expired_events])
 	reader.clock = reader.default_clock.wall
 
+	reader.forget()
+	sync_requests.clear()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n701 : First (Elrond)\n702 : Second (Manwe)\no HP:Fine>", true)
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n600 : Old post (Varda)\n701 : First (Elrond)\no HP:Fine>", true)
+	reader.note_command("news 600")
+	reader.feed_terminal("Message 600 : Old post (Varda)\nOld body.\no HP:Fine>", true)
+	check(sync_requests.is_empty() and int(reader.global_unread["news"]) == 2,
+		"reading an old post when unread list matches count triggers no sync: %s" % [sync_requests])
+
+	reader.global_unread["news"] = 1
+	reader.note_command("news next")
+	reader.feed_terminal("No new events this week.\no HP:Fine>", true)
+	check(not reader.docs_for("global", "news").is_empty() and str(reader.docs_for("global", "news")[0].get("body", "")) == "No new events this week.",
+		"short post containing 'no new' is not swallowed as missing")
+
+	reader.forget()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n701 : First (Elrond)\n702 : Second (Manwe)\no HP:Fine>", true)
+	reader.note_command("news next")
+	reader.feed_terminal("1) intro line\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == -1,
+		"numbered body line is not mistaken for a post header")
+
+	check(TextReaderState.is_monospace_text("─── ═══ ┼"),
+		"Unicode box-drawing characters trigger monospace detection")
+
 	reader.note_command("help subjects")
 	reader.feed_terminal("The following help topics are available:\n  ACCOUNT   ARCHERY   TRACK\n  WEATHER   BOARDS\no HP:Fine>", true)
 	check(Array(reader.help_subjects) == ["account", "archery", "track", "weather", "boards"],

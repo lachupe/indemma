@@ -9,7 +9,7 @@ const NAMES: Dictionary[String, String] = {
 	"News": "News, Help & Maps",
 	"People": "People (Who, Where, Whois)",
 	"Journal": "Journal (Quests, Achievements)",
-	"Field": "Field (Track, Locate, Scout)",
+	"Field": "Field (Track, Locate, Scout, Custom)",
 }
 
 var registry: MenuRegistry

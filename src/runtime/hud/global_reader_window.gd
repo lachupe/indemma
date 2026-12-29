@@ -173,10 +173,7 @@ func _init() -> void:
 		HudStyle.window_button(qbtn, str(entry[0]))
 		qbtn.tooltip_text = str(entry[2])
 		var qcmd: String = str(entry[1])
-		qbtn.pressed.connect(func() -> void:
-			command_requested.emit(qcmd)
-			if state != null and state.awaiting_reply():
-				pane.show_empty(PeoplePage.ASKING))
+		qbtn.pressed.connect(func() -> void: command_requested.emit(qcmd))
 		viewed_row.add_child(qbtn)
 
 	split.name = "SplitBody"
@@ -284,11 +281,11 @@ func open() -> void:
 	_load_default_for_section()
 
 func close() -> void:
+	pane.stop_auto_load()
 	if state != null:
 		if visible and state.pager_active and state.pager_scope == TextReaderState.SCOPE_GLOBAL:
 			command_requested.emit("q")
 		state.dismiss_request(TextReaderState.SCOPE_GLOBAL)
-	pane.stop_auto_load()
 	visible = false
 	closed.emit()
 

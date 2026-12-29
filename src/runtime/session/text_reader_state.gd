@@ -249,7 +249,6 @@ func note_command(raw_command: String, from_dialog: bool = false) -> void:
 		elif words[1] in ["catchup", "reset"]:
 			_pending_post_number = -1
 			_capturing_mode = ""
-			_from_dialog = false
 			if words[1] == "catchup" and words.size() == 2:
 				_catch_up(head)
 			else:
@@ -571,7 +570,10 @@ func mark_post_seen(scope: String, section: String, post_num: int, was_next: boo
 		if list_changed:
 			board_list_updated.emit(SCOPE_GLOBAL, section, posts_for(SCOPE_GLOBAL, section),
 				str(GLOBAL_TITLES.get(section, section.capitalize())))
-		if (post_num > 0 and not had_number and int(global_unread.get(section, 0)) > 0) or (was_next and post_num <= 0):
+		var known_count: int = _unread_numbers.get(section, PackedInt32Array()).size()
+		var unread_total: int = int(global_unread.get(section, 0))
+		var list_uncertain: bool = unread_total > 0 and (known_count == 0 or known_count != unread_total)
+		if (post_num > 0 and not had_number and list_uncertain) or (was_next and post_num <= 0):
 			unread_sync_needed.emit(section)
 		return
 	if scope == SCOPE_ROOM and post_num > 0:
@@ -1294,28 +1296,34 @@ static func parse_board_post_line(line: String) -> Dictionary:
 		"indent": leading_spaces,
 	}
 
+static var _post_num_rx: RegEx = RegEx.create_from_string("^\\s*(?:message|post)\\s+#?(\\d+)\\b")
+
 static func _is_missing_post_reply(body: String) -> bool:
 	var trimmed: String = body.strip_edges()
 	if trimmed.length() > 160 or trimmed.split("\n", false).size() > 2:
 		return false
 	var lower: String = trimmed.to_lower()
-	return lower.contains("no unread") or lower.contains("no new") or lower.contains("no such") \
-		or lower.contains("not found") or lower.contains("there are no") or lower.contains("invalid message")
+	for phrase: String in ["no unread message", "no unread news", "no unread post", "no new message",
+			"no new news", "no new post", "no such message", "no such post", "message not found",
+			"post not found", "there are no unread", "there are no new", "invalid message",
+			"you have no unread", "you have no new"]:
+		if lower.contains(phrase):
+			return true
+	return false
 
 static func _extract_post_number_from_body(body: String) -> int:
-	var pattern := RegEx.create_from_string("(?:#|message\\s+|post\\s+)(\\d+)|^\\s*(\\d+)\\s*[:\\)]")
 	var checked: int = 0
 	for raw: String in body.split("\n", false):
 		var trimmed: String = raw.strip_edges()
 		if trimmed.is_empty():
 			continue
-		var hit: RegExMatch = pattern.search(trimmed.to_lower())
+		var hit: RegExMatch = _post_num_rx.search(trimmed.to_lower())
 		if hit != null:
-			var digits: String = hit.get_string(1) if not hit.get_string(1).is_empty() else hit.get_string(2)
+			var digits: String = hit.get_string(1)
 			if digits.is_valid_int():
 				return int(digits)
 		checked += 1
-		if checked >= 3:
+		if checked >= 2:
 			break
 	return -1
 

@@ -7,9 +7,7 @@ const WHOIS_COMMAND: String = "whois $0"
 const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: " + WHOIS_COMMAND
 const WEATHER: String = "weather"
 const TOOLBOX_PATH: String = "HUD/Toolbox"
-const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
-	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
-	["Track", &"toolbox.track", "track", "track"]]
+const ASKS: Array[Array] = [["who", "who"], ["where", "where"], ["quests", "quests"], ["achievements", "achievements"], ["track", "track"]]
 const INTEL_GROUPS: Array[Array] = [
 	["People", &"toolbox.people", 0, "who", "who"],
 	["Journal", &"toolbox.journal", 1, "quests", "quests"],
@@ -186,7 +184,7 @@ func _ready() -> void:
 		text_reader.unread_sync_needed.connect(_queue_unread_sync)
 		text_reader.pager_changed.connect(func(active: bool, _prompt: String, _pct: int, _narrow: bool) -> void:
 			if active and text_reader.silent_sync:
-				ctx.commands.send_dialog("q"))
+				ctx.commands.send_dialog("q", false))
 		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
 			if _waiting_is_weather():
 				_forget_waiting()
@@ -265,10 +263,10 @@ func is_intel_group_on(group_index: int) -> bool:
 	return is_intel_open() and SkillIntelWindow.group_of(skill_intel.active_tab) == PackedStringArray(SkillIntelWindow.TAB_GROUPS[group_index].split(" "))
 
 func press_intel_group(group_index: int, default_tab: String, command: String) -> void:
+	var prompt := DialogStack.top(get_tree()) as PromptField
+	if prompt != null and prompt.command == WHOIS_COMMAND:
+		prompt.cancel()
 	if is_intel_group_on(group_index):
-		var prompt := DialogStack.top(get_tree()) as PromptField
-		if prompt != null and prompt.command == WHOIS_COMMAND:
-			prompt.cancel()
 		skill_intel.close()
 		return
 	_forget_waiting()
@@ -316,7 +314,7 @@ func ensure_global_reader() -> GlobalReaderWindow:
 	global_reader = GlobalReaderWindow.new()
 	if ctx != null and ctx.session.readers != null:
 		global_reader.bind(ctx.session.readers.text_reader)
-	global_reader.command_requested.connect(_send)
+	global_reader.command_requested.connect(_send_from_global)
 	global_reader.closed.connect(func() -> void:
 		if global_reader.pane.doc_title.text == PeoplePage.ASKING:
 			global_reader.select_section(global_reader.active_section, {}, false)
@@ -408,8 +406,8 @@ func _on_tab_pressed(tab: String) -> void:
 	if skill_intel.answered(tab):
 		return
 	for ask: Array in ASKS:
-		if ask[2] == tab:
-			_ask(tab, str(ask[3]))
+		if ask[0] == tab:
+			_ask(tab, str(ask[1]))
 
 func is_news_open() -> bool:
 	return global_reader != null and global_reader.visible
@@ -501,6 +499,11 @@ func _tell(named: String) -> void:
 	if ctx != null:
 		ctx.commands.run(TELL_PROMPT % named)
 
+func _send_from_global(cmd: String) -> void:
+	var sent: bool = _send(cmd)
+	if cmd.get_slice(" ", 0) in ["map", "weather", "view"] and (sent or _waiting_ask == cmd) and is_news_open():
+		global_reader.pane.show_empty(PeoplePage.ASKING)
+
 func _send(cmd: String) -> bool:
 	var sent: bool = _try_send(cmd)
 	if not sent and cmd.is_empty():
@@ -530,7 +533,7 @@ func _try_send(cmd: String) -> bool:
 			pane = global_reader.pane
 		if pane != null and pane.auto_loading and (DialogStack.top(get_tree()) != window or ctx.session.gate.fight_in_room()):
 			return false
-		if cmd not in ["", "b", "q"] or reader.page_requested:
+		if cmd not in ["", "b", "q"] or (reader.page_requested and cmd != "q"):
 			ctx.ui.flash("Wait for the next page or stop the MUME pager.")
 			return false
 	elif cmd in ["", "b", "q"]:

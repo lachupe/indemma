@@ -67,11 +67,13 @@ func send(text: String, echo_line: bool = true) -> bool:
 func sending_dialog() -> bool:
 	return _sending_dialog or _sending_auto
 
-func send_dialog(text: String) -> bool:
+func send_dialog(text: String, echo_line: bool = true) -> bool:
 	var outer: bool = _sending_dialog
 	_sending_dialog = true
-	var went: bool = send(text, true)
+	var went: bool = _send(text, echo_line)
 	_sending_dialog = outer
+	if went and echo_line and player_sent.is_valid() and not _sending_auto and sending_rule().is_empty():
+		player_sent.call(text)
 	return went
 
 func sending_rule() -> String:
