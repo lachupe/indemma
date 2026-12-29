@@ -69,3 +69,7 @@ Mapedits does it on top of House kit's landed branch.
 ## 2026-12-27
 
 Released: waits on FIX.793, which House kit owns. No work of its own here.
+
+## Note 2026-12-29
+
+FIX.793 is closed; this overlap is now worked in FIX.2333, after the bake of 2026-12-29.
