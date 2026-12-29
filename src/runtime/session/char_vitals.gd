@@ -39,8 +39,8 @@ var floor_from_mume: bool = false
 ## The last MMapper.Char.Level as it came: level, and those of xp, neededXp, tp and neededTp that MUME
 ## printed as numbers (the others, likely at the highest level, are left out); empty before one came.
 var level_reply: Dictionary = {}
-## The travel points Char.Vitals said when level_reply came, or -1: what has been gained since is
-## taken off its neededTp (tp_to_level()).
+## The experience and travel points Char.Vitals said when level_reply came, or -1: what has been
+## gained since is taken off neededXp (xp_to_level()) and neededTp (tp_to_level()).
 var _tp_at_reply: float = -1.0
 var _xp_at_reply: float = -1.0
 ## Where each level begins, as this session's MMapper.Char.Level replies gave it: level -> xp. The
@@ -156,8 +156,8 @@ func level_heard(fields: Dictionary) -> void:
 	if at < 0:
 		return
 	level_reply = fields.duplicate()
-	_xp_at_reply = number(fields.get("xp"), number(vitals.get("xp"), -1.0))
-	_tp_at_reply = number(fields.get("tp"), number(vitals.get("tp"), -1.0))
+	_xp_at_reply = number(vitals.get("xp"), -1.0)
+	_tp_at_reply = number(vitals.get("tp"), -1.0)
 	var xp: float = number(fields.get("xp"), -1.0)
 	var xp_now: float = number(vitals.get("xp"), -1.0)
 	if xp_now < 0.0 or (xp >= 0.0 and is_equal_approx(xp, xp_now)):
@@ -491,13 +491,9 @@ func describe(pool: String) -> String:
 		parts.append("%s at %s" % [_pool_source[pool], _pool_time[pool]])
 	return " · ".join(parts)
 
-## The experience still needed for the next level, or -1 when MUME has not said. MUME's
-## `next-level-xp` is "experience needed for next level", read here as what is still to earn,
-## the way its `info` command puts it.
-func experience() -> float:
-	var said: float = number(vitals.get("xp"), -1.0)
-	return said if said >= 0.0 else number(current_level_reply().get("xp"), -1.0)
-
+## The experience still needed for the next level, or -1 when MUME has not said. Prefers
+## MMapper.Char.Level's neededXp less what Char.Vitals gained since; otherwise Char.StatusVars'
+## next-level-xp.
 func xp_to_level() -> float:
 	var reply: Dictionary = current_level_reply()
 	var needed: float = number(reply.get("neededXp"), -INF)
@@ -592,6 +588,10 @@ func current_level_reply() -> Dictionary:
 	var at: int = level()
 	return level_reply if at < 0 or int(number(level_reply.get("level"), -1.0)) == at else {}
 
+func experience() -> float:
+	var said: float = number(vitals.get("xp"), -1.0)
+	return said if said >= 0.0 else number(current_level_reply().get("xp"), -1.0)
+
 ## The character's travel points: Char.Vitals' where it says them, else the last MMapper.Char.Level's;
 ## -1 while neither has.
 func travel_points() -> float:
@@ -613,8 +613,7 @@ func tp_to_level() -> float:
 
 ## True when the experience for the next level is there and the travel points are not: MUME levels a
 ## character only when both are met. Needs both figures from MMapper.Char.Level for this level; either
-## missing is unknown, and false. The experience is taken as met while MUME's reply said so and
-## Char.StatusVars does not say more is needed now.
+## missing is unknown, and false. Checks xp_to_level() <= 0.0 and tp_to_level() > 0.0.
 func lacks_tp() -> bool:
 	var reply: Dictionary = current_level_reply()
 	if number(reply.get("neededXp"), INF) == INF or not reply.has("neededTp"):

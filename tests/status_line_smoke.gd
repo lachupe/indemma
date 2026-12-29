@@ -344,7 +344,7 @@ func run() -> void:
 		["MMapper.Char.Level", {"level": 10, "xp": 2100, "neededXp": 400, "tp": 200, "neededTp": 0}]])
 	await settle(2)
 	check(hud.status_corner.xp_bar.visible and hud.status_corner.tp_bar.visible
-		and hud.status_corner.xp_bar.progress < 1.0 and not hud.status_corner.xp_bar.full
+		and is_equal_approx(hud.status_corner.xp_bar.progress, 0.6) and not hud.status_corner.xp_bar.full
 		and hud.status_corner.xp_bar.fill == xp_ink
 		and is_equal_approx(hud.status_corner.tp_bar.progress, 1.0) and hud.status_corner.tp_bar.full
 		and hud.status_corner.tp_bar.fill == good_ink,

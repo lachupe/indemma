@@ -309,6 +309,9 @@ func level_checks() -> void:
 	check(near(live_v.xp_to_level(), 3012.0), "xp_to_level prefers MMapper.Char.Level neededXp over cumulative StatusVars next-level-xp: %.0f" % live_v.xp_to_level())
 	live_v.receive("Char.Vitals", {"xp": 4488})
 	check(near(live_v.xp_to_level(), 2512.0), "xp gained since the level reply comes off neededXp: %.0f" % live_v.xp_to_level())
+	live_v.receive("Char.Vitals", {"xp": 7000})
+	check(near(live_v.xp_to_level(), 0.0) and near(live_v.xp_progress(), 1.0) and live_v.lacks_tp(),
+		"xp crossing zero via Char.Vitals fills XP bar and flags lacking TP: %.0f" % live_v.xp_to_level())
 	live_v.receive("MMapper.Char.Level", {"level": 3, "xp": 7000, "neededXp": 0, "tp": 580, "neededTp": 20})
 	check(near(live_v.xp_to_level(), 0.0) and near(live_v.xp_progress(), 1.0) and live_v.lacks_tp()
 		and "experience enough for the next level" in live_v.describe_xp(),
@@ -320,10 +323,23 @@ func level_checks() -> void:
 	live_v.receive("MMapper.Char.Level", {"level": 3, "xp": 6500, "neededXp": 500, "tp": 600, "neededTp": 0})
 	check(near(live_v.tp_to_level(), 0.0) and near(live_v.tp_progress(), 1.0),
 		"neededTp 0 fills TP bar even while XP is partial: %.2f" % live_v.tp_progress())
+	live_v.drop_character()
+	live_v.receive("Char.StatusVars", {"level": 3})
+	live_v.receive("Char.Vitals", {"xp": 5000})
+	check(live_v.xp_to_level() < 0.0, "drop_character clears previous level reply and _xp_at_reply")
+	var stale_v := CharVitals.new()
+	stale_v.receive("Char.StatusVars", {"level": 5})
+	stale_v.receive("Char.Vitals", {"xp": 5000, "tp": 200})
+	stale_v.receive("MMapper.Char.Level", {"level": 5, "xp": 4900, "neededXp": 100, "tp": 190, "neededTp": 10})
+	check(near(stale_v.xp_to_level(), 100.0) and near(stale_v.tp_to_level(), 10.0) and not stale_v.lacks_tp(),
+		"level reply below stale Char.Vitals does not falsely subtract neededXp or neededTp: xp=%.0f tp=%.0f" % [stale_v.xp_to_level(), stale_v.tp_to_level()])
+	stale_v.free()
 	var alone := CharVitals.new()
 	alone.receive("MMapper.Char.Level", {"level": 12, "xp": 15000, "neededXp": 0, "tp": 300, "neededTp": 50})
 	check(near(alone.xp_progress(), 1.0) and "experience enough for the next level" in alone.describe_xp(),
 		"level reply alone with neededXp 0 fills XP bar without prior Char.Vitals xp or floor: %s" % alone.describe_xp())
+	alone.receive("MMapper.Char.Level", {"level": 12, "xp": 15000, "neededXp": 0, "tp": 300, "neededTp": 0})
+	check(near(alone.tp_progress(), 1.0), "level reply alone with neededTp 0 fills TP bar without prior Char.Vitals tp")
 	alone.free()
 	live_v.free()
 	frame.free()
