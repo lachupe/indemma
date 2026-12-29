@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Harlond load_havens_data includes 119419 and 1695, add_green emits flowers above quay_top, LOD tri counts stay in budget, zero GLBs modified"}
+topic_plan: "self"
+fast_check: "test_havens_small_landmarks.py"
+deep_check: "bc410bdf rebuilds havens_*.glb after merge"
 ---
 
 # FIX.2298 — Harlond small icon: restore Vineyard Home planted flower and garden beds
