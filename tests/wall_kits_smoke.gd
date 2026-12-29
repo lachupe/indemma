@@ -37,6 +37,7 @@ const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 const GATE_MODULES: Dictionary[String, Vector3] = {
 	"tharbad_town": Vector3(4.0, 4.15, 0.6),
 	"cut_rock": Vector3(4.4, 4.15, 1.37),
+	"dwarven_great_gate": Vector3(4.4, 4.15, 1.4),
 	"tharbad_house": Vector3(4.0, 4.15, 0.6),
 	"bree_house": Vector3(4.2, 4.15, 1.28),
 	"bree_blind": Vector3(4.2, 4.15, 1.28),

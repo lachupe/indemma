@@ -20,6 +20,7 @@ OPEN = {}
 
 def gate_files():
     found = set()
+    table = json.loads((ROOT / "data" / "props" / "wall_kits.json").read_text())
 
     def walk(value, keys):
         if isinstance(value, dict):
@@ -28,10 +29,10 @@ def gate_files():
         elif isinstance(value, list):
             for child in value:
                 walk(child, keys)
-        elif isinstance(value, str) and "house_parts/" in value and any("gate" in k or k == "stepped_heads" for k in keys) and not any("leaves" in k for k in keys):
+        elif isinstance(value, str) and "house_parts/" in value and any("gate" in k or k == "stepped_heads" for k in keys if k not in table["kits"]) and not any("leaves" in k for k in keys):
             found.add(value.split("house_parts/")[1])
 
-    walk(json.loads((ROOT / "data" / "props" / "wall_kits.json").read_text()), ())
+    walk(table, ())
     return sorted(found)
 
 

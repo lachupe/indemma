@@ -1646,7 +1646,9 @@ func add_surface(surface: SurfaceTool, material: Material, label: String) -> voi
 		return
 	add_mesh(mesh, material, label)
 
-func label_of(piece: Node) -> String: return labels[pieces.find(piece)] if pieces.has(piece) else str(piece.name)
+func label_of(piece: Node) -> String:
+	var at: int = pieces.find(piece)
+	return labels[at] if at >= 0 and at < labels.size() else str(piece.name)
 
 func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	var view := MeshInstance3D.new()
