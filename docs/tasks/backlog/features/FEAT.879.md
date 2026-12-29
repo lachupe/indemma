@@ -101,3 +101,7 @@ Western fork architecture preview feat/moria-fork-r5-1229 @ 08c2060fc1. Four sam
 ## Guardians and five views
 
 Yes, let Claude work on these with dwarven kit. Less diamonds, much bigger guardians, more convincing ruins. Keep the ramp and landing. Show me the same four views and one from the junction itself looking east. Take more inspiration in images, looks for more variation in detail, but distinctive dwarven style
+
+## Note 2026-12-29
+
+The user, 29 December 2026: "Also this square tile set used everywhere is NOT correct. Moria walls are hewn, polished and porcessed stone - align as well" (ADR 0589). Applies to this fork: road floors, wall blocks and the hall's square flags.
