@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "A plain world line beside a quiet look's answer shows in the Transcript and is not part of the answer"}
+topic_plan: "self"
+fast_check: "TestTradeLines"
+deep_check: "ctest of indemma-libs"
 ---
 
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
