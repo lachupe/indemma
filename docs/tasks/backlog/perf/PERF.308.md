@@ -58,7 +58,10 @@ Built: it replaces the old catch-up mode, which needed a frame cap, a standing p
 ## Handoff / resume
 
 Updated: 2026-12-29
-Implemented: nothing yet
-Validation: none; Godot was held for package wide1229b
-Next action: the user's answer on the proposal, then the two red smokes
-Blockers / unverified: the laptop's own frames.jsonl (it holds `pacing`, `allowance_us`, `wait_queue`) was not sent; it would confirm the state "clear"
+Commit: 577137ce36 on perf/308-fill-at-30
+Implemented: ADR 0601. Quiet online play aims at 33 ms while visible scenery is missing; the queue whose turn it is gets up to 2 ms past the
+deadline; ceilings and roofs queue in a full frame too; "Built" no longer waits for rooms built ahead; FILL claims no turn for them.
+Validation: running on the rented machine (logs tests2.log and gate2.log in `<storage>/topics/laptop-1228/slow-build-1229/`)
+Next action: gate and second review on that commit, then PLEASE LAND
+Blockers / unverified: no before/after measured in the game yet. The laptop's own frames.jsonl was not sent. The Bree sighting at 15:50 stays
+unexplained. Four drawers that never claim a turn: PERF.309
