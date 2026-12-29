@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b3ca7d9c7cf7f85a971c54ffa5ab19b9"
 requested_at: "2026-12-29T19:59:49Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Open the inn window, press Quit now, cancel"}
+topic_plan: "self"
+fast_check: "log_off_smoke"
+deep_check: "log_off_smoke"
 ---
 
 # MAPEDIT.1773 — The inn dialog is missing the QUIT NOW option
@@ -116,7 +119,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The innkeeper's window has Quit now, with the log-off window's two confirmations; nothing is sent before the second.
 
 ## Processing and acceptance
 
