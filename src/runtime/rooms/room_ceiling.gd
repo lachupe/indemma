@@ -2072,31 +2072,39 @@ static func height_in(points: PackedVector3Array, order: PackedInt32Array, at: V
 			return a.y * share.x + b.y * share.y + c.y * share.z
 	return NAN
 
-static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
-	var hole: Rect2 = plan["hole"]
-	var cut: bool = hole.has_area()
+static func rock_facets(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> Array[Array]:
 	var lines: Array[PackedFloat32Array] = rock_lines(plan)
 	var xs: PackedFloat32Array = lines[0]
 	var zs: PackedFloat32Array = lines[1]
 	var seed: int = int(plan["variant"]) * 7919 + 17
 	var corners: Array[Array] = []
-	var highest: float = -INF
 	for i: int in range(xs.size()):
 		var row: Array[Vector3] = []
 		for j: int in range(zs.size()):
-			var point: Vector3 = rock_corner(plan, xs, zs, i, j)
-			highest = maxf(highest, point.y)
-			row.append(point)
+			row.append(rock_corner(plan, xs, zs, i, j))
 		corners.append(row)
 	for i: int in range(xs.size() - 1):
 		for j: int in range(zs.size() - 1):
-			if rock_holed(hole, xs, zs, i, j):
+			if rock_holed(plan["hole"], xs, zs, i, j):
 				continue
 			var faces: PackedVector3Array = rock_cell(corners[i][j], corners[i + 1][j], corners[i + 1][j + 1], corners[i][j + 1], (i + j) % 2 == 1)
 			var shade: float = 0.86 + 0.14 * (lattice(seed + 4, i, j) * 0.5 + 0.5)
 			var other: float = 0.86 + 0.14 * (lattice(seed + 5, i, j) * 0.5 + 0.5)
 			triangle(surface, faces[0], faces[1], faces[2], Vector3.DOWN, Color(shade, shade, shade), uv)
 			triangle(surface, faces[3], faces[4], faces[5], Vector3.DOWN, Color(other, other, other), uv)
+	return corners
+
+static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
+	var hole: Rect2 = plan["hole"]
+	var cut: bool = hole.has_area()
+	var lines: Array[PackedFloat32Array] = rock_lines(plan)
+	var xs: PackedFloat32Array = lines[0]
+	var zs: PackedFloat32Array = lines[1]
+	var corners: Array[Array] = rock_facets(surface, plan, uv)
+	var highest: float = -INF
+	for row: Array in corners:
+		for point: Vector3 in row:
+			highest = maxf(highest, point.y)
 	var cap: float = float(plan.get("cap", INF))
 	var face_top: float = maxf(highest, minf(highest + FACE_OVER, cap))
 	for side: int in range(4):

@@ -1166,6 +1166,8 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 			var view: MapRoomView = near.views.get(id)
 			if view != null and drawn_ceiling(view):
 				used.append(id)
+				if kind == RoomCeiling.ROCK:
+					draw_facets_alone(view, laid)
 				measure_heights(view, laid, kind, flat)
 				if kind == RoomCeiling.ROCK:
 					lay_on_a_slope(view, laid)
@@ -1183,8 +1185,14 @@ func lay_on_a_slope(view: MapRoomView, laid: LayoutPipeline.LayoutResult) -> voi
 	for entry: Array in [[1, -1.5], [3, 1.5], [5, -1.5], [6, 1.0], [7, 1.5], [8, -1.0]]:
 		sloping[ReliefMaths.LIFT_AT + int(entry[0])] = float(entry[1])
 	view.ground_facts.relief = sloping
+	draw_facets_alone(view, laid)
+
+func draw_facets_alone(view: MapRoomView, laid: LayoutPipeline.LayoutResult) -> void:
 	var plan: Dictionary = RoomCeiling.plan_for(view, laid.catalogue, laid.overlay)
-	view.ceiling.mesh = RoomCeiling.lifted(RoomCeiling.mesh_for(plan), sloping, int(plan["turn"]), float(plan["scale"]))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	RoomCeiling.rock_facets(surface, plan, Vector2.ZERO)
+	view.ceiling.mesh = RoomCeiling.lifted(GpuReadback.made(surface), view.ground_facts.relief, int(plan["turn"]), float(plan["scale"]))
 
 func measure_heights(view: MapRoomView, laid: LayoutPipeline.LayoutResult, kind: String, found: Dictionary) -> void:
 	var into: Transform3D = view.ceiling.transform.affine_inverse()
