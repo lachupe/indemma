@@ -13,6 +13,7 @@ from tests.test_edges_kits import OPEN_PAIR, face, side  # noqa: E402
 KITS = {
     "schema": 1, "roofed": {}, "places": {}, "streets": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {}, "wide_open_ways": False,
     "packs": {"natural": "rockpack", "worked": "hallpack"},
+    "pack_stand_ins": {"natural": "rock", "worked": "cut"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {"planked": "wallkits/planked/gate"}},
     "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": [],
@@ -41,16 +42,13 @@ OPENINGS = {
     "whole/Fallen_Gate": {"width": 1.25, "height": 2.0, "shape": "open"},
     "wallkits/planked/gate": {"width": 2.25, "height": 3.25, "shape": "square", "depth": 0.5},
 }
-PACK_FILES = {("rockpack", "gate"), ("rockpack", "gate_rock"), ("hallpack", "gate")}
 DOOR = {"family": "", "look": "", "named": "door", "flags": []}
 
 
 class MadeUpWays(unittest.TestCase):
-    pack_files = PACK_FILES
-
     def setUp(self):
         for held in (mock.patch.object(wall_kits, "table", lambda: KITS), mock.patch.object(doorway_openings, "table", lambda: OPENINGS),
-                     mock.patch.object(kit_face, "pack_has", lambda pack, piece: (pack, piece) in self.pack_files)):
+                     mock.patch.object(kit_face.wall_packs.door_models, "exists", return_value=True)):
             held.start()
             self.addCleanup(held.stop)
 
@@ -214,7 +212,6 @@ class AMouth(MadeUpWays):
         self.assertEqual((got["piece"], got["file"], got["of"]), ("gate_rock", "wallkits/den/gate", "gate"))
 
     def test_a_pack_with_no_rock_gate_gives_the_mouth_its_gate(self):
-        self.pack_files = {("hallpack", "gate")}
         got = self.stands(face(walls="dungeon"), narrows=True)
         self.assertEqual((got["piece"], got["file"]), ("gate", "hallpack/arch"))
 
@@ -295,7 +292,6 @@ class ALooksGate(MadeUpWays):
         self.assertEqual(got["file"], "look/planked/gate")
 
     def test_a_look_gives_no_rock_gate_to_a_mouth(self):
-        self.pack_files = set()
         got = self.stands(face(look="wattle"), narrows=True)
         self.assertEqual((got["piece"], got["file"]), ("gate", "look/wattle/gate"))
 
