@@ -25,6 +25,7 @@ const ARCH_FOOT := 0.6
 const LINE_LIMIT := 0.025
 const LANE_LOW := 0.05
 const LANE_SHARE := 0.55
+const CUT_LIMIT := 0.001
 const STRETCH := Vector2(0.6, 1.6)
 
 var failed: bool = false
@@ -82,6 +83,7 @@ func _check_place(label: String, built: _Place.Built) -> void:
 	_check_cutaways(label, built)
 	_check_cheeks(label, built)
 	_check_lanes(label, built)
+	_check_guardians(label, built)
 	var eyes := PackedVector3Array()
 	for way: _GreatWay.Way in built.ways.values():
 		for i: int in range(0, way.line.size(), 5):
@@ -438,6 +440,23 @@ func _check_lanes(label: String, built: _Place.Built) -> void:
 					bad.append("%s s %.1f by a stone at %v" % [name, way.line_along[i], solid[0]])
 					break
 	_none(bad, label + ": no carved stone stands in the middle of a road")
+
+
+func _check_guardians(label: String, built: _Place.Built) -> void:
+	var bad := PackedStringArray()
+	for entry: Variant in TypedRead.arr(built.data, "guardians"):
+		var guardian := TypedRead.dict_of(entry)
+		for piece: Variant in TypedRead.arr(guardian, "pieces"):
+			var planes := _Place._planes(TypedRead.arr(TypedRead.dict_of(piece), "keep"))
+			var held := built.figure.part(planes)
+			if held.points.is_empty() or not planes.is_empty() and not held.fresh.has(1):
+				bad.append("no broken face: %s" % piece)
+			for plane: Plane in planes:
+				for point: Vector3 in held.points:
+					if plane.distance_to(point) > CUT_LIMIT:
+						bad.append("stone past its break at %v: %s" % [point, piece])
+						break
+	_none(bad, label + ": every guardian's piece ends at its break and shows raw stone there")
 
 
 func _crosses(hull: PackedVector2Array, from: Vector3, to: Vector3) -> bool:

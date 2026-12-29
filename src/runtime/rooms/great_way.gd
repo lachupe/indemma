@@ -1,6 +1,5 @@
 extends RefCounted
 
-const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const GILT := Color(1.0, 0.82, 0.51)
 const CRACK := Color(0.07, 0.07, 0.08)
 const SKIRT := 0.4
@@ -23,6 +22,11 @@ const LINE_STEP := 0.1
 const WEAR_STRIPS := 6
 const WEAR_OUT := 1.5
 const TONE_STEP := 2.0
+const JOINT_LIFT := 0.01
+const JOINT_HALF := 0.02
+const JOINT_TONE := 0.6
+const FRET: Array[Vector2] = [Vector2(-1.0, -1.0), Vector2(-1.0, 0.1), Vector2(-0.6, 0.1), Vector2(-0.6, 0.55), Vector2(-0.2, 0.55),
+	Vector2(-0.2, 1.0), Vector2(0.2, 1.0), Vector2(0.2, 0.55), Vector2(0.6, 0.55), Vector2(0.6, 0.1), Vector2(1.0, 0.1), Vector2(1.0, -1.0)]
 const GRAINS: Dictionary[String, int] = {"rock": Palette.DETAIL_ROCK, "blocks": Palette.DETAIL_BLOCKS,
 	"hewn": Palette.DETAIL_PLASTER, "paving": Palette.DETAIL_PAVING}
 
@@ -144,6 +148,22 @@ class Sheet extends RefCounted:
 		faces[Mesh.ARRAY_TEX_UV] = seats
 		return faces
 
+	func incise(pose: Transform3D, path: PackedVector2Array, half: float, tone: float, colour: Color = Color.WHITE) -> void:
+		for i: int in path.size() - 1:
+			var run := (path[i + 1] - path[i]).normalized() * half
+			var aside := Vector2(-run.y, run.x)
+			var spots: Array[Vector3] = []
+			for spot: Vector2 in [path[i] - run - aside, path[i] - run + aside, path[i + 1] + run + aside, path[i + 1] + run - aside]:
+				spots.append(pose * Vector3(spot.x, spot.y, 0.012))
+			quad(spots[0], spots[1], spots[2], spots[3], pose.basis.z, tone, colour)
+
+	func fret(pose: Transform3D, size: Vector2, tone: float) -> void:
+		for order: float in [1.0, 0.5]:
+			var path := PackedVector2Array()
+			for corner: Vector2 in FRET:
+				path.append(Vector2(corner.x * size.x * order, (corner.y + 1.0) * size.y * order - size.y))
+			incise(pose, path, minf(size.x, size.y) * 0.07, tone)
+
 	func count() -> int:
 		return normals.size()
 
@@ -189,7 +209,8 @@ class Style extends RefCounted:
 	var nosing := 1.25
 	var band := 0.0
 	var fissure := Vector2.ZERO
-	var bay := Vector3.ZERO
+	var bay := Vector4.ZERO
+	var flags := 0.0
 	var gloom := 1.0
 
 	static func from_data(data: Dictionary) -> Style:
@@ -236,9 +257,10 @@ class Style extends RefCounted:
 		made.nosing = TypedRead.num(data, "nosing", 1.25)
 		made.band = TypedRead.num(data, "band", 0.0)
 		made.gloom = TypedRead.num(data, "gloom", 1.0)
+		made.flags = TypedRead.num(data, "flags", 0.0)
 		var recess := TypedRead.arr(data, "bay")
-		if recess.size() == 3:
-			made.bay = Vector3(TypedRead.num_of(recess[0]), TypedRead.num_of(recess[1]), TypedRead.num_of(recess[2]))
+		if recess.size() == 4:
+			made.bay = Vector4(TypedRead.num_of(recess[0]), TypedRead.num_of(recess[1]), TypedRead.num_of(recess[2]), TypedRead.num_of(recess[3]))
 		var split := TypedRead.arr(data, "fissure")
 		if split.size() == 2:
 			made.fissure = Vector2(TypedRead.num_of(split[0]), TypedRead.num_of(split[1]))
@@ -275,8 +297,6 @@ class Way extends RefCounted:
 	var shell := Sheet.new()
 	var ends := Sheet.new()
 	var trim := Sheet.new()
-	var props := SurfaceTool.new()
-	var prop_count := 0
 	var line := PackedVector3Array()
 	var line_along := PackedFloat32Array()
 
@@ -284,7 +304,6 @@ class Way extends RefCounted:
 		sections = rows
 		style = look
 		trim.gain = BRIGHT_GAIN
-		props.begin(Mesh.PRIMITIVE_TRIANGLES)
 		along.append(0.0)
 		for i: int in range(1, sections.size()):
 			var step := sections[i].centre - sections[i - 1].centre
@@ -354,6 +373,8 @@ class Way extends RefCounted:
 			_lay_grips()
 		if style.fissure.y > 0.0:
 			_lay_fissure()
+		if style.flags > 0.0 and style.floored:
+			_lay_joints()
 		if style.bay.y > 0.0:
 			_lay_bay()
 		if style.ribs > 0.0:
@@ -422,13 +443,46 @@ class Way extends RefCounted:
 			cursor += slot
 		_knot(to, high)
 
-	func _lay_floor() -> void:
+	func _floor_spots() -> PackedVector2Array:
 		var spots := PackedVector2Array([Vector2(knots[0], levels[0])])
 		for k: int in knots.size() - 1:
 			var parts := maxi(1, ceili(knots[k + 1] - knots[k]))
 			for j: int in parts:
 				var share := float(j + 1) / parts
 				spots.append(Vector2(lerpf(knots[k], knots[k + 1], share), lerpf(levels[k], levels[k + 1], share)))
+		return spots
+
+	func _lay_joints() -> void:
+		var spots := _floor_spots()
+		var lanes := floori(WEAR_STRIPS / 2.0)
+		for i: int in spots.size() - 1:
+			var a := spots[i].x
+			var b := spots[i + 1].x
+			if b - a < 1e-4 or not shows(a, b) or over_fissure(a, b):
+				continue
+			for lane: int in range(1, lanes):
+				_joint(Vector2(a, b), Vector2.ONE * lerpf(-1.0, 1.0, float(lane) / lanes), JOINT_HALF)
+			for lane: int in lanes:
+				var start := style.flags * (0.5 + fposmod(lane * 0.382, 1.0))
+				var s := start + ceilf((a - start) / style.flags) * style.flags
+				if s < a + JOINT_HALF or s > b - JOINT_HALF:
+					continue
+				for half: int in 2:
+					var u := lerpf(-1.0, 1.0, (lane + half * 0.5) / lanes)
+					_joint(Vector2(s - JOINT_HALF, s + JOINT_HALF), Vector2(u, u + 1.0 / lanes), 0.0)
+
+	func _joint(ends: Vector2, across: Vector2, half: float) -> void:
+		var first := at(ends.x)
+		var second := at(ends.y, false)
+		var up := Vector3.UP * JOINT_LIFT
+		var near := half / first.hw
+		var far := half / second.hw
+		trim.strip(floor_point(first, ends.x, across.x - near, floor_at(ends.x)) + up, floor_point(first, ends.x, across.y + near, floor_at(ends.x)) + up,
+			floor_point(second, ends.y, across.y + far, floor_at(ends.y)) + up, floor_point(second, ends.y, across.x - far, floor_at(ends.y)) + up,
+			Vector3.UP, JOINT_TONE * shade_at(ends.x), JOINT_TONE * shade_at(ends.y))
+
+	func _lay_floor() -> void:
+		var spots := _floor_spots()
 		var i := 0
 		while i < spots.size() - 1:
 			var a := spots[i]
@@ -746,7 +800,7 @@ class Way extends RefCounted:
 			var u := lerpf(-1.0, 1.0, float(g) / WEAR_STRIPS)
 			var v := lerpf(-1.0, 1.0, float(g + 1) / WEAR_STRIPS)
 			trim.quad(floor_point(first, a, u, floor_at(a)) + lift, floor_point(first, a, v, floor_at(a)) + lift,
-				floor_point(second, b, v, floor_at(b)) + lift, floor_point(second, b, u, floor_at(b)) + lift, Vector3.UP, 1.5 * shade_at(b))
+				floor_point(second, b, v, floor_at(b)) + lift, floor_point(second, b, u, floor_at(b)) + lift, Vector3.UP, 1.05 * shade_at(b))
 
 	func _lay_grips() -> void:
 		var s := style.grips
@@ -796,12 +850,14 @@ class Way extends RefCounted:
 				var outer := first.point(style.bay.z * hand, 0.0)
 				var inner_next := second.point(second.hw * hand, 0.0)
 				var outer_next := second.point(style.bay.z * hand, 0.0)
-				var up := Vector3.UP * first.s
-				var up_next := Vector3.UP * second.s
+				var up := Vector3.UP * style.bay.w
+				var up_next := Vector3.UP * style.bay.w
 				ends.quad(inner, outer, outer_next, inner_next, Vector3.UP, 0.7 * shade_at(a))
 				if not style.shelled:
 					continue
 				ends.quad(inner + up, outer + up, outer_next + up_next, inner_next + up_next, Vector3.DOWN, 0.4 * shade_at(a))
+				ends.quad(inner + Vector3.UP * first.s, inner + up, inner_next + up_next, inner_next + Vector3.UP * second.s, first.side * hand,
+					0.5 * shade_at(a))
 				ends.quad(outer, outer_next, outer_next + up_next, outer + up, -first.side * hand, 0.6 * shade_at(a))
 				if j == 0:
 					ends.quad(inner, outer, outer + up, inner + up, first.ahead(), 0.7 * shade_at(a))
@@ -833,7 +889,7 @@ class Way extends RefCounted:
 		for g: int in WEAR_STRIPS - 2:
 			var across := Vector2(lerpf(-reach, reach, float(g) / (WEAR_STRIPS - 2)), lerpf(-reach, reach, float(g + 1) / (WEAR_STRIPS - 2)))
 			for j: int in 3:
-				_lift_quad(Vector2(lerpf(from, to, j / 3.0), lerpf(from, to, (j + 1) / 3.0)), across, SLAB_LIFT, 1.5)
+				_lift_quad(Vector2(lerpf(from, to, j / 3.0), lerpf(from, to, (j + 1) / 3.0)), across, SLAB_LIFT, 1.05)
 			_lift_quad(Vector2(from - 0.06, from), across, SLAB_LIFT * 0.5, 0.2)
 			_lift_quad(Vector2(to, to + 0.06), across, SLAB_LIFT * 0.5, 0.2)
 		_lay_shards()
@@ -911,21 +967,9 @@ class Way extends RefCounted:
 		if style.trim == "grand":
 			for hand: float in [-1.0, 1.0]:
 				for face: float in [-1.0, 1.0]:
-					var tool := SurfaceTool.new()
-					tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-					var spot := section.point(hand * (section.hw - 0.22), section.s - 0.35) + forward * face * 0.31
-					DwarvenHall.lozenge(tool, spot, forward * face, 0.5)
-					_prop(tool, shade_at(s), Transform3D.IDENTITY)
-
-	func _prop(tool: SurfaceTool, shade: float, pose: Transform3D) -> void:
-		var made := GpuReadback.made(tool)
-		prop_count += triangles_of(made)
-		var faces := Sheet.seated(made)
-		var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
-		for i: int in colours.size():
-			colours[i] = Color(colours[i].r * shade, colours[i].g * shade, colours[i].b * shade, colours[i].a)
-		faces[Mesh.ARRAY_COLOR] = colours
-		GpuReadback.append_arrays(props, faces, pose)
+					var spot := section.point(hand * (section.hw - 0.22), section.s - 0.6) + forward * face * 0.31
+					trim.fret(Transform3D(Basis(Vector3.UP.cross(forward * face), Vector3.UP, forward * face), spot), Vector2(0.17, 0.42),
+						0.3 * shade_at(s))
 
 	static func triangles_of(mesh: ArrayMesh) -> int:
 		var indices := mesh.surface_get_array_index_len(0)
@@ -936,10 +980,6 @@ class Way extends RefCounted:
 		for sheet: Sheet in sheets():
 			if sheet.count() > 0:
 				found.append(sheet.mesh(style.floor_material() if sheet == floor_sheet else style.bright_material() if sheet == trim else style.wall_material()))
-		if prop_count > 0:
-			var made := GpuReadback.made(props)
-			made.surface_set_material(0, style.wall_material())
-			found.append(made)
 		return found
 
 	func _trace() -> void:
@@ -962,7 +1002,7 @@ class Way extends RefCounted:
 		return found
 
 	func triangles() -> int:
-		var total := prop_count
+		var total := 0
 		for sheet: Sheet in sheets():
 			total += sheet.count()
 		return total

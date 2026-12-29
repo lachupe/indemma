@@ -9,26 +9,29 @@ const LOW := 1.2
 const ROAD_HIGH := 2.4
 const HALL_HIGH := 4.4
 const DEEP := 1.6
+const CUT := 0.2
 const CAP := 1.05
+const ARMS: Array[String] = ["Arm", "ForeArm", "Hand"]
+const FOREGROUND := 0.6
 const LEAST_STUB := 0.3
 const WHOLE_OVER := 0.2
 const ON_WALL := 3.5
 const COPING := 0.16
 const COPING_OUT := 0.07
 const FACING := 0.06
-const STONE_ROWS: Array[Vector4] = [Vector4(0.05, 0.0, 1.5, 0.0), Vector4(1.62, 0.3, 1.9, 0.1), Vector4(3.6, 0.65, 2.3, 0.2), Vector4(5.98, 1.05, 2.9, 0.3)]
-const STONE_LONG := 3.2
+const STONE_ROWS: Array[Vector4] = [Vector4(0.0, 0.0, 1.9, 0.0), Vector4(1.93, 0.45, 2.6, 0.1), Vector4(4.56, 1.1, 3.4, 0.2)]
+const STONE_LONG := 7.5
+const STONE_TONES: Array[float] = [0.3, 0.17, 0.08]
 const BAY_SIGHT := 4.0
 const BAY_SILL := 0.25
 const BAY_JAMB := 0.45
-const STONE_GAP := 0.07
+const STONE_GAP := 0.03
 const STONE_REACH := 32.0
 const WARM := Color(1.0, 0.86, 0.7)
 const FLAG_LIFT := 0.008
 const MARK_LIFT := 0.014
 const SOCKET := Color(0.1, 0.1, 0.11)
 const DAUB := Color(0.34, 0.07, 0.05)
-const PRISED := Color(0.42, 0.4, 0.38)
 
 
 class Built extends RefCounted:
@@ -45,6 +48,9 @@ class Built extends RefCounted:
 	var gilded := GreatWay.Sheet.new()
 	var carved := GreatWay.Sheet.new()
 	var solids: Array[PackedVector3Array] = []
+	var figure: Figure = null
+	var eye := Vector3.INF
+	var stand := Vector3.ZERO
 
 	func _init() -> void:
 		props.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -76,6 +82,16 @@ class Built extends RefCounted:
 		var made := GpuReadback.made(tool)
 		prop_count += GreatWay.Way.triangles_of(made)
 		GpuReadback.append_arrays(props, GreatWay.Sheet.seated(made), Transform3D.IDENTITY)
+
+	func hold(points: PackedVector3Array) -> void:
+		var box := AABB(points[0], Vector3.ZERO)
+		for point: Vector3 in points:
+			box = box.expand(point)
+		var held := PackedVector3Array()
+		for level: float in [box.position.y, box.end.y]:
+			for corner: Vector2 in [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]:
+				held.append(Vector3(box.position.x + box.size.x * corner.x, level, box.position.z + box.size.z * corner.y))
+		solids.append(held)
 
 	func look() -> GreatWay.Style:
 		return GreatWay.Style.from_data(TypedRead.dict(data, "stone"))
@@ -136,21 +152,21 @@ static func _finish(built: Built) -> void:
 
 
 static func _add_solid(cut: Built, sheet: GreatWay.Sheet, foot: PackedVector3Array, top: PackedVector3Array, tone: float,
-		colour: Color = Color.WHITE) -> void:
-	GreatWay.solid(sheet, foot, top, tone, CAP if colour == Color.WHITE else 1.0, colour)
+		colour: Color = Color.WHITE, cap: float = CUT) -> void:
+	GreatWay.solid(sheet, foot, top, tone, cap if colour == Color.WHITE else 1.0, colour)
 	var held := foot.duplicate()
 	held.append_array(top)
 	cut.solids.append(held)
 
 
 static func _upright(cut: Built, sheet: GreatWay.Sheet, foot: PackedVector3Array, low: float, high: float, tone: float,
-		colour: Color = Color.WHITE) -> void:
+		colour: Color = Color.WHITE, cap: float = CUT) -> void:
 	var base := PackedVector3Array()
 	var top := PackedVector3Array()
 	for spot: Vector3 in foot:
 		base.append(Vector3(spot.x, low, spot.z))
 		top.append(Vector3(spot.x, high, spot.z))
-	_add_solid(cut, sheet, base, top, tone, colour)
+	_add_solid(cut, sheet, base, top, tone, colour, cap)
 
 
 static func stop_road(data: Dictionary, room: int) -> String:
@@ -164,6 +180,9 @@ static func stop_road(data: Dictionary, room: int) -> String:
 static func cutaway(built: Built, stand_road: String, stand: Vector3, eye: Vector3) -> Built:
 	var cut := Built.new()
 	cut.data = built.data
+	cut.figure = built.figure
+	cut.eye = eye
+	cut.stand = stand
 	var plane := stand.y + TypedRead.num(built.data, "cut")
 	for entry: Variant in TypedRead.arr(built.data, "roads"):
 		_cut_road(cut, built, TypedRead.dict_of(entry), INF if TypedRead.text(TypedRead.dict_of(entry), "name") == stand_road else plane + 0.3, eye, stand)
@@ -192,7 +211,7 @@ static func _cut_road(cut: Built, built: Built, road: Dictionary, limit: float, 
 			to = maxf(to, whole.knots[k])
 	if to <= from:
 		return
-	if whole.style.floored:
+	if whole.style.floored or limit == INF:
 		var look := TypedRead.dict(road, "style").duplicate()
 		look.merge({"ribs": 0.0, "courses": 0.0, "shelled": false}, true)
 		var way := GreatWay.Way.new(whole.sections, GreatWay.Style.from_data(look))
@@ -303,10 +322,8 @@ static func _cut_stonework(cut: Built, built: Built, name: String, span: Vector2
 					foot.append(section.centre + section.side * hand * (maxf(section.hw, way.style.bay.z if bays else 0.0) + THICK + corner.y))
 				if not _clear(built, foot, level - DEEP, top):
 					continue
-				var tone := (0.95 - 0.2 * row) * (0.75 + 0.5 * chance)
-				_level(cut, foot, level - DEEP, top, tone, WARM)
-				if row == 0:
-					_boss(cut, (foot[0] + foot[1] + foot[2] + foot[3]) * 0.25, top)
+				var tone := STONE_TONES[row] * (0.75 + 0.5 * chance)
+				_level(cut, foot, level - DEEP, top, tone, WARM, tone * 0.7)
 
 
 static func _before_bay(way: GreatWay.Way, s: float, eye: Vector3) -> bool:
@@ -316,21 +333,14 @@ static func _before_bay(way: GreatWay.Way, s: float, eye: Vector3) -> bool:
 	return (eye - section.centre).dot(section.ahead()) < 0.0
 
 
-static func _boss(cut: Built, middle: Vector3, level: float) -> void:
-	for order: Vector3 in [Vector3(0.7, 0.1, 0.55), Vector3(0.42, 0.2, 1.5)]:
-		var foot := PackedVector3Array()
-		for corner: Vector2 in [Vector2(order.x, 0.0), Vector2(0.0, order.x), Vector2(-order.x, 0.0), Vector2(0.0, -order.x)]:
-			foot.append(middle + Vector3(corner.x, 0.0, corner.y))
-		_level(cut, foot, level - 0.05, level + order.y, order.z, WARM)
-
-
-static func _level(built: Built, spots: PackedVector3Array, low: float, high: float, tone: float, colour: Color = Color.WHITE) -> void:
+static func _level(built: Built, spots: PackedVector3Array, low: float, high: float, tone: float, colour: Color = Color.WHITE,
+		cap: float = -1.0) -> void:
 	var foot := PackedVector3Array()
 	var top := PackedVector3Array()
 	for spot: Vector3 in spots:
 		foot.append(Vector3(spot.x, low, spot.z))
 		top.append(Vector3(spot.x, high, spot.z))
-	_carve(built, foot, top, tone, colour)
+	_carve(built, foot, top, tone, colour, cap)
 
 
 static func _clear(built: Built, foot: PackedVector3Array, low: float, high: float) -> bool:
@@ -379,7 +389,7 @@ static func _cut_rib(cut: Built, way: GreatWay.Way, s: float, eye: Vector3) -> v
 		frame.origin.y = way.floor_at(s)
 		for part: Array in [[0.0, 0.31, -0.3, 0.42, 1.5, 0.62, 1.5, 0.62, 0.95], [0.0, 0.28, 0.42, 0.6, 1.36, 0.56, 1.24, 0.5, 1.3]]:
 			_part(cut, frame, part, way.shade_at(s))
-		_relief(cut, frame * Vector3(0.0, high - 0.42, 0.46), inward, 0.5)
+		_fret(cut, frame * Vector3(0.0, high - 0.75, 0.46), inward, Vector2(0.17, 0.42))
 
 
 static func _cut_end(cut: Built, way: GreatWay.Way, a: float, b: float) -> void:
@@ -449,14 +459,16 @@ static func _held_top(cut: Built, spot: Vector3, high: float, eye: Vector3) -> f
 static func _cut_box(cut: Built, sheet: GreatWay.Sheet, centre: Vector3, size: Vector3, high: float, tone: float, colour: Color = Color.WHITE) -> void:
 	var low := centre.y - size.y * 0.5
 	var top := centre.y + size.y * 0.5
+	var cap := CAP
 	if top > high + WHOLE_OVER:
 		top = high
+		cap = CUT
 		if top - low < LEAST_STUB:
 			return
 	var foot := PackedVector3Array()
 	for corner: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
 		foot.append(centre + Vector3(corner.x * size.x, 0.0, corner.y * size.z))
-	_upright(cut, sheet, foot, low, top, tone, colour)
+	_upright(cut, sheet, foot, low, top, tone, colour, cap)
 
 
 static func _cut_blocks(cut: Built, high: float, eye: Vector3) -> void:
@@ -601,15 +613,22 @@ static func _hall_spot(worn: Dictionary, x: float, n: float, level: float) -> Ve
 
 
 static func _flags(built: Built, rect: Array[float], worn: Dictionary, flags: Dictionary) -> void:
-	var size := TypedRead.num(flags, "size", 2.0)
+	var size := Vector2(TypedRead.num(flags, "wide"), TypedRead.num(flags, "long"))
 	var start := Vector2(TypedRead.num(flags, "x"), TypedRead.num(flags, "n"))
-	var joint := TypedRead.num(flags, "joint", 0.05) * 0.5
-	var xs := _lines(rect[0], rect[1], start.x, size, 4.0)
-	var ns := _lines(rect[2], rect[3], start.y, size, 4.0)
+	var joint := TypedRead.num(flags, "joint") * 0.5
+	var dark := TypedRead.num(flags, "tone")
+	var xs := _lines(rect[0], rect[1], start.x, size.x, 3.0)
 	for i: int in xs.size() - 1:
+		var row := floori(((xs[i] + xs[i + 1]) * 0.5 - start.x) / size.x)
+		var shift := start.y - size.y * fposmod(row * 0.382, 1.0)
+		if absf(xs[i] - start.x - roundf((xs[i] - start.x) / size.x) * size.x) < 1e-3:
+			for n: float in _lines(rect[2], rect[3], shift, size.y, 6.0):
+				if n < rect[3] - 1e-3:
+					_floor_strip(built, worn, Rect2(xs[i] - joint, n, joint * 2.0, minf(size.y / 6.0, rect[3] - n)), rect[4], FLAG_LIFT, dark)
+		var ns := _lines(rect[2], rect[3], shift, size.y, 6.0)
 		for j: int in ns.size() - 1:
-			var cell := Vector2i(floori(((xs[i] + xs[i + 1]) * 0.5 - start.x) / size), floori(((ns[j] + ns[j + 1]) * 0.5 - start.y) / size))
-			var tone := 0.84 + 0.3 * _chance(Vector3(cell.x, 0.0, cell.y), 1.7)
+			var stone := floori(((ns[j] + ns[j + 1]) * 0.5 - shift) / size.y)
+			var tone := 0.72 + 0.16 * _chance(Vector3(row, 0.0, stone), 1.7)
 			var spots: Array[Vector3] = []
 			var tones: Array[float] = []
 			for seat: Vector2 in [Vector2(xs[i], ns[j]), Vector2(xs[i + 1], ns[j]), Vector2(xs[i + 1], ns[j + 1]), Vector2(xs[i], ns[j + 1])]:
@@ -617,38 +636,38 @@ static func _flags(built: Built, rect: Array[float], worn: Dictionary, flags: Di
 				tones.append(tone * (1.0 + 0.3 * _worn(worn, seat.x, seat.y)))
 			built.carved.triangle(spots[0], spots[1], spots[2], Vector3.UP, Vector3(tones[0], tones[1], tones[2]))
 			built.carved.triangle(spots[0], spots[2], spots[3], Vector3.UP, Vector3(tones[0], tones[2], tones[3]))
-			if absf(xs[i] - start.x - roundf((xs[i] - start.x) / size) * size) < 1e-3:
-				_floor_strip(built, worn, Rect2(xs[i] - joint, ns[j], joint * 2.0, ns[j + 1] - ns[j]), rect[4], FLAG_LIFT, 0.3)
-			if absf(ns[j] - start.y - roundf((ns[j] - start.y) / size) * size) < 1e-3:
-				_floor_strip(built, worn, Rect2(xs[i], ns[j] - joint, xs[i + 1] - xs[i], joint * 2.0), rect[4], FLAG_LIFT, 0.3)
-	for x: float in _lines(rect[0], rect[1], start.x + size * 0.5, size, 1.0):
-		for n: float in _lines(rect[2], rect[3], start.y + size * 0.5, size, 1.0):
-			var cell := Vector2i(floori((x - start.x) / size), floori((n - start.y) / size))
-			var whole := Rect2(rect[0], rect[2], rect[1] - rect[0], rect[3] - rect[2]).grow(1e-3).encloses(
-				Rect2(x - size * 0.5, n - size * 0.5, size, size))
-			if whole and posmod(cell.x + cell.y, 2) == 0:
-				_inlay(built, worn, x, n, rect[4], size)
+			if absf(ns[j] - shift - roundf((ns[j] - shift) / size.y) * size.y) < 1e-3:
+				_floor_strip(built, worn, Rect2(xs[i], ns[j] - joint, xs[i + 1] - xs[i], joint * 2.0), rect[4], FLAG_LIFT, dark)
 
 
-static func _inlay(built: Built, worn: Dictionary, x: float, n: float, level: float, size: float) -> void:
-	if _worn(worn, x, n) > 0.3:
-		return
-	var prised := false
-	for entry: Variant in TypedRead.arr(TypedRead.dict(built.data, "flags"), "prised"):
-		var spot := TypedRead.arr_of(entry)
-		prised = prised or Vector2(x, n).distance_to(Vector2(TypedRead.num_of(spot[0]), TypedRead.num_of(spot[1]))) < size * 0.5
-	var orders: Array[Array] = [[0.4, 0.95, GreatWay.GILT], [0.37, 0.95, GreatWay.SLATE], [0.24, 0.5, Color.WHITE], [0.1, 1.5, GreatWay.GILT]]
-	if prised:
-		orders = [[0.4, 1.0, PRISED]]
-	var lift := FLAG_LIFT
-	for order: Array in orders:
-		lift += 0.004
-		var reach := TypedRead.num_of(order[0]) * size
-		var colour: Color = order[2]
-		var spots: Array[Vector3] = []
-		for corner: Vector2 in [Vector2(reach, 0.0), Vector2(0.0, reach), Vector2(-reach, 0.0), Vector2(0.0, -reach)]:
-			spots.append(_hall_spot(worn, x + corner.x, n + corner.y, level) + Vector3.UP * lift)
-		built.carved.quad(spots[0], spots[1], spots[2], spots[3], Vector3.UP, TypedRead.num_of(order[1]), colour)
+static func _braid(built: Built, braid: Dictionary) -> void:
+	var worn := TypedRead.dict(built.data, "worn")
+	var from := built.point(TypedRead.arr(braid, "from"))
+	var to := built.point(TypedRead.arr(braid, "to"))
+	var half := TypedRead.num(braid, "half")
+	var ahead := (to - from).normalized()
+	var aside := ahead.cross(Vector3.UP) * half
+	var parts := roundi(from.distance_to(to) / (half * 2.0))
+	var going := (to - from) / parts
+	var lift := Vector3.UP * (FLAG_LIFT + 0.004)
+	for i: int in parts:
+		var middle := from + going * (i + 0.5)
+		if _worn(worn, middle.x, -middle.z) > 0.25 or _chance(middle.snappedf(0.01), 4.1) < TypedRead.num(braid, "lost"):
+			continue
+		var over := 1.0 if i % 2 == 0 else -1.0
+		for strand: float in [-over, over]:
+			var path := PackedVector3Array([from + going * i - aside * strand, middle - aside * strand * 0.25])
+			path.append_array([middle + aside * strand * 0.25, from + going * (i + 1) + aside * strand])
+			for piece: int in [0, 1, 2]:
+				if piece == 1 and strand != over:
+					continue
+				var a := path[piece]
+				var b := path[piece + 1]
+				var wide := (b - a).normalized().cross(Vector3.UP) * half * 0.13
+				var spots: Array[Vector3] = []
+				for spot: Vector3 in [a - wide, a + wide, b + wide, b - wide]:
+					spots.append(_hall_spot(worn, spot.x, -spot.z, from.y) + lift)
+				built.carved.quad(spots[0], spots[1], spots[2], spots[3], Vector3.UP, 0.3)
 
 
 static func _floor_strip(built: Built, worn: Dictionary, area: Rect2, level: float, lift: float, tone: float, colour: Color = Color.WHITE) -> void:
@@ -662,10 +681,13 @@ static func _dress(built: Built, from: Built, plane: float) -> void:
 		_cheek(built, from, TypedRead.dict_of(entry), plane)
 	for entry: Variant in TypedRead.arr(from.data, "flights"):
 		_flight(built, from, TypedRead.dict_of(entry), plane)
-	for entry: Variant in TypedRead.arr(from.data, "transoms"):
-		_transom(built, from, TypedRead.dict_of(entry), plane)
-	for entry: Variant in TypedRead.arr(from.data, "monuments"):
-		_monument(built, TypedRead.dict_of(entry), plane)
+	for entry: Variant in TypedRead.arr(from.data, "soffits"):
+		_soffit(built, from, TypedRead.dict_of(entry), plane)
+	for entry: Variant in TypedRead.arr(from.data, "guardians"):
+		_guardian(built, TypedRead.dict_of(entry), plane)
+	if plane > 0.0:
+		for entry: Variant in TypedRead.arr(from.data, "braids"):
+			_braid(built, TypedRead.dict_of(entry))
 	for entry: Variant in TypedRead.arr(from.data, "piers"):
 		_pier(built, TypedRead.dict_of(entry), plane)
 	for entry: Variant in TypedRead.arr(from.data, "newels"):
@@ -691,6 +713,11 @@ static func _carve(built: Built, foot: PackedVector3Array, top: PackedVector3Arr
 
 
 static func _part(built: Built, frame: Transform3D, entry: Array, shade: float = 1.0) -> void:
+	var corners := _corners(frame, entry)
+	_carve(built, corners.slice(0, 4), corners.slice(4), TypedRead.num_of(entry[8]) * shade)
+
+
+static func _corners(frame: Transform3D, entry: Array) -> PackedVector3Array:
 	var v: Array[float] = []
 	v.assign(entry)
 	var shift := Vector3(v[9], 0.0, v[10]) if v.size() > 10 else Vector3.ZERO
@@ -699,14 +726,12 @@ static func _part(built: Built, frame: Transform3D, entry: Array, shade: float =
 	for corner: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
 		foot.append(frame * Vector3(v[0] + corner.x * v[4], v[2], v[1] + corner.y * v[5]))
 		top.append(frame * (Vector3(v[0] + corner.x * v[6], v[3], v[1] + corner.y * v[7]) + shift))
-	_carve(built, foot, top, v[8] * shade, GreatWay.GILT if v.size() > 11 else Color.WHITE)
+	foot.append_array(top)
+	return foot
 
 
-static func _relief(built: Built, at: Vector3, face: Vector3, band: float) -> void:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	DwarvenHall.lozenge(tool, at, face, band)
-	built.add_prop(GpuReadback.made(tool), Transform3D.IDENTITY)
+static func _fret(built: Built, at: Vector3, face: Vector3, size: Vector2, tone: float = 0.3) -> void:
+	built.carved.fret(Transform3D(Basis(Vector3.UP.cross(face), Vector3.UP, face), at), size, tone)
 
 
 static func _faced(built: Built, entry: Dictionary) -> Transform3D:
@@ -714,16 +739,69 @@ static func _faced(built: Built, entry: Dictionary) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP.cross(face), Vector3.UP, face), built.point(TypedRead.arr(entry, "at")))
 
 
-static func _monument(built: Built, monument: Dictionary, plane: float) -> void:
-	if built.point(TypedRead.arr(monument, "at")).y + TypedRead.num(monument, "high") > plane:
+static func _lying(built: Built, lie: Dictionary) -> Basis:
+	var along := built.way_of(TypedRead.arr(lie, "along")).normalized()
+	var flat := Basis(along.cross(Vector3.UP), along, Vector3.UP)
+	return Basis(flat.x, deg_to_rad(TypedRead.num(lie, "pitch", 0.0))) * Basis(along, deg_to_rad(TypedRead.num(lie, "roll", 0.0))) * flat
+
+
+static func _planes(entries: Array) -> Array[Plane]:
+	var found: Array[Plane] = []
+	for entry: Variant in entries:
+		var v: Array[float] = []
+		v.assign(TypedRead.arr_of(entry))
+		var normal := Vector3(v[0], v[1], v[2])
+		found.append(Plane(normal.normalized(), v[3] / normal.length()))
+	return found
+
+
+static func _guardian(built: Built, guardian: Dictionary, plane: float) -> void:
+	var seat := _faced(built, guardian)
+	if seat.origin.y > plane:
 		return
-	var groups := TypedRead.dict(TypedRead.dict(built.data, "models"), TypedRead.text(monument, "model"))
-	var lean := deg_to_rad(TypedRead.num(monument, "lean", 0.0))
-	var pivot := Transform3D(Basis.IDENTITY, Vector3.DOWN * TypedRead.num(monument, "pivot", 0.0))
-	var pose := _faced(built, monument) * Transform3D(Basis(Vector3.BACK, lean), Vector3.ZERO) * pivot
-	for group: Variant in TypedRead.arr(monument, "groups"):
-		for part: Variant in TypedRead.arr(groups, TypedRead.text_of(group)):
-			_part(built, pose, TypedRead.arr_of(part))
+	if built.figure == null:
+		built.figure = Figure.new(TypedRead.dict(built.data, "statue"))
+	var models := TypedRead.dict(built.data, "models")
+	var high := TypedRead.num(guardian, "high")
+	var near := built.eye.is_finite() and _flat(built.eye, seat.origin) < _flat(built.eye, built.stand) * FOREGROUND
+	for part: Variant in TypedRead.arr(models, "plinth"):
+		_part(built, seat, TypedRead.arr_of(part))
+	_fret(built, seat * Vector3(0.0, 0.31, 1.43), seat.basis.z, Vector2(0.9, 0.2))
+	seat.origin.y += TypedRead.num(guardian, "plinth")
+	var grown := Transform3D(seat.basis.scaled(Vector3.ONE * high), seat.origin)
+	for entry: Variant in TypedRead.arr(guardian, "pieces"):
+		var piece := TypedRead.dict_of(entry)
+		var planes := _planes(TypedRead.arr(piece, "keep"))
+		if not piece.has("lie"):
+			if near:
+				planes.append(Plane(Vector3.UP, (LOW - seat.origin.y) / high))
+			built.figure.part(planes).draw(built, grown, TypedRead.num(guardian, "tone", 1.0))
+			continue
+		var held := built.figure.part(planes)
+		var lie := TypedRead.dict(piece, "lie")
+		var pose := Transform3D(_lying(built, lie).scaled(Vector3.ONE * high), Vector3.ZERO)
+		var box := held.bounds(pose)
+		var centre := box.get_center()
+		pose.origin = built.point(TypedRead.arr(lie, "at")) - Vector3(centre.x, box.position.y + TypedRead.num(lie, "sink", 0.06), centre.z)
+		held.draw(built, pose, TypedRead.num(guardian, "tone", 1.0))
+	if guardian.has("tool") and not near:
+		var tool := TypedRead.dict(guardian, "tool")
+		var pose := grown * Transform3D(Basis(Vector3.UP, deg_to_rad(TypedRead.num(tool, "turn"))), Vector3(TypedRead.num(tool, "x"), 0.0, TypedRead.num(tool, "z")))
+		if tool.has("lie"):
+			var lie := TypedRead.dict(tool, "lie")
+			pose = Transform3D(_lying(built, lie).scaled(Vector3.ONE * high), built.point(TypedRead.arr(lie, "at")))
+		var whole := PackedVector3Array()
+		for part: Variant in TypedRead.arr(models, TypedRead.text(tool, "model")):
+			var entry := TypedRead.arr_of(part)
+			var corners := _corners(pose, entry)
+			var tone := TypedRead.num_of(entry[8])
+			GreatWay.solid(built.carved, corners.slice(0, 4), corners.slice(4), tone, tone)
+			whole.append_array(corners)
+		built.hold(whole)
+
+
+static func _flat(from: Vector3, to: Vector3) -> float:
+	return Vector2(to.x - from.x, to.z - from.z).length()
 
 
 static func _drum(built: Built, foot: Vector3, radii: Vector2, heights: Vector2, tone: float) -> void:
@@ -769,7 +847,7 @@ static func _pier(built: Built, pier: Dictionary, plane: float) -> void:
 	_drum(built, foot, Vector2(0.72, 0.9) * radius, Vector2(top, top + 0.26), 0.9)
 	_drum(built, foot, Vector2(0.96, 0.96) * radius, Vector2(top + 0.26, height), 1.4)
 	for face: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
-		_relief(built, foot + Vector3.UP * (top - 0.25) + face * radius * 0.72 * cos(PI / 8.0), face, 0.46)
+		_fret(built, foot + Vector3.UP * (top - 0.25) + face * radius * 0.72 * cos(PI / 8.0), face, Vector2(0.2, 0.2))
 	if pier.has("lantern"):
 		_lantern(built, foot + Vector3.UP * height, TypedRead.num(pier, "lantern"))
 
@@ -827,7 +905,7 @@ static func _cheek(built: Built, from: Built, cheek: Dictionary, plane: float) -
 		for entry: Variant in broken:
 			chipped = chipped or roundi(TypedRead.num_of(entry)) == i
 		if not chipped:
-			_length(built, way, Vector2(s0, s1), hand, reach + Vector2(-COPING_OUT, COPING_OUT), Vector2(high - COPING, high), 1.9)
+			_length(built, way, Vector2(s0, s1), hand, reach + Vector2(-COPING_OUT, COPING_OUT), Vector2(high - COPING, high), 1.2)
 		var stand := middle.centre + middle.side * hand * middle.hw + out * (reach.x + reach.y) * 0.5
 		stand.y = high
 		if lanterns.has(str(i)):
@@ -843,7 +921,7 @@ static func _cheek(built: Built, from: Built, cheek: Dictionary, plane: float) -
 			y += courses
 		if high - COPING - bottom > 0.6:
 			var spot := middle.centre + middle.side * hand * middle.hw + out * (off.y if relief > 0.0 else off.x)
-			_relief(built, Vector3(spot.x, high - COPING - 0.3, spot.z), out * relief, 0.42)
+			_fret(built, Vector3(spot.x, high - COPING - 0.3, spot.z), out * relief, Vector2(0.42, 0.22))
 
 
 static func _flight(built: Built, from: Built, flight: Dictionary, plane: float) -> void:
@@ -858,32 +936,36 @@ static func _flight(built: Built, from: Built, flight: Dictionary, plane: float)
 			return
 		for hand: float in [-1.0, 1.0]:
 			_length(built, way, span, hand, Vector2(TypedRead.num(flight, "in"), TypedRead.num(flight, "out")),
-				Vector2(way.floor_at(span.x) - 0.2, top), 2.0, 0.55)
+				Vector2(way.floor_at(span.x) - 0.2, top), 1.15, 0.6)
 
 
-static func _transom(built: Built, from: Built, transom: Dictionary, plane: float) -> void:
-	var way := from.ways[TypedRead.text(transom, "road")]
-	var s := TypedRead.num(transom, "along")
-	var deep := TypedRead.num(transom, "deep")
-	var bottom := TypedRead.num(transom, "bottom")
-	var top := bottom + TypedRead.num(transom, "tall")
-	if top > plane:
-		return
-	var span := Vector2(s - deep * 0.5, s + deep * 0.5)
-	for hand: float in [-1.0, 1.0]:
-		_length(built, way, span, hand, Vector2(0.0, THICK), Vector2(way.floor_at(span.y) - 0.3, bottom), 0.9)
-		_length(built, way, span, hand, Vector2(-0.5, THICK), Vector2(bottom - 0.3, bottom), 1.4)
-	var section := way.at(s)
-	var side := section.side.normalized()
-	var half := section.hw + THICK
-	for layer: Vector4 in [Vector4(0.0, bottom, top - 0.2, 0.95), Vector4(0.1, top - 0.2, top, 1.9)]:
-		var foot := PackedVector3Array()
-		for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
-			foot.append(section.centre + side * corner.x * half + section.ahead() * corner.y * (deep * 0.5 + layer.x))
-		_level(built, foot, layer.y, layer.z, layer.w)
-	for i: int in 5:
-		var spot := section.centre + side * half * (i - 2) * 0.4 - section.ahead() * deep * 0.5
-		_relief(built, Vector3(spot.x, (bottom + top - 0.2) * 0.5, spot.z), -section.ahead(), 0.9)
+static func _soffit(built: Built, from: Built, soffit: Dictionary, plane: float) -> void:
+	var way := from.ways[TypedRead.text(soffit, "road")]
+	var deep := TypedRead.num(soffit, "deep")
+	var tall := TypedRead.num(soffit, "tall")
+	for tier: int in TypedRead.int_of(soffit, "tiers"):
+		var span := Vector2(tier, tier + 1) * deep + Vector2.ONE * TypedRead.num(soffit, "from")
+		var bottom := way.floor_at(span.x) + TypedRead.num(soffit, "clear")
+		if bottom + tall > plane:
+			continue
+		var section := way.at(span.x)
+		var wide := section.hw * 2.0 + THICK
+		_length(built, way, span, -1.0, Vector2(-wide, THICK), Vector2(bottom, bottom + tall), 0.62, 0.12)
+		for hand: float in [-1.0, 1.0]:
+			_length(built, way, span, hand, Vector2(0.0, THICK), Vector2(way.floor_at(span.y) - 0.3, bottom), 0.5, 0.12)
+			for order: int in 3:
+				_length(built, way, span + Vector2(-0.1, 0.0), hand, Vector2(-0.5 * (order + 1), 0.0),
+					Vector2(bottom - 0.4 * (3 - order), bottom - 0.4 * (2 - order)), 0.95 - 0.12 * order, 0.3)
+		if tier > 0:
+			continue
+		var face := -section.ahead()
+		var front := section.centre + face * 0.02
+		for order: int in 3:
+			var high := bottom + 0.12 + 0.42 * order
+			for hand: float in [-1.0, 1.0]:
+				_length(built, way, Vector2(span.x - 0.3 + 0.1 * order, span.x), hand, Vector2(-section.hw, -0.7 - 0.7 * order), Vector2(high, high + 0.3), 0.85, 0.5)
+		front.y = bottom + tall - 0.32
+		_fret(built, front, face, Vector2(0.9, 0.24))
 
 
 static func _length(built: Built, way: GreatWay.Way, span: Vector2, hand: float, reach: Vector2, heights: Vector2, tone: float,
@@ -911,16 +993,24 @@ static func _rubble(built: Built, from: Built, heap: Dictionary, plane: float) -
 	if at.y + 1.0 > plane:
 		return
 	var spread := TypedRead.num(heap, "spread")
+	var fall := built.way_of(TypedRead.arr(heap, "fall")) if heap.has("fall") else Vector3.ZERO
 	var largest := TypedRead.num(heap, "size")
 	for i: int in TypedRead.int_of(heap, "count"):
 		var turn := TAU * _chance(at, i * 1.3)
 		var far := sqrt(_chance(at, i * 2.7 + 0.4))
-		var size := largest * lerpf(1.0, 0.3, far) * (0.7 + 0.5 * _chance(at, i * 3.9))
+		var size := largest * lerpf(1.0, 0.16, far) * (0.6 + 0.6 * _chance(at, i * 3.9))
 		var lean := Basis(Vector3(cos(turn), 0.0, sin(turn)), 0.4 * _chance(at, i * 5.3)) * Basis(Vector3.UP, turn * 2.0)
-		var frame := Transform3D(lean, at + Vector3(cos(turn), 0.0, sin(turn)) * far * spread)
+		var spot := at + Vector3(cos(turn), 0.0, sin(turn)) * far * spread + fall * far * far
 		var deep := size * (0.6 + 0.4 * _chance(at, i * 7.1))
 		var tall := size * (0.45 + 0.35 * _chance(at, i * 8.7))
-		_part(built, frame, [0.0, 0.0, -size * 0.12, tall, size, deep, size * 0.75, deep * 0.7, 0.7 + 0.5 * _chance(at, i * 9.9)])
+		var foot := PackedVector3Array()
+		var top := PackedVector3Array()
+		for j: int in 4:
+			var corner := Vector3((0.5 if j in [1, 2] else -0.5) * size, 0.0, (0.5 if j > 1 else -0.5) * deep)
+			var chip := 0.75 + 0.45 * _chance(at, i * 4.3 + j)
+			foot.append(spot + lean * (corner * chip + Vector3.DOWN * size * 0.12))
+			top.append(spot + lean * (corner * chip * (0.45 + 0.4 * _chance(at, i * 6.1 + j)) + Vector3.UP * tall * (0.7 + 0.5 * _chance(at, i * 2.9 + j))))
+		_carve(built, foot, top, 0.45 + 0.6 * _chance(at, i * 9.9))
 
 
 static func _rent(built: Built, rent: Array, plane: float) -> void:
@@ -952,23 +1042,18 @@ static func _mark(built: Built, mark: Dictionary, plane: float) -> void:
 	var wide := TypedRead.num(mark, "wide")
 	var tall := TypedRead.num(mark, "tall")
 	var seat := at + face * MARK_LIFT
-	if TypedRead.text(mark, "kind") == "gouges":
-		var count := TypedRead.int_of(mark, "count")
-		for i: int in count:
-			var middle := seat + across * wide * ((i + 0.5) / count - 0.5 + 0.12 * (_chance(at, i) - 0.5)) + up * tall * 0.2 * (_chance(at, i + 0.5) - 0.5)
-			var run := (up * tall * (0.6 + 0.4 * _chance(at, i * 1.7)) + across * wide * 0.18 * (1.0 + _chance(at, i * 2.3))) * 0.5
-			for side: float in [-1.0, 1.0]:
-				var edge := across * side * minf(0.045, wide / count * 0.3)
-				built.carved.triangle(middle - run, middle + run, middle + edge, face, Vector3.ONE * (0.18 if side < 0.0 else 1.7))
-		return
-	var parts := 14
-	for i: int in parts:
-		var rim: Array[Vector3] = []
-		for j: int in [i, (i + 1) % parts]:
-			var turn := TAU * j / parts
-			var far := 0.32 + 0.18 * _chance(at, j * 1.9)
-			rim.append(seat + across * cos(turn) * wide * far + up * sin(turn) * tall * far)
-		built.carved.triangle(seat, rim[0], rim[1], face, Vector3.ONE, DAUB)
+	var daub := TypedRead.text(mark, "kind") == "daub"
+	var count := TypedRead.int_of(mark, "count")
+	for i: int in count:
+		var slant := (0.7 if i % 2 == 0 else -0.5) if daub else 0.18 * (1.0 + _chance(at, i * 2.3))
+		var middle := seat + across * wide * ((i + 0.5) / count - 0.5 + 0.12 * (_chance(at, i) - 0.5)) + up * tall * 0.2 * (_chance(at, i + 0.5) - 0.5)
+		var run := (up * tall * (0.6 + 0.4 * _chance(at, i * 1.7)) + across * wide * slant) * 0.5
+		var edge := across * minf(0.09, wide / count * 0.32)
+		var seen := face * 0.002 * i
+		for side: float in [-1.0, 1.0]:
+			var tone := 1.0 if daub else 0.08 if side < 0.0 else 0.55
+			built.carved.triangle(middle - run + seen, middle + run + seen, middle + edge * side + run * 0.3 + seen, face, Vector3.ONE * tone,
+				DAUB if daub else Color.WHITE)
 
 
 static func _block(built: Built, centre: Vector3, size: Vector3, shade: float) -> void:
@@ -1168,3 +1253,193 @@ static func _dado(built: Built, sections: Array[GreatWay.Section], radius: float
 		var back1 := Vector3(corners[3].x, 0.0, corners[3].z).normalized() * (radius + 0.4)
 		built.dressed.quad(corners[1], Vector3(back0.x, corners[1].y, back0.z), Vector3(back1.x, corners[3].y, back1.z), corners[3],
 			Vector3.UP, tone)
+
+
+class Piece extends RefCounted:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var fresh := PackedByteArray()
+	var material: Material
+
+	func add(spots: PackedVector3Array, facings: PackedVector3Array, seats: PackedVector2Array, raw: int) -> void:
+		for i: int in range(1, spots.size() - 1):
+			for corner: int in [0, i, i + 1]:
+				points.append(spots[corner])
+				normals.append(facings[corner])
+				uvs.append(seats[corner])
+			fresh.append(raw)
+
+	func kept(plane: Plane) -> Piece:
+		var made := Piece.new()
+		made.material = material
+		var rim := PackedVector3Array()
+		for i: int in fresh.size():
+			var spots := PackedVector3Array()
+			var facings := PackedVector3Array()
+			var seats := PackedVector2Array()
+			var crossed := PackedVector3Array()
+			for corner: int in 3:
+				var a := i * 3 + corner
+				var b := i * 3 + (corner + 1) % 3
+				var here := plane.distance_to(points[a])
+				var next := plane.distance_to(points[b])
+				if here <= 0.0:
+					spots.append(points[a])
+					facings.append(normals[a])
+					seats.append(uvs[a])
+				if (here <= 0.0) != (next <= 0.0):
+					var share := here / (here - next)
+					spots.append(points[a].lerp(points[b], share))
+					facings.append(normals[a].lerp(normals[b], share).normalized())
+					seats.append(uvs[a].lerp(uvs[b], share))
+					crossed.append(spots[spots.size() - 1])
+			if spots.size() > 2:
+				made.add(spots, facings, seats, fresh[i])
+			if crossed.size() == 2 and not crossed[0].is_equal_approx(crossed[1]):
+				rim.append_array(crossed)
+		made.cap(rim, plane.normal)
+		return made
+
+	func cap(rim: PackedVector3Array, normal: Vector3) -> void:
+		var parent: Dictionary[Vector3i, Vector3i] = {}
+		for i: int in range(0, rim.size(), 2):
+			var a := root_of(parent, seat_of(rim[i]))
+			var b := root_of(parent, seat_of(rim[i + 1]))
+			parent[a] = b
+		var loops: Dictionary[Vector3i, PackedVector3Array] = {}
+		for i: int in range(0, rim.size(), 2):
+			var key := root_of(parent, seat_of(rim[i]))
+			var held: PackedVector3Array = loops.get(key, PackedVector3Array())
+			held.append(rim[i])
+			held.append(rim[i + 1])
+			loops[key] = held
+		for loop: PackedVector3Array in loops.values():
+			var centre := Vector3.ZERO
+			for spot: Vector3 in loop:
+				centre += spot / loop.size()
+			for i: int in range(0, loop.size(), 2):
+				var a := loop[i]
+				var b := loop[i + 1]
+				var c := chipped(a, centre, normal)
+				var d := chipped(b, centre, normal)
+				raw_face(a, b, d, normal)
+				raw_face(a, d, c, normal)
+				raw_face(c, d, centre, normal)
+
+	static func chance(at: Vector3, salt: float) -> float:
+		return fposmod(sin(at.x * 12.9898 + at.z * 78.233 + at.y * 37.719 + salt) * 43758.5453, 1.0)
+
+	static func chipped(rim: Vector3, centre: Vector3, normal: Vector3) -> Vector3:
+		return rim.lerp(centre, 0.5) - normal * rim.distance_to(centre) * 0.12 * chance(Vector3(seat_of(rim)), 2.2)
+
+	func raw_face(a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
+		var spots := PackedVector3Array([a, b, c])
+		if (c - a).cross(b - a).dot(normal) < 0.0:
+			spots = PackedVector3Array([a, c, b])
+		add(spots, PackedVector3Array([normal, normal, normal]), PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]), 1)
+
+	static func seat_of(spot: Vector3) -> Vector3i:
+		return Vector3i((spot * 4000.0).round())
+
+	static func root_of(parent: Dictionary[Vector3i, Vector3i], seat: Vector3i) -> Vector3i:
+		var found := seat
+		while parent.has(found) and parent[found] != found:
+			found = parent[found]
+		parent[seat] = found
+		return found
+
+	func bounds(pose: Transform3D) -> AABB:
+		var box := AABB(pose * points[0], Vector3.ZERO)
+		for point: Vector3 in points:
+			box = box.expand(pose * point)
+		return box
+
+	func draw(built: Built, pose: Transform3D, tone: float) -> void:
+		if points.is_empty():
+			return
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var turn := pose.basis.orthonormalized()
+		var count := 0
+		for i: int in fresh.size():
+			var a := pose * points[i * 3]
+			var b := pose * points[i * 3 + 1]
+			var c := pose * points[i * 3 + 2]
+			if fresh[i] == 1:
+				var toward := (c - a).cross(b - a)
+				built.carved.triangle(a, b, c, toward, Vector3.ONE * (0.85 + 0.5 * chance(points[i * 3 + 2], 1.0)))
+				continue
+			count += 1
+			for corner: int in 3:
+				tool.set_color(Color(tone, tone, tone))
+				tool.set_uv(uvs[i * 3 + corner])
+				tool.set_normal(turn * normals[i * 3 + corner])
+				tool.add_vertex(pose * points[i * 3 + corner])
+		if count > 0:
+			built.add_instance(GpuReadback.made(tool), material)
+			built.own_count += count
+		built.hold(pose * points)
+
+
+class Figure extends RefCounted:
+	var whole := Piece.new()
+
+	func _init(held: Dictionary) -> void:
+		var model := BodyModel.load_scene(TypedRead.text(held, "model")).instantiate()
+		var instance := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var skeleton := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var faces := GpuReadback.arrays(instance.mesh, 0)
+		var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = faces[Mesh.ARRAY_NORMAL]
+		var uvs: PackedVector2Array = faces[Mesh.ARRAY_TEX_UV]
+		var order: PackedInt32Array = faces[Mesh.ARRAY_INDEX]
+		for side: String in ["Left", "Right"]:
+			var turned := _lowered(instance.skin, skeleton, faces, side, deg_to_rad(TypedRead.num(held, "arms_down")))
+			for i: int in points.size():
+				normals[i] = turned[i].basis * normals[i]
+				points[i] = turned[i] * points[i]
+		var low := INF
+		var top := -INF
+		for point: Vector3 in points:
+			low = minf(low, point.y)
+			top = maxf(top, point.y)
+		for i: int in order.size():
+			whole.points.append((points[order[i]] - Vector3.UP * low) / (top - low))
+			whole.normals.append(normals[order[i]])
+			whole.uvs.append(uvs[order[i]])
+		whole.fresh.resize(floori(order.size() / 3.0))
+		whole.material = Palette.shade(instance.mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE)
+		model.free()
+
+	static func _lowered(skin: Skin, skeleton: Skeleton3D, faces: Array, side: String, angle: float) -> Array[Transform3D]:
+		var bones: PackedInt32Array = faces[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = faces[Mesh.ARRAY_WEIGHTS]
+		var spots: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+		var per := floori(float(weights.size()) / spots.size())
+		var chain := PackedInt32Array()
+		var pivot := Vector3.ZERO
+		for bind: int in skin.get_bind_count():
+			var bone := String(skin.get_bind_name(bind))
+			if bone.is_empty():
+				bone = skeleton.get_bone_name(skin.get_bind_bone(bind))
+			for part: String in ARMS:
+				if bone == side + part:
+					chain.append(bind)
+					if part == "Arm":
+						pivot = skin.get_bind_pose(bind).affine_inverse().origin
+		var found: Array[Transform3D] = []
+		for i: int in spots.size():
+			var share := 0.0
+			for k: int in per:
+				if bones[i * per + k] in chain:
+					share += weights[i * per + k]
+			var bent := Basis(Vector3.BACK, angle * -signf(pivot.x) * share)
+			found.append(Transform3D(bent, pivot - bent * pivot))
+		return found
+
+	func part(planes: Array[Plane]) -> Piece:
+		var held := whole
+		for plane: Plane in planes:
+			held = held.kept(plane)
+		return held
