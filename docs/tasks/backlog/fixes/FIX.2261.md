@@ -57,3 +57,7 @@ Do NOT merge or land fix/open-tower-tops-1229 @ 5582ade838. It drops 4 over_skie
 ## The user's decision
 
 Asked whether the tops 116945, 116130, 11450 and 14035 should be open to the sky, the user said (2026-12-29): "Yes, make tower tops open, but the structure itself a building with walls." This replaces the October acceptance of the four roofed rows. The HOLD on their removal is lifted; the change in data/world/readings stays with the coordinator.
+
+## Merged for the bake
+
+2a406bb388 reviewed (REVIEW-TOPS-2.md: MERGE) and in integration/house-kit-bake-1229a without places_accept.json, PUSH2-lines.tsv and readings_places.json. Order for the bake: the coordinator's four rows, tools/readings_places.py, tools/found_refresh.sh with a hand found_review (RULES_VERSION 18), bake, tower_bodies.json again. 75960 keeps its accepted dark roofed sky; only its edge becomes broken stone. Look after the bake for doubled edges: 11586 south, 4033, 113030.
