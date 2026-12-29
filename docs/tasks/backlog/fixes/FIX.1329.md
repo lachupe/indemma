@@ -5,17 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-c6"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "mume-c6"]
-stage: "handed-over"
-branch: "feat/upstream-26.12@309c8a90"
-worktree: "mume3d"
-stage_note: "indemma-libs branch; ctest 32/32; a fresh reviewer read it: land. Goes in after the client's FIX.1337."
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "mume-c6", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/upstream-26.12@309c8a90", "started": "2026-12-21T21:39:20Z"}
+owner: "Bugfixing"
 verification: {"scenario": "an impossible date line changes nothing and timers keep running"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-c6"]
+stage: "in-progress"
+branch: "fix/1329-date-line-1229"
+worktree: "mume3d-bf-1329"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1329", "branch": "fix/1329-date-line-1229", "started": "2026-12-29T21:58:21Z"}
 ---
 
 # FIX.1329 — A date line that any player can write closes the link and stops the core's timers until the game restarts
