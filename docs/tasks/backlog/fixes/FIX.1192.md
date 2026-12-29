@@ -167,3 +167,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix pass 2026-12-24 (fix/1192-refix-1224, no code change; no Godot, tests, gate, bake or pictures run). Read from data: 104838, 6859 and 60219 have the shell's floor cut, lining and dark lid at the record's spot, 1.25 units east of the arrow. 6859: the likely cause is the frame land of space:the-troll-warrens lying over the cut; 3412b878cd (FIX.859) cuts it and is on main but not in the verified 8cbc59f499. Needs a new picture: a dark hole with rope or stair east of the arrow. 104838: NOT explained; space:narrow-tunnel-3 has no frame land, so FIX.859 does not cover it, and the storey -1 ceiling under the spot faces down (culled from above by its data). Needs a picture or a live probe on current main of what surface covers the hole. 117087: ways.json.gz has no up or down way for it (as a source or a far end), so no way object is drawn; its earlier board picture looks like FIX.1199's class. Route was set at pickup to let pickup run; check its verification line.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 104838/6859 not re-pictured since FIX.1233 landed.. A fault seen again becomes a new ticket.
