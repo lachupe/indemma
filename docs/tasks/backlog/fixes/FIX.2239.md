@@ -10,11 +10,12 @@ verification: {"visual": "Root treads sit in the drawn slope from either side. K
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches on the installed hillside"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-root-stairs-29"
 worktree: "mume3d-rv-root-stairs-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-root-stairs-29", "branch": "fix/rv-root-stairs-29", "started": "2026-12-28T23:36:15Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "roots-first and roots-fresh", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Check 8044 pine steps rising to 8003 after bake.", "source": "storage/topics/rv-outdoor-28/roots-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2239 — Rivendell pine trail lacks the root steps between 8044 and 8003
@@ -42,3 +43,15 @@ Read data/map/rooms/008.txt. Both ends describe roots and branches as steps. The
 ## Handoff / resume
 
 First pass on the trail dressing. No separate bake.
+
+## Independent review 2026-12-29 · 90118e9c5861 · roots-first and roots-fresh
+
+- reviewer: roots-first and roots-fresh
+- model: Codex
+- day: 2026-12-29
+- sha: 90118e9c5861
+- verdict: land
+- check: way_placement_smoke
+- remaining: Check 8044 pine steps rising to 8003 after bake.
+- source: storage/topics/rv-outdoor-28/roots-fresh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
