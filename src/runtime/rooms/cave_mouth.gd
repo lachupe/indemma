@@ -512,7 +512,8 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
 		ABUTMENT:
-			build_abutment_opening(icon, BridgeFace.over(catalogue, str(EntranceModels.way_of(catalogue, record, way).get("room", "")), ABUT_OPENING))
+			var room: String = str(EntranceModels.way_of(catalogue, record, way).get("room", ""))
+			build_abutment_opening(icon, BridgeFace.over(catalogue, room, ABUT_OPENING), LandRock.of_room(catalogue, room))
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
@@ -536,18 +537,12 @@ static func at_water(icon: Node) -> bool:
 static func lengthen_abutment(icon: PortalIcon, back: float) -> void:
 	for piece: MeshInstance3D in icon.pieces:
 		if back > 0.0 and str(piece.name).begins_with("Abutment"):
-			var block := piece.mesh as BoxMesh
-			block.size.z += back
-			piece.position.z += back * 0.5
+			piece.mesh = abutment_rock(piece.mesh.get_aabb().end.z + back)
 			icon.refresh_extent()
 
-static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
+static func build_abutment_opening(icon: PortalIcon, depth: float, rock: Color = Color.TRANSPARENT) -> void:
 	var stone: Color = BridgeAbutment.colour_for("stone")
-	var wide: float = ABUT_OPENING.x + 2.0 * ABUT_STONE_MARGIN
-	var block := BoxMesh.new()
-	block.size = Vector3(wide, ABUT_OPENING.y + ABUT_STONE_MARGIN + BridgeAbutment.FOOT, depth - ABUT_RECESS)
-	var centre := Vector3(0.0, (ABUT_OPENING.y + ABUT_STONE_MARGIN - BridgeAbutment.FOOT) * 0.5, (depth + ABUT_RECESS) * 0.5)
-	icon.add_piece(block, Transform3D(Basis(), centre), Palette.shade(null, stone, Palette.SATURATION, 0.0, Palette.DETAIL_ROCK), "Abutment")
+	icon.add_piece(abutment_rock(depth), Transform3D(), LandRock.skin_of(rock), "Abutment")
 	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, ABUT_OPENING.x * 0.5,
 		ABUT_OPENING.y + ABUT_SILL_UNDER)
 	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
@@ -561,15 +556,54 @@ static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
 	icon.earthen = true
 	icon.refresh_extent()
 
-## The opening in a bridge's abutment (build_abutment_opening()): its width and height over the water, a crack a body passes (as a crawl,
-## CRAWL_SIZE, a little taller); the stone round it either side and over it; how far its sill's middle goes under the water; how far the
-## block's face stands behind the abutment's own face (BridgeAbutment's wall where it is drawn wins: no two faces in one plane); how far
-## the dark stands off the block's face.
 const ABUT_OPENING := Vector2(1.6, 1.9)
-const ABUT_STONE_MARGIN: float = 0.9
 const ABUT_SILL_UNDER: float = 0.15
 const ABUT_RECESS: float = 0.02
 const ABUT_OFF: float = 0.06
+const ABUT_ARCH: int = 10
+const ABUT_LOOPS: Array[Vector4] = [Vector4(1.05, 2.25, 0.2, 0.14), Vector4(1.5, 2.75, 0.6, 0.3), Vector4(2.0, 3.3, 0.0, 0.34)]
+
+static func abutment_rock(depth: float) -> ArrayMesh:
+	var loops: Array[PackedVector3Array] = []
+	for index: int in ABUT_LOOPS.size():
+		var shape: Vector4 = ABUT_LOOPS[index]
+		loops.append(abutment_loop(index, shape, depth if index == ABUT_LOOPS.size() - 1 else minf(shape.z, depth * 0.7)))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	var middle := Vector3(0.0, ABUT_OPENING.y * 0.5, ABUT_RECESS)
+	var count: int = loops[0].size()
+	for k: int in range(count):
+		var next: int = (k + 1) % count
+		BridgeAbutment.rough_triangle(tool, middle, loops[0][k], loops[0][next], Vector3.FORWARD)
+		for index: int in range(loops.size() - 1):
+			var inner: PackedVector3Array = loops[index]
+			var outer: PackedVector3Array = loops[index + 1]
+			var away: Vector3 = (outer[k] + outer[next]) * 0.5 - middle
+			var facing: Vector3 = Vector3(away.x, away.y, 0.0).normalized() + Vector3.FORWARD
+			BridgeAbutment.rough_triangle(tool, inner[k], outer[k], outer[next], facing)
+			BridgeAbutment.rough_triangle(tool, inner[k], outer[next], inner[next], facing)
+	return GpuReadback.made(tool)
+
+static func abutment_loop(index: int, shape: Vector4, z: float) -> PackedVector3Array:
+	var shoulder: float = shape.y * 0.55
+	var points := PackedVector3Array([Vector3(shape.x, -BridgeAbutment.FOOT, z), Vector3(shape.x, shoulder * 0.45, z)])
+	for k: int in range(ABUT_ARCH + 1):
+		var angle: float = PI * k / ABUT_ARCH
+		points.append(Vector3(cos(angle) * shape.x, shoulder + sin(angle) * (shape.y - shoulder), z))
+	points.append(Vector3(-shape.x, shoulder * 0.45, z))
+	points.append(Vector3(-shape.x, -BridgeAbutment.FOOT, z))
+	var last: bool = index == ABUT_LOOPS.size() - 1
+	for k: int in range(points.size()):
+		var at: Vector3 = points[k]
+		var wander: float = 1.0 + (ObjectBridges.rock_noise(k * 1.7 + index * 11.0, 4.2) - 0.5) * 2.0 * shape.w
+		at.x *= wander
+		if at.y > 0.0:
+			at.y *= 1.0 + (ObjectBridges.rock_noise(k * 2.3 + index * 17.0, 9.1) - 0.5) * 2.0 * shape.w * 0.7
+		if not last:
+			at.z = maxf(at.z + (ObjectBridges.rock_noise(k * 1.3 + index * 23.0, 1.7) - 0.5) * at.z, ABUT_RECESS)
+		points[k] = at
+	return points
 
 const LAID_FLAT: float = 0.5
 const LAID_SUNK: float = 0.1

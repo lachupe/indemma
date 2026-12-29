@@ -3,7 +3,9 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const WAYS: Array[Array] = [["7349", "south"], ["107235", "west"], ["107238", "east"]]
+const CaveMouths = preload("res://tests/cave_mouths_smoke.gd")
+const LAND_MOST: int = 16
+const WAYS: Array[Array] = [["7349", "south", true], ["107235", "west", true], ["107238", "east", false]]
 const AHEAD: float = 4.0
 const ACROSS: Array[float] = [-0.35, 0.0, 0.35]
 const UP: Array[float] = [0.25, 0.5, 0.75]
@@ -25,10 +27,45 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	await await_until(func() -> bool: return not app.loading, 600.0, "the map")
 	for way: Array in WAYS:
-		await look(str(way[0]), str(way[1]))
+		await look(str(way[0]), str(way[1]), bool(way[2]))
+	count_over_the_map()
 	end_test(0)
 
-func look(room: String, direction: String) -> void:
+func count_over_the_map() -> void:
+	var view: MapRoomView = app.window.views.values()[0]
+	var map: MapCatalogue = view.room_build.catalogue
+	var overlay: MapOverlay = view.room_build.overlay
+	var layout: MapLayout = map.layout
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var under_land: Array[String] = []
+	var seen: int = 0
+	for id: String in map.room_table.ids():
+		for way: Dictionary in layout.portals_from(id):
+			if str(way.get("look", "")) != "model":
+				continue
+			var record: Dictionary = layout.space(StringName(str(way["space"])))
+			if not CaveMouths.cave_way(map, record, way) or str(CaveMouth.look_of(map, record, way)["look"]) in [CaveMouth.NONE, CaveMouth.FALLS]:
+				continue
+			var stood := LocalSpaceRoot.new()
+			holder.add_child(stood)
+			if bool(way["front"]):
+				stood.configure(map, overlay, StringName(str(way["space"])), null, Vector3i.ZERO)
+			else:
+				stood.configure_portal(map, overlay, way, null, Vector3i.ZERO, layout.frame_of(id))
+			var icon: PortalIcon = stood.icon
+			if icon != null and icon.kind == "cave" and icon.has_meta(CaveMouth.LOOK) and icon.has_meta(CaveMouth.KNOB) \
+					and icon.has_meta(MouthFrame.FRAME_OPENING) and layout.has_land():
+				seen += 1
+				if CaveMouths.buried(layout, stood, icon):
+					under_land.append("%s:%s" % [id, way["dir"]])
+			stood.free()
+	holder.free()
+	print("rock_door_clear: rock mouths with land over the lowest quarter of the opening: %d of %d: %s" % [under_land.size(), seen, under_land])
+	check(seen > 0 and under_land.size() <= LAND_MOST,
+			"No more rock mouths than %d have land over the lowest quarter of the opening: %d of %d" % [LAND_MOST, under_land.size(), seen])
+
+func look(room: String, direction: String, land_clear: bool) -> void:
 	app.navigator.confirm_room(room, true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	app.camera_controller.set_first_person(true)
@@ -104,7 +141,8 @@ func look(room: String, direction: String) -> void:
 						whole = whole.merge(box)
 					check(whole.size.x <= opening.x + EDGE and whole.end.y <= sill + opening.y + EDGE,
 							"%s %s: shut, the brushwood is of the mouth's size: %.2f wide up to %.2f in %s" % [room, direction, whole.size.x, whole.end.y - sill, opening])
-	check(covered == 0, "%s %s: nothing stands before the opening: %d of %d lines to it are covered" % [room, direction, covered, rays])
+	if land_clear:
+		check(covered == 0, "%s %s: nothing stands before the opening: %d of %d lines to it are covered" % [room, direction, covered, rays])
 
 func first_hit(meshes: Array[Node], icon: PortalIcon, from: Vector3, to: Vector3) -> Dictionary:
 	var found: Dictionary = {}

@@ -486,7 +486,7 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return "its sill %.2f off the land %.2f at its front" % [sill, ground]
 	return ""
 
-func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
+static func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
 	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING)
 	var placed: Transform3D = front.transform * icon.transform
 	var face: float = ModelFooting.bounds(icon).position.z
@@ -503,7 +503,7 @@ func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
 const WATERLINE_NEAR: float = 0.35
 const LEDGE_DRY: float = 0.1
 
-func cave_way(map: MapCatalogue, record: Dictionary, way: Dictionary) -> bool:
+static func cave_way(map: MapCatalogue, record: Dictionary, way: Dictionary) -> bool:
 	if bool(way.get("front", false)):
 		return str(CaveMouth.front_shown(map, record).get("icon", "")) == "cave"
 	var layout: MapLayout = map.layout
