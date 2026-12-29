@@ -16,7 +16,7 @@ branch: "fix/2151-2139-readings-1229"
 worktree: "mume3d-bf-875"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-875", "branch": "fix/2151-2139-readings-1229", "started": "2026-12-29T02:04:31Z"}
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "9102a07c47da", "verdict": "land", "check": ["test_terrain_facts_readings.py"], "source": "storage/topics/bugfixing-1224b/review-independent-155.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6f593549c8ca", "verdict": "land", "check": ["test_terrain_facts_readings.py"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2151 — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north
@@ -96,3 +96,14 @@ nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 
 ## Decisions and evidence
 
 29 Dec: the land trial passed (probe-2151-cure2-1229-1229-130303-2922250: release exit 0, 7y 87 ok, 0 FAIL, 111495 south rim up 0.469 down 0.000), the condition of review 155 is met. Merged on the combined branch with readings_sides.json written again: fix/2151-on-bake-1229 @ 6f593549c8. Not read from the heights: the way 8801-8802.
+
+## Independent review 2026-12-29 · 6f593549c8ca · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 6f593549c8ca
+- verdict: land
+- check: test_terrain_facts_readings.py
+- source: storage/topics/bugfixing-1224b/review-independent-161.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
