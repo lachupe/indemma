@@ -4,7 +4,7 @@ const _Place = preload("res://tools/great_way_stage/place.gd")
 const GreatWay = preload("res://src/runtime/rooms/great_way.gd")
 const JOINT := 0.03
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
-const PROFILE: Array[float] = [0.0, 0.01, 0.11, 0.17, 0.17, 0.12, 0.07, 0.03, 0.0, 0.0]
+const PROFILE: Array[float] = [0.0, 0.02, 0.18, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
 const ARMS: Array[String] = ["Arm", "ForeArm", "Hand"]
 
 
@@ -116,9 +116,9 @@ class Work extends RefCounted:
 				slab_top(x + deep * i, x + deep * (i + 1), piece, rise * steps, noise(row + i, piece.x))
 		cheeks()
 
-	func slab_top(x0: float, x1: float, piece: Vector2, y: float, grain: float) -> void:
+	func slab_top(x0: float, x1: float, piece: Vector2, y: float, grain: float, share: float = 1.0) -> void:
 		var paint := colour("stair")
-		var shade := 0.9 + 0.14 * grain
+		var shade := (0.9 + 0.14 * grain) * share
 		var spans := cuts(piece.x, piece.y)
 		for i: int in spans.size() - 1:
 			var n0 := spans[i]
@@ -142,7 +142,8 @@ class Work extends RefCounted:
 			var broken := minf(absf(piece.x), absf(piece.y)) >= clear and noise(piece.x, row) < 0.12
 			var front := x0 + 0.09 if broken else x0 - nose
 			var drop := 0.1 if broken else lip
-			slab_top(front, x1, piece, y, grain)
+			slab_top(front, front + TypedRead.num(stair, "edge"), piece, y, grain)
+			slab_top(front + TypedRead.num(stair, "edge"), x1, piece, y, grain, TypedRead.num(stair, "tread_tone"))
 			var spans := cuts(piece.x, piece.y)
 			for i: int in spans.size() - 1:
 				var n0 := spans[i]
@@ -434,7 +435,7 @@ class Work extends RefCounted:
 	func carvings(wall: Dictionary[String, Vector2], from: float, to: float) -> void:
 		var along := from
 		while along + 7.0 <= to:
-			var tone := maxf(wall_tone(wall, along + 3.5), 0.25) * 0.2
+			var tone := maxf(wall_tone(wall, along + 3.5), 0.25) * 0.35
 			for ring: int in 3:
 				var last := Vector2(along + 0.5 * ring, 8.5)
 				for i: int in range(1, 9):

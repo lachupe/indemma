@@ -87,7 +87,7 @@ func run() -> void:
 	_check_clear(built)
 	_check_walks(soup)
 	_check_pictures(built, soup)
-	_check_dark(built, "stair", 0.06, 31.94)
+	_check_dark(built, "stair", 0.06, 27.0)
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
 	_check_seen(data, 34355, "plaza", 10.0, 64.0, Vector2(16.0, 31.0))
 	print("great_way_gate_smoke: %d triangles, aim under %d" % [built.triangles(), AIM_TRIANGLES])
