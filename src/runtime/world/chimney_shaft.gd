@@ -116,7 +116,7 @@ func see_past(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
 	if tower == null:
 		return
 	var eye: Vector3 = camera.get_camera_transform().origin
-	fade_tower(tower, see_through and visible and SightCone.Model.covers(tower.get_children(), eye, focus))
+	fade_tower(tower, see_through and visible and SightCone.Model.covers_figure(tower.get_children(), eye, focus))
 
 static func fade_tower(node: Node3D, faded: bool) -> void:
 	var worn: bool = node.get_meta("faded", false)

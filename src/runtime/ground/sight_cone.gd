@@ -32,6 +32,7 @@ class Props:
 class Model:
 	const MARGIN: float = 0.3
 	const CAP_MARGIN: float = 1.5
+	const FIGURE_HEIGHTS: Array[float] = [0.1, SightCone.MIDDLE, 1.65]
 
 	static func covers(pieces: Array, from: Vector3, feet: Vector3) -> bool:
 		var aim: Vector3 = SightCone.figure(feet)
@@ -44,6 +45,13 @@ class Model:
 			var shape: TriangleMesh = GpuReadback.triangles(view.mesh)
 			var local: Transform3D = view.global_transform.affine_inverse()
 			if not shape.intersect_segment(local * from, local * aim).is_empty():
+				return true
+		return false
+
+	static func covers_figure(pieces: Array, from: Vector3, focus: Vector3) -> bool:
+		var feet: Vector3 = focus + Vector3.DOWN * SightCone.FOCUS_OVER
+		for height: float in FIGURE_HEIGHTS:
+			if covers(pieces, from, feet + Vector3.UP * (height - SightCone.MIDDLE)):
 				return true
 		return false
 

@@ -29,8 +29,9 @@ func run() -> void:
 	shaft_tower()
 	hit_surface()
 	cutaway_at_the_hit()
-	hiding_rules()
 	wall_samples()
+	replaced_wall()
+	tower_over_part_of_the_figure()
 	camera.free()
 	window.free()
 	end_test()
@@ -421,11 +422,6 @@ func cutaway_at_the_hit() -> void:
 	check(is_equal_approx(outside, 1.0), "A point far aside is outside the cutaway: %.2f" % outside)
 
 
-func hiding_rules() -> void:
-	for rule: String in SightSurface.RULES:
-		check(not SightSurface.site(rule).is_empty(), "The probe finds where a piece is hidden: " + rule)
-
-
 func wall_samples() -> void:
 	var mesh := ArrayMesh.new()
 	quad(mesh, -1.0)
@@ -435,3 +431,76 @@ func wall_samples() -> void:
 		var segment: PackedVector3Array = SightSurface.across(sample, Transform3D.IDENTITY, Vector3(0, 0, 5))
 		check(segment[0].z > 0.0 and segment[1].z < 0.0, "The look goes through the face from the camera's side")
 		check(is_equal_approx(segment[0].distance_to(segment[1]), 2.0 * SightSurface.IN_PLACE), "The look reaches the same way to both sides of the face")
+
+
+func stand(left: float, depth: float, drawn_as: float) -> SightSurface.Cover:
+	var mesh := ArrayMesh.new()
+	quad(mesh, left)
+	var cover := SightSurface.Cover.new()
+	cover.surfaces = SightSurface.shapes(mesh)
+	cover.culls = PackedInt32Array([BaseMaterial3D.CULL_DISABLED])
+	cover.placed = Transform3D(Basis.IDENTITY, Vector3(0, 0, depth))
+	cover.box = cover.placed * mesh.get_aabb()
+	cover.opacity = func(_at: Vector3, _surface: int) -> float: return drawn_as
+	return cover
+
+
+func replaced_wall() -> void:
+	var mesh := ArrayMesh.new()
+	quad(mesh, -1.0)
+	var samples: Array[PackedVector3Array] = SightSurface.wall_points(SightSurface.shapes(mesh))
+	var eye := Vector3(0, 0, 5)
+	var cases: Array[Array] = [
+		["a wall with nothing in its place is a hole", null, "yes"],
+		["a crown that draws the edge closes it", stand(-1.0, 0.2, 1.0), "no"],
+		["a crown that misses the edge leaves a hole", stand(1.5, 0.2, 1.0), "yes"],
+		["cover over part of the edge is part", stand(-0.3, 0.2, 1.0), "part"],
+		["a faded wall is neither hole nor closed", stand(-1.0, 0.2, Palette.FADE_OPACITY), "faded"],
+	]
+	for case: Array in cases:
+		var what: String = case[0]
+		var wanted: String = case[2]
+		var covers: Array[SightSurface.Cover] = []
+		if case[1] != null:
+			var cover: SightSurface.Cover = case[1]
+			covers.append(cover)
+		var used: Array[SightSurface.Cover] = []
+		var judged: String = SightSurface.verdict(SightSurface.looked(samples, Transform3D.IDENTITY, eye, covers, used))
+		check(judged == wanted, "%s: %s" % [what, judged])
+	var front: Array[SightSurface.Cover] = [stand(-1.0, 2.0, 1.0)]
+	var thin: Array[SightSurface.Cover] = [stand(-1.0, 2.0, Palette.FADE_OPACITY), stand(3.0, 2.0, 1.0)]
+	check(not SightSurface.clear(eye, Vector3(0.3, 0.1, 0.0), front), "A wall in front takes the edge out of sight")
+	check(SightSurface.clear(eye, Vector3(0.3, 0.1, 0.0), thin), "A faded wall or one aside leaves the edge in sight")
+	var rooms: Array[String] = ["a", "b"]
+	var home: Dictionary[String, bool] = {"b": true, "c": true}
+	check(SightSurface.belongs(rooms, "a", home) == "own room" and SightSurface.belongs(rooms, "c", home) == "same building", "An edge of the room or its building is told apart")
+	check(SightSurface.belongs(rooms, "d", {}) == "other building", "An edge of another building is told apart")
+	check(SightSurface.tallied("yes", "own room", true) == "hole" and SightSurface.tallied("yes", "same building", true) == "hole", "A hole in sight at home is the headline")
+	check(SightSurface.tallied("yes", "other building", true) == "hole other" and SightSurface.tallied("yes", "own room", false) == "hole unseen", "Other holes are counted apart")
+
+
+func tower_over_part_of_the_figure() -> void:
+	var shaft := ChimneyShaft.new()
+	root.add_child(shaft)
+	var tower := Node3D.new()
+	shaft.add_child(tower)
+	shaft.tower = tower
+	var box := BoxMesh.new()
+	box.size = Vector3(4, 0.2, 1)
+	var stone: StandardMaterial3D = MaterialLibrary.standard(Color(0.5, 0.48, 0.45), 1.0, MaterialLibrary.MATTE)
+	var looks: Array[Material] = [stone]
+	tower.set_meta("looks", looks)
+	var part := MeshInstance3D.new()
+	part.mesh = box
+	part.set_surface_override_material(0, stone)
+	tower.add_child(part)
+	var focus := Vector3(0.0, SightCone.FOCUS_OVER, -8.0)
+	camera.position = Vector3(0.0, SightCone.MIDDLE, 10.0)
+	for case: Array in [[0.43, true, "the feet"], [1.29, true, "the head"], [2.0, false, "nothing"]]:
+		var height: float = case[0]
+		var faint: bool = case[1]
+		var what: String = case[2]
+		part.position = Vector3(0.0, height, 0.0)
+		shaft.see_past(camera, focus, true)
+		check((part.get_surface_override_material(0) != stone) == faint, "A tower that hides %s is judged by it" % what)
+	shaft.free()

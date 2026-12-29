@@ -8,7 +8,8 @@ const CASES: Array[Array] = [
 ]
 
 const COLUMNS: Array[String] = ["group", "room", "place", "area", "camera", "fault", "class", "kind", "owner", "mesh", "path", "opacity", "share", "face",
-	"hit", "height", "distance", "surface", "material", "shader", "rule", "in_place", "hole"]
+	"hit", "height", "distance", "surface", "material", "shader", "rule", "in_place", "hole",
+	"edge_distance", "whose", "in_sight"]
 const OLD_COLUMNS: int = 14
 const WALLS: Array[String] = ["wall", "side", "house", "tower"]
 const HIT_COLUMNS: int = 6
@@ -50,6 +51,10 @@ class Seen:
 	var rules: Dictionary[String, bool] = {}
 	var in_place: Dictionary[String, bool] = {}
 	var hole: String = ""
+	var whose: String = ""
+	var edge_distance: String = ""
+	var in_sight: String = ""
+	var rank: int = -1
 
 var app: MapExplorer
 var lids: Dictionary[Node, String] = {}
@@ -61,7 +66,7 @@ var shapes: Dictionary[Mesh, TriangleMesh] = {}
 var surfaces_of: Dictionary[Mesh, Array] = {}
 var points_of: Dictionary[Mesh, Array] = {}
 var sites: Dictionary[String, String] = {}
-var holes: Dictionary[String, bool] = {}
+var holes: Dictionary[String, int] = {}
 var tally: FileAccess = null
 var causes: Dictionary[String, Cause] = {}
 
@@ -472,7 +477,7 @@ func judged(entry: Entry, reason: String, from: Vector3, to: Vector3, eye: Vecto
 	if entry.box.intersects_segment(from, to) == null:
 		return best
 	var surfaces: Array[TriangleMesh] = surfaces_for(entry.mesh)
-	for hit: Dictionary in SightSurface.crossed(surfaces, culls_of(entry.piece, entry.mesh), entry.placed, from, to):
+	for hit: Dictionary in SightSurface.crossed(surfaces, culls_of(entry.piece, entry.mesh), entry.placed, from, to, true):
 		var at: Vector3 = hit["at"]
 		var surface: int = hit["surface"]
 		var material: Material = surface_material(entry.piece, entry.mesh, surface)
@@ -580,7 +585,10 @@ func sweep() -> void:
 	print("SWEEP rooms ", rooms.size(), " from ", from, " rows ", out)
 	tally = FileAccess.open(out.get_basename() + ".holes.tsv", FileAccess.WRITE)
 	if tally != null:
-		tally.store_line("room\tholes\thidden_walls")
+		tally.store_line("\t".join(PackedStringArray(["room", "hidden_walls"] + worst_first())))
+	for rule: String in SightSurface.RULES:
+		if SightSurface.site(rule).is_empty():
+			print("RULE NOT FOUND ", rule)
 	FrameBudget.shared().tells_long = false
 	var files := PackedStringArray([out])
 	var summary: String = out.get_basename() + ".summary.tsv"
@@ -600,6 +608,12 @@ func sweep() -> void:
 	file.close()
 	summarise(files, summary, 40)
 	print("SWEEP measured ", done, " rooms, not reached ", rooms.size() - index, " (continue with --from=", index, ")", " unreadable batches ", unread.size())
+	print("JUDGED walls only: roofs, floors and lids are not judged, nor pieces up to 0.4 long")
+
+func worst_first() -> Array[String]:
+	var out: Array[String] = SightSurface.RANKS.slice(1)
+	out.reverse()
+	return out
 
 func group_name(id: String) -> String:
 	var cave: bool = BakedRooms.flag(app.catalogue, id, "cave") or app.catalogue.field(id, "area", "") == "Moria"
@@ -747,13 +761,18 @@ func sweep_room(room: String, frames: int, file: FileAccess) -> void:
 				nodes = get_node_count()
 				entries = collect(app.actor.global_position)
 			var camera: String = "%s-%03d" % ["third" if third else "play", 360 * turn / turns]
-			for seen: Seen in measure(entries, home):
+			for seen: Seen in measure(entries, room, home):
 				write_row(file, seen, room, camera)
 	app.camera_controller.focus_room()
-	var holed: int = holes.values().count(true)
-	print("HOLES room ", room, " ", holed, " of ", holes.size(), " hidden wall pieces")
+	var line := PackedStringArray([room, str(holes.size())])
+	var said := PackedStringArray()
+	for name: String in worst_first():
+		var count: int = holes.values().count(SightSurface.RANKS.find(name))
+		line.append(str(count))
+		said.append("%s %d" % [name, count])
+	print("HOLES room ", room, " of ", holes.size(), " hidden wall pieces: ", ", ".join(said))
 	if tally != null:
-		tally.store_line("%s\t%d\t%d" % [room, holed, holes.size()])
+		tally.store_line("\t".join(line))
 		tally.flush()
 
 func collect(feet: Vector3) -> Array[Entry]:
@@ -875,7 +894,7 @@ func plain(text: String) -> String:
 			return "piece"
 	return text.replace("\t", " ")
 
-func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[Seen]:
+func measure(entries: Array[Entry], room: String, home: Dictionary[String, bool]) -> Array[Seen]:
 	var camera: Camera3D = app.rig.camera
 	var feet: Vector3 = app.actor.global_position
 	var scale: float = app.camera_controller.view_scale()
@@ -890,7 +909,7 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 	var margin: float = 1.5 * scale + 0.3
 	var facts: Dictionary[GeometryInstance3D, Dictionary] = {}
 	var found: Dictionary[String, Seen] = {}
-	var drawn_walls: Dictionary[Vector2i, Array] = {}
+	var standing_by: Dictionary[Vector2i, Array] = {}
 	var hidden_walls: Array[Array] = []
 	for entry: Entry in entries:
 		if not is_instance_valid(entry.piece) or entry.piece.layers & camera.cull_mask == 0 or out_of_range(entry.piece, camera):
@@ -904,7 +923,11 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 			facts[entry.piece] = facts_of(entry.piece, entry.mesh)
 		var fact: Dictionary[String, Variant] = facts[entry.piece]
 		var reason: String = fact["reason"]
-		if reason == "replaced" or (not crossed and reason.is_empty()):
+		if reason == "replaced":
+			if fact["kind"] in WALLS:
+				hidden_walls.append([entry, null])
+			continue
+		if not crossed and reason.is_empty():
 			continue
 		var kind: String = fact["kind"]
 		var lid: String = fact["lid"]
@@ -958,21 +981,40 @@ func measure(entries: Array[Entry], home: Dictionary[String, bool]) -> Array[See
 			if not is_instance_valid(entry.piece) or not entry.piece.is_visible_in_tree() or entry.piece.layers & camera.cull_mask == 0 or out_of_range(entry.piece, camera) \
 					or entry.piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				continue
-			if not facts.has(entry.piece):
-				facts[entry.piece] = facts_of(entry.piece, entry.mesh)
-			var kind: String = facts[entry.piece]["kind"]
-			if kind in BUILDING or kind == "terrain":
-				for cell: Vector2i in cells_of(entry.box):
-					if not drawn_walls.has(cell):
-						drawn_walls[cell] = []
-					drawn_walls[cell].append(entry)
+			for cell: Vector2i in cells_of(entry.box):
+				if not standing_by.has(cell):
+					standing_by[cell] = []
+				standing_by[cell].append(entry)
+	var made: Dictionary[Entry, SightSurface.Cover] = {}
 	for pair: Array in hidden_walls:
 		var hidden_entry: Entry = pair[0]
 		var hidden_row: Seen = pair[1]
-		stand_in(hidden_entry, hidden_row, drawn_walls, facts, eye, feet, scale)
+		var judged_as: Seen = stand_in(hidden_entry, standing_by, made, facts, eye, feet, scale, room, home)
+		if judged_as == null:
+			continue
+		if hidden_row == null:
+			if judged_as.rank == 0:
+				continue
+			var fact: Dictionary[String, Variant] = facts[hidden_entry.piece]
+			var detail: String = fact["detail"]
+			var rule: String = fact["rule"]
+			hidden_row = note(found, ["REPLACED", "building", fact["kind"], fact["owner"], fact["mesh"], "replaced"], -1, 0.0, detail)
+			if not rule.is_empty():
+				hidden_row.rules[rule] = true
+		worsen(hidden_row, judged_as)
 	var out: Array[Seen] = []
 	out.assign(found.values())
 	return out
+
+func worsen(row: Seen, judged_as: Seen) -> void:
+	row.in_place.merge(judged_as.in_place)
+	if judged_as.rank <= row.rank:
+		return
+	row.rank = judged_as.rank
+	row.hole = judged_as.hole
+	row.whose = judged_as.whose
+	row.edge_distance = judged_as.edge_distance
+	row.in_sight = judged_as.in_sight
 
 func out_of_range(piece: GeometryInstance3D, camera: Camera3D) -> bool:
 	var away: float = camera.global_position.distance_to(piece.global_position)
@@ -987,44 +1029,115 @@ func cells_of(box: AABB) -> Array[Vector2i]:
 			out.append(Vector2i(x, z))
 	return out
 
-func stand_in(entry: Entry, seen: Seen, drawn_walls: Dictionary[Vector2i, Array], facts: Dictionary[GeometryInstance3D, Dictionary], eye: Vector3, feet: Vector3, scale: float) -> void:
+func stand_in(entry: Entry, standing_by: Dictionary[Vector2i, Array], made: Dictionary[Entry, SightSurface.Cover], facts: Dictionary[GeometryInstance3D, Dictionary],
+		eye: Vector3, feet: Vector3, scale: float, room: String, home: Dictionary[String, bool]) -> Seen:
 	if not points_of.has(entry.mesh):
 		points_of[entry.mesh] = SightSurface.wall_points(surfaces_for(entry.mesh))
-	var samples_on: Array = points_of[entry.mesh]
+	var samples_on: Array[PackedVector3Array] = []
+	samples_on.assign(points_of[entry.mesh])
 	if samples_on.is_empty():
-		return
+		return null
 	var around: AABB = entry.box.grow(SightSurface.IN_PLACE)
-	var near: Dictionary[Entry, bool] = {}
-	for cell: Vector2i in cells_of(around):
-		var listed: Array = drawn_walls.get(cell, [])
-		for other: Entry in listed:
-			if around.intersects(other.box) and not (other.piece == entry.piece and other.placed == entry.placed):
-				near[other] = true
-	var covered: int = 0
+	var near: Array[SightSurface.Cover] = []
+	var named: Dictionary[SightSurface.Cover, String] = {}
+	for other: Entry in listed_in(standing_by, cells_of(around)):
+		if not around.intersects(other.box) or (other.piece == entry.piece and other.placed == entry.placed):
+			continue
+		if not facts.has(other.piece):
+			facts[other.piece] = facts_of(other.piece, other.mesh)
+		var kind: String = facts[other.piece]["kind"]
+		if kind in BUILDING or kind == "terrain":
+			var cover: SightSurface.Cover = cover_of(other, made, eye, feet, scale)
+			near.append(cover)
+			named[cover] = "%s %s" % [facts[other.piece]["owner"], facts[other.piece]["mesh"]]
+	var used: Array[SightSurface.Cover] = []
+	var states: PackedInt32Array = SightSurface.looked(samples_on, entry.placed, eye, near, used)
+	var out := Seen.new()
+	for cover: SightSurface.Cover in used:
+		out.in_place[named[cover]] = true
+	out.hole = SightSurface.verdict(states)
+	out.whose = SightSurface.belongs(rooms_of(entry.piece), room, home)
+	var figure: Vector3 = SightCone.figure(feet, scale)
+	var away: float = INF
 	for sample: PackedVector3Array in samples_on:
-		var segment: PackedVector3Array = SightSurface.across(sample, entry.placed, eye)
-		for other: Entry in near:
-			if not stands_at(other, segment, eye, feet, scale):
-				continue
-			covered += 1
-			seen.in_place["%s %s" % [facts[other.piece]["owner"], facts[other.piece]["mesh"]]] = true
-			break
-	var hole: bool = covered * 2 < samples_on.size()
-	if hole or seen.hole.is_empty():
-		seen.hole = "yes" if hole else "no"
+		away = minf(away, figure.distance_to(entry.placed * sample[0]))
+	out.edge_distance = "%.2f" % away
+	var in_sight: bool = false
+	if out.hole == "yes" or out.hole == "part":
+		in_sight = bare_in_sight(entry, samples_on, states, standing_by, made, eye, feet, scale)
+		out.in_sight = "yes" if in_sight else "no"
+	out.rank = SightSurface.RANKS.find(SightSurface.tallied(out.hole, out.whose, in_sight))
 	var key: String = "%d %s" % [entry.piece.get_instance_id(), entry.placed.origin.snappedf(0.01)]
-	holes[key] = hole or holes.get(key, false)
+	holes[key] = maxi(out.rank, holes.get(key, 0))
+	return out
 
-func stands_at(other: Entry, segment: PackedVector3Array, eye: Vector3, feet: Vector3, scale: float) -> bool:
-	if other.box.grow(0.01).intersects_segment(segment[0], segment[1]) == null:
-		return false
-	for hit: Dictionary in SightSurface.crossed(surfaces_for(other.mesh), culls_of(other.piece, other.mesh), other.placed, segment[0], segment[1]):
-		var at: Vector3 = hit["at"]
-		var surface: int = hit["surface"]
-		var notes: Array[String] = []
-		if opacity_at(other.piece, surface_material(other.piece, other.mesh, surface), at, eye, feet, scale, notes) > 0.01:
+func bare_in_sight(entry: Entry, samples_on: Array[PackedVector3Array], states: PackedInt32Array, standing_by: Dictionary[Vector2i, Array],
+		made: Dictionary[Entry, SightSurface.Cover], eye: Vector3, feet: Vector3, scale: float) -> bool:
+	var camera: Camera3D = app.rig.camera
+	for index: int in samples_on.size():
+		if states[index] != SightSurface.BARE:
+			continue
+		var point: Vector3 = entry.placed * samples_on[index][0]
+		if not camera.is_position_in_frustum(point):
+			continue
+		var target: Vector3 = SightSurface.across(samples_on[index], entry.placed, eye)[0]
+		var from: Vector3 = camera.project_ray_origin(camera.unproject_position(target))
+		var cells: Dictionary[Vector2i, bool] = {}
+		var steps: int = ceili(from.distance_to(target) / (Grid.SIZE * 0.25)) + 1
+		for step: int in range(steps + 1):
+			var at: Vector3 = from.lerp(target, step / float(steps))
+			cells[Vector2i(floori(at.x / Grid.SIZE), floori(at.z / Grid.SIZE))] = true
+		var between: Array[SightSurface.Cover] = []
+		for other: Entry in listed_in(standing_by, cells.keys()):
+			if other.box.grow(0.01).intersects_segment(from, target) != null:
+				between.append(cover_of(other, made, eye, feet, scale))
+		if SightSurface.clear(from, target, between):
 			return true
 	return false
+
+func listed_in(standing_by: Dictionary[Vector2i, Array], cells: Array) -> Array[Entry]:
+	var out: Dictionary[Entry, bool] = {}
+	for cell: Vector2i in cells:
+		var listed: Array = standing_by.get(cell, [])
+		for other: Entry in listed:
+			out[other] = true
+	var listed_once: Array[Entry] = []
+	listed_once.assign(out.keys())
+	return listed_once
+
+func cover_of(entry: Entry, made: Dictionary[Entry, SightSurface.Cover], eye: Vector3, feet: Vector3, scale: float) -> SightSurface.Cover:
+	if not made.has(entry):
+		var cover := SightSurface.Cover.new()
+		cover.surfaces = surfaces_for(entry.mesh)
+		cover.culls = culls_of(entry.piece, entry.mesh)
+		cover.placed = entry.placed
+		cover.box = entry.box
+		cover.opacity = cover_opacity.bind(entry, eye, feet, scale)
+		made[entry] = cover
+	return made[entry]
+
+func cover_opacity(at: Vector3, surface: int, entry: Entry, eye: Vector3, feet: Vector3, scale: float) -> float:
+	var notes: Array[String] = []
+	var opacity: float = opacity_at(entry.piece, surface_material(entry.piece, entry.mesh, surface), at, eye, feet, scale, notes)
+	if opacity <= 0.01 and notes.any(func(one: String) -> bool: return one.begins_with("shader leaves out")):
+		return Palette.FADE_OPACITY
+	return opacity
+
+func rooms_of(piece: Node) -> Array[String]:
+	var out: Array[String] = []
+	var node: Node = piece
+	while node != null and node != app.window and out.is_empty():
+		if node.has_meta("rooms") and typeof(node.get_meta("rooms")) == TYPE_PACKED_STRING_ARRAY:
+			var held: PackedStringArray = node.get_meta("rooms")
+			out.assign(Array(held))
+		elif node is MapRoof:
+			out.assign((node as MapRoof).rooms)
+		elif node is MapRoomView:
+			out.append((node as MapRoomView).id)
+		elif lids.has(node):
+			out.append(lids[node])
+		node = node.get_parent()
+	return out
 
 func note(found: Dictionary[String, Seen], cells: PackedStringArray, ray: int, opacity: float, face: String) -> Seen:
 	var key: String = "|".join(cells)
@@ -1048,7 +1161,7 @@ func write_row(file: FileAccess, seen: Seen, room: String, camera: String) -> vo
 	var hit: PackedStringArray = seen.hit.duplicate()
 	hit.resize(HIT_COLUMNS)
 	row.append_array(hit)
-	row.append_array(PackedStringArray([" + ".join(PackedStringArray(seen.rules.keys())), " + ".join(PackedStringArray(seen.in_place.keys())), seen.hole]))
+	row.append_array(PackedStringArray([" + ".join(PackedStringArray(seen.rules.keys())), " + ".join(PackedStringArray(seen.in_place.keys())), seen.hole, seen.edge_distance, seen.whose, seen.in_sight]))
 	file.store_line("\t".join(row))
 
 func summarise(files: PackedStringArray, out: String, told: int = 40) -> void:
