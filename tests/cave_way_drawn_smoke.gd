@@ -82,12 +82,12 @@ func rock_worn() -> void:
 	check_eq(pieces.cave_rock(TileStore.of(map), 0), CAVE_ROCK, "the rock is the cave room's own")
 	check_eq(pieces.cave_rock(TileStore.of(map), 1), "", "a side between two built rooms has no cave rock")
 
-func cave_kit_faces() -> void:
+func cave_kit_faces(spur_path: String) -> void:
 	var wall: String = "kit:cavekit/template-wall-half"
-	var spur: String = "kit:cavekit/template-detail"
+	var spur: String = "kit:" + spur_path.trim_prefix("res://assets/").get_basename()
 	var gate: String = "kit:cavekit/gate"
 	var meshes: Dictionary = {gate: {"path": CaveKit.path_of("gate", WallKits.DEFAULT_FAMILY)}, wall: {"path": CaveKit.path_of("wall_half", WallKits.DEFAULT_FAMILY)},
-		spur: {"path": CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)}}
+		spur: {"path": spur_path}}
 	var shells := TileStore.new()
 	shells.owned["lane"] = true
 	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find("south"))
@@ -98,7 +98,7 @@ func cave_kit_faces() -> void:
 	var groups: Dictionary = {
 		"cave": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [cave_face]),
 		"home": ClosedBays.laid([wall, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], wall, [home_face]),
-		"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur, [Transform3D(Basis.IDENTITY, -out), Transform3D(Basis.IDENTITY, out)])}
+		"spur": ClosedBays.laid([spur, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], spur, [Transform3D(Basis(Vector3.UP, 2.4), -out), Transform3D(Basis(Vector3.UP, 0.6), out)])}
 	groups["gate"] = ClosedBays.laid([gate, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], gate, [home_face])
 	var worn: Dictionary = SideKitDraw.cave_faces(groups, meshes, edge, shells, CAVE_ROCK, Vector3.ZERO)
 	check(worn.has("gate|cave") and not worn.has("gate"), "a gate turned to the built room wears the cave's rock, as the cave sees it too")
@@ -149,7 +149,8 @@ func run() -> void:
 	built_room_in_water()
 	open_sky_way()
 	rock_worn()
-	cave_kit_faces()
+	cave_kit_faces(WallKits.ROOT % "cavekit/template-detail")
+	cave_kit_faces(WallKits.path_of(WallKits.stand_in(WallKits.DEFAULT_FAMILY), "spur"))
 	cave_rock_paint()
 	JsonFile.forget()
 	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))

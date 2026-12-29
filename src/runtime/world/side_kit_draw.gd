@@ -238,6 +238,9 @@ static func worn_look(look: Array, rock: String) -> Array:
 	worn[3] = [1.0, 1.0, 1.0]
 	return worn
 
+static func cave_spur(path: String) -> bool:
+	return path == WallKits.ROOT % "cavekit/template-detail" or path == WallKits.path_of(WallKits.stand_in(WallKits.DEFAULT_FAMILY), "spur")
+
 static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String, line: Vector3) -> Dictionary:
 	var outward := Vector3.ZERO
 	for face: Array in SidePieces.sides_of(edge):
@@ -245,7 +248,6 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			outward = RectIndex.side_normal(int(face[1]))
 	if rock.is_empty() or outward == Vector3.ZERO:
 		return groups
-	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
 	var out: Dictionary = {}
 	for group: String in groups:
 		var row: Array = groups[group]
@@ -255,10 +257,11 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			out[group] = row
 			continue
 		var way: bool = path.get_file().begins_with("gate")
+		var spur: bool = cave_spur(path)
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else pose.basis.z.dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if spur else pose.basis.z.dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)
