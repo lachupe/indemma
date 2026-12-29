@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2290 — With the Inventory window open the room's answer to the hidden examine shows in the Transcript every few seconds
