@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
 landed: "7c6f715720a0 2026-12-29"
-implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/2151-2139-readings-1229"
 worktree: "mume3d-bf-875"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-875", "branch": "fix/2151-2139-readings-1229", "started": "2026-12-29T02:04:31Z"}
+implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "85ba41f4797e", "verdict": "hold", "check": ["test_landform_facts.py"], "source": "storage/topics/bugfixing-1224b/review-independent-150.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2151 — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north
@@ -67,3 +68,15 @@ nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: the land half is restored on fix/2151-2139-readings-1229 @ 3c6de8df4ce184840484c3a2995c66ffe02d3ef0 (16 land facts on 8 room pairs; 14 rooms lose the excepted side). NOT for a bake yet: why the rim at 111495 south rises is not proven; the two rooms (111739, 112136) lie 23 and 11 cells from it. Next: a land run from step 5h with this branch, comparing the mouth's rim right after it is laid and at verify. No test has run on the branch.
+
+## Independent review 2026-12-29 · 85ba41f4797e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 85ba41f4797e
+- verdict: hold
+- check: test_landform_facts.py
+- source: storage/topics/bugfixing-1224b/review-independent-150.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
