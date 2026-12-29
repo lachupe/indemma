@@ -1,6 +1,10 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"alkarambar_column": {"stand_in": "post", "path": "res://assets/house_parts/alkarambar/column.glb", "width": 1.2, "height": 7.6, "depth": 1.2, "centre": false, "kit": "alkarambar", "item": 1, "what": "Fluted white alabaster shaft with eight spiral ribs cradling the marble capital"},
+		"alkarambar_pedestal": {"stand_in": "block", "path": "res://assets/house_parts/alkarambar/pedestal.glb", "width": 2.2, "height": 1.51, "depth": 2.2, "centre": false, "kit": "alkarambar", "item": 2, "what": "Stepped marble pedestal with the eight-pointed star of the sanctuary"},
+		"alkarambar_inscription": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/inscription.glb", "width": 4.0, "height": 0.85, "depth": 0.158, "centre": false, "kit": "alkarambar", "item": 3, "what": "Carved marble band of angular elven marks around a star", "wall_fade": true},
+		"alkarambar_lancet": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/lancet.glb", "width": 1.18, "height": 2.68, "depth": 0.28, "centre": false, "kit": "alkarambar", "item": 4, "what": "Narrow western lancet with a pale glazed light above the sill", "wall_fade": true},
 		"tharbad_river_wide_front": {"path": "res://assets/house_parts/tharbad_river/wide-front.glb", "width": 7.96, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 1, "what": "Wide waterfront house façade, dressed-stone foot, shuttered timber upper storey, lean-to roof, two rusted metal sewage outfalls", "gem": {"size": [7.96, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
 		"tharbad_river_narrow_front": {"path": "res://assets/house_parts/tharbad_river/narrow-front.glb", "width": 4.6, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 2, "what": "Narrow waterfront house façade with shutters, stone foundation and one rusted metal sewage outfall", "gem": {"size": [4.6, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
 		"tharbad_river_bridge_abutment": {"path": "res://assets/house_parts/tharbad_river/bridge-abutment.glb", "width": 5.0, "depth": 1.6, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 3, "what": "Dressed masonry retaining flank beside the timber bridge piles", "gem": {"size": [5.0, 1.6], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
@@ -15890,6 +15894,7 @@
 			"depth": 28.878,
 			"height": 8.3,
 			"base": 0.0,
+			"whole": {"width": 24.2851, "height": 8.3, "depth": 40.2865},
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 2,
@@ -17039,6 +17044,149 @@
 			"kit": "havens-landmarks-1226",
 			"item": 13,
 			"what": "overhead criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
+		},
+		"havens_auction_balance": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-auction-balance.glb",
+			"width": 0.95752,
+			"depth": 0.473633,
+			"height": 0.670899,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 3,
+			"what": "Oak auction table with beam scales, ledger and cargo"
+		},
+		"havens_fishmongers_catch": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-fish-counter.glb",
+			"width": 0.953614,
+			"depth": 0.336426,
+			"height": 0.353028,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 1,
+			"what": "Fish counter with fresh fish, oysters and crabs"
+		},
+		"havens_silks_and_pegs": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-silks-and-pegs.glb",
+			"width": 0.95752,
+			"depth": 0.356934,
+			"height": 0.712891,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 4,
+			"what": "Silk samples above folded cloth on a carved table"
+		},
+		"havens_clothiers_rail": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-clothiers-rail.glb",
+			"width": 0.95752,
+			"depth": 0.353028,
+			"height": 0.603027,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 8,
+			"what": "Oak rail with hooked wool coats"
+		},
+		"havens_clothiers_counter": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-clothiers-counter.glb",
+			"width": 0.951661,
+			"depth": 0.278808,
+			"height": 0.305175,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 9,
+			"what": "Oak shop counter with scissors plaque"
+		},
+		"havens_arcane_inlay": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-arcane-inlay.glb",
+			"width": 0.95752,
+			"depth": 0.026855,
+			"height": 0.290039,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 10,
+			"what": "White marble diamond relief"
+		},
+		"havens_armazacs_sorter": {
+			"stand_in": "post",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-armazacs-sorter.glb",
+			"width": 0.276856,
+			"depth": 0.277344,
+			"height": 0.952148,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 11,
+			"what": "Crystal instrument on bronze pedestal"
+		},
+		"havens_redwood_rest": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-redwood-rest.glb",
+			"width": 0.949708,
+			"depth": 0.442871,
+			"height": 0.270019,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 12,
+			"what": "Redwood table with two end benches"
+		},
+		"havens_pipe_gallery": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-pipe-cabinet-v2.glb",
+			"width": 0.95752,
+			"depth": 0.237793,
+			"height": 0.624512,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 2,
+			"what": "Walnut cabinet with six smoking pipes and pale tobacco jars"
+		},
+		"havens_velvet_settle": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-velvet-settle.glb",
+			"width": 0.950195,
+			"depth": 0.291504,
+			"height": 0.335937,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 13,
+			"what": "Wine velvet settle with carved wood trim"
+		},
+		"havens_tower_standard": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-tower-standard.glb",
+			"width": 0.95752,
+			"depth": 0.060058,
+			"height": 0.92334,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 5,
+			"what": "Red hanging banner with silver eight-point star"
+		},
+		"havens_vaulted_canopy": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-vaulted-canopy.glb",
+			"width": 0.796875,
+			"depth": 0.813477,
+			"height": 0.954102,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 6,
+			"what": "Blue four-poster bed with gathered curtains"
+		},
+		"havens_remembrance_drapes": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-remembrance-drapes.glb",
+			"width": 0.799804,
+			"depth": 0.155762,
+			"height": 0.95166,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 7,
+			"what": "Green draped arched window with leaded panes"
 		},
 		"forlond_osse_uinen_sculpture": {
 			"stand_in": "post",

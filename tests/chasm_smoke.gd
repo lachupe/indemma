@@ -183,7 +183,7 @@ func run() -> void:
 	await go("60190")
 	var below_rim: Array[PackedVector3Array] = triangles()
 	var ice: float = place("60220").y
-	var ends: Dictionary[Vector2i, Vector2] = StoreyRead.shaft_ends(layout, frame)
+	var ends: Dictionary[Vector2i, Vector2] = ShaftBottom.shaft_ends(layout, frame)
 	check(ends.size() == 3, "Three cells of the shaft have no room under them: %s" % ends)
 	for cell: Vector2i in ends:
 		var over: Vector3 = ChimneyShaft.in_window(Vector2(cell), 0.0, window.origin)

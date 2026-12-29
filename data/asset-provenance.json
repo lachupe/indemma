@@ -71,6 +71,7 @@
 				}
 			]
 		},
+		{"id": "alkarambar", "name": "Alkarambar marble doors, columns and sanctuary carvings", "author": "Project geometry from tools/house_lab/alkarambar_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/alkarambar", "imported_formats": ["glb"], "added": "2026-12-28", "notes": ["Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."]},
 		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
 		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
 		{"id": "bree-smial-clay-ceiling-1226", "name": "Red clay coating of the Secluded Hobbit Smial dome", "author": "project procedural material, tools/house_lab/bree_dome.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/red-clay-ceiling.png", "imported_formats": ["png"], "added": "2026-12-26", "notes": ["Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."]},
@@ -33475,6 +33476,23 @@
 			]
 		},
 		{
+			"id": "house-parts-home-broken",
+			"name": "House kit parts of broken homes of Men",
+			"author": "modelled by the project with tools/house_lab/broken_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/homestead",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"Broken boards, fallen boards, snapped timbers and torn thatch; the torn thatch is cut from the project's own thatch of tools/blender/home_parts.py. Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: python3 -m tools.house_lab.broken_parts"
+			]
+		},
+		{
 			"id": "house-parts-dwarven",
 			"name": "House kit parts of the dwarven family",
 			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py, dwarven_causeway.py and white_rock.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
@@ -33722,8 +33740,8 @@
 		},
 		{
 			"id": "house-parts-town-finish",
-			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
-			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"name": "Finishes of single houses in Bree, Fornost, Tharbad and the elven village: painted plaster and boards, pale unpainted boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble, smooth and black cut rock",
+			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0) and Rock022 (ambientCG, CC0 1.0)",
 			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
 			"license": "CC0 1.0",
 			"attribution_required": false,
@@ -33735,7 +33753,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"101 pieces, 79,206 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"111 pieces, 79,630 triangles, 10 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
 				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
@@ -33926,6 +33944,57 @@
 			"added": "2026-12-26",
 			"notes": [
 				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json pieces fort_rohan_watchtower and fort_rohan_watchtower_door, whose two leaves are written beside it). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only rohan-watchtower"
+			]
+		},
+		{
+			"id": "house-parts-fort-white-tower",
+			"name": "White Tower of the Tower Hills (113019-113022, 113030, 113031, 113760)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/white-tower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_white_tower). Remake: python3 -m tools.house_lab.watchtowers"
+			]
+		},
+		{
+			"id": "house-parts-fort-isengard-guardtower",
+			"name": "Isengard's guard tower along the wall (18534, 18547, 18548)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/isengard-guardtower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isengard_guardtower). Remake: python3 -m tools.house_lab.watchtowers"
+			]
+		},
+		{
+			"id": "house-parts-fort-dark-tower",
+			"name": "Dark Tower of the Ettenmoors (7870-7876)",
+			"author": "modelled by the project with tools/house_lab/watchtowers.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/dark-tower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_dark_tower). Remake: python3 -m tools.house_lab.watchtowers"
 			]
 		},
 		{
@@ -34201,6 +34270,23 @@
 			"added": "2026-12-25",
 			"notes": [
 				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, edges.json.gz and elven_roofs.json; no ground plate and no water. Each hall is the small form of its own kit roof and of the havens_house walls under it (tools/house_lab/havens_halls.py). Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-track-earth-1228",
+			"name": "Earth of the two ruts of the cart track on a town miniature",
+			"author": "ambientCG (Lennart Demes) for the earth; cut to two ragged ruts by the project with tools/house_lab/small_ruts.py",
+			"url": "https://ambientcg.com/view?id=Ground103",
+			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns/track_earth.png",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"A slice of the packed earth layer of assets/ground/ground_albedo_height.webp (entry ambientcg-ground-2026-10-22); its displacement cuts the ragged edges into the alpha. Remake: python3 tools/house_lab/small_ruts.py"
 			]
 		},
 		{
@@ -37539,6 +37625,155 @@
 					"path": "assets/zones/places/towns/ingrove.webp",
 					"bytes": 184390,
 					"sha256": "4d1e2e93aae971d2f5bdabdfcc36c4a624c744800adf45096b16ede862bbab12"
+				}
+			]
+		},
+		{
+			"id": "meshy-havens-furnishings",
+			"name": "Meshy AI furnishings for Harlond and Forlond",
+			"author": "Meshy AI on the paid plan, meshy-t2.5 geometry and meshy-n1 textures from TripoAI images. The Forlond clothes rail has additional hooks made in Blender.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output. The subscriber checks the terms before publication.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"FEAT.851. Raw image-to-3D exports preserved at native scale and texture resolution. The 13 hooks use the existing oak material. Repair source in keep/meshy/havens-clothiers-rail/repair/hooks.py."
+			],
+			"imported": "assets/props/meshy-havens-furnishings",
+			"files": [
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-arcane-inlay.glb",
+					"bytes": 4856156,
+					"sha256": "3a98b6fa67c83e9f43609e389bd615cc4a7bdc6b907bb65f52987a5e4111cdb6"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-arcane-inlay_0.png",
+					"bytes": 4676508,
+					"sha256": "d4b93212e9f3c39dfc81e8670c52e9949486fac253be21351f7d56b407671f90"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-armazacs-sorter.glb",
+					"bytes": 5442348,
+					"sha256": "f2699265536d0a78863173471c0f30912c6dc48813a08c9cccb6bae95c4d1b34"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-armazacs-sorter_0.png",
+					"bytes": 5279962,
+					"sha256": "84b5dcb50a54aeeef924e3da31309ea1f06ca5dfaa3301bee8bc44c30e4dc56b"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-auction-balance.glb",
+					"bytes": 6582496,
+					"sha256": "ce6223f460b66da9c37180043086648516b00a13df8a679e533a8cc8e69c46cc"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-auction-balance_0.png",
+					"bytes": 6403979,
+					"sha256": "f601e5d657c58ca1c8ab5e33f16d0b9fdb49f1a2fda11688db703edc030d8e5c"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-clothiers-counter.glb",
+					"bytes": 3560668,
+					"sha256": "854e7c9fab8a7dd881be69623f3583cb50bce8a83cc490b992fb89bd46aab58c"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-clothiers-counter_0.png",
+					"bytes": 3388076,
+					"sha256": "0e7dd6b2bedb512336d94a37cbe9f3afa1ddc5256dae2ad778c34a3365b9b2d4"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-clothiers-rail.glb",
+					"bytes": 5211696,
+					"sha256": "d1449fa680fbbca41da3bd05a5b9262f557331d7f63ec356f59b03c77cfc1653"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-clothiers-rail_Image_0.png",
+					"bytes": 5029901,
+					"sha256": "8477cf31497eb374d7d38b86a27bc92402d255c0ece8674f4f4e0373e37fd498"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-fish-counter.glb",
+					"bytes": 6260332,
+					"sha256": "d634e241b092ac4d2ffa9a69c0861f02613346c5abcb3e418417e2c57ac756c5"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-fish-counter_0.png",
+					"bytes": 6130766,
+					"sha256": "3027b1c8d0a238816835d617c7af9d456df837159aec76c3a5b0ac0b6a1f7a64"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-pipe-cabinet-v2.glb",
+					"bytes": 6338548,
+					"sha256": "660783000a6e775b9b78d9cc829b11977203eb493c26c3b7d5d1dc4872063389"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-pipe-cabinet-v2_0.png",
+					"bytes": 6145129,
+					"sha256": "5412df5c88439c79891e8b37ed5e132e7e2937776e52dfeab3ae8535385299ed"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-redwood-rest.glb",
+					"bytes": 5580836,
+					"sha256": "3bd110cfbc3dc6222d7b9e4a50c4339efb87a2333d15dc6ef9c84a28ad260e90"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-redwood-rest_0.png",
+					"bytes": 5391917,
+					"sha256": "eb6d6f685caacafbfd57f3b4624a5a81a95057cf187a7fcee62af2fbeaafadf1"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-remembrance-drapes.glb",
+					"bytes": 4964696,
+					"sha256": "9188c192655baad9f1af65ffec05a754ec1b22dc8ad0e69a4152bc8d2026c5a8"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-remembrance-drapes_0.png",
+					"bytes": 4800252,
+					"sha256": "d41d9e6de11d3232e867e26c6e9ac4e8e251dab2ceea8eb3506ab4e5b263caec"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-silks-and-pegs.glb",
+					"bytes": 5880032,
+					"sha256": "2379efb4c2421e795015ae603cac3a6c5a6e8bf17f95b0e090da7c6bb3ffc165"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-silks-and-pegs_0.png",
+					"bytes": 5677049,
+					"sha256": "659b539876268dcdba80a0517154083995072bcdbcef85678a2b035632b6fb15"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-tower-standard.glb",
+					"bytes": 5612584,
+					"sha256": "e09583f9f16888a7d2c5bd18278dbab62fc87bf9e0efc0dc7a68f19d28284c2f"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-tower-standard_0.png",
+					"bytes": 5443296,
+					"sha256": "560a382a58c1206c5ab5bfc18b198c2ccf543d5035d78a22a224a598f5b1bedf"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-vaulted-canopy.glb",
+					"bytes": 6246704,
+					"sha256": "a6176ee29d75402d64dd4af7be0ae513722c90aee90e59688490284cacbed995"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-vaulted-canopy_0.png",
+					"bytes": 6064385,
+					"sha256": "0b12105bcc7716231594124ecd51cefcc01a584a5194153b827706a217ef35db"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-velvet-settle.glb",
+					"bytes": 4445356,
+					"sha256": "3d65cee458f90f9eacd90333a161442d8c9e0917576cc7d12f2382416bfaf5ea"
+				},
+				{
+					"path": "assets/props/meshy-havens-furnishings/havens-velvet-settle_0.png",
+					"bytes": 4270767,
+					"sha256": "b91bb3f79e6ca2f7482bea244870536729d85603449bd551de38f179671229dd"
 				}
 			]
 		}

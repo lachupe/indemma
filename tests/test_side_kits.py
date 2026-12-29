@@ -125,7 +125,11 @@ def installed_kits():
         kits = json.load(handle)["kits"]
     for kit in sorted(kits):
         files = kits[kit].get("files") or {}
-        if not str(files.get("wall", "")).startswith(kits[kit].get("dir", "?") + "/"):
+        folder = kits[kit].get("dir", "?") + "/"
+        wall = str(files.get("wall", ""))
+        details = [files.get("wall_detail", ""), *kits[kit].get("variants", {}).get("wall_detail", ())]
+        mixed = wall.startswith("../house_parts/") and any(detail.startswith(folder) for detail in details)
+        if not wall.startswith(folder) and not mixed:
             continue
         pieces = {"wall": files["wall"], "wall_detail": files.get("wall_detail", files["wall"]), **{k: files[k] for k in ("corner", "wall_half") if k in files}}
         variants = {k: v for k, v in (kits[kit].get("variants") or {}).items() if k in pieces}
@@ -552,7 +556,7 @@ class Buildings(unittest.TestCase):
             _, result = self.flat(house_map(kit))
             for key, ps in result["pieces"].items():
                 for role in (sk.KIT, sk.LINING):
-                    panels = [p for p in ps if p.role == role and p.mesh.startswith("kit:wallkits/")]
+                    panels = [p for p in ps if p.role == role and p.mesh.startswith(("kit:wallkits/", "kit:house_parts/"))]
                     if len(panels) > 1:
                         looked.add(kit)
                         with self.subTest(kit=kit, side=key, role=role):
@@ -565,7 +569,7 @@ class Buildings(unittest.TestCase):
             _, result = self.flat(house_map(kit))
             for key, ps in result["pieces"].items():
                 for role in (sk.KIT, sk.LINING):
-                    panels = sorted((p for p in ps if p.role == role and p.mesh.startswith("kit:wallkits/")), key=lambda p: p.u)
+                    panels = sorted((p for p in ps if p.role == role and p.mesh.startswith(("kit:wallkits/", "kit:house_parts/"))), key=lambda p: p.u)
                     for one, other in itertools.pairwise(panels):
                         with self.subTest(kit=kit, side=key, role=role):
                             self.assertGreaterEqual(abs(one.v - other.v), sk.SEAM_STEP - 1e-6)

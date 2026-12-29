@@ -24,7 +24,6 @@
   "tests/hud_log_clock_smoke.gd": 1,
   "tests/hud_lower_right_smoke.gd": 1,
   "tests/hud_top_band_smoke.gd": 1,
-  "tests/status_line_smoke.gd": 1,
   "tests/test_meshy_install.py": 1,
   "tools/arrow_census.py": 1,
   "tools/meshy/family.json": 3,

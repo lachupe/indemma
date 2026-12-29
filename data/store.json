@@ -158,7 +158,7 @@
 		"town": {"folder": "assets/town", "store": "packs/town", "sha256": "e337b5920fca923d03519ef9a711c80817a8b46710b0296e8209c3fd06e1019e", "files": 142, "bytes": 60387934},
 		"wallkits": {"folder": "assets/wallkits", "store": "packs/wallkits", "sha256": "7569b982ae92bfd05074efde759f20ab8935fcfe5edf6d4b7ff1f5a4d45a85c9", "files": 468, "bytes": 183426316},
 		"weapons": {"folder": "assets/weapons", "store": "packs/weapons", "sha256": "ecde2832a379df64d7bef935629e93309f6cfcc463a070cad4f502f0d73c7a82", "files": 141, "bytes": 15269952},
-		"world": {"folder": "data/world", "store": "packs/world-3aa480d6", "sha256": "3994583454882024da4582507733f9af2a2f3d5c468e7c348c4e998491a8b736", "files": 67, "bytes": 543746550, "branch": "world", "commit": "616dc369d216fb9a628615bcd6883b366156f57f"},
+		"world": {"folder": "data/world", "store": "packs/world-6f74a694", "sha256": "b00c99a4f4f848bb22facf54a1977693282fb383b962ca399991bbcb8bf2d5c1", "files": 67, "bytes": 550359769, "branch": "world", "commit": "985399fd0cf6a9f7088671496cd68c28819d6b4a"},
 		"zones": {"folder": "assets/zones", "store": "packs/zones", "sha256": "84a69a8578435c9e6eabba07335afed17dc6cb97ee63191ca6fb2edffed6d913", "files": 194, "bytes": 143590659}
 	}
 }

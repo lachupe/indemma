@@ -46,7 +46,7 @@ class WideDoorways(unittest.TestCase):
                 opening = doorway_openings.of(file)
                 self.assertGreaterEqual(opening["width"], rock["width"], file)
                 self.assertGreaterEqual(opening["height"], rock["height"], file)
-                self.assertEqual(opening["shape"], rock["shape"], file)
+                self.assertIn(opening["shape"], (rock["shape"], doorway_openings.STEPPED), file)
 
     def test_a_doorway_stands_as_high_as_the_wall_beside_it(self):
         for kit in hewn_kits():

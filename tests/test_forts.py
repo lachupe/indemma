@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from bake.inputs import hand_layers
-from tools.house_lab import forts, part_mesh
+from tools.house_lab import forts, part_mesh, watchtowers
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -70,6 +70,61 @@ class Forts(unittest.TestCase):
                 self.assertEqual(piece["files"], ["fort/" + shape["file"]], space)
                 for made, a, b in zip(piece["made"], low, high, strict=True):
                     self.assertAlmostEqual(made, float(b - a), delta=0.002, msg=shape["file"])
+
+    def test_a_tower_without_blender_is_stored_as_its_generator_makes_it(self):
+        shapes = watchtowers.shapes()
+        self.assertGreater(len(shapes), 0)
+        for shape in shapes:
+            self.assertEqual((forts.FOLDER / (shape["file"] + ".glb")).read_bytes(), watchtowers.made(shape), shape["file"])
+
+    def test_nothing_stands_before_a_towers_door(self):
+        doors = [shape for shape in watchtowers.shapes() if shape.get("door", {}).get("leaf")]
+        self.assertGreater(len(doors), 0)
+        for shape in doors:
+            stone = np.concatenate([each["vertices"][each["triangles"]] for each in forts.mesh_of(shape["file"])])
+            half, front = shape["door"]["wide"] / 2, -shape["across"] / 2
+            for across in np.linspace(-half + 0.08, half - 0.08, 7):
+                for up in np.linspace(0.2, shape["door"]["tall"] - 0.5, 7):
+                    self.assertFalse(struck(stone, 2, (front - 1.0, front + forts.LEAF_BACK), across, up), (shape["file"], across, up))
+
+    def test_a_lookout_with_open_windows_is_seen_through_from_every_side(self):
+        shape = next(shape for shape in watchtowers.shapes() if "lookout" in shape)
+        stone = np.concatenate([each["vertices"][each["triangles"]] for each in forts.mesh_of(shape["file"])])
+        x0, x1, z0, z1 = shape["tower"]
+        light = shape["lookout"]
+        for axis, middle in ((2, (x0 + x1) / 2), (0, (z0 + z1) / 2)):
+            for side in (-1, 1):
+                self.assertFalse(struck(stone, axis, (-20.0, 20.0), middle + side * light["wide"] / 4, light["sill"] + light["tall"] * 0.4), (axis, side))
+
+    def test_a_leaf_fills_the_doorway_it_hangs_in(self):
+        for space, spec in self.spec.items():
+            for shape in spec["shapes"]:
+                if shape["kind"] not in watchtowers.KINDS or not shape.get("door", {}).get("leaf"):
+                    continue
+                stone = np.concatenate([each["vertices"][each["triangles"]] for each in forts.mesh_of(shape["file"])])
+                front = -shape["across"] / 2
+                wall = (front - 1.0, front + forts.LEAF_BACK)
+                (wide, tall), = [piece["size"][:2] for piece in self.made["spaces"][space]["placements"] if piece["part"] == "door_leaf"]
+                for side in (-1, 1):
+                    self.assertFalse(struck(stone, 2, wall, side * (wide / 2 - 0.05), tall / 2), (shape["file"], side))
+                    self.assertTrue(struck(stone, 2, wall, side * (wide / 2 + 0.05), tall / 2), (shape["file"], side))
+                self.assertFalse(struck(stone, 2, wall, 0.013, tall - 0.05), shape["file"])
+                self.assertTrue(struck(stone, 2, wall, 0.013, tall + 0.05), shape["file"])
+
+    def test_the_white_tower_has_its_window_and_an_open_walk(self):
+        shape = next(shape for shape in watchtowers.shapes() if shape["kind"] == "white_tower")
+        surfaces = {each["surface"]: each for each in forts.mesh_of(shape["file"])}
+        stone = np.concatenate([each["vertices"][each["triangles"]] for each in surfaces.values()])
+        light, turn = shape["window"], np.radians(shape["window"]["turn"])
+        self.assertLess(light["turn"], 60)
+        trim = surfaces["trim"]
+        panes = trim["vertices"][trim["triangles"]][(trim["tones"][trim["triangles"]][:, :, :3] < 0.1).all(axis=(1, 2))].reshape(-1, 3)
+        toward = np.degrees(np.arctan2(panes[:, 0], -panes[:, 2]))
+        pane = panes[(abs(toward - np.degrees(turn)) < 12) & (panes[:, 1] < light["sill"] + light["tall"] + 0.1)]
+        self.assertAlmostEqual(float(np.ptp(pane[:, 1])), light["tall"], delta=0.05)
+        inner = shape["crown"] / 2 - 0.9
+        within = (np.hypot(stone[:, :, 0], stone[:, :, 2]) < inner).any(axis=1)
+        self.assertLess(float(stone[within][:, :, 1].max()), shape["high"] - 1.5)
 
     def test_a_farther_level_never_holds_more(self):
         for space, plan in self.made["spaces"].items():

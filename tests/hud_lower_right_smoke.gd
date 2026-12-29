@@ -219,8 +219,8 @@ func run() -> void:
 	var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
 	var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	check(absf(hud.system.get_rect().end.x - edge - hud.strip_reserve()) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
-		and absf(purse_rect.end.x - edge) < 0.5 and hud.mode_row.get_global_rect().end.x <= purse_rect.position.x + 0.5,
-		"system strip, purse money and figures share the right edge, modes left of purse money")
+		and absf(purse_rect.end.x - edge) < 0.5 and absf(hud.mode_row.get_global_rect().end.x - edge) < 0.5,
+		"system strip, purse money, modes and figures are right aligned")
 	var line := hud.system.get_node("Divider1/Line") as ColorRect
 	var before: Rect2 = (hud.system.get_node("Trophies") as Button).get_global_rect()
 	var after: Rect2 = (hud.system.get_node("Trading") as Button).get_global_rect()
@@ -234,9 +234,9 @@ func run() -> void:
 		var drawn: Rect2 = lying.get_global_rect()
 		check(lying.color.is_equal_approx(HudStyle.ink(lying, &"text")) and drawn.size.x > drawn.size.y and drawn.position.y - above.end.y >= HudStyle.GAP_ROW
 			and below.position.y - drawn.end.y >= HudStyle.GAP_ROW, "the column's divider lies clear between %s and %s: %s" % [pair[1], pair[2], drawn])
-	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y
-		and progress_rect.position.y > hud.stats.position.y,
-		"bottom up: system strip, modes+purse, XP/TP bars, OB/DB/PB/Arm")
+	check(hud.system.position.y > purse_rect.end.y and purse_rect.position.y > progress_rect.end.y and progress_rect.position.y > hud.stats.get_rect().end.y
+		and hud.stats.position.y > hud.mode_row.get_rect().end.y,
+		"bottom up: system strip, XP gain and purse, bars, OB/DB/PB/Arm, modes")
 	check(hud.mode_row.get_parent() == hud.status_corner.rows and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
 	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
 	# notices stand over those rows (FIX.750).
@@ -257,6 +257,7 @@ func run() -> void:
 		and is_equal_approx(corner.top(), hud.notices.position.y) and corner.left() <= hud.stats.position.x + 0.5
 		and (not hud.bars.visible or hud.bars.get_rect().end.x <= corner.left()),
 		"the lower right is one container: the troubles' column uses its whole height, top() and left() reported, the bars clear of it")
+	check_gain(hud, parts[1] as CharVitals)
 	hud.queue_free()
 
 	for frame: int in range(5):
@@ -264,3 +265,57 @@ func run() -> void:
 	if not failed:
 		print("PASS: the lower right: change notices without snapshot bursts, the system strip, the right-aligned rows")
 	end_test(1 if failed else 0)
+
+func check_gain(hud: Hud, vitals: CharVitals) -> void:
+	var original_clock: Callable = vitals.clock
+	var clock := SessionClock.frozen_at(100.0)
+	vitals.clock = clock.seconds
+	var source := CharMoments.new()
+	source.watch(vitals, null)
+	var corner: StatusCorner = hud.status_corner
+	corner.follow_moments(source)
+	var gain: Label = corner.xp_gain
+	corner.sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"gold": 123456, "silver": 17, "copper": 75})
+	hud.layout(Vector2(1024, 768))
+	var layout: Rect2 = corner.figures_rect()
+	vitals.receive(Protocol.CHAR_NAME, {"name": "Beren"})
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 4000, "tp": 20})
+	vitals.receive(Protocol.CHAR_VITALS, {"tp": 21})
+	check(not gain.visible, "first XP and TP alone do not flash")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 5000})
+	check(gain.get_global_rect().end.x + StatusCorner.GROUP_GAP <= corner.purse_money.get_global_rect().position.x
+		and gain.size.x >= gain.get_theme_font(&"font").get_string_size(gain.text, HORIZONTAL_ALIGNMENT_LEFT, -1, gain.get_theme_font_size(&"font_size")).x,
+		"the gain fits to the left of the purse")
+	check(gain.visible and gain.text == "+1,000 xp" and gain.mouse_filter == Control.MOUSE_FILTER_IGNORE, "a confirmed gain shows immediately and takes no clicks")
+	clock.advance(0.5)
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 5030})
+	check(gain.text == "+1,030 xp" and corner.figures_rect() == layout, "XP within half a second adds up in the same space")
+	clock.advance(2.0)
+	corner.process_frame_work(0.0)
+	check(gain.visible and is_equal_approx(gain.modulate.a, 1.0), "the latest award stays bright for two seconds")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 5030})
+	clock.advance(1.5)
+	corner.process_frame_work(0.0)
+	check(gain.visible and is_equal_approx(gain.modulate.a, 0.5), "the repeat does not delay the three-second fade")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 5032})
+	check(gain.text == "+2 xp" and is_equal_approx(gain.modulate.a, 1.0), "a later award replaces the fading one")
+	clock.advance(5.0)
+	corner.process_frame_work(0.0)
+	check(not gain.visible and corner.figures_rect() == layout, "the number disappears without moving the rows")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 5040})
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 4000})
+	check(not gain.visible, "a loss clears any gain")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 4010})
+	vitals.clear()
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 8000})
+	check(not gain.visible, "reconnecting before the name arrives starts fresh")
+	vitals.receive(Protocol.CHAR_NAME, {"name": "Beren"})
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 8020})
+	vitals.receive(Protocol.CHAR_NAME, {"name": "Luthien"})
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 9000})
+	check(not gain.visible, "changing character clears the previous award")
+	vitals.receive(Protocol.CHAR_VITALS, {"xp": 132456})
+	check(gain.text == "+123,456 xp" and gain.size.x >= gain.get_theme_font(&"font").get_string_size(gain.text, HORIZONTAL_ALIGNMENT_LEFT, -1, gain.get_theme_font_size(&"font_size")).x,
+		"a six-digit XP gain fits beside a wide purse on a 1024px display")
+	corner.follow_moments(null)
+	vitals.clock = original_clock

@@ -9,6 +9,161 @@ const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 var failed: bool = false
 
 
+func check_vault_span() -> void:
+	var west := Rect2(-2.5, 0, 2.5, 2)
+	var east := Rect2(0, 0, 2, 2)
+	var catalogue := MapCatalogue.new()
+	var frame := StringName(TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")[0])
+	for id: String in ["1", "2"]:
+		var bay := west if id == "1" else east
+		catalogue.index_room({"room_id": id, "server_id": "", "map_position_enu": [int(id), 0, 0]})
+		catalogue.layout.frames.frame_of[id] = frame
+		catalogue.layout.places.local[id] = Vector3i(int(id), 0, 0)
+		catalogue.layout.grounds[id] = {"f": 0.0}
+		catalogue.layout.rects.centres[id] = bay.get_center()
+		catalogue.layout.rects.sizes[id] = bay.size
+	check(Ceiling.drawn_alike(catalogue, "1", "2", 2, true) and Ceiling.drawn_alike(catalogue, "2", "1", 0, true),
+		"Both bays omit their end panels inside a shared dwarven vault")
+	check(not Ceiling.drawn_alike(catalogue, "1", "2", 2), "Unequal bays outside the shared vault keep their caps")
+	catalogue.layout.rects.scales["2"] = 0.8
+	check(not Ceiling.drawn_alike(catalogue, "1", "2", 2, true), "Do not join different scales")
+	check(Ceiling.same_span(west, east, 2) and Ceiling.same_span(east, west, 0), "Unequal bay lengths meet across a full arch")
+	check(Ceiling.same_span(east, Rect2(0, 2, 2, 3), 1), "North-facing bays compare their width")
+	check(not Ceiling.same_span(west, Rect2(0, 0, 2, 3), 2), "Keep the panel over a partial opening")
+	check(not Ceiling.same_span(west, Rect2(0, 0.5, 2, 2), 2), "Keep the panel at an offset")
+	check(not Ceiling.same_span(west, Rect2(1, 0, 2, 2), 2), "Do not span a gap")
+
+
+func check_bearings() -> void:
+	var items: Array[Dictionary] = [{"prop": "column", "at": [-5.4, 5.25]}, {"prop": "column", "at": [-5.4, -4.5]},
+		{"prop": "column", "at": [4.1, 5.25]}, {"prop": "column", "at": [4.1, -4.5]}, {"prop": "torch", "at": [0.0, 0.0]}]
+	for turn: int in 4:
+		var plan := {"kind": Ceiling.VAULT, "family": "worked", "variant": 0, "edge": 4.15, "rise": 2.5, "dwarven": true,
+			"large": true, "turn": turn, "hole": Rect2(), "sides": ["wall", "wall", "wall", "wall"]}
+		var generic := Ceiling.mesh_for(plan)
+		var stations := Hall.column_stations(items, turn)
+		plan["column_stations"] = stations
+		var fitted := Ceiling.mesh_for(plan)
+		check(fitted != generic and fitted == Ceiling.mesh_for(plan), "Cache only matching stone rib centres together")
+		check(stations.size() == 2, "Use one rib per transverse pair and ignore wall lights")
+		var points: PackedVector3Array = GpuReadback.arrays(fitted, 0)[Mesh.ARRAY_VERTEX]
+		var basis := Basis(Vector3.UP, turn * PI * 0.5)
+		for item: Dictionary in items:
+			if item["prop"] != "column":
+				continue
+			var seat: Vector3 = PropPlan.pinned_slot(TypedRead.arr(item, "at"))["position"]
+			var local := basis.inverse() * seat
+			var edges: Array[float] = []
+			for point: Vector3 in points:
+				if is_zero_approx(point.z) and absf(point.x - local.x) < 0.75 and is_equal_approx(point.y, Ceiling.course_height(plan, 0.0) - 0.42) and point.x not in edges:
+					edges.append(point.x)
+			check(edges.size() == 2 and is_equal_approx((edges[0] + edges[1]) * 0.5, local.x), "Both rib edges straddle the pinned column centre")
+		for side: int in [1, 3]:
+			var piers := Hall.piers(plan, posmod(side - turn, 4))
+			check(piers.size() == stations.size(), "One wall pier per transverse rib")
+			for i: int in piers.size():
+				var along := (TypedRead.num(piers[i], "from") + TypedRead.num(piers[i], "to")) * 0.5
+				check(is_equal_approx(along, stations[i] if side == 1 else -stations[i]), "Reverse the wall tangent on the far face")
+		plan["painted"] = true
+		check(Hall.interior_ribs(plan) == stations, "Keep fitted stone ribs beneath painted panels")
+		plan.erase("column_stations")
+		check(Hall.interior_ribs(plan).is_empty(), "Keep the original painted vault without columns")
+
+
+func check_cut_ribs(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, basis: Basis) -> void:
+	var along := 4.2
+	var opening := basis * Vector3(along, 0.0, 0.0)
+	room.vertical_exits.append("up")
+	room.anchors["exit:up"] = {"way": "stairs", "size": [1.0, 1.0], "at": [opening.x, -opening.z], WayShape.REACH: 10.0}
+	var blank := Ceiling.plan_for(room, catalogue, overlay)
+	check((blank["hole"] as Rect2).has_area(), "Stairs clip the transverse rib")
+	room.ceiling.mesh = Ceiling.mesh_for(blank)
+	var clear := basis * Vector3(along, 0.0, 4.0)
+	room.loose_hall_columns.append(clear)
+	Ceiling.refresh_columns(room, catalogue, overlay)
+	var plan := Ceiling.plan_for(room, catalogue, overlay)
+	var drop := Ceiling.rib_depth(plan) + Ceiling.RIB_RECESS
+	var scale := Ceiling.scale_of_view(room, catalogue)
+	var y := Ceiling.course_height(plan, 4.0) - drop
+	var points: PackedVector3Array = GpuReadback.arrays(room.ceiling.mesh, 0)[Mesh.ARRAY_VERTEX]
+	var edges: Array[float] = []
+	for point: Vector3 in points:
+		if is_equal_approx(point.z, 4.0) and is_equal_approx(point.y, y) and absf(point.x - along) < 0.75 and point.x not in edges:
+			edges.append(point.x)
+	check(edges.size() == 2 and is_equal_approx((edges[0] + edges[1]) * 0.5, along), "An early ceiling gains the surviving rib over a loose column")
+	check(is_equal_approx(Ceiling.height_over(room, catalogue, overlay, clear, true), y * scale), "Meet the surviving portion of a cut rib")
+	check(is_equal_approx(Ceiling.height_over(room, catalogue, overlay, opening, true), Ceiling.height_over(room, catalogue, overlay, opening)), "No rib crosses the stair opening")
+	plan["hole"] = Rect2()
+	plan["roof"] = Ceiling.HALF
+	plan["variant"] = 0
+	plan["column_stations"] = Hall.STATIONS
+	var crown := Ceiling.course_height(plan, 0.0)
+	check(is_equal_approx(Ceiling.bearing_height(plan, Vector3(-4, 0, 0), crown), crown - drop), "A surviving arch in a broken roof keeps its depth")
+	check(is_equal_approx(Ceiling.bearing_height(plan, Vector3(4, 0, 0), crown), crown), "Missing masonry cannot carry a column")
+
+
+func check_loose_rows() -> void:
+	var room := MapRoomView.new()
+	room.id = "1"
+	room.masonry = "worked"
+	room.wall_kit = "dwarven"
+	room.sky = BakedRooms.UNDERGROUND
+	room.boundary_styles.assign(["wall", "wall", "wall", "wall"])
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": room.id, "server_id": "", "map_position_enu": [0, 0, 0]})
+	catalogue.layout.frames.frame_of[room.id] = StringName(TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")[0])
+	catalogue.layout.places.local[room.id] = Vector3i.ZERO
+	catalogue.layout.grounds[room.id] = {"f": 0.0}
+	catalogue.layout.rects.scales[room.id] = 0.8
+	catalogue.set_meta(BakedEdges.HELD, BakedEdges.new())
+	BakedFixture.room_rows(catalogue, {room.id: {"kit": room.wall_kit, "masonry": room.masonry, "sky": room.sky, "look_sky": room.sky, "people": "dwarven"}})
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return {"hand": [{"prop": "column", "n": 8}]}
+	var blank := Ceiling.plan_for(room, catalogue, overlay)
+	var scale := Ceiling.scale_of_view(room, catalogue)
+	var turn := TypedRead.int_of(blank, "turn")
+	var basis := Basis(Vector3.UP, turn * PI * 0.5)
+	var props := Node3D.new()
+	props.name = "Props"
+	room.add_child(props)
+	room.ceiling = MeshInstance3D.new()
+	room.add_child(room.ceiling)
+	room.ceiling.mesh = Ceiling.mesh_for(blank)
+	var first := room.ceiling.mesh
+	var closed: Array[bool] = [false, false, false, false]
+	var slots := PropArrangement.spots({"count": 8, "plural": true}, room.normals, closed, closed, closed)
+	check(slots.size() == 8, "The loose two-row case has four transverse pairs")
+	for slot: Dictionary in slots:
+		var holder := Node3D.new()
+		props.add_child(holder)
+		holder.position = slot["position"]
+		MapProps.fit_standing(holder, room, catalogue, overlay, "column", {})
+	Ceiling.refresh_columns(room, catalogue, overlay)
+	var plan := Ceiling.plan_for(room, catalogue, overlay)
+	check(first != room.ceiling.mesh and room.ceiling.mesh == Ceiling.mesh_for(plan), "Early and late ceiling builds use the same final stations")
+	check(Hall.interior_ribs(plan).size() == 4 and not Hall.full_piers(plan), "Loose rows carry four ribs without adding ground obstacles")
+	LocalSpaceRoot.unstretch_by(room, catalogue.layout.dims_of(room.id), scale)
+	var points: PackedVector3Array = GpuReadback.arrays(room.ceiling.mesh, 0)[Mesh.ARRAY_VERTEX]
+	var drop := Ceiling.rib_depth(plan) + Ceiling.RIB_RECESS
+	for i: int in slots.size():
+		var holder := props.get_child(i) as Node3D
+		check(holder.position == slots[i]["position"], "Preserve every clear seat, including the two inner pairs")
+		var local := basis.inverse() * holder.position
+		var edges: Array[float] = []
+		for point: Vector3 in points:
+			if is_zero_approx(point.z) and absf(point.x - local.x) < 0.75 and is_equal_approx(point.y, Ceiling.course_height(plan, 0.0) - drop) and point.x not in edges:
+				edges.append(point.x)
+		check(edges.size() == 2 and is_equal_approx((edges[0] + edges[1]) * 0.5, local.x), "Each of eight seats is centred under a drawn rib")
+		var placed := holder.transform * MapProps.extent_of(holder)
+		var underside := Ceiling.course_height(plan, local.z) - drop
+		check(absf(placed.end.y - (underside + MapProps.CEILING_INTO) * scale) < 0.006, "Scaled capital still bears after furniture is unstretched")
+	room.loose_hall_columns.clear()
+	Ceiling.refresh_columns(room, catalogue, overlay)
+	check(room.ceiling.mesh == first, "A new placement pass forgets the previous loose rows")
+	check_cut_ribs(room, catalogue, overlay, basis)
+	room.free()
+
+
 func check_mixed_site() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room({"room_id": "1", "server_id": "100", "map_position_enu": [0, 0, 0]})
@@ -67,6 +222,16 @@ func check_placement() -> void:
 		check(shelf * hand > 1.8 and absf(shelf) + 0.9 < 3.475, "Keep shelf clear of the pier and central seat")
 		check(torch * hand > 1.8 and absf(torch) + 0.2 < 3.475, "Keep torch beside the central relief")
 		check(PropSlots.beside_pier(room, 0, hand * 4.8, 0.9) == hand * 4.8, "An ordinary wall keeps its shelf")
+	catalogue.layout.rects.sizes[room.id] = Vector2(2.5, 2.0)
+	for station: float in Hall.STATIONS:
+		var bearing := Node3D.new()
+		bearing.position = Basis(Vector3.UP, turned * PI * 0.5) * Vector3(station, 0.0, 3.5)
+		MapProps.fit_standing(bearing, room, catalogue, overlay, "column", {"at": [bearing.position.x, -bearing.position.z]})
+		var box := bearing.transform * MapProps.extent_of(bearing)
+		var underside := Ceiling.height_over(room, catalogue, overlay, bearing.position) - Ceiling.rib_depth(plan) - Ceiling.RIB_RECESS
+		check(absf(box.end.y - underside - MapProps.CEILING_INTO) < 0.006, "The stepped capital meets the underside of the actual rib")
+		check(box.size.x > PropArrangement.ARRANGED_WIDEST and box.size.x <= 2.0 * PropArrangement.ARRANGED_WIDEST, "Broad columns use the clear width of a stretched bay")
+		bearing.free()
 	for offset: float in [0.0, 5.0]:
 		var holder := Node3D.new()
 		holder.position = Vector3(offset, 0.1, 0.0)
@@ -106,6 +271,9 @@ func run() -> void:
 	check_finishes()
 	check_mixed_site()
 	check_placement()
+	check_vault_span()
+	check_bearings()
+	check_loose_rows()
 	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
 		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + name)).is_empty(), "Keep " + name)
 	check(Hall.panel_kind(WallKits.kit_path("hewn/wall")).is_empty(), "Keep natural rock")
