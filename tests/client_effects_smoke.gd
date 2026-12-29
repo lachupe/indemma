@@ -408,7 +408,7 @@ func tool_rows() -> Dictionary[String, Array]:
 			"holds": func() -> bool: return not app.collector.active() and not capture_of().enabled and not app.session_controller.changed_rooms.allowed},
 			{"line": "#collect on", "before": func() -> void:
 				consent(true)
-				app.collector.set_kinds({}),
+				app.collector.set_mode(Collector.DISABLED, false),
 			"holds": func() -> bool: return app.collector.active() and app.session_controller.changed_rooms.allowed},
 			{"line": "#collect off", "holds": func() -> bool: return not app.collector.active()}],
 	}
