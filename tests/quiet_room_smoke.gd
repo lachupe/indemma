@@ -89,6 +89,7 @@ func run() -> void:
 	await recovery()
 	await refusals_and_failures()
 	await the_players_own()
+	await actions_ending_during_a_read()
 	await older_mmapper()
 	await coins()
 	end_test(0)
@@ -152,6 +153,93 @@ func the_players_own() -> void:
 	await settle(3)
 	check(link.sent == ["examine"] and quiet_reads("examine").is_empty(), "the player's own examine goes plainly: %s" % [link.packages])
 	check(main_text().contains(OWN_ANSWER), "and its answer shows: %s" % main_text())
+
+func pack() -> void:
+	var carried: Array = []
+	for name: String in ["a ruby ring", "a brass lantern", "a dark coloured flask", "a loaf of bread"]:
+		carried.append({"name": name, "count": 1, "condition": null, "flags": [], "text": name})
+	link.feed([["MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": carried}]])
+
+func worn_nothing() -> void:
+	link.feed([["MMapper.Char.Equipment", {"owner": "you", "items": []}]])
+
+func held(index: int) -> Dictionary:
+	var source: Dictionary = {"role": "inventory", "index": index}
+	source["observed_item"] = inventory.model.item_at(source).duplicate(true)
+	return source
+
+func refresh_begins(step: String) -> void:
+	worn_nothing()
+	pack()
+	listing("before %s %d" % [step, listed], [{"index": 0, "name": "a made-up loaf", "line": "A made-up loaf lies here.", "count": 1}])
+	listed += 1
+	await drain()
+	forget_sent()
+	inventory._equipment_dirty = step == "equipment"
+	inventory.schedule_recovery("", step == "examine")
+	inventory._recovery_retry_ms = 0
+	check(inventory.request_recovery() and quiet_reads(step).size() == 1, "the refresh's %s read is out: %s" % [step, link.packages])
+
+func old_answer(step: String) -> void:
+	if step == "equipment":
+		worn_nothing()
+	else:
+		listing("old %d" % listed, [])
+		listed += 1
+	await answer([])
+
+func refresh_runs() -> void:
+	for turn: int in range(6):
+		if not quiet_reads("inventory").is_empty():
+			break
+		inventory._recovery_retry_ms = 0
+		inventory.request_recovery()
+		await settle(3)
+		var out: String = str(app.session_controller.quiet.out.get("text", ""))
+		if out == "equipment" or out == "examine":
+			await old_answer(out)
+
+func actions_ending_during_a_read() -> void:
+	await state(6, 7)
+	await drain()
+	for step: String in ["examine", "equipment"]:
+		for action: String in ["wear", "fill", "eat", "eat from the ground"]:
+			await refresh_begins(step)
+			var named: String = "%s during the %s read" % [action, step]
+			var went: bool = false
+			match action:
+				"wear":
+					went = inventory.perform("wear ring", held(0), {"role": "equipment", "slot": "finger"})
+				"fill":
+					went = inventory.fill_lantern(held(2), held(1))
+				"eat":
+					went = inventory.item_action("eat", held(3))
+				"eat from the ground":
+					went = inventory.item_action("eat", {"role": "ground", "index": 0, "name": "a made-up loaf"})
+			check(went and inventory.operations.active, "%s goes: %s" % [named, inventory.window.status.text])
+			var command: String = inventory.operations.command
+			listed += 1
+			var id: String = "action %d" % listed
+			inventory.on_command_observed({"id": id, "status": "pending", "command": command})
+			inventory.on_command_observed({"id": id, "status": "observed", "replies": [{"item": "a ruby ring"}]})
+			check(not inventory.operations.active, "%s ends: %s" % [named, command])
+			forget_sent()
+			await old_answer(step)
+			await refresh_runs()
+			check(quiet_reads("inventory").size() == 1, "%s: the carried list is asked again: %s" % [named, link.packages])
+			if step == "equipment":
+				check(quiet_reads("equipment").size() == 1, "%s: the answer asked before it does not count: %s" % [named, link.packages])
+			elif action == "eat from the ground":
+				check(quiet_reads("examine").size() == 1, "%s: the answer asked before it does not count: %s" % [named, link.packages])
+			pack()
+			await drain()
+		await refresh_begins(step)
+		check(not inventory.use_item(held(3)) and link.sent.is_empty(),
+			"use waits for the refresh whose %s read is out: %s" % [step, link.sent])
+		await old_answer(step)
+		await refresh_runs()
+		pack()
+		await drain()
 
 func older_mmapper() -> void:
 	await state(5, 0)
