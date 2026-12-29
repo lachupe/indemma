@@ -102,7 +102,7 @@ class FornostLandmarksTest(unittest.TestCase):
         self.assertEqual(len(crest_shapes), 7)
 
     def test_f1_to_f5_readings_transforms_clearances_and_parapets(self):
-        rids = {"3895", "3916", "3894", "3914", "17857", "17856", "17860", "17859",
+        rids = {"3895", "3917", "3916", "3894", "3914", "17857", "17856", "17860", "17859",
                 "104201", "104206", "104207", "104228", "108501", "108502", "108503", "102579", "102588"}
         keys = _room_keys(rids)
         self.assertEqual(set(keys), rids)
@@ -138,15 +138,18 @@ class FornostLandmarksTest(unittest.TestCase):
 
         items_3895 = check_hand("3895")
         self.assertEqual(len(items_3895), 5)
+        street, library = lh[keys["3895"]], lh[keys["3917"]]
+        door_x = (library["local"]["at"][0] - street["local"]["at"][0]) * CELL_UNITS
+        half_width = street["size"]["cells"][0] * CELL_UNITS / 2
         for item, x, y, row in items_3895:
             if item["pieces"][0] == "fornost_library_portico_column":
-                self.assertGreaterEqual(abs(x - (-4.0)) - row["width"] * 0.5, 1.15, item)
-                self.assertGreaterEqual(x - row["width"] * 0.5, -7.58, item)
-                gap = abs(2 * x - y) - row["width"] - 0.5 * row["depth"]
-                self.assertGreaterEqual(gap / math.sqrt(5), 1.0, item)
-                self.assertGreater(abs(x + 4.0) - 0.5 * row["width"], 2.1, item)
+                # The entrance walk now runs straight south along the plot centre.
+                self.assertEqual(door_x, 0.0)
+                inner = abs(x - door_x) - row["width"] * 0.5
+                self.assertGreater(inner, 2.1, item)  # clear the steps and walking line
+                self.assertGreaterEqual(half_width - abs(x) - row["width"] * 0.5, 0.42, item)
             else:
-                self.assertAlmostEqual(x, -4.0, places=3)
+                self.assertAlmostEqual(x, door_x, places=3)
                 self.assertEqual(item["facing"], 180.0)
                 self.assertLess(row["height"], 0.25)
 
