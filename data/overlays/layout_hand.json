@@ -179,6 +179,10 @@
 			"roof_state": "unknown",
 			"wall_kit": "rivendell_house"
 		},
+		"mm:11496": {
+			"local": {"at": [217.375, -189.25, 1.0], "evidence": "MAPEDIT.1597: The 'tiny room' behind the library's niche fits in the south-east corner over the hall. Its only door faces west. Undo: drop this line. (Tharbad reshaping, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "origin": "hand", "space": "space:the-illusionist-s-laboratory", "was": [218.0, -192.0, 0.0]},
+			"size": {"cells": [0.25, 0.5], "evidence": "MAPEDIT.1597; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "in": "local", "origin": "hand"}
+		},
 		"mm:11585": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "FEAT.692: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, over the Old Tower Street 11529, where its fall ends. Takes the place of MAPEDIT.567. Undo: drop this line (the user, 2026-12-21 (FEAT.692)) (tools/place_by_hand.py, hand-20261224-tharbad-roof-walk)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
 		},
@@ -5172,6 +5176,10 @@
 		"mume:14387887": {
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: \"A Wooden House\", no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
 			"wall_kit": "finish_pale_wood_blind"
+		},
+		"mume:14389366": {
+			"local": {"at": [216.875, -189.25, 1.0], "evidence": "MAPEDIT.1597: The small library south of the laboratory shares the southern half under walked roof 11583 with its hidden shelves to the east. Undo: drop this line. (Tharbad reshaping, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "origin": "hand", "space": "space:the-illusionist-s-laboratory", "was": [217.0, -192.0, 0.0]},
+			"size": {"cells": [0.75, 0.5], "evidence": "MAPEDIT.1597; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "in": "local", "origin": "hand"}
 		},
 		"mume:14392795": {
 			"local": {"at": [390.0, -29.0, -1.0], "evidence": "104122 A Graceful Terrace 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -1.0]},
@@ -11009,6 +11017,10 @@
 		},
 		"mume:5483806": {
 			"local": {"at": [354.0, -26.0, -3.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): stands over the Narrow Shaft 109755, its way down, and half a cell north of it. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -14.0, -3.0]}
+		},
+		"mume:5496786": {
+			"local": {"at": [217.0, -188.75, 1.0], "evidence": "MAPEDIT.1597: Keep the upper floor in its own instance. The north half over 11493 takes the stairs from its north-east corner. The laboratory's small wooden door leads south. Undo: drop this line. (Tharbad reshaping, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "origin": "hand", "space": "space:the-illusionist-s-laboratory", "was": [217.0, -191.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1597; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "in": "local", "origin": "hand"}
 		},
 		"mume:5497418": {
 			"region": "goblin_caves"
