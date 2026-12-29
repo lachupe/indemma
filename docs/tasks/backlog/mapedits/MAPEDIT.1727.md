@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1727.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Closed on the user's word, 2026-12-29. Fornost's gate cuts a hole in rock, building models get none; Tharbad's gate opens like a house on feat/gate-lids-1229. Not looked at again in the new build.
