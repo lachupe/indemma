@@ -533,7 +533,7 @@ func _try_send(cmd: String) -> bool:
 			pane = global_reader.pane
 		if pane != null and pane.auto_loading and (DialogStack.top(get_tree()) != window or ctx.session.gate.fight_in_room()):
 			return false
-		if cmd not in ["", "b", "q"] or (reader.page_requested and cmd != "q"):
+		if cmd not in ["", "b", "q"] or reader.page_requested:
 			ctx.ui.flash("Wait for the next page or stop the MUME pager.")
 			return false
 	elif cmd in ["", "b", "q"]:

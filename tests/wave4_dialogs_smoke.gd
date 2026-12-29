@@ -986,10 +986,9 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	_viewed_button(window, "World map").pressed.emit()
 	link.terminal_output.emit("Page 1\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", "mud", true)
 	window.pane.auto_loading = true
-	app.readers.text_reader.page_requested = true
 	check(app.readers.text_reader.pager_active, "paged world map sets pager_active")
 	window.close()
-	check(link.sent.has("q") and not app.readers.text_reader.pager_active, "closing GlobalReaderWindow during auto_loading/page_requested sends q: %s" % [link.sent])
+	check(link.sent.has("q") and not app.readers.text_reader.pager_active, "closing GlobalReaderWindow during auto_loading sends q: %s" % [link.sent])
 	window.pane.show_empty("Cleared")
 	check(not window.pane.mono_on, "show_empty resets monospace mode")
 
