@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1604.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+2026-12-29: nothing lay over the shaft; its smooth brown wall read as a lid. On mapedit/shaft-walls-1229 @ 41a28bc8f4 the walls of built stair shafts show stone courses darkening downward. Pictures of 5118 (eyes and from above) and 69 are right. Landing gate running.
