@@ -237,3 +237,7 @@ ZZ t=120064 frame=2851 RELEASED space=space:bree storey=-1 drawn=space:bree stor
 ## Note 2026-12-27
 
 User's walk on the laptop, 2026-12-27, with named timers: crowd 16-102 ms in the steps where people arrive (frames 16434, 16635, 17000, 17379) and 15-58 ms in frames just after; link.read.room_chars 49 and 66 ms in two of them. The user: 'mobs processing -> has to be improved, cached, sped up'. By reading only: RoomOccupantsBodies gives up to 2 bodies a frame, each built new on arrival. Frames: laptop storage/perf/step-timers-1226/frames-walk.jsonl.
+
+## Note 2026-12-29
+
+2026-12-29, user's live play in Bree (room 117076, 63 min after start, fog on): frame 207704 took 3648 ms, side_draw.under_body 2869 ms of it (session 171, after.other 90, step.land 65, crowd 55); main thread ran 3422 ms, blocked 191 ms, longest on the disk 143 ms. Far above the 44-98 ms measured so far; cause not known. The user felt no freeze; the log then says the window was not seen (that rule needs the keyboard to be elsewhere). The seven play_compile rows pasted beside it are all specialization, none draw or surface. Log excerpt only; the machine and build are not known.
