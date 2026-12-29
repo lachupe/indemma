@@ -964,9 +964,8 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	window.say("Waiting for MUME…" if confirmed_mode else "")
 	return true
 
-## Asks MUME what is in a tab's container, and sends the answer to that tab.
 func room_query() -> String:
-	return "examine" if separate_room_queries else "look"
+	return RoomContentsScript.READ_COMMAND if separate_room_queries else "look"
 
 func container_query(selector: String) -> String:
 	return ("examine " if confirmed_mode else "look in ") + selector
