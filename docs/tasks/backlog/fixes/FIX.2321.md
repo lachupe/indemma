@@ -54,3 +54,7 @@ Found in laptop live test 2026-12-29 (board ba18de5198b0). With Inventory open a
 ## Decisions and evidence
 
 29 Dec: the same fault as FIX.2290 (the client's own examine for the ground list); cured there: client 13cd8ce2c8 in fix/bugfixing-nobake-1229q and indemma-libs fix/quiet-rest-1229 @ 0a6c00395f, both needed. The question itself stays every 5 s, only its answer no longer shows.
+
+## Decisions and evidence
+
+29 Dec 19:57-20:04, tried live by the Live testing session (client 13cd8ce2c8, library 0a6c00395f, room 117091; board 32cd60ad277b): same cure as FIX.2290; passed.
