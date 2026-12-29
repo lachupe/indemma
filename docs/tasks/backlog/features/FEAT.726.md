@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Camera 726"
 verification: {"scenario": "As shipped a run leaves the height alone; a wheel turn while moving sets only the moving height, one at rest only the resting height"}
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/menu_smoke.gd, tests/map_smoke.gd, tests/third_person_camera_smoke.gd"
+implementers: ["Camera 726"]
+stage: "in-progress"
+branch: "feat/726-high-view-moving-camera"
+worktree: "mume3d-cam-726"
+stage_note: "Implementing FEAT.726 high-view moving camera setting, two heights, wheel grace window, and tighter near follow"
+assignment: {"session": "Camera 726", "name": "Camera 726", "machine": "archalpha", "worktree": "mume3d-cam-726", "branch": "feat/726-high-view-moving-camera", "started": "2026-12-29T09:50:55Z"}
 ---
 
 # FEAT.726 — High view: a setting for the camera on the move, with a resting height and a moving height
