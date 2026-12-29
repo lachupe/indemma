@@ -105,7 +105,7 @@ static func falls_and_floors(layout: MapLayout, frame: StringName, falls: Dictio
 	for cell: Vector3i in index:
 		for other: Variant in index[cell]:
 			var id: String = str(other)
-			if not layout.deathtrap(id) or TileStore.of(catalogue).owns(id):
+			if not layout.undrawn(id) or TileStore.of(catalogue).owns(id):
 				floors[cell] = true
 			elif BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
 				falls[id] = layout.cells_under(id)
@@ -113,7 +113,7 @@ static func falls_and_floors(layout: MapLayout, frame: StringName, falls: Dictio
 static func floor_height(layout: MapLayout, frame: StringName, cell: Vector3i) -> float:
 	var lowest: float = INF
 	for other: Variant in layout.rooms_at(frame, cell):
-		if not layout.deathtrap(str(other)):
+		if not layout.undrawn(str(other)):
 			lowest = minf(lowest, layout.ground.stand_height(str(other)))
 	return lowest
 
@@ -122,7 +122,7 @@ static func shaft_side_top(layout: MapLayout, frame: StringName, beside: Vector2
 	var falling: bool = false
 	for storey: int in range(lowest_storey(layout, frame), highest_storey(layout, frame) + 1):
 		var cell := Vector3i(beside.x, beside.y, storey)
-		falling = falling or layout.rooms_at(frame, cell).any(func(other: Variant) -> bool: return layout.deathtrap(str(other)))
+		falling = falling or layout.rooms_at(frame, cell).any(func(other: Variant) -> bool: return layout.undrawn(str(other)))
 		var height: float = floor_height(layout, frame, cell)
 		if height < end.x:
 			highest = maxf(highest, height)

@@ -551,7 +551,7 @@ class Cut(unittest.TestCase):
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
         void's edge back to it; the lining stands on that chain and the hollow is open only on the void's edge (mesh.loose_edges())."""
-        for x in (7.8, 8.3, 8.6):
+        for x in (7.4, 7.8, 8.3):
             p = cave("down", "hole", at=(x, 0.0))
             p.rooms["3"] = R.Room("3", "Shaft", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False)
             p.stubs.append(("1", R.STEP["east"], "open", "3"))
@@ -559,7 +559,7 @@ class Cut(unittest.TestCase):
             p.way_spots[("1", "down")]["stays"] = True
             ways.seat({0: StoreyField(p, 0)}, p)
             f = StoreyField(p, 0)
-            whole = mesh.open_voids(mesh.build(f), p.open_over(0))
+            whole = mesh.open_voids(mesh.build(f), f)
             box = ways.shaft_boxes(p, 0)[0][1]
             chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)

@@ -2572,6 +2572,34 @@
    "state": "settled"
   },
   {
+   "id": "cave.shaft_edge",
+   "sees": "where the edge of an open shaft runs on each storey: the falls' cells joined, their corners rounded, rock jutting up to 2.4 units into the drop and the drop biting up to 1.4 units into the trail; the shell's rock, the curtains under it and the shaft's walls and ice all end on it",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/shaft_edge.py:ShaftEdge",
+   "record": "cave_shell.bin frames[].shafts: storey to closed lines in plan units, the shaft on their left",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/step.py",
+    "bake/cave_shell/zones.py",
+    "bake/tools/cave_shell_census.py",
+    "src/shared/map/shaft_outline.gd",
+    "src/runtime/rooms/room_cliffs.gd",
+    "src/runtime/rooms/shaft_liner.gd",
+    "src/runtime/world/shaft_bottom.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_shaft_edge.py",
+    "tests/storeys_below_smoke.gd",
+    "tests/shaft_edge_smoke.gd"
+   ],
+   "drawn_check": "tests/shaft_edge_smoke.gd (the curtain under a turn of the trail hangs behind the edge and is no straight wall)",
+   "ticket": "FIX.639",
+   "state": "settled"
+  },
+  {
    "id": "cave.shaft_bottom",
    "sees": "where a shaft with no room under it ends: on the floor the shafts joined to it fall onto, ice lit from beneath, its rock lighter towards it",
    "stage": "6 game",

@@ -406,8 +406,6 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     over the rock keep their cut triangles whole, never dragged across the hollow onto a line at the floor. A triangle over an opening's
     middle goes too, so the middle is always bare: no part keeps a triangle over any of the opening. A point moves as one: every part's
     copy of a drawn corner (the same point on the file's grid, pack.QUANTUM) moves with it, so a seam between two parts never opens."""
-    from bake.cave_shell import mesh
-    from bake.tiles import pack
     if not rects:
         return parts
     out, pulled = {}, set()
@@ -427,18 +425,32 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
             used[np.unique(kept)] = True
             edge &= used & ~inside
             if name in PULLED_PARTS:
-                pulled |= set(map(tuple, np.rint(v[edge] * pack.QUANTUM).astype(np.int64).tolist()))
+                pulled |= point_keys(v[edge])
             tri = kept
         if len(tri):
             out[name] = (v, n, tri)
+    return drawn_onto(out, pulled, lambda x, y: openings_field(x, y, rects))
+
+
+def point_keys(points):
+    """The points on the file's grid (pack.QUANTUM), as a set."""
+    from bake.tiles import pack
+    return set(map(tuple, np.rint(points * pack.QUANTUM).astype(np.int64).tolist()))
+
+
+def drawn_onto(parts, pulled, read):
+    """`parts` with every copy of the points `pulled` (point_keys()) drawn onto the line `read`(x, y) = 0."""
+    from bake.cave_shell import mesh
+    from bake.tiles import pack
+    out = dict(parts)
     if not pulled:
         return out
     keys = sorted(pulled)
     at = np.array(keys, dtype=np.float64) / pack.QUANTUM
     qx, qy = at[:, 0], -at[:, 2]
     for _ in range(EDGE_PASSES):
-        qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, True)
-        qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, False)
+        qx, qy = mesh.onto_line(read, 0.0, qx, qy, True)
+        qx, qy = mesh.onto_line(read, 0.0, qx, qy, False)
     moved = {key: (x, y) for key, x, y in zip(keys, qx.tolist(), qy.tolist())}
     lo_x, hi_x, lo_y, hi_y = float(at[:, 0].min()), float(at[:, 0].max()), float(-at[:, 2].max()), float(-at[:, 2].min())
     for name, (v, n, tri) in list(out.items()):
