@@ -4,6 +4,10 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 ambientcg-planks/weathered_deck_planks_albedo.jpg
 ambientcg-planks/weathered_deck_planks_normal.jpg
+felak-jewel-tree/Felak_Tree.glb
+felak-jewel-tree/Felak_Tree_Image_0.jpg
+felak-jewel-tree/Felak_Tree_LOD1.glb
+felak-jewel-tree/Felak_Tree_LOD2.glb
 leaf-crowns/Orchard_Apple_Tree_A.res
 leaf-crowns/Orchard_Apple_Tree_B.res
 leaf-crowns/Orchard_Apple_Tree_C.res

@@ -6,6 +6,45 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
+		{
+			"id": "felak-jewel-tree",
+			"name": "Felak Khazad stone tree with carved jewel fruit",
+			"author": "Indemma",
+			"license": "Original procedural sculpture with textures from the private dwarven gate and causeway kit.",
+			"redistribution_allowed": false,
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"FEAT.894. Dwarven gate-wide_stone.jpg and causeway_stone.jpg supply the stone grain. All three levels use the same material and the near atlas."
+			],
+			"imported": "assets/props/felak-jewel-tree",
+			"files": [
+				{
+					"path": "assets/props/felak-jewel-tree/Felak_Tree.glb",
+					"bytes": 778600,
+					"sha256": "6f8f8ccc33fbad906b49e6ce224cae36520fd6798269b6d238815560efcd25cb"
+				},
+				{
+					"path": "assets/props/felak-jewel-tree/Felak_Tree_Image_0.jpg",
+					"bytes": 341297,
+					"sha256": "7555b764e33ce74e769e5041e51049bfd89eed72091dbaec40589763dd644a49"
+				},
+				{
+					"path": "assets/props/felak-jewel-tree/Felak_Tree_LOD1.glb",
+					"bytes": 103012,
+					"sha256": "f898e093dc9a37d90b3e75e49ed71ddd99f68a43cc33c587dc796e13c2323ed8"
+				},
+				{
+					"path": "assets/props/felak-jewel-tree/Felak_Tree_LOD2.glb",
+					"bytes": 26584,
+					"sha256": "6861804a4532556986a4121ee09f732ee9496bfce5c22e3f43c1dfb3706082fa"
+				}
+			]
+		},
 		{"id": "alkarambar", "name": "Alkarambar marble doors, columns and sanctuary carvings", "author": "Project geometry from tools/house_lab/alkarambar_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/alkarambar", "imported_formats": ["glb"], "added": "2026-12-28", "notes": ["Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."]},
 		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
 		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
