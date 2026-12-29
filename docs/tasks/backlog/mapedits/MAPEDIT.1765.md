@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a330cca1cf123771d78209481f168511"
 requested_at: "2026-12-29T16:16:19Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The character stands beside the well, not inside it"}
+topic_plan: "self"
+fast_check: "test of the standing place beside the well"
+deep_check: "picture of the reported view"
 ---
 
 # MAPEDIT.1765 — standing riiight in the very ugly model of the fountain
@@ -116,7 +119,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The character stands beside the well, not inside its model
 
 ## Processing and acceptance
 
