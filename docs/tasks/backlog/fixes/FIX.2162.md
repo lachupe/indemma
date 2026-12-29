@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, the user: "All the house kits and town tickets assign to house kit track." Handed from Bugfixing to the House kit track. Earlier work: branch fix/2162-kit-room-sides-1228; read the notes above before starting anew.
+
+## Decisions and evidence
+
+Correction to the note above: no code was written and the branch no longer exists. Start fresh; for FIX.2162 the cause is in storage/topics/bugfixing-1224b/2162-findings.md.
