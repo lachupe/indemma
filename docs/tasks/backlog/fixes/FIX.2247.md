@@ -69,3 +69,7 @@ b6c4bc3320: 8 of 8 smokes pass. The probe reached about 130 of 200 sampled rooms
 ## Causes of the rest
 
 One general fault found and fixed on fix/see-through3-1229 @ c7060f58e6 (not run in the engine): the great tower of the Chimney in Moria was never tested against the line of sight. The cave tops may be a fault of the probe, which takes the highest opacity of a whole mesh; roofs 9188 and 1020, the soil at 3141 and the wall at 14424 are open. The probe is being made exact, then one run over these rooms with pictures. Details: storage/topics/old-kits-1229/SIGHT-REST.md.
+
+## Main against the fix, same rooms
+
+100 rooms common to both runs. Rooms with a piece solid in the way, or a wall gone in the way without a mark: 21 on main, 21 on the fix (the same ones). Blocked rows by a building 38 to 34. The fix changes reported places (floor overhead at 11599, the back wall at 3864), not the general problem. Next: walls hidden without being in the way (inside only 29 rooms, put away 45, off line about 33) are tested for real holes.
