@@ -10,11 +10,12 @@ verification: {"visual": "Follow moving water north and east to grate"}
 topic_plan: "self"
 fast_check: "cave_stream_smoke"
 deep_check: "Sample actual course, corners, room joins and climb clearance"
-implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 stage: "in-progress"
 branch: "fix/fornost-stream-29"
 worktree: "mume3d-fornost-stream"
 assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29", "started": "2026-12-29T08:50:43Z"}
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "6f76fcd1ec4f", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
@@ -41,3 +42,16 @@ The 18 December Fornost streets study lines 351–360 and current room descripti
 ## Handoff / resume
 
 Pending implementation.
+
+## Independent review 2026-12-29 · 6f76fcd1ec4f · streamlook
+
+- reviewer: streamlook
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 6f76fcd1ec4f
+- verdict: land
+- check: cave_stream_smoke
+- measured: 3045 samples on floor with 2252, 0.67 m bank to climb line
+- remaining: Check moving water and first load with discovered landing in next package with FIX.2252
+- source: storage/fornost-city29/stream-review.md
+- recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
