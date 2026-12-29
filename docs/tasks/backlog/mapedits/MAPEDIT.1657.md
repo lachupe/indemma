@@ -14,6 +14,8 @@ verification: {"visual": "Your mana and moves bars now show their numbers"}
 topic_plan: "self"
 fast_check: "hud_top_band_smoke"
 deep_check: "none"
+implementers: ["hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["hud_top_band_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1657 — mana number not shown in avatar view?? MOVES??
@@ -140,3 +142,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Validation
 
 `hud_top_band_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.
+
+## Independent review 2026-12-29 · 03246b54fe92 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 03246b54fe92
+- verdict: land
+- check: hud_top_band_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-all.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
