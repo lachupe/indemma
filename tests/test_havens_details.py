@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from tests.havens_models import ROOT, vertices
+from tests.havens_models import ROOT, glb, vertices
 from tools.house_lab.rivendell_landmarks import model_stand_in_row
 
 
@@ -26,3 +26,20 @@ class HavensDetailsTest(unittest.TestCase):
                 self.assertAlmostEqual(float(points[:, 1].min()), 0, delta=0.001)
                 np.testing.assert_allclose(np.ptp(points, axis=0), [row["width"], row["height"], row["depth"]], atol=0.001)
                 self.assertEqual(models[row["path"]], model_stand_in_row(path, row["stand_in"]))
+
+    def test_silk_and_rigging_show_both_faces_and_tree_leaves_cut_out(self):
+        pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text())["pieces"]
+        for key, row in pieces.items():
+            if row.get("kit") != "havens-details":
+                continue
+            with self.subTest(piece=key):
+                _, doc, _ = glb(row)
+                surfaces = [part for mesh in doc["meshes"] for part in mesh["primitives"]]
+                materials = [doc["materials"][part["material"]] for part in surfaces]
+                self.assertTrue(materials)
+                if key in {"harlond_cobweb_trellis", "havens_fishing_boat_masts"}:
+                    self.assertTrue(all(m.get("doubleSided") for m in materials))
+                if key.endswith("_tree"):
+                    self.assertTrue(any(m.get("alphaMode") == "MASK" for m in materials))
+                if any(any(m.get("emissiveFactor", [])) for m in materials):
+                    self.assertTrue(row.get("keep_emission"))
