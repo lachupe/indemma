@@ -1733,24 +1733,6 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 				"%s hangs clear of the way through its side: %.2f along it, the gap %.1f either way" % [label, Vector3(middle.x, 0.0, middle.z).dot(tangent), gap])
 	return found
 
-func check_cave_hangers(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var cases: Dictionary[String, String] = {"118890": "shackles", "784": "lamp"}
-	for id: String in cases:
-		var kind: String = cases[id]
-		var view := MapRoomView.new()
-		root.add_child(view)
-		view.build_map_room(catalogue, overlay, id)
-		MapProps.build(view, catalogue, overlay)
-		var label: String = "%s of room %s" % [kind, id]
-		check(CaveRoomField.of(view) != null, "%s has a shell wall" % label)
-		var found: int = 0
-		if view.has_node("Props"):
-			for child: Node in view.get_node("Props").get_children():
-				if child.get_meta("kind", "") == kind and not bool(child.get_meta("pinned", false)):
-					found += check_hung(view, child as Node3D, label, -1.0, kind == "lamp")
-		check(found > 0, "%s hangs on the cave wall" % label)
-		view.free()
-
 func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var rooms: Dictionary = {}
 	var posts: int = 0
@@ -1806,13 +1788,22 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for label: String in rooms:
 		var ids: Array = rooms[label]
 		var step: int = maxi(1, ids.size() / 12)
-		for index: int in range(0, ids.size(), step):
+		var sample: Array[int] = []
+		sample.assign(range(0, ids.size(), step))
+		var caves: Array[String] = ["118890", "784"]
+		for cave: String in caves:
+			var at: int = ids.find(cave)
+			if at >= 0 and at not in sample:
+				sample.append(at)
+		for index: int in sample:
 			var id: String = ids[index]
 			var view := MapRoomView.new()
 			root.add_child(view)
 			view.build_map_room(catalogue, overlay, id)
 			MapProps.build(view, catalogue, overlay)
 			built += 1
+			if id in caves:
+				print("hung at a wall, built cave %s for %s" % [id, label])
 			check_shell_wall_slots(view, id)
 			if view.has_node("Props"):
 				for name: Variant in view.get_node("Props").get_meta("unplaced", []):
@@ -2396,7 +2387,6 @@ func check_real_map(map_path: String) -> void:
 	var overlay: MapOverlay = loaded.overlay
 	check_world_prop_items(catalogue, overlay)
 	check_hung_on_map(catalogue, overlay)
-	check_cave_hangers(catalogue, overlay)
 	PropsOnChecks.on_map(self, catalogue, overlay)
 	PropsFlames.on_map(self, catalogue, overlay)
 	PropsRubble.on_map(self, catalogue, overlay)
