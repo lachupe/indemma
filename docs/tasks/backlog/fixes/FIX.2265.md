@@ -10,11 +10,12 @@ verification: {"visual": "Show a higher continuous waterfall from the upper rive
 topic_plan: "self"
 fast_check: "tests.test_hillside"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-cascade-29"
 worktree: "mume3d-rv-cascade-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-cascade-29", "branch": "fix/rv-cascade-29", "started": "2026-12-29T08:34:16Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "Check linked falls both ways after bake, discovery of lower entrance.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2265 — Give the Bruinen waterfall a high visible plunge into the lower gorge
@@ -42,3 +43,15 @@ House kit work from chat. Intake remains with Hardening. See storage/topics/rv-o
 ## Handoff / resume
 
 Initial implementation on fix/rv-cascade-29.
+
+## Independent review 2026-12-29 · b8874723946f · fallsfirst and fallshigh
+
+- reviewer: fallsfirst and fallshigh
+- model: Codex
+- day: 2026-12-29
+- sha: b8874723946f
+- verdict: land
+- check: waterfalls_smoke
+- remaining: Check linked falls both ways after bake, discovery of lower entrance.
+- source: storage/topics/rv-outdoor-28/fallshigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
