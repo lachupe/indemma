@@ -155,6 +155,8 @@ func _ready() -> void:
 			if text_reader.total_global_unread() == 0:
 				unread_banner.dismiss())
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+			if _read_by_the_sign(scope, doc):
+				return
 			if text_reader.dismissed or text_reader.silent_sync or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
 			var sec: String = str(doc.get("section", "viewed"))
@@ -183,7 +185,7 @@ func _ready() -> void:
 				open_news_section("help"))
 		text_reader.unread_sync_needed.connect(_queue_unread_sync)
 		text_reader.taken.connect(func(scope: String, lines: PackedStringArray) -> void:
-			if _took_in_sight(scope) and _boards_hidden_in_transcript() and ctx.ui.console != null:
+			if _took_in_sight(scope, lines) and _boards_hidden_in_transcript() and ctx.ui.console != null:
 				ctx.ui.console.take_from_log(lines))
 		text_reader.pager_changed.connect(func(active: bool, _prompt: String, _pct: int, _narrow: bool) -> void:
 			if active and text_reader.silent_sync:
@@ -477,8 +479,19 @@ func forget() -> void:
 	track_pill.hide()
 	unread_banner.dismiss()
 
-func _took_in_sight(scope: String) -> bool:
-	return is_reader_open() if scope == TextReaderState.SCOPE_ROOM else is_news_open()
+func _took_in_sight(scope: String, lines: PackedStringArray) -> bool:
+	if scope != TextReaderState.SCOPE_ROOM:
+		return is_news_open()
+	var card: ThingCard = ctx.ui.hud.thing_card
+	return is_reader_open() or (card != null and card.reads(lines))
+
+func _read_by_the_sign(scope: String, doc: Dictionary) -> bool:
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	var card: ThingCard = ctx.ui.hud.thing_card
+	if scope != TextReaderState.SCOPE_ROOM or str(doc.get("section", "")) != "sign" or bool(doc.get("paged", false)) \
+			or card == null or is_reader_open() or reader.dismissed or reader.silent_sync:
+		return false
+	return card.show_reading(str(doc.get("body", "")))
 
 func _can_auto_open(window: Control) -> bool:
 	if ctx == null:

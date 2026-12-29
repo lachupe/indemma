@@ -139,6 +139,7 @@ var comms_look := CommsLook.new()
 var skill_intel: SkillIntelWindow = null
 var prompt_field: PromptField = null
 var track_pill: Control = null
+var thing_card: ThingCard = null
 var window_rects: Dictionary = {}
 var unread_banner: Control = null
 
