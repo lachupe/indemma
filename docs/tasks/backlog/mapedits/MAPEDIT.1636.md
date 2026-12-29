@@ -65,3 +65,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Acceptance
 
 Capture rooms: 11526 11527 11573 11575 11592 11590 User approved the drawn concept on 29 December, “Ok, lets go with this concept!” See storage/topics/tharbad-29/state.md.
+
+## Acceptance
+
+- Offset the crossing east per Plank-study.png, with 10 m of 1.8 m boards on muddy banks across 8 m of water, open east tracks and narrow northern approach above the lane.
