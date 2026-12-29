@@ -3679,6 +3679,9 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Armazac's Home Sweet Home (1777, grey-havens), a building: proofreading class A1 (I1), \"As you enter this room\"; roofed and indoors."
 		},
 		"mm:17858": {
+			"hand": [
+				{"prop": "column", "pieces": ["fornost_tower_foot"], "anchor": "wall", "side": "north", "along": 0.5, "off": 8.0, "up": -4.6, "facing": 0.0, "height": 4.6, "tint": "none", "evidence": "by hand: MAPEDIT.1643, 2026-12-29. Support the west chapel at the same level as the passage without adding a room below it. Undo: drop this line."}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Holy Chapel (17858, fornost), a building: proofreading class A1 (I1), \"top of the stairs leading\"; roofed and indoors."
@@ -3922,7 +3925,7 @@
 			"curated": true,
 			"hand": [
 				{"prop": "workbench", "pieces": ["fornost_oil_winch"], "anchor": "floor", "at": [-2.8, 2.2], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"some winches ... large pot containing a thick fluid, probably oil ... mounted on an axis which allows it to be tilted\"."},
-				{"prop": "rug", "pieces": ["fornost_murder_grate"], "anchor": "floor", "at": [0.0, -2.4], "facing": 0.0, "height": 0.036, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
+				{"prop": "rug", "pieces": ["fornost_murder_grate"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.036, "tint": "none", "evidence": "by hand: MAPEDIT.1643, over the ceiling grille in 3855. Undo: north -2.4. FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Above the Gate of Fornost (17857, fornost), a building: the machinery room above the gate, with a fireplace; roofed and indoors."
 		},
@@ -5252,7 +5255,9 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Under the Wall, between the Gates (3855, fornost), a building: proofreading class A1 (S2), \"between two portals\"; roofed and indoors."
 ,
 			"hand": [
-				{"prop": "shelf", "pieces": ["fornost_wall_bronze_plaque"], "anchor": "floor", "at": [-7.4, 0.0], "facing": 0.0, "height": 1.82, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"A bronze plaque is fixed on the wall.\""},
+				{"prop": "column", "pieces": ["fornost_passage_flank"], "anchor": "floor", "at": [-5.44, 0.0], "facing": 180.0, "height": 4.56, "tint": "none", "evidence": "by hand: MAPEDIT.1643, 2026-12-29. West return of the gatehouse, recessed for the bronze plaque. Undo: drop this line."},
+				{"prop": "column", "pieces": ["fornost_passage_flank"], "anchor": "floor", "at": [5.44, 0.0], "facing": 0.0, "height": 4.56, "tint": "none", "evidence": "by hand: MAPEDIT.1643, 2026-12-29. East return of the gatehouse, leaving the central six metres for the passage. Undo: drop this line."},
+				{"prop": "shelf", "pieces": ["fornost_wall_bronze_plaque"], "anchor": "floor", "at": [-3.24, 0.0], "facing": 180.0, "height": 1.82, "tint": "none", "evidence": "by hand: MAPEDIT.1643, face the central route from its west recess. Undo: east -7.4 facing 0. FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"A bronze plaque is fixed on the wall.\""},
 				{"prop": "column", "pieces": ["fornost_overhead_machicolations"], "anchor": "ceiling", "at": [0.0, 0.0], "drop": 0.0, "facing": 0.0, "height": 0.36, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"Glancing up you notice machicolations through which hot oil or missiles can be rained down upon an invading enemy.\""}
 			]
 		},
