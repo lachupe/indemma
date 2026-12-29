@@ -57,3 +57,7 @@ feat/missing-house-parts-1229 @ df9db6ece4 carries both works. Model on nb10: 6,
 ## Pictures of ruins, battlements and black stone
 
 Run hk-parts4 on 98eba3284e: 13 pictures, 100 Python tests passed. Elven battlements good. Faults: daylight between pillar shaft and head/foot; black stone reads brown with dark mortar; Edhil ruin mixes block and smooth panels with a step; its door looks new. Back with the parts worker.
+
+## Dwarven pieces: measured profiles
+
+Asked by the dwarven session, 12-29: any new dwarven house piece matches the pier section, shop and civil profiles in mume3d-knowledge/proposals/dwarven-architecture-2026-12-29 (a2b0acb): the shaft cuts and corbel proportions of the carved wall half column in FEAT.844. No dwarven piece is in work here now.
