@@ -95,3 +95,7 @@ User: "We missed double click, indeed. Let double click label with a new label. 
 - remaining: Group frames keep their old clicks until the user decides; the guide picture shows the old look; MUME's live answer to label not tried.
 - source: storage/topics/ux-ui/review-ui-reports-1228.md
 - recorded_by: 005b2e50-c771-5afe-acc0-00004e09fa6d
+
+## Note 2026-12-29
+
+Live test 2026-12-29 by the session Live testing (board bcedd6746b5f; client 146bda4fbd, libs adbec8f392), on Barliman and a barman: left click sent only "examine butterbur" / "examine barman" and opened the actions; right click sent nothing and set the target; "label barliman kazoo" and "label barman widget" were answered Ok. and stood over the right figures. Not tested: the real double click (its command #label was run instead) and two figures of one name.
