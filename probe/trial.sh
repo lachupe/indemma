@@ -24,10 +24,23 @@ if ! python3 -m bake.layout_py.found_fresh --map="$PWD/data/map"; then
   python3 -m bake.layout_py.found_fresh --map="$PWD/data/map" || exit 1
 fi
 say "found_fresh ok"
-say "bake"
-bake/release.sh --run --out="$out/world" --no-verify 2>&1 | tee "$out/release.log"
-code=${PIPESTATUS[0]}
-say "bake exit $code"
+resume=()
+for attempt in 1 2 3 4 5 6; do
+  say "bake attempt $attempt"
+  bake/release.sh --run --out="$out/world" --no-verify "${resume[@]}" 2>&1 | tee "$out/release.log"
+  code=${PIPESTATUS[0]}
+  say "bake exit $code"
+  (( code )) || break
+  names="$(sed -n 's/.*NoPlot: no plot house of [0-9]* designs: python3 -m tools.house_lab.plot_houses //p' "$out/release.log" | tail -n 1)"
+  kept="$(sed -n 's/.*continue it: .*--resume=\(.*\)$/\1/p' "$out/release.log" | tail -n 1)"
+  cp "$out/release.log" "$out/release.$attempt.log"
+  [[ -n "$names" && -n "$kept" ]] || exit "$code"
+  say "building missing plot designs: $names"
+  python3 -m tools.house_lab.plot_houses $names || exit 1
+  mkdir -p "$out/plots"
+  for name in $names; do cp "data/house_kit/plots/$name.json" "$out/plots/"; printf '%s\n' "$name" >> "$out/plots.names"; done
+  resume=("--resume=$kept")
+done
 (( code == 0 )) || exit "$code"
 say "smokes on the trial world"
 MUME_WORLD_FINE="$out/world" tests/run_all.sh "--out=$out/tests" --no-cache side_draw_smoke face_rows_smoke warm_kinds_smoke ceilings_smoke
@@ -56,4 +69,10 @@ MUME_WORLD_FINE="$out/world" timeout 900 tools/batch_captures.sh "$out/pics" fp 
   '#view farm-eyes:588209:eyes:270' '#view farm-orbit:588209:orbit:45:50:30' \
   '#view grass-115023:115023:eyes:0' '#view grass-4748:4748:eyes:0' > "$out/pics.log" 2>&1
 say "pictures exit $?"; ls "$out/pics"
+if [[ -f "$out/plots.names" ]]; then
+  say "rooms of the built designs"
+  while read -r name; do grep -rlF "$name" "$out/world" | head -n 5; done < "$out/plots.names"
+  while read -r name; do rm -f "data/house_kit/plots/$name.json"; done < "$out/plots.names"
+fi
+git checkout -q -- data/overlays/found.json data/overlays/readings_sides.json
 say "done"
