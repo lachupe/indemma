@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen
+
+Picture storage/rented/results/fix-black-opening-1229-1229-102808-3380798/pics/eyes-111188.png (main plus the black panel fix, 12-29): the neighbour's cream pilaster hangs in front of the arch, its foot above the floor. Look again after the next house kit bake (Rivendell bays rebuilt there) before mending.
