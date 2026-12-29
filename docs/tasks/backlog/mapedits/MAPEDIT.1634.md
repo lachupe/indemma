@@ -69,3 +69,7 @@ The user: “I would squeeze, move do whatever to move this Dreary glade and its
 ## Visual checks
 
 Capture rooms: 116183, 17856, 108503
+
+## Acceptance
+
+- Straight wall at x223.5 retains all 14 full house frontages, east approach and existing exits. - Both gate roofs stand at level 3, with landing 17855 and western roof unchanged.
