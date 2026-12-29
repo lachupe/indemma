@@ -6,8 +6,11 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "A capture run at full textures on a 16 GB card peaks near 11.5 GB of RAM again, and streaming still runs on small and shared cards"}
+topic_plan: "self"
+fast_check: "texture_stream_smoke"
+deep_check: "the same capture on main and on the branch, peak_mb compared"
 ---
 
 # PERF.304 — A running game holds 3.5 GB more memory since midday of 28 December
