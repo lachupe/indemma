@@ -2,16 +2,20 @@ class_name QuickButtons
 extends PanelContainer
 
 const MOST: int = 6
+const PRIORITY_SPARE: int = -3
+const PRIORITY_ESCAPE: int = -2
+const PRIORITY_RESCUE: int = -1
 const PRIORITY_LEAST: int = 0
 const PRIORITY_MOST: int = 9
 const PRIORITY_USUAL: int = 5
 const LABEL_LETTERS: int = 24
 const TAKEOVER_REST: float = 1.0
+const REST_ALPHA: float = 0.45
 const QUICK_HELP: String = "#quick N (1 to 6): press the quick action bar's button number N, as a click does; Alt+1 to Alt+6 as shipped. " \
 		+ "#quick [-for SECONDS] [-pri N] LABEL=COMMAND: a button on the quick action bar (over the cells) for this" \
 		+ " session; a click runs COMMAND, and the button shows the key bound to COMMAND, else its number's. -for: it leaves by itself after SECONDS, the polite form: without it the" \
-		+ " button stays until #unquick, the link's end, or until others push it out. -pri N, 0 to 9 (5 where none): the higher stands" \
-		+ " first, the newer first among equals. At most %d stand: one more pushes out the lowest priority, the oldest among equals." % MOST \
+		+ " button stays until #unquick, the link's end, or until others push it out. The buttons stand in the order of their numbers." \
+		+ " At most %d stand: -pri N, 0 to 9 (5 where none), says which stay, one more pushes out the lowest priority, the oldest among equals." % MOST \
 		+ " The same LABEL again replaces the button and starts its time anew. #quick [-char] -room [ID]|-mob WORD|-item WORD [-pri N]" \
 		+ " LABEL=COMMAND: a saved button, there only while you stand in that room (no ID: this one; an ID as #goto takes it), or while a" \
 		+ " mob or a thing on the ground answers to WORD; -char keeps it for this character alone. An action, a timer or a script saves none, and a saved COMMAND" \
@@ -35,6 +39,8 @@ class Entry:
 	var made: int = 0
 	var number: int = 0
 	var left: float = INF
+	var act: Callable = Callable()
+	var owned: bool = false
 
 class Reply:
 	var text: String = ""
@@ -57,6 +63,10 @@ var _last_number: Dictionary[String, int] = {}
 var _freed_at: Dictionary[int, float] = {}
 var _freed_by: Dictionary[int, Entry] = {}
 var _rest_until: Dictionary[int, float] = {}
+var _drawn: Array[Entry] = []
+var _places: Dictionary[String, Rect2] = {}
+var _still_from: Dictionary[String, float] = {}
+var _unsorted: bool = false
 
 func _init() -> void:
 	name = "QuickButtons"
@@ -65,6 +75,7 @@ func _init() -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.sort_children.connect(_row_sorted)
 	add_child(row)
 	visible = false
 
@@ -75,12 +86,17 @@ func _process(delta: float) -> void:
 		rebuild()
 	FrameBudget.end(&"hud.quick_buttons")
 
-static func stands_before(one: Entry, other: Entry) -> bool:
+static func ranks_before(one: Entry, other: Entry) -> bool:
 	return one.priority > other.priority or (one.priority == other.priority and one.made > other.made)
+
+func ranked() -> Array[Entry]:
+	var order: Array[Entry] = entries.duplicate()
+	order.sort_custom(ranks_before)
+	return order
 
 func standing() -> Array[Entry]:
 	var order: Array[Entry] = entries.duplicate()
-	order.sort_custom(stands_before)
+	order.sort_custom(func(one: Entry, other: Entry) -> bool: return one.number < other.number)
 	return order
 
 func labels() -> Array[String]:
@@ -91,10 +107,9 @@ func labels() -> Array[String]:
 
 func drawn_labels() -> Array[String]:
 	var out: Array[String] = []
-	var order: Array[Entry] = standing()
 	for index: int in range(buttons.size()):
 		if buttons[index].visible:
-			out.append(order[index].label)
+			out.append(_drawn[index].label)
 	return out
 
 static func number_command(number: int) -> String:
@@ -119,16 +134,23 @@ func number_for(entry: Entry) -> int:
 	for number: int in range(1, MOST + 1):
 		if not entries.any(func(other: Entry) -> bool: return other.number == number):
 			free.append(number)
+	var open: Array[int] = free.filter(func(number: int) -> bool: return not freed_by_another_owner(number, entry))
+	if open.is_empty():
+		open = free
 	var before: int = _last_number.get(entry.key, 0)
-	if before in free:
+	if before in open:
 		return before
-	for number: int in free:
+	for number: int in open:
 		if _freed_by.has(number) and shown(_freed_by[number]) == shown(entry):
 			return number
-	for number: int in free:
+	for number: int in open:
 		if _clock - float(_freed_at.get(number, -INF)) >= TAKEOVER_REST:
 			return number
-	return free[0]
+	return open[0]
+
+func freed_by_another_owner(number: int, entry: Entry) -> bool:
+	var before: Entry = _freed_by.get(number)
+	return before != null and before.owned and before.key != entry.key
 
 func seat(entry: Entry, number: int) -> void:
 	entry.number = number
@@ -140,6 +162,41 @@ func seat(entry: Entry, number: int) -> void:
 func resting(number: int) -> bool:
 	return _clock < float(_rest_until.get(number, -INF))
 
+func click_rests(entry: Entry) -> bool:
+	return resting(entry.number) or _clock < float(_still_from.get(entry.key, INF))
+
+func watch_places() -> void:
+	if _unsorted:
+		return
+	var reach: float = float(row.get_theme_constant("separation"))
+	var places: Dictionary[String, Rect2] = {}
+	var still_from: Dictionary[String, float] = {}
+	for index: int in range(buttons.size()):
+		var entry: Entry = _drawn[index]
+		if buttons[index].is_visible_in_tree():
+			var at: Rect2 = buttons[index].get_global_rect()
+			var was: Rect2 = _places.get(entry.key, Rect2())
+			var moved: bool = not _places.has(entry.key) or absf(at.position.x - was.position.x) >= reach \
+					or absf(at.end.x - was.end.x) >= reach or absf(at.position.y - was.position.y) >= reach
+			places[entry.key] = at if moved else was
+			still_from[entry.key] = _clock + TAKEOVER_REST if moved else _still_from[entry.key]
+	_places = places
+	_still_from = still_from
+	for index: int in range(buttons.size()):
+		dim(buttons[index], _drawn[index])
+
+func dim(button: Button, entry: Entry) -> void:
+	button.modulate.a = REST_ALPHA if click_rests(entry) else 1.0
+
+func click(entry: Entry) -> void:
+	watch_places()
+	if not _unsorted and not click_rests(entry):
+		press_entry(entry)
+
+func _row_sorted() -> void:
+	_unsorted = false
+	watch_places()
+
 func drop(entry: Entry) -> void:
 	entries.erase(entry)
 	_freed_at[entry.number] = _clock
@@ -149,23 +206,25 @@ func entry_of(label: String) -> Entry:
 	for entry: Entry in entries:
 		if entry.key == label:
 			return entry
+	for entry: Entry in entries:
+		if entry.owned and entry.label == label:
+			return entry
 	return null
 
-func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF, values: Dictionary = {}, instead_of: String = "") -> bool:
-	var old: Entry = entry_of(label)
-	if old == null and not instead_of.is_empty():
-		old = entry_of(instead_of)
+func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF, values: Dictionary = {}, key: String = "") -> bool:
+	var old: Entry = entry_of(label if key.is_empty() else key)
 	if old != null:
 		drop(old)
 	var entry := Entry.new()
-	entry.key = label
+	entry.key = label if key.is_empty() else key
+	entry.owned = not key.is_empty()
 	entry.label = label
 	entry.command = command
 	entry.values = values
-	entry.priority = clampi(priority, PRIORITY_LEAST, PRIORITY_MOST)
+	entry.priority = clampi(priority, PRIORITY_SPARE, PRIORITY_MOST)
 	entry.left = seconds
 	_made += 1
-	entry.made = _made
+	entry.made = old.made if old != null and entry.owned else _made
 	if not admit(entry, old):
 		return false
 	rebuild()
@@ -173,8 +232,8 @@ func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds
 
 func admit(entry: Entry, old: Entry = null) -> bool:
 	if entries.size() >= MOST:
-		var last: Entry = standing()[-1]
-		if stands_before(last, entry):
+		var last: Entry = ranked()[-1]
+		if ranks_before(last, entry):
 			return false
 		drop(last)
 	var number: int = old.number if old != null else number_for(entry)
@@ -214,7 +273,7 @@ func fill() -> void:
 	for entry: Entry in present:
 		if entry not in entries:
 			waiting.append(entry)
-	waiting.sort_custom(stands_before)
+	waiting.sort_custom(ranks_before)
 	for entry: Entry in waiting:
 		if entries.size() >= MOST:
 			return
@@ -234,6 +293,8 @@ func clear() -> void:
 	_freed_at.clear()
 	_freed_by.clear()
 	_rest_until.clear()
+	_places.clear()
+	_still_from.clear()
 	present.clear()
 	if not entries.is_empty():
 		entries.clear()
@@ -252,22 +313,25 @@ func advance(delta: float) -> void:
 	if not over.is_empty():
 		fill()
 		rebuild()
+	watch_places()
 
 func press(label: String) -> void:
 	press_entry(entry_of(label))
 
 func press_entry(entry: Entry) -> void:
-	if entry != null and run.is_valid():
+	if entry == null:
+		return
+	if entry.act.is_valid():
+		entry.act.call()
+	elif run.is_valid():
 		run.call(entry.command, entry.values)
 
 func press_number(number: int) -> void:
 	if not visible or resting(number):
 		return
-	var order: Array[Entry] = standing()
 	for index: int in range(buttons.size()):
-		var entry: Entry = order[index]
-		if entry.number == number and buttons[index].visible:
-			press_entry(entry)
+		if _drawn[index].number == number and buttons[index].visible:
+			press_entry(_drawn[index])
 			return
 
 func rebuild() -> void:
@@ -276,12 +340,15 @@ func rebuild() -> void:
 		button.queue_free()
 	buttons.clear()
 	_laid = bindings.laid if bindings != null else -1
-	for entry: Entry in standing():
+	_drawn = standing()
+	_unsorted = not _drawn.is_empty()
+	for entry: Entry in _drawn:
 		var button := Button.new()
 		HudStyle.soft_button(button, KeyHints.worded(key_of(entry), entry.label), HudStyle.TINY_SIZE)
 		button.name = "Quick_%d" % entry.made
 		KeyHints.set_hint(button, KeyHints.worded("", shown(entry)))
-		button.pressed.connect(press_entry.bind(entry))
+		button.pressed.connect(click.bind(entry))
+		dim(button, entry)
 		row.add_child(button)
 		buttons.append(button)
 	visible = not held_back and not entries.is_empty()
@@ -291,7 +358,7 @@ func sides() -> float:
 	return get_theme_stylebox("panel").get_minimum_size().x
 
 func least_width() -> float:
-	return sides() + (buttons[0].get_combined_minimum_size().x if not buttons.is_empty() else 0.0)
+	return sides() + (buttons[_drawn.find(ranked()[0])].get_combined_minimum_size().x if not buttons.is_empty() else 0.0)
 
 func full_width() -> float:
 	var width: float = sides() + float(row.get_theme_constant("separation")) * maxf(float(buttons.size() - 1), 0.0)
@@ -303,10 +370,11 @@ func fit(room: float) -> void:
 	var gap: float = float(row.get_theme_constant("separation"))
 	var used: float = sides()
 	var fits: bool = true
-	for index: int in range(buttons.size()):
-		var button: Button = buttons[index]
-		used += button.get_combined_minimum_size().x + (gap if index > 0 else 0.0)
-		fits = fits and (index == 0 or used <= room)
+	var order: Array[Entry] = ranked()
+	for rank: int in range(order.size()):
+		var button: Button = buttons[_drawn.find(order[rank])]
+		used += button.get_combined_minimum_size().x + (gap if rank > 0 else 0.0)
+		fits = fits and (rank == 0 or used <= room)
 		if button.visible != fits:
 			button.visible = fits
 

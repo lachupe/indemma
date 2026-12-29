@@ -1,6 +1,7 @@
 extends RefCounted
 
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+const DwarvenFront = preload("res://src/runtime/rooms/dwarven_front.gd")
 
 
 const ROCK: String = "rock"
@@ -36,6 +37,7 @@ const LOWEST_TIP: float = 2.75
 const RUN_STANDS: float = 2.0
 const RUN_SHORT: float = 0.02
 const RUN_BEHIND: float = 0.45
+const LIP: float = 0.1
 const FACE_OVER: float = 0.35
 const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
@@ -131,6 +133,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	if TypedRead.flag(plan, "dwarven"):
 		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
 		DwarvenGalleries.build(node, view, catalogue, plan)
+	DwarvenFront.close(node, view, catalogue, overlay, plan)
 	return node
 
 static func refresh_columns(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -1495,6 +1498,7 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 	var base_top: float = float(plan["edge"]) - (DROOP if kind == ROCK else 0.0) + 0.05
 	var tops: Array = plan.get("tops", [])
 	var runs: Array = plan.get("run_skirts", [])
+	var walls: Array = plan.get("room_sides", [])
 	for side: int in range(mini(4, skirts.size())):
 		var top: float = maxf(base_top, float(tops[side]) + 0.05) if side < tops.size() else base_top
 		var whole: float = float(skirts[side])
@@ -1506,6 +1510,8 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				crag(surface, side_ends(plan, side), whole, top, uv, seed)
 			else:
 				add_skirt(surface, plan, side_ends(plan, side), whole, top, uv)
+		elif str(plan.get("family", "")) == "worked" and side < walls.size() and str(walls[side]) == WALL:
+			add_skirt(surface, plan, side_ends(plan, side), float(plan["edge"]) - LIP, top, uv)
 		for run: Vector3 in (runs[side] if side < runs.size() else []):
 			if run.z >= top:
 				continue
@@ -1554,6 +1560,7 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 	var unseen: bool = bool(plan.get("unseen", false))
 	var closed: Dictionary = plan.duplicate()
 	closed.erase("run_skirts")
+	closed.erase("room_sides")
 	closed["skirts"] = bottoms.map(func(bottom: float) -> float: return minf(bottom, standard_edge()) if unseen else bottom)
 	if unseen:
 		closed["inset"] = SEAM_DARK_INSET

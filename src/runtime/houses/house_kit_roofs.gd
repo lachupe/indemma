@@ -273,6 +273,10 @@ static func block_of(targets: Array[Dictionary], anchor: String) -> String:
 	return TypedRead.text(TypedRead.dict(targets[0], "crown"), "block", anchor) if not targets.is_empty() else anchor
 
 
+static func stays_inside(roof: MapRoof, targets: Array[Dictionary]) -> bool:
+	return roof.keeps_inside or (not targets.is_empty() and TypedRead.flag(TypedRead.dict(targets[0], "crown"), "clear_ceiling"))
+
+
 static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	if targets.is_empty():
 		return
@@ -281,7 +285,7 @@ static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	var boxed := boxed_rect(roof).size if single_multi_cell(roof) else Vector2.ONE
 	if boxed.x <= 0.0 or boxed.y <= 0.0:
 		boxed = Vector2.ONE
-	roof.keeps_inside = roof.keeps_inside or TypedRead.flag(plan, "clear_ceiling")
+	roof.keeps_inside = stays_inside(roof, targets)
 	roof.own_tall = tall_of(plan)
 	roof.own_measure = Vector3(roof.own_tall * boxed.x / span.x, 1.0, roof.own_tall * boxed.y / span.y)
 	for piece: MeshInstance3D in roof.pieces:

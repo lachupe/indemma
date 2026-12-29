@@ -5,6 +5,7 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const RoomBuild = preload("res://src/runtime/rooms/room_build.gd")
 const CEILING: float = 4.03
 var turned := Basis()
+var edge: float = 0.0
 
 class RowSides extends PlotSides:
 	func _init(rows: Array) -> void:
@@ -74,18 +75,21 @@ func north_wall(rows: Array, covered: bool = false) -> Mesh:
 	var pieces := RowSides.new(rows)
 	var view := MapRoomView.new()
 	view.id = "home"
+	view.boundary_styles = ["none", "wall", "none", "none"]
 	view.bake_sides = [{}, {"walled": true, "top": CEILING, "own_top": CEILING, "runs": pieces.own_wall_runs(map.layout, "home", DOOR_EDGE, 0.0, covered)}] as Array[Dictionary]
 	var overlay := MapOverlay.new()
 	overlay.looks = func(_id: String) -> Variant: return {}
 	var plan := RoomCeiling.plan_for(view, map, overlay)
 	view.free()
 	turned = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0)
+	edge = float(plan["edge"])
 	return RoomCeiling.mesh_for(plan)
 
 func run() -> void:
 	found_in_play()
 	var level := north_wall([[-4.0, 8.0, CEILING], [4.0, 8.0, CEILING]])
-	check(not closed_at(level, 4.0, 3.5) and not closed_at(level, -4.0, 3.5), "a wall that reaches its ceiling gets no face behind it")
+	check(not closed_at(level, 4.0, 3.5) and not closed_at(level, -4.0, 3.5), "a wall that reaches its ceiling gets no face down behind it")
+	check(closed_at(level, 4.0, edge - 0.07) and closed_at(level, -4.0, edge - 0.07), "just under its edge a worked ceiling is closed behind a wall that reaches it, for kit walls have dipped tops")
 	var slit := north_wall([[-4.0, 8.0, CEILING], [4.0, 8.0, 3.0]])
 	check(closed_at(slit, 4.0, 3.5), "over the lower stretch of a side the wall is closed to the ceiling")
 	check(not closed_at(slit, -4.0, 3.5), "and nothing is put behind the stretch that reaches it")
