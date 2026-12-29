@@ -155,7 +155,8 @@ func entry_of_slot(number: int) -> Dictionary:
 	return row.entry_at(number - row.first_slot) if row != null else {}
 
 func key_of_slot(number: int) -> String:
-	return ActionButtons.key_in(bindings, entry_of_slot(number), number)
+	var own: String = bindings.own_hint(FightKeys.slot_command(number)) if bindings != null else ""
+	return own if not own.is_empty() else ActionButtons.key_in(bindings, entry_of_slot(number), number)
 
 static func cell_words(entry: Dictionary) -> String:
 	if entry.is_empty():
