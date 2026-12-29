@@ -115,6 +115,34 @@ func cave_kit_faces() -> void:
 		check_eq(worn["cave|cave"][1][0], CAVE_ROCK, "the rock is the cave's")
 	check_eq(SideKitDraw.cave_faces(groups, meshes, edge, shells, "", Vector3.ZERO), groups, "a side of no cave rock is left")
 
+func painted(material: ShaderMaterial) -> Array:
+	return [material.get_shader_parameter(&"tint"), material.get_shader_parameter(&"saturation")]
+
+func cave_rock_paint() -> void:
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.5, 0.5, 0.5)
+	var piece := BoxMesh.new()
+	piece.material = stone
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var cave: Dictionary = {"path": CaveKit.path_of("wall_half", WallKits.DEFAULT_FAMILY)}
+	var face := Transform3D(Basis.looking_at(-RectIndex.side_normal(Grid.SIDES.find("south"))), Vector3.ZERO)
+	var key: String = "kit:cavekit/template-wall-half"
+	var groups: Dictionary = {"cave": ClosedBays.laid([key, own, 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], key, [face])}
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	var worn: Dictionary = SideKitDraw.cave_faces(groups, {key: cave}, "home:north|lane:south", shells, CAVE_ROCK, Vector3.ZERO)
+	check(worn.has("cave|cave"), "the piece faces the cave")
+	if not worn.has("cave|cave"):
+		return
+	var kit: ShaderMaterial = SideKitDraw.new().material_of(piece, key, worn["cave|cave"][1], 0, cave)
+	var shell: ShaderMaterial = RockMass.shell_rock(Color.html(CAVE_ROCK), [])
+	check_eq(painted(kit), painted(shell), "a cave kit piece wears the cave's rock in the colour of the shell beside it")
+	var cut: Dictionary = {"path": WallKits.path_of("cut_rock", "wall")}
+	var hewn: ShaderMaterial = SideKitDraw.new().material_of(piece, "kit:cut_rock/wall", SideKitDraw.cave_look(own, CAVE_ROCK, cut), 2, cut)
+	var rock := Color.html(CAVE_ROCK)
+	var tint: Color = hewn.get_shader_parameter(&"tint")
+	check(tint.is_equal_approx(Color(rock.r * 0.5, rock.g * 0.5, rock.b * 0.5)), "a hewn wall beside a cave keeps its own paint, not %s" % tint)
+
 func run() -> void:
 	own_plans()
 	unseen_sighted_found()
@@ -122,6 +150,7 @@ func run() -> void:
 	open_sky_way()
 	rock_worn()
 	cave_kit_faces()
+	cave_rock_paint()
 	JsonFile.forget()
 	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
