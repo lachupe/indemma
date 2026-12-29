@@ -49,6 +49,9 @@
     {"set": "together", "name": "neutral", "kind": "neutral"},
     {"set": "together", "name": "torch-slabs", "kind": "game", "slabs": true},
     {"set": "together", "name": "eye", "kind": "eye", "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
+    {"set": "together", "name": "eye-neutral", "kind": "eye", "neutral": true, "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
+    {"set": "granite", "name": "eye", "kind": "eye", "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
+    {"set": "granite", "name": "eye-neutral", "kind": "eye", "neutral": true, "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
     {"set": "together", "name": "eye-slabs", "kind": "eye", "slabs": true, "eye": [-9.0, -2.6, 1.8], "look": [4.0, 1.6, 4.4]},
     {"set": "together", "name": "eye-break", "kind": "eye", "eye": [-0.4, -0.6, 1.8], "look": [6.2, -4.4, 1.7]}
   ]

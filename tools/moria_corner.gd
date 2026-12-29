@@ -36,7 +36,7 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, _booted
 			continue
 		var roles := TypedRead.dict(TypedRead.dict(data, "sets"), TypedRead.text(picture, "set"))
 		var kind := TypedRead.text(picture, "kind")
-		var work := _Corner.build(data, _Corner.looks(stones, roles, carving), figure, kind != "neutral", TypedRead.flag(picture, "slabs"))
+		var work := _Corner.build(data, _Corner.looks(stones, roles, carving), figure, not _plain(picture), TypedRead.flag(picture, "slabs"))
 		work.root.position = home
 		root.add_child(work.root)
 		await _take(home, picture, kind, out.path_join(label + ".png"))
@@ -78,7 +78,7 @@ func _take(home: Vector3, picture: Dictionary, kind: String, path: String) -> vo
 	var lamp := app.lighting.lantern
 	var mask := lamp.light_cull_mask
 	var sun: DirectionalLight3D = null
-	if kind == "neutral":
+	if _plain(picture):
 		lamp.light_cull_mask = 0
 		sun = DirectionalLight3D.new()
 		sun.light_color = Color.WHITE
@@ -100,6 +100,10 @@ func _take(home: Vector3, picture: Dictionary, kind: String, path: String) -> vo
 	if camera != null:
 		before.make_current()
 		camera.free()
+
+
+func _plain(picture: Dictionary) -> bool:
+	return TypedRead.text(picture, "kind") == "neutral" or TypedRead.flag(picture, "neutral")
 
 
 func _spot(plan: Array) -> Vector3:
