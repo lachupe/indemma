@@ -8,7 +8,7 @@ from dataclasses import replace
 
 from tools.house_lab import rough
 from tools.house_lab.rough import mixed
-from tools.house_lab.rough_houses import DEEP, SEAM, SIDES, Body, Build, Hole, broken_roof, roofed_end
+from tools.house_lab.rough_houses import BEYOND, DEEP, SEAM, SIDES, Body, Build, Hole, broken_roof, roofed_end, under_fallen
 
 LEVELS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "detail_levels.json")
 OPPOSITE = {"south": "north", "north": "south", "east": "west", "west": "east"}
@@ -40,18 +40,20 @@ def rng_share(rng) -> float:
     return rng.uniform(0.2, 0.5)
 
 
-def ruin(name: str, body: Body, material: str, colour: str, roofed: bool, cottage: bool = False) -> list[dict]:
+def ruin(name: str, body: Body, material: str, colour: str, roofed: bool, cottage: bool = False, fallen: tuple = ()) -> list[dict]:
     body = replace(body, holes={side: [Hole(h.at, WINDOW[0], WINDOW[1], WINDOW[2], False, False) if not h.door else h for h in held] for side, held in body.holes.items()})
-    return Ruin(name, body, material, colour, roofed, cottage).rows()
+    return Ruin(name, body, material, colour, roofed, cottage, fallen).rows()
 
 
 class Ruin:
-    def __init__(self, name: str, body: Body, material: str, colour: str, roofed: bool, cottage: bool) -> None:
+    def __init__(self, name: str, body: Body, material: str, colour: str, roofed: bool, cottage: bool, fallen: tuple = ()) -> None:
         self.body, self.material, self.colour, self.roofed, self.cottage = body, material, colour, roofed, cottage
         self.rubble = "rubble" if cottage else material
         self.build = Build(name, body, high=3.5)
         self.site, self.noise, self.rng = self.build.site, self.build.noise, self.build.site.rng
         self.kept, self.end = (body.along * 0.28 if roofed else -99.0), roofed_end(body)
+        self.slopes = fallen
+        self.kept = BEYOND if fallen else self.kept
         ways = [(side, hole) for side in SIDES for hole in body.holes[side] if hole.door]
         self.standing = [way for i, way in enumerate(ways) if way[1].leaf or i == len(ways) - 1]
         self.gable = self.gable_side()
@@ -67,6 +69,10 @@ class Ruin:
     def a_of(self, side: str, t: float) -> float:
         length, hand, lengthwise = self.body.wall(side)
         return t if lengthwise else hand * self.body.along
+
+    def open_over(self, side: str, t: float) -> bool:
+        _, hand, lengthwise = self.body.wall(side)
+        return lengthwise and under_fallen(self.slopes, t, hand)
 
     def doors_on(self, side: str) -> list[Hole]:
         return [h for h in self.body.holes[side] if h.door]
@@ -188,7 +194,7 @@ class Ruin:
                     high = max(high, top - 1.0 * max(0.0, near - 0.5)) if near < 1.6 else high
                 elif near < 0.25:
                     high = min(high, 1.7)
-            if self.a_of(side, t) * self.end < self.kept:
+            if self.a_of(side, t) * self.end < self.kept and not self.open_over(side, t):
                 high = mixed(self.build.high, max(high, 2.0), rough.eased((self.a_of(side, t) * self.end - self.kept + 0.9) / 0.9))
             limit = (PEAK + 0.4) if side == self.gable else 4.2
             open_door = any(h.door and (side, h) not in self.standing and abs(t - h.at) < h.wide / 2 + 1.3 for h in self.body.holes[side])
@@ -257,7 +263,7 @@ class Ruin:
             self.table()
         self.fallen()
         if self.roofed:
-            broken_roof(build, self.kept)
+            broken_roof(build, self.kept, self.slopes)
         self.timbers()
         self.floor()
         self.grass()
