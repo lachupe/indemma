@@ -780,9 +780,12 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				return false
 			if value.has("drop") and value.has("hole"):
 				return false
+			if value.has("cascade") and (not value.has("drop") or not value["cascade"] is String or TypedRead.text(value, "cascade").strip_edges().is_empty()):
+				return false
 			var height := "drop" if value.has("drop") else "hole"
+			var limit := Grid.SIZE * (4.0 if value.has("cascade") and value.has("basin") else 1.0)
 			if value.has(height) and (value.get("partner", "across") != "wall" or not finite_number(value[height])
-					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > Grid.SIZE):
+					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > limit):
 				return false
 			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
 					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
@@ -795,7 +798,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 							or (part == "along" and absf(float(value[part])) > 0.5):
 						return false
 					continue
-				if not part in ["side", "partner", "role", "basis", "origin", "evidence", "corner", "behind"] or not value[part] is String:
+				if not part in ["side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade"] or not value[part] is String:
 					return false
 			return true
 		"envelope":
