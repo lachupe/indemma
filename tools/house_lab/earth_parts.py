@@ -177,47 +177,6 @@ def gate(name):
     return made
 
 
-def corner(name):
-    made = R.Part(name)
-    made.dirt = R.foot_dirt(0.6, 0.05, 0.6)
-    ys = rows_of(0.0, TOP, 0.18)
-    count = 28
-    angles = [math.tau * k / count for k in range(count + 1)]
-
-    def reach(angle, y):
-        c, s = math.cos(angle), math.sin(angle)
-        square = 0.46 / (abs(c) ** 4 + abs(s) ** 4) ** 0.25
-        around = (angle % math.tau) / math.tau * 3.2
-        wrap = min(1.0, (3.2 - around) / 0.5)
-        rough = relief(around, y, 47, 0) * wrap + relief(around - 3.2, y, 47, 0) * (1.0 - wrap)
-        return square - (rough - 0.12) - 0.04 * y / TOP
-
-    def put(angle, y):
-        r = reach(angle, y)
-        return (r * math.cos(angle), y, r * math.sin(angle))
-
-    H.grid(made, [[put(a, y) for a in angles] for y in ys], lambda j, i: (math.cos(angles[min(i, count)]), 0.0, math.sin(angles[min(i, count)])),
-           lambda j, i: soil_tone(angles[i] % math.tau, ys[j], 0.12 + 0.8 * (0.48 - reach(angles[i], ys[j]))), 0.71)
-    ring = [[put(a, TOP) for a in angles], [(0.55 * put(a, TOP)[0], TOP - 0.05, 0.55 * put(a, TOP)[2]) for a in angles], [(0.0, TOP, 0.0) for _ in angles]]
-    H.grid(made, ring, (0.0, 1.0, 0.0), lambda j, i: soil_tone(angles[i], j, 0.1), 0.71)
-    rng = made.rng
-    for _ in range(16):
-        angle, y, size = rng.uniform(0.0, math.tau), rng.uniform(0.15, TOP - 0.3), rng.uniform(0.045, 0.085)
-        x, _, z = put(angle, y)
-        stone(made, x * 0.96, y, z * 0.96, size, 0.71)
-    for k in range(4):
-        angle = k * math.pi / 2 + rng.uniform(0.5, 1.0)
-        path, y = [], TOP - 0.1
-        for step in range(8):
-            thick = 0.05 * (1.0 - step / 9)
-            r = reach(angle, y) + thick * (0.5 - step * 0.09)
-            path.append(((r * math.cos(angle), y, r * math.sin(angle)), thick, [rng.uniform(0.82, 1.18) for _ in range(6)]))
-            angle += rng.uniform(-0.12, 0.2)
-            y -= rng.uniform(0.18, 0.24)
-        made.round(path, (0.6, 0.52, 0.44), R.FRAME, 0.71, sides=6)
-    return made
-
-
 PARTS = {
     "wall": lambda: wall("wall", 2.0),
     "wall-half": lambda: wall("wall-half", 1.0),
@@ -225,7 +184,6 @@ PARTS = {
     "wall-course": lambda: wall("wall-course", 2.0, foot=False),
     "wall-half-course": lambda: wall("wall-half-course", 1.0, foot=False),
     "gate": lambda: gate("gate"),
-    "corner": lambda: corner("corner"),
 }
 
 

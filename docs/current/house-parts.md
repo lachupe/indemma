@@ -204,7 +204,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 `tools/house_lab/pillar_parts.py` models the pillar of the Dunedain's stone, which `old_stone_parts` and `fornost_wall_parts` each write in their own finish: `pillar-foot` (0.6 high, a square plinth under rounded mouldings), `pillar-shaft` (3.0 high, three fluted drums, stretched to the ceiling), `pillar-head` (0.6, a bell with eight carved tongues under a square abacus), 1.13 across at foot and head, and a `-worn` form of each with broken corners and bitten drums. The `old_stone` and `fornost_*` kits, Tharbad's street walls and the `finish_*` kits of stone and metal name it.
 
-`python3 -m tools.house_lab.leaf_parts --out assets/house_parts` models the shared door leaves and timber gates, hung by the kits in `wall_kits.json`: `mannish/door-leaf` (planks, two iron straps and a ring), `mannish/gate-leaf-iron` (an arched barred gate), `timber/gate-leaf`, `old_stone/door-leaf` (the pair of the old-stone kits), `orc_camp/door-leaf-narrow` (the orcs' plain leaf), and the two look gates `timber/gate` and `timber/gate-rough`. `tools/doorway_openings.py` reads each leaf's shape and each gate's opening from the mesh.
+`python3 -m tools.house_lab.leaf_parts --out assets/house_parts` models the shared door leaves and timber gates, hung by the kits in `wall_kits.json`: `mannish/door-leaf` (planks, two iron straps and a ring), `mannish/gate-leaf-iron` (an arched barred gate), `timber/gate-leaf`, `old_stone/door-leaf` (the pair of the old-stone kits), `orc_camp/door-leaf-narrow` (the orcs' plain leaf), and the look gate `timber/gate`. A kit doorway whose kit names no leaf wears `leaves.plain` (`mannish/door-leaf`), and a stone or secret door `leaves.plain_stone` (`mannish/door-leaf-stone`, the same arched outline in courses of dressed stone); both rows say `single`, so one leaf fills the opening whatever its width. `tools/doorway_openings.py` reads each leaf's shape and each gate's opening from the mesh.
 
 ## The inside walls of Fornost
 
@@ -808,5 +808,4 @@ Hewn rock that is not dwarven work (`cut_rock`) takes `house_parts/hewn/` (`tool
 and one corner pier that reads the same from inside and outside, since the game turns no corner.
 
 The `earth` look takes `house_parts/earth_walls/` (`tools/house_lab/earth_parts.py`, finish `packed_earth`): wall, half wall, a bay with heavy roots,
-the two upper courses a raised wall is carried up in, and a gate with a timber lintel (`look_gates.models`). Its corner pier is modelled, but a look
-has no corner piece in the game, so nothing places it yet.
+the two upper courses a raised wall is carried up in, and a gate with a timber lintel (`look_gates.models`).
