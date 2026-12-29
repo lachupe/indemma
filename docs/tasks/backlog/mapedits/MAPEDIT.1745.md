@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ba49a8d648f5d69e12e7b61a92160000"
 requested_at: "2026-12-29T15:48:35Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The land north of the reported room joins without a break"}
+topic_plan: "self"
+fast_check: "test_trunk_hollow.py"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1745 — this north terrain is broken.
@@ -118,7 +121,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The land north of the reported room joins without a break
 
 ## Processing and acceptance
 
