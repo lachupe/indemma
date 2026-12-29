@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1608.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- In 5619 the stairs up and down share one shaft and take less of the floor.
