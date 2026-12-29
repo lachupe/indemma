@@ -1113,7 +1113,7 @@ static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) ->
 	if scale <= 0.0 or box.size.y <= 0.0:
 		return
 	var top := box.position.y
-	var floor_y := roof.position.y + origin.z * Grid.LEVEL_HEIGHT + top * scale
+	var floor_y := roof.position.y + top * scale
 	var drop := floor_y - ground_under(layout, box, roof.transform, origin).x
 	if drop <= 0.08:
 		var low := Vector2(box.position.x, box.position.z)
