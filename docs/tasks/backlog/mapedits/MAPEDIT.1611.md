@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "e212a1ce9adc9695698ec6a17cd10b8c"
 requested_at: "2026-12-29T00:13:50Z"
 reporter: "86c4c606"
@@ -14,10 +14,6 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/last-1229"
-worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:46:33Z"}
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
