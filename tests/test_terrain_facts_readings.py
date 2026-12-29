@@ -199,6 +199,22 @@ class NoChange(unittest.TestCase):
         self.assertEqual(([f["id"] for f in taken], held), (["a"], 2))
 
 
+class ExceptedSide(unittest.TestCase):
+    def rise(self, walls):
+        mm = {1: room("An Old Quarry", "HILLS", 0, 1, {"s": [2]}, "1"), 2: room("The Road", "ROAD", 0, 0, {"n": [1]}, "2")}
+        keys = {i: "mume:%d" % i for i in mm}
+        readings = {1: reading(features=[("relief", "cliff", walls, "stated", "stand stonewalls")]),
+                    2: reading(features=[("relief", "cliff", "quarry to the north", "stated", "North of the road lies")])}
+        facts, _info = tf.reading_facts(set(keys.values()), mm, keys, readings, "tiny")
+        return [f["value"] for f in facts if f["id"] == "rr:mume:1>mume:2"]
+
+    def test_the_excepted_side_takes_the_neighbours_cliff_off_that_way(self):
+        self.assertEqual(self.rise("all sides but south"), [])
+
+    def test_without_the_exception_the_neighbours_cliff_stands(self):
+        self.assertEqual(self.rise("a wall of the quarry"), [-4.6])
+
+
 class Everywhere(unittest.TestCase):
     """The whole map's readings for the bake's first solve (reading_facts() with every room the mask, area "*"; the bake's reading
     facts step, bake/facts/transform_facts.py): the context and long-range facts still held, every id once."""

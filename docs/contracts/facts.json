@@ -3007,7 +3007,7 @@
    "id": "way.shut_floor",
    "sees": "whether a way up or down is hidden and not found: nothing of it is drawn or kept clear (no anchor, stair, ladder, rope, lid or arrow), the floor under it and the ceiling over it are whole, no baked floor that assumed otherwise is taken, and spots, figures, live props, trees, hedges and the walker treat the place as plain room; it all appears once the way is found; a way its own room's words describe openly stays shown (ADR 0504, FIX.2147, FIX.2148)",
    "stage": "6 game",
-   "owner": "src/shared/map/known_ways.gd:hidden_way",
+   "owner": "src/runtime/profile/discovery_policy.gd:vertical_way_hidden",
    "record": "the room table's exit flags (DOOR), the baked edges' described ways and the player's finds in the profile",
    "readers": [
     "src/runtime/profile/known_exits.gd",
@@ -3015,6 +3015,7 @@
     "src/shared/rooms/room_floor.gd",
     "src/runtime/rooms/room_tiles.gd",
     "src/runtime/world/exit_lines.gd",
+    "src/runtime/features/room_dossier.gd",
     "bake/room_tiles/room_emit.gd"
    ],
    "drawn_check": "tests/ways_up_down_smoke.gd (every room with a hidden way up or down: none drawn or kept clear not found; drawn once found, the neighbour in view too); tests/door_ways_down_smoke.gd (774 open once found)",

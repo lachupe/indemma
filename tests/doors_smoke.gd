@@ -597,7 +597,7 @@ func check_furniture_door() -> String:
 	return "a bookcase on a turning wall"
 
 ## Ways down closed by what their names say: a sarcophagus, roots and a carpet for lids, with no rails. They are secret
-## ways, which draw no lid until found (KnownWays.hidden_way(), ADR 0504, MAPEDIT.1239), so found first (check_unfound_named() starts afresh).
+## ways, which draw no lid until found (DiscoveryPolicy.vertical_way_hidden(), ADR 0504, MAPEDIT.1239), so found first (check_unfound_named() starts afresh).
 func check_lids(map: MapCatalogue) -> String:
 	var said: PackedStringArray = []
 	var rooms: Array[String] = ["100", "110", "120"]

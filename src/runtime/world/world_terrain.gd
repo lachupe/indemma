@@ -82,10 +82,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	surface = loaded
 	origin = window.origin
 	_window = weakref(window)
-	_cuts = {}
-	_cuts_version += 1
-	_cuts_pushed = []
-	_holes_key = []
+	forget_cuts()
 	window.surround.terrain = self
 	window.surround.land_inputs = null
 	_near_bound = -1
@@ -488,6 +485,15 @@ func store_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> b
 	count("cuts_set_" + str(by))
 	return true
 
+func forget_cuts() -> void:
+	_cuts = {}
+	_cuts_version += 1
+	_cuts_pushed = []
+	_holes_key = []
+	_holes_seen = []
+	_floors_seen = []
+	_floor_cuts_key = []
+
 func cuts_of(by: StringName) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	if _cuts.has(by):
@@ -538,7 +544,7 @@ func follow_way_holes() -> void:
 	if floors != _floor_cuts_key:
 		_floor_cuts_key = floors
 		var rects: Array[Rect2] = []
-		if layout != null:
+		if layout != null and layout.ground != null:
 			rects = floor_cuts(held_rooms(), layout.ground.land_draws, window.floor_drawn, layout.rect_of)
 		store_cuts(&"floors", rects)
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]

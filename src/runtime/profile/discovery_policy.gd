@@ -341,6 +341,12 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 		return true
 	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
+func vertical_way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
+	if not way_unknown(map, id, direction):
+		return false
+	var owner: BakedEdges = BakedEdges.of(map)
+	return owner == null or not owner.described(id, direction)
+
 static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:
 	var direction := Grid.SIDES[side]
 	var row := WayRecords.side_row(map, id, direction)
