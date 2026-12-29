@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2354 — An item action during a hidden room read can leave the carried list unrefreshed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by review 172 by reading (storage/topics/bugfixing-1224b/review-independent-172.md); not reported by a player.
+Outcome: an item action that ends while the inventory window's own quiet read is out refreshes the carried list as at any other time.
+Depends on: FIX.2290
+Constraints: inventory.gd: _recovery_command stays set while the refresh's quiet read is out (4f63dac24e). Fill, look in and the item actions clear only _recovery_commands, use clears neither; the completed handler then takes the action for the refresh's step. Suggested: dispatch() and dispatch_all() clear _recovery_command when the command differs from it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A test red before the cure: with a refresh's room or equipment read out, a wear, a fill and a use each end, and the carried list is asked again.
+- quiet_room_smoke and inventory_actions_smoke stay green; the equipment read's own step is covered as well.
 
 ## Validation
 
