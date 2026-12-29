@@ -10,11 +10,12 @@ verification: {"visual": "The Illusionist\u2019s House, laboratory, library and 
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "in-progress"
 branch: "mapedit/tharbad-illusion-29"
 worktree: "mume3d-tharbad-illusion-29"
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-illusion-29", "branch": "mapedit/tharbad-illusion-29", "started": "2026-12-29T08:46:49Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "illusionreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "e443d4f385c1", "verdict": "land", "check": ["test_plots.py", "test_specs_apply.py"], "remaining": "Check west jetty above Old Tower Street, roof descent, stair, concealed openings, one-way link and niche after bake.", "source": "storage/topics/tharbad-29/illusion-review1.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1597 — Tharbad — Illusionist’s House, laboratory and hidden shelves
@@ -35,3 +36,15 @@ Inspect the whole rooms and approaches after bake.
 
 House kit Rivendell baec83e87321 requested “the Illusionist's House 11493–96 as a distinct two-storey grouping preserving exits and niche”. Use the 224-room reread and audit the roof and supports first. User “Yes, move the staircase into the city. Sewers start N D. Keep going through the plan.”
 Undo by reverting the ticket change.
+
+## Independent review 2026-12-29 · e443d4f385c1 · illusionreview-codex
+
+- reviewer: illusionreview-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: e443d4f385c1
+- verdict: land
+- check: test_plots.py, test_specs_apply.py
+- remaining: Check west jetty above Old Tower Street, roof descent, stair, concealed openings, one-way link and niche after bake.
+- source: storage/topics/tharbad-29/illusion-review1.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
