@@ -95,3 +95,7 @@ Counted on the world of 24 December: 105 cave rooms state a built floor and draw
 ## Note 2026-12-24
 
 The Shader session takes it after PERF.216. terrain_body.gdshaderinc goes with perf/214-all-1224; the floors' materials then come from FloorSlots and data/render/floor_tiles.json (flags, planks and rushes are there).
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 100 cave rooms draw rock over a stated floor; walkway 118667, deck 118677 notes.. A fault seen again becomes a new ticket.
