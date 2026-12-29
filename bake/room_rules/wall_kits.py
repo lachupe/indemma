@@ -311,10 +311,14 @@ def stand_in_walls():
 
 
 def dwarven_wall(family, new, said):
+    fitted = bool(said.get("fitted"))
     held = part("retired")
+    said = said.get("own") or said
     words = "%s | %s" % (said.get("name", ""), said.get("description", ""))
     if family == "natural":
         return natural_face("dwarven", words)
+    if fitted:
+        return new
     if re.search(held["dwarven_masonry_words"], words, re.IGNORECASE):
         return new
     if re.search(held["natural_face"]["rough_words"], str(said.get("name", "")), re.IGNORECASE):
