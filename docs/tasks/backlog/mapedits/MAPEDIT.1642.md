@@ -13,48 +13,22 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: “Add last bridge fortress for another re-layout review, i think. The walls do not quite match the battlement above. Some rooms are way too crowded. we need to fix this later”
+Rooms / stable keys: space:the-last-bridge-fortress, whole fortress including Southern through Western Battlements (5633–5635), Above the Gatehouse (5636), gatehouse roof and armoury (5637–5638).
+Expected result: The battlements sit convincingly on the walls below and players can move through furnished rooms without squeezing past props.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Overlay both levels in plan. Check the curtain walls and gatehouse supports against the walk above. Preserve intentional projections, openings and stair access.
+- Identify crowded rooms by walking from each entrance. Check door swings, furnishings and space around stairs before changing footprints. Record a before and after placement table for affected cells.
+- Verify approaches, connected exits and roof cutaways after the changes.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 5633, 5634, 5635, 5636, 5637, 5638
 
-## Edit and acceptance
+Include a view along the wall showing both levels together. Add full views of each crowded interior identified during review.
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
+## Decisions and evidence
 
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Deferred by request. No specific crowded interiors were named. Track the room 5615 down exit separately under MAPEDIT.1607.
