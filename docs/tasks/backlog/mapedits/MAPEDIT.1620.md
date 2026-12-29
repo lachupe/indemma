@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "961b437c826b9c673fd8427bdb7be356"
 requested_at: "2026-12-29T00:21:16Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "From 7996 the dome over the valley is drawn every time and stays."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1620 — the dome was drawn like once and disappeared. it is real hard to get it to render.
