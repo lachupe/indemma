@@ -183,6 +183,8 @@ func run() -> void:
 	await settle()
 	check(not screen.visible and start.phase == "in", "MUME's login prompt: the start window goes")
 	check(app.login_dialog.visible, "and the login window comes")
+	check(app.login_dialog.name_field.has_focus() and app.login_dialog.name_field.is_editing(),
+		"and the character name field has focus ready to type")
 	check(not app.profiles_controller.profile_open(), "the world's keys are free of the start window again")
 
 	link.close()
