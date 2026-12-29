@@ -12,6 +12,8 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94},
 }
 const LEAST_ROWS: int = 6
+const OPENED: StringName = &"hud_window_opened"
+const CASCADE_STEP := Vector2(32.0, 40.0)
 
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
 const TOP_BAND: StringName = &"hud_top_band"
@@ -48,6 +50,7 @@ func take(panel: Control, blocking: bool) -> void:
 	panel.visibility_changed.connect(func() -> void:
 		host.visible = panel.visible
 		if panel.visible:
+			panel.set_meta(OPENED, DialogStack.next())
 			DialogStack.front(panel)
 			place(panel))
 	var placing := LayoutOnce.new(func() -> void:
@@ -62,6 +65,7 @@ func take(panel: Control, blocking: bool) -> void:
 	taken.append(panel)
 	hud.popup_layer.add_child(host)
 	if panel.visible:
+		panel.set_meta(OPENED, DialogStack.next())
 		DialogStack.front(panel)
 		place(panel)
 
@@ -302,9 +306,32 @@ func place_default(panel: Control) -> void:
 	if over:
 		area = low_in(area, wanted)
 	var placed: Rect2 = window_rect(area, wanted, float(panel.get_meta(LIFT, 0.0)))
-	placed = hud.above_floor(placed)
+	placed = cascaded(hud.above_floor(placed), opened_before(panel), area.end)
 	panel.position = placed.position
 	panel.size = placed.size
+
+func opened_before(panel: Control) -> Array[Rect2]:
+	var found: Array[Control] = []
+	for other: Control in taken:
+		if is_instance_valid(other) and other != panel and other.visible and int(other.get_meta(OPENED, 0)) < int(panel.get_meta(OPENED, 0)):
+			found.append(other)
+	found.sort_custom(func(one: Control, two: Control) -> bool: return int(one.get_meta(OPENED, 0)) < int(two.get_meta(OPENED, 0)))
+	var rects: Array[Rect2] = []
+	for other: Control in found:
+		rects.append(other.get_rect())
+	return rects
+
+static func cascaded(placed: Rect2, older: Array[Rect2], limit: Vector2) -> Rect2:
+	var out: Rect2 = placed
+	for under: Rect2 in older:
+		var same_left: bool = absf(out.position.x - under.position.x) < CASCADE_STEP.x
+		if same_left and out.position.y < under.position.y + CASCADE_STEP.y and out.end.y > under.position.y:
+			out.position = under.position + CASCADE_STEP
+	if out.position == placed.position:
+		return placed
+	out.position = out.position.min(limit - Vector2(out.size.x, placed.size.y * 0.5)).round()
+	out.size.y = minf(out.size.y, limit.y - out.position.y)
+	return out
 
 static func set_fill(panel: Control) -> void:
 	panel.set_meta(FILL, true)
@@ -378,7 +405,7 @@ func fill(panel: Control) -> void:
 			panel.call(&"fit_room", over_area.size)
 		wanted = fit_content(panel, over_area.size.y)
 		area = low_in(over_area, wanted)
-	var placed: Rect2 = hud.above_floor(place_in(area, wanted))
+	var placed: Rect2 = cascaded(hud.above_floor(place_in(area, wanted)), opened_before(panel), area.end)
 	panel.position = placed.position
 	panel.size = placed.size
 
