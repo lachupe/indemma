@@ -113,3 +113,7 @@ House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
 ## Closing review 2026-12-25
 
 Held. Same as MAPEDIT.714 (room 17860, same code and picture): needs the Numenorean battlement placed and a picture of 17860.
+
+## 29 December: new battlement
+
+The tower top wears house_parts/old_stone/battlement-ruined, about 1.33 m above the floor, all four closed sides; exits and 17857 unchanged. fix/fornost-tower-tops-1229 @ fb6fe5a765, merged into integration/house-kit-bake-1229a. Waits for the bake and a look.
