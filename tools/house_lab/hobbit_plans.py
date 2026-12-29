@@ -1,21 +1,26 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
 from pathlib import Path
 
 import numpy as np
 
+from tools import level_error
 from tools.house_lab import hobbit_parts, part_mesh
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "house_kit" / "hobbit"
 OUTER = ROOT / "data" / "house_kit" / "outer" / "hobbit.json"
+ERRORS = ROOT / "data" / "house_kit" / "level_errors.json"
 ROWS = Path(__file__).resolve().with_name("hobbit_rows.json")
 PART = "hobbit/"
-SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0)}
+KINDS = ("walls", "roof")
+SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0), "white-cottage": (12.0, 9.0), "wing-cottage": (12.0, 9.0)}
 PANE_BACK = 0.21
+QUARTERS = {"south": 0, "east": 1, "north": 2, "west": 3}
 SURFACES = (("body", "wall"), ("trim", "frame"), ("accent", "timber")), (("body", "roof"), ("trim", "comb"), ("accent", ""))
 
 
@@ -26,6 +31,24 @@ def rounded(values):
 def mesh_box(names):
     low, high = zip(*(part_mesh.bounds(part_mesh.read(hobbit_parts.FOLDER / f"{name}.glb")) for name in names), strict=True)
     return np.min(low, axis=0), np.max(high, axis=0)
+
+
+@functools.cache
+def errors_of(house, kind):
+    """How far a part's middle and far level lie from the finer levels, in metres: the size a pixel has to reach before the game draws them."""
+    held = {level: {each: part_mesh.read(hobbit_parts.FOLDER / f"{house}-{each}-{level}.glb") for each in KINDS} for level in hobbit_parts.LEVELS}
+    whole = {level: [surface for part in parts.values() for surface in part] for level, parts in held.items()}
+
+    def off(fine, coarse):
+        return math.ceil(level_error.of_part(held[fine][kind], held[coarse][kind], whole[fine], whole[coarse]) * 1000) / 1000
+
+    near, middle, far = hobbit_parts.LEVELS
+    first = off(near, middle)
+    return [first, max(off(near, far), off(middle, far), first)]
+
+
+def error_table():
+    return {"schema": "house-kit-level-errors-1", "parts": {f"{PART}{house}-{kind}": errors_of(house, kind) for house in SPANS for kind in KINDS}}
 
 
 def anchor(house, kind, level, look, words):
@@ -42,7 +65,7 @@ def plan(table, house):
     wide, deep = SPANS[house]
     look, rows, faces = table["looks"][spec["look"]], [], {}
     for level in hobbit_parts.LEVELS:
-        rows += [anchor(house, kind, level, look, words) for kind, words in zip(("walls", "roof"), SURFACES, strict=True)]
+        rows += [anchor(house, kind, level, look, words) for kind, words in zip(KINDS, SURFACES, strict=True)]
     for number, (name, (x, y, z), turn) in enumerate(hobbit_parts.openings_of(spec)):
         shape = openings[name]
         size = [2 * shape["half"], shape["high"]]
@@ -54,20 +77,22 @@ def plan(table, house):
             dx, dz = hobbit_parts.turned(0.0, -PANE_BACK, turn)
             rows.append({"key": f"pane/{number:02d}", "part": "window_pane", "shape": "circle" if shape["kind"] == "circle" else "arch", "role": "glass", "layer": "walls", "origin": rounded((x + dx, y + size[1] / 2, z + dz)),
                          "size": rounded((size[0] - 0.1, size[1] - 0.1, 0.02)), "yaw": round(math.degrees(turn), 1), "pitch": 0.0, "material": "glass"})
-    tall = float(mesh_box([f"{house}-{kind}-near" for kind in ("walls", "roof")])[1][1])
+    tall = float(mesh_box([f"{house}-{kind}-near" for kind in KINDS])[1][1])
     return {"schema": "plain-house-1", "key": house, "family": "hobbit", "old": False, "leaf_kind": "round", "low": [-wide / 2, 0.0, -deep / 2], "size": [wide, round(tall, 3), deep],
             "doorways": ["front"], "faces": faces, "placements": rows}
 
 
-def turned(rows):
-    """The placements turned half a round about the plan's origin, so a door in the south front comes to stand in the north."""
+def turned(rows, quarters):
+    """The placements turned by quarter rounds about the plan's origin, so a door in the south front comes to stand in the east, the north or the west."""
+    cos, sin = ((1, 0), (0, 1), (-1, 0), (0, -1))[quarters]
     made = []
     for row in rows:
         row = dict(row)
-        (x, y, z), row["yaw"] = row["origin"], round((row["yaw"] + 180.0) % 360.0, 1)
-        row["origin"] = rounded((-x, y, -z))
+        (x, y, z), row["yaw"] = row["origin"], round((row["yaw"] + 90.0 * quarters) % 360.0, 1)
+        row["origin"] = rounded((x * cos + z * sin, y, z * cos - x * sin))
         if "pivot" in row:
-            row["pivot"] = rounded((-row["pivot"][0], row["pivot"][1], -row["pivot"][2]))
+            x, y, z = row["pivot"]
+            row["pivot"] = rounded((x * cos + z * sin, y, z * cos - x * sin))
         made.append(row)
     return made
 
@@ -75,17 +100,22 @@ def turned(rows):
 def outer_row(house, spec):
     """The plan a space's portal draws at its front: `house` with its door on the side its spec names, hung on the way the spec holds."""
     side = spec["door"]["side"]
-    placements = turned(house["placements"]) if side == "north" else house["placements"]
+    quarters = QUARTERS[side]
+    placements = turned(house["placements"], quarters) if quarters else house["placements"]
+    low, size = house["low"], house["size"]
+    if quarters % 2:
+        low, size = [low[2], low[1], low[0]], [size[2], size[1], size[0]]
     door = next(row for row in placements if row["part"] == "door_leaf")
     return {"key": house["key"], "family": house["family"], "old": house["old"], "rooms": spec["rooms"], "way": spec["way"], "way_opening": spec["way_opening"],
-            "leaf_kind": spec["leaf_kind"], "door_side": side, "door_foot": [door["origin"][0], 0.0, door["origin"][2]], "low": house["low"],
-            "size": house["size"], "placements": placements}
+            "leaf_kind": spec["leaf_kind"], "door_side": side, "door_foot": [door["origin"][0], 0.0, door["origin"][2]], "low": low,
+            "size": size, "placements": placements}
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Writes the plans of the hobbit houses that rooms can name, from data/house_kit/hobbit_houses.json and the parts")
+    parser = argparse.ArgumentParser(description="Writes the plans of the hobbit houses that rooms can name, and how far the levels of their parts lie apart, from data/house_kit/hobbit_houses.json and the parts")
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--outer", type=Path, default=OUTER)
+    parser.add_argument("--errors", type=Path, default=ERRORS)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     table = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
@@ -97,6 +127,8 @@ def main():
     args.outer.parent.mkdir(parents=True, exist_ok=True)
     args.outer.write_text(json.dumps({"schema": "house-kit-outer-1", "spaces": spaces}, separators=(",", ":")) + "\n", encoding="utf-8")
     print(*spaces)
+    args.errors.parent.mkdir(parents=True, exist_ok=True)
+    args.errors.write_text(json.dumps(error_table(), indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

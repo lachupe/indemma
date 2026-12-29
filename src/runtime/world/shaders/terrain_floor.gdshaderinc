@@ -242,7 +242,7 @@ vec3 street_soil(vec2 real, vec2 p) {
 	int side = east_west ? (from_street < 0.0 ? 1 : 3) : (from_street < 0.0 ? 0 : 2);
 	float gap = max(entry_half_widths[side], 0.85 * (1.0 - wall_grime_sides[side]));
 	float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, abs(line.x - entry_centres[side])) : 1.0;
-	float margin = smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - abs(line.y));
+	float margin = (1.0 - kept_sides[side]) * smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - abs(line.y));
 	float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, wobble);
 	return mix(vec3(1.0), mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth), margin);
 }

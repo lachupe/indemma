@@ -3,12 +3,14 @@ from __future__ import annotations
 import gzip
 import json
 import unittest
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 
 from bake.planes import building_size
 from bake.shared import grid, keyed_table
+from tools import level_error
 from tools.house_lab import hobbit_parts, hobbit_plans, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +53,31 @@ class HobbitPlans(unittest.TestCase):
             panes = sum(1 for name, _, _ in hobbit_parts.openings_of(TABLE["houses"][house]) if name.startswith("window"))
             self.assertEqual(sum(row["part"] == "window_pane" for row in rows), panes, house)
 
+    def test_the_errors_are_what_the_tool_writes(self):
+        self.assertEqual(hobbit_plans.error_table(), json.loads(hobbit_plans.ERRORS.read_text(encoding="utf-8")))
+
+    def test_a_part_records_how_far_each_level_lies_from_the_one_before(self):
+        table = json.loads(hobbit_plans.ERRORS.read_text(encoding="utf-8"))["parts"]
+        for house in hobbit_plans.SPANS:
+            rows = {row["key"]: row for row in plan_of(house)["placements"] if "only" in row}
+            held = {key: part_mesh.read(ROOT / "assets" / "house_parts" / f"{row['part']}.glb") for key, row in rows.items()}
+            for kind in hobbit_plans.KINDS:
+                errors = table[rows[f"{kind}/near"]["part"].removesuffix("-near")]
+                self.assertLess(0.0, errors[0])
+                self.assertLess(errors[0], errors[1])
+                for error, (fine, coarse) in zip(errors, pairwise(hobbit_parts.LEVELS), strict=True):
+                    wholes = ([each for part in hobbit_plans.KINDS for each in held[f"{part}/{level}"]] for level in (fine, coarse))
+                    self.assertGreaterEqual(error, level_error.of_part(held[f"{kind}/{fine}"], held[f"{kind}/{coarse}"], *wholes), (house, kind, coarse))
+                    self.assertLessEqual({each["surface"] for each in held[f"{kind}/{coarse}"]}, {each["surface"] for each in held[f"{kind}/near"]})
+
+    def test_the_error_of_a_level_is_the_distance_between_the_surfaces(self):
+        def square(high, half=4.0, name="body"):
+            spots = np.array([[-half, high, -half], [half, high, -half], [half, high, half], [-half, high, half]])
+            return {"surface": name, "vertices": spots, "triangles": np.array([[0, 1, 2], [0, 2, 3]])}
+
+        for fine, coarse, error in (([square(0.0)], [square(0.0)], 0.0), ([square(0.0)], [square(0.3)], 0.3), ([square(0.0), square(0.5, 0.2, "trim")], [square(0.0)], 0.5), ([square(0.0)], [square(0.0), square(0.5, 0.2, "trim")], 0.5)):
+            self.assertAlmostEqual(level_error.of_part(fine, coarse, fine, coarse), error, places=6)
+
     def test_a_house_stands_within_its_rooms_at_its_own_size(self):
         for house in hobbit_plans.SPANS:
             low, size, points = np.array(plan_of(house)["low"]), np.array(plan_of(house)["size"]), points_of(house)
@@ -92,14 +119,27 @@ class HobbitPlans(unittest.TestCase):
     def test_a_house_at_a_front_stands_at_its_own_size_in_its_cell_with_its_door_on_its_side(self):
         for space, row in outer_rows().items():
             plan = plan_of(row["key"])
-            self.assertEqual(row["size"], plan["size"], space)
+            sideways = row["door_side"] in ("east", "west")
+            self.assertEqual(row["size"], plan["size"][::-1] if sideways else plan["size"], space)
             self.assertLessEqual(max(row["size"][0], row["size"][2]), grid.CELL_UNITS, space)
             self.assertAlmostEqual(building_size.named_fit(row["size"][0], row["size"][2], row["size"]), 1.0, places=6, msg=space)
             leaf = next(each for each in row["placements"] if each["part"] == "door_leaf")
-            sign = {"north": -1.0, "south": 1.0}[row["door_side"]]
-            self.assertGreater(sign * leaf["origin"][2], 0.0, space)
+            axis, sign = {"east": (0, 1.0), "west": (0, -1.0), "south": (2, 1.0), "north": (2, -1.0)}[row["door_side"]]
+            self.assertGreater(sign * leaf["origin"][axis], 0.0, space)
             self.assertEqual(row["door_foot"], [leaf["origin"][0], 0.0, leaf["origin"][2]], space)
-            self.assertEqual(leaf["yaw"], {"north": 180.0, "south": 0.0}[row["door_side"]], space)
+            self.assertEqual(leaf["yaw"], {"south": 0.0, "east": 90.0, "north": 180.0, "west": 270.0}[row["door_side"]], space)
+
+    def test_a_turned_house_keeps_each_part_where_it_stood_to_its_door(self):
+        for house in hobbit_plans.SPANS:
+            plan = plan_of(house)
+            for side, out in (("south", (0.0, 1.0)), ("east", (1.0, 0.0)), ("north", (0.0, -1.0)), ("west", (-1.0, 0.0))):
+                spec = {"door": {"side": side}, "rooms": [], "way": "", "way_opening": [], "leaf_kind": ""}
+                right = (out[1], -out[0])
+                for stood, made in zip(hobbit_plans.outer_row(plan, spec)["placements"], plan["placements"], strict=True):
+                    x, y, z = made["origin"]
+                    np.testing.assert_allclose(stood["origin"], [x * right[0] + z * out[0], y, x * right[1] + z * out[1]], atol=1e-6, err_msg=f"{house} {side} {made['key']}")
+                    heading = np.radians(stood["yaw"] - made["yaw"])
+                    np.testing.assert_allclose([np.sin(heading), np.cos(heading)], out, atol=1e-6, err_msg=f"{house} {side} {made['key']}")
 
     def test_a_house_at_a_front_hangs_on_the_way_the_world_holds(self):
         for space, row in outer_rows().items():

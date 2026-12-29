@@ -2,6 +2,7 @@ class_name HouseKitParts
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/parts.json"
+const ERRORS_PATH: String = "res://data/house_kit/level_errors.json"
 const SHAPES: StringName = &"house_part_shapes"
 const LEAST: float = 0.001
 const FLUSH: float = 0.95
@@ -9,6 +10,8 @@ const BOLD_ALPHA: float = 0.5
 const CORE_ALPHA: float = 0.9
 
 enum Level { BOTH, FAR, RELIEF, FORM }
+
+const LEVEL_ERRORS: Array[float] = [0.02, 0.045]
 
 
 class Laid:
@@ -27,6 +30,7 @@ class Laid:
 	var rows := PackedInt32Array()
 	var alone: bool = false
 	var only: String = ""
+	var errors: Array[float] = LEVEL_ERRORS
 
 
 class Fill:
@@ -65,6 +69,7 @@ class Stock:
 	var solids: Dictionary[Array, Array] = {}
 	var parts_short: Dictionary[String, bool] = {}
 	var solids_short: Dictionary[Array, PrimitiveShape] = {}
+	var in_memory: Dictionary[String, Resource] = {}
 	var waits := PackedStringArray()
 	var fetched_on_main: int = 0
 
@@ -113,7 +118,9 @@ class Stock:
 		for file: String in parts_short:
 			var path := TypedRead.text(HouseKitParts.table(), "folder") + file + ".glb"
 			KitLoad.ask(path)
-			if not KitLoad.has(path):
+			if KitLoad.has(path):
+				in_memory[file] = KitLoad.loaded(path)
+			else:
 				there = false
 		return there
 
@@ -175,6 +182,16 @@ class Bay:
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(PATH))
+
+
+static func errors_for(part: String, level: String) -> Array[float]:
+	var parts := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ERRORS_PATH)), "parts")
+	var recorded := TypedRead.arr(parts, part.trim_suffix("-" + level))
+	if recorded.is_empty():
+		return LEVEL_ERRORS
+	var errors: Array[float] = []
+	errors.assign(recorded)
+	return errors
 
 
 static func kit_for(family: String, state: String) -> Dictionary:
@@ -485,11 +502,15 @@ static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> voi
 	var pose := Transform3D(turn_of(row), point(row, "origin"))
 	var surfaces := TypedRead.dict(row, "surfaces")
 	out.taken[at] = Level.BOTH
-	for shape: Dictionary in stock.part(TypedRead.text(row, "part")):
+	var part := TypedRead.text(row, "part")
+	var only := TypedRead.text(row, "only")
+	var errors := errors_for(part, only)
+	for shape: Dictionary in stock.part(part):
 		var laid := lay(shape, pose, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = true
-		laid.only = TypedRead.text(row, "only")
+		laid.only = only
+		laid.errors = errors
 		out.keep(laid, given)
 
 

@@ -704,7 +704,7 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	# The old body goes back to the room's pool, where it came from one (RigPool).
 	BodyModel.surrender(self)
 	for child: Node in get_children():
-		if child == plate or child == marks.selection or child == marks.bond_ring:
+		if child == plate or marks.owns(child):
 			continue
 		remove_child(child)
 		child.queue_free()

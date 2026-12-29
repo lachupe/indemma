@@ -150,6 +150,11 @@ func check_dialogs_and_layouts() -> void:
 			and text_reader.posts_for("global", "news").size() == 4,
 			"completing paged list loads all 4 posts and stops auto-load")
 
+		global_reader.next_unread_button.pressed.emit()
+		check(sent[-1] == "news 21002", "Next unread asks for the oldest unread post by its number: %s" % sent[-1])
+		text_reader.feed_terminal("Third post body.\no HP:Fine>", true)
+		await settle(1)
+
 		global_reader.board_query.text = "#21001"
 		global_reader.board_go.pressed.emit()
 		check(sent[-1] == "news 21001", "number query emits direct MUME news <N> command: %s" % sent[-1])
@@ -541,7 +546,8 @@ func check_window_link() -> void:
 	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
 	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
 		"an external viewer response is stored without reopening a dismissed board")
-	check_toolbox(app, dialogs, link)
+	await check_toolbox(app, dialogs, link)
+	await check_questions_in_turn(app, dialogs, link)
 	dialogs.open_intel("track")
 	dialogs.skill_intel.track_room_button.pressed.emit()
 	dialogs.skill_intel.close()
@@ -587,6 +593,7 @@ func check_window_link() -> void:
 		"reconnect sends once, with no text carried over")
 	reader.close()
 	await check_toolbox_placement(app, dialogs, link)
+	await check_unread_notice(app, dialogs)
 	app.queue_free()
 	await settle(3)
 
@@ -633,8 +640,22 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 	whois.pressed.emit()
 	check(not dialogs.is_intel_open() and not prompt.visible and link.sent.is_empty(), "the second Whois press closes the prompt and window")
 	whois.pressed.emit()
+	check(not prompt.field.visible, "Whois asks for a name and nothing else")
+	await settle(2)
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.physical_keycode = KEY_ENTER
+	enter.pressed = true
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
+	await settle(2)
+	check(prompt.visible and prompt.pick.is_editing() and link.sent.is_empty(),
+		"Enter in the empty box asks about nobody and the box still takes letters: open %s, editing %s, sent %s" % [prompt.visible, prompt.pick.is_editing(), link.sent])
+	enter.pressed = false
+	Input.parse_input_event(enter)
+	Input.flush_buffered_events()
 	prompt.choose("Alder")
-	prompt.submit("")
+	check(not prompt.visible and link.sent == ["whois Alder"], "choosing the name asks at once")
 	link.terminal_output.emit("Alder the Wanderer is an Elf.\no HP:Fine>", "mud", true)
 	check(link.sent == ["whois Alder"] and dialogs.skill_intel.text_views["whois"].text.contains("Wanderer"), "Whois sends just the chosen name and displays its reply")
 	whois.pressed.emit()
@@ -681,6 +702,144 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		var sent: int = link.sent.size()
 		opener.pressed.emit()
 		check(not app.hud.menu.windows.is_open(key) and link.sent.size() == sent, "%s closes without sending" % key)
+
+func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var who: Button = app.hud.toolbox.button_of(&"toolbox.who")
+	var where: Button = app.hud.toolbox.button_of(&"toolbox.where")
+	var who_reply: String = "Players\n-------\n      Alder the Wanderer\n\n1 ally on.\no HP:Fine>"
+	var where_reply: String = "Player               Distance    Direction  Room\nAlder                Very near   North      East Road\no HP:Fine>"
+	app.readers.skill_intel.forget()
+	link.sent.clear()
+	who.pressed.emit()
+	var window: SkillIntelWindow = dialogs.skill_intel
+	var page: PeoplePage = window.people_pages["who"]
+	check(window.title.text == "Players online" and page.note.text == PeoplePage.ASKING and page.ask_button.disabled, "Who names its window and says that it asks: %s, %s" % [window.title.text, page.note.text])
+	where.pressed.emit()
+	await settle(2)
+	check(dialogs.is_intel_on("where") and link.sent == ["who"], "Where waits for the answer to Who: %s" % [link.sent])
+	var where_page: PeoplePage = window.people_pages["where"]
+	check(where_page.note.text == PeoplePage.ASKING and where_page.ask_button.disabled, "and its page says so while it waits: %s" % where_page.note.text)
+	link.terminal_output.emit("o HP:Fine>", "mud", true)
+	await settle(2)
+	check(link.sent == ["who"], "a bare prompt answers nothing: %s" % [link.sent])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "where"] and not page.ask_button.disabled, "and is asked once Who is answered: %s" % [link.sent])
+	link.terminal_output.emit(where_reply, "mud", true)
+	check(window.people_pages["where"].rows.get_child_count() == 1 and dialogs.is_intel_on("where"), "its answer stands in its own tab")
+	window.tab_buttons["who"].pressed.emit()
+	await settle(2)
+	check(link.sent == ["who", "where"] and dialogs.is_intel_on("who"), "a tab that holds an answer asks nothing")
+	window.tab_buttons["quests"].pressed.emit()
+	check(link.sent == ["who", "where", "quests"] and window.text_views["quests"].text == PeoplePage.ASKING, "an empty tab asks when it is pressed: %s" % [link.sent])
+	where.pressed.emit()
+	where.pressed.emit()
+	link.terminal_output.emit("Quests:\n\n  Return the key.\no HP:Fine>", "mud", true)
+	await settle(2)
+	check(not dialogs.is_intel_open() and link.sent == ["who", "where", "quests"], "a question taken back while it waits is never sent: %s" % [link.sent])
+	await check_waiting_edges(app, dialogs, link, who_reply)
+
+func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink, who_reply: String) -> void:
+	var toolbox: SideColumn = app.hud.toolbox
+	var who: Button = toolbox.button_of(&"toolbox.who")
+	var window: SkillIntelWindow = dialogs.skill_intel
+	var prompt: PromptField = app.commands.prompt
+	var begin: Callable = func() -> void:
+		app.readers.skill_intel.forget()
+		dialogs.forget()
+		link.sent.clear()
+		who.pressed.emit()
+
+	begin.call()
+	toolbox.button_of(&"toolbox.whois").pressed.emit()
+	prompt.pick.text = "Ann"
+	prompt.confirm_pick()
+	await settle(2)
+	check(link.sent == ["who"] and window.ask_buttons["whois"].disabled and window.text_views["whois"].text == PeoplePage.ASKING,
+		"a picked name waits for Who, and Whois says so: %s, %s" % [link.sent, window.text_views["whois"].text])
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "whois Ann"], "then it is asked: %s" % [link.sent])
+	link.terminal_output.emit("Ann the Baker is a Hobbit.\no HP:Fine>", "mud", true)
+
+	for tool: String in ["scout", "locate", "whois"]:
+		begin.call()
+		toolbox.button_of(&"toolbox.where").pressed.emit()
+		toolbox.button_of(StringName("toolbox." + tool)).pressed.emit()
+		link.terminal_output.emit(who_reply, "mud", true)
+		await settle(2)
+		check(link.sent == ["who"] and dialogs.is_intel_on(tool), "%s takes the waiting Where back and stays: %s" % [tool, link.sent])
+	prompt.cancel()
+
+	begin.call()
+	link.terminal_output.emit("o HP:Fine>", "mud", true)
+	window.tab_buttons["where"].pressed.emit()
+	await settle(2)
+	check(link.sent == ["who"], "a tab pressed after a bare prompt still waits for Who: %s" % [link.sent])
+	window.tab_buttons["who"].pressed.emit()
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who"] and window.people_pages["who"].rows.get_child_count() == 1, "back on Who, nothing is asked twice: %s" % [link.sent])
+
+	begin.call()
+	toolbox.button_of(&"toolbox.scout").pressed.emit()
+	window.scout_buttons["north"].pressed.emit()
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who"], "a scout refused while Who is awaited is never sent late: %s" % [link.sent])
+	window.scout_buttons["north"].pressed.emit()
+	check(window.scout_buttons["east"].disabled, "no second scout can be pressed meanwhile")
+	link.terminal_output.emit("Two riders.\no HP:Fine>", "mud", true)
+	check(not window.scout_buttons["east"].disabled, "and it can again after the reply")
+
+	begin.call()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	await settle(2)
+	check(link.sent == ["who"] and dialogs.global_reader.pane.doc_title.text == PeoplePage.ASKING, "Weather waits and says so: %s" % dialogs.global_reader.pane.doc_title.text)
+	window.close()
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who", "weather"], "closing the lookup window leaves Weather waiting: %s" % [link.sent])
+	link.terminal_output.emit("The sky is cloudy.\no HP:Fine>", "mud", true)
+	dialogs.global_reader.close()
+
+	begin.call()
+	toolbox.button_of(&"toolbox.weather").pressed.emit()
+	toolbox.button_of(&"toolbox.maps").pressed.emit()
+	check(dialogs.global_reader.pane.doc_title.text != PeoplePage.ASKING, "Maps after a waiting Weather says no longer that it asks")
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who"], "and Weather is not sent: %s" % [link.sent])
+	dialogs.global_reader.close()
+
+	begin.call()
+	who.pressed.emit()
+	who.pressed.emit()
+	link.terminal_output.emit("o HP:Fine>", "mud", true)
+	link.terminal_output.emit(who_reply, "mud", true)
+	check(link.sent == ["who"] and window.people_pages["who"].rows.get_child_count() == 1,
+		"Who closed and opened again still shows its answer: %s" % [link.sent])
+
+	begin.call()
+	toolbox.button_of(&"toolbox.where").pressed.emit()
+	dialogs.inputs.look(TextDialogs.WAIT_SECONDS + 1.0)
+	check(not window.people_pages["where"].ask_button.disabled, "a question given up says so no longer")
+	link.terminal_output.emit(who_reply, "mud", true)
+	await settle(2)
+	check(link.sent == ["who"], "and is never sent: %s" % [link.sent])
+	dialogs.forget()
+
+func check_unread_notice(app: MapExplorer, dialogs: TextDialogs) -> void:
+	var notice: UnreadBanner = dialogs.unread_banner
+	notice.show_unread("News of Arda (2)", "news")
+	app.hud.queue_layout()
+	await settle(3)
+	check(notice.visible and notice.position.y >= app.hud.window_top(), "the unread notice stands below the group frames: %s" % notice.position)
+	dialogs.open_news_section("viewed")
+	check(notice.visible, "opening Maps leaves the unread notice")
+	dialogs.open_news_section("news")
+	check(not notice.visible, "opening News takes the unread notice away")
+	dialogs.global_reader.close()
 
 func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	var maps: Button = app.hud.toolbox.button_of(&"toolbox.maps")

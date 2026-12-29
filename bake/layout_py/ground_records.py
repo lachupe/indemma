@@ -30,7 +30,7 @@ class Unasked(NotImplementedError):
 def ground_shape(reads, layout, rid, lift=None):
     indoor = reads.sky.indoor(rid)
     relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor, lift=lift)
-    edge = [] if indoor else terrain_facts.land_edge(reads.catalogue, layout, rid)
+    edge = [] if indoor and not town_hill.stands(layout, rid) else terrain_facts.land_edge(reads.catalogue, layout, rid)
     if not len(relief) and len(edge):
         relief = terrain_facts.flat_relief(reads.catalogue, layout, rid)
     return relief, edge

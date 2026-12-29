@@ -106,7 +106,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
-	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
+	var ring: Node3D = PalisadeRing.of_row(row, catalogue)
 	if ring != null:
 		holder.add_child(ring)
 	view.add_child(holder)
@@ -190,7 +190,8 @@ static func old_spot(row: Dictionary, cell: Vector3i, id: String) -> Transform3D
 ## room `view` and whose game exit has a door (PalisadeRing.gate_doors()): the ring gate's own leaf (GemRingGate.hang(): the leaf a
 ## palisade ring's gate hangs in a miniature, RoomDoors.GATE_HALF wide, which the ring's gate model is built to take), in the room's view so
 ## it turns with the room's door: hung shut, opened by the exit's state (DoorState), always outward (the user, 2026-11-19: Door.fixed); a
-## hidden door is a gate anyone sees (DoorLook.SEEN_FAMILIES, FIX.512), shut until found and opened. An exit with no door hangs none: the
+## hidden door is a gate anyone sees (DoorLook.SEEN_FAMILIES, FIX.512), shut until found and opened, but one whose face covers it
+## (PalisadeRing.hidden_gate()) is not shown until found. An exit with no door hangs none: the
 ## gate stands open. Returns how many leaves it hung.
 static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictionary) -> int:
 	var layout: MapLayout = catalogue.layout
@@ -201,6 +202,8 @@ static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictiona
 		holder.transform = spot_in(row, layout, view.id) * (gate["frame"] as Transform3D)   # the gem's frame as its carrier's holder stands it
 		view.add_child(holder)
 		GemRingGate.hang(view, holder, Transform3D.IDENTITY)
+		if PalisadeRing.hidden_gate(catalogue, view.id, str(gate["direction"])):
+			PalisadeRing.UnfoundGate.follow(holder, catalogue, [[view.id, str(gate["direction"])]])
 		for leaf: Node in holder.get_children():
 			if Door.of(leaf) != null:
 				Door.of(leaf).fixed = true

@@ -69,7 +69,7 @@ func gear_and_dialog() -> void:
 	await settle(3)
 	check(dialog.settings_popup.visible and not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible),
 		"the gear opens only the quick options")
-	for wanted: String in ["transcript_full", "descriptions", "show_boards", "always_times", "echo_in_log", "auto"]:
+	for wanted: String in ["transcript_full", "descriptions", "show_boards", "always_times", "echo_in_log", "transcript_auto", "auto"]:
 		check(dialog.quick_controls.has(wanted), "quick access to %s" % wanted)
 	check(not dialog.controls.has("rules_table"), "the gear leaves the line rules unbuilt")
 	dialog.quick_controls["always_times"].button_pressed = true
@@ -84,7 +84,7 @@ func gear_and_dialog() -> void:
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions", "transcript_full"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions", "transcript_full", "transcript_auto"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():
@@ -139,12 +139,12 @@ func gear_and_dialog() -> void:
 	app.settings.restore_one(&"log", {})
 
 	var registry: MenuRegistry = app.hud.menu.registry
-	check(not console.auto_shown(), "the automatic commands are left out of the Log by default")
-	check(registry.run(&"view.log_auto") and console.auto_shown(), "Automatic commands in the Log shows them")
+	check(not console.auto_filter.shown(), "the automatic commands are left out of the Log by default")
+	check(registry.run(&"view.log_auto") and console.auto_filter.shown(), "Automatic commands in the Log shows them")
 	dialog.refresh()
 	check((dialog.controls["auto"] as CheckBox).button_pressed, "and the dialog says the same")
 	(dialog.controls["auto"] as CheckBox).button_pressed = false
-	check(not console.auto_shown(), "the dialog's check leaves them out again, as the registry's tick will say")
+	check(not console.auto_filter.shown(), "the dialog's check leaves them out again, as the registry's tick will say")
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was

@@ -25,7 +25,7 @@ const VIEWED_QUICK_ACTIONS: Array = [
 	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
 ]
 
-var title := HudStyle.label("Global Reader", HudStyle.WINDOW_SIZE, &"title")
+var title := HudStyle.label("News, help & maps", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var next_unread_button := Button.new()
 var catchup_button := Button.new()
@@ -77,7 +77,8 @@ func _init() -> void:
 	next_unread_button.tooltip_text = "Read next unread post on current board"
 	next_unread_button.pressed.connect(func() -> void:
 		if active_section in TextReaderState.GLOBAL_BOARDS:
-			command_requested.emit("%s next" % active_section))
+			var number: int = state.next_unread(active_section) if state != null else -1
+			command_requested.emit("%s %s" % [active_section, str(number) if number > 0 else "next"]))
 
 	HudStyle.window_button(catchup_button, "Catch up")
 	catchup_button.tooltip_text = "Mark unread posts on current board caught up"
@@ -130,8 +131,8 @@ func _init() -> void:
 
 	board_query.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_query.custom_minimum_size.x = 120.0
-	board_query.placeholder_text = "#number, tail N, or search…"
-	board_query.tooltip_text = "Enter post number, tail count, or search words"
+	board_query.placeholder_text = "Post number or words to search…"
+	board_query.tooltip_text = "A number opens that post, words search this board, tail 50 lists the last 50"
 	board_query.text_submitted.connect(func(_text: String) -> void: _submit_board_query())
 	board_row.add_child(board_query)
 
@@ -149,9 +150,9 @@ func _init() -> void:
 	help_input.tooltip_text = "Type a help topic name to look up"
 	help_input.text_submitted.connect(func(topic: String) -> void: _ask_help(topic))
 	help_row.add_child(help_input)
-	HudStyle.window_button(help_viewer_button, "-v")
+	HudStyle.window_button(help_viewer_button, "In viewer")
 	help_viewer_button.toggle_mode = true
-	help_viewer_button.tooltip_text = "Open help topic via external viewer"
+	help_viewer_button.tooltip_text = "Ask MUME to send the topic to its viewer (help -v)"
 	help_row.add_child(help_viewer_button)
 	HudStyle.window_button(help_go, "Look up", &"primary")
 	help_go.tooltip_text = "Send help lookup for this topic"
@@ -529,7 +530,8 @@ func _update_index_status(posts: Array[Dictionary], docs: Array[Dictionary], lis
 				index_status.text = "0 posts · %s" % mode_label
 		else:
 			var suffix: String = " · loading…" if paging else ""
-			index_status.text = "%d posts · %s%s" % [posts.size(), mode_label, suffix]
+			var amount: String = "%d of %d" % [unread_count, posts.size()] if str(list_meta.get("mode", "unread")) == "unread" and not paging else "%d posts" % posts.size()
+			index_status.text = "%s · %s%s" % [amount, mode_label, suffix]
 		index_status.visible = true
 	elif active_section == "help":
 		var subj_count: int = state.help_subjects.size()
@@ -562,8 +564,8 @@ func _sync_section_controls() -> void:
 		mode_unread_button.set_pressed_no_signal(mode == "unread")
 		mode_recent_button.set_pressed_no_signal(mode == "tail")
 		mode_all_button.set_pressed_no_signal(mode == "all")
-	refresh_button.disabled = active_section == "viewed"
-	refresh_button.tooltip_text = "Viewed texts arrive automatically when examined" if refresh_button.disabled else "List entries for %s" % str(SECTION_LABELS.get(active_section, active_section))
+	refresh_button.visible = active_section != "viewed"
+	refresh_button.tooltip_text = "List entries for %s" % str(SECTION_LABELS.get(active_section, active_section))
 	help_row.visible = active_section == "help"
 	viewed_row.visible = active_section == "viewed"
 

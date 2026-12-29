@@ -390,8 +390,18 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
 			continue
-		if place == "wall" and not clear_of_opening(room, sides, candidate, radius):
-			continue
+		if place == "wall":
+			var wall := int(candidate.get("side", -1))
+			if wall >= 0 and room != null and wall < room.normals.size():
+				var normal := room.normals[wall]
+				var tangent := Vector3(-normal.z, 0.0, normal.x)
+				var at: Vector3 = candidate["position"]
+				var along := at.dot(tangent)
+				var shifted := beside_pier(room, wall, along, radius)
+				if shifted != along:
+					candidate = candidate.merged({"position": at + tangent * (shifted - along)}, true)
+			if not clear_of_opening(room, sides, candidate, radius):
+				continue
 		if not deck.is_empty() and over_air(room, deck, candidate, radius, place):
 			continue
 		if place == "wall" and way_through(room, int(candidate.get("side", -1))):
@@ -427,6 +437,7 @@ const HANG_GAP: float = 0.05
 const WAY_SLACK: float = 0.3
 const SEAT_STEP: float = 0.4
 const SEAT_APART: float = 1.2
+const SIDE_TIE: float = 0.01
 const HELD_LEAST: float = 0.8
 const HUNG_LEAST: float = 0.5
 const SPAN_GAP: float = 0.12
@@ -493,12 +504,27 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 		return true
 	var normal: Vector3 = room.normals[side] if room != null and side < room.normals.size() else Vector3.ZERO
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var along := (slot["position"] as Vector3).dot(tangent)
+	if beside_pier(room, side, along, radius) != along:
+		return false
 	var facts := RoomBuild.side(room, side)
 	if TypedRead.flag(facts, "walled") and not TypedRead.flag(facts, "outside_model") and not TypedRead.arr(facts, "stretches").is_empty():
-		var along := (slot["position"] as Vector3).dot(tangent)
 		return RoomBuild.wall_run(facts, along - radius, along + radius)
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
 	return beside_opening(sides, slot, normal, radius, WIDE_OPENING_HALF if wide else OPENING_HALF)
+
+static func beside_pier(room: MapRoomView, side: int, offset: float, radius: float) -> float:
+	if room == null or side < 0 or side >= room.built_facts.wall_parts.size():
+		return offset
+	for part: Dictionary in room.built_facts.wall_parts[side]:
+		if part.get("kind") != "pier":
+			continue
+		var lo := float(part["from"])
+		var hi := float(part["to"])
+		if offset + radius > lo and offset - radius < hi:
+			var gap := maxf(radius, 0.75) + 0.2
+			return lo - gap if lo > 0 else hi + gap
+	return offset
 
 static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 	var side: int = 0
@@ -522,27 +548,37 @@ static func crosses(normal: Vector3, at: Vector3, out: Vector3, half: float, dep
 		held.append(Vector2(corner.dot(normal), corner.dot(Vector3(-normal.z, 0.0, normal.x))))
 	return not Geometry2D.intersect_polygons(held, way).is_empty()
 
-static func into_way(catalogue: MapCatalogue, room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
-	var side: int = nearest_side(room, seat)
+static func sides_judging(room: MapRoomView, seat: Vector3, centre: Vector3) -> Array[int]:
+	var near: float = seat.dot(room.normals[nearest_side(room, seat)]) - SIDE_TIE
+	var sides: Array[int] = []
+	for side: int in range(room.normals.size()):
+		if seat.dot(room.normals[side]) >= near:
+			sides.append(side)
+	var drawn_side: int = nearest_side(room, centre)
+	if drawn_side not in sides:
+		sides.append(drawn_side)
+	return sides
+
+static func into_way(catalogue: MapCatalogue, room: MapRoomView, side: int, box: AABB) -> bool:
 	if side >= room.open_sides.size() or not (room.open_sides[side] \
 			or bool(BakedEdges.closure_on(catalogue, room.id, side)["opening"])):
 		return false
-	var normal: Vector3 = room.normals[side]
+	var tangent := Vector3(-room.normals[side].z, 0.0, room.normals[side].x)
+	var reach: float = absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5
 	var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
-	return absf(centre.dot(Vector3(-normal.z, 0.0, normal.x))) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
+	return absf(box.get_center().dot(tangent)) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
 
 static func reaches_way(catalogue: MapCatalogue, room: MapRoomView, holder: Node3D) -> bool:
 	if room == null:
 		return false
-	var side: int = nearest_side(room, holder.position)
-	var tangent := Vector3(-room.normals[side].z, 0.0, room.normals[side].x)
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := node as MeshInstance3D
 		if not drawn.has_meta("hung"):
 			continue
 		var box: AABB = NatureMeshes.relative_transform(drawn, room) * drawn.get_aabb()
-		if into_way(catalogue, room, holder.position, box.get_center(), absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5):
-			return true
+		for side: int in sides_judging(room, holder.position, box.get_center()):
+			if into_way(catalogue, room, side, box):
+				return true
 	return false
 
 static func in_turn(by_side: Array[Array], longer: bool) -> Array[Dictionary]:

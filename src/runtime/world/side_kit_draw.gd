@@ -602,6 +602,23 @@ static func along_side(layout: MapLayout, id: String, side: int, line: Vector3, 
 	var shift := (line - middle).dot(Vector3.UP.cross(RectIndex.side_normal(side)))
 	return windows.map(func(glass: Rect2) -> Rect2: return Rect2(glass.position - Vector2(shift, 0.0), glass.size))
 
+static func shifted_spans(spans: Array, shift: float) -> Array:
+	return spans.map(func(span: Dictionary) -> Dictionary: return span.merged({"from": TypedRead.num(span, "from") + shift, "to": TypedRead.num(span, "to") + shift}, true))
+
+static func spans_beside(pieces: SidePieces, catalogue: MapCatalogue, edge: String, id: String, side: int, line: Vector3, tile: Vector4i) -> Array:
+	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
+	var tangent := Vector3.UP.cross(RectIndex.side_normal(side))
+	var beside: Array = []
+	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
+		if key == edge or not pieces.draws(key) or not pieces.covered_rooms(catalogue, key).is_empty():
+			continue
+		var finishes := HouseWays.finishes_on(catalogue, key, house_finishes)
+		if SidePieces.sides_of(key).any(func(face: Array) -> bool: return str(face[0]) != id and finishes.has(face[0])):
+			continue
+		var middle := pieces.way_middle(catalogue.layout, key, id, side) - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE)
+		beside.append_array(shifted_spans(edge_spans(catalogue, pieces, key), (middle - line).dot(tangent)))
+	return beside
+
 static func frame_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int) -> String:
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	var owners := BuildingIndex.resolved(catalogue, "owners")
@@ -776,12 +793,25 @@ static func any_stands(pieces: SidePieces, catalogue: MapCatalogue, keys: Packed
 			return true
 	return false
 
+static func low_side(catalogue: MapCatalogue, edge: String) -> bool:
+	if catalogue == null or not BakedEdges.stands(catalogue):
+		return false
+	var ways := BakedEdges.of(catalogue)
+	for face: Array in SidePieces.sides_of(edge):
+		var way := ways.record_at(str(face[0]), int(face[1]))
+		if way == null or way.key != edge:
+			continue
+		for field: String in ["kit_a", "kit_b"]:
+			if TypedRead.num(TypedRead.dict(way.kit_facts, field), "low") > 0.0:
+				return true
+	return false
+
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
 	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
 		return false
-	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or edge_spans(catalogue, pieces, edge).is_empty()
+	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or low_side(catalogue, edge) or edge_spans(catalogue, pieces, edge).is_empty()
 
 static func corner_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, next: int) -> String:
 	var line := RectIndex.side_line(catalogue.layout.rect_of(id), side)
@@ -844,11 +874,11 @@ static func bay_glass(pose: Transform3D, line: Vector3, windows: Array, spans: A
 		return Rect2((raised.position - Vector2(x, 0)) * scale, raised.size * scale)
 	return Rect2()
 
-func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array, windows: Array) -> Vector2i:
+func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array, windows: Array, more: Array = []) -> Vector2i:
 	var poses := panel_runs(spans, seats, line, bed, bases)
 	var groups := {}
 	for pose: Transform3D in poses:
-		var glass := bay_glass(pose, line, windows, spans)
+		var glass := bay_glass(pose, line, windows, spans + more)
 		if not groups.has(glass):
 			groups[glass] = [] as Array[Transform3D]
 		(groups[glass] as Array[Transform3D]).append(pose)
@@ -1065,7 +1095,7 @@ func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: boo
 func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if tile.x == 0 or layout == null or not run.has_volume() or (ring.is_empty() and SidePieces.is_ring(edge)):
+	if tile.x == 0 or layout == null or not run.has_volume() or pieces.stands_in_earth(edge) or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
 	var boundary := edge if ring.is_empty() else str(ring[0])
 	for face: String in boundary.trim_prefix(SidePieces.REST).split("|", false):
@@ -1260,6 +1290,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(InsideOnly.META, upper_rooms)
 			holder.visible = inside_shows(holder, here)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
+		if finish != null and low_side(catalogue, edge):
+			finish = null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
@@ -1295,8 +1327,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						owner = id
 						framing = TypedRead.arr(TypedRead.dict(finishes, id), "framing")
 						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
+			var beside: Array = []
 			if owners == 1:
 				windows = along_side(catalogue.layout, owner, int(seats[0].z), boundary, tile, windows)
+				if not windows.is_empty():
+					beside = spans_beside(pieces, catalogue, edge, owner, int(seats[0].z), boundary, tile)
 			if owners == 1 and seats.size() == 1 and upper_rooms.is_empty():
 				var relied := join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
 					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
@@ -1308,7 +1343,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if owners == 1 and seats.size() == 1:
 				var side := int(seats[0].z)
 				var plan_finish := TypedRead.dict(finishes, owner)
-				var window := TypedRead.dict(HouseDoor.drawn_face(catalogue, owner, Grid.SIDES[side]), "window")
+				var kept := walled and not (reading[1] as PackedStringArray).is_empty()
+				var window := {} if kept else TypedRead.dict(HouseDoor.drawn_face(catalogue, owner, Grid.SIDES[side]), "window")
 				timbers = HouseKitCrown.ground_frame(plan_finish, owner, Grid.SIDES[side], window)
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():
@@ -1320,7 +1356,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if plan_finish.has("part") and along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 					var spot := frame_centre(catalogue.layout, owner, side, tile) - normal * TypedRead.num(TypedRead.dict(plan_finish, "part"), "out")
 					HouseWays.hang_front(holder, plan_finish, owner, Vector3(spot.x, seats[0].x, spot.z))
-			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
+			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [], beside)
 			if owners == 1:
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
 				for piece: Node in holder.get_children():

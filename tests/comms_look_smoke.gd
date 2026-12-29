@@ -17,6 +17,18 @@ func over(drawer: CommsDrawer) -> void:
 	await pointer(drawer.log_view.get_global_rect().get_center())
 	await settle(4)
 
+func wheel(drawer: CommsDrawer, button: MouseButton, times: int) -> void:
+	await over(drawer)
+	for turn: int in range(times):
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = true
+		event.position = root.get_final_transform() * drawer.log_view.get_global_rect().get_center()
+		event.global_position = event.position
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await settle(4)
+
 func stamped(drawer: CommsDrawer) -> bool:
 	return "[code]" in drawer.log_view.text
 
@@ -120,13 +132,23 @@ func run() -> void:
 	for number: int in range(40):
 		feed.on_speech({"tag": "say", "text": "Beren says 'Line %d of a long talk.'" % number})
 	await settle(4)
-	drawer.scroll_step(-1)
-	await settle(4)
+	await wheel(drawer, MOUSE_BUTTON_WHEEL_UP, 4)
+	check(drawer.scroll_locked, "the wheel turned up holds the reader's place")
 	var top: int = drawer.top_paragraph()
 	await hold_ctrl(true)
 	await settle(4)
 	check(stamped(drawer) and absi(drawer.top_paragraph() - top) <= 1, "Ctrl leaves the reader at their line: %d -> %d" % [top, drawer.top_paragraph()])
 	await hold_ctrl(false)
+	var place: float = drawer.log_view.get_v_scroll_bar().value
+	for number: int in range(12):
+		feed.on_speech({"tag": "say", "text": "Beren says 'New line %d.'" % number})
+		await settle(2)
+	var moved: float = absf(drawer.log_view.get_v_scroll_bar().value - place)
+	check(moved <= 2.0 and drawer.latest_button.text == "↓ Latest (12)",
+		"new lines leave the reader there and are counted: moved %.1f pixels, %s" % [moved, drawer.latest_button.text])
+	await wheel(drawer, MOUSE_BUTTON_WHEEL_DOWN, 60)
+	check(not drawer.scroll_locked and "New line 11" in drawer.log_view.text and drawer.latest_button.text == "↓ Latest",
+		"the wheel turned to the end shows it and follows again")
 
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(app.hud.settings()))
 	drawer = null

@@ -148,6 +148,14 @@ func beside_the_column(hud: Hud, panel: Control, screen: Vector2i) -> void:
 	await settle()
 	var column: Rect2 = hud.toolbox.get_global_rect()
 	check(hud.toolbox.is_visible_in_tree() and column.has_area(), "%s: the toolbox column is shown" % screen)
+	var corner: StatusCorner = hud.status_corner
+	var under: Array[Control] = []
+	for row: Control in [corner.system, corner.modes, corner.purse_money, corner.figures, corner.selection, corner.troubles, corner.notices]:
+		if row.is_visible_in_tree() and column.intersects(row.get_global_rect()):
+			under.append(row)
+	check(column.position.y >= hud.under_map() and column.end.y <= hud.screen.y and under.is_empty()
+		and not column.intersects(hud.map_corner), "%s: the column stands whole under the minimap and over no part of the status corner: %s, map %s, under it %s"
+		% [screen, column, hud.map_corner, under])
 	await drag(head_of(panel), Vector2(hud.screen.x - 2.0, head_of(panel).y))
 	check(WindowFrame.kept(panel) and clear_of_column(panel, column), "%s: a window dragged at the right edge stops beside the column: %s, column %s" % [screen, panel.get_global_rect(), column])
 	var at: Vector2 = WindowFrame.grips_of(panel)[0].get_global_rect().get_center()
@@ -156,8 +164,7 @@ func beside_the_column(hud: Hud, panel: Control, screen: Vector2i) -> void:
 	check(WindowPlace.window_rect(hud.window_area(), panel.size).end.x <= WindowFrame.bounds_of(panel).end.x,
 		"%s: a window's own place is inside the room a moved one has" % screen)
 	var cards: GroupFrames = hud.group
-	var block: Rect2 = Rect2(Vector2.ZERO, cards.size).merge(cards.group_button.get_rect())
-	check(cards.inside(hud.screen).x + block.end.x <= column.position.x, "%s: the group cards' block stops beside it too" % screen)
+	check(cards.inside(hud.screen).x + cards.size.x <= column.position.x, "%s: the group cards' block stops beside it too" % screen)
 
 	hud.set_toolbox_shown(false)
 	await settle()
@@ -190,6 +197,46 @@ func beside_the_column(hud: Hud, panel: Control, screen: Vector2i) -> void:
 	details.dismiss()
 	WindowFrame.forget(details)
 	WindowFrame.forget(panel)
+	await settle()
+	var program := DataProgramDialog.new()
+	hud.add_child(program)
+	program.open(false)
+	await dialog_beside_the_column(hud, program, "DataProgramDialog", screen)
+	var picture := RequestPictureDialog.new()
+	hud.add_child(picture)
+	picture.open()
+	await dialog_beside_the_column(hud, picture, "RequestPictureDialog", screen)
+
+func framed(dialog: Window) -> Rect2:
+	var border := dialog.get_theme_stylebox(&"embedded_border") as StyleBoxFlat
+	var title: float = dialog.get_theme_constant(&"title_height")
+	return Rect2(dialog.position, dialog.size).grow_individual(border.expand_margin_left,
+		maxf(title, border.expand_margin_top), border.expand_margin_right, border.expand_margin_bottom)
+
+func drag_dialog_right(hud: Hud, dialog: Window) -> void:
+	var title: float = dialog.get_theme_constant(&"title_height")
+	var grab: Vector2 = Vector2(dialog.position) + Vector2(dialog.size.x * 0.25, -title * 0.5)
+	await drag(grab, Vector2(hud.screen.x - 2.0, grab.y))
+	await settle()
+
+func dialog_beside_the_column(hud: Hud, dialog: Window, tag: String, screen: Vector2i) -> void:
+	await settle()
+	var column: Rect2 = hud.toolbox.get_global_rect()
+	var from: int = dialog.position.x
+	await drag_dialog_right(hud, dialog)
+	check(dialog.position.x > from and framed(dialog).end.x <= column.position.x,
+		"%s: %s dragged by its title stops beside the column: %s, column %s" % [screen, tag, framed(dialog), column])
+	hud.set_toolbox_shown(false)
+	await settle()
+	await drag_dialog_right(hud, dialog)
+	check(framed(dialog).end.x > column.position.x,
+		"%s: %s reaches under the hidden column: %s" % [screen, tag, framed(dialog)])
+	hud.set_toolbox_shown(true)
+	await settle()
+	check(framed(dialog).end.x <= column.position.x,
+		"%s: the column shown again moves %s clear: %s" % [screen, tag, framed(dialog)])
+	dialog.queue_free()
+	hud.window_rects.erase(tag)
 	await settle()
 
 func clear_of_column(panel: Control, column: Rect2) -> bool:

@@ -349,10 +349,16 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 static func land_level(window: MapWindow, space: StringName, storey: int) -> int:
 	return maxi(storey, window.hillside_top) if window.active_frame == space else storey
 
+static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Array[String]:
+	if window.active_frame == space and window.surround_level == storey:
+		return window.grade_doors
+	return [] as Array[String]
+
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|%s" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey)]
+		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey),
+		",".join(grade_rooms(window, space, storey))]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -411,6 +417,12 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 		name: String) -> Dictionary:
 	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
 		left_to_land(window, space))
+	var rooms: Array[String] = state["rooms"]
+	var doors := grade_rooms(window, space, storey).duplicate()
+	for id: String in doors:
+		if id not in rooms:
+			rooms.append(id)
+	state["grade_doors"] = doors
 	state["window"] = window
 	state["land_level"] = land_level(window, space, storey)
 	return state
@@ -499,10 +511,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
+			var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null and known else {}
 			if known and bool(state["land"]):
-				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin))
+				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin, resolved))
 			if overlay != null and known:
-				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true
 				var envelope: Variant = resolved.get("envelope")
@@ -610,8 +622,9 @@ static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
 		return floors
 	var origin: Vector3i = state["origin"]
 	var left: Dictionary[String, bool] = state["left"]
+	var doors := TypedRead.arr(state, "grade_doors")
 	for id: String in SpaceRead.members_of(layout, space):
-		if RectIndex.authored_cell(layout, id).z == storey or left.has(id) or not catalogue.drawn(id):
+		if RectIndex.authored_cell(layout, id).z == storey or left.has(id) or id in doors or not catalogue.drawn(id):
 			continue
 		if layout.frame_of(id) != space or StoreyRead.standing_hill(layout, id).is_empty():
 			continue

@@ -196,6 +196,15 @@ static func pad_to_hit(button: Button, drawn: Vector2) -> Vector2:
 		box.content_margin_bottom = pad.y
 	return pad
 
+static func art_button(button: Button, picture: Texture2D, drawn: float) -> void:
+	bare_button(button, "")
+	button.icon = picture
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(HIT, HIT)
+	pad_to_hit(button, Vector2(drawn, drawn))
+	keep_keys_away(button)
+
 static func window_head(title: Label, close: Callable, actions: Array[Control] = [], button: Button = null) -> HBoxContainer:
 	var head := HBoxContainer.new()
 	head.name = "WindowHead"
@@ -346,6 +355,8 @@ static func scroll_body(content: Control) -> ScrollContainer:
 	return body
 
 static func shrinkable(body: Control, full: float) -> void:
+	if body.has_meta(BODY_FULL) and is_equal_approx(float(body.get_meta(BODY_FULL)), full):
+		return
 	body.add_to_group(SCROLL_BODY_GROUP)
 	body.set_meta(BODY_FULL, full)
 	body.custom_minimum_size.y = full
@@ -387,6 +398,16 @@ static func text(words: String = "", size: int = BODY_SIZE, token: StringName = 
 	control.add_theme_font_size_override("font_size", size)
 	tint(control, token)
 	return control
+
+static func cut_with_dots(label: Label) -> void:
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	label.resized.connect(HudStyle.say_what_is_cut.bind(label))
+
+static func say_what_is_cut(label: Label) -> void:
+	var wanted: float = label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+	label.tooltip_text = label.text if wanted > label.size.x else ""
 
 static func tint(control: Control, token: StringName) -> void:
 	if control is Button:

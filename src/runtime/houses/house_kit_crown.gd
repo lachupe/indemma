@@ -10,7 +10,7 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json", "res://data/house_kit/outer/homes.json",
-	"res://data/house_kit/outer/hobbit.json"]
+	"res://data/house_kit/outer/hobbit.json", "res://data/house_kit/outer/rock_homes.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
 const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
@@ -19,13 +19,14 @@ const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
+const NO_LAMP_META: StringName = &"house_kit_no_lamp"
 const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
 const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
 const TURF_FALLBACK: Color = Color("6f8a4a")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
 const OLD: float = 0.55
-const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
+const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack", "home_fallen_boards"]
 const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
@@ -162,7 +163,8 @@ static func outer_row(key: String) -> Dictionary:
 
 static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return outer_row(space_id) if whole and of_way.is_empty() else of_way
+	var row := outer_row(space_id) if whole and of_way.is_empty() else of_way
+	return {} if TypedRead.flag(row, "legend") else row
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -189,7 +191,7 @@ static func way_ids() -> Array[String]:
 
 
 static func has_space(space_id: String) -> bool:
-	return not outer_row(space_id).is_empty()
+	return not portal_plan(space_id).is_empty()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -678,9 +680,6 @@ class Pour:
 class Sheet:
 	extends RefCounted
 
-	const MIDDLE_ERROR: float = 0.02
-	const FAR_ERROR: float = 0.045
-
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var coords := PackedVector2Array()
@@ -689,6 +688,8 @@ class Sheet:
 	var arrays: Array = []
 	var levels: Dictionary = {}
 	var lod: float = 1.0
+	var middle_error: float = 0.0
+	var far_error: float = 0.0
 
 	func _init(pour: Pour, key: String) -> void:
 		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
@@ -708,6 +709,10 @@ class Sheet:
 			GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		return made
 
+	func reach(errors: Array[float]) -> void:
+		middle_error = maxf(middle_error, errors[0])
+		far_error = maxf(far_error, errors[1])
+
 	func boxes(held: Dictionary[String, SurfaceTool], key: String) -> PackedInt32Array:
 		var from := vertices.size()
 		if held.has(key):
@@ -723,6 +728,7 @@ class Sheet:
 				marks.append_array(courses)
 				coords.append_array(slides)
 				tones.append_array(painted)
+				reach(HouseKitParts.LEVEL_ERRORS)
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
@@ -748,6 +754,7 @@ class Sheet:
 			tones.append_array(laid.tones)
 			match laid.only:
 				"near":
+					reach(laid.errors)
 					for at: int in laid.index:
 						near.append(from + at)
 					continue
@@ -759,6 +766,7 @@ class Sheet:
 					for at: int in laid.index:
 						far.append(from + at)
 					continue
+			reach(laid.errors)
 			for at: int in laid.index:
 				near.append(from + at)
 			for at: int in laid.bold:
@@ -783,7 +791,7 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var under := drawable(near).size()
-		for level: Array in [[MIDDLE_ERROR * lod, drawable(middle)], [FAR_ERROR * lod, drawable(far)]]:
+		for level: Array in [[middle_error * lod, drawable(middle)], [far_error * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
 			if index.size() < under:
 				levels[level[0]] = index
@@ -807,7 +815,8 @@ class Panes:
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
@@ -926,7 +935,7 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 	var homes: Dictionary[String, bool] = {}
 	for twin: Dictionary in TypedRead.arr(crown, "shut"):
 		var way := TypedRead.arr(twin, "way")
-		if way.size() == 2 and WayRecords.side_concealed(catalogue, str(way[0]), str(way[1])):
+		if way.size() == 2 and HouseDoor.kept_from_outside(catalogue, str(way[0]), str(way[1])):
 			homes[TypedRead.text(twin, "key").get_base_dir()] = false
 	if homes.is_empty():
 		return crown
@@ -1071,7 +1080,9 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		return openings
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.drawn_face(catalogue, room, side)
+		if HouseDoor.kept_from_outside(catalogue, room, side):
+			continue
+		var face := HouseDoor.entry_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:
@@ -1279,7 +1290,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), not HouseKitRoofs.stays_inside(roof, targets))
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false
@@ -1607,6 +1618,8 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
 	_place_props(icon, src)
+	if src.get("lamp", true) == false:
+		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))

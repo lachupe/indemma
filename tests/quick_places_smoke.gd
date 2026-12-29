@@ -31,9 +31,7 @@ func typed(line: String) -> Array[String]:
 
 func clicked(label: String) -> Array[String]:
 	link.sent.clear()
-	var at: int = quick.labels().find(label)
-	if at >= 0 and at < quick.buttons.size():
-		quick.buttons[at].pressed.emit()
+	await click_quick(quick, label)
 	return link.sent.duplicate()
 
 func names_of(word: String) -> PackedStringArray:
@@ -137,7 +135,7 @@ func the_room() -> void:
 	await waited()
 	check(quick.labels() == ["Pull it"] and "#quick -room mume:1 Pull it=pull lever" in file_text(),
 		"-room alone is the room stood in, saved by its key: %s %s" % [quick.labels(), file_text()])
-	check_eq(clicked("Pull it"), ["pull lever"], "a click sends the command")
+	check_eq(await clicked("Pull it"), ["pull lever"], "a click sends the command")
 	await enter("2")
 	check(quick.labels().is_empty() and not quick.visible, "leaving the room hides it")
 	typed("#quick -pri 7 -room mume:1 Ring=ring bell")
@@ -152,7 +150,8 @@ func the_room() -> void:
 	typed("#quick")
 	check("-room mume:1 Ring" in "\n".join(said), "#quick lists the saved ones wherever they are: %s" % [said])
 	await enter("1")
-	check(quick.labels() == ["Ring", "Pull it"], "back in the room both stand, the higher priority first: %s" % [quick.labels()])
+	check(quick.labels().size() == 2 and "Pull it" in quick.labels() and quick.ranked()[0].label == "Ring",
+		"back in the room both stand, the higher priority ranks first: %s" % [quick.labels()])
 	typed("#unquick -room Ring")
 	typed("#unquick -room mume:1 Pull it")
 	await waited()
@@ -166,7 +165,7 @@ func the_mob() -> void:
 	check(quick.labels().is_empty(), "no guard here, no button")
 	await mobs(["a guard;flee=#quit"])
 	check(quick.labels() == ["Pass"], "a mob that answers to the word brings it: %s" % [quick.labels()])
-	check_eq(clicked("Pass"), ["say citizen", "bow"], "the saved command alone is sent, nothing of the mob's name")
+	check_eq(await clicked("Pass"), ["say citizen", "bow"], "the saved command alone is sent, nothing of the mob's name")
 	await mobs(["a guardian orc"])
 	check(quick.labels().is_empty(), "only a whole word of the name counts, as for #target: %s" % [quick.labels()])
 	await mobs(["a town guard", "a city guard"])
@@ -179,7 +178,7 @@ func the_mob() -> void:
 func the_item() -> void:
 	typed("#quick -item chest Open it=open chest")
 	await lying(PackedStringArray(["a large wooden chest"]))
-	check(quick.labels() == ["Open it"] and clicked("Open it") == ["open chest"], "a thing on the ground brings its button: %s" % [quick.labels()])
+	check(quick.labels() == ["Open it"] and await clicked("Open it") == ["open chest"], "a thing on the ground brings its button: %s" % [quick.labels()])
 	await lying(PackedStringArray(["a torch"]))
 	check(quick.labels().is_empty(), "and takes it along")
 	typed("#unquick -item chest Open it")
@@ -212,7 +211,7 @@ func from_a_rule() -> void:
 	typed("#unvar heard")
 	before = file_text()
 	engine.run_rule("test", "#quick -for 5 Hi $1=say hi $1", {"1": "Bob"})
-	check("Hi Bob" in quick.labels() and clicked("Hi Bob") == ["say hi Bob"] and file_text() == before, "a rule still puts a session button with its value: %s" % [quick.labels()])
+	check("Hi Bob" in quick.labels() and await clicked("Hi Bob") == ["say hi Bob"] and file_text() == before, "a rule still puts a session button with its value: %s" % [quick.labels()])
 	quick.take("Hi Bob")
 	typed("#alias greet=#quick -mob orc Hi=say hi $1")
 	before = file_text()
@@ -255,11 +254,11 @@ func one_of_an_include() -> void:
 	engine.changed.emit("quicks", engine.character)
 	typed("#quick -room Chest=close chest")
 	await waited()
-	check(quick.labels() == ["Chest"] and clicked("Chest") == ["close chest"] and "Chest=close chest" in IoQueue.read_text(own),
+	check(quick.labels() == ["Chest"] and await clicked("Chest") == ["close chest"] and "Chest=close chest" in IoQueue.read_text(own),
 		"a new one of that place and name is written where it takes effect: %s" % [quick.labels()])
 	said.clear()
 	typed("#quick -core -room Chest=kick chest")
-	check("stands over it" in "\n".join(said) and clicked("Chest") == ["close chest"], "one asked for under it is said to be hidden: %s" % [said])
+	check("stands over it" in "\n".join(said) and await clicked("Chest") == ["close chest"], "one asked for under it is said to be hidden: %s" % [said])
 	typed("#unquick -core -room Chest")
 	check(not "Chest" in file_text(), "-core takes away the core file's alone, and leaves no line that does nothing")
 	app.commands.load_rules("")
@@ -274,16 +273,16 @@ func one_before_its_include() -> void:
 	app.commands.load_rules("latecomer")
 	app.commands.places.read()
 	await enter("3")
-	check(clicked("Chest") == ["open chest"], "an include named after the file's own line wins over it: %s" % [quick.labels()])
+	check(await clicked("Chest") == ["open chest"], "an include named after the file's own line wins over it: %s" % [quick.labels()])
 	typed("#quick -room Chest=close chest")
 	await waited()
-	check(clicked("Chest") == ["close chest"] and not "stands over it" in "\n".join(said), "a new one ends where it takes effect: %s" % [said])
+	check(await clicked("Chest") == ["close chest"] and not "stands over it" in "\n".join(said), "a new one ends where it takes effect: %s" % [said])
 	var text: String = IoQueue.read_text(own)
 	check(text.count("#quick") == 1 and text.find("Chest=close chest") > text.find("#include late"), "after the include in the file: %s" % text)
 	app.commands.load_rules("latecomer")
 	app.commands.places.read()
 	await waited()
-	check(clicked("Chest") == ["close chest"], "and the file read again says the same: %s" % [quick.labels()])
+	check(await clicked("Chest") == ["close chest"], "and the file read again says the same: %s" % [quick.labels()])
 	typed("#unquick -room Chest")
 	await waited()
 	check(quick.labels().is_empty(), "#unquick switches it off over the include: %s" % IoQueue.read_text(own))
@@ -300,7 +299,7 @@ func a_shipped_one() -> void:
 	check(quick.labels() == ["Handle"], "a shipped place shows in its room: %s" % [quick.labels()])
 	typed("#quick -room 2 Handle=push handle")
 	await waited()
-	check(quick.labels() == ["Handle"] and clicked("Handle") == ["push handle"], "the player's own of that label stands instead of it")
+	check(quick.labels() == ["Handle"] and await clicked("Handle") == ["push handle"], "the player's own of that label stands instead of it")
 	typed("#unquick -room Handle")
 	await waited()
 	check(quick.labels().is_empty() and "#quick -room mume:2 Handle=\n" in file_text(), "#unquick switches a shipped one off in the player's file: %s" % file_text())
@@ -331,7 +330,7 @@ func the_limits() -> void:
 	typed("#quick Lever=look lever")
 	typed("#unquick Aa")
 	typed("#unquick Lever")
-	check(quick.labels().count("Lever") == 1 and clicked("Lever") == ["pull lever"], "a session button of the same name goes alone: %s" % [quick.labels()])
+	check(quick.labels().count("Lever") == 1 and await clicked("Lever") == ["pull lever"], "a session button of the same name goes alone: %s" % [quick.labels()])
 	for label: String in ["Bb", "Dd", "Ee", "Ff"]:
 		typed("#unquick %s" % label)
 	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
@@ -391,11 +390,12 @@ func the_import() -> void:
 func the_map_names_it() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "7", "server_id": "107", "name": "Lever Hall", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {}})
+	bake_made_up(map)
 	app.catalogue = map
 	app.body_view.stand("7")
 	app.body_view.confirm_body(true)
 	check(RoomKey.server("107") in app.commands.room_names(QuickLine.HERE), "the room stood in answers to its key: %s" % [app.commands.room_names(QuickLine.HERE)])
-	a_button_under_a_local_key()
+	await a_button_under_a_local_key()
 	app.body_view.confirm_body(false)
 	check(app.commands.room_names(QuickLine.HERE).is_empty(), "and while the game has not said where you are, to none")
 	app.catalogue = null
@@ -407,7 +407,7 @@ func a_button_under_a_local_key() -> void:
 	engine.core.define("#quick -room local:7 Old=pull old lever")
 	app.commands.places.read()
 	app.commands.places.sync()
-	check(clicked("Old") == ["pull old lever"], "a button saved under a local: key is found in its room: %s" % [quick.labels()])
+	check(await clicked("Old") == ["pull old lever"], "a button saved under a local: key is found in its room: %s" % [quick.labels()])
 	typed("#unquick -room Old")
 	app.commands.places.sync()
 	check(not "Old" in quick.labels(), "and #unquick takes it away by the room stood in: %s %s" % [quick.labels(), said])

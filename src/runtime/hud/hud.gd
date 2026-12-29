@@ -315,9 +315,7 @@ func _ready() -> void:
 	var hint_of: Callable = func(command: String) -> String: return menu.bindings.hint(command) if menu.bindings != null else ""
 	system.bind(menu.registry, hint_of)
 	toolbox.bind(menu.registry, hint_of)
-	group.group_button.bind(menu.registry, hint_of)
 	system.refreshed.connect(toolbox.refresh)
-	system.refreshed.connect(group.group_button.refresh)
 	menu.registry.developer_changed.connect(func(on: bool) -> void:
 		if console != null:
 			console.side_status.visible = on)
@@ -680,7 +678,7 @@ func _process(delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(delta: float) -> void:
-	status_corner.stat.process_frame_work(delta)
+	status_corner.process_frame_work(delta)
 	notice_left = maxf(notice_left - delta, 0.0)
 	refresh_console()
 	step_room(delta)
@@ -868,7 +866,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	fight_keys().bind(bindings, target, stats.badges, skill_buttons, spell_buttons, targets, session_gate, extra_buttons)
 	orders.bind(targets, send, session_gate, group_state, group)
 	orders.bind_keys(bindings)
-	doors.bind(send, session_gate)
+	doors.bind(send, session_gate, null, quick)
 	doors.chars = targets.chars if targets != null else null
 	variables.bind(targets, doors, session_gate)
 	smart.bind(self, targets, send, session_gate, group_state)
@@ -1017,7 +1015,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
-	var group_left: float = awareness_right + REGION_GAP + GroupButton.ROOM
+	var group_left: float = awareness_right + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_strip.get_rect().end.y + EDGE_PAD
 	var band_bottom: float = bars_top - margin
@@ -1025,10 +1023,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		var lowered: float = below_line(group_top) - group_top
 		group_top += lowered
 		band_bottom = minf(maxf(map_corner.end.y, frame.get_rect().end.y) + lowered, band_bottom)
-	var top_row: Rect2 = top_strip.get_rect()
-	var row_free: bool = group.view.across() and WindowPlace.top_band() <= 0.0 and top_row.size.y >= SystemButtons.SIDE \
-		and minf(top_row.position.x, transcript_chip.position.x if transcript_chip.visible else INF) >= group_left
-	group.place(Vector2(group_left, group_top), group_width, band_bottom, top_row.position.y if row_free else group_top)
+	group.place(Vector2(group_left, group_top), group_width, band_bottom)
 	group.visible = frame.visible and group_shown
 
 	var side_top: float = under_map() + margin
@@ -1174,7 +1169,7 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
 		var ban_w: float = minf(ban_min.x, max_w)
 		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
-		unread_banner.position = Vector2(roundf(ban_x), roundf(below_line(top_bar_end)))
+		unread_banner.position = Vector2(roundf(ban_x), roundf(maxf(below_line(top_bar_end), window_top())))
 		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:
@@ -1245,7 +1240,7 @@ func group_rect() -> Rect2:
 	return union
 
 func group_band() -> Rect2:
-	return group_rect() if group.at_home() and not group.button_in_top_row() else Rect2()
+	return group_rect() if group.at_home() else Rect2()
 
 func window_area(_wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return sheet_region(Vector2(screen.x - strip_reserve(), window_floor()), window_left(), window_top(over_roster))

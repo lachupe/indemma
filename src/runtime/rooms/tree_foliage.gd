@@ -12,6 +12,7 @@ const WOOD: int = 0
 const LEAVES: int = 1
 const SURFACES: int = 2
 const LEVELS: int = 2
+const WOOD_ERROR: StringName = &"wood_error"
 
 static func for_full(entry: Dictionary) -> Dictionary:
 	var stem: String = TypedRead.text(entry, "path").get_file().get_basename()
@@ -29,6 +30,9 @@ static func fits(crown: ArrayMesh, full: Mesh, path: String, sizes: Array[float]
 		return false
 	var pixels: Variant = TypedRead.meta(crown, &"level_pixels")
 	if not pixels is PackedFloat32Array or pixels != PackedFloat32Array(sizes):
+		return false
+	var error: float = TypedRead.num_of(TypedRead.meta(crown, WOOD_ERROR), 0.0)
+	if error <= 0.0 or error * sizes[-1] >= (source as AABB).size.y:
 		return false
 	var leaves := crown.surface_get_material(LEAVES) as StandardMaterial3D
 	if leaves == null or leaves.albedo_texture == null or leaves.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
@@ -77,9 +81,26 @@ static func build(crown: ArrayMesh, full: Mesh, path: String, shift: Vector3, gr
 		var steps := TypedRead.arr_of(levels[surface])
 		var lods: Dictionary[float, PackedInt32Array] = {}
 		for level: int in keys.size():
-			lods[keys[level]] = steps[level]
+			var by_error: bool = surface == WOOD and level == 0
+			lods[TypedRead.num_of(TypedRead.meta(crown, WOOD_ERROR)) * grown if by_error else keys[level]] = steps[level]
 		GpuReadback.add_surface(tree, Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 		tree.surface_set_material(surface, bark if surface == WOOD else crown.surface_get_material(surface))
 	tree.custom_aabb = stood * full.get_aabb()
 	tree.set_meta(Palette.CANOPY_CUTOUT, true)
 	return tree
+
+static func sparing(whole: ArrayMesh) -> ArrayMesh:
+	var spare := ArrayMesh.new()
+	for surface: int in whole.get_surface_count():
+		var arrays := GpuReadback.arrays(whole, surface)
+		var levels: Dictionary = FarLevels.own_levels(whole, surface)
+		var keys: Array = levels.keys()
+		keys.sort()
+		if not keys.is_empty():
+			arrays[Mesh.ARRAY_INDEX] = levels[keys[0]]
+			levels.erase(keys[0])
+		GpuReadback.add_surface(spare, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		spare.surface_set_material(surface, whole.surface_get_material(surface))
+	spare.custom_aabb = whole.custom_aabb
+	spare.set_meta(Palette.CANOPY_CUTOUT, true)
+	return spare

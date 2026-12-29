@@ -6,6 +6,222 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-29 — With "Shift steps about in the room" on, Shift with W, A, S and D always walks, and the game says why when it cannot.
+
+## 2026-12-29 — Houses with an openly described entrance keep their lamp and lit windows.
+
+## 2026-12-29 — The paving of town streets now runs clean up to the houses and through framed doorways, without brown stains across it.
+
+## 2026-12-29 — A painted hall now has stone walls and a roof seen from outside, and its painted ceiling shows only through its open front.
+
+## 2026-12-29 — Indoors, the hover label no longer names things hidden behind a wall.
+
+## 2026-12-29 — Shallow water around you no longer turns invisible.
+
+## 2026-12-29 — An opened heap of stones now lies as loose stones beside the way, no longer hanging in the air or stuck into the cave wall.
+
+## 2026-12-29 — Thin slivers of daylight along the tops of walls indoors are gone.
+
+## 2026-12-29 — Houses with an openly described entrance keep their gate and lamp again, and house fronts no longer change after a visit indoors.
+
+## 2026-12-29 — A wall torch no longer stands in the mouth of the way beside it.
+
+## 2026-12-29 — Open doors and ways into a part of the world drawn elsewhere now show a short passage that fades into shadow, not a stone wall or a flat black panel.
+
+## 2026-12-29 — The lookup window shows only the tabs that belong together, Whois asks for the name in one box, scrolling up in Communications holds your place while new lines are counted, and the unread news notice no longer covers the group.
+
+## 2026-12-29 — The trim on the stone walls of Men is now unbroken cut stone, with no more slits you could see through.
+
+## 2026-12-29 — none needed, test only
+
+## 2026-12-29 — Rose bushes and other planted beds no longer disappear inside the hedge beside them, for example in the Rose Garden.
+
+## 2026-12-29 — Covered bridges in Rivendell no longer carry a second roof floating above them.
+
+## 2026-12-29 — The pale strip of paving along palisades, for example at the Orkish Outpost, is gone.
+
+## 2026-12-29 — Dialogs dragged by their title stop beside the button column on the right.
+
+## 2026-12-29 — Tree trunks and branches keep their shape when you zoom in and out.
+
+## 2026-12-29 — Who, Where, Quests and the other lookup buttons wait their turn instead of being refused, their windows show when they are asking, and scout directions are written out.
+
+## 2026-12-29 — The thatched roofs of hobbit houses keep their layers of straw when you zoom out.
+
+## 2026-12-29 — No change for players.
+
+## 2026-12-29 — Quick actions keep their places, and a click on one that has just moved sends nothing.
+
+## 2026-12-29 — Quick actions keep their places, and a click on one that has just moved sends nothing.
+
+## 2026-12-29 — Quick action buttons keep their order, and a click on one that has just appeared or moved does nothing, so you do not rescue the wrong friend.
+
+## 2026-12-29 — Quick buttons offer to open, unlock or call at a shut door, to escape a fight, and to rescue each group member who is fighting, always on the same key.
+
+## 2026-12-29 — A quick button that changes its wording keeps its number.
+
+## 2026-12-29 — Each group member now has a rescue button that keeps its number, door buttons name their direction and offer Pick, and Escape is offered in a fight.
+
+## 2026-12-29 — The quick Rescue button now appears as soon as a group member in the room is fighting, and not at all if you lack the rescue skill.
+
+## 2026-12-29 — The rescue buttons are worked out only when something around you changes, not every frame.
+
+## 2026-12-29 — The quick buttons now offer to open a shut door or call at a gate, and to rescue a group member who is being fought.
+
+## 2026-12-29 — none needed, merge repair
+
+## 2026-12-29 — On Avallone, in the Tangled Forest and in the Thorny Valley, the way up now climbs beside the lower room.
+
+## 2026-12-29 — Three places where one room hung over another now lie side by side, joined by stairs or a slope.
+
+## 2026-12-29 — In Tirion, the tower's dais now stands beside the Great Square, up an open stair, instead of hanging over it.
+
+## 2026-12-29 — Dwarven hall columns carry the transverse ceiling arches on broader stepped capitals.
+
+## 2026-12-29 — Harlond and Forlond now have furnished market stalls, tailors, tower rooms, a pipe lounge and a redwood bridge rest.
+
+## 2026-12-29 — Dwarven gates with stepped heads now close with a square leaf set behind the stonework.
+
+## 2026-12-29 — A broken dwarven staircase now has gaps in its side walls and a broken edge round its opening.
+
+## 2026-12-29 — The Mindon stands on a white stone base instead of straight on the grass.
+
+## 2026-12-29 — The great hollow tree has a crown of leaves instead of solid lumps.
+
+## 2026-12-29 — The broken staircase at the Chamber of the Mountaingate now shows broken steps and loose stones at its foot.
+
+## 2026-12-29 — The wooden stakes on the northern battlements of the Rohan fort now stand about ten feet high.
+
+## 2026-12-29 — The Hall of the Dead in the Blue Mountains now has sealed granite coffins and low stone lamps flanking a clear central aisle.
+
+## 2026-12-29 — A burnt farmhouse now shows charred stubs, heaps of blackened wood and its empty door frame.
+
+## 2026-12-29 — The cart track to Forlond's gate on the map miniature now looks like the two earth ruts of the road it leaves.
+
+## 2026-12-29 — A wooden shelter in the pastures is now an open shed instead of a hollow tree trunk.
+
+## 2026-12-29 — Rohan Isen Eyot forts now show timber stakes on the north battlements, a four-foot earth parapet on the south battlements, open railed watchtowers on both forts, and full earthen walls facing the eyot road and south courtyard.
+
+## 2026-12-29 — The smooth and black rock walls appear only in the rooms whose descriptions call for them.
+
+## 2026-12-29 — The large barn by Dwaling now has shuttered windows, and a hunter's cabin has its side doorway nearer the path.
+
+## 2026-12-29 — A farmhouse door between two yard walls keeps its full height.
+
+## 2026-12-29 — A collapsed barn in the pastures now stands with one side fallen in.
+
+## 2026-12-29 — A few chambers and passages now have smoothly cut bare rock walls, black in one Dunland corridor.
+
+## 2026-12-29 — A small lamp no longer gives away where a secret way is.
+
+## 2026-12-29 — Elven towers, ruins and the Hall of Celebration wear the newer elven walls.
+
+## 2026-12-29 — The Tipsy Cat's taproom in Woodhall is now built from the new house parts.
+
+## 2026-12-29 — The view along a descending hall now clears the stone around its far landing.
+
+## 2026-12-29 — A cabin and two barns with more than one way in now stand as buildings, with a doorway where each way leaves.
+
+## 2026-12-29 — Two more dwarven rooms have fitted stone hall walls instead of the old wall pieces.
+
+## 2026-12-29 — The barn the path calls neglected now looks it, with gaps and rot in its planks, a patched roof and a loft hatch hanging askew.
+
+## 2026-12-29 — The lone cabin in the forest has a tiny window in its green door.
+
+## 2026-12-29 — The White Tower, Isengard's guard tower and the Dark Tower show clean stonework near and far.
+
+## 2026-12-29 — The Mindon, Elostirion, the Black Stone Tower and the great hollow tree have new outsides of their own.
+
+## 2026-12-29 — Three Bree house windows that showed casing and shutters around a blank wall now have their glass.
+
+## 2026-12-29 — Seven shops and houses in Hobbiton, Rushey, Tookbank and Waymeet stand as hobbit cottages with round doors: stone under turf, white under thatch, or stone and thatch with a wing.
+
+## 2026-12-29 — All over the map, caves whose descriptions call them small are now smaller, and tunnels called wide are wider.
+
+## 2026-12-29 — The dwarven hall home gets a stone door front in the hall's wall; the Rivendell home's new house is drawn once the elven house plans are regenerated after a bake.
+
+## 2026-12-29 — Elven farmhouses and coastal shops now have carved roofs and fitted entrances.
+
+## 2026-12-29 — A hidden way up or down in a cave leaves no trace in the rock before you find it, and opens onto the sky or the dark above once you have
+
+## 2026-12-29 — The two player homes that had no house get one, a stone door in the wall of the dwarven hall and an elven house in Rivendell.
+
+## 2026-12-29 — A legend home beside a room several cells long now gets its house on the first free ground beyond it.
+
+## 2026-12-29 — Seven shops and houses in Hobbiton, Rushey, Tookbank and Waymeet stand as stone cottages with round doors and turf roofs, like the pawn shop of Michel Delving.
+
+## 2026-12-29 — Carved tunnels in Dol Guldur have cut rock walls instead of raw cave walls.
+
+## 2026-12-29 — The ledge above the dark lake in Dol Guldur now climbs to its highest corner.
+
+## 2026-12-29 — Elven houses around the Tower Hills and beyond the Grey Havens gain curved roofs and carved trim.
+
+## 2026-12-29 — Amanrandil's temple gains a colonnade, carved marble doors and a rune-lined sanctuary.
+
+## 2026-12-29 — The ruins of Ost-in-Edhil retain carved elven stonework among broken walls, with wider entrances to the rotunda and emporium.
+
+## 2026-12-29 — The ivy on Rivendell's Last Pavilion now clings to its white walls instead of standing off them.
+
+## 2026-12-29 — The latest XP gain fades below the XP and TP bars. Combat settings sit under the variables, with alertness shown only when different from normal.
+
+## 2026-12-29 — The White Tower, Isengard's guard tower and the Dark Tower of the Ettenmoors have new outsides built from their descriptions.
+
+## 2026-12-29 — The track to Forlond's gate no longer ends in the grass before it.
+
+## 2026-12-29 — no more cliffs on the one side a room's description leaves open
+
+## 2026-12-29 — Cave exits that lead outdoors show the sky, the time of day and the weather in more places: one-way exits, exits to land drawn elsewhere, and ladders and climbs up into the open.
+
+## 2026-12-29 — Some walls no longer stand beside or across a way where two rooms lie across one side of a long room.
+
+## 2026-12-29 — a few cliffs and ridge sides now rise or fall as their rooms describe
+
+## 2026-12-29 — A barn and a few other buildings no longer borrow walls and floors from places reached through an underground passage.
+
+## 2026-12-29 — Two old barns, a flimsy hut and a rundown riverside cottage get outsides of their own, and a simple stone home in Black Hill has its one window.
+
+## 2026-12-29 — Room 69 and other halls: the way down no longer shows a flat green patch where the floor is open.
+
+## 2026-12-29 — The orcs' slave pit lies open in its floor, and a dark chasm falls away beside the deep caves.
+
+## 2026-12-29 — The orcs' slave pit lies open in its floor, and a dark chasm falls away beside the deep caves.
+
+## 2026-12-28 — The Group button now stands with Who, Where, Whois and Comms in the lower right column.
+
+## 2026-12-28 — The stand, rest, sit and sleep menu is now a button beside the smileys on the command line.
+
+## 2026-12-28 — Automatic commands and their answers no longer fill the Transcript; a new setting in Log & Transcript shows them.
+
+## 2026-12-28 — The Shepherdess' cabin shows its own log cabin outside again.
+
+## 2026-12-28 — The spell timers in the stat view now have their gained-effect colour and keep up with a change of theme.
+
+## 2026-12-28 — Underground doorways no longer show lines of earth beside them.
+
+## 2026-12-28 — A small camp's palisade no longer shows a gate where its way is hidden and not yet found.
+
+## 2026-12-28 — Some tree trunks near your character no longer show a gap when seen from afar.
+
+## 2026-12-28 — News you have read no longer counts as unread, and posts you have read are dimmed in the list.
+
+## 2026-12-28 — Left click examines a figure and shows what you can do (blue ring), right click makes it your target (red ring), double click gives it a new random label, and the fight line has a Label ff button. No click attacks.
+
+## 2026-12-28 — A small lamp and lit windows no longer give away where a secret way is.
+
+## 2026-12-28 — Your actions no longer fire on words another player says; rules written for tells and says still work.
+
+## 2026-12-28 — A small lamp and lit windows no longer give away where a secret way is.
+
+## 2026-12-28 — The Dainty Home in Bree has four wide windows and a roof that slopes down to the south.
+
+## 2026-12-28 — The Sorcerer's Stone Tower rises over western Bree again, with its stone foot, covered balcony and slate spire.
+
+## 2026-12-28 — The Hall of Rubies has bronze-edged garnet seams and the tall natural chambers of the Blue Mountains have fractured stone walls.
+
+## 2026-12-28 — Dwarven hall torches and shelves stand clear of wall piers and the central relief.
+
+## 2026-12-28 — Torches and hangings in dwarven halls no longer stand across the stone piers.
+
 ## 2026-12-28 — Tent roofs now look like stretched canvas and hide, and neighbouring tents join without steps.
 
 ## 2026-12-28 — Tents now have cloth or leather roofs instead of house roofs, and elven log cabins are thatched.
@@ -81,219 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — More huts and small houses in the wilds and in Honburg show the wooden or log walls their words tell of.
 
 ## 2026-12-28 — The garden path up to Rivendell's northern entrance climbs the hill, and its doors stand on it.
-
-## 2026-12-28 — A house with a kitchen in disorder shows its own outside again.
-
-## 2026-12-28 — The gate at the foot of Rivendell's vineyard path stands on the ground again.
-
-## 2026-12-28 — Town houses with new walls get doors that fit them, and the ruined tavern and a small house show plank walls.
-
-## 2026-12-28 — A roadside alehouse and one more lone house get an outside of their own, with a door that opens.
-
-## 2026-12-28 — House doors that open onto a fenced yard are recorded at their full height, so these houses can get a new outside.
-
-## 2026-12-28 — Eight more lone farms, barns, huts and ruins stand as houses of the same kit as the villages, by what their rooms say.
-
-## 2026-12-28 — Fornost and Tharbad seen from outside have cobbled streets, soft ground, gardens or quays, and many more houses and ruins.
-
-## 2026-12-28 — Blue Mountains halls gain carved inner walls, high vaults, fitted columns and new furnishings. Felak Mahal opens into a larger rock cavern, and Dum Khazdul slopes down to the apartments.
-
-## 2026-12-28 — Closed a possible cause of a rare crash while the land is being built.
-
-## 2026-12-28 — The kitchen of the elven shepherdess' cabin now lies right beside her living room.
-
-## 2026-12-28 — The shepherdess' cabin and its kitchen are now both made of logs with plank floors, as small elven places should be.
-
-## 2026-12-28 — The elven village by the road to the Havens has houses of pale boarded wood under weathered shingles.
-
-## 2026-12-28 — Woodland hedges have fuller individual leaves and distinct fir, mixed and dark shapes with cheaper distance levels.
-
-## 2026-12-28 — Rough and ruined rooms in old towers, castles and cellars no longer wear the grey city wall: 46 rooms get old stone, and a village forge grimy boards (FEAT.633)
-
-## 2026-12-28 — Homes in Fornost, cellars and lone houses no longer wear the grey city wall: 59 more rooms get pale ashlar, old stone, fieldstone or boards that suit the building (FEAT.633)
-
-## 2026-12-28 — Farmhouses, inns, huts and ruins outside the towns no longer wear the grey city wall: 173 rooms get boards, plaster, fieldstone, old stone, brick or logs that suit the building, and five cellars walls of earth (FEAT.633)
-
-## 2026-12-28 — Bree, Ingrove and Caras Galadhon now have roads leading in, their gates and bridges, and Bree's green wall closes all round.
-
-## 2026-12-28 — The small models of Bree, the Vale village and Caras Galadhon now blend into the land around them.
-
-## 2026-12-28 — The High Moors framing Rivendell now follow its taller northern crest and lower southern saddle.
-
-## 2026-12-28 — The sloping paths into Rivendell keep the terrain beneath the road across storey changes.
-
-## 2026-12-28 — The upper galleries around Rivendell’s fountain stand on carved columns and solid stone floors.
-
-## 2026-12-28 — The wooded banks and vineyard ridge rise around the open approaches to Rivendell.
-
-## 2026-12-28 — The steep ground beside the Bruinen follows the slope instead of breaking into stepped vertical faces.
-
-## 2026-12-28 — Fixed a possible shadow rendering crash when crossing a valley and changing levels of detail.
-
-## 2026-12-28 — Bound rock sculpt offsets without flattening highlights.
-
-## 2026-12-28 — The Bruinen flows west through Rivendell, with white water by the bridge and misty falls in the eastern gorge.
-
-## 2026-12-28 — A western ridge encloses the Bruinen valley and two south spurs flank the paths down to the bridge.
-
-## 2026-12-28 — Restore Rivendell’s green valley slopes and river surface from the approach and courtyard.
-
-## 2026-12-28 — Ingrove now begins right at the edge of the rooms around it instead of a stretch away.
-
-## 2026-12-28 — The north exit in Rivendell’s vineyard now leads into a timber cottage beside the open climb.
-
-## 2026-12-28 — North and west on the High Moors stay on the moors. The minimap no longer marks a return from Rivendell as a way in.
-
-## 2026-12-28 — The two ledge stairs in Rivendell have solid stone sides and a low balustrade above the top step.
-
-## 2026-12-28 — The path north from the Hunter’s Guild and a second hillside doorway in Rivendell now line up with their approaches.
-
-## 2026-12-28 — The steep vineyard path in Rivendell now runs between the cottage door and the wizard’s hut.
-
-## 2026-12-28 — Stable and hall floors strewn with rushes now look like straw on trodden earth, also from a distance and on low graphics.
-
-## 2026-12-28 — Inside the Beornings' houses the walls are now logs instead of grey stone.
-
-## 2026-12-28 — The Beornings' log walls no longer let you see between the logs from a distance.
-
-## 2026-12-28 — Two large junipers mark the path north from the Hunter’s Guild in Rivendell.
-
-## 2026-12-28 — Gate posts, gate beams and garden-gate opening posts now draw modelled timber and stone parts instead of plain untextured boxes.
-
-## 2026-12-28 — Fixed a crash when some buildings came into view, for example in Rivendell.
-
-## 2026-12-28 — Doorways inside timber houses no longer show open sky above the door.
-
-## 2026-12-28 — More cave exits show the real daylight and weather outside, and doorways into unseen depths are dark instead of empty.
-
-## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
-
-## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
-
-## 2026-12-28 — A log the room describes on a river bank now lies on dry ground on that side instead of under the water.
-
-## 2026-12-28 — A log the room describes on a river bank now lies on the bank instead of under the water.
-
-## 2026-12-28 — A damaged position file is now rebuilt and old position files no longer pile up on your disk.
-
-## 2026-12-28 — Rock faces in the Redhorn Pass Watchtower and other resized cave rooms now follow the room's real floor.
-
-## 2026-12-28 — The Toolbox column switch in Settings now hides and shows the column.
-
-## 2026-12-28 — A cave room whose web hangs above or behind a low or pointed stalagmite shows its web again.
-
-## 2026-12-28 — A table in a cave no longer slides along the wall or stays in the rock because of the lamp standing on it.
-
-## 2026-12-28 — Walking from one shop straight into another no longer leaves the first shop's Mend and Resize buttons in the inventory.
-
-## 2026-12-28 — Where a street drops away beside a house, the ground now runs to the edge instead of a grey rock hump.
-
-## 2026-12-28 — The far versions of the dwarven causeway junctions and the vale gate leaf now load behind the right placeholder shape.
-
-## 2026-12-28 — The minimap prepares faster while the game loads.
-
-## 2026-12-28 — Rooms with a window you can see are now softly lit by daylight.
-
-## 2026-12-28 — Whois shows a player as a small card: name and title, level and race, and what else the game says.
-
-## 2026-12-28 — When you move a built-in command to another key, the keys window now says the old key does nothing and how to bring it back.
-
-## 2026-12-28 — The inventory window no longer keeps Offer and Sell buttons after you sell something or leave a shop.
-
-## 2026-12-28 — The far versions of the dwarven causeway junctions and the vale gate leaf now load behind the right placeholder shape.
-
-## 2026-12-28 — A lamp or candle standing on a table or cart now stays on it where the cave wall pushes the furniture out.
-
-## 2026-12-28 — Shoreline foam no longer relies on a calculation that some graphics cards may draw wrongly.
-
-## 2026-12-28 — Closed small cracks and steps in the ground along water edges.
-
-## 2026-12-28 — Seen from a cave's mouth, the hill beside the way out is lit by the sun instead of standing black.
-
-## 2026-12-28 — Grey Havens houses now carry wave crests, knotted finials and lantern galleries above the harbour streets.
-
-## 2026-12-28 — A corpse is now the dead body of the creature or player it was, lying where it fell, and stays so when you leave the room and come back.
-
-## 2026-12-28 — Maps and Weather can be asked again a few seconds after MUME gave no answer.
-
-## 2026-12-28 — The lines between the three icon groups at the lower right are brighter and stand clear of the buttons.
-
-## 2026-12-28 — A map, news or help command that brings no answer no longer opens later game text as its page.
-
-## 2026-12-28 — Maps and Weather have their own buttons in the side column.
-
-## 2026-12-28 — New Maps and Weather buttons on the right edge show MUME's maps, the Darkness map and the weather in the news window.
-
-## 2026-12-28 — The lower right uses more of a wide window, and Who, Whois, Achievements, Quests, Track, Scout and Info have clearer icons of their own
-
-## 2026-12-28 — The animal pen near the slag pit has a proper flat yard, fenced between its granite rocks, with its trough and hay on level ground.
-
-## 2026-12-28 — Stable and hall floors strewn with rushes now look like straw on trodden earth, also from a distance and on low graphics.
-
-## 2026-12-28 — Inside the Beornings' houses the walls are now logs instead of grey stone.
-
-## 2026-12-28 — The Beornings' log walls no longer let you see between the logs from a distance.
-
-## 2026-12-28 — Identical tree and ground dressing sequences can reuse their prepared appearance during loading.
-
-## 2026-12-28 — Flooded underground passages show their water instead of a dry floor.
-
-## 2026-12-28 — The Precarious Overhang now juts over a sheer drop to the burned valley, and the Animal Pen has an even floor walled in by granite.
-
-## 2026-12-28 — A small house in Bree is a house again, no longer a cave.
-
-## 2026-12-28 — Room tiles now carry the prop requests used to prepare models before Play.
-
-## 2026-12-28 — The game prepares trees and ground plants using appearance data stored with each room tile.
-
-## 2026-12-28 — A roof's edge follows its words: handrails, open sides and fallen walls
-
-## 2026-12-28 — Halls stand as many columns and statues as their words count, where the floor holds them
-
-## 2026-12-28 — Halls stand as many columns and statues as their words count, where the floor holds them
-
-## 2026-12-28 — No rocks or bushes at the edge of recorded tower tops, roofs, tree platforms and ship decks
-
-## 2026-12-28 — A room key that names no room now fails the gate instead of dropping its row in silence
-
-## 2026-12-28 — No rocks or bushes at the edge of tower tops, tree platforms and ship decks
-
-## 2026-12-28 — more cliffs beside a room where its description says the way is blocked
-
-## 2026-12-28 — cliffs beside a room go up or down as its description says
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — Things the room texts still name, lost when answers were matched by words, are back.
-
-## 2026-12-28 — Some worn houses and a mill tower now have as much of their roof missing inside as the description at their doors says.
-
-## 2026-12-28 — Seen from inside, a broken timber roof now shows the sky through its holes.
-
-## 2026-12-28 — Grey Havens: quay boats lie in the water, the log bridge has rails and legs, and the vineyard estate is one legend home.
-
-## 2026-12-28 — Where a cave opens onto open land it now shows broken rock round an opening as large as the way through it, instead of a flat upright panel.
-
-## 2026-12-28 — A shaft between two floors now meets the room it starts from.
-
-## 2026-12-28 — A house, tower or great tree your room describes stands there from your first visit.
-
-## 2026-12-28 — Furniture in rooms keeps its own numbers, a thing named twice stands once, and statues the words say were pulled down are gone.
-
-## 2026-12-28 — Houses whose stone or brick is only told from outside are now stone or brick inside too.
-
-## 2026-12-28 — A small house no longer stands over the yard in front of it, so its door is not buried in the ground.
-
-## 2026-12-28 — underground lakes and rivers with natural rock walls have their water again
-
-## 2026-12-28 — Caves that open onto the land around them now show a ragged rock mouth instead of a flat upright wall.
-
-## 2026-12-28 — A wall of a raised room no longer hangs across a passage that runs beneath it.
-
-## 2026-12-28 — More houses have inside them the walls their own words, or the words outside, speak of.
-
-## 2026-12-28 — Deadly places that can be described are now there to look into.
-
-## 2026-12-28 — A door between two rooms now stands in an open doorway seen from either side.
