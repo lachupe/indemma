@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Align the two bridge halves and both landings with the actual exits. Keep the deck continuous through its turn, with no freestanding wall."}
 topic_plan: "self"
 fast_check: "bridge_arch_smoke"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-highspan-29"
+worktree: "mume3d-rv-highspan-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-highspan-29", "branch": "fix/rv-highspan-29", "started": "2026-12-29T08:34:48Z"}
 ---
 
 # MAPEDIT.1595 — Join the two northern high bridge rooms into one turning white span
