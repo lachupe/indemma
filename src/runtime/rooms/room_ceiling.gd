@@ -9,6 +9,7 @@ const HEWN: String = "hewn"
 const CUT: String = "cut"
 const VAULT: String = "vault"
 const TIMBER: String = "timber"
+const ROCKY: Array[String] = [ROCK, CUT]
 const SEAM_LEAST: float = 0.06
 
 const WALL: String = "wall"
@@ -150,7 +151,8 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	var own: Vector3 = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * point
 	var height: float = float(plan["edge"])
 	if not bool(plan.get("unseen", false)):
-		match str(plan["kind"]):
+		var kind: String = str(plan["kind"])
+		match ROCK if ROCKY.has(kind) else kind:
 			ROCK:
 				height = rock_height(plan, own.x, own.z)
 			HEWN, VAULT:
@@ -190,7 +192,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if not kit:
 				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
 			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
-					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]) and drawn_alike(catalogue, view.id, beyond, side):
+					and (str(theirs["kind"]) in ROCKY) == (kind in ROCKY) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
@@ -220,7 +222,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 				room_through[side] = str(theirs["kind"]) == TIMBER and int(theirs.get("beams", -1)) == beams \
 					and is_equal_approx(float(theirs["edge"]), edge) and drawn_alike(catalogue, view.id, beyond, side)
 	var look: String = str(outline.get("look", ""))
-	var family: String = "natural" if kind == ROCK or kind == CUT else "worked"
+	var family: String = "natural" if ROCKY.has(kind) else "worked"
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
@@ -293,7 +295,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
-		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
+		"variant": seed % (VARIANTS if ROCKY.has(kind) else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
 		"large": outline["large"], "cap": outline["cap"],
@@ -528,10 +530,10 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						break
 		if outline["cap"] != INF:
 			total = clampf(total, 0.0, float(outline["cap"]) - float(outline["edge"]))
-		var rocky: bool = kind == ROCK or kind == CUT
+		var rocky: bool = ROCKY.has(kind)
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
-		var most: float = LIFT_MOST_UNDER if kind == ROCK or kind == HEWN or kind == CUT else LIFT_MOST_ROOFED
+		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN else LIFT_MOST_ROOFED
 		var high_rock := kind == ROCK and not hall.is_empty() and total - form > most \
 			and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
 		var apart := (unseen or high_rock) and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
@@ -717,7 +719,7 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 
 static func hall_kind(hall: Dictionary, own: String) -> String:
 	var make: Array = []
-	for family: Array in [[HEWN, VAULT], [ROCK, CUT]]:
+	for family: Array in [[HEWN, VAULT], ROCKY]:
 		if own in family:
 			make = family
 	if make.is_empty():
@@ -1266,7 +1268,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var uv: Vector2 = swatch(str(plan["family"]))
 	var flat: bool = bool(plan.get("unseen", false)) and not hole.has_area()
-	match "" if flat else str(plan["kind"]):
+	var shape: String = "" if flat else str(plan["kind"])
+	match ROCK if ROCKY.has(shape) else shape:
 		"":
 			var half: float = Grid.SIZE / 2.0
 			var level: float = float(plan["edge"])
@@ -1303,7 +1306,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 						CaveLight.lost_tone(lift * 0.7), sheet, uv)
 					toned_quad(surface, b0, b1, Vector3(b1.x, level, b1.z + flank), Vector3(b0.x, level, b0.z + flank),
 						CaveLight.lost_tone(lift * 0.55), sheet, uv)
-		ROCK, CUT:
+		ROCK:
 			build_rock(surface, plan, uv)
 		HEWN, VAULT:
 			if bool(plan.get("domed", false)):
@@ -1409,7 +1412,7 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 		if wall != null:
 			return view.kit_material(wall)
 	var base: Color = Color.WHITE
-	if kind == ROCK or kind == CUT:
+	if ROCKY.has(kind):
 		base = PLAIN_ROCK
 	elif kind != TIMBER:
 		base = PLAIN_STONE
@@ -2183,29 +2186,19 @@ static func dome_height(plan: Dictionary, x: float, z: float) -> float:
 
 static func dome_uv(plan: Dictionary, x: float, z: float) -> Vector2:
 	var half: float = Grid.SIZE / 2.0
-	var p := Vector2(clampf(x / half, -1.0, 1.0), clampf(z / half, -1.0, 1.0))
-	var t: float = maxf(absf(p.x), absf(p.y))
-	if t < 0.0001:
-		return Vector2(0.5, 0.5)
-	if float(plan["rise"]) <= 0.0001:
-		return Vector2(0.5, 0.5) + p * 0.5
-	var q: Vector2 = p / t
+	var at := Vector2(clampf(x, -half, half), clampf(z, -half, half))
+	var whole: float = dome_arc(plan, Vector2(half, 0.0))
+	return Vector2(0.5, 0.5) + at.normalized() * (0.5 * dome_arc(plan, at) / whole)
+
+static func dome_arc(plan: Dictionary, to: Vector2) -> float:
 	var total: float = 0.0
-	var reached: float = 0.0
 	var prev := Vector3(0.0, dome_height(plan, 0.0, 0.0), 0.0)
 	for k: int in range(1, DOME_ARC_STEPS + 1):
-		var s0: float = float(k - 1) / DOME_ARC_STEPS
-		var s1: float = float(k) / DOME_ARC_STEPS
-		var at := Vector3(q.x * half * s1, dome_height(plan, q.x * half * s1, q.y * half * s1), q.y * half * s1)
-		var seg: float = prev.distance_to(at)
-		if t >= s1:
-			reached += seg
-		elif t > s0:
-			reached += seg * ((t - s0) / (s1 - s0))
-		total += seg
+		var flat: Vector2 = to * (float(k) / DOME_ARC_STEPS)
+		var at := Vector3(flat.x, dome_height(plan, flat.x, flat.y), flat.y)
+		total += prev.distance_to(at)
 		prev = at
-	var w: float = reached / total if total > 0.0001 else t
-	return Vector2(0.5, 0.5) + q * (0.5 * w)
+	return total
 
 static func dome_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 		ua: Vector2, ub: Vector2, uc: Vector2, colour: Color) -> void:

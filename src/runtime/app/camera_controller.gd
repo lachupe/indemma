@@ -841,6 +841,8 @@ func pace_zoom(delta: float) -> void:
 	third_keys.walker = walker
 	third_keys.frame(delta)
 	keep_overview()
+	var followed: EntityView = ports.body.rig.follow_target as EntityView
+	ports.body.rig.body_step = followed.step_ahead(delta) if followed != null else Vector3.ZERO
 	ports.body.rig.follow_tighten = mode() == HIGH_VIEW and not ports.body.combat_camera.framing
 	ports.body.rig.pace_smooth_enabled = not reduce_camera_motion and mode() == HIGH_VIEW and not ports.body.combat_camera.framing
 	if ports.body.combat_camera.framing:

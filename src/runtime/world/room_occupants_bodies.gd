@@ -240,7 +240,7 @@ static func redraw(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> voi
 
 static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 	var view: EntityView = occ.views.get(id)
-	if view == null:
+	if view == null or occ.is_dead(id):
 		return
 	if "name" in changed or "type" in changed or "labels" in changed:
 		occ.line.names_changed()

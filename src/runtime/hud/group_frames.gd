@@ -264,7 +264,7 @@ class FollowerLine extends Control:
 		var member: Dictionary = entry["member"]
 		var said: String = GroupState.pool_word(member, "hp")
 		var fraction: float = GroupFrames.follower_fraction(member)
-		hp.set_state(fraction, said.capitalize(), "", fraction >= 0.0 and GroupFrames.pool_figures(member, "hp").is_empty(), "")
+		hp.set_state(fraction, said.capitalize(), "", fraction >= 0.0 and CharVitals.pool_figures(member, "hp").is_empty(), "")
 		if first:
 			hp.settle()
 		hp.grade(said, CharVitals.number(member.get("hp"), 1.0))
@@ -585,21 +585,12 @@ static func name_of(member: Dictionary) -> String:
 	var given: String = RoomChars.bare_name(member)
 	return given if not given.is_empty() else "someone"
 
-static func pool_figures(member: Dictionary, pool: String) -> String:
-	if pool == "mp" and member.has(CharVitals.MOVES_OLD):
-		return ""
-	var current: float = CharVitals.number(member.get(pool), -INF)
-	var maximum: float = CharVitals.number(member.get("max" + pool), -1.0)
-	if current == -INF or maximum <= 0.0:
-		return ""
-	return "%d/%d" % [roundi(current), roundi(maximum)]
-
 static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
 	for index: int in range(bars.size()):
 		var bar: VitalBar = bars[index]
 		var pool: String = CharVitals.POOLS[index]
 		var fraction: float = CharVitals.pool_fraction(member, pool)
-		var figures: String = pool_figures(member, pool)
+		var figures: String = CharVitals.pool_figures(member, pool)
 		bar.set_state(fraction, GroupState.pool_word(member, pool).capitalize(), figures, figures.is_empty() and fraction >= 0.0, "")
 		if first:
 			bar.settle()

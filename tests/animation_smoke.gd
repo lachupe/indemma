@@ -13,7 +13,7 @@ func run() -> void:
 const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const TABLE: Array[Array] = [
 	["sitting", "sit", "Pose_Sit"],
-	["resting", "rest", "Pose_Rest"],
+	["resting", "rest", "Pose_Sit"],
 	["sleeping", "sleep", "Pose_Lie"],
 	["standing", "idle", "Idle"],
 	["bashed", "bashed", "Pose_Lie"],
@@ -23,7 +23,7 @@ const TABLE: Array[Array] = [
 	["mortally wounded", "down", "Pose_Lie"],
 	["dying", "down", "Pose_Lie"],
 	["fighting", "idle", "Idle"],
-	["resting", "rest", "Pose_Rest"],
+	["resting", "rest", "Pose_Sit"],
 	["sitting", "sit", "Pose_Sit"],
 	["standing", "idle", "Idle"],
 	["dead", "die", "Death01"],

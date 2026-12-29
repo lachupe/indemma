@@ -109,7 +109,7 @@ func run() -> void:
 	field.bind(quality)
 	check(field.rows == PackedStringArray(["— ms", "— %"]), "the ping field shows dashes before a sample: %s" % field.rows)
 	quality.take(28.0)
-	check(field.rows == PackedStringArray(["28 ms", "0%"]) and field.inks[0] == &"good" and field.tooltip_text.contains("Average 28 ms"),
+	check(field.rows == PackedStringArray(["28 ms", "0%"]) and field.inks[0] == &"good" and field.tooltip_text.begins_with("28 ms · loss 0%\n") and field.tooltip_text.split("\n").size() == 3,
 		"built-in or MMapper alike, the ping field shows ping and loss: %s / '%s'" % [field.rows, field.tooltip_text])
 	check(link.words() == "Connected" and link.colour() == HudStyle.ink(link, &"good")
 		and link.tooltip_text.contains("ping 28 ms ±0 (min 28, max 28) · loss 0% · mume.org"), "text unchanged, quality in the tooltip: '%s' / '%s'" % [link.words(), link.tooltip_text])

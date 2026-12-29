@@ -56,6 +56,7 @@ static func names_of(rows: Array[Dictionary]) -> PackedStringArray:
 func run() -> void:
 	coin_checks()
 	rows_alone()
+	grouped_ground()
 	get_all_takes()
 	dialog_alone()
 	await in_the_game()
@@ -174,6 +175,28 @@ func rows_alone() -> void:
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
+
+static func object(index: int, line: String, name: String, keyword: String) -> Dictionary:
+	return {"index": index, "line": line, "name": name, "count": 1, "container": false, "keyword": keyword, "target": keyword, "state": {}}
+
+func grouped_ground() -> void:
+	var contents_read: RoomContentsScript = RoomContentsScript.new()
+	contents_read.classifier = SessionReaders.new().classifier()
+	var loot := LootRows.new(contents_read.classifier)
+	contents_read.on_contents({"serverId": 1, "seen": true, "entered": true, "objects": [
+		object(0, "There are two bulbs of garlic here.", "bulbs of garlic", "garlic"),
+		object(1, "There are two potatoes here.", "potatoes", "potatoes"),
+		object(2, "A large potato is growing here.", "potato", "potato"),
+		object(3, "A carrot is growing here.", "carrot", "carrot")]})
+	var rows: Array[Dictionary] = loot.from_objects(contents_read.objects)
+	var told: Array = rows.map(func(row: Dictionary) -> Array: return [row["name"], row["count"], row["target"]])
+	check(told == [["bulb of garlic", 2, "bulb"], ["potato", 3, "potato"], ["carrot", 1, "carrot"]],
+		"a counted line is that many of one thing, taken by one's word, and what grows can be taken: %s" % [told])
+	contents_read.apply_item_event({"action": "get", "item": "a potato", "text": "You get a potato."})
+	contents_read.apply_item_event({"action": "get", "item": "a potato", "text": "You get a potato."})
+	rows = loot.from_objects(contents_read.objects)
+	check(rows.size() == 3 and rows[1]["count"] == 1 and rows[1]["target"] == "potato", "the group counts down as one thing: %s" % [rows])
+	contents_read.free()
 
 func get_all_takes() -> void:
 	var loot := LootRows.new(SessionReaders.new().classifier())
@@ -450,6 +473,19 @@ func in_the_game() -> void:
 	await settle(4)
 	check(names_of(loot.dialog.rows) == PackedStringArray(["a short sword"]) and view.herb_icons.get_child_count() == 0 and not view.herbs.visible,
 		"the next listing is what is left: the dialog and the pictures follow it")
+	var readers_quiet: QuietRead = loot.ctx.session.quiet
+	var asked: Array[String] = []
+	var reader := QuietRead.new()
+	reader.quiet = 1
+	reader.playing = true
+	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
+		asked.append(str(payload["text"]))
+		return true
+	loot.ctx.session.quiet = reader
+	loot.look_again()
+	check(asked == ["examine"], "the ground is read with `examine`, which lists each thing by itself: %s" % [asked])
+	loot.ctx.session.quiet = readers_quiet
+	reader.free()
 	contents([], false)
 	await settle(4)
 	check(not view.pile.visible and not view.herbs.visible and view.icons().is_empty() and not loot.dialog.visible,

@@ -101,5 +101,7 @@ A map request may carry one picture of the player's view, kept in the R2 bucket 
 - A spamming install: `curl -X POST -H "authorization: Bearer $ADMIN_TOKEN" -d '{"install_id":"..."}' URL/v1/admin/block`
   (`"blocked": false` lifts it).
 - Free-tier headroom: D1 allows 5 GB, 5 million rows read and 100,000 rows written a day. The limits in `wrangler.toml`
-  (60 records an hour and 300 a day per install, 5,000 a day overall; 20 new installs a day per address, 200 overall)
-  keep it well inside that; change them there and redeploy.
+  (per install, each kind counted apart: 200 requests an hour and 1,000 a day, 60 updates an hour and 300 a day; 5,000
+  records a day overall; 20 new installs a day per address, 200 overall) keep it well inside that; change them there and
+  redeploy. A kind at its limit never refuses the other kind in the same upload; the refused records come back as
+  `rejected` with `retry` under a 429.

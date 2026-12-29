@@ -16,6 +16,8 @@ var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 var _zero_for: float = NAN
+var _cuts := PackedVector4Array()
+var _cut_storeys := PackedFloat32Array()
 
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
@@ -180,7 +182,7 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
+		keep(_materials, key, RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers()))
 	return _materials[key]
 
 func end_dark_of(colour: String) -> Material:
@@ -188,7 +190,7 @@ func end_dark_of(colour: String) -> Material:
 	if not _materials.has(key):
 		var end: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
 		CaveLight.lose_face(end)
-		_materials[key] = end
+		keep(_materials, key, end)
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -265,7 +267,7 @@ func ground_of(colour: String) -> Material:
 	if not _materials.has(key):
 		var ground: ShaderMaterial = RockMass.shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_layers())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
-		_materials[key] = ground
+		keep(_materials, key, ground)
 	return _materials[key]
 
 func stone_layers() -> Array:
@@ -275,24 +277,31 @@ static func pictures() -> PackedStringArray:
 	return PackedStringArray(RockMass.CAVE_STONES.values())
 
 func set_secret_cuts(cuts: PackedVector4Array, storeys: PackedFloat32Array) -> void:
-	var held := PackedVector4Array(cuts)
-	held.resize(CaveSecretDraw.MOST)
-	var on := PackedFloat32Array(storeys)
-	on.resize(CaveSecretDraw.MOST)
-	var cut_materials: Array = []
+	_cuts = cuts.duplicate()
+	_cut_storeys = storeys.duplicate()
 	for held_by: Dictionary in [_materials, _tops]:
 		for key: String in held_by:
-			if not UNCUT in key:
-				cut_materials.append(held_by[key])
-	for material: Material in cut_materials:
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == RockMass.SHELL_SHADER:
-			(material as ShaderMaterial).set_shader_parameter("secret_cuts", held)
-			(material as ShaderMaterial).set_shader_parameter("secret_cut_storeys", on)
-			(material as ShaderMaterial).set_shader_parameter("secret_cut_count", cuts.size())
+			give_cuts(key, held_by[key])
+
+func keep(held_by: Dictionary, key: String, material: Material) -> void:
+	held_by[key] = material
+	give_cuts(key, material)
+
+func give_cuts(key: String, material: Material) -> void:
+	var rock := material as ShaderMaterial
+	if UNCUT in key or rock == null or rock.shader != RockMass.SHELL_SHADER:
+		return
+	var held := _cuts.duplicate()
+	held.resize(CaveSecretDraw.MOST)
+	var on := _cut_storeys.duplicate()
+	on.resize(CaveSecretDraw.MOST)
+	rock.set_shader_parameter("secret_cuts", held)
+	rock.set_shader_parameter("secret_cut_storeys", on)
+	rock.set_shader_parameter("secret_cut_count", _cuts.size())
 
 func dark_material() -> Material:
 	if not _materials.has("#dark"):
-		_materials["#dark"] = CaveLight.lost_ceiling()
+		keep(_materials, "#dark", CaveLight.lost_ceiling())
 	return _materials["#dark"]
 
 static func low_for(seen_from: StringName) -> float:
@@ -323,12 +332,12 @@ func top_of(colour: String) -> ShaderMaterial:
 		top.set_shader_parameter("lift", 0.06)
 		top.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS)
 		top.set_shader_parameter("cut_near_only", false)
-		_tops[colour] = top
+		keep(_tops, colour, top)
 	return _tops[colour]
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = RockMass.shell_rock(colour_of(colour), stone_layers())
+		keep(_materials, colour, RockMass.shell_rock(colour_of(colour), stone_layers()))
 	return _materials[colour]
 
 static func colour_of(look: String) -> Color:

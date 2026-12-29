@@ -299,9 +299,7 @@ const CONTACT_WEIGHT: float = 0.2
 const LOOSE_SKIN: float = 0.2
 ## The most a body sitting upright on the floor is lifted to keep its skin out of it, as a share of
 ## hip height, and twice that the most it is let down onto the floor where it would sit above it;
-## and how upright its trunk must be to count as sitting (the cosine of its lean). A body reclining
-## on its hands, 49 degrees back, does not count: its back must be kept out of the floor as a lying
-## body's is.
+## and how upright its trunk must be to count as sitting (the cosine of its lean).
 const SEAT_GIVE: float = 0.06
 const SEATED_TRUNK: float = 0.7
 

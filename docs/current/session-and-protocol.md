@@ -732,7 +732,7 @@ hears that one alone. `mount_pairs()` is worked out once per change of who is th
 
 ### Friend guard and exact targets
 
-`FriendRules.judge()`: the one fighting the player is neither; the profile's hand list (`friends`); the group,
+`FriendRules.judge()`: the one fighting the player is neither; the group,
 followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
 `do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
 angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab

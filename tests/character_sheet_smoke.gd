@@ -364,9 +364,23 @@ func run() -> void:
 	check(not window.compare_button.button_pressed and not window.abilities_details.visible
 		and not (window.cells["dex:unaffected"] as Control).visible,
 		"comparison ability rows start collapsed behind details toggle")
+	answer_quiet()
+	var quiet_before: int = link.packages.size()
+	var typed_before: int = link.sent.size()
+	var counted: int = feature.sent.size()
 	window.compare_button.button_pressed = true
 	window.compare_button.pressed.emit()
 	await settle()
+	for _turn: int in 5:
+		answer_quiet()
+		await settle()
+	check(quiet_asked(quiet_before) == ["info MMAB unmodified %b", "info MMAB unaffected %G", "info MMAB reference %B"],
+		"opening the details asks for the three other ability sets: %s" % str(quiet_asked(quiet_before)))
+	check(link.sent.slice(typed_before) == ["train status"],
+		"and for the training choices, as a command MUME answers in the game text: %s" % str(link.sent.slice(typed_before)))
+	feature.sent.resize(counted)
+	typed_before = link.sent.size()
+	quiet_before = link.packages.size()
 	check(window.abilities_details.visible and (window.cells["dex:unaffected"] as Control).visible
 		and window.copy_all_button.is_visible_in_tree(),
 		"toggling details reveals comparison ability rows and Copy all button")
@@ -375,6 +389,11 @@ func run() -> void:
 	await settle()
 	check(not window.abilities_details.visible and not (window.cells["dex:unaffected"] as Control).visible,
 		"toggling details again collapses comparison rows")
+	check(link.sent.size() == typed_before and quiet_asked(quiet_before).is_empty(), "and closing them asks nothing")
+	check(int(CharSheet.age_stage({"years": 36}, "Dwarf", "")["stage"]) == 1, "a Dwarf of 36 is in his 1st age")
+	check(int(CharSheet.age_stage({"years": 196}, "Man", "Dúnadan")["stage"]) == 8, "a Dúnadan of 196 is ancient")
+	check(int(CharSheet.age_stage({"years": 41}, "Man", "Eriadorian")["stage"]) == 4, "a Man of 41 is in the 4th age")
+	check(CharSheet.age_stage({"years": 41}, "Elf", "").is_empty(), "an elf of unknown kindred has no age shown")
 	check(window.part_text("burden") == "—", "the burden is a dash before info")
 	for part: String in ["fight", "abilities", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
 		check(window.dot_state(part) == "never", "%s's dot is hollow before anything came" % part)
@@ -452,7 +471,8 @@ func run() -> void:
 	await settle(3)
 	var sheet_scroll := window.find_child("ScrollBody", true, false) as ScrollContainer
 	check(sheet_scroll != null and not sheet_scroll.get_v_scroll_bar().visible,
-		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling")
+		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling: page %s, content %s" % [
+			sheet_scroll.size.y, sheet_scroll.get_child(0).get_combined_minimum_size().y])
 	check(sheet_scroll != null and sheet_scroll.get_child(0).get_combined_minimum_size().x <= sheet_scroll.size.x + 1.0,
 		"at 1280x800 character sheet columns fit within scroll body horizontally: %s in %s" % [
 			sheet_scroll.get_child(0).get_combined_minimum_size(), sheet_scroll.size])
@@ -581,6 +601,13 @@ func run() -> void:
 		await settle()
 	else:
 		check(false, "the first-person view could not be entered")
+
+	link.receive('MMapper.Char.Score {"reply":"info","age":{"years":56,"months":0,"days":0}}')
+	feature.open()
+	check(window.age_gauge.visible and window.age_gauge.words.text == "2nd age" and is_equal_approx(window.age_gauge.share, 0.5),
+		"the sheet draws the age of a Dwarf of 56: %s %s" % [window.age_gauge.words.text, window.age_gauge.share])
+	feature.close()
+	answer_quiet()
 
 	# -- The link goes: nothing known is claimed --
 	app.char_sheet.clear()

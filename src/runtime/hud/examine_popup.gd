@@ -175,9 +175,6 @@ func give() -> bool:
 
 ## The figure's verbs on the right, one button each (ThingCard.figure_verbs() less Examine).
 var actions := HFlowContainer.new()
-## The marks (friend, foe, ...), in a row of their own under everything (FEAT.437: "common verbs by the subject, the rest
-## in a foot").
-var foot := HFlowContainer.new()
 var info := VBoxContainer.new()
 ## The card's columns side by side; the info bar and the action column go under the left one where the region is narrow (stack()).
 var body := HBoxContainer.new()
@@ -326,11 +323,6 @@ func _init() -> void:
 	peek_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	peek_box.add_theme_constant_override("separation", 0)
 	column.add_child(peek_box)
-	foot.name = "Foot"
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_theme_constant_override("h_separation", 4)
-	foot.add_theme_constant_override("v_separation", 3)
-	column.add_child(foot)
 	add_child(card)
 
 func bind_contexts(contexts: Contexts) -> void:
@@ -660,7 +652,7 @@ func body_model() -> String:
 	return str(RoomOccupantsBodies.appearance_for(thing_card.occupants, mob).get("model", ""))
 
 func build_actions() -> void:
-	for holder: Container in [keeper_box, actions, foot]:
+	for holder: Container in [keeper_box, actions]:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.queue_free()
@@ -678,11 +670,11 @@ func build_actions() -> void:
 	for verb: Dictionary in thing_card.figure_verbs(figure):
 		if verb["id"] == &"examine":
 			continue
-		var own: bool = verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "abandon", "group"]
+		var own: bool = str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "abandon", "group"]
 		if own and not consider_added:
 			consider_added = true
 			actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
-		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect", "abandon", "group"]) and not give_added:
+		if str(verb["id"]) in ["say", "tell", "follow", "protect", "abandon", "group"] and not give_added:
 			give_added = true
 			actions.add_child(special_button("give", "Give", "opens your inventory to give something to them", give))
 		var button := Button.new()
@@ -694,7 +686,7 @@ func build_actions() -> void:
 		button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(button)
 		button.pressed.connect(take.bind(verb))
-		(foot if verb["kind"] == SubjectVerbs.MARK else actions).add_child(button)
+		actions.add_child(button)
 	if not consider_added:
 		actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
 	if not give_added:
@@ -712,9 +704,6 @@ func special_button(id: String, text: String, hint: String, press: Callable) -> 
 	HudStyle.keep_keys_away(button)
 	button.pressed.connect(func() -> void: press.call())
 	return button
-
-func marks_started() -> bool:
-	return foot.get_child_count() > 0
 
 ## The action column beside the left one, or under it where the region is narrower than both (FEAT.437, "stack when
 ## narrow").

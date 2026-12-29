@@ -73,7 +73,7 @@ static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue
 	var near := float(seats.size() > 1 or faces.any(func(face: Array) -> bool: return face[1] == int(seats[0].z)))
 	var far := float(seats.size() > 1 or faces.any(func(face: Array) -> bool: return face[1] != int(seats[0].z)))
 	var normal := RectIndex.side_normal(int(seats[0].z))
-	headers.assign(headers.map(func(box: AABB) -> AABB: return set_in(SideKitDraw.slimmed(box, normal), normal, near, far)))
+	headers.assign(headers.map(func(box: AABB) -> AABB: return set_in(SideKitDraw.behind_frame(box, line, normal), normal, near, far)))
 	headers.append_array(casings(line, seats[0], spans, window))
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	for face: Array in faces:

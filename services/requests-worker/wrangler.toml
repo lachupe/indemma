@@ -19,7 +19,9 @@ binding = "PICTURES"
 bucket_name = "mume3d-request-pictures"
 
 [vars]
-MAX_PER_HOUR = "60"            # records accepted per install and hour
+MAX_REQUESTS_PER_HOUR = "200"  # requests (the player's own reports) accepted per install and hour
+MAX_REQUESTS_PER_DAY = "1000"  # and per day
+MAX_PER_HOUR = "60"            # updates (learned finds) accepted per install and hour, counted apart from requests
 MAX_PER_DAY = "300"            # and per day
 MAX_REGISTER_PER_DAY = "20"    # new installs per address and day
 MAX_INSTALLS_PER_DAY = "200"   # new installs per day, all addresses together
