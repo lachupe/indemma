@@ -110,3 +110,7 @@ integration/bake-1229-1300 @ db18f09153, rented machine, 17 views, no script err
 - At 11598 water stands inside the room.
 
 Next: the same views on the new bake, then 11593.
+
+## Note 2026-12-29
+
+11593 cured on fix/see-through4-1229 @ 8a559241d7: the white slab was the upper room's Shade sheet, drawn once its shadow was switched off (PieceSurfaces); it now stays unseen under every see-through room. Engine run: 8 of 8 smokes, 9 pictures; storage/topics/old-kits-1229/slab-pictures/sheet.png. Open: 5704 (question to the user: roofs beyond the choked hall), 5093 and 3764 on the new bake.
