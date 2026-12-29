@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "9baaa21fa501346d8c4d7301411194fb"
 requested_at: "2026-12-29T15:34:15Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "The question about leaving retirement stands as a card
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "TestQuestionLines in indemma-libs, landing gate"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/question-card-1651-1229"
+worktree: "mume3d-hs-cam"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-cam", "branch": "fix/question-card-1651-1229", "started": "2026-12-29T19:45:05Z"}
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
