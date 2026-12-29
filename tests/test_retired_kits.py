@@ -23,17 +23,9 @@ NUMENOREAN_PILLAR_TO_MODEL = {
     "finish_black_rock", "finish_mossy_brick", "finish_mould", "finish_old_brick", "finish_rust_tube", "finish_smooth_rock",
     "fornost_blind", "fornost_house", "fornost_mended", "fornost_ruined", "old_stone", "old_stone_blind", "old_stone_ruined",
     "tharbad_house", "tharbad_town"}
-TIMBER_POST_TO_MODEL = {
-    "bree_blind", "bree_board", "bree_board_blind", "bree_brick", "bree_footed", "bree_house", "bree_stone", "bree_stone_blind",
-    "finish_blue_board", "finish_blue_plaster", "finish_blue_plaster_inside", "finish_drape", "finish_drape_inside",
-    "finish_gapped_board", "finish_green_board", "finish_green_plaster", "finish_green_plaster_inside", "finish_grimy_board",
-    "finish_hedge_board", "finish_log_post", "finish_mahogany", "finish_mahogany_inside", "finish_oak_panel", "finish_ochre_board",
-    "finish_pale_wood", "finish_pale_wood_blind", "finish_red_plaster", "finish_silver_stone", "finish_sooty_brick",
-    "finish_stall", "finish_wool", "finish_yellow_board", "finish_yellow_plaster", "tall_board_opening"}
 ELVEN_PILLAR_TO_MODEL = {"lorien_guard"}
 BORROWED_WHILE_UNMODELLED = {
     **{"numenorean/pillar-%s" % part: NUMENOREAN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")},
-    **{"timber/post-%s" % part: TIMBER_POST_TO_MODEL for part in ("foot", "shaft", "head")},
     **{"elven/pillar-%s" % part: ELVEN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")}}
 DWARF_BUILT_ROOMS_STILL_OLD = {"5128"}
 

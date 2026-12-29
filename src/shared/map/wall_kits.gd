@@ -170,8 +170,8 @@ static func variant(kit: String, piece: String, key: String) -> String:
 static func stone_leaf(kit: String) -> bool:
 	return str(row(kit).get("leaf", "base")) == "stone"
 
-const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
-	"logs": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
+const LOOK_PILLARS: Dictionary = {"timber": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"},
+	"logs": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"}}
 
 static func leaf_of(kit: String, name: String = "", gate: String = "") -> WallKits.Leaf:
 	var held: Dictionary = row(kit)
