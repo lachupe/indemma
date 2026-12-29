@@ -74,3 +74,7 @@ The user, 29 December 2026, with pictures of gabbro (speckled dark and pale crys
 ## Note 2026-12-29
 
 The user, 29 December 2026: "Please, be CAREFUL. Develop and keep one style, better ask codex for the style guide". Building of round 3 is stopped until the architect session's Moria style guide stands; input in <storage>/durins-gate-1229/STYLE-INPUT.md. Then one small reference stage for the user's yes, then the gate.
+
+## Note 2026-12-29
+
+The user, 2026-12-29 13:20, on the reference corner (picture c1/together-eye.png, three stones together at eye height by torch): 'Looks good to me, let codex session decide and go on'. The Codex Moria session decides stones, floor form and pier sizes from round 2 and releases the Gate rebuild.
