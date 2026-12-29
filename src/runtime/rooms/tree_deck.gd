@@ -164,7 +164,8 @@ static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) ->
 	node.name = path.get_file().to_pascal_case()
 	node.material_override = HouseScans.piece_material(mesh)
 	node.set_meta(&"decorative", true)
-	PieceSurfaces.dress(node, {Palette.LENS_ON: true})
+	BatchPoses.keep(node, poses)
+	node.add_to_group(PieceSurfaces.RAIL_BATCHES)
 	parent.add_child(node)
 
 

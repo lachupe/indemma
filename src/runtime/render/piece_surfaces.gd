@@ -8,6 +8,7 @@ const SIDE: StringName = &"side_faded"
 const IN_WAY: StringName = &"faded"
 const SHELL: StringName = &"shell_open"
 const STAIR_MODELS: StringName = &"way_stair_models"
+const RAIL_BATCHES: StringName = &"deck_rail_batches"
 const REQUESTS: Array[StringName] = [CUT_AT, LOW_WALL, DECK, SIDE, IN_WAY, SHELL]
 const IN_WAY_LOOK: StringName = &"in_way_look"
 const FADE_HIDES: StringName = &"fade_hides"

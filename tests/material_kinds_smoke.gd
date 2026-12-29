@@ -18,7 +18,7 @@ func run() -> void:
 		for glow: Color in [Color.BLACK, Color(0.9, 0.6, 0.2)]:
 			var made: StandardMaterial3D = MaterialLibrary.standard(Color(0.5, 0.4, 0.3, 0.8), 0.7, flags, 0.2, glow, 1.3)
 			check(index.has(MaterialLibrary.shader_key(made)), "standard(flags %d) is a saved kind" % flags)
-			for order: int in [0, SeeThroughOrder.MODEL_COLOUR]:
+			for order: int in [0, SeeThroughOrder.FIGURE_COLOUR]:
 				var twin := MaterialLibrary.see_through(made, 0.4, order) as BaseMaterial3D
 				check(index.has(MaterialLibrary.shader_key(twin)), "the twin of standard(flags %d) is a saved kind" % flags)
 	var planks: StandardMaterial3D = MaterialLibrary.textured("planks", PlaceholderTexture2D.new(), PlaceholderTexture2D.new())

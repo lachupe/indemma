@@ -377,8 +377,19 @@ func rails() -> void:
 	TreeDeck.build_rails(deck, WoodsmanDeck.FOLDER + "rail", WoodsmanDeck.RAIL_LONG, WoodsmanDeck.FOLDER + "rail-post", false, lines)
 	var drawn_rails := deck.find_children("*", "MultiMeshInstance3D", true, false)
 	check(not drawn_rails.is_empty(), "The deck has rails")
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.current = true
+	camera.position = Vector3(0.0, 0.5, 20.0)
+	for node: Node in drawn_rails:
+		check(not wears_lens((node as MultiMeshInstance3D).material_override), "A rail nothing claims has no lens: %s" % node.name)
+	WallFade.see_past_rails(camera, Vector3(0.0, SightCone.FOCUS_OVER, 0.0), true)
 	for node: Node in drawn_rails:
 		check(wears_lens((node as MultiMeshInstance3D).material_override), "A rail between camera and figure wears the lens: %s" % node.name)
+	WallFade.see_past_rails(camera, Vector3(0.0, SightCone.FOCUS_OVER, 0.0), false)
+	for node: Node in drawn_rails:
+		check(not wears_lens((node as MultiMeshInstance3D).material_override), "With see-through off the rail is put back: %s" % node.name)
+	camera.free()
 	deck.free()
 
 

@@ -279,6 +279,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	if stairs_for != _stairs_for:
 		_stairs_for = stairs_for
 		see_past_stairs(camera, focus, window.transparent_walls)
+		see_past_rails(camera, focus, window.transparent_walls)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_TOOLTIP)
 	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)
@@ -300,6 +301,26 @@ static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool)
 					points.append(focus + shift)
 			in_way = stair_covers(stair, view.origin, points)
 		fade_stair(stair, in_way)
+
+static func see_past_rails(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
+	var eye: Vector3 = camera.get_camera_transform().origin
+	for node: Node in camera.get_tree().get_nodes_in_group(PieceSurfaces.RAIL_BATCHES):
+		var rails := node as MultiMeshInstance3D
+		if rails != null:
+			var in_way: bool = see_through and rails.is_visible_in_tree() and rail_covers(rails, eye, focus)
+			PieceSurfaces.fade(rails, PieceSurfaces.IN_WAY, in_way)
+
+static func rail_covers(rails: MultiMeshInstance3D, eye: Vector3, focus: Vector3) -> bool:
+	var shape: AABB = rails.multimesh.mesh.get_aabb()
+	var feet: Vector3 = focus + Vector3.DOWN * SightCone.FOCUS_OVER
+	var poses: Array[Transform3D] = []
+	poses.assign(BatchPoses.of(rails))
+	for pose: Transform3D in poses:
+		var box: AABB = rails.global_transform * pose * shape
+		for height: float in SightCone.Model.FIGURE_HEIGHTS:
+			if box.intersects_segment(eye, feet + Vector3.UP * height) != null:
+				return true
+	return false
 
 static func stair_covers(stair: MeshInstance3D, eye: Vector3, points: Array[Vector3]) -> bool:
 	var box: AABB = (stair.global_transform * stair.mesh.get_aabb()).grow(STAIR_REACH)
