@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+from itertools import pairwise
 
 import numpy as np
 
@@ -14,6 +15,7 @@ TOP, THICK = 4.15, 0.66
 STRATUM = 0.52
 EDGE = 0.4
 GATE_HALF, GATE_DEPTH, CLEAR, CLEAR_HIGH, POST = 2.2, 0.7, 1.475, 3.5, 0.18
+SPRING, INSET = 2.52, 0.025
 
 
 def course_of(x, y):
@@ -122,6 +124,35 @@ def wooden_pin(made, at, way):
                east=(0.0, 1.0, 0.0), capped=True)
 
 
+def head(x):
+    share = min(1.0, abs(x) / CLEAR)
+    return SPRING + (CLEAR_HIGH - SPRING) * math.sqrt(1.0 - 0.985 * share * share)
+
+
+def arch(made):
+    xs = sorted({way * CLEAR * share for share in (1.0, 0.99, 0.97, 0.93, 0.86, 0.76, 0.62, 0.46, 0.3, 0.15, 0.0) for way in (-1.0, 1.0)})
+    deep, high = GATE_DEPTH - 0.09, CLEAR_HIGH + 0.02
+    boards = 6
+    for k, (a, b) in enumerate(pairwise(xs)):
+        mid = (a + b) / 2
+        tone = [c * (0.8 + 0.07 * (k % 3)) for c in R.oak(made.rng)]
+        for way in (1.0, -1.0):
+            H.face(made, [(a, head(a), way * deep), (b, head(b), way * deep), (b, high, way * deep), (a, high, way * deep)],
+                   np.array((0.0, 0.0, way)), tone, 0.37)
+        down = np.array((-mid, -1.0, 0.0))
+        for j in range(boards):
+            near, far = -deep + 2 * deep * j / boards, -deep + 2 * deep * (j + 1) / boards - 0.012
+            H.face(made, [(a, head(a), near), (b, head(b), near), (b, head(b), far), (a, head(a), far)], down,
+                   [c * (0.62 + 0.06 * (j % 2)) for c in R.oak(made.rng)], 0.37)
+    for way in (1.0, -1.0):
+        rib = [(x, head(x) + 0.115, way * (GATE_DEPTH - 0.09)) for x in xs]
+        for k, (a, b) in enumerate(pairwise(rib)):
+            along = R.unit(np.subtract(b, a))
+            timber(made, a, b, (-along[1], along[0], 0.0), (0.0, 0.0, 1.0), 0.072, 0.075, 1.9 + 0.1 * k, 1)
+        for x, y, z in (rib[3], rib[7], rib[-8], rib[-4]):
+            wooden_pin(made, (x, y, z + way * 0.075), (0.0, 0.0, way))
+
+
 def gate(name):
     made = R.Part(name)
     made.dirt = R.foot_dirt(0.6, 0.05, 0.6)
@@ -148,19 +179,17 @@ def gate(name):
             top = TOP - 0.02
             root(made, depth, (x, top), 1.6 if abs(x) > inner else 0.42, 0.045, lean, 0.37, way, way * GATE_DEPTH)
         z = way * (GATE_DEPTH - 0.13)
-        for x in (-CLEAR - POST, CLEAR + POST):
+        for x in (-CLEAR - POST + INSET, CLEAR + POST - INSET):
             timber(made, (x, 0.0, z), (x, CLEAR_HIGH, z), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), POST - 0.004, 0.14, 0.9 + x)
             made.box((x - 0.24, -0.004, z - 0.17), (x + 0.24, 0.13, z + 0.17), (1.35, 1.37, 1.45), R.BASE, 0.5, 0.045)
         timber(made, (-2.12, CLEAR_HIGH + 0.17, z), (2.12, CLEAR_HIGH + 0.17, z), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 0.16, 0.17, 1.4 + way, 7)
         for x in (-CLEAR - POST, CLEAR + POST):
             for dx in (-0.08, 0.08):
                 wooden_pin(made, (x + dx, CLEAR_HIGH + 0.17, z + way * 0.16), (0.0, 0.0, way))
-            start = (x - math.copysign(0.14, x), CLEAR_HIGH - 0.5, z + way * 0.03)
-            timber(made, start, (x - math.copysign(0.55, x), CLEAR_HIGH + 0.03, z + way * 0.03), (0.0, 0.0, 1.0),
-                   R.unit((math.copysign(0.53, x), 0.41, 0.0)), 0.075, 0.075, 1.9, 2)
         top_cap(made, cols, lambda x, depth=depth, way=way: way * (GATE_DEPTH - depth(x, TOP)), 0.0, 0.37)
         for x, out in ((-GATE_HALF, -1.0), (GATE_HALF, 1.0)):
             closing(made, x, out, ys, lambda y, x=x, depth=depth, way=way: way * (GATE_DEPTH - depth(x, y)), 0.0, 0.37)
+    arch(made)
     for side in (-1.0, 1.0):
         for k in range(3):
             y = 0.04 + 1.15 * k
