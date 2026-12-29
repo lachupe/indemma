@@ -13,9 +13,10 @@ fast_check: "face_opening_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "indemma-reviewer-aafd11ef", "day": "2026-12-29", "sha": "cd5c4c486574", "verdict": "land", "check": ["face_opening_smoke", "rock_held_cut_smoke", "test_cave_rock_top_parity.py"], "source": "storage/tmp/hardening/review-2231.md", "held_by": ["indemma-reviewer-aafd11ef"], "answers": "facts row cave.rock_top with a parity test; low_for() and panel_by_regime() cover map, third and eyes; judged at cc2824446a, same tree", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/2231-shell-panel-1229b@cd5c4c4865749bf9507d317c814d01cb26e4f0c1"
 worktree: "mume3d-h2231"
+stage_note: "package nb14"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2231", "branch": "fix/2231-shell-panel-1229b@cd5c4c4865749bf9507d317c814d01cb26e4f0c1", "started": "2026-12-29T04:55:48Z"}
 ---
 

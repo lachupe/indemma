@@ -13,10 +13,10 @@ deep_check: "landing gate"
 landed: "8cd0bd8a97d5 2026-12-28"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "74fcc2ee8c5d", "verdict": "land", "check": ["kit_box_piece_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-145.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-nobake-1229e@72fa9de07a60677260905c9ebf10d0742ed62b25"
 worktree: "mume3d-bf-1787"
-stage_note: "gate passed, no bake"
+stage_note: "package nb14"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-nobake-1229e@72fa9de07a60677260905c9ebf10d0742ed62b25", "started": "2026-12-29T05:07:10Z"}
 ---
 

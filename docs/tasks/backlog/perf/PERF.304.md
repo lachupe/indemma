@@ -13,9 +13,10 @@ fast_check: "texture_stream_smoke"
 deep_check: "the same capture on main and on the branch, peak_mb compared"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "a52abc3c28d4", "verdict": "land", "check": ["texture_stream_smoke"], "measured": "peak_mb 14645 before, 11596 after (same checkout, three views)", "source": "storage/tmp/hardening/review-304.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/304-whole-textures-1229@a52abc3c28d43ef337861cc84a75c294b934c6e4"
 worktree: "mume3d-h304"
+stage_note: "package nb14"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h304", "branch": "perf/304-whole-textures-1229@a52abc3c28d43ef337861cc84a75c294b934c6e4", "started": "2026-12-29T03:08:47Z"}
 ---
 

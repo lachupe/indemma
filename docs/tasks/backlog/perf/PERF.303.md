@@ -13,9 +13,10 @@ fast_check: "found_equivalence_smoke"
 deep_check: "layout_pipeline_smoke"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "da693e8c4020", "verdict": "land", "check": ["found_equivalence_smoke", "layout_pipeline_smoke"], "measured": "GroundChoice.records() 69.5 s before, 46.7 s after", "source": "storage/tmp/hardening/review-303.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/303-ground-choice-1229@da693e8c4020c28b0df1782b5f4269ee6c2ea624"
 worktree: "mume3d-h303"
+stage_note: "package nb14"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h303", "branch": "perf/303-ground-choice-1229@da693e8c4020c28b0df1782b5f4269ee6c2ea624", "started": "2026-12-29T03:40:59Z"}
 ---
 
