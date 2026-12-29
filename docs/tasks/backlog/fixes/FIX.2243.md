@@ -85,3 +85,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: pictures of hidden cave ways, main 146bda4fbd against 1229m, unknown and found (secret-cave-sheet.png): 60185 west is bare rock until found and opens right; 60188 west is a door the room's words name. No difference between the two builds.
+
+## Decisions and evidence
+
+29 Dec, correction: 60185 west found is a shut brown slab with slits at its top corners, pixel-identical on main; not from this ticket, now FIX.2325.
