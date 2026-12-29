@@ -378,10 +378,13 @@ static func _watch(now: int) -> void:
 static func _load_here(resolved: String) -> Resource:
 	if Threads.main():
 		return ResourceLoader.load(resolved)
-	var reader: Thread = Workers.thread(ResourceLoader.load.bind(resolved))
-	if not reader.is_started():
+	var kept: Resource = ResourceLoader.get_cached_ref(resolved)
+	if kept != null:
+		return kept
+	var helper: Thread = Workers.thread(ResourceLoader.load.bind(resolved))
+	if not helper.is_started():
 		return ResourceLoader.load(resolved)
-	return reader.wait_to_finish() as Resource
+	return helper.wait_to_finish() as Resource
 
 static func loaded(path: String) -> Resource:
 	if not playing():
