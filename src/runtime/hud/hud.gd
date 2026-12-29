@@ -31,6 +31,7 @@ static func hero_bars(height: float) -> float:
 	return roundf(UnitFrame.portrait_for(height) * UnitFrame.HERO_BARS)
 var frame_bottom: float = 0.0
 const READER_SHARE: float = 0.48
+const READER_LEAST: float = 0.5
 const END_SHARE: float = 0.01
 const DOCK_GAP: float = 6.0
 const NOTICE_SECONDS: float = 6.0
@@ -171,6 +172,8 @@ var log_width_share: float = 0.0
 var reader_width_share: float = 0.0
 var reader_height_share: float = 0.0
 var room_height_share: float = ROOM_HEIGHT
+var log_auto: bool = false
+var reader_auto: bool = true
 var map_large: bool = false
 const VIEWS: PackedStringArray = ["log", "transcript"]
 var view_mode: String = "log"
@@ -262,6 +265,7 @@ func _init() -> void:
 	frame.gui_input.connect(group.player_frame_input)
 	grip.dragged.connect(drag_to)
 	grip.drag_ended.connect(func() -> void: dock_resized.emit(dock_share))
+	grip.offer_auto(auto_size_view)
 
 func _ready() -> void:
 	for layer: CanvasLayer in [base, log_layer, menu_layer, top]:
@@ -464,6 +468,7 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 		room_handle.configure(direction)
 		room_handle.resized_to.connect(func(point: Vector2) -> void: resize_room(point, direction))
 		room_handle.drag_ended.connect(func() -> void: windows_resized.emit())
+		room_handle.offer_auto(auto_size_room.bind(direction))
 		base.add_child(room_handle)
 		room_grips.append(room_handle)
 		if direction != Vector2(0, 1):
@@ -471,6 +476,7 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 			log_handle.configure(Vector2(direction.x, -direction.y))
 			log_handle.resized_to.connect(func(point: Vector2) -> void: resize_log(point, direction))
 			log_handle.drag_ended.connect(func() -> void: windows_resized.emit())
+			log_handle.offer_auto(auto_size_view)
 			log_layer.add_child(log_handle)
 			log_grips.append(log_handle)
 	console.expand_toggled.connect(console_toggled)
@@ -604,7 +610,8 @@ func keep_keyboard() -> void:
 
 func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
-		"room_height": room_height_share, "reader_width": reader_width_share, "reader_height": reader_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
+		"room_height": room_height_share, "reader_width": reader_width_share, "reader_height": reader_height_share,
+		"log_auto": log_auto, "reader_auto": reader_auto, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown, "toolbox": not toolbox_hidden,
 		"hide_console_in_shared": hide_console_in_shared,
 		"shown_view": kept_view, "transcript_full": full_transcript,
@@ -617,6 +624,8 @@ func restore_settings(kept: Dictionary) -> void:
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	reader_width_share = clampf(TypedRead.num(kept, "reader_width", 0.0), 0.0, READER_SHARE)
 	reader_height_share = clampf(TypedRead.num(kept, "reader_height", 0.0), 0.0, 0.95)
+	log_auto = TypedRead.flag(kept, "log_auto", false)
+	reader_auto = TypedRead.flag(kept, "reader_auto", reader_width_share <= 0.0 and reader_height_share <= 0.0)
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
 	palette.from_settings(kept.get("palette", {}))
 	if console != null:
@@ -695,12 +704,16 @@ func room_target() -> float:
 	var floor_at: float = maxf(dock_bottom() - dock_height(screen) - EDGE_PAD, INSET + 80.0) if console != null and console.visible \
 		else screen.y * 0.6
 	var ceiling: float = maxf(floor_at - info.position.y, least)
-	var wanted: float = info.wanted_height() if info.autoresize else screen.y * room_height_share
+	var wanted: float = room_fit() if view_auto() else room_wanted()
 	return clampf(maxf(wanted, least), least, ceiling)
+
+func room_wanted() -> float:
+	return info.wanted_height() if info.autoresize else screen.y * room_height_share
 
 func step_room(delta: float) -> void:
 	if screen.y <= 0.0:
 		return
+	info.fit_description(room_most())
 	var target: float = room_target()
 	if console != null and console.expanded and console.visible and info.visible and not transcript_covers_screen() \
 			and info.position.y + room_kept_height() + EDGE_PAD > console.position.y + 0.5 and dock_limits().y > dock_limits().x:
@@ -709,17 +722,21 @@ func step_room(delta: float) -> void:
 	if target >= room_height_now - 0.5:
 		_room_shrink_wait = 0.0
 		if not is_equal_approx(target, room_height_now):
-			room_height_now = target
-			info.size.y = room_height_now
-			place_resize_grips(room_grips, info.get_rect(), false, info.visible)
+			set_room_height(target)
 		return
 	_room_shrink_wait += delta
 	if _room_shrink_wait < ROOM_SHRINK_WAIT:
 		return
 	var speed: float = maxf((room_height_now - target) / ROOM_SHRINK_SECONDS, 120.0)
-	room_height_now = maxf(target, room_height_now - speed * delta)
+	set_room_height(target if view_auto() else maxf(target, room_height_now - speed * delta))
+
+func set_room_height(height: float) -> void:
+	room_height_now = height
+	if view_auto():
+		layout()
+		return
 	info.size.y = room_height_now
-	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
+	DockGrip.place_edges(room_grips, info.get_rect(), false, info.visible)
 
 func set_group_shown(on: bool) -> void:
 	group_shown = on
@@ -954,6 +971,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var margin: float = MARGIN
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
 	frame_bottom = EDGE_PAD + frame.size.y
+	info.fit_description(room_most())
 	var height: float = dock_height(size)
 	var dock_top: float = dock_bottom() - height
 	var left_edge: float = margin
@@ -984,17 +1002,19 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_top_strip(size)
 	var over: Rect2 = frame.get_rect().intersection(info.get_rect())
 	info.set_cover(Rect2(over.position - info.position, over.size) if free_left and over.has_area() else Rect2())
-	var log_width: float = window_width(log_width_share, LOG_SHARE, screen.x * 0.45)
+	var log_width: float = window_width(0.0 if log_auto else log_width_share, LOG_SHARE, screen.x * 0.45)
 	if console != null and console.expanded:
-		log_width = reader_width(size, log_width) if reader_width_share <= 0.0 else window_width(reader_width_share, LOG_SHARE, screen.x * READER_SHARE)
+		log_width = reader_width(size, log_width) if reader_auto or reader_width_share <= 0.0 else window_width(reader_width_share, LOG_SHARE, screen.x * READER_SHARE)
 	if console != null:
 		console.position = Vector2(INSET, dock_top)
 		console.size = Vector2(log_width, height)
+		if console.expanded and console.visible and free_left and not covered and not reader_auto and reader_height_share <= 0.0:
+			keep_view_size()
 	var log_right: float = INSET + log_width if console != null and console.visible and not covered else left_edge
 	grip.cover(INSET, dock_top, log_width)
 	grip.visible = console != null and console.visible and not covered
-	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
-	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
+	DockGrip.place_edges(room_grips, info.get_rect(), false, info.visible)
+	DockGrip.place_edges(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
 	var corner_width: float = corner_room(log_right, covered)
 	status_corner.size = size
@@ -1455,8 +1475,7 @@ func reader_width(size: Vector2, resting: float) -> float:
 	var cells: float = one_row if size.x * 0.5 - one_row * 0.5 - MARGIN * 2.0 > resting else one_row * 0.5
 	if size.x * 0.5 - line * 0.5 - MARGIN * 2.0 > resting:
 		cells = line
-	var block: float = maxf(cells, selected_row.get_combined_minimum_size().x if selected_row.visible else 0.0)
-	var room: float = size.x * 0.5 - block * 0.5 - MARGIN * 2.0
+	var room: float = size.x * 0.5 - cells * 0.5 - MARGIN * 2.0
 	return clampf(minf(room, size.x * READER_SHARE), resting, maxf(resting, size.x * READER_SHARE))
 
 func frame_left() -> float:
@@ -1482,19 +1501,6 @@ func room_widest() -> float:
 			edge -= panel.get_combined_minimum_size().x + MARGIN
 	return minf(right, edge) - REGION_GAP - info.position.x
 
-func place_resize_grips(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, shown: bool) -> void:
-	for handle: DockGrip in handles:
-		handle.visible = shown
-		var edge_y: float = rect.position.y if bottom_up else rect.end.y
-		if handle.axes.y == 0:
-			handle.position = Vector2(rect.end.x - DockGrip.REACH, rect.position.y + DockGrip.REACH)
-			handle.size = Vector2(DockGrip.REACH * 2, maxf(rect.size.y - DockGrip.REACH * 2, 0))
-		elif handle.axes.x == 0:
-			handle.cover(rect.position.x, edge_y, rect.size.x)
-		else:
-			handle.position = Vector2(rect.end.x - 8, edge_y - 8)
-			handle.size = Vector2(16, 16)
-
 func resize_room(point: Vector2, axes: Vector2) -> void:
 	if axes.x != 0:
 		room_width_share = window_width(maxf(point.x, 1.0) / screen.x, ROOM_SHARE, room_widest()) / screen.x
@@ -1505,7 +1511,52 @@ func resize_room(point: Vector2, axes: Vector2) -> void:
 		room_height_share = maxf(point.y - info.position.y, info.get_combined_minimum_size().y) / screen.y
 	layout()
 
+func auto_size_room(axes: Vector2) -> void:
+	if axes.x != 0:
+		room_width_share = 0.0
+	info.set_autoresize(true)
+	info.autoresize_toggled.emit(true)
+	layout()
+
+func view_auto() -> bool:
+	return console != null and console.visible and (reader_auto if console.expanded else log_auto)
+
+func auto_sized(transcript: bool) -> bool:
+	return reader_auto if transcript else log_auto
+
+func set_auto_sized(transcript: bool, on: bool) -> void:
+	if transcript:
+		if not on and view_auto() and console.expanded and reader_height_share <= 0.0 and not transcript_covers_screen():
+			keep_view_size()
+		reader_auto = on
+	else:
+		log_auto = on
+	layout()
+	windows_resized.emit()
+
+func auto_size_view() -> void:
+	set_auto_sized(console.expanded, true)
+
+func keep_view_size() -> void:
+	var shares: Vector2 = console.size / screen
+	if console.expanded:
+		reader_width_share = shares.x
+		reader_height_share = shares.y
+	else:
+		log_width_share = shares.x
+		dock_share = shares.y
+
+func size_view_by_hand() -> void:
+	if not view_auto():
+		return
+	keep_view_size()
+	if console.expanded:
+		reader_auto = false
+	else:
+		log_auto = false
+
 func resize_log(point: Vector2, axes: Vector2) -> void:
+	size_view_by_hand()
 	if axes.x != 0:
 		if console != null and console.expanded:
 			reader_width_share = window_width(maxf(point.x, 1.0) / screen.x, LOG_SHARE, screen.x * READER_SHARE) / screen.x
@@ -1521,9 +1572,8 @@ func dock_bottom() -> float:
 
 func dock_height(size: Vector2) -> float:
 	var limits: Vector2 = dock_limits()
-	if console != null and console.expanded:
-		return limits.y if reader_height_share <= 0.0 else clampf(size.y * reader_height_share, limits.x, limits.y)
-	return clampf(size.y * dock_share, limits.x, limits.y)
+	var share: float = reader_height_share if console != null and console.expanded else dock_share
+	return limits.y if view_auto() or share <= 0.0 else clampf(size.y * share, limits.x, limits.y)
 
 func dock_limits() -> Vector2:
 	var lowest: float = 80.0
@@ -1535,14 +1585,23 @@ func dock_limits() -> Vector2:
 
 func room_kept_height() -> float:
 	var least: float = info.get_combined_minimum_size().y
-	if console == null or not console.expanded:
-		return least
-	var wanted: float = info.wanted_height() if info.autoresize else screen.y * room_height_share
-	return maxf(least, minf(wanted, screen.y * (1.0 - DOCK_HEIGHT) - frame_bottom - EDGE_PAD * 2.0))
+	if view_auto():
+		return maxf(room_fit(), minf(room_height_now, room_most()) if info.autoresize else 0.0)
+	return room_fit() if console != null and console.expanded else least
+
+func room_fit() -> float:
+	return maxf(info.get_combined_minimum_size().y, minf(room_wanted(), room_most()))
+
+func room_most() -> float:
+	var view_least: float = DOCK_HEIGHT
+	if console != null and console.expanded:
+		view_least = READER_LEAST if reader_auto or reader_height_share <= 0.0 else clampf(reader_height_share, DOCK_HEIGHT, READER_LEAST)
+	return screen.y * (1.0 - view_least) - frame_bottom - EDGE_PAD * 2.0
 
 func drag_to(y: float) -> void:
 	if screen.y <= 0.0:
 		return
+	size_view_by_hand()
 	var limits: Vector2 = dock_limits()
 	var share: float = clampf(dock_bottom() - y, limits.x, limits.y) / screen.y
 	if console != null and console.expanded:

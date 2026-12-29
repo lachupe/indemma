@@ -73,7 +73,8 @@ const HIGH_ROUTE: StringName = &"route"
 const LITTLE_FACTOR: float = 1.25
 const HEIGHT_RATE: float = 2.5
 const WHEEL_GRACE_MS: int = 500
-const MAX_PACE_SPEED_ROOMS: float = 4.5
+const MAX_PACE_SPEED_ROOMS: float = 9.0
+const PACE_ARRIVE_SHARE: float = 1.25
 const PACE_DECAY_RATE: float = 8.0
 
 ## The steps in the window: when each was taken, where it went and where it came from.
@@ -133,6 +134,7 @@ var _wheel_ms: int = -1
 var _last_goal: float = 1.0
 var _last_aim: float = 0.0
 var pace_velocity: Vector3 = Vector3.ZERO
+var _straight: int = 0
 
 func goal_of(size: float, base: float) -> float:
 	var least: float = minf(base, chosen * room_scale) if by_hand() else base
@@ -152,23 +154,31 @@ func stepped(now_ms: int, to: Vector3 = NOWHERE, from: Vector3 = NOWHERE) -> voi
 	origins.append(from)
 	prune(now_ms)
 	_here = to
-	if steps.size() >= 2 and moving(now_ms) and from.is_finite():
-		var prev_from: Vector3 = origins[origins.size() - 2]
-		if prev_from.is_finite():
-			var step_vec := Vector3(to.x - from.x, 0.0, to.z - from.z)
-			var prev_to: Vector3 = places[places.size() - 2]
-			var prev_vec := Vector3(prev_to.x - prev_from.x, 0.0, prev_to.z - prev_from.z)
-			var min_step: float = 0.25 * ROOM * room_scale
-			if step_vec.length() >= min_step and prev_vec.length() >= min_step and step_vec.normalized().dot(prev_vec.normalized()) > 0.5:
-				var gap_s: float = clampf(float(steps[-1] - steps[-2]) / 1000.0, 0.12, 1.5)
-				var inst: Vector3 = (step_vec / gap_s).limit_length(MAX_PACE_SPEED_ROOMS * ROOM * room_scale)
-				pace_velocity = inst if pace_velocity.length() < 0.01 else pace_velocity.lerp(inst, 0.5)
-			else:
-				pace_velocity = Vector3.ZERO
-		else:
-			pace_velocity = Vector3.ZERO
-	else:
-		pace_velocity = Vector3.ZERO
+	_straight = mini(_straight + 1, KEPT_STEPS) if goes_on(now_ms) else 0
+	pace_velocity = straight_pace()
+
+func goes_on(now_ms: int) -> bool:
+	if steps.size() < 2 or not moving(now_ms) or not origins[-1].is_finite() or not origins[-2].is_finite():
+		return false
+	var least: float = 0.25 * ROOM * room_scale
+	var now_way: Vector3 = flat_way(-1)
+	var last_way: Vector3 = flat_way(-2)
+	return now_way.length() >= least and last_way.length() >= least and now_way.normalized().dot(last_way.normalized()) > 0.5
+
+func flat_way(index: int) -> Vector3:
+	var way: Vector3 = places[index] - origins[index]
+	return Vector3(way.x, 0.0, way.z)
+
+func straight_pace() -> Vector3:
+	var count: int = mini(_straight, steps.size() - 1)
+	if count < 1:
+		return Vector3.ZERO
+	var seconds: float = maxf(float(steps[-1] - steps[-1 - count]) / 1000.0, 0.001)
+	var speed: float = minf(flat_way(-1).length() * float(count) / seconds, MAX_PACE_SPEED_ROOMS * ROOM * room_scale)
+	return flat_way(-1).normalized() * speed
+
+func arrived(now_ms: int) -> bool:
+	return gaps.is_empty() or float(now_ms - last_ms) > PACE_ARRIVE_SHARE * float(gaps.max())
 
 ## A relocation, or a view chosen by hand: whatever pace there was says nothing any more.
 func reset() -> void:
@@ -178,6 +188,7 @@ func reset() -> void:
 	weight = 0.0
 	_last_goal = 1.0
 	_last_aim = 0.0
+	_straight = 0
 	pace_velocity = Vector3.ZERO
 	_here = NOWHERE
 	_wheel_moving = false
@@ -186,6 +197,7 @@ func reset() -> void:
 func calm(now_ms: int) -> void:
 	beat(now_ms)
 	drop_steps()
+	_straight = 0
 	pace_velocity = Vector3.ZERO
 	_here = NOWHERE
 
@@ -506,16 +518,14 @@ func advance(delta: float, base: float, now_ms: int) -> float:
 				_goal_look = frame["look"]
 	else:
 		goal = wanted(base, now_ms)
-	if not route:
-		scale = lerpf(scale, goal, 1.0 - exp(-HEIGHT_RATE * delta))
-	elif goal > scale:
-		var eased: float = lerpf(scale, goal, 1.0 - exp(-OUT_RATE * delta))
+	if goal > scale:
+		var eased: float = lerpf(scale, goal, 1.0 - exp(-(OUT_RATE if route else HEIGHT_RATE) * delta))
 		scale = minf(eased, scale + OUT_SPEED * delta / maxf(base, 0.001))
 	else:
-		scale = lerpf(scale, goal, 1.0 - exp(-IN_RATE * delta))
+		scale = lerpf(scale, goal, 1.0 - exp(-(IN_RATE if route else HEIGHT_RATE) * delta))
 	if absf(scale - goal) < 0.002:
 		scale = goal
-	var aim: float = 1.0 if route and framed and goal > 1.0 and is_inf(most_size) else 0.0
+	var aim: float = 1.0 if route and framed and _straight == 0 and goal > 1.0 and is_inf(most_size) else 0.0
 	if weight <= 0.01:
 		look = _goal_look
 	else:
@@ -525,7 +535,7 @@ func advance(delta: float, base: float, now_ms: int) -> float:
 		weight = aim
 	_last_goal = goal
 	_last_aim = aim
-	if not moving(now_ms):
+	if arrived(now_ms):
 		pace_velocity = pace_velocity.lerp(Vector3.ZERO, 1.0 - exp(-PACE_DECAY_RATE * delta))
 		if pace_velocity.length() < 0.01:
 			pace_velocity = Vector3.ZERO

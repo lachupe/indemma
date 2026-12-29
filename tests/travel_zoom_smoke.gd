@@ -76,7 +76,10 @@ func run() -> void:
 	var gone_out: float = zoom.scale - 1.0
 	check(gone_out > 0.0, "it eases out at once")
 	check(gone_out * base <= TravelZoom.OUT_SPEED * 0.1 + 0.01, "but no faster than a gentle pace: %f" % (gone_out * base))
-	check(zoom.weight > 0.0, "and the view starts to settle on the ground covered")
+	check(is_equal_approx(zoom.weight, 0.0), "and on a straight run the view stays with the character")
+	zoom.stepped(41600, room(8) + NORTH, room(8))
+	zoom.advance(0.1, base, 41650)
+	check(zoom.weight > 0.0, "and round a corner it starts to settle on the ground covered")
 	zoom.scale = TravelZoom.MAX_SIZE / base
 	zoom.advance(0.1, base, 60000)
 	var come_in: float = (TravelZoom.MAX_SIZE / base - zoom.scale) / (TravelZoom.MAX_SIZE / base - 1.0)
@@ -151,6 +154,8 @@ func run() -> void:
 	follow_response_checks()
 	smooth_wheel_and_rest_checks()
 	pace_follow_checks()
+	walk_in_view_checks()
+	new_target_checks()
 	await place_checks()
 	if failed:
 		end_test(1)
@@ -760,6 +765,140 @@ func pace_follow_checks() -> void:
 	root.remove_child(target)
 	rig.free()
 	target.free()
+
+const WALK_ROOMS: int = 14
+const WALK_EVEN: Array[int] = [250]
+const WALK_QUICK: Array[int] = [120]
+const WALK_QUEUED: Array[int] = [30, 30, 30, 510]
+const WALK_AHEAD_MOST: float = 0.4
+
+func walk_in_view_checks() -> void:
+	var ways: Dictionary[String, Vector3] = {"east": Vector3.RIGHT, "west": Vector3.LEFT, "north": Vector3.FORWARD, "south": Vector3.BACK}
+	var paces: Dictionary[String, Array] = {"even 250": WALK_EVEN, "quick 120": WALK_QUICK, "queued 4 in 600": WALK_QUEUED}
+	var views: Array[Dictionary] = []
+	for base: float in [8.0, 14.0, 21.0, 36.0, 52.0]:
+		views.append({"mode": TravelZoom.HIGH_ONE, "base": base})
+	views.append({"mode": TravelZoom.HIGH_HEIGHTS, "base": 21.0, "moving": 8.0})
+	views.append({"mode": TravelZoom.HIGH_HEIGHTS, "base": 21.0, "moving": 45.0})
+	views.append({"mode": TravelZoom.HIGH_HEIGHTS, "base": 8.0, "moving": 45.0})
+	views.append({"mode": TravelZoom.HIGH_LITTLE, "base": 21.0})
+	views.append({"mode": TravelZoom.HIGH_ROUTE, "base": 21.0})
+	views.append({"mode": TravelZoom.HIGH_ROUTE, "base": 8.0})
+	views.append({"mode": TravelZoom.HIGH_ONE, "base": 21.0, "calm": true})
+	views.append({"mode": TravelZoom.HIGH_ONE, "base": 8.0, "calm": true})
+	for view: Dictionary in views:
+		for pace: String in paces:
+			for frame_ms: int in [17, 55]:
+				for way: String in ways:
+					var walked: Dictionary = walked_in_view(view, ways[way], paces[pace], frame_ms)
+					var told: String = "%s %s, %s, %d ms frames: ahead at most %.2f, least %.2f, mean %.2f, by second %s, size %.1f to %.1f, fastest %.1f/s" % [
+						view, way, pace, frame_ms, walked["most"], walked["least"], walked["mean"], walked["seconds"], view["base"], walked["widest"], walked["fastest"]]
+					print("WALK ", told)
+					check(float(walked["most"]) <= WALK_AHEAD_MOST, "the figure keeps to the middle of the view: " + told)
+					check(float(walked["least"]) >= -WALK_AHEAD_MOST, "nor does the view run on without it: " + told)
+					check(float(walked["fastest"]) <= TravelZoom.OUT_SPEED + 0.5, "and the view opens no faster than its limit: " + told)
+					if view.has("calm"):
+						continue
+					check(float(walked["mean"]) <= 0.02, "with more of the view ahead of it than behind: " + told)
+
+func new_target_checks() -> void:
+	for size: float in [8.0, 21.0]:
+		var rig := OrbitRig.new()
+		var figure := Node3D.new()
+		var other := Node3D.new()
+		root.add_child(figure)
+		root.add_child(other)
+		root.add_child(rig)
+		other.position = Vector3(TravelZoom.ROOM, 0.0, 0.0)
+		rig.snap_zoom(size)
+		rig.follow(figure, true)
+		for _frame: int in 30:
+			rig.process_frame_work(1.0 / 60.0)
+		var before: Vector3 = rig.look_point()
+		rig.follow(other)
+		var turned: float = rig.look_point().distance_to(before)
+		check(turned < 0.01, "at size %.0f a new thing to follow does not move the view by itself: %.2f" % [size, turned])
+		rig.process_frame_work(1.0 / 60.0)
+		var first: float = rig.look_point().distance_to(before)
+		check(first < TravelZoom.ROOM * 0.4, "and the first frame only starts toward it: %.2f" % first)
+		for _frame: int in 180:
+			rig.process_frame_work(1.0 / 60.0)
+		check(rig.look_point().distance_to(other.position + rig.follow_offset()) < 0.05, "and the view ends on it")
+		for node: Node in [rig, other, figure]:
+			root.remove_child(node)
+			node.free()
+
+func walked_in_view(view: Dictionary, way: Vector3, gaps: Array, frame_ms: int) -> Dictionary:
+	var zoom := TravelZoom.new()
+	zoom.high_mode = view["mode"]
+	if view.has("moving"):
+		zoom.choose(float(view["moving"]), INF)
+	var base: float = view["base"]
+	var rig := OrbitRig.new()
+	var figure := Node3D.new()
+	root.add_child(figure)
+	root.add_child(rig)
+	rig.camera.h_offset = 0.0
+	rig.yaw = 0.13
+	rig.pitch = 0.605
+	rig.max_zoom = TravelZoom.MAX_SIZE
+	rig.pace_smooth_enabled = not bool(view.get("calm", false))
+	rig.snap_zoom(base)
+	rig.follow(figure, true)
+	var screen: Vector2 = root.get_visible_rect().size
+	var axis: int = 0 if absf(way.x) > 0.5 else 1
+	var toward: float = signf((rig.camera.unproject_position(way) - rig.camera.unproject_position(Vector3.ZERO))[axis])
+	var timing := MovementTiming.new()
+	var delta: float = float(frame_ms) / 1000.0
+	var now: int = 3000000
+	var next: int = now
+	var rooms: int = 0
+	var from := Vector3.ZERO
+	var to := Vector3.ZERO
+	var began: int = now
+	var seconds: float = 1.0
+	var most: float = -INF
+	var least: float = INF
+	var total: float = 0.0
+	var frames: int = 0
+	var shares := PackedStringArray()
+	var widest: float = base
+	var fastest: float = 0.0
+	while rooms < WALK_ROOMS or now < next + 1500:
+		while rooms < WALK_ROOMS and now >= next:
+			from = figure.position
+			seconds = timing.observe(next)
+			zoom.stepped(next, way * TravelZoom.ROOM * float(rooms + 1), way * TravelZoom.ROOM * float(rooms))
+			to = way * TravelZoom.ROOM * float(rooms + 1)
+			began = now
+			next += int(gaps[rooms % gaps.size()])
+			rooms += 1
+		zoom.set_view(screen, Rect2(Vector2.ZERO, screen), rig.yaw, rig.pitch)
+		var was: float = rig.camera.size
+		rig.camera.size = minf(zoom.advance(delta, base, now), rig.max_zoom)
+		rig.pace_look = zoom.look
+		rig.pace_weight = zoom.weight
+		rig.pace_velocity = zoom.pace_velocity
+		var there: Vector3 = from.lerp(to, clampf(float(now + frame_ms - began) / 1000.0 / seconds, 0.0, 1.0))
+		rig.body_step = there - figure.position
+		rig.process_frame_work(delta)
+		widest = maxf(widest, rig.camera.size)
+		fastest = maxf(fastest, (rig.camera.size - was) / delta)
+		now += frame_ms
+		figure.position = there
+		var at: Vector2 = rig.camera.unproject_position(figure.position + rig.follow_offset()) / screen * 2.0 - Vector2.ONE
+		var ahead: float = at[axis] * toward
+		most = maxf(most, ahead)
+		least = minf(least, ahead)
+		total += ahead
+		frames += 1
+		if float(now - 3000000) / 1000.0 >= float(shares.size() + 1):
+			shares.append("%.2f" % ahead)
+	root.remove_child(rig)
+	root.remove_child(figure)
+	rig.free()
+	figure.free()
+	return {"most": most, "least": least, "mean": total / float(maxi(frames, 1)), "seconds": " ".join(shares), "widest": widest, "fastest": fastest}
 
 func place_checks() -> void:
 	var folder: String = test_path("travel_zoom_smoke")
