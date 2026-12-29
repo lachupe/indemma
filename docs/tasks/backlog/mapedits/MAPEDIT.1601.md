@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c4d4a505e63ff5241fa4b5e05a96bc5a"
 requested_at: "2026-12-29T00:01:10Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "From 5104 the way 5103 north shows an opening at the play camera's distance."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1601 — E N has no entrance from this distance
