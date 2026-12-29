@@ -77024,16 +77024,11 @@
   "mume:3198355": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls living_rock (stated) place cave \"This large alcove does not\"; floor rock (stated) place cave \"This large alcove does not\"; built by dwarven (implied) \"A stout dwarf is here\"",
-    "family": "natural",
-    "floor": "rock",
+    "evidence": "reading (Y.21): built by dwarven (implied) \"A stout dwarf is here\"",
     "floor_look": "common",
     "how": {
-     "culture": "implied",
-     "floor": "stated",
-     "walls": "stated"
-    },
-    "walls": "living_rock"
+     "culture": "implied"
+    }
    }
   },
   "mume:3198487": {
