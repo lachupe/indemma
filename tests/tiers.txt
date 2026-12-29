@@ -1016,3 +1016,4 @@ tower_passages_smoke fast
 cave_stream_smoke fast
 pocket_leaf_smoke map timeout=900
 cave_open_floor_smoke fast
+start_storey_smoke map
