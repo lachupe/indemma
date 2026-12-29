@@ -73,3 +73,7 @@ When this lands, tell the session 'Rented machine handover': it lowered the rent
 - measured: peak_mb 14645 before, 11596 after (same checkout, three views)
 - source: storage/tmp/hardening/review-304.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-29
+
+Cause: texture streaming (ADR 0573, PERF.278), merge 229ea933e6, between 57462a6cf2 and 1b3a1ecfb6. Paired run on the rented machine, only the two render files swapped: peak 14645 MB before, 11596 MB after; run storage/rented/results/probe-304-memory-1229-1229-033126-2933705. Not run: a small or shared card in pictures.
