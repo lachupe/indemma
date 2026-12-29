@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b1a637449148e24e940fdab124c5f10d"
 requested_at: "2026-12-29T15:32:44Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "What a sign says now appears on a small card next to the sign"}
+topic_plan: "self"
+fast_check: "thing_card_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1649 — signs may showup as small tooltips in the game. This dialog may keep the history though!
