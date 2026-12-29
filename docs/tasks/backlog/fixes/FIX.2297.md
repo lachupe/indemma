@@ -12,23 +12,22 @@ verification: {}
 # FIX.2297 — Grey Havens: Hermit's Shack shutter and pier barrier Z-fighting, shack roof hull winding
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Grey Havens Codex (`01a2ba48-15a0-7892-b09f-ea0ded9eaa7f`, msg `05940d572c68`) handed `HKP-S10-2,3,4,6` to House kit partner.
+Outcome: Fix `HKP-S10-3` (`havens_shacks.py` coplanar shutter/frame face), `HKP-S10-4` (`havens_quays.py` pier barrier rail ends coplanar with end posts), and `HKP-S10-6` (`havens_shacks.py` `_prism()` outward face winding), plus regenerate `data/house_kit/shack_crowns.json` and `assets/house_parts/havens_harbour/pier-barrier.glb`. Excludes `HKP-S10-2` (held for `1229a` `havens_small.py` refresh) and `HKP-S10-1`/`FIX.2282`.
+Depends on: none.
+Constraints: Preserve overall `pier-barrier.glb` bounding box matching `imported_pieces.json` and preserve `shack_crowns.json` crown layout.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `havens_shacks.py` and `havens_quays.py` (Grey Havens, handed to House kit partner).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In `data/house_kit/shack_crowns.json`, `south/win_shutter` protrudes beyond `south/win_frame`'s outer `+Z` face (`shutter_z_max > frame_z_max + 0.01`, no coplanar Z-fighting).
+- Every `hull` face in `data/house_kit/shack_crowns.json` (and `data/house_kit/shack_roofs.json` if it has hulls) winds outward (`normal.dot(mid - centre) > 0`).
+- In `assets/house_parts/havens_harbour/pier-barrier.glb`, horizontal `PALE` rail vertices stop at `abs(x) <= 1.1` inside the `WOOD` end posts while overall barrier bounding box stays unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: test_havens_shacks.py, test_havens_quays.py
 
 ## Decisions and evidence
 
