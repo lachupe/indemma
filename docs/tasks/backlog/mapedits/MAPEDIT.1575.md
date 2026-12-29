@@ -164,3 +164,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Verification 2026-12-29: failed
 
 The landing 00cbffb4b0b4 names it in a `Fixes:` trailer, but its rooms (69) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1575): an unchanged room cannot pass, so it is open again.
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: the automatic check reopened it because the baked room prints the same. The cure is in the client (land_holes.gd, instance_surround.gd, room_floor.gd: the land is cut at every drawn room's way down), so the baked room cannot change; e430c924ad and 96d05de740 are in main. Not looked at in a picture by this session.
