@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"scenario": "Woodland Shrine 21915 petals stay legible on both faces without overlapping glass."}
 topic_plan: "self"
 fast_check: "tests/test_lorien_shrine.py"
 deep_check: "Inspect regenerated shrine pane faces at oblique angles."
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "in-progress"
+branch: "fix/lorien-panes-29"
+worktree: "mume3d-lorien-panes-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-lorien-panes-29", "branch": "fix/lorien-panes-29", "started": "2026-12-29T12:48:58Z"}
 ---
 
 # FIX.2316 — Separate the Woodland Shrine stained glass petals from the pane in Lórien
