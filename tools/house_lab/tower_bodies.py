@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
-from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.side_pieces import frame_land_file
 
@@ -52,7 +51,8 @@ OPEN_TEXT = re.compile(r"\b(?:not enclosed|standing on (?:the|a) roof|embrasures
 WALL_WORDS = re.compile(r"\b(?:wall|walls|rampart|ramparts)\b", re.I)
 TOP_WORDS = re.compile(r"\b(?:top of|roof|rooftop|battlements?|parapets?|crenel\w*)\b", re.I)
 OUT_AREAS = re.compile(r"moria|rivendell", re.I)
-OWN_OUTSIDE = frozenset({"12969", "12970"})
+OWN_HOUSE = "space:house-"
+WHOLE_SITE = frozenset({"fortress"})
 KITS = (("bree_brick", ("red_brick", "f0dcd0")), ("bree_stone", ("ashlar", "c6bca8")), ("bree_board", ("timber", "b8a48c")), ("bree_blind", ("plaster", "d8ccb4")),
         ("fornost", ("ashlar", "dbd8ce")), ("old_stone", ("ashlar", "d6cfc2")), ("finish_log", ("log", "ffdfb5")), ("havens_timber", ("carved_wood", "e4dfd2")),
         ("rivendell", ("pale_ashlar", "e8e4da")), ("orc_logs", ("log", "8a7560")), ("orc_hides", ("plank", "8a6c56")), ("orc_", ("rock", "8a847a")))
@@ -60,6 +60,7 @@ STUFF = {"dressed_stone": ("ashlar", "b4ab9a"), "ashlar": ("ashlar", "b4ab9a"), 
          "hewn_rock": ("rock", "a8a298"), "brick": ("red_brick", "f0dcd0"), "timber": ("timber", "8a6c56"), "plank": ("plank", "ac9c88"),
          "earth": ("rubble", "9a8466")}
 PLAIN = ("stone", "c8c4bc")
+BARE_SIDE = re.compile(r"\b(?:hand)?rails? on all sides (?:but|except|save)(?: for)? the (north|south|east|west)\b", re.I)
 WOODEN = re.compile(r"\bwooden (?:[\w-]+ )?(?:watch)?tower\b", re.I)
 UNDER_WALL = re.compile(r"\bunder the wall\b", re.I)
 BRICKED = re.compile(r"\bbuilt of (?:\w+ )?bricks?\b", re.I)
@@ -96,6 +97,7 @@ class Room:
     state: str = ""
     tint: tuple[float, ...] = (1.0, 1.0, 1.0)
     bed: float = 0.0
+    elsewhere: bool = False
 
 
 def named(room: Room) -> bool:
@@ -162,7 +164,7 @@ def refusal(rooms: list[Room], column: list[Room]) -> str:
         return "no storey above the ground"
     words = " ".join(f"{r.name} {r.text}" for r in rooms)
     below = [r for r in column if 0 <= r.cell[2] < top.cell[2] and not r.air]
-    if any(r.id in OWN_OUTSIDE for r in rooms):
+    if any(r.elsewhere for r in rooms):
         return "has its own closed outside"
     if any(r.bodied for r in rooms):
         return "already has a body"
@@ -388,7 +390,7 @@ def stilts(room: Room, column: dict[int, Room]) -> list[dict]:
         held = column.get(storey)
         for side in SIDES:
             along_side(rows, "tower_brace", side, (0.0, 0.0), (-inset, inset), floor - 0.8, floor - 0.55, inset, 0.22, stuff)
-            if held is not None and side not in held.ways:
+            if held is not None and side not in held.ways and side not in BARE_SIDE.findall(held.text):
                 along_side(rows, "tower_rail", side, (0.0, 0.0), (-inset, inset), floor + 0.9, floor + 1.1, inset, 0.18, stuff)
     if roofed:
         rows.box("tower_roof", (0.0, LEVEL_HEIGHT + CAP / 2 - 0.05, 0.0), (CELL_UNITS - 0.2, CAP, CELL_UNITS - 0.2), *stuff)
@@ -472,7 +474,6 @@ def plans(at: dict) -> tuple[dict[str, dict], dict[tuple, str]]:
         found = host_of(at, foot, mates)
         if found:
             hosted[spot] = found
-            bases[spot] = foot.cell[2]
     for (key, level), part in sorted(parts.items(), key=lambda item: (item[0][1], item[0][0])):
         part.sort(key=lambda r: (r.id != key, int(r.id)))
         every = [i for r in part for i in (r.id, *r.mates)]
@@ -552,6 +553,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
     for cluster in records["clusters"].values():
         if cluster.get("roof", {}).get("model_over"):
             bodied.update(str(r) for r in cluster["rooms"])
+    places = json.loads((HOUSE_KIT / "forts.json").read_text(encoding="utf-8"))["places"]
     at: dict[tuple[str, int, int, int], Room] = {}
     shared: dict[tuple[str, int, int, int], list[Room]] = defaultdict(list)
     for key in catalogue.rooms:
@@ -564,27 +566,39 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
         look = row.get("look", {})
         materials = look.get("materials", {})
         kit = str(row.get("kit", ""))
-        if hasattr(wall_kits, "renewed"):
-            kit = wall_kits.renewed(str(materials.get("family", "")), kit, str(row.get("wall_look", "")), materials, wall_kits.people_of(kit))[0]
         exits = row.get("exits", {})
-        open_ways = {way for way, exit_ in exits.items() if exit_.get("visible", True) and "hidden" not in exit_.get("flag_words", [])}
+        ways = open_ways(exits)
         styles = [json.dumps(row.get("edge_styles", [])), json.dumps(look.get("hand", []))]
         shared[(frame, *cell)].append(Room(
             id=rid, name=catalogue.name(key), text=" ".join(str(row.get("text", "")).split()), area=catalogue.field(key, "area", ""),
             cell=cell, roofed=row.get("sky") == "roofed", walls=str(materials.get("walls", "")),
             kit=kit, tone=str(materials.get("tone", "")), state=str(materials.get("state", "")), tint=tuple(row.get("wall_tint", (1.0, 1.0, 1.0))[:3]), bed=bed(frame, x, y),
-            ways=frozenset(open_ways), parapet=any("parapet" in s or "battlement" in s for s in styles),
+            ways=ways, parapet=any("parapet" in s or "battlement" in s for s in styles),
             tree=bool(row.get("tree_platform")), cave=bool(row.get("cave")) or bool(row.get("under_rock")),
             bodied=rid in bodied, key=str(records["keys"].get(key, "")), frame=frame,
             straight=abs(centre[0] - cell[0]) < 0.01 and abs(centre[1] - cell[1]) < 0.01,
-            air=falls(row), flights=frozenset(way for way in ("up", "down") if way in open_ways)))
+            air=falls(row), flights=ways & {"up", "down"},
+            elsewhere=built_elsewhere(frame, str(map_layout.space(layout, frame).get("icon", "")), places)))
     for spot, rooms in shared.items():
         at[spot] = merged(rooms)
     return at
 
 
+def open_ways(exits: dict) -> frozenset[str]:
+    return frozenset(way for way, exit_ in exits.items() if exit_.get("visible", True) and "hidden" not in exit_.get("flag_words", []))
+
+
+def built_elsewhere(frame: str, icon: str, places: dict) -> bool:
+    if frame.startswith(OWN_HOUSE) and icon == "tower":
+        return True
+    return any(key.split("|")[0] == frame and any(shape.get("kind") in WHOLE_SITE for shape in place["shapes"]) for key, place in places.items())
+
+
 def falls(row: dict) -> bool:
-    down = row.get("exits", {}).get("down", {})
+    exits = row.get("exits", {})
+    if "down" not in open_ways(exits):
+        return False
+    down = exits["down"]
     flags = down.get("flag_words", [])
     return row.get("sky") != "roofed" and "fall" in flags and "climb" not in flags and bool(re.search(r"\b(?:falling|fall|plummet|plunge)\b", str(row.get("text", "")), re.I))
 

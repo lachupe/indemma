@@ -34,7 +34,7 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 		house.use = WindowLight.use_of(roof.map_catalogue, HouseKitCrown.house_under(roof, roof.anchor_id))
 		return house
 	var over := HouseKitCrown.roofs_over(roof, roof.anchor_id)
-	var plans := used_by(roof, over if not over.is_empty() else HouseKitCrown.crowns_on(roof, roof.anchor_id))
+	var plans := used_by(roof, HouseKitCrown.plans_on(roof, roof.anchor_id, over))
 	return HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, true) if not plans.is_empty() else null
 
 

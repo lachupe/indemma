@@ -1098,35 +1098,19 @@ static func roofs_over(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 
 
 static func build(roof: MapRoof, anchor_id: String) -> bool:
-	var beside := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
-	if not beside.is_empty() and roof.anchor_id == anchor_id:
-		stand_beside(roof, anchor_id, beside)
 	var over := roofs_over(roof, anchor_id)
-	if not over.is_empty():
-		var drawn := draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), over)
-		HouseKitRoofs.keep_true(roof, over)
-		return drawn
-	var targets := crowns_on(roof, anchor_id)
-	return not targets.is_empty() and draw_plans(roof, anchor_id, targets)
+	var targets := plans_on(roof, anchor_id, over)
+	var drawn := not targets.is_empty() and draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), targets)
+	HouseKitRoofs.keep_true(roof, over)
+	return drawn
 
 
-static func stand_beside(roof: MapRoof, anchor_id: String, rows: Array) -> void:
-	var ground := MapRoof.new()
-	ground.name = "TowerGround"
-	var holder := roof.get_parent() as Node3D
-	if holder == null:
-		roof.add_child(ground)
-	else:
-		ground.transform = roof.transform
-		holder.add_child(ground)
-		var follow := RemoteTransform3D.new()
-		roof.add_child(follow)
-		follow.remote_path = follow.get_path_to(ground)
-		roof.tree_exiting.connect(ground.queue_free)
-	ground.add_to_group(MapRoof.STANDING_HOUSE)
-	MapRoof.standing_stood += 1
-	draw_plans(ground, anchor_id, [{"crown": {"rooms": [anchor_id], "family": "castle", "placements": rows}, "shift": Vector3.ZERO}])
-	MaterialLibrary.keep_under(ground)
+static func plans_on(roof: MapRoof, anchor_id: String, over: Array[Dictionary]) -> Array[Dictionary]:
+	var targets := (over if not over.is_empty() else crowns_on(roof, anchor_id)).duplicate()
+	var annex := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
+	if roof.anchor_id == anchor_id and not annex.is_empty():
+		targets.append({"crown": {"rooms": [anchor_id], "family": "castle", "placements": annex}, "shift": Vector3.ZERO})
+	return targets
 
 
 static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
@@ -1314,9 +1298,9 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 		holder.add_child(node)
 
 
-static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary], named: StringName = &"HouseKitCrown") -> bool:
+static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
 	var holder := Node3D.new()
-	holder.name = named
+	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
 	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
 	var pour := draft.pour

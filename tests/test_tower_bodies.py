@@ -62,13 +62,12 @@ class TowerRule(unittest.TestCase):
     def test_what_is_left_out_says_why(self):
         for why, fields in (("tree or platform", {"tree": True}), ("cave or rock", {"cave": True}),
                             ("already has a body", {"bodied": True}), ("Moria or Rivendell", {"area": "Moria"}),
-                            ("rooms off their cells", {"straight": False})):
+                            ("rooms off their cells", {"straight": False}),
+                            ("has its own closed outside", {"elsewhere": True})):
             made, refused = towers.plans(laid(room(2, "A Watchtower", 1, **fields)))
             self.assertEqual((made, list(refused.values())), ({}, [why]))
         made, refused = towers.plans(laid(room(2, "On the Tower Wall", 1, ways=frozenset({"east"}))))
         self.assertEqual((made, list(refused.values())), ({}, ["a wall top"]))
-        made, refused = towers.plans(laid(room(12969, "A Watchtower", 1)))
-        self.assertEqual((made, list(refused.values())), ({}, ["has its own closed outside"]))
 
     def test_a_tower_without_a_foot_stands_on_the_house_beside_it(self):
         house = room(1, "A Storeroom", 0, x=1, roofed=True, key="1")
@@ -77,7 +76,38 @@ class TowerRule(unittest.TestCase):
         self.assertEqual(made["1"]["rooms"], ["1"])
         self.assertTrue(all(row["origin"][0] < 0.0 for row in rows if row["part"] == "tower_wall"))
         self.assertAlmostEqual(min(row["origin"][1] - row["size"][1] / 2 for row in rows), -towers.DEEP, places=2)
-        self.assertAlmostEqual(foot(made["2"]), 0.0 - 0.32, places=2)
+        self.assertAlmostEqual(foot(made["2"]), -LEVEL - towers.DEEP, places=2)
+
+    def test_a_footless_tower_reaches_the_ground_from_its_own_storey_too(self):
+        house = room(1, "A Storeroom", 0, x=1, roofed=True, key="1")
+        above = room(5, "A Chamber", 1, x=1, roofed=True, key="1")
+        made, _ = towers.plans(laid(house, above, room(2, "A Tower Chapel", 1, roofed=True)))
+        self.assertAlmostEqual(foot(made["2"]), -LEVEL - towers.DEEP, places=2)
+
+    def test_a_whole_fortress_or_a_tower_house_is_built_elsewhere(self):
+        places = {"space:keep|7:east": {"shapes": [{"kind": "fortress"}]}, "space:camp": {"shapes": [{"kind": "fenced_camp"}]}}
+        self.assertTrue(towers.built_elsewhere("space:keep", "chapel", places))
+        self.assertTrue(towers.built_elsewhere("space:house-7", "tower", places))
+        self.assertFalse(towers.built_elsewhere("space:house-7", "house", places))
+        self.assertFalse(towers.built_elsewhere("space:camp", "tower", places))
+
+    def test_no_rail_on_the_side_the_words_leave_bare(self):
+        def west(text):
+            made = towers.plans(laid(room(2, "A Guard Tower", 1, text=f"It rests on wooden poles. {text}")))[0]["2"]
+            return [row for row in made["placements"] if row["part"] == "tower_rail" and row["origin"][0] < -towers.HALF / 2]
+
+        self.assertTrue(west("There are handrails."))
+        self.assertEqual(west("There are waist-high handrails on all sides but the west, where a ladder dangles."), [])
+
+    def test_a_hidden_way_looks_like_no_way_at_all(self):
+        shown = {"south": {}, "up": {}}
+        held = {**shown, "north": {"flag_words": ["hidden"]}, "down": {"visible": False}}
+        self.assertEqual(towers.open_ways(held), towers.open_ways(shown))
+        for text in ("It rests on wooden poles.", ""):
+            made = [towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, text=text, ways=towers.open_ways(exits))))[0] for exits in (held, shown)]
+            self.assertEqual(made[0], made[1], text)
+        fall = {"flag_words": ["fall", "hidden"]}
+        self.assertFalse(towers.falls({"exits": {"down": fall}, "text": "You could fall."}))
 
     def test_the_wall_beside_a_footless_tower_runs_on_past_it(self):
         under = room(1, "Under the Wall", 0, x=1, roofed=True, key="1")
@@ -134,6 +164,15 @@ class TowerTable(unittest.TestCase):
             self.assertLessEqual(towers.triangles(rows), 6000, anchor)
             for row in rows:
                 self.assertEqual((row["shape"], row["part"].startswith("tower_"), min(row["size"]) > 0.0), ("box", True, True), anchor)
+
+    def test_a_body_carries_room_numbers_and_boxes_and_no_words(self):
+        boxes = {"key", "part", "shape", "role", "layer", "origin", "size", "yaw", "pitch", "material", "colour"}
+        for anchor, entry in self.table.items():
+            self.assertLessEqual(set(entry), {"rooms", "storey", "family", "placements", "annex"}, anchor)
+            self.assertTrue(all(rid.isdigit() for rid in [anchor, *entry["rooms"]]), anchor)
+            for row in entry.get("placements", []) + entry.get("annex", []):
+                self.assertEqual(set(row), boxes, anchor)
+                self.assertRegex(row["key"], r"^tower/\d+$")
 
     def test_only_the_cap_comes_off_with_the_roof(self):
         for anchor, entry in self.table.items():
