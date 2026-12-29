@@ -465,7 +465,7 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 		piece.remove_meta("storey_cut_materials")
 	if piece.has_meta("storey_cut_fade"):
 		if piece.material_override != null:
-			piece.material_override = cut_fade(piece.material_override, STOREY_UNCUT)
+			Palette.wear(piece, cut_fade(piece.material_override, STOREY_UNCUT))
 		for index: int in range(piece.get_surface_override_material_count()):
 			var worn: Material = piece.get_surface_override_material(index)
 			if worn != null:
@@ -490,7 +490,7 @@ static func cut_fade(mat: Material, cut_y: float) -> Material:
 
 static func keep_cut(piece: GeometryInstance3D) -> void:
 	if piece.has_meta("storey_cut_fade"):
-		piece.material_override = cut_fade(piece.material_override, float(piece.get_meta("storey_cut_y")))
+		Palette.wear(piece, cut_fade(piece.material_override, float(piece.get_meta("storey_cut_y"))))
 
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):

@@ -621,8 +621,8 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 				else MaterialLibrary.see_through(own, SHELL_ALPHA)
 		var floor_step: float = snappedf(floor_y, SHELL_FLOOR_STEP)
 		if mesh.material_override is ShaderMaterial:
-			mesh.material_override = Palette.with_values(mesh.material_override as ShaderMaterial, {&"cut_y": floor_step + LID_OVER,
-				&"cut_below": floor_step + BASE_UNDER, &"shell_middle": Vector2(middle.x, middle.z)})
+			Palette.wear(mesh, Palette.with_values(mesh.material_override as ShaderMaterial, {&"cut_y": floor_step + LID_OVER,
+				&"cut_below": floor_step + BASE_UNDER, &"shell_middle": Vector2(middle.x, middle.z)}))
 
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D

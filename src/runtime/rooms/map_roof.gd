@@ -1635,7 +1635,7 @@ func set_faded(value: bool) -> void:
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-			piece.material_override = Palette.with_values(material as ShaderMaterial, {&"house_cutaway": true if value else null})
+			Palette.wear(piece, Palette.with_values(material as ShaderMaterial, {&"house_cutaway": true if value else null}))
 			continue
 		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
 		WallFade.keep_cut(piece)

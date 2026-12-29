@@ -38,6 +38,10 @@ func run() -> void:
 func worn_values(surface: ShaderMaterial) -> void:
 	var aged: ShaderMaterial = Palette.with_values(surface, {&"house_age": 0.5})
 	check(aged == Palette.with_values(surface, {&"house_age": 0.5}), "Pieces wearing the same values share one material")
+	var resources: float = Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
+	check(Palette.with_values(aged, {&"house_age": 0.5}) == aged and Palette.with_values(aged, {&"house_cutaway": null}) == aged
+		and Palette.with_values(surface, {&"house_age": null}) == surface, "Asking for the values a material wears returns it")
+	check(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT) == resources, "Asking again creates no material")
 	var both: ShaderMaterial = Palette.with_values(aged, {&"house_cutaway": true})
 	check(both.get_shader_parameter(&"house_age") == 0.5 and aged.get_shader_parameter(&"house_cutaway") != true,
 		"A further value makes its own material and keeps the first")

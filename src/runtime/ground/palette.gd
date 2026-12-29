@@ -336,16 +336,19 @@ const TWIN_OF := &"twin_of"
 const TWIN_VALUES := &"twin_values"
 static var _twins: Dictionary[String, WeakRef] = {}
 static var _sweep_at: int = 256
+static var _uniforms: Dictionary[Shader, Dictionary] = {}
 
 static func with_values(material: ShaderMaterial, values: Dictionary[StringName, Variant]) -> ShaderMaterial:
 	var root: ShaderMaterial = root_of(material)
+	var uniforms: Dictionary[StringName, bool] = uniforms_of(root.shader)
+	if wears(material, values, uniforms):
+		return material
 	var merged: Dictionary[StringName, Variant] = {}
 	if material.has_meta(TWIN_VALUES):
 		merged.assign(values_of(material))
 	merged.merge(values, true)
 	var kept: Dictionary[StringName, Variant] = {}
-	for property: Dictionary in root.shader.get_shader_uniform_list():
-		var parameter: StringName = property["name"]
+	for parameter: StringName in uniforms:
 		if merged.get(parameter) != null:
 			kept[parameter] = merged[parameter]
 	if kept.is_empty():
@@ -367,6 +370,33 @@ static func with_values(material: ShaderMaterial, values: Dictionary[StringName,
 	_twins[key] = weakref(copy)
 	return copy
 
+static func uniforms_of(shader: Shader) -> Dictionary[StringName, bool]:
+	if not _uniforms.has(shader):
+		var names: Dictionary[StringName, bool] = {}
+		for property: Dictionary in shader.get_shader_uniform_list():
+			var parameter: StringName = property["name"]
+			names[parameter] = true
+		_uniforms[shader] = names
+	var known: Dictionary[StringName, bool] = _uniforms[shader]
+	return known
+
+static func wears(material: ShaderMaterial, values: Dictionary[StringName, Variant], uniforms: Dictionary[StringName, bool]) -> bool:
+	var present: Dictionary = {}
+	if material.has_meta(TWIN_VALUES):
+		present = material.get_meta(TWIN_VALUES)
+	for parameter: StringName in values:
+		if not uniforms.has(parameter):
+			continue
+		var wanted: Variant = values[parameter]
+		var worn: Variant = present.get(parameter)
+		if typeof(wanted) != typeof(worn) or wanted != worn:
+			return false
+	return true
+
+static func wear(piece: GeometryInstance3D, material: Material) -> void:
+	if piece.material_override != material:
+		piece.material_override = material
+
 static func _drop_unused_twins() -> void:
 	for key: String in _twins.keys():
 		if _twins[key].get_ref() == null:
@@ -379,7 +409,7 @@ static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Vari
 			var worn: ShaderMaterial = piece.get_meta(held)
 			piece.set_meta(held, with_values(worn, values))
 	if piece.material_override is ShaderMaterial:
-		piece.material_override = with_values(piece.material_override as ShaderMaterial, values)
+		wear(piece, with_values(piece.material_override as ShaderMaterial, values))
 
 static func values_of(twinned: ShaderMaterial) -> Dictionary[StringName, Variant]:
 	var values: Dictionary[StringName, Variant] = {}

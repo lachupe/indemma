@@ -1652,13 +1652,13 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 					if not mesh.has_meta("over_shadow"):
 						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
 						DrawReach.none(mesh)
-					mesh.material_override = WallFade.cut_fade(WallFade.see_through(opaque, WallFade.DECK_OPACITY), cut_y)
+					Palette.wear(mesh, WallFade.cut_fade(WallFade.see_through(opaque, WallFade.DECK_OPACITY), cut_y))
 				else:
 					if mesh.has_meta("over_shadow"):
 						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
 						mesh.remove_meta("over_shadow")
 					if faded:
-						mesh.material_override = WallFade.cut_fade(Chamber.translucent_copy(opaque), cut_y)
+						Palette.wear(mesh, WallFade.cut_fade(Chamber.translucent_copy(opaque), cut_y))
 					elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
 						mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
 					else:
