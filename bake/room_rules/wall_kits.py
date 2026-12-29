@@ -336,7 +336,7 @@ def stand_in_walls():
     found = {}
     for family, words in (("worked", "hewn"), ("natural", "cave")) if table().get("retired", {}).get("natural_face") else ():
         files = row(natural_face("", words))["files"]
-        found.update({kit_file(files[piece]): family for piece in ("wall", "wall_half", "wall_detail") if piece in files})
+        found.update({kit_file(files[piece]): family for piece in ("wall", "wall_half", "wall_detail", "corner", "spur") if piece in files})
     return found
 
 

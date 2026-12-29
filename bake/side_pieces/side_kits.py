@@ -886,15 +886,11 @@ def of_a_pair(face):
     return bool(wall_kits.inside_kit(kit)) or wall_kits.is_inside(kit)
 
 
-def wears(row, family):
-    return row.get("base") in (family, "natural")
-
-
 def wall_kit(face, key, side):
     """The kit a face's plain wall is cut from, by file_of()'s own choice: the face's kit or rock kit, else own_kit()."""
     kit = str(face.get("kit") or face.get("rock_kit") or "")
     row = TABLE.get(kit) or {}
-    return kit if wears(row, face.get("family")) and "wall" in (row.get("files") or {}) else own_kit(face, key, side)
+    return kit if "wall" in (row.get("files") or {}) else own_kit(face, key, side)
 
 
 def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False):
@@ -905,7 +901,7 @@ def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False)
     if face["look"][2]:
         return LOOK + face["look"][2] + "/" + piece
     row = TABLE.get(face["kit"] or face.get("rock_kit", "")) or {}
-    if wears(row, face.get("family")):
+    if row:
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
         source = drawn_by or face
         if source.get("bare") and "wall" in files:

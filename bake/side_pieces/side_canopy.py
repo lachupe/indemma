@@ -122,7 +122,8 @@ def under_decks(sp, world, pieces, ground, geos=None, shut=frozenset(), ways=())
                 continue
             if most >= least:
                 p.h = most
-                continue
+                if sp.stand(ground.of(key), [p])[0]:
+                    continue
             rest = [q for q in pieces[key] if q is not p]
             if key not in shut or not opens(sp, geos[key], pieces[key], rest) or not moved_out(sp, geos[key], decks, ground, ground.of(key), ways, p):
                 pieces[key] = rest
