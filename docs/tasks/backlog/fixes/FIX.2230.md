@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+29 Dec: reproduced against a throwaway repository: test_publish_pending writes user.name and commit.gpgsign into the repository GIT_DIR names, and git init with GIT_WORK_TREE set writes core.worktree. 91 Python test files name git, 72 of them init, clone or worktree. Cure in one place: tests/__init__.py drops git's location variables before any test module loads. Red before, green after: test_git_env.
