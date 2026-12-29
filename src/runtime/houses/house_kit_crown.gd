@@ -542,13 +542,15 @@ static func shade_of(house: String) -> float:
 	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
-static func turf_material() -> Material:
-	var maps: Dictionary[String, Texture] = {}
+static func turf_material(crowned: bool = false) -> Material:
+	var maps: Dictionary[String, Variant] = {}
 	for parameter: String in LandTable.GROUND_MAPS:
 		var layers := MaterialLibrary.texture_layers(LandTable.GROUND_MAPS[parameter])
 		if layers == null:
 			return Smial.turf_material(TURF_FALLBACK)
 		maps[parameter] = layers
+	if crowned:
+		maps["crowned"] = 1.0
 	return MaterialLibrary.shaded_with(TURF_SHADER, maps)
 
 
