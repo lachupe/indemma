@@ -86,6 +86,7 @@ SLIT = "14110e"
 CAPS = frozenset({"tower_roof", "tower_parapet", "tower_merlon"})
 LEG = 0.5
 SET_BACK = 0.04
+OWN_WALLS = frozenset({"tower_wall", "tower_broken"})
 TRIM = frozenset({"tower_course", "tower_corbel", "tower_roof"})
 SKIES_PATH = ROOT / "data" / "overlays" / "readings_skies.json"
 HIDE_WORDS = re.compile(r"\b(?:leather|hides?) (?:canopy|roof)\b|\broof (?:of|made of)\b[^.]{0,40}\b(?:leather|hides)\b", re.I)
@@ -667,6 +668,11 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
     return recess(rows.rows)
 
 
+def floats(rows: list[dict], part: list[Room], held: dict) -> bool:
+    under = [held[spot_of(r)].get(r.cell[2] - 1) for r in part]
+    return not any(row["part"] in OWN_WALLS for row in rows) and not any(r is not None and r.bodied for r in under)
+
+
 def stilts(room: Room, column: dict[int, Room]) -> list[dict]:
     level, stuff = room.cell[2], STUFF["timber"]
     roofed = room.roofed and room.cell[2] == max(z for z, other in column.items() if not other.air)
@@ -791,7 +797,7 @@ def plans(at: dict) -> tuple[dict[str, dict], dict[tuple, str]]:
             continue
         bare = any(bare_without_cover(r, canopy) for r in part)
         rows = [] if part[0].crowned or bare else body(part, stacks, bases, doors, floors)
-        if rows:
+        if rows and not floats(rows, part, held):
             made[part[0].id] = {"rooms": every, "storey": level, "family": "castle", "placements": rows}
     for spot, (host, walled) in hosted.items():
         foot = stacks[spot][0]

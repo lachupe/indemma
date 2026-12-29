@@ -329,6 +329,12 @@ class TowerRule(unittest.TestCase):
             made = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, text=text)))[0]["2"]
             self.assertNotIn("tower_slit", parts(made), text)
 
+    def test_a_top_with_no_wall_and_no_body_under_it_gets_nothing(self):
+        def top(**under):
+            return towers.plans(laid(room(1, "A Staircase", 1, roofed=True, **under), room(2, "Tower at the Gate", 2, parapet=True)))[0]
+        self.assertNotIn("2", top())
+        self.assertIn("2", top(bodied=True))
+
     def test_a_storey_shared_by_two_entries_of_one_house_is_drawn_once(self):
         at = laid(room(1, "A Watchtower", 0, roofed=True, key="1"), room(2, "A Tower Room", 1, roofed=True, key="1"),
                   room(3, "A Tower Room", 2, roofed=True, key="1"))
