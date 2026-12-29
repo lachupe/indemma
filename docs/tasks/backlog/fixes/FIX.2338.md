@@ -66,3 +66,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-169.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec, after review 169 (hold): fix/loading-faults-1229 @ 47bb8d75ef. The 0.33 at 41093 was the check's own fault: the point lies in the stair opening, where the ray met the lid of the shaft. The check leaves openings out and is back at 0.25 for rough-cut, hewn and vaulted ceilings. Rock ceilings are FIX.2349, cave-shell rooms FIX.2350: this ticket claims only rough-cut ceilings that are drawn as such (room 36), so its landing line must not name lamps in shell caves.
