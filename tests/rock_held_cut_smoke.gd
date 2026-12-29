@@ -67,6 +67,7 @@ func run() -> void:
 	for other: Node3D in [cut, beside, standing]:
 		other.visible = false
 	await near_wall_goes(shell, viewport, camera)
+	await panel_by_regime(shell, viewport, camera)
 	shell.regime = ViewRegime.THIRD
 	for kind: String in KINDS:
 		await goes_whole(room, shell, viewport, camera, kind, "as first drawn")
@@ -138,6 +139,22 @@ func near_wall_goes(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3
 	check(not marked(through), "on the map a cave top first made after the cut moved is cut like any other (%s at %s)" % [through, spot])
 	late.free()
 	camera.look_at_from_position(EYE, FOCUS)
+
+func panel_by_regime(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D) -> void:
+	var step: Dictionary = {"blind_low": Vector2(MapRoomView.SHELL_MOUTH, MapRoomView.SHELL_ROCK_TOP)}
+	var panel: MeshInstance3D = RoomFaces.blind_rock(Vector3.FORWARD, Vector3.ZERO, Vector3(0.0, 1.0 + MapRoomView.SHELL_MOUTH, 6.0), 0.0, Color.WHITE,
+		RoomFaces.BLIND_BACK, 1.0, Color.TRANSPARENT, 0.0, RoomFaces.blind_low(step))
+	viewport.add_child(panel)
+	for row: Array in [[ViewRegime.MAP, false], [ViewRegime.THIRD, true], [ViewRegime.EYES, true]]:
+		shell.regime = row[0]
+		shell.clear_to(ASIDE)
+		await settle(10)
+		var drawn: Image = viewport.get_texture().get_image()
+		var under := Vector2i(camera.unproject_position(Vector3(0.0, 1.0, 0.0)))
+		var over := Vector2i(camera.unproject_position(Vector3(0.0, 4.5, 0.0)))
+		check(marked(drawn.get_pixelv(under)), "a cave's dark panel is drawn under the low rock (%s)" % row[0])
+		check(marked(drawn.get_pixelv(over)) == bool(row[1]), "a cave's dark panel %s over the low rock (%s)" % ["is drawn" if row[1] else "is not drawn", row[0]])
+	panel.free()
 
 func wall_face(centre: Vector3, normal: Vector3, material: Material) -> MeshInstance3D:
 	var up: Vector3 = normal.cross(Vector3.RIGHT)

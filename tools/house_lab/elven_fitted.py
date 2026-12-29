@@ -20,7 +20,8 @@ def dress(name: str, size: tuple, finish: dict, rows: list[dict]) -> list[dict]:
             if not row["part"].startswith("chimney"):
                 continue
             if row["part"] == "chimney_foot":
-                row["origin"][1] = round(profile.height(abs(row["origin"][2]), cover.half), 4)
+                across = 0 if "north" in cover.gables else 2
+                row["origin"][1] = round(profile.height(abs(row["origin"][across]), cover.half), 4)
         if row["part"] == "blind_glass" and finish.get("unglazed"):
             continue
         if row["material"] == "timber":

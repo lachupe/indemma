@@ -29,8 +29,11 @@ static func passage(into: Vector3, gate: Vector4, floor_in: Color, wall: Color, 
 	return made({"tint": Color(wall, 1.0), "floor_tint": Color(floor_in, 1.0), "shape": PASSAGE, "facing": into,
 		"gate": Vector4(snappedf(gate.x, 0.01), snappedf(gate.y, 0.01), snappedf(gate.z, 0.001), snappedf(gate.w, 0.001)), "lift": lift}.merged(cut))
 
-static func opening_cut(into: Vector3, half: float, top: float, depth: float) -> Dictionary:
-	return {"cut": snapped_vector(Vector3(half, top, depth)), "cut_into": into}
+static func opening_cut(into: Vector3, half: float, top: float, depth: float, low: Vector2 = Vector2.INF) -> Dictionary:
+	var cut: Dictionary = {"cut": snapped_vector(Vector3(half, top, depth)), "cut_into": into}
+	if low.is_finite():
+		cut["low"] = low.snapped(Vector2.ONE * 0.01)
+	return cut
 
 ## The dark of an arch-shaped panel (MouthFrame.dark()): straight sides to `spring`, a round crown of half width `half_width`.
 static func arch(half_width: float, spring: float, tint: Color = ROCK) -> ShaderMaterial:
