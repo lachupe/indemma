@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec: the House kit partner reports the same mix in src/runtime/world/shaft_bottom.gd:142, 151-152, 192-194 (HKP-P4M-1): add_wall() uses world heights, add_ice() window heights, so shaft walls would part from the ice floor where the start storey is not 0. Belongs to this ticket; verify first.
