@@ -19,17 +19,32 @@ STATIONS = (("bree", "bree_house"), ("bree-board", "bree_board"), ("old-stone", 
             ("edhil-ruin", "elven_edhil_ruined"))
 ROOMS = (("room-post", "bree_house"), ("room-old-stone", "old_stone"), ("room-old-stone-worn", "old_stone_ruined"),
          ("room-fornost", "fornost_house"), ("room-fornost-worn", "fornost_ruined"))
+LATER = (("hewn", "cut_rock", "wall_detail"), ("hewn-orc-leaf", "cut_orc", "wall"), ("earth", "earth", "wall"),
+         ("timber-gate", "timber", "wall"), ("rough-gate", "rough", "wall"), ("iron-gate", "iron", "wall"), ("lorien", "lorien_guard", "wall_detail"))
+LATER_ROOMS = (("room-hewn", "cut_rock"), ("room-earth", "earth"), ("room-lorien", "lorien_guard"))
 
 
 class Scene:
     def __init__(self):
         with open(KITS, encoding="utf-8") as handle:
-            self.kits = json.load(handle)["kits"]
+            said = json.load(handle)
+        self.kits = said["kits"]
+        self.lent(said["leaves"], {row["file"].rsplit("/", 2)[-2]: row for row in said["plain_leaves"]})
         with open(OPENINGS, encoding="utf-8") as handle:
             self.openings = json.load(handle)["openings"]
         self.pieces = []
         self.views = []
         self.held = {}
+
+    def lent(self, leaves, plain):
+        earth = {name: "../house_parts/earth_walls/" + name.replace("_", "-") for name in ("wall", "wall_half", "gate", "corner")}
+        self.kits["earth"] = {"files": earth, "own_leaf": plain["mannish"]}
+        for look, gate in (("timber", "gate"), ("rough", "gate-rough")):
+            files = {"wall": look + "/wall", "wall_half": look + "/wall-half", "gate": "../house_parts/timber/" + gate}
+            self.kits[look] = {"files": files, "own_leaf": leaves["timber_gate"]}
+        self.kits["cut_orc"] = dict(self.kits["cut_rock"], own_leaf=plain["orc_camp"])
+        self.kits["cut_rock"] = dict(self.kits["cut_rock"], own_leaf=plain["mannish"])
+        self.kits["iron"] = dict(self.kits["old_stone"], own_leaf=leaves["iron_gate"])
 
     def bounds(self, file):
         if file not in self.held:
@@ -53,6 +68,11 @@ class Scene:
 
     def depth(self, kit):
         return -self.bounds(self.file(kit, "wall"))[0][2]
+
+    def reach(self, kit):
+        if "corner" not in self.kits[kit]["files"]:
+            return self.depth(kit) / 2
+        return min(self.depth(kit) / 2, self.bounds(self.file(kit, "corner"))[1][2])
 
     def pillar(self, kit, x, z):
         parts = self.kits[kit].get("pillar_parts")
@@ -89,9 +109,10 @@ class Scene:
         self.put(self.file(kit, "gate"), (x, 0.0, z))
         self.put(walls[0], (x - MODULE, 0.0, z))
         self.put(walls[1], (x + MODULE, 0.0, z))
-        half = self.depth(kit) / 2
+        half = self.reach(kit)
         for side in (-1.0, 1.0):
-            self.corner(kit, x + side * 1.5 * MODULE, z - half)
+            if "corner" in self.kits[kit]["files"]:
+                self.corner(kit, x + side * 1.5 * MODULE, z - half)
         self.leaves(kit, x, z, angle)
         self.pillar(kit, x + 4.6, z + 1.8)
         aside = 3.5 if angle else 0.0
@@ -149,10 +170,43 @@ class Scene:
             self.put("house_parts/rivendell/" + name, (MODULE * k, TALL, top - self.depth("rivendell_house") / 2))
         self.view("battlement-on-wall", 9.0, top + 12.0, (4.0, 4.0, top), 25.0)
 
+    def later(self):
+        first = len(STATIONS) + 4
+        for row, (name, kit, beside) in enumerate(LATER):
+            z = -ROW * (first + row)
+            walls = (self.file(kit, "wall"), self.file(kit, beside if beside in self.kits[kit]["files"] else "wall"))
+            self.station(name + "-closed", kit, 0.0, z, 0.0, walls)
+            self.station(name + "-open", kit, APART, z, SWUNG, walls)
+            self.view(name + "-near", 1.6, z + 5.2, (0.0, 1.6, z - 0.3), 25.0, 0.0)
+        z = -ROW * (first + len(LATER))
+        for index, (name, kit) in enumerate(LATER_ROOMS):
+            x = APART * index
+            wall = self.file(kit, "wall")
+            for side in (-2.0, 2.0):
+                self.put(wall, (x + side, 0.0, z - MODULE))
+                self.put(wall, (x - MODULE, 0.0, z + side), math.pi / 2)
+                self.put(wall, (x + MODULE, 0.0, z + side), -math.pi / 2)
+            out = MODULE + self.reach(kit)
+            for sx in (-1.0, 1.0):
+                self.corner(kit, x + sx * out, z - out)
+                for pz in (-1.8, 1.2):
+                    self.pillar(kit, x + sx * 1.9, z + pz)
+            self.view(name, x, z + 7.5, (x, 1.9, z - 1.5), 25.0, 0.5)
+            self.view(name + "-near", x + 0.2, z + 3.4, (x - 1.9, 2.0, z - 1.0), 25.0, 0.0)
+        z = -ROW * (first + len(LATER) + 1)
+        stone = "house_parts/earth_walls/"
+        for k, name in enumerate(("wall", "wall-roots", "wall-half")):
+            x = (0.0, MODULE, 1.75 * MODULE)[k]
+            self.put(stone + name, (x, 0.0, z))
+            self.put(stone + ("wall-half-course" if name == "wall-half" else "wall-course"), (x, TALL, z))
+        self.view("earth-raised", 6.0, z + 14.0, (3.0, 4.0, z), 25.0)
+        self.view("earth-roots", MODULE + 1.0, z + 4.5, (MODULE, 2.2, z), 35.0, 0.0)
+
     def document(self):
         self.stations()
         self.rooms()
         self.battlements()
+        self.later()
         lows = [min(row["at"][axis] for row in self.pieces) - 30.0 for axis in (0, 2)]
         highs = [max(row["at"][axis] for row in self.pieces) + 40.0 for axis in (0, 2)]
         step = 4.0
