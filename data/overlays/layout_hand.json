@@ -14565,6 +14565,9 @@
 			"position": {"at": [527.0, -83.25, 0.0], "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126: \"this exact room may probably be instead NOT be an instance and be squeezed into its parent room to the north\"): the Decomposed Cottage 106126 squeezed into the south half of 106127's cell (527,-83), a plain room of the forest (\"Two and a half walls ... all that is left of this cottage\"), meeting Deep in the Mirkwood Tangle 106094 east (its hidden door). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [526.0, -86.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand"}
 		},
+		"mume:8322764": {
+			"sky": "underground"
+		},
 		"mume:8325376": {
 			"note": "FEAT.271: the building's model stands on this side; the reading's row is kept in the props layer",
 			"remove": ["baked:watermill@west#0"]
@@ -17618,17 +17621,14 @@
 			"state": "rejected"
 		},
 		"space:at-the-base-of-a-large-tree": {
-			"display": "miniature",
-			"evidence": "FIX.52 V (TODO 2.23, the user's answer of 2026-10-04 on the three honest outdoor rooms): Below the Tree (MMapper: 143,-85) straight under At the Base of a Large Tree (2202, 144,-85) by the East Road it is down from, a storey below in its own cell; the way up into the tree is a view of the terrain and stays as it is (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)",
-			"family": "stack",
-			"frame": {"base": [144, -85, 0]},
-			"front": "mume:13924857 north",
-			"name": "At the Base of a Large Tree",
+			"display": "instance",
+			"evidence": "MAPEDIT.1746 (the user, at Below the Tree 2201: \"make this place an instance I guess\"): the chamber inside the tree is an instance of its own, entered down from At the Base of a Large Tree 2202; 2202 is a plain room of the land again, so the flat miniature north of the East Road is gone (MAPEDIT.1745, \"this north terrain is broken\"). Undo: drop this line and put the space back in outside_towns.json (the user, 2026-12-29) (tools/place_by_hand.py, tree-hole-1229)",
+			"family": "cave",
+			"front": "mume:16417322 down",
+			"name": "Below the Tree",
 			"number": 1388,
 			"origin": "hand",
-			"parent": "",
-			"portals": {"mume:13924857 north": {"own": true}},
-			"rooms": ["mume:16417322", "mume:8322764"]
+			"rooms": ["mume:8322764"]
 		},
 		"space:at-the-bottom-of-a-lake": {
 			"display": "instance",
