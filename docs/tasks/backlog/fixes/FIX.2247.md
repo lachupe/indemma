@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "tests/see_through_smoke.gd"
 deep_check: "17 views of reports-run.sh on the rented machine"
 implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-landed: "7b72cea6457f 2026-12-29"
+landed: "8a559241d780 2026-12-30"
 stage: "live"
 stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2247 names MAPEDIT.1677; say whose request it is with task_index.py set FIX.2247 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 At the 12 reported rooms the figure is seen, what stands in the way is faint, nothing goes away whole"
 ---

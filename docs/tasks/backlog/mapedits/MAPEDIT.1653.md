@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1653"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "74d79b8cf3fb348354af0f8bedc2f327"
 requested_at: "2026-12-29T15:36:14Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "A quick button whose number key you bound yourself now
 topic_plan: "self"
 fast_check: "quick_buttons_smoke"
 deep_check: "none"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["quick_buttons_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9"
-worktree: "mume3d-hs-map"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9", "started": "2026-12-29T19:22:48Z"}
+landed: "55c7a7bba768 2026-12-30"
+landed_work: "130edb333136"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["quick_buttons_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "55c7a7bba768 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1653 — first quick action has no hotkey?

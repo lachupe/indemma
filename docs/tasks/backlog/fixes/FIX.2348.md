@@ -1,21 +1,21 @@
 ---
 id: "FIX.2348"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 verification: {"scenario": "Each view resizes itself or keeps the dragged size, by its own box"}
 topic_plan: "self"
 fast_check: "hud_resize_smoke"
 deep_check: "log_settings_smoke"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["hud_resize_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-size.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-late3-1229@44de256e4b93aa09c46eb7624f7a18a9a16d0840"
-worktree: "mume3d-hs-map"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-late3-1229@44de256e4b93aa09c46eb7624f7a18a9a16d0840", "started": "2026-12-29T19:46:46Z"}
+landed: "afa52f80a2ff 2026-12-30"
+landed_work: "44de256e4b93"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["hud_resize_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-size.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "afa52f80a2ff 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 Each view resizes itself or keeps the dragged size, by its own box"
 ---
 
 # FIX.2348 — The Log and the Transcript can be told, each for itself, to size themselves again

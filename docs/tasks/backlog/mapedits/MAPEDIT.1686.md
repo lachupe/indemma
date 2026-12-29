@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1686"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "f243f8f2030032d3e64127dbee8000d4"
 requested_at: "2026-12-29T00:15:35Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "Walking east and west, the figure stays near the middl
 topic_plan: "self"
 fast_check: "travel_zoom_smoke"
 deep_check: "combat_smoke"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-cam.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-late3-1229@44de256e4b93aa09c46eb7624f7a18a9a16d0840"
-worktree: "mume3d-hs-map"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-late3-1229@44de256e4b93aa09c46eb7624f7a18a9a16d0840", "started": "2026-12-29T19:46:38Z"}
+landed: "c32872a9b743 2026-12-30"
+landed_work: "44de256e4b93"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "44de256e4b93", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-cam.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "c32872a9b743 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1686 — when moving west or east, the camera allows the char to run ahead, and almost reach the border. So I

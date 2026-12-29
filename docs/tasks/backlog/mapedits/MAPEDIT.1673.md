@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1673"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "d58dc9c626a77b0f72682e035dd4d958"
 requested_at: "2026-12-28T17:29:24Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "In Slots & Quick you can edit what a slot runs, choose
 topic_plan: "self"
 fast_check: "client_settings_smoke"
 deep_check: "none"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["client_settings_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9"
-worktree: "mume3d-hs-map"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9", "started": "2026-12-29T19:25:15Z"}
+landed: "0fa282de78f0 2026-12-30"
+landed_work: "130edb333136"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["client_settings_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "0fa282de78f0 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1673 — What are all this switch key45454 in the holds section here? Is this part of the global config too?

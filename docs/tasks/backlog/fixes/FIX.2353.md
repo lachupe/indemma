@@ -1,21 +1,19 @@
 ---
 id: "FIX.2353"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "UX & UI track"
+owner: "unassigned"
 verification: {"live": "News -> Viewed & Maps shows Warlords and Explorers buttons that open each honour roll"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke.gd checks Warlords and Explorers quick buttons"
 deep_check: "none: two constant entries in VIEWED_QUICK_ACTIONS; live MUME click confirms both honour rolls render"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
-stage: "handed-over"
-branch: "fix/viewed-warlords-explorers-1229"
-worktree: "mume3d"
-stage_note: "Ready to land @ bf2568aaf07f60888f412ec7f9509194d98fbf67 (no-bake)."
-assignment: {"session": "92f36bc5-a2f5-4678-a4f7-544817fe9a28", "name": "UX & UI track", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/viewed-warlords-explorers-1229", "started": "2026-12-29T19:38:55Z"}
+landed: "44f3c9859a39 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: live \u00b7 News -> Viewed & Maps shows Warlords and Explorers buttons that open each honour roll"
 ---
 
 # FIX.2353 — News/Viewed quick actions: add Warlords (view warlords) and Explorers (view explorers)

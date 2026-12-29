@@ -1,23 +1,22 @@
 ---
 id: "FIX.2311"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "Every caller waiting for a refused model is told"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "d4efbea5450e", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-169.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa"
-worktree: "mume3d-bf-2311"
-stage_note: "Final SHA, merged with integration/nonbake-1229g; 11 of 11 touched tests."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa", "started": "2026-12-29T19:37:46Z"}
+landed: "2f8689643d72 2026-12-30"
+landed_work: "4f63dac24e6a"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "d4efbea5450e", "verdict": "land", "check": ["kit_load_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-169.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "2f8689643d72 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged d4efbea5450e, the work is 4f63dac24e6a) \u00b7 planned: scenario \u00b7 Every caller waiting for a refused model is told"
 ---
 
 # FIX.2311 — A model that cannot be read leaves whoever waits for it waiting for good

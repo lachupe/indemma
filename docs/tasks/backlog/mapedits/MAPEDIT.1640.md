@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1640"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "bc433a659566251b3ead05fbbce17ddb"
 requested_at: "2026-12-29T14:09:10Z"
 reporter: "86c4c606"
@@ -15,10 +15,9 @@ fast_check: "a test over the door's reveal pieces that finds two faces in one pl
 deep_check: "landing gate"
 track: "Hardening"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "fix/reports-houses-1229"
-worktree: "mume3d-hs-walls"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/reports-houses-1229", "started": "2026-12-29T18:48:28Z"}
+landed: "838cbc568f13 2026-12-30"
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1640 — the door frame also flickers a bit

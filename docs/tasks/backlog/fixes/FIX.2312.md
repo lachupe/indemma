@@ -1,23 +1,22 @@
 ---
 id: "FIX.2312"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "The three doors in pictures shut and open"}
 topic_plan: "self"
 fast_check: "a check red before"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "9072a1daf007", "verdict": "land", "check": ["rock_door_clear_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-166.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa"
-worktree: "mume3d-bf-1352"
-stage_note: "Final SHA, merged with integration/nonbake-1229g; 11 of 11 touched tests."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/bugfixing-nobake-1229t@4f63dac24e6a7e4220a8aafffad16278189fcafa", "started": "2026-12-29T19:37:25Z"}
+landed: "5925a4f5e984 2026-12-30"
+landed_work: "4f63dac24e6a"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "9072a1daf007", "verdict": "land", "check": ["rock_door_clear_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-166.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "5925a4f5e984 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged 9072a1daf007) \u00b7 planned: scenario \u00b7 The three doors in pictures shut and open"
 ---
 
 # FIX.2312 — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open
