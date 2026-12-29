@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "Narrow lane, green climb, south steps, north landing closed, all exits preserved"}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect lane, roof and landing after bake"
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-lane-29"
+worktree: "mume3d-tharbad-lane-29"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-lane-29", "branch": "mapedit/tharbad-lane-29", "started": "2026-12-29T02:34:49Z"}
 ---
 
 # MAPEDIT.1589 — Tharbad — narrow Chapman’s Lane, climb the inn vine, step down to the landing
