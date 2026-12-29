@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1612.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- 117627 shows a dock over a pond with visible water and a fishing rod.
