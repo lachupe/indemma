@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/combat_smoke.gd verifies player and opponent turn to face each other on combat engagement before any blow"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/combat_smoke.gd"
+deep_check: "rented.sh gate --landing --add-test=combat_smoke.gd"
 ---
 
 # FIX.2334 — Combat: face player and opponent toward each other as soon as engagement starts
