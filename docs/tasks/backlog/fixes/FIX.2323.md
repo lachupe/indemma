@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Live test 2026-12-29
+
+Observed in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153, feat/899-ux-phase2-1229 @ 8de3a7263d): Ctrl+L focused the command line instead of toggling Transcript (tests/transcript_key_smoke.gd and tests/input_routing_smoke.gd expect Ctrl+L to run #cycle view). Needs repro check for keybind/focus/input-context conflict or WM shortcut on the laptop.
