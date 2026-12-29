@@ -1,0 +1,15 @@
+{
+	"name": "blue-mountains-front-gate",
+	"who": "the user, 2026-12-29, MAPEDIT.1628",
+	"rooms": [
+		{
+			"room": "map:77",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {
+				"doorway_kits": {"east": "dwarven_great_gate"},
+				"door_leaves": {"east": "great doors of wrought iron"}
+			},
+			"evidence": "MAPEDIT.1628 (the user, 2026-12-29: \"The actual entrance gate to the blue mountains could be bigger and fancier\"). Entrance Hall: \"To the east stand two huge iron doors.\" The paired doors in the broad carved frame show smooth stone to the Inlaid Stone Walkway. Undo: drop this line"
+		}
+	]
+}

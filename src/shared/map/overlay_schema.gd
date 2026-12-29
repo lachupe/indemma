@@ -920,8 +920,11 @@ static func valid_envelope_side(value: Variant) -> bool:
 static func valid_materials(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
+	if (value as Dictionary).has("floor_finish") and (value as Dictionary).get("floor") != "rock":
+		return false
 	var lists: Dictionary = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES,
 		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES,
+		"floor_finish": ["smooth"],
 		"floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
 	for part: Variant in value:
 		if lists.has(part):

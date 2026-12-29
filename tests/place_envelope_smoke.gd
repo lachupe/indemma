@@ -346,6 +346,17 @@ func check_brows() -> void:
 			ends = minf(ends, point.y)
 	check(ends < 1.0, "and comes down past the side's ends: %.2f" % ends)
 
+	plan["canopy_top"] = PlaceEnvelope.CANOPY_TOP + Grid.LEVEL_HEIGHT
+	var high := PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))
+	var sides: Array = high["sides"]
+	check(["10", "west"] in sides and ["11", "west"] in sides, "The raised roof continues over declared exterior walls")
+	check(["10", "east"] not in sides and ["12", "east"] not in sides, "Leave the joined floor and the rim open")
+	var joint_min := INF
+	for point: Vector3 in high["points"]:
+		if point.x < -13.0 and absf(point.z) < 0.01:
+			joint_min = minf(joint_min, point.y)
+	check(joint_min > 3.3 and joint_min < 4.5, "Both spans reach the joint without dropping to the floor")
+
 ## The surround round the cavern: its near walls' rock at the rooms' edge, curved and broken, its rim's sunk under
 ## the apron to the reach, rock past it; none over a room.
 func check_surround() -> void:
