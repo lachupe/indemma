@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1736"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "70bcf13a4c7d16c5de90a4cf7b2fc1f9"
 requested_at: "2026-12-29T01:12:57Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "FIX.2247"
 ---
 
 # MAPEDIT.1736 — but this wall goes away completely
@@ -128,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1736.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2247
+
+One cause: what stands between camera and player; the room is named in a note there
