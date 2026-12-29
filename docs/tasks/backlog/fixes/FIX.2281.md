@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "An effect that ends during a paged stat list stays ended"}
 topic_plan: "self"
 fast_check: "a library test red before"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/quiet-rest-1229"
+worktree: "mume3d-bf-1776"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/quiet-rest-1229", "started": "2026-12-29T15:38:09Z"}
 ---
 
 # FIX.2281 — An effect that ends while a long stat list waits at the pager can come back as active
