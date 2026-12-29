@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1772.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+Cause: a highlight rule '* tells you *' (green, bold, pulse) in the player's core.txt, most likely from the old starter highlights; new installs do not have it. Nothing changed. Asked the user whether to switch it off for everyone who still has the old default (recommended yes).
