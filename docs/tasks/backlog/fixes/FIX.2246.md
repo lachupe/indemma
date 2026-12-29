@@ -57,3 +57,7 @@ fix/retire-old-kits-1229 @ 270c4a065c: 2,593 of 6,834 visible old sides converte
 ## 29 December: review mended
 
 fix/retire-old-kits-1229 @ 0d8cec9535: one kit per face and record, houses never split, stairs and side pieces follow the people, mappings as rules. Model on nb10: 6,834 old visible sides, 2,695 gone, 4,139 left (dwarven about 3,133, natural cave faces 559, cut rock 322, earth 120). Goes on in feat/missing-house-parts-1229 (FEAT.888), which wires in the new parts.
+
+## Note 2026-12-29
+
+In work on branch fix/no-old-kits-1229 (worktree mume3d-hk-nokits-1229): census in storage topics old-kits-1229/NO-OLD-KITS.md, then retirement of remaining old kit uses. pickup refused: the record has no Acceptance bullets.
